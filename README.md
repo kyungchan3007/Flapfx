@@ -37,6 +37,11 @@
 | <img src="docs/images/screens/calc.gif" alt="직구 계산"> | <img src="docs/images/screens/flights.gif" alt="여행 타이밍"> |
 | 면세 한도, 관세, 부가세 예상 | 항공료 지수로 보는 가장 저렴한 달 |
 
+| 여행 하루 예산 | 나라별 물가 노선 |
+| --- | --- |
+| <img src="docs/images/screens/prices-budget.gif" alt="여행 하루 예산"> | <img src="docs/images/screens/prices-route.gif" alt="나라별 물가 노선"> |
+| 나라별 물가로 계산한 하루, 여행 기간 예산 | 한국 물가를 기준으로 싼 나라부터 비싼 나라까지 비교 |
+
 ## 3. 기술 스택
 
 | 영역 | 기술 |
