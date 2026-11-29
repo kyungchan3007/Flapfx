@@ -9,7 +9,7 @@ export function ErrorBoard({ chars }: Props) {
   return (
     <div className="eb-board" aria-hidden="true" data-testid="error-board">
       {chars.map((c, i) => (
-        <div key={i} className="eb-cell" style={{ "--eb-i": i } as CSSProperties}>
+        <div key={i} className="eb-cell" data-testid="error-board-cell" style={{ "--delay": `${i * 80}ms` } as CSSProperties}>
           <span>{c}</span>
         </div>
       ))}
