@@ -18,8 +18,9 @@
 ## 계획 밖 변경 이유
 
 ## 완료 기준
-- [ ] bash .agents/checks.sh PASS
-- [ ] GIF 네 장이 README 에서 보이고 한 장 3MB 이하
+- [x] bash .agents/checks.sh PASS (로컬) · [ ] PR 최신 커밋 CI gate
+- [x] GIF 네 장이 README 에서 보이고 한 장 3MB 이하 (홈 2.9MB · 통화 1.5MB · 직구 계산 0.9MB · 여행 타이밍 2.0MB)
 
 ## 허점
--
+- spec:new 는 main 기준으로 번호를 매겨 develop 에만 있는 0403 · 0404 를 몰라 0403 을 줌 → 손으로 0405 로 바꿈 (0147 과 같은 허점 · develop 에만 있는 작업 번호)
+- 이 환경에 ffmpeg 이 없어 Chrome 화면 녹화(CDP screencast) 프레임을 Pillow 로 묶음. 녹화 스크립트는 .tmp/gif (커밋 안 함)
