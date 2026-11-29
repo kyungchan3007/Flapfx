@@ -25,9 +25,10 @@
 //   apps/api/scripts/ga4-sync.ts — 보고서 세 개 더(최근 28일 · date / deviceCategory / country 차원 · 지표 activeUsers · sessions · engagedSessions · userEngagementDuration) · 실패해도 나머지 수집은 계속 · humanSql 을 SQL 끝에 붙임
 import { Ga4Report } from "@hav/shared/ga4";
 import { describe, expect, it } from "vitest";
-import { breakdownRows, humanRows, humanSnapshot, humanSql, parseHuman } from "./human";
+import { parseHuman } from "../snapshots";
+import { breakdownRows, humanRows, humanSnapshot, humanSql } from "./human";
 import { rangeEndingOn } from "./engagement";
-import { ga4Report } from "./summary";
+import { ga4Report } from "../summary";
 
 type Row = { dims: string[]; mets: string[] };
 const api = (rows: Row[], dimNames: string[], metNames = ["activeUsers", "sessions", "engagedSessions", "userEngagementDuration"]) => ({

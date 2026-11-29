@@ -5,7 +5,7 @@
 import Anthropic from "@anthropic-ai/sdk";
 import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
-import { type AnswerRow, type Engine, type Hit, answersSql, claudeHit, failReason, openaiHit, perplexityHit, sessionRows, shouldStop } from "../src/features/geo/ask.ts";
+import { type AnswerRow, type Engine, type Hit, answersSql, claudeHit, failReason, openaiHit, perplexityHit, sessionRows, shouldStop } from "../src/features/geo/sync/ask.ts";
 import { QUESTIONS, questionOf } from "../src/features/geo/questions.ts";
 
 const KEEP_DAYS = 90;

@@ -2,12 +2,12 @@
 //   GSC_SERVICE_ACCOUNT_JSON=... node --experimental-strip-types apps/api/scripts/ga4-sync.ts > .tmp/ga4.sql
 //   Search Console 과 같은 서비스 계정 키를 씀(scope 만 analytics.readonly) · 최근 28일을 매일 다시 읽어 덮어씀(GA4 는 며칠 뒤 값이 바뀜)
 //   403(권한 없음 · Data API 꺼짐)이면 요약에 남기고 실패 — 값을 지어내지 않음
-import { clickRows, clickSnapshot, clickSql } from "../src/features/ga4/clicks.ts";
+import { clickRows, clickSnapshot, clickSql } from "../src/features/ga4/sync/clicks.ts";
 import { CLICK_EVENTS_SINCE } from "../../../packages/shared/src/domain/click-events.ts";
-import { engagementRows, engagementSnapshot, engagementSql, rangeEndingOn } from "../src/features/ga4/engagement.ts";
-import { breakdownRows, humanRows, humanSnapshot, humanSql } from "../src/features/ga4/human.ts";
-import { dailyRows, ga4Sql, pageRows, sourceRows } from "../src/features/ga4/report.ts";
-import { accessToken } from "../src/features/geo/gsc.ts";
+import { engagementRows, engagementSnapshot, engagementSql, rangeEndingOn } from "../src/features/ga4/sync/engagement.ts";
+import { breakdownRows, humanRows, humanSnapshot, humanSql } from "../src/features/ga4/sync/human.ts";
+import { dailyRows, ga4Sql, pageRows, sourceRows } from "../src/features/ga4/sync/report.ts";
+import { accessToken } from "../src/shared/plain/google-auth.ts";
 
 /** GA4 속성 ID — 공개해도 되는 식별자(비밀 아님) · 계정 a417172792 · 속성 flapfx.com */
 const GA4_PROPERTY_ID = "565426291";

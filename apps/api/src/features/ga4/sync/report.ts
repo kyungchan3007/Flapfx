@@ -1,14 +1,13 @@
 // GA4 가져오기: Data API runReport 응답 → 행 · upsert SQL (순수 함수 · 작업 0324) — GitHub Actions 가 scripts/ga4-sync.ts 로 부름
-//   설치 없이 node 로 바로 도는 스크립트가 가져오는 파일이라 패키지 이름(@hav/*) 가져오기가 없음 — 날짜 모양 검사도 이 파일 안에 둠 (작업 0325)
+//   설치 없이 node 로 바로 도는 스크립트가 가져오는 파일이라 패키지 이름(@hav/*) 가져오기가 없음 — 공통 도구는 shared/plain 을 .ts 상대 경로로 (작업 0325 · 0404)
 //   받은 값만 · 못 받은 값은 지어내지 않고 행을 버림 · 열 위치가 아니라 헤더 이름으로 찾음 · 응답의 글(경로 · utm 값)은 외부 데이터 — SQL 이스케이프 · 제어 문자 제거 · 길이 제한
-
-export type Ga4DailyRow = { day: string; users: number; sessions: number; pageViews: number };
-export type Ga4SourceRow = { day: string; source: string; medium: string; campaign: string; sessions: number; users: number };
-export type Ga4PageRow = { day: string; path: string; views: number };
+import { compactDay } from "../../../shared/plain/date.ts";
+import { isRecord } from "../../../shared/plain/guards.ts";
+import { sqlText } from "../../../shared/plain/sql.ts";
+import type { Ga4DailyRow, Ga4PageRow, Ga4SourceRow } from "../rows.ts";
 
 const MAX_TEXT = 200;
 
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 const names = (v: unknown): string[] => (Array.isArray(v) ? v.map((h) => (isRecord(h) && typeof h.name === "string" ? h.name : "")) : []);
 const values = (v: unknown): (string | null)[] => (Array.isArray(v) ? v.map((x) => (isRecord(x) && typeof x.value === "string" ? x.value : null)) : []);
 
@@ -37,12 +36,7 @@ export function cellsOf(apiJson: unknown, dims: string[], mets: string[]): Cells
 }
 
 /** "20261123" → "2026-11-23" · 달력에 없는 날 · 다른 모양은 null */
-export const dayOf = (v: string | null | undefined): string | null => {
-  if (!v || !/^\d{8}$/.test(v)) return null;
-  const d = `${v.slice(0, 4)}-${v.slice(4, 6)}-${v.slice(6)}`;
-  const t = new Date(`${d}T00:00:00Z`);
-  return !Number.isNaN(t.getTime()) && t.toISOString().slice(0, 10) === d ? d : null;
-};
+export const dayOf = compactDay;
 /** 0 이상 정수 글만 숫자로 */
 export const countOf = (v: string | null | undefined): number | null => (v && /^\d+$/.test(v) && Number.isSafeInteger(Number(v)) ? Number(v) : null);
 /** 제어 문자는 공백으로 · 200자까지 · 빈 글은 빈 글 */
@@ -79,14 +73,13 @@ export function pageRows(apiJson: unknown): Ga4PageRow[] {
   });
 }
 
-const q = (s: string) => `'${s.replace(/'/g, "''")}'`;
 const ok = (...n: number[]) => n.every(Number.isFinite);
 
 /** 같은 키는 덮어씀 — 지난 날 값은 지우지 않음 */
 export function ga4Sql(d: { daily: Ga4DailyRow[]; sources: Ga4SourceRow[]; pages: Ga4PageRow[] }): string {
   return [
-    ...d.daily.filter((r) => ok(r.users, r.sessions, r.pageViews)).map((r) => `INSERT INTO ga4_daily (day, users, sessions, page_views) VALUES (${q(r.day)}, ${r.users}, ${r.sessions}, ${r.pageViews}) ON CONFLICT (day) DO UPDATE SET users = excluded.users, sessions = excluded.sessions, page_views = excluded.page_views;`),
-    ...d.sources.filter((r) => ok(r.sessions, r.users)).map((r) => `INSERT INTO ga4_sources (day, source, medium, campaign, sessions, users) VALUES (${q(r.day)}, ${q(r.source)}, ${q(r.medium)}, ${q(r.campaign)}, ${r.sessions}, ${r.users}) ON CONFLICT (day, source, medium, campaign) DO UPDATE SET sessions = excluded.sessions, users = excluded.users;`),
-    ...d.pages.filter((r) => ok(r.views)).map((r) => `INSERT INTO ga4_pages (day, path, views) VALUES (${q(r.day)}, ${q(r.path)}, ${r.views}) ON CONFLICT (day, path) DO UPDATE SET views = excluded.views;`),
+    ...d.daily.filter((r) => ok(r.users, r.sessions, r.pageViews)).map((r) => `INSERT INTO ga4_daily (day, users, sessions, page_views) VALUES (${sqlText(r.day)}, ${r.users}, ${r.sessions}, ${r.pageViews}) ON CONFLICT (day) DO UPDATE SET users = excluded.users, sessions = excluded.sessions, page_views = excluded.page_views;`),
+    ...d.sources.filter((r) => ok(r.sessions, r.users)).map((r) => `INSERT INTO ga4_sources (day, source, medium, campaign, sessions, users) VALUES (${sqlText(r.day)}, ${sqlText(r.source)}, ${sqlText(r.medium)}, ${sqlText(r.campaign)}, ${r.sessions}, ${r.users}) ON CONFLICT (day, source, medium, campaign) DO UPDATE SET sessions = excluded.sessions, users = excluded.users;`),
+    ...d.pages.filter((r) => ok(r.views)).map((r) => `INSERT INTO ga4_pages (day, path, views) VALUES (${sqlText(r.day)}, ${sqlText(r.path)}, ${r.views}) ON CONFLICT (day, path) DO UPDATE SET views = excluded.views;`),
   ].join("\n");
 }

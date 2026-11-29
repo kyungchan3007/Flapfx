@@ -19,8 +19,9 @@
 //   apps/api/src/features/ga4/summary.ts — ga4Report(daily, sources, pages, snapshots?: { key: string; body: string }[]) 네 번째 인자 → engagement · baseline (없거나 깨졌으면 null)
 import { Ga4Report, PageEngagement } from "@hav/shared/ga4";
 import { describe, expect, it } from "vitest";
-import { engagementRows, engagementSnapshot, engagementSql, parseEngagement, rangeEndingOn } from "./engagement";
-import { ga4Report } from "./summary";
+import { parseEngagement } from "../snapshots";
+import { engagementRows, engagementSnapshot, engagementSql, rangeEndingOn } from "./engagement";
+import { ga4Report } from "../summary";
 
 type Row = { dims: string[]; mets: string[] };
 const MET = ["screenPageViews", "sessions", "engagementRate", "bounceRate", "screenPageViewsPerSession"];

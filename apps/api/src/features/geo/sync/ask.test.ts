@@ -5,8 +5,8 @@ import type Anthropic from "@anthropic-ai/sdk";
 import { GeoReport } from "@hav/shared/geo";
 import { describe, expect, it } from "vitest";
 import { answersSql, claudeHit, failReason, isOurSite, openaiHit, perplexityHit, sessionRows, shouldStop } from "./ask";
-import { QUESTIONS, questionOf } from "./questions";
-import { type AnswerInput, answersSummary, geoReport } from "./summary";
+import { QUESTIONS, questionOf } from "../questions";
+import { type AnswerInput, answersSummary, geoReport } from "../summary";
 
 describe("AI 답변 인용 측정 (작업 0139)", () => {
   it("우리 사이트 주소 판정 — 도메인만 · 비슷한 이름은 아님 (작업 0190)", () => {
@@ -206,7 +206,7 @@ describe("세션 측정 결과 파일 (작업 0149)", () => {
 });
 
 describe("저장소의 세션 측정 결과 파일 (작업 0155)", () => {
-  const dir = join(fileURLToPath(import.meta.url), "../../../../data/geo-answers");
+  const dir = join(fileURLToPath(import.meta.url), "../../../../../data/geo-answers");
   const files = readdirSync(dir).filter((f) => f.endsWith(".json"));
   it("파일 이름은 날짜 · 내용의 날짜와 같음 · 질문 24개가 모두 읽힘 (모양이 틀리면 저장되지 않으므로 머지 전에 잡음)", () => {
     expect(files).toContain("2026-11-05.json");

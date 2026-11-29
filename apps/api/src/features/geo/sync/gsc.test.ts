@@ -1,7 +1,8 @@
 import { createVerify, generateKeyPairSync } from "node:crypto";
 import { describe, expect, it, vi } from "vitest";
-import { GSC_SITE, accessToken, gscSql, serviceJwt, toGscData } from "./gsc";
-import { searchSummary } from "./summary";
+import { accessToken, serviceJwt } from "../../../shared/plain/google-auth";
+import { GSC_SITE, gscSql, toGscData } from "./gsc";
+import { searchSummary } from "../summary";
 
 const { privateKey, publicKey } = generateKeyPairSync("rsa", { modulusLength: 2048 });
 const account = { client_email: "x@y.iam.gserviceaccount.com", private_key: privateKey.export({ type: "pkcs8", format: "pem" }).toString() };

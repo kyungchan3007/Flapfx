@@ -1,6 +1,7 @@
 // AI 답변 인용 측정 — 응답에서 출처 주소를 골라 우리 사이트(Flapfx · flapfx.com)가 나왔는지 · SQL (GitHub Actions 가 scripts/geo-ask.ts 로 부름 · Worker 묶음에 들어가지 않음 · 작업 0139)
 //   응답은 외부 데이터 — 주소의 도메인만 보고, 본문 글은 저장하지도 지시로 따르지도 않음
 import type Anthropic from "@anthropic-ai/sdk";
+import { sqlText } from "../../../shared/plain/sql.ts";
 
 export const ENGINES = ["claude", "openai", "perplexity"] as const;
 export type Engine = (typeof ENGINES)[number];
@@ -59,15 +60,13 @@ export function perplexityHit(json: unknown): Hit {
   return { cited: anyOurSite(cited), found: anyOurSite(found) || anyOurSite(cited) };
 }
 
-const text = (v: string) => `'${v.replace(/'/g, "''")}'`;
-
 /** 그날 · 그 서비스 기록을 바꿔 넣는 SQL — 같은 날 다시 돌려도 한 줄씩 · 90일 지난 기록은 지움 */
 export function answersSql(rows: AnswerRow[], keepFrom: string): string {
-  const lines = [`DELETE FROM geo_answers WHERE day < ${text(keepFrom)};`];
+  const lines = [`DELETE FROM geo_answers WHERE day < ${sqlText(keepFrom)};`];
   for (const r of rows) {
     if (!ENGINES.includes(r.engine) || !/^\d{4}-\d{2}-\d{2}$/.test(r.day) || !/^[a-z0-9]{1,8}$/.test(r.question)) continue;
     lines.push(
-      `INSERT INTO geo_answers (day, engine, question, status, cited, found) VALUES (${text(r.day)}, ${text(r.engine)}, ${text(r.question)}, ${text(r.status === "ok" ? "ok" : "error")}, ${r.cited ? 1 : 0}, ${r.found ? 1 : 0}) ON CONFLICT (day, engine, question) DO UPDATE SET status = excluded.status, cited = excluded.cited, found = excluded.found;`,
+      `INSERT INTO geo_answers (day, engine, question, status, cited, found) VALUES (${sqlText(r.day)}, ${sqlText(r.engine)}, ${sqlText(r.question)}, ${sqlText(r.status === "ok" ? "ok" : "error")}, ${r.cited ? 1 : 0}, ${r.found ? 1 : 0}) ON CONFLICT (day, engine, question) DO UPDATE SET status = excluded.status, cited = excluded.cited, found = excluded.found;`,
     );
   }
   return `${lines.join("\n")}\n`;

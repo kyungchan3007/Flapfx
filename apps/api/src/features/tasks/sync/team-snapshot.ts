@@ -2,6 +2,9 @@
 // 이슈 본문 · 브랜치 이름은 남이 쓴 글일 수 있는 **데이터**: 체크 항목의 굵은 머리만 뽑고 · 길이를 제한하고 · SQL 에는 이스케이프해서 넣는다
 // 이 파일은 의존성 없이 (node --experimental-strip-types 로 바로 돌림)
 import type { GateRuns } from "@hav/shared/tasks";
+import { snapshotRowSql, sqlText } from "../../../shared/plain/sql.ts";
+import { median } from "../../../shared/plain/stats.ts";
+import { cleanText } from "../../../shared/plain/text.ts";
 
 export type TodayItem = { done: boolean; head: string };
 
@@ -12,7 +15,6 @@ const MAX_BRANCH = 100;
 const MAX_RUNS = 20;
 const MAX_FAILED = 3;
 
-const clean = (s: string) => s.replace(/[\u0000-\u001f\u007f]+/g, " ").replace(/\s+/g, " ").trim();
 const ISSUE_URL = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/issues\/\d+$/;
 const PULL_URL = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/pull\/\d+$/;
 const RUN_URL = /^https:\/\/github\.com\/[\w.-]+\/[\w.-]+\/actions\/runs\/\d+$/;
@@ -41,7 +43,7 @@ export function parseTodayItems(body: string): TodayItem[] {
   for (const line of String(body ?? "").split(/\r?\n/)) {
     const m = /^\s*[-*]\s+\[([ xX])\]\s+\*\*(.+?)\*\*/.exec(line);
     if (!m) continue;
-    const head = clean(m[2]).replace(/\s*[:：]$/, "").slice(0, MAX_HEAD).trim();
+    const head = cleanText(m[2]).replace(/\s*[:：]$/, "").slice(0, MAX_HEAD).trim();
     if (!head) continue;
     items.push({ done: m[1] !== " ", head });
     if (items.length >= MAX_ITEMS) break;
@@ -60,7 +62,7 @@ export function pickTodayIssue(items: unknown[]): { number: number; title: strin
     const { number, title, html_url: url, author_association: who, body, pull_request: pr } = raw;
     if (pr || who !== "OWNER" || typeof number !== "number" || typeof title !== "string" || !title.startsWith("오늘 할 일 ")) continue;
     if (typeof url !== "string" || !ISSUE_URL.test(url)) continue;
-    if (best === null || number > best.number) best = { number, title: clean(title).slice(0, MAX_TITLE), url, body: typeof body === "string" ? body : "" };
+    if (best === null || number > best.number) best = { number, title: cleanText(title).slice(0, MAX_TITLE), url, body: typeof body === "string" ? body : "" };
   }
   return best;
 }
@@ -69,13 +71,6 @@ const seconds = (r: Obj): number | null => {
   const a = Date.parse(String(r.run_started_at));
   const b = Date.parse(String(r.updated_at));
   return Number.isNaN(a) || Number.isNaN(b) || b < a ? null : (b - a) / 1000;
-};
-
-const median = (xs: number[]): number | null => {
-  if (xs.length === 0) return null;
-  const s = [...xs].sort((a, b) => a - b);
-  const mid = s.length >> 1;
-  return s.length % 2 ? s[mid] : (s[mid - 1] + s[mid]) / 2;
 };
 
 /** 끝난(통과 · 실패) 최근 20번의 요약 — 취소 · 건너뜀 · 도는 중은 뺌 · 입력은 최근부터 · 없으면 null */
@@ -88,7 +83,7 @@ export function summarizeRuns(runs: unknown[], prByBranch: Record<string, { numb
     if (failed.length >= MAX_FAILED) break;
     const runUrl = r.html_url;
     if (typeof runUrl !== "string" || !RUN_URL.test(runUrl)) continue;
-    const branch = clean(String(r.head_branch ?? "")).slice(0, MAX_BRANCH);
+    const branch = cleanText(String(r.head_branch ?? "")).slice(0, MAX_BRANCH);
     const own = Array.isArray(r.pull_requests) && isObj(r.pull_requests[0]) && Number.isInteger(r.pull_requests[0].number) && (r.pull_requests[0].number as number) > 0 ? (r.pull_requests[0].number as number) : null;
     const found = Object.hasOwn(prByBranch, branch) ? prByBranch[branch] : undefined;
     let prNumber: number | null = null;
@@ -113,14 +108,8 @@ export function summarizeRuns(runs: unknown[], prByBranch: Record<string, { numb
   };
 }
 
-const q = (v: string) => `'${v.replace(/'/g, "''")}'`;
-
 /** 저장 SQL — 값이 null 이면 그 key 줄을 지움(받지 못한 자료를 옛 값으로 두지 않음) · 아니면 JSON 으로 바꿔 넣음 · 한 문장이 한 줄 */
 export function snapshotSql(entries: { key: "today-issue" | "gate-runs"; value: unknown }[], syncedAt: string): string {
-  const lines = entries.map((e) =>
-    e.value === null
-      ? `DELETE FROM team_snapshots WHERE key = ${q(e.key)};`
-      : `INSERT OR REPLACE INTO team_snapshots (key, body, synced_at) VALUES (${q(e.key)}, ${q(JSON.stringify(e.value))}, ${q(syncedAt)});`,
-  );
+  const lines = entries.map((e) => (e.value === null ? `DELETE FROM team_snapshots WHERE key = ${sqlText(e.key)};` : snapshotRowSql("REPLACE", e.key, e.value, syncedAt)));
   return `${lines.join("\n")}\n`;
 }

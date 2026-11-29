@@ -21,9 +21,10 @@
 import { CLICK_EVENT_NAMES, CLICK_EVENTS_SINCE } from "@hav/shared/click-events";
 import { Ga4Report } from "@hav/shared/ga4";
 import { describe, expect, it } from "vitest";
-import { clickRows, clickSnapshot, clickSql, parseClicks } from "./clicks";
+import { parseClicks } from "../snapshots";
+import { clickRows, clickSnapshot, clickSql } from "./clicks";
 import { rangeEndingOn } from "./engagement";
-import { ga4Report } from "./summary";
+import { ga4Report } from "../summary";
 
 type Row = { dims: string[]; mets: string[] };
 const api = (rows: Row[], dimNames = ["date", "eventName"], metNames = ["eventCount", "totalUsers"]) => ({

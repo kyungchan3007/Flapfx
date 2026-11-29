@@ -1,7 +1,7 @@
 import { TasksSummary } from "@hav/shared/tasks";
 import { describe, expect, it } from "vitest";
 import { summarize } from "./summary";
-import { splitTitle, toRows, toSql } from "./sync";
+import { splitTitle, toRows, toSql } from "./sync/items";
 
 const U = "https://github.com/kyungchan3007/harness-auto-web";
 // 실제 이슈 목록 모양 (2026-10-28 gh api 결과 일부)

@@ -15,7 +15,7 @@
 // packages/shared/src/contracts/tasks.ts — TodayIssue · GateRuns 계약 · TasksSummary 에 today · gate (기본 null)
 import { GateRuns, TasksSummary, TodayIssue } from "@hav/shared/tasks";
 import { describe, expect, it } from "vitest";
-import { summarize } from "./summary";
+import { summarize } from "../summary";
 import { parseTodayItems, pickTodayIssue, snapshotSql, summarizeRuns } from "./team-snapshot";
 
 const U = "https://github.com/kyungchan3007/agents-auto-web";
