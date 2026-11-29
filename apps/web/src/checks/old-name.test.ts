@@ -18,9 +18,9 @@ const SKIP_PREFIX: Record<string, string> = {
 const SKIP_FILES: Record<string, string> = {
   "apps/web/src/checks/old-name.test.ts": "이 검사 파일 자신 (설명 글에 옛 이름을 적음)",
   "apps/api/src/features/geo/questions.ts": "1 · 2판 질문 문구(지난 기록을 그때 문구로 읽을 때 씀 · 2026-11-17 이전 Tripfx 시기)",
-  "apps/api/src/features/geo/ask.test.ts": "위 지난 질문 문구와 판정 주소(옛 tripfx.pages.dev 는 우리 사이트가 아님)를 확인하는 테스트",
-  "apps/api/src/features/geo/gsc.ts": "Search Console 속성 주소(옛 Pages 주소) — 새 주소 속성 등록은 사람이 정할 일이라 바꾸지 않음",
-  "apps/api/src/features/geo/gsc.test.ts": "위 Search Console 자료(옛 주소)를 읽는 테스트",
+  "apps/api/src/features/geo/sync/ask.test.ts": "위 지난 질문 문구와 판정 주소(옛 tripfx.pages.dev 는 우리 사이트가 아님)를 확인하는 테스트",
+  "apps/api/src/features/geo/sync/gsc.ts": "Search Console 속성 주소(옛 Pages 주소) — 새 주소 속성 등록은 사람이 정할 일이라 바꾸지 않음",
+  "apps/api/src/features/geo/sync/gsc.test.ts": "위 Search Console 자료(옛 주소)를 읽는 테스트",
   "apps/admin/src/features/geo/common/geo-view.ts": "질문 판 표시 '1판 · Tripfx' · '2판 · Tripfx' (지난 기록을 보여 주는 글)",
   "apps/admin/src/features/geo/common/geo-view.test.ts": "위 판 표시 · 지난 측정 기록 예시",
   "apps/admin/src/features/geo/common/geo-detail.test.ts": "위 판 표시 테스트",

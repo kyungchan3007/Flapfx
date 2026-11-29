@@ -21,7 +21,7 @@ export const STORY_STEPS: readonly StoryStep[] = [
       { text: "한국수출입은행 환율을 평일 12:00에 받고, 실패하면 13:30 · 15:00에 다시 받습니다.", source: "docs/domain/fx.md" },
       { text: "관세청 과세환율은 주 1회 받고, 이미 받은 주는 건너뜁니다.", source: "#178" },
       { text: "통계청 항공료 · 단체여행 지수와 한국은행 수입물가지수는 매달 최근 24개월을 다시 받습니다.", source: "#179 · #181" },
-      { text: "세계은행 물가 지표가 API에서 빠져 계산식을 바꿨습니다.", source: "apps/api/src/features/prices/worldbank.ts" },
+      { text: "세계은행 물가 지표가 API에서 빠져 계산식을 바꿨습니다.", source: "apps/api/src/features/prices/sources/worldbank.ts" },
       { text: "받은 응답은 형식을 검사해 짐바브웨 물가 0.0003 오류를 걸러 냈습니다.", source: "작업 0035" },
     ],
   },

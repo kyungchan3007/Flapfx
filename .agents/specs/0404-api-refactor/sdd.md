@@ -118,6 +118,9 @@ apps/api/src/
 
 ## 계획 밖 변경 이유
 <!-- 경고가 뜬 파일과 이유: - path/to/file — 이유 -->
+- apps/web/src/checks/old-name.test.ts: 옛 이름 검사의 "빼는 파일" 목록이 옮긴 geo 파일(`ask.test` · `gsc` · `gsc.test`)의 옛 경로를 적고 있어 CI gate 가 실패했습니다. 새 경로(`geo/sync/`)로 고쳤습니다.
+- apps/admin/src/features/log/story/story.ts: 작업실 이야기의 출처 표기가 `prices/worldbank.ts` 옛 경로였습니다. `prices/sources/worldbank.ts` 로 고쳤습니다(화면 글 한 줄).
+- apps/admin/e2e/traffic.spec.ts · apps/web/src/features/flights/graph/flights-graph-view.ts: 주석 안의 옛 경로만 고쳤습니다.
 
 ## 위험
 - 스크립트가 node 로 시작하지 못할 수 있습니다(0325 와 같은 사고).
