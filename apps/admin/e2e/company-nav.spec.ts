@@ -250,16 +250,16 @@ test.describe("첫 프레임부터 끝 모양 — /session 이 늦어도 메뉴 
         w.__fr.push({
           t: Math.round(performance.now() - t0),
           n: links.length,
-          firstX: Math.round((first?.x ?? -1) * 2) / 2,
-          firstY: Math.round(((first?.y ?? -1) + scrollY) * 2) / 2,
-          lastBottom: Math.round(((last?.bottom ?? -1) + scrollY) * 2) / 2,
-          footY: phone ? -1 : Math.round(((foot?.y ?? -1) + scrollY) * 2) / 2,
-          mainY: Math.round((main.y + scrollY) * 2) / 2,
-          mainX: Math.round(main.x * 2) / 2,
-          topH: Math.round((top?.height ?? -1) * 2) / 2,
-          noteY: note && !phone ? Math.round((note.y + scrollY) * 2) / 2 : -1, // 휴대폰은 본문 맨 아래라 아래 내용이 늦게 늘면 따라 내려감(문구 탓이 아님) — 넓은 화면 사이드만 잼
-          noteH: note ? Math.round(note.height * 2) / 2 : -1,
-          logoutY: logout ? Math.round((logout.y + scrollY) * 2) / 2 : -1,
+          firstX: Math.round((first?.x ?? -1) * 100) / 100,
+          firstY: Math.round(((first?.y ?? -1) + scrollY) * 100) / 100,
+          lastBottom: Math.round(((last?.bottom ?? -1) + scrollY) * 100) / 100,
+          footY: phone ? -1 : Math.round(((foot?.y ?? -1) + scrollY) * 100) / 100,
+          mainY: Math.round((main.y + scrollY) * 100) / 100,
+          mainX: Math.round(main.x * 100) / 100,
+          topH: Math.round((top?.height ?? -1) * 100) / 100,
+          noteY: note && !phone ? Math.round((note.y + scrollY) * 100) / 100 : -1, // 휴대폰은 본문 맨 아래라 아래 내용이 늦게 늘면 따라 내려감(문구 탓이 아님) — 넓은 화면 사이드만 잼
+          noteH: note ? Math.round(note.height * 100) / 100 : -1,
+          logoutY: logout ? Math.round((logout.y + scrollY) * 100) / 100 : -1,
         });
       }
       if (!w.__stop) requestAnimationFrame(tick);
@@ -273,6 +273,21 @@ test.describe("첫 프레임부터 끝 모양 — /session 이 늦어도 메뉴 
     return page.evaluate(() => (window as unknown as { __fr: Record<string, number>[] }).__fr);
   };
   const sig = (f: Record<string, number>) => JSON.stringify({ n: f.n, firstX: f.firstX, firstY: f.firstY, lastBottom: f.lastBottom, footY: f.footY, mainY: f.mainY, mainX: f.mainX, topH: f.topH, noteBottom: f.noteY < 0 ? -1 : f.noteY + f.noteH, logoutY: f.logoutY });
+  // 작업 0408 — 자리 비교는 '0.5px 반올림 뒤 같은 값 집합' 대신 항목마다 최대 − 최소 ≤ 0.25px (lead 결정)
+  //   이유: 반올림 비교는 경계에서 0.05px 만 움직여도 0.5px 로 뒤집혀 실패하고, 경계 밖에선 최대 0.5px 차이를 놓침 · 0.25px 기준이 더 엄격하며 1px 이상 실제 이동은 계속 실패
+  //   CI 는 글꼴을 처음 받아 글꼴 교체 때의 서브픽셀 차이(한글 낱말 폭 비 · 0.1px 안팎)가 남을 수 있음 — 눈에 보이지 않는 크기
+  const TOL = 0.25;
+  const KEYS = ["firstX", "firstY", "lastBottom", "footY", "mainY", "mainX", "topH", "noteBottom", "logoutY"] as const;
+  const spreads = (fr: Record<string, number>[]) =>
+    KEYS.map((k) => {
+      const v = fr.map((f) => (k === "noteBottom" ? (f.noteY < 0 ? -1 : f.noteY + f.noteH) : (f[k] as number)));
+      return { k, min: Math.min(...v), max: Math.max(...v) };
+    });
+  const stillMsg = (label: string, fr: Record<string, number>[]) => `${label}: 항목마다 최대 − 최소가 ${TOL}px 를 넘음 (프레임 ${fr.length}개) — ${spreads(fr).map((d) => `${d.k} ${d.min}~${d.max}(${Math.round((d.max - d.min) * 100) / 100})`).join(" · ")}`;
+  const expectStill = (fr: Record<string, number>[], label: string) => {
+    expect(new Set(fr.map((f) => f.n)).size, `${label}: 보이는 메뉴 수가 프레임마다 달라짐`).toBe(1);
+    expect(spreads(fr).filter((d) => d.max - d.min > TOL), stillMsg(label, fr)).toEqual([]);
+  };
 
   for (const [who, want] of [["회사", 2], ["owner", 6]] as const) {
     for (const delay of [1500, 0]) {
@@ -287,8 +302,7 @@ test.describe("첫 프레임부터 끝 모양 — /session 이 늦어도 메뉴 
         await page.waitForTimeout(delay + 900);
         const fr = await frames(page);
         expect(fr.length, "기록한 프레임 수").toBeGreaterThan(20);
-        const sigs = new Set(fr.map(sig));
-        expect([...sigs], `프레임마다 메뉴 · 본문 자리가 달라짐(처음 3가지 · 프레임 ${fr.length}개): ${[...sigs].slice(0, 3).join(" | ")}`).toHaveLength(1);
+        expectStill(fr, `${who} · /session ${delay}ms`);
         expect(fr[0]?.n, `${who}: 첫 프레임 보이는 메뉴 링크 수`).toBe(want);
         expect(Math.max(...fr.map((f) => f.n)), "가장 많았던 수").toBe(want);
         expect(Math.min(...fr.map((f) => f.n)), "가장 적었던 수").toBe(want);
@@ -304,7 +318,7 @@ test.describe("첫 프레임부터 끝 모양 — /session 이 늦어도 메뉴 
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.waitForTimeout(1200);
     const fr = await frames(page);
-    expect(new Set(fr.map(sig)).size).toBe(1);
+    expectStill(fr, "/session 실패");
     expect(fr[0]?.n).toBe(2);
   });
 
@@ -325,10 +339,7 @@ test.describe("첫 프레임부터 끝 모양 — /session 이 늦어도 메뉴 
       await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
       await page.waitForTimeout(2600);
       const fr = await frames(page);
-      const xs = [...new Set(fr.map((f) => f.firstX))];
-      expect(xs, `첫 링크 x 가 프레임마다 달라짐(글꼴 교체): ${xs.join(" → ")}`).toHaveLength(1);
-      const sigs = new Set(fr.map(sig));
-      expect([...sigs], `메뉴 · 본문 자리가 달라짐: ${[...sigs].slice(0, 3).join(" | ")}`).toHaveLength(1);
+      expectStill(fr, `${who} · 글꼴 1.5초 지연`);
     });
   }
 
@@ -475,7 +486,7 @@ test.describe("채용 담당자 안내 글 (작업 0403 추가 지시)", () => {
         const phone = getComputedStyle(document.querySelector("header.adm-mtop") ?? document.body).display !== "none";
         const main = document.querySelector("main")?.getBoundingClientRect();
         const nav = document.querySelector("aside.adm-side .adm-nav.foot a, header.adm-mtop")?.getBoundingClientRect();
-        if (main && main.height > 0) w.__nf.push(JSON.stringify([note ? (phone ? 1 : Math.round((note.bottom + scrollY) * 2) / 2) : -1, Math.round((main.y + scrollY) * 2) / 2, Math.round((nav?.y ?? -1) * 2) / 2]));
+        if (main && main.height > 0) w.__nf.push(JSON.stringify([note ? (phone ? 1 : Math.round((note.bottom + scrollY) * 100) / 100) : -1, Math.round((main.y + scrollY) * 100) / 100, Math.round((nav?.y ?? -1) * 100) / 100]));
         if (!w.__stop) requestAnimationFrame(tick);
       };
       requestAnimationFrame(tick);
@@ -489,7 +500,10 @@ test.describe("채용 담당자 안내 글 (작업 0403 추가 지시)", () => {
       return (window as unknown as { __nf: string[] }).__nf;
     });
     expect(fr.length).toBeGreaterThan(20);
-    expect([...new Set(fr)], "문구 아래 끝 · 본문 · 메뉴 자리가 프레임마다 같음").toHaveLength(1);
+    const rows = fr.map((x) => JSON.parse(x) as number[]);
+    const names = ["문구 아래 끝", "본문 위", "메뉴 위"];
+    const sp = names.map((n, i) => ({ n, min: Math.min(...rows.map((r) => r[i] as number)), max: Math.max(...rows.map((r) => r[i] as number)) }));
+    expect(sp.filter((d) => d.max - d.min > TOL), `프레임마다 자리가 ${TOL}px 넘게 달라짐 — ${sp.map((d) => `${d.n} ${d.min}~${d.max}(${Math.round((d.max - d.min) * 100) / 100})`).join(" · ")}`).toEqual([]);
     expect(JSON.parse(fr[0] as string)[0], "첫 프레임부터 문구가 있음").toBeGreaterThan(0);
     // 참고: 문구 글 자체의 줄 수는 글꼴 로딩 뒤 3 → 4줄로 바뀔 수 있어(로그아웃 위에 붙어 위쪽만 늘어남) 위 끝 · 높이는 같다고 보지 않고, 아래 끝(로그아웃 위) · 본문 · 메뉴 자리가 같은지만 봄
   });
