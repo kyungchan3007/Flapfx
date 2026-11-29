@@ -10,6 +10,9 @@
 import { type Page, expect, test } from "@playwright/test";
 import { companySession, hydrated, mockGeo, ownerSession } from "./helpers";
 
+/** 자리 비교 허용 오차(px) — 항목마다 최대 − 최소 (작업 0408) */
+const TOL = 0.25;
+
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 820;
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 /** 지금 화면 폭에 맞는 어드민 메뉴(넓은 화면 사이드 · 휴대폰 위) — 숨겨진 링크(display none)는 role 조회에서 빠짐 */
@@ -276,7 +279,6 @@ test.describe("첫 프레임부터 끝 모양 — /session 이 늦어도 메뉴 
   // 작업 0408 — 자리 비교는 '0.5px 반올림 뒤 같은 값 집합' 대신 항목마다 최대 − 최소 ≤ 0.25px (lead 결정)
   //   이유: 반올림 비교는 경계에서 0.05px 만 움직여도 0.5px 로 뒤집혀 실패하고, 경계 밖에선 최대 0.5px 차이를 놓침 · 0.25px 기준이 더 엄격하며 1px 이상 실제 이동은 계속 실패
   //   CI 는 글꼴을 처음 받아 글꼴 교체 때의 서브픽셀 차이(한글 낱말 폭 비 · 0.1px 안팎)가 남을 수 있음 — 눈에 보이지 않는 크기
-  const TOL = 0.25;
   const KEYS = ["firstX", "firstY", "lastBottom", "footY", "mainY", "mainX", "topH", "noteBottom", "logoutY"] as const;
   const spreads = (fr: Record<string, number>[]) =>
     KEYS.map((k) => {
