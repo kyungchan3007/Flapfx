@@ -137,4 +137,19 @@ apps/api/src/
   - 예약 실행은 `scheduled*.test.ts` 로 확인합니다.
 
 ## 계획과 달라진 점
-<!-- 구현하며 바뀐 결정과 이유 (끝나고 채움) -->
+- **요청 쪽 잘못은 400 그대로 (동작 하나 바뀜)**
+  - 접속 기록 라우트를 `validate("json")` 로 바꾸다가 발견했습니다. JSON 이 아닌 본문이 오면 Hono 검사기가 400 예외를 던지는데, `index.ts` 의 공통 처리기가 이것을 500 으로 바꾸고 있었습니다.
+  - 이미 `validate("json")` 을 쓰던 `POST /activity` 도 같은 문제(500)가 있었습니다.
+  - 처리기가 400대 예외는 `ApiError` 모양 400 으로 돌려주게 고쳤습니다. 테스트를 더했습니다(`index.test.ts`).
+- **`src/db/` 는 자리 유지:** `schema.ts` 가 보호 파일이라 옮기지 않았습니다. `chunk.ts` · `snapshot-keys.ts` 도 그 옆에 두었습니다.
+- **`AppType` 내보내기 지움:** Hono RPC 를 쓰지 않는다는 문서 결정(작업 0035)과 맞지 않았고, 쓰는 곳도 없었습니다.
+- **오류 이름 유지:** 하나로 합친 `SourceError` 가 출처별 이름(`KcsError` · `KosisError` · `EcosError` · `AirfareError`)을 그대로 가집니다. 실행 기록 메시지 글이 바뀌지 않습니다.
+- **글 정리 도구는 한 가지만 합침:**
+  - tasks 의 `cleanText` 만 공통으로 옮겼습니다.
+  - ga4 의 `textOf`(제어 문자를 한 글자씩 바꿈)와 gsc 의 `clean`(공백을 합치지 않음)은 결과가 달라서 그대로 두었습니다.
+- **테스트 기대 바꾼 곳:** 동작 기대는 그대로입니다. 바뀐 것은 가져오는 경로 · 이름뿐입니다.
+  - `KcsError` 등 → `SourceError`
+  - `readAirfareCalendar` → `calendarOf(latestCalendarRows())`
+  - `reasonOf` → `sourceCode`
+  - `CustomsResult` → `IndicatorResult`
+  - 예약 테스트를 `scheduled/` 로 옮기면서 파일 이름도 바꿨습니다.

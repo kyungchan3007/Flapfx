@@ -212,3 +212,4 @@
 | 0401 | main 반영 #478 전체 e2e 실패 고치기: 바닥 띠 초점 고리 · 옛 기대값 · 띠 영향 (Quick · develop 머지까지) | builder ∥ test | 머지됨 | task/0401-main-e2e-fix | shared/ticker/ticker.css · tokens.css(고리 토큰) · e2e 9개 |
 | 0402 | main 반영 #478 남은 실패: 390px 홈 hero 높이 7초 안 48px 변화 원인 찾기 · 고치기 (Quick · develop 머지까지) | test → builder | 머지됨 | task/0402-hero-height | home/hero/hero.css |
 | 0403 | 회사 링크 어드민: 안내 창 없애기 · GEO 측정 · 만드는 방식 두 화면만(메뉴 · 서버 막기 · 첫 화면 /geo) (Full · develop 머지까지 · admin ff 는 claude-desktop) | builder ∥ test | PR 열림 | task/0403-admin-token-nav | apps/admin/worker/** · apps/admin/src/shared/{gate,ui/shell,nav}/** · apps/admin/e2e/** |
+| 0404 | 백엔드 구조 정리: 스크립트용 sync/ · 공통 도구 shared/plain · 수집 공통 shared/collect · 출처 sources/ · 예약 실행 scheduled/ · 인증 한 곳 · store 계산 분리 · 경계 검사 (Full · 동작 그대로 · JSON 아닌 본문 400) | claude-desktop | PR 열림 | task/0404-api-refactor | apps/api/src/** · apps/api/scripts/** · docs/architecture.md |
