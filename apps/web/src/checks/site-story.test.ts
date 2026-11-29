@@ -23,11 +23,12 @@ function sources(dir: string): string[] {
 }
 
 
-describe("README.md — 기존 형식 유지 (다른 저장소와 같은 구성)", () => {
+// 작업 0405 — 사용자가 쓴 시안으로 README 구성을 바꿈 (소개 · 주요 기능(GIF) · 기술 스택 · 아키텍처 · 트러블슈팅(접기))
+describe("README.md — 사용자 시안 구성 유지 (작업 0405)", () => {
   const readme = read(join(ROOT, "README.md"));
 
-  it("기존 구성 그대로 — 학습 주제 · 세부 내용(접기) · 아키텍처 · 기술 스택 · 폴더 구조", () => {
-    for (const h of ["## 학습 주제", "## 세부 내용", "## 🏗️ 아키텍처", "## 🧰 기술 스택", "## 폴더 구조"]) expect(readme, h).toContain(h);
+  it("구성 — 프로젝트 소개 · 주요 기능 · 기술 스택 · 아키텍처 · 트러블슈팅(접기) · 폴더 구조", () => {
+    for (const h of ["## 1. 프로젝트 소개", "## 2. 주요 기능", "## 3. 기술 스택", "## 4. 아키텍처", "## 5. 트러블슈팅", "폴더 구조"]) expect(readme, h).toContain(h);
     expect(readme).toMatch(/<details>/);
   });
 
@@ -36,8 +37,8 @@ describe("README.md — 기존 형식 유지 (다른 저장소와 같은 구성)
     expect(readme).toMatch(/Herdr/);
   });
 
-  it("새 디자인 화면 소개 (docs/images/screens/)", () => {
-    expect(readme).toMatch(/docs\/images\/screens\/home\.png/);
+  it("주요 기능은 움직이는 화면으로 소개 (docs/images/screens/*.gif)", () => {
+    for (const g of ["home", "currency", "calc", "flights", "prices-budget", "prices-route"]) expect(readme, g).toContain(`docs/images/screens/${g}.gif`);
   });
 
   it("사이트 주소 · 어드민 주소는 싣지 않음 (전용 링크로만 열람 · 작업 0333)", () => {

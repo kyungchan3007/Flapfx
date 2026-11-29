@@ -30,11 +30,4 @@ describe("GitHub Actions 워크플로 이름", () => {
 });
 
 // 작업실 "자동 검사 (main)" 카드 연결 검사는 apps/admin/src/features/log/status/status-view.test.ts (작업 0312)
-describe("README", () => {
-
-  it("README 에 자동으로 도는 일 목록 · 워크플로 파일 이름이 모두 나옴", () => {
-    const readme = readFileSync(join(ROOT, "README.md"), "utf8");
-    expect(readme).toContain("자동으로 도는 일");
-    expect(files.filter((f) => !readme.includes(f))).toEqual([]);
-  });
-});
+// README 의 "자동으로 도는 일" 목록 검사는 뺌: 작업 0405 에서 사용자가 README 구성을 새로 정하며 그 목록을 싣지 않기로 함
