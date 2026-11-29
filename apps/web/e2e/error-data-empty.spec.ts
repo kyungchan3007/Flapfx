@@ -71,6 +71,8 @@ test.describe("자료를 받지 못한 빌드 (작업 0407)", () => {
     await page.goto("/calc");
     await expect(tid(page, "data-empty").first()).toBeVisible();
     expect(await text(page)).not.toMatch(TECH);
+    // 스크립트 데이터(client 컴포넌트 props)까지 포함한 HTML 전체에도 기술 이유가 없음 (e0361149 — 환율에서 reason 을 뺌)
+    expect(await page.content(), "HTML 전체").not.toMatch(/연결 실패|시간 초과|HTTP \d{3}|응답 모양이 다름|"reason"/);
   });
 
   test("DataEmpty 가 들어가도 아래 요소가 움직이지 않음 — 빌드 때 정해지는 자리라 시간이 지나도 같은 위치", async ({ page }) => {
