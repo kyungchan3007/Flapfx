@@ -9,7 +9,8 @@ import { validate } from "../../shared/http/validate";
 import { changesOf } from "./changes";
 import { collectDay } from "./collect/collect";
 import { ensureToday } from "./collect/ensure";
-import { d1RateStore, fallbackDate, hasOfficialRates, hasRates, lastFxRunAt, latestRates, rateHistory, ratesSince } from "./store";
+import { ensureDeps } from "./deps";
+import { d1RateStore, latestRates, rateHistory, ratesSince } from "./store";
 
 export const fxRoutes = new Hono<{ Bindings: Env }>()
   .get("/latest", cached(), async (c) => {
@@ -32,16 +33,7 @@ export const fxRoutes = new Hono<{ Bindings: Env }>()
   })
   // 오늘 환율이 없으면 수집 — 예약(cron)이 안 돌아도 GitHub Actions 가 불러 메움 (작업 0106) · 토큰 없이 · 20분에 한 번까지
   .post("/ensure-today", async (c) => {
-    const db = c.env.DB;
-    const r = await ensureToday({
-      store: d1RateStore(db),
-      hasRates: (date) => hasRates(db, date),
-      hasOfficialRates: (date) => hasOfficialRates(db, date),
-      fallbackDate: (today) => fallbackDate(db, today),
-      lastRunAt: () => lastFxRunAt(db),
-      koreaeximKey: c.env.KOREAEXIM_KEY,
-      deployHook: c.env.PAGES_DEPLOY_HOOK,
-    });
+    const r = await ensureToday(ensureDeps(c.env));
     // 결과에는 출처 메시지를 넣지 않음 (공개 경로)
     return c.json(r.done && !r.skipped ? { done: true, status: r.status, rows: r.rows, rebuild: r.rebuild } : r, 200, { "cache-control": "no-store" });
   })

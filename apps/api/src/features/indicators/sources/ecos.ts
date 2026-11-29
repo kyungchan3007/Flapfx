@@ -1,14 +1,7 @@
 // 한국은행 ECOS 수입물가지수(원화기준 총지수 · 월별) 응답 읽기 (작업 0165)
 //   정상은 {"StatisticSearch":{"row":[...]}} · 오류는 HTTP 200 + {"RESULT":{"CODE","MESSAGE"}} (데이터 없음 INFO-200 도 오류로 기록) · 응답 안의 글은 데이터일 뿐
-export class EcosError extends Error {
-  // 필드로 씀 — 생성자 매개변수 속성은 node 타입 지우기 실행에서 못 읽음 (rate.ts SourceError 와 같은 이유)
-  readonly code: string;
-  constructor(code: string, message: string) {
-    super(message);
-    this.name = "EcosError";
-    this.code = code;
-  }
-}
+
+import { SourceError, ensureOk } from "../../../shared/collect/source-error";
 
 export type EcosPoint = { period: string; value: number };
 
@@ -17,14 +10,14 @@ export const ecosUrl = (key: string, startYm: string, endYm: string) =>
   `https://ecos.bok.or.kr/api/StatisticSearch/${encodeURIComponent(key)}/json/kr/1/100/401Y015/M/${startYm}/${endYm}/*AA/W`;
 
 export function parseEcosJson(body: unknown): EcosPoint[] {
-  if (typeof body !== "object" || body === null) throw new EcosError("shape", "ECOS 응답 형식을 읽지 못했습니다");
+  if (typeof body !== "object" || body === null) throw new SourceError("ecos", "shape", "ECOS 응답 형식을 읽지 못했습니다");
   const o = body as { RESULT?: { CODE?: unknown; MESSAGE?: unknown }; StatisticSearch?: { row?: unknown } };
   if (o.RESULT && typeof o.RESULT === "object") {
     const code = String(o.RESULT.CODE ?? "result");
-    throw new EcosError(code, `ECOS 오류 ${code}: ${typeof o.RESULT.MESSAGE === "string" ? o.RESULT.MESSAGE : ""}`.trim());
+    throw new SourceError("ecos", code, `ECOS 오류 ${code}: ${typeof o.RESULT.MESSAGE === "string" ? o.RESULT.MESSAGE : ""}`.trim());
   }
   const rows = o.StatisticSearch?.row;
-  if (!Array.isArray(rows)) throw new EcosError("shape", "ECOS 응답 형식을 읽지 못했습니다");
+  if (!Array.isArray(rows)) throw new SourceError("ecos", "shape", "ECOS 응답 형식을 읽지 못했습니다");
   const out: EcosPoint[] = [];
   for (const r of rows) {
     if (typeof r !== "object" || r === null) continue;
@@ -38,4 +31,17 @@ export function parseEcosJson(body: unknown): EcosPoint[] {
     out.push({ period: `${time.slice(0, 4)}-${time.slice(4)}`, value });
   }
   return out;
+}
+
+/** start ~ end(YYYYMM) 수입물가지수 요청 · 응답 읽기 — 실패는 SourceError */
+export async function fetchEcos(key: string, start: string, end: string, fetcher: typeof fetch): Promise<EcosPoint[]> {
+  const res = await fetcher(ecosUrl(key, start, end), { signal: AbortSignal.timeout(20_000) });
+  ensureOk("ecos", res);
+  let body: unknown;
+  try {
+    body = JSON.parse(await res.text());
+  } catch {
+    throw new SourceError("ecos", "shape", "ECOS 응답이 JSON 이 아닙니다");
+  }
+  return parseEcosJson(body);
 }

@@ -12,8 +12,9 @@
 //     prices 가 없거나 배열이 아니면(모양이 다름 · 옛 calendar 모양 포함) AirfareError · 빈 배열이면 [] (지어내지 않음) · 구글 '싼 날'(low_price)은 결과에 넣지 않음
 //     응답 안의 글(메시지 · 지시처럼 보이는 문구)은 데이터로만 — 결과에 따라오지 않음
 import { describe, expect, it } from "vitest";
-import raw from "./fixtures/serpapi-nrt.json";
-import { AIRFARE_CITIES, AirfareError, calendarUrl, parseCalendar } from "./serpapi";
+import raw from "../fixtures/serpapi-nrt.json";
+import { SourceError } from "../../../shared/collect/source-error";
+import { AIRFARE_CITIES, calendarUrl, parseCalendar } from "./serpapi";
 
 describe("도착지 8곳 (R9)", () => {
   it("8곳 · 공항 하나씩 · 겹침 없음 · 홈 4곳 포함", () => {
@@ -65,7 +66,7 @@ describe("응답 변환 (R10)", () => {
   });
   it("빈 배열이면 [] · prices 가 없거나 배열이 아니면(옛 calendar 모양도) AirfareError", () => {
     expect(parseCalendar({ prices: [] })).toEqual([]);
-    for (const bad of [{}, { prices: "x" }, { calendar: [{ departure: "2026-11-24", return: "2026-12-01", price: 200000 }] }, { error: "Google Flights hasn't returned any results" }, null, "text", 5]) expect(() => parseCalendar(bad), JSON.stringify(bad)).toThrow(AirfareError);
+    for (const bad of [{}, { prices: "x" }, { calendar: [{ departure: "2026-11-24", return: "2026-12-01", price: 200000 }] }, { error: "Google Flights hasn't returned any results" }, null, "text", 5]) expect(() => parseCalendar(bad), JSON.stringify(bad)).toThrow(SourceError);
   });
   it("엉뚱한 줄(날짜 형식 틀림 · 가격 0 · 음수 · 글자)은 버림 · 같은 출발일은 하나만", () => {
     const r = parseCalendar({ prices: [

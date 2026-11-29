@@ -2,13 +2,13 @@
 import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { clearApiCache } from "../../db/cache";
+import { chunks } from "../../db/chunk";
 import { runLog } from "../../db/runs";
 import { fxRates } from "../../db/schema";
 import type { RateStore } from "./collect/collect";
 import type { RateRow } from "./sources/rate";
 
-// D1 은 쿼리 하나에 바인딩 값 100개까지 → 8칸 × 12줄 = 96
-const CHUNK = 12;
+const COLUMNS = 8;
 
 export function d1RateStore(d1: D1Database): RateStore {
   const db = drizzle(d1);
@@ -16,8 +16,8 @@ export function d1RateStore(d1: D1Database): RateStore {
     ...runLog(db),
     async saveRates(rows: RateRow[]) {
       const official = rows.some((r) => r.source === "koreaexim");
-      for (let i = 0; i < rows.length; i += CHUNK) {
-        const q = db.insert(fxRates).values(rows.slice(i, i + CHUNK));
+      for (const part of chunks(rows, COLUMNS)) {
+        const q = db.insert(fxRates).values(part);
         await (official
           ? q.onConflictDoUpdate({
               target: [fxRates.date, fxRates.currency],

@@ -6,11 +6,12 @@ import { cached } from "../../db/cache";
 import type { Env } from "../../shared/env";
 import { validate } from "../../shared/http/validate";
 import { collectPriceLevels } from "./collect";
-import { d1PriceStore, relativeLevels } from "./store";
+import { relativeLevels } from "./levels";
+import { allLevels, d1PriceStore } from "./store";
 
 export const priceRoutes = new Hono<{ Bindings: Env }>()
   .get("/levels", validate("query", LevelsQuery), cached(), async (c) => {
-    const body: PriceLevels = await relativeLevels(c.env.DB, c.req.valid("query").base);
+    const body: PriceLevels = relativeLevels(c.req.valid("query").base, await allLevels(c.env.DB));
     return c.json(body);
   })
   .post("/collect", adminToken, async (c) => {

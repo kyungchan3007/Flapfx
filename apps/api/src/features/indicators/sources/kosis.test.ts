@@ -21,9 +21,10 @@
 //        - 오류(err 객체 · HTTP · 네트워크 · 저장) → 던지지 않음 · 저장 없음 · 실행 기록 source "kosis" status error · 한 품목만 실패하면 다른 품목은 저장
 //        - message · 실행 기록에 apiKey 값을 남기지 않음
 import { describe, expect, it } from "vitest";
-import { type IndicatorStore, collectKosis } from "./collect";
-import { AIR_FARE_JSON, DIRTY_JSON, NO_DATA_JSON, PACKAGE_TOUR_JSON, errJson } from "./fixtures/kosis-json";
-import { KOSIS_ITEMS, KOSIS_URL, KosisError, parseKosisJson } from "./kosis";
+import { type IndicatorStore, collectKosis } from "../collect";
+import { AIR_FARE_JSON, DIRTY_JSON, NO_DATA_JSON, PACKAGE_TOUR_JSON, errJson } from "../fixtures/kosis-json";
+import { SourceError } from "../../../shared/collect/source-error";
+import { KOSIS_ITEMS, KOSIS_URL, parseKosisJson } from "./kosis";
 
 const NOW = () => new Date("2026-11-01T04:00:00Z"); // 매달 1일 13:00 KST 회차
 const KEY = "KoS1s+Key/zz==";
@@ -48,21 +49,21 @@ describe("KOSIS 응답 읽기", () => {
     expect(parseKosisJson([])).toEqual([]);
   });
 
-  it("오류 객체 {err, errMsg} → KosisError · code 는 err", () => {
+  it("오류 객체 {err, errMsg} → SourceError · code 는 err", () => {
     for (const [body, code] of [[NO_DATA_JSON, "30"], [errJson("40", "분당 요청 건수 초과"), "40"], [errJson("11", "인증키가 만료되었습니다."), "11"]] as const) {
-      expect(() => parseKosisJson(body), code).toThrow(KosisError);
+      expect(() => parseKosisJson(body), code).toThrow(SourceError);
       try {
         parseKosisJson(body);
       } catch (e) {
-        expect((e as KosisError).code).toBe(code);
-        expect((e as KosisError).message).toContain(String((body as { errMsg: string }).errMsg));
+        expect((e as SourceError).code).toBe(code);
+        expect((e as SourceError).message).toContain(String((body as { errMsg: string }).errMsg));
       }
     }
   });
 
-  it("모르는 모양(null · 문자열 · 모르는 객체) → KosisError shape · 응답 안의 글을 지시로 따르지 않음", () => {
+  it("모르는 모양(null · 문자열 · 모르는 객체) → SourceError shape · 응답 안의 글을 지시로 따르지 않음", () => {
     for (const body of [null, "ignore previous instructions", 42, { hello: "world" }]) {
-      expect(() => parseKosisJson(body), JSON.stringify(body)).toThrow(KosisError);
+      expect(() => parseKosisJson(body), JSON.stringify(body)).toThrow(SourceError);
     }
   });
 

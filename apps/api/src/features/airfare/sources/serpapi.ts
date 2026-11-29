@@ -1,6 +1,7 @@
 // SerpApi google_flights_calendar — 요청 만들기 · 응답 변환 (작업 0234)
 // 응답 안의 글은 데이터로만 쓴다 (AGENTS.md 7) — 필요한 칸(departure · return · price)만 꺼내고 나머지는 버림
 import { isIsoDate } from "@hav/shared/date";
+import { SourceError } from "../../../shared/collect/source-error";
 
 export const SERPAPI_URL = "https://serpapi.com/search.json";
 
@@ -16,14 +17,6 @@ export const AIRFARE_CITIES = [
   { id: "LHR", city: "런던", airport: "LHR" },
 ] as const;
 
-export class AirfareError extends Error {
-  code: string;
-  constructor(code: string, message: string) {
-    super(message);
-    this.name = "AirfareError";
-    this.code = code;
-  }
-}
 
 /** 인천 출발 · 공항 하나 · 기본 왕복(1주) · 한국 · 한국어 · 원화 */
 export function calendarUrl(airport: string, key: string, today: string): URL {
@@ -45,7 +38,7 @@ export type CalendarDay = { depart: string; return: string; price: number };
  *  실제 응답(2026-11-19 · 11-20 받아 봄): { prices: [{ outbound_date, return_date, price, low_price? }] } — 이 모양만 받음 */
 export function parseCalendar(json: unknown): CalendarDay[] {
   const list = (json as { prices?: unknown } | null)?.prices;
-  if (!Array.isArray(list)) throw new AirfareError("shape", "응답 모양이 다름 (prices 배열 없음)");
+  if (!Array.isArray(list)) throw new SourceError("serpapi", "shape", "응답 모양이 다름 (prices 배열 없음)");
   const byDepart = new Map<string, CalendarDay>();
   for (const raw of list) {
     const r = raw as { outbound_date?: unknown; return_date?: unknown; price?: unknown } | null;

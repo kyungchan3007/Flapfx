@@ -3,9 +3,16 @@ import { eq } from "drizzle-orm";
 import type { DrizzleD1Database } from "drizzle-orm/d1";
 import { fetchRuns } from "./schema";
 
-export type RunFinish = { source: string; status: "ok" | "empty" | "error"; rows: number; message: string | null; finishedAt: string };
+export type RunStatus = "ok" | "empty" | "error";
+export type RunFinish = { source: string; status: RunStatus; rows: number; message: string | null; finishedAt: string };
 
-export function runLog(db: DrizzleD1Database) {
+/** 수집 저장소가 모두 가진 실행 기록 두 가지 — D1 구현은 runLog · 테스트는 메모리 */
+export type RunLog = {
+  startRun(source: string, startedAt: string): Promise<number>;
+  finishRun(id: number, r: RunFinish): Promise<void>;
+};
+
+export function runLog(db: DrizzleD1Database): RunLog {
   return {
     async startRun(source: string, startedAt: string) {
       const [row] = await db.insert(fetchRuns).values({ source, startedAt, status: "running" }).returning({ id: fetchRuns.id });

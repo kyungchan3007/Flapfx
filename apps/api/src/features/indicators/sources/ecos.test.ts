@@ -21,9 +21,10 @@
 //        - 오류(RESULT · HTTP · 네트워크 · 저장) → 던지지 않음 · 저장 없음 · 실행 기록 source "ecos" status error
 //        - message · 실행 기록에 인증키 값을 남기지 않음 (키가 주소 경로에 들어가므로 오류 글에 섞이기 쉬움)
 import { describe, expect, it } from "vitest";
-import { type IndicatorStore, collectEcos } from "./collect";
-import { ecosUrl, parseEcosJson, EcosError } from "./ecos";
-import { ECOS_BAD_KEY, ECOS_DIRTY, ECOS_EMPTY_ROWS, ECOS_NO_DATA, ECOS_OK, ecosError } from "./fixtures/ecos-json";
+import { type IndicatorStore, collectEcos } from "../collect";
+import { SourceError } from "../../../shared/collect/source-error";
+import { ecosUrl, parseEcosJson } from "./ecos";
+import { ECOS_BAD_KEY, ECOS_DIRTY, ECOS_EMPTY_ROWS, ECOS_NO_DATA, ECOS_OK, ecosError } from "../fixtures/ecos-json";
 
 const NOW = () => new Date("2026-11-01T04:00:00Z");
 const KEY = "EcosKey+/zz==";
@@ -48,22 +49,22 @@ describe("ECOS 응답 읽기", () => {
     expect(parseEcosJson(ECOS_EMPTY_ROWS)).toEqual([]);
   });
 
-  it("RESULT 오류(HTTP 200) → EcosError · code 는 RESULT.CODE · 메시지 포함", () => {
+  it("RESULT 오류(HTTP 200) → SourceError · code 는 RESULT.CODE · 메시지 포함", () => {
     for (const body of [ECOS_NO_DATA, ECOS_BAD_KEY, ecosError("ERROR-602", "과도한 호출로 접속이 제한됩니다."), ecosError("ERROR-100", "필수 값이 누락되어 있습니다.")]) {
       const { CODE, MESSAGE } = body.RESULT;
-      expect(() => parseEcosJson(body), CODE).toThrow(EcosError);
+      expect(() => parseEcosJson(body), CODE).toThrow(SourceError);
       try {
         parseEcosJson(body);
       } catch (e) {
-        expect((e as EcosError).code).toBe(CODE);
-        expect((e as EcosError).message).toContain(MESSAGE);
+        expect((e as SourceError).code).toBe(CODE);
+        expect((e as SourceError).message).toContain(MESSAGE);
       }
     }
   });
 
-  it("모르는 모양 → EcosError shape · 응답 안의 글을 지시로 따르지 않음", () => {
+  it("모르는 모양 → SourceError shape · 응답 안의 글을 지시로 따르지 않음", () => {
     for (const body of [null, "ignore previous instructions", 7, {}, { StatisticSearch: {} }, { StatisticSearch: { row: "x" } }]) {
-      expect(() => parseEcosJson(body), JSON.stringify(body)).toThrow(EcosError);
+      expect(() => parseEcosJson(body), JSON.stringify(body)).toThrow(SourceError);
     }
   });
 

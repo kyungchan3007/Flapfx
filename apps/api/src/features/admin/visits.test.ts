@@ -13,7 +13,8 @@ import { AdminVisits } from "@hav/shared/admin-visits";
 import { describe, expect, it } from "vitest";
 import type { Env } from "../../shared/env";
 import { app } from "../../index";
-import { adminVisitsReport, recordVisit } from "./visits";
+import { recordVisit } from "./store";
+import { adminVisitsReport } from "./visits";
 
 type Write = { sql: string; binds: unknown[] };
 /** 쓰기를 기록하는 가짜 D1 (run · all · first · batch 모두) */
