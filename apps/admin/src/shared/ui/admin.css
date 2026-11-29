@@ -227,10 +227,7 @@ html:not([data-viewer="owner"]) [data-owner-only] { display: none; }
   .adm-shell { display: block; }
   .adm-side { display: none; }
   .adm-mtop { display: flex; position: sticky; top: 0; z-index: 20; background: var(--a-panel); border-bottom: 1px solid var(--a-line); padding: 0 12px 0 16px; height: 52px; align-items: center; justify-content: space-between; gap: 8px; }
-  /* 휴대폰 위 띠(작업 0408): 로고 폭을 고정하고 메뉴는 그 옆에서 시작 — 글꼴이 늦게 바뀌어도(display swap) 로고 · 메뉴 글자 폭이 달라져도 메뉴 첫 링크 x 가 같음
-     (예전엔 space-between 이라 글자 폭이 바뀌면 메뉴가 그만큼 밀렸음) */
-  .adm-mtop .adm-brand { flex: none; width: 120px; padding: 0; }
-  .adm-mtop nav { display: flex; flex: 1 1 auto; min-width: 0; justify-content: flex-start; gap: 2px; overflow-x: auto; }
+  .adm-mtop nav { display: flex; gap: 2px; overflow-x: auto; }
   .adm-mtop nav a { height: 32px; display: flex; align-items: center; padding: 0 8px; border-radius: 8px; text-decoration: none; color: var(--a-sub); font-weight: 500; font-size: 13px; white-space: nowrap; }
   .adm-mtop nav a[aria-current="page"] { background: var(--a-sunk); color: var(--a-ink); box-shadow: inset 0 0 0 1px var(--a-line); }
   .adm-mtop .adm-mfind { all: unset; cursor: pointer; width: 44px; height: 44px; display: grid; place-items: center; border-radius: 8px; color: var(--a-sub); flex: none; }
