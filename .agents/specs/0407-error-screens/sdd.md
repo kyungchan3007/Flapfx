@@ -31,7 +31,8 @@
 - .agents/specs/0407-error-screens/** · .agents/orchestration/TASKS.md (lead)
 
 ## 계획 밖 변경 이유
-<!-- 경고가 뜬 파일과 이유 -->
+- apps/web/src/checks/role-boundary.test.ts: 새 폴더 shared/errors 4파일을 구조 검사 허용 목록에 더함(test)
+- apps/web/src/app/{flights,prices}/page.tsx · features/*/load.ts · *-copy.ts: 실패 여부 전달 · 문구 파일 분리(builder)
 
 ## 위험
 - error.tsx 는 client 부품이라 SiteNav 가 server 전용이면 못 씀 → 확인 후 필요하면 error 안에서 쓸 수 있는 형태로.
@@ -43,4 +44,5 @@
 - test: 단위(DataEmpty kind · FlapBoard) · e2e 1 · 3 · 4 · 6(prd 완료 기준) · 새 spec 은 e2e-map 등록 · 로컬은 새로 쓰거나 고친 spec 만 · 게이트.
 
 ## 계획과 달라진 점
-<!-- 끝나고 채움 -->
+- 새 안내판 이름을 FlapBoard 에서 ErrorBoard 로: 기존 @hav/ui/data/flap-board 와 이름이 겹쳐 헷갈림
+- import-calc · customs 는 화면 글에 이유를 넣는 곳이 없어 손대지 않음
