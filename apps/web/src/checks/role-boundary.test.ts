@@ -15,7 +15,8 @@ function files(dir: string): string[] {
 }
 
 describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
-  it("앱 공통(src/shared)에는 이 사이트 고유 파일만 · 묶음 폴더(nav · seo · outage · signal · customs)로 — 두 앱이 함께 쓰면 @hav/shared · @hav/ui · @hav/edge", () => {
+  it("앱 공통(src/shared)에는 이 사이트 고유 파일만 · 묶음 폴더(nav · seo · outage · signal · customs · errors)로 — 두 앱이 함께 쓰면 @hav/shared · @hav/ui · @hav/edge", () => {
+    // errors: 오류 화면에서 쓰는 글 · 링크 · 로그 · 훅(작업 0407)
     // nav: 상단 메뉴 · 링크 / seo: 검색 · 공유 정보(메타 · 구조화 자료 · sitemap · 공유 이미지 글꼴) / outage: 장애 안내
     // signal: 판정 핀 · 점 색 · 판정 글 · 신호 맵 · 눈금 위치 / trip: 여행지 고르기 · 바꾸기 · 도착지 줄 / rate: 통화 국기 · 1년 그래프 · 기준일 안내 (운영만 쓰는 도메인 UI · 작업 0312 에 @hav/ui 에서 옮김)
     // facts: 숫자 칸(글래스) 계산 · 그리기 · 홈 hero 와 나라 물가가 함께 씀 (작업 0396)
@@ -25,6 +26,10 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
       "customs/customs-rate.ts",
       "customs/parse-amount.ts",
       "customs/rules.ts",
+      "errors/error-copy.ts",
+      "errors/error-links.tsx",
+      "errors/fetch-log.ts",
+      "errors/use-crash-screen.ts",
       "facts/facts-card.tsx",
       "facts/facts.ts",
       "nav/nav-links.ts",
