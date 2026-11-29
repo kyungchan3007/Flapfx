@@ -4,10 +4,13 @@
 
 /* 대체 글꼴(작업 0408) — IBM Plex Sans KR 이 오기 전 글자 폭을 받은 뒤와 같게 (글꼴 교체 때 휴대폰 위 메뉴 · 본문이 밀리지 않게)
    Next 자동 대체 글꼴은 한글에도 크기 조정이 걸려 시스템 한글을 3% 줄여 그렸고, 라틴은 굵기 · 대문자에 따라 폭이 달랐음(측정: GEO 0.884 · flapfx 0.954)
-   → 라틴 글자만(unicode-range) 굵기별 크기 값으로 · 한글은 조정 없이 시스템 글꼴 그대로(받은 뒤에도 시스템 글꼴이라 같음). 줄 높이 값은 Plex 기준(ascent 1.085 · descent 0.415) */
+   → 라틴 글자만(unicode-range) 굵기별 크기 값으로 · 한글은 아래 별도 면(받은 뒤엔 Plex KR 한글이 그려 글꼴이 바뀜). 줄 높이 값은 Plex 기준(ascent 1.085 · descent 0.415) */
 @font-face { font-family: "Adm Plex Fallback"; src: local("Arial"); font-weight: 400; size-adjust: 101.17%; ascent-override: 107.25%; descent-override: 41.02%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F; }
 @font-face { font-family: "Adm Plex Fallback"; src: local("Arial"); font-weight: 500; size-adjust: 89.4%; ascent-override: 121.37%; descent-override: 46.42%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F; }
-@font-face { font-family: "Adm Plex Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 600 700; size-adjust: 96.5%; ascent-override: 112.44%; descent-override: 43.01%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F; }
+@font-face { font-family: "Adm Plex Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 600 700; size-adjust: 87%; ascent-override: 124.71%; descent-override: 47.7%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F; }
+/* 한글(측정: 받기 전 Apple SD Gothic Neo → 받은 뒤 Plex KR 한글 · 글자당 폭 1.031배) — 맥 시스템 한글 글꼴을 3.1% 키워 맞춤 · 다른 OS 에 그 글꼴이 없으면 이 면은 건너뛰고 지금과 같음 */
+@font-face { font-family: "Adm Plex Fallback"; src: local("Apple SD Gothic Neo"), local("AppleSDGothicNeo-Regular"); font-weight: 400 500; size-adjust: 103.1%; unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3; }
+@font-face { font-family: "Adm Plex Fallback"; src: local("Apple SD Gothic Neo Bold"), local("AppleSDGothicNeo-Bold"); font-weight: 600 700; size-adjust: 103.1%; unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3; }
 :root {
   /* 변수(--font-ibm-plex-sans-kr)는 Next 자동 대체 글꼴 이름을 함께 넣어 새 대체 글꼴보다 앞서므로 글꼴 이름을 직접 씀 */
   --font-sans: "IBM Plex Sans KR", "Adm Plex Fallback", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
