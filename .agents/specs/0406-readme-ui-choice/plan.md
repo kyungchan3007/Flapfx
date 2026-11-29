@@ -1,7 +1,8 @@
 # 계획
 
 ## 무엇을 · 왜
-- README "기술 선택 이유" 표에 UI 부품 결정(헤드리스 Base UI + Tailwind v4) 한 행을 더한다.
+- README "기술 선택 이유" 에 UI 부품 결정(헤드리스 Base UI + Tailwind v4)을 더한다.
+- 표가 줄바뀜돼 읽기 어려워 결정마다 굵은 제목 + 불릿으로 바꾸고, AI 답변 측정 항목은 뺀다 (확인됨: 시안 A · "이대로 바꿔")
 
 ## 애매한 곳
 - 비교 칸: shadcn/ui vs Base UI + Tailwind v4 (확인됨: 시안 A) · 당시 shadcn 비교 기록은 없어 지금 돌아본 이유로 씀
@@ -15,8 +16,8 @@
 ## 계획 밖 변경 이유
 
 ## 완료 기준
-- [ ] bash .agents/checks.sh PASS · PR 최신 커밋 CI gate
-- [ ] README 를 읽는 검사(apps/web/src/checks) 로컬 통과
+- [x] bash .agents/checks.sh PASS (로컬) · [ ] PR 최신 커밋 CI gate
+- [x] README 를 읽는 검사(apps/web/src/checks) 로컬 통과 (37개 파일)
 
 ## 허점
--
+- 기록에 shadcn/ui 와 비교한 흔적이 없어 비교 칸을 지금 돌아본 이유로 씀 (사용자 확인) · 기술 결정 때 비교한 후보와 이유를 결정 기록에 남기지 않았던 것이 원인
