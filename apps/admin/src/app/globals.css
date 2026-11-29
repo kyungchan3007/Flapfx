@@ -7,7 +7,7 @@
    → 라틴 글자만(unicode-range) 굵기별 크기 값으로 · 한글은 아래 별도 면(받은 뒤엔 Plex KR 한글이 그려 글꼴이 바뀜). 줄 높이 값은 Plex 기준(ascent 1.085 · descent 0.415) */
 @font-face { font-family: "Adm Plex Fallback"; src: local("Arial"); font-weight: 400; size-adjust: 101.17%; ascent-override: 107.25%; descent-override: 41.02%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F; }
 @font-face { font-family: "Adm Plex Fallback"; src: local("Arial"); font-weight: 500; size-adjust: 89.4%; ascent-override: 121.37%; descent-override: 46.42%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F; }
-@font-face { font-family: "Adm Plex Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 600 700; size-adjust: 87%; ascent-override: 124.71%; descent-override: 47.7%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F; }
+@font-face { font-family: "Adm Plex Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 600 700; size-adjust: 103.4%; ascent-override: 104.93%; descent-override: 40.14%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F; }
 /* 한글 — 받기 전엔 OS 한글 글꼴 · 받은 뒤엔 Plex KR 한글이라 폭이 달라짐. OS 마다 글꼴이 달라 면을 나눔(각 면 local() 하나 · 없는 OS 는 다음 면으로 넘어가 자기 값을 씀)
    맥(측정: Apple SD Gothic Neo → Plex KR 글자당 1.031배 → 103.1%) · 리눅스 Noto Sans CJK KR(추정: 한글 1em 고정폭 · Plex KR 한글 약 0.892em → 약 89.2% · CI 에서 확인 필요) */
 @font-face { font-family: "Adm Plex Fallback Mac"; src: local("Apple SD Gothic Neo"), local("AppleSDGothicNeo-Regular"); font-weight: 400 500; size-adjust: 103.1%; unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3; }
