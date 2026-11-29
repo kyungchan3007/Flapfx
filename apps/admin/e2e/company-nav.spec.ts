@@ -308,6 +308,30 @@ test.describe("첫 프레임부터 끝 모양 — /session 이 늦어도 메뉴 
     expect(fr[0]?.n).toBe(2);
   });
 
+  // 작업 0408 — main PR #487 CI(글꼴을 처음 받는 환경)에서만 휴대폰 메뉴 첫 링크 x 가 187 → 179 로 움직임. 로컬은 글꼴이 이미 있어 안 보임
+  //   글꼴(woff2)을 1.5초 늦게 줘 같은 조건을 만들면 로고 · 메뉴 폭이 글꼴 교체 때 달라져 space-between 띠에서 메뉴가 밀림(admin.css .adm-mtop) — 테스트 기대를 풀지 않고 화면이 고쳐져야 통과
+  for (const who of ["회사", "owner"] as const) {
+    test(`${who} · 글꼴을 늦게(1.5초) 받아도 휴대폰 메뉴 첫 링크 · 본문 자리가 모든 프레임에서 같음`, async ({ page }) => {
+      test.skip(!isPhone(page), "휴대폰 상단 띠");
+      await mockGeo(page);
+      if (who === "owner") await ownerSession(page);
+      else await companySession(page);
+      await page.route("**/*.woff2", async (route) => {
+        await new Promise((r) => setTimeout(r, 1500));
+        await route.continue();
+      });
+      await page.addInitScript(RECORD);
+      await page.goto("/how", { waitUntil: "commit" });
+      await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+      await page.waitForTimeout(2600);
+      const fr = await frames(page);
+      const xs = [...new Set(fr.map((f) => f.firstX))];
+      expect(xs, `첫 링크 x 가 프레임마다 달라짐(글꼴 교체): ${xs.join(" → ")}`).toHaveLength(1);
+      const sigs = new Set(fr.map(sig));
+      expect([...sigs], `메뉴 · 본문 자리가 달라짐: ${[...sigs].slice(0, 3).join(" | ")}`).toHaveLength(1);
+    });
+  }
+
   test("회사 메뉴 아래에 빈칸이 없음 — 넓은 화면은 두 번째 링크 바로 아래에 '사이트로 가기'(간격 48px 이하) · owner 도 여섯 번째 바로 아래", async ({ page }) => {
     test.skip(isPhone(page), "넓은 화면 사이드");
     await mockGeo(page);
