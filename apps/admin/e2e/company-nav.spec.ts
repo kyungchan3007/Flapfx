@@ -288,7 +288,7 @@ test.describe("첫 프레임부터 끝 모양 — /session 이 늦어도 메뉴 
         const fr = await frames(page);
         expect(fr.length, "기록한 프레임 수").toBeGreaterThan(20);
         const sigs = new Set(fr.map(sig));
-        expect([...sigs], `프레임마다 메뉴 · 본문 자리가 달라짐: ${[...sigs].slice(0, 3).join(" | ")}`).toHaveLength(1);
+        expect([...sigs], `프레임마다 메뉴 · 본문 자리가 달라짐(처음 3가지 · 프레임 ${fr.length}개): ${[...sigs].slice(0, 3).join(" | ")}`).toHaveLength(1);
         expect(fr[0]?.n, `${who}: 첫 프레임 보이는 메뉴 링크 수`).toBe(want);
         expect(Math.max(...fr.map((f) => f.n)), "가장 많았던 수").toBe(want);
         expect(Math.min(...fr.map((f) => f.n)), "가장 적었던 수").toBe(want);
