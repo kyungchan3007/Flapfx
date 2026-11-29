@@ -26,3 +26,14 @@ export function pickedHeadline(country: string | null | undefined, rows: { count
   if (row.relative > BAND_EDGE.pricey) return { title: `${who} 한국보다 물가가 ${Math.round((row.relative - 1) * 100)}% 높습니다`, note };
   return { title: `${who} 한국과 물가가 비슷합니다`, note };
 }
+
+// 물가 자료가 없을 때의 카드 글 (작업 0407 · 오류 정의 4번) — 받으려다 실패(missing · 빨간 점) · 받았는데 여행지 나라 자료가 없음(pending · 노란 점) · 기술 이유는 글에 쓰지 않음(로그에만)
+const PRICES_EMPTY_LINKS = [
+  { label: "오늘 환율", href: "/" },
+  { label: "통화 둘러보기", href: "/currencies" },
+  { label: "직구 계산", href: "/calc" },
+];
+export const PRICES_EMPTY = {
+  missing: { title: "나라별 물가 수준을 아직 받지 못했습니다", reason: "받으면 이 자리에 나라별 물가가 바로 표시됩니다. 숫자를 만들어 보여 주지 않습니다.", links: PRICES_EMPTY_LINKS },
+  pending: { title: "나라별 물가 수준이 아직 준비 중입니다", reason: "여행지 나라의 자료가 올라오면 이 자리에 바로 표시됩니다. 숫자를 만들어 보여 주지 않습니다.", links: PRICES_EMPTY_LINKS },
+} as const;
