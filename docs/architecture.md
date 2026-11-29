@@ -79,6 +79,22 @@
 - 회사 세션(owner 가 아닌 토큰 · 채용 담당자 공용 `recruiter`) 범위(작업 0403): 서버 — `apps/admin/worker/gate/owner-only.ts` 한 표에 막을 경로를 둔다(화면 `/log` · `/marketing` · `/traffic` · `/instagram` 와 변형은 302 `/geo`, 그 화면 전용 BFF `/bff/activity` · `tasks` · `ga4` · `ig` 는 403, `/` 와 `?t=` 이동 주소가 막힌 경로면 `/geo`). 화면 — 메뉴는 정적 HTML 에 여섯 개를 그리고 owner 전용 항목은 `html:not([data-viewer=owner])` 일 때 CSS 로 숨긴다(Worker 가 owner 응답의 HTML 에만 `data-viewer=owner` 를 붙임 · `worker/viewer.ts` · `Vary: Cookie`). 찾기 · 숫자 단축키 · 로고도 같은 표시를 읽는다(`useViewerOwner`). 숨김은 화면 정리일 뿐 막기는 서버가 한다.
 - 관리: `npm run admin:token -- add|remove|list|init` (`scripts/admin-token.mjs` · 순수 부분 `scripts/admin-token-lib.ts`). 목록은 로컬 `.tmp/admin-tokens.json`(해시만 · git 무시)에 두고 `wrangler secret put` 으로 올린다 · 새 링크는 한 번만 출력 · `init` 은 이미 있는 비밀값을 덮어쓰지 않는다. · `add` 는 `--exp` 가 없으면 발급일 + 7일을 기한으로 넣는다(owner 는 기한 없음 · 작업 0330). 채용 담당자 공용 링크는 `add recruiter --exp YYYY-MM-DD` 로 기한을 길게(예: 1년 뒤) 줄 수 있다 · 브라우저 쿠키는 그대로 7일(작업 0403).
 
+## 오류와 사용자 화면 (2026-11-30 · 작업 0407 · 사용자 요청: 오류를 정의하고 오류가 나올 때 사용자에게 주는 화면을 만든다 · API 계약은 바꾸지 않음)
+
+| 번호 | 종류 | 언제 | HTTP | 사용자에게 보이는 것 |
+| --- | --- | --- | --- | --- |
+| 1 | 없는 주소 | 잘못된 · 옛 주소 | 404 | 전체 페이지: 안내판 "4 0 4" + 메뉴 링크 |
+| 2 | 점검 중 | 사람이 점검 화면을 켬 | 503 | 점검 화면(작업 0387 · 기준 모양) |
+| 3 | 화면 오류 | 브라우저에서 화면 코드가 멈춤 | 없음 | 전체 페이지: 안내판 "오류" + 다시 불러오기 |
+| 4 | 자료를 받지 못함 | 빌드 때 출처 · API 실패(5xx · 시간 초과 · 연결 실패 · 응답 모양 다름) | 5xx 등 | 그 자리에 DataEmpty 카드 하나 · 기술 이유 숨김 |
+| 5 | 입력 오류 | 계산기 등 잘못된 값 | 400 | 입력칸 아래 한 줄 |
+| 6 | 어드민 없는 주소 | admin.flapfx.com 없는 주소 | 404 | 1번과 같은 모양 · 링크는 어드민 처음으로 |
+
+- 401 · 관리 경로 404 는 어드민 Worker · 에이전트 훅만 받음 → 화면 없음.
+- "준비 중"(출처가 아직 발표 안 함 · 노란 점)과 "받지 못함"(받으려다 실패 · 빨간 점)을 나눔 — DataEmpty 의 `kind`(`pending` · `missing`) · 없으면 점 없는 지금 모양.
+- 기술 이유("연결 실패" · "HTTP 500" · "응답 모양이 다름: …")는 화면에 쓰지 않고 빌드 로그(`logFetchFailure`)에만. 화면 오류(3번)의 이유는 브라우저 console 에만.
+- 안내판은 공통 부품 `@hav/ui/feedback/flap-board` (1 · 3 · 6번) · 글 · 링크는 `apps/web/src/shared/errors/` · 화면은 `apps/web/src/app/{not-found,error,global-error}.tsx` · `apps/admin/src/app/not-found.tsx`.
+
 ## 저장소 구조
 ```text
 apps/
