@@ -9,7 +9,8 @@
 @font-face { font-family: "Adm Plex Fallback"; src: local("Arial"); font-weight: 500; size-adjust: 89.4%; ascent-override: 121.37%; descent-override: 46.42%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F; }
 @font-face { font-family: "Adm Plex Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 600 700; size-adjust: 96.5%; ascent-override: 112.44%; descent-override: 43.01%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F; }
 :root {
-  --font-sans: var(--font-ibm-plex-sans-kr), "Adm Plex Fallback", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  /* 변수(--font-ibm-plex-sans-kr)는 Next 자동 대체 글꼴 이름을 함께 넣어 새 대체 글꼴보다 앞서므로 글꼴 이름을 직접 씀 */
+  --font-sans: "IBM Plex Sans KR", "Adm Plex Fallback", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 
 /* 바탕은 토큰 (하늘 종이 하나) */
