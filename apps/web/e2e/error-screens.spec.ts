@@ -2,7 +2,7 @@
 //   요청 원문: .agents/specs/0407-error-screens/request.md · 구조: sdd.md
 //
 //   DOM 계약 (이 테스트의 가정 — 다르면 lead 에게 알려 맞춤)
-//     안내판 [data-testid="notice-board"] — aria-hidden="true" · 칸 [data-testid="notice-board-cell"] 하나에 글자 하나 (1번 "4" "0" "4" · 3번 "오" "류")
+//     안내판 [data-testid="error-board"] — aria-hidden="true" · 칸 [data-testid="error-board-cell"] 하나에 글자 하나 (1번 "4" "0" "4" · 3번 "오" "류")
 //     메인 영역(main)의 제목 h1 이 뜻을 전함 · 안내판은 h1 위
 //     1번: 제목 "찾는 페이지가 없습니다"(줄 나눔 허용) · 설명 "주소가 바뀌었거나 잘못 입력되었을 수 있습니다." · 링크 다섯(main 안): 여행 타이밍 /flights · 오늘 환율 / · 통화 /currencies · 여행 물가 /prices · 직구 계산 /calc (각 글 "… ›")
 //     3번: 제목 "네트워크가 정상적이지 않습니다" · 설명 "다시 불러오거나 아래 메뉴에서 다른 화면을 이용해 주십시오." · 버튼 "다시 불러오기"(누르면 새로 고침) · 같은 링크 다섯 · 메뉴 띠 · 바닥 띠
@@ -52,7 +52,7 @@ async function layoutOk(page: Page) {
     const main = document.querySelector("main");
     return {
       vw: document.documentElement.clientWidth,
-      board: box(document.querySelector('[data-testid="notice-board"]')),
+      board: box(document.querySelector('[data-testid="error-board"]')),
       h1: box(main?.querySelector("h1") ?? null),
       links: [...(main?.querySelectorAll("a") ?? [])].map((a) => box(a)),
     };
@@ -73,10 +73,10 @@ test.describe("1번 없는 주소 — 404 (작업 0407)", () => {
     test(`${path} — 404 상태 · 안내판 4 0 4(aria-hidden) · 제목 · 설명`, async ({ page }) => {
       const res = await page.goto(path);
       expect(res?.status(), "상태 번호").toBe(404);
-      const board = tid(page, "notice-board");
+      const board = tid(page, "error-board");
       await expect(board).toHaveCount(1);
       await expect(board).toHaveAttribute("aria-hidden", "true");
-      expect(await tid(page, "notice-board-cell").allInnerTexts()).toEqual(["4", "0", "4"]);
+      expect(await tid(page, "error-board-cell").allInnerTexts()).toEqual(["4", "0", "4"]);
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
       expect(flat(await page.getByRole("heading", { level: 1 }).innerText())).toBe("찾는 페이지가 없습니다");
       await expect(page.locator("main")).toContainText("주소가 바뀌었거나 잘못 입력되었을 수 있습니다.");
@@ -89,7 +89,7 @@ test.describe("1번 없는 주소 — 404 (작업 0407)", () => {
     await page.goto("/no-such-page");
     await expect(page.getByRole("heading", { level: 1, name: /찾는 페이지가\s*없습니다/ })).toBeVisible();
     expect(await page.locator('main :is(h1, p, a)').allInnerTexts().then((t) => t.join(" "))).not.toMatch(/\b404\b|4\s0\s4/);
-    expect(await page.locator('main [aria-hidden="true"] [data-testid="notice-board-cell"]').count()).toBe(3);
+    expect(await page.locator('main [aria-hidden="true"] [data-testid="error-board-cell"]').count()).toBe(3);
   });
 
   test("링크 다섯 — 메인 영역 안 · 순서 · 주소 · 글(› 포함) · 누르면 이동", async ({ page }) => {
@@ -111,19 +111,19 @@ test.describe("1번 없는 주소 — 404 (작업 0407)", () => {
 
   test("안내판은 처음 한 번만 넘어가고 끝남 — 3.5초 뒤 움직이는 애니메이션 없음 · 글자는 처음부터 최종 글자", async ({ page }) => {
     await page.goto("/no-such-page");
-    expect(await tid(page, "notice-board-cell").allInnerTexts(), "시작 직후에도 최종 글자").toEqual(["4", "0", "4"]);
+    expect(await tid(page, "error-board-cell").allInnerTexts(), "시작 직후에도 최종 글자").toEqual(["4", "0", "4"]);
     await page.waitForTimeout(3500);
     const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && (a.effect as KeyframeEffect | null)?.getComputedTiming().iterations === Infinity).length);
     expect(running, "끝없이 도는 애니메이션 없음").toBe(0);
-    expect(await tid(page, "notice-board-cell").allInnerTexts()).toEqual(["4", "0", "4"]);
+    expect(await tid(page, "error-board-cell").allInnerTexts()).toEqual(["4", "0", "4"]);
   });
 
   test("움직임 줄이기 — 애니메이션 없이 바로 최종 모양", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/no-such-page");
-    const n = await tid(page, "notice-board-cell").evaluateAll((cells) => cells.flatMap((c) => c.getAnimations({ subtree: true })).filter((a) => a.playState === "running").length);
+    const n = await tid(page, "error-board-cell").evaluateAll((cells) => cells.flatMap((c) => c.getAnimations({ subtree: true })).filter((a) => a.playState === "running").length);
     expect(n, "넘어가는 애니메이션 없음").toBe(0);
-    expect(await tid(page, "notice-board-cell").allInnerTexts()).toEqual(["4", "0", "4"]);
+    expect(await tid(page, "error-board-cell").allInnerTexts()).toEqual(["4", "0", "4"]);
   });
 
   test("넘어가는 동안 제목 · 링크 위치가 움직이지 않음 (칸 크기 고정)", async ({ page }) => {
@@ -154,10 +154,10 @@ test.describe("3번 화면 오류 — error 화면 (작업 0407)", () => {
   for (const path of ["/", "/calc", "/prices"]) {
     test(`${path} — 화면 코드가 멈추면 원문 그대로: 안내판 오 류 · 제목 · 설명 · 버튼`, async ({ page }) => {
       await page.goto(path);
-      const board = tid(page, "notice-board");
+      const board = tid(page, "error-board");
       await expect(board).toHaveCount(1, { timeout: 10_000 });
       await expect(board).toHaveAttribute("aria-hidden", "true");
-      expect(await tid(page, "notice-board-cell").allInnerTexts()).toEqual(["오", "류"]);
+      expect(await tid(page, "error-board-cell").allInnerTexts()).toEqual(["오", "류"]);
       const h1 = page.getByRole("heading", { level: 1 });
       await expect(h1).toHaveCount(1);
       expect(flat(await h1.innerText())).toBe(ERR_TITLE);
@@ -171,7 +171,7 @@ test.describe("3번 화면 오류 — error 화면 (작업 0407)", () => {
 
   test("숫자 · 자료를 보여 주지 않음 — 제목 · 설명 · 버튼 · 링크 · 메뉴 · 바닥 글자만", async ({ page }) => {
     await page.goto("/calc");
-    await expect(tid(page, "notice-board")).toHaveCount(1, { timeout: 10_000 });
+    await expect(tid(page, "error-board")).toHaveCount(1, { timeout: 10_000 });
     const main = flat(await page.locator("main").innerText());
     expect(main).not.toMatch(/\d/); // 안내판은 숨김(글자 "오 류") · 본문에 숫자 없음
     expect(main).not.toMatch(/원\/|환율 \d|%/);
@@ -179,7 +179,7 @@ test.describe("3번 화면 오류 — error 화면 (작업 0407)", () => {
 
   test("링크 다섯 — 1번과 같은 순서 · 주소 · 글 · 메뉴 띠와 바닥 띠가 있음", async ({ page }) => {
     await page.goto("/prices");
-    await expect(tid(page, "notice-board")).toHaveCount(1, { timeout: 10_000 });
+    await expect(tid(page, "error-board")).toHaveCount(1, { timeout: 10_000 });
     const links = page.locator("main").getByRole("link");
     expect(await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(LINKS.map(([, h]) => h));
     expect((await links.allInnerTexts()).map(flat)).toEqual(LINKS.map(([l]) => `${l} ›`));
@@ -217,7 +217,7 @@ test.describe("3번 화면 오류 — error 화면 (작업 0407)", () => {
     test(`폭 ${w}px — 가로 넘침 0 · 안내판 · 제목 · 버튼 · 링크가 겹치지 않고 화면 안`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: 800 });
       await page.goto("/calc");
-      await expect(tid(page, "notice-board")).toHaveCount(1, { timeout: 10_000 });
+      await expect(tid(page, "error-board")).toHaveCount(1, { timeout: 10_000 });
       expect(await noOverflow(page)).toBeLessThanOrEqual(0);
       await layoutOk(page);
       const btn = await page.getByRole("button", { name: "다시 불러오기" }).boundingBox();
