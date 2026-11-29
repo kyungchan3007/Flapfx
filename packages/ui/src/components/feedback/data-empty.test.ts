@@ -77,11 +77,12 @@ describe("DataEmpty", () => {
 });
 
 // 작업 0407 — 종류(kind): 받지 못함(빨간 점) · 준비 중(노란 점) — 추가만, kind 가 없으면 지금 모양 그대로
-//   약속: kind 가 있으면 루트에 data-kind="missing|pending" · 제목 앞에 꾸밈 점 [data-testid="data-empty-dot"](aria-hidden) · 두 종류는 점 색 클래스가 서로 다름
+//   약속: kind 가 있으면 점에 data-kind="missing|pending" · 제목 앞에 꾸밈 점 [data-testid="data-empty-dot"](aria-hidden) · 두 종류는 점 색 클래스가 서로 다름
 //         kind 가 없으면 data-kind 도 점도 없음(/calc · 통화 상세의 지금 화면이 바뀌지 않게)
 describe("DataEmpty — 작업 0407 (kind)", () => {
   const lean = { title: "국제항공료 지수를 아직 받지 못했습니다", links: [{ label: "통화 둘러보기", href: "/currencies" }] };
   const withKind = (kind: "missing" | "pending") => renderToStaticMarkup(createElement(DataEmpty, { ...lean, kind }));
+  const dotTag = (h: string) => h.match(/<[^>]*data-testid="data-empty-dot"[^>]*>/)?.[0] ?? "";
   const dotClass = (h: string) => h.match(/<[^>]*data-testid="data-empty-dot"[^>]*>/)?.[0].match(/class="([^"]*)"/)?.[1];
 
   it("kind 가 없으면 지금 모양 — data-kind · 점 없음 · kind 를 undefined 로 줘도 같은 글", () => {
@@ -93,7 +94,7 @@ describe("DataEmpty — 작업 0407 (kind)", () => {
 
   it("missing → data-kind=missing · 꾸밈 점(aria-hidden) 하나 · 제목 글은 그대로", () => {
     const h = withKind("missing");
-    expect(h).toContain('data-kind="missing"');
+    expect(dotTag(h), "data-kind 는 점에 붙음").toContain('data-kind="missing"');
     expect((h.match(/data-testid="data-empty-dot"/g) ?? []).length).toBe(1);
     expect(h).toMatch(/data-testid="data-empty-dot"[^>]*aria-hidden="true"|aria-hidden="true"[^>]*data-testid="data-empty-dot"/);
     expect(h).toContain(lean.title);
@@ -102,7 +103,7 @@ describe("DataEmpty — 작업 0407 (kind)", () => {
   it("pending → data-kind=pending · 점 하나 · 점 색 클래스가 missing 과 다름(빨강 ≠ 노랑)", () => {
     const m = withKind("missing");
     const p = withKind("pending");
-    expect(p).toContain('data-kind="pending"');
+    expect(dotTag(p)).toContain('data-kind="pending"');
     expect((p.match(/data-testid="data-empty-dot"/g) ?? []).length).toBe(1);
     expect(dotClass(m)).toBeTruthy();
     expect(dotClass(p)).toBeTruthy();
