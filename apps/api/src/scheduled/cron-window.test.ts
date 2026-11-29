@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 // @ts-expect-error — 배포 워크플로가 node 로 바로 돌리는 .mjs (타입 없음)
-import { cronsOf, fires, waitSeconds } from "../scripts/cron-window.mjs";
+import { cronsOf, fires, waitSeconds } from "../../scripts/cron-window.mjs";
 
 const CRONS = ["0 3 * * MON-FRI", "30 4 * * MON-FRI", "0 6 * * MON-FRI", "0 4 1 * *"];
 const at = (iso: string) => new Date(iso);
@@ -29,11 +29,11 @@ describe("예약 직전 배포 막기 (작업 0097)", () => {
     expect(fires("0 3 * * 1-5", at("2026-11-08T03:00:00Z"))).toBe(true); // 일 — 대시보드의 다음 실행
   });
   it("wrangler.jsonc 의 요일 칸은 숫자 대신 이름 (일반 cron 과 Cloudflare 가 숫자를 다르게 읽음)", () => {
-    const jsonc = readFileSync(fileURLToPath(new URL("../wrangler.jsonc", import.meta.url).href), "utf8");
+    const jsonc = readFileSync(fileURLToPath(new URL("../../wrangler.jsonc", import.meta.url).href), "utf8");
     for (const c of cronsOf(jsonc)) expect(c.trim().split(/\s+/)[4]).toMatch(/^(\*|[A-Z]{3}(-[A-Z]{3})?(,[A-Z]{3}(-[A-Z]{3})?)*)$/);
   });
   it("wrangler.jsonc 의 crons 를 그대로 읽음", () => {
-    const jsonc = readFileSync(fileURLToPath(new URL("../wrangler.jsonc", import.meta.url).href), "utf8");
+    const jsonc = readFileSync(fileURLToPath(new URL("../../wrangler.jsonc", import.meta.url).href), "utf8");
     expect(cronsOf(jsonc).sort()).toEqual([...CRONS].sort());
   });
 });

@@ -6,15 +6,15 @@
 //   · 평일 회차(fxDaily · fxRetry)에서는 KOSIS 를 부르지 않음
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("./features/prices/collect", async (orig) => ({ ...(await orig<object>()), collectPriceLevels: vi.fn() }));
-vi.mock("./features/indicators/collect", async (orig) => ({ ...(await orig<object>()), collectKosis: vi.fn(), collectCustomsRates: vi.fn() }));
-vi.mock("./features/fx/collect/daily", async (orig) => ({ ...(await orig<object>()), dailyFx: vi.fn() }));
+vi.mock("../features/prices/collect", async (orig) => ({ ...(await orig<object>()), collectPriceLevels: vi.fn() }));
+vi.mock("../features/indicators/collect", async (orig) => ({ ...(await orig<object>()), collectKosis: vi.fn(), collectCustomsRates: vi.fn() }));
+vi.mock("../features/fx/collect/daily", async (orig) => ({ ...(await orig<object>()), dailyFx: vi.fn() }));
 
-import { CRON } from "./index";
-import worker from "./index";
-import { dailyFx } from "./features/fx/collect/daily";
-import { collectCustomsRates, collectKosis } from "./features/indicators/collect";
-import { collectPriceLevels } from "./features/prices/collect";
+import { CRON } from "./cron";
+import worker from "../index";
+import { dailyFx } from "../features/fx/collect/daily";
+import { collectCustomsRates, collectKosis } from "../features/indicators/collect";
+import { collectPriceLevels } from "../features/prices/collect";
 
 type Env = Parameters<NonNullable<typeof worker.scheduled>>[1];
 const env = { DB: {} as D1Database, KOSIS_KEY: "kosis-key" } as unknown as Env;

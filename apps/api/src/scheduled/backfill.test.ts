@@ -12,17 +12,17 @@
 //   - monthlyDue 는 features/indicators/due.ts (due.test.ts 에 규칙)
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("./features/fx/collect/daily", async (orig) => ({ ...(await orig<object>()), dailyFx: vi.fn() }));
-vi.mock("./features/prices/collect", async (orig) => ({ ...(await orig<object>()), collectPriceLevels: vi.fn() }));
-vi.mock("./features/indicators/collect", async (orig) => ({ ...(await orig<object>()), collectCustomsRates: vi.fn(), collectKosis: vi.fn(), collectEcos: vi.fn() }));
-vi.mock("./features/indicators/store", async (orig) => ({ ...(await orig<object>()), recentPoints: vi.fn() }));
+vi.mock("../features/fx/collect/daily", async (orig) => ({ ...(await orig<object>()), dailyFx: vi.fn() }));
+vi.mock("../features/prices/collect", async (orig) => ({ ...(await orig<object>()), collectPriceLevels: vi.fn() }));
+vi.mock("../features/indicators/collect", async (orig) => ({ ...(await orig<object>()), collectCustomsRates: vi.fn(), collectKosis: vi.fn(), collectEcos: vi.fn() }));
+vi.mock("../features/indicators/store", async (orig) => ({ ...(await orig<object>()), recentPoints: vi.fn() }));
 
-import { CRON } from "./index";
-import worker from "./index";
-import { dailyFx } from "./features/fx/collect/daily";
-import { collectCustomsRates, collectEcos, collectKosis } from "./features/indicators/collect";
-import { recentPoints } from "./features/indicators/store";
-import { collectPriceLevels } from "./features/prices/collect";
+import { CRON } from "./cron";
+import worker from "../index";
+import { dailyFx } from "../features/fx/collect/daily";
+import { collectCustomsRates, collectEcos, collectKosis } from "../features/indicators/collect";
+import { recentPoints } from "../features/indicators/store";
+import { collectPriceLevels } from "../features/prices/collect";
 
 type Env = Parameters<NonNullable<typeof worker.scheduled>>[1];
 const env = { DB: {} as D1Database, KOSIS_KEY: "kosis-key", ECOS_KEY: "ecos-key", KCS_KEY: "kcs-key" } as unknown as Env;

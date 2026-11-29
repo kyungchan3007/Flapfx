@@ -6,16 +6,17 @@
 //   · "월 · 수 · 금" 판단은 due.ts isAirfareDay 로 하고, 그날 이미 받은 도시는 collectAirfare 안에서 건너뜀
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("./features/prices/collect", async (orig) => ({ ...(await orig<object>()), collectPriceLevels: vi.fn() }));
-vi.mock("./features/indicators/collect", async (orig) => ({ ...(await orig<object>()), collectEcos: vi.fn(), collectCustomsRates: vi.fn(), collectKosis: vi.fn() }));
-vi.mock("./features/fx/collect/daily", async (orig) => ({ ...(await orig<object>()), dailyFx: vi.fn() }));
-vi.mock("./features/airfare/collect", async (orig) => ({ ...(await orig<object>()), collectAirfare: vi.fn() }));
+vi.mock("../features/prices/collect", async (orig) => ({ ...(await orig<object>()), collectPriceLevels: vi.fn() }));
+vi.mock("../features/indicators/collect", async (orig) => ({ ...(await orig<object>()), collectEcos: vi.fn(), collectCustomsRates: vi.fn(), collectKosis: vi.fn() }));
+vi.mock("../features/fx/collect/daily", async (orig) => ({ ...(await orig<object>()), dailyFx: vi.fn() }));
+vi.mock("../features/airfare/collect", async (orig) => ({ ...(await orig<object>()), collectAirfare: vi.fn() }));
 
-import worker, { CRON } from "./index";
-import { collectAirfare } from "./features/airfare/collect";
-import { dailyFx } from "./features/fx/collect/daily";
-import { collectCustomsRates, collectEcos, collectKosis } from "./features/indicators/collect";
-import { collectPriceLevels } from "./features/prices/collect";
+import worker from "../index";
+import { CRON } from "./cron";
+import { collectAirfare } from "../features/airfare/collect";
+import { dailyFx } from "../features/fx/collect/daily";
+import { collectCustomsRates, collectEcos, collectKosis } from "../features/indicators/collect";
+import { collectPriceLevels } from "../features/prices/collect";
 
 type Env = Parameters<NonNullable<typeof worker.scheduled>>[1];
 const env = { DB: { prepare: () => ({ bind: () => ({ all: async () => ({ results: [] }), first: async () => null, run: async () => ({}) }) }) } as unknown as D1Database, SERPAPI_KEY: "serp-key" } as unknown as Env;
@@ -63,7 +64,7 @@ describe("평일 첫 회차(fxDaily) — 월 · 수 · 금에만", () => {
     }
   });
   it("화요일: SerpApi 를 부르지 않음 (index 가 collectAirfare 를 부르더라도 그 안에서 건너뛰어 바깥 호출 없음)", async () => {
-    const actual = await vi.importActual<typeof import("./features/airfare/collect")>("./features/airfare/collect");
+    const actual = await vi.importActual<typeof import("../features/airfare/collect")>("../features/airfare/collect");
     vi.mocked(collectAirfare).mockImplementation(actual.collectAirfare);
     const spy = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("네트워크 호출이 있으면 안 됨"));
     await fire(CRON.fxDaily, TUE);

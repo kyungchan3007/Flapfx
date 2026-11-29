@@ -7,13 +7,13 @@
 //   · env.ts 에 KCS_KEY?: string 추가 · wrangler 는 그대로
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-vi.mock("./features/fx/collect/daily", async (orig) => ({ ...(await orig<object>()), dailyFx: vi.fn() }));
-vi.mock("./features/indicators/collect", async (orig) => ({ ...(await orig<object>()), collectCustomsRates: vi.fn() }));
+vi.mock("../features/fx/collect/daily", async (orig) => ({ ...(await orig<object>()), dailyFx: vi.fn() }));
+vi.mock("../features/indicators/collect", async (orig) => ({ ...(await orig<object>()), collectCustomsRates: vi.fn() }));
 
-import { CRON } from "./index";
-import worker from "./index";
-import { dailyFx } from "./features/fx/collect/daily";
-import { collectCustomsRates } from "./features/indicators/collect";
+import { CRON } from "./cron";
+import worker from "../index";
+import { dailyFx } from "../features/fx/collect/daily";
+import { collectCustomsRates } from "../features/indicators/collect";
 
 const FX_OK = { skipped: false, date: "2026-11-18", status: "ok", source: "koreaexim", rows: 22, message: null, rebuild: "no-hook" };
 const env = { DB: {} as D1Database, KOREAEXIM_KEY: "fx-key", KCS_KEY: "kcs-key" } as unknown as Env;
