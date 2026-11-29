@@ -2,6 +2,16 @@
 @import "tailwindcss";
 @import "@hav/ui/tokens.css";
 
+/* 대체 글꼴(작업 0408) — IBM Plex Sans KR 이 오기 전 글자 폭을 받은 뒤와 같게 (글꼴 교체 때 휴대폰 위 메뉴 · 본문이 밀리지 않게)
+   Next 자동 대체 글꼴은 한글에도 크기 조정이 걸려 시스템 한글을 3% 줄여 그렸고, 라틴은 굵기 · 대문자에 따라 폭이 달랐음(측정: GEO 0.884 · flapfx 0.954)
+   → 라틴 글자만(unicode-range) 굵기별 크기 값으로 · 한글은 조정 없이 시스템 글꼴 그대로(받은 뒤에도 시스템 글꼴이라 같음). 줄 높이 값은 Plex 기준(ascent 1.085 · descent 0.415) */
+@font-face { font-family: "Adm Plex Fallback"; src: local("Arial"); font-weight: 400; size-adjust: 101.17%; ascent-override: 107.25%; descent-override: 41.02%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F; }
+@font-face { font-family: "Adm Plex Fallback"; src: local("Arial"); font-weight: 500; size-adjust: 89.4%; ascent-override: 121.37%; descent-override: 46.42%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F; }
+@font-face { font-family: "Adm Plex Fallback"; src: local("Arial Bold"), local("Arial-BoldMT"); font-weight: 600 700; size-adjust: 96.5%; ascent-override: 112.44%; descent-override: 43.01%; line-gap-override: 0%; unicode-range: U+0000-024F, U+2000-206F; }
+:root {
+  --font-sans: var(--font-ibm-plex-sans-kr), "Adm Plex Fallback", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+}
+
 /* 바탕은 토큰 (하늘 종이 하나) */
 html {
   background: var(--hav-surface);

@@ -5,9 +5,10 @@ import "./globals.css";
 
 // 어드민 앱 뿌리 (작업 0312 · 운영 apps/web/src/app/layout.tsx 에서 어드민이 쓰는 것만)
 //   글꼴 — 본문 IBM Plex Sans KR · 숫자 · 시각 · 경로는 IBM Plex Mono(--font-adm-mono) · 빌드 때 받아 자체 호스팅 (작업 0168 · 0303)
-const sans = IBM_Plex_Sans_KR({ weight: ["400", "600", "700"], subsets: ["latin"], variable: "--font-ibm-plex-sans-kr", display: "swap" });
+const sans = IBM_Plex_Sans_KR({ weight: ["400", "600", "700"], subsets: ["latin"], variable: "--font-ibm-plex-sans-kr", display: "swap", adjustFontFallback: false });
 const mono = IBM_Plex_Mono({ weight: ["400", "500"], subsets: ["latin"], variable: "--font-adm-mono", display: "swap" });
 
+// 글꼴 교체 때 글자 폭이 달라져 휴대폰 메뉴가 흔들리던 것(작업 0408) — Next 의 자동 대체 글꼴 대신 globals.css 의 "Adm Plex Fallback"(라틴만 · 굵기별 크기 맞춤)을 씀
 // 어드민은 검색에 막음 — 페이지마다 metadata 에도 같은 값 · Worker 가 X-Robots-Tag 도 붙임 (작업 0302)
 export const metadata: Metadata = {
   title: SITE_NAME,
