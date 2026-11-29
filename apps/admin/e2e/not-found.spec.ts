@@ -26,7 +26,8 @@ test.describe("어드민 없는 주소 — 한국어 404 (작업 0407)", () => {
   test("영어 기본 화면 없음 · noindex", async ({ page }) => {
     await page.goto("/no-such-page");
     await expect(page.getByText(/This page could not be found|404: |could not be found/i)).toHaveCount(0);
-    await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+    const robots = await page.locator('meta[name="robots"]').evaluateAll((ms) => ms.map((m) => m.getAttribute("content") ?? ""));
+    expect(robots.length > 0 && robots.every((c) => /noindex/.test(c)), "robots 표시가 모두 noindex").toBe(true);
   });
 
   test("링크는 '어드민 처음으로 ›' 하나 — 주소 / · 누르면 어드민 첫 화면", async ({ page }) => {
