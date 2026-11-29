@@ -3,6 +3,7 @@ import { api, mustHave } from "@hav/shared/api";
 import type { PriceLevels } from "@hav/shared/prices";
 import { toUnit } from "@hav/shared/currency";
 import { TRAVEL_COUNTRIES } from "@hav/shared/travel";
+import { logFetchFailure } from "@/shared/errors/fetch-log";
 import { type CountryInput, type CountryView, countryView, descriptionLine } from "./country-model";
 import { countryTargets } from "./country-view";
 
@@ -21,6 +22,7 @@ export async function loadCountry(code: string): Promise<{ view: CountryView | n
     api.indicator("kosis-cpi:air-fare", 60),
     currency ? api.history(currency, 365) : Promise.resolve(null),
   ]);
+  logFetchFailure(`나라 ${code}`, "물가 수준", levels);
   if (!levels.ok) return { view: null, levels: null, problem: levels.reason, descriptionLine: null };
   const rate = currency && latest.ok ? (latest.data.rates.find((r) => r.currency === currency) ?? null) : null;
   const sig = currency && signals.ok ? signals.data.signals.find((s) => s.currency === currency) : undefined;

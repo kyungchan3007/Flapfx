@@ -68,7 +68,7 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null }: D
                 {pinBasis(s.signal, s.percentile)}
               </span>
             )}
-            {!s && <span className="text-small text-fg-2">{`신호를 받지 못했습니다${signal.ok ? "" : ` (${signal.reason})`}`}</span>}
+            {!s && <span className="text-small text-fg-2">{"신호를 받지 못했습니다"}</span>}
           </SwitchFade>
           {/* 달러에 고정된 통화(디르함 · 리얄 · 바레인 디나르)에만 한 줄 — 나머지 통화는 보이지 않는 자리도 두지 않음 (작업 0298) */}
           {peg && (
@@ -103,7 +103,7 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null }: D
       </div>
 
       <SwitchFade code={code} delay={300} className="mt-12 block">
-        {history.ok ? <PeriodChart rates={days} unit={rate.unit} unitText={t.unit} lastTone={s?.signal ?? null} /> : <p className="py-6 text-sm text-fg-2">1년 기록을 받지 못했습니다 ({history.reason})</p>}
+        {history.ok ? <PeriodChart rates={days} unit={rate.unit} unitText={t.unit} lastTone={s?.signal ?? null} /> : <p className="py-6 text-sm text-fg-2">1년 기록을 받지 못했습니다</p>}
       </SwitchFade>
 
       {/* 링크가 없는 통화도 안 보이는 같은 링크로 자리를 잡아 아래 구간 간격이 같음 (작업 0292) */}

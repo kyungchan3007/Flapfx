@@ -2,6 +2,19 @@
 import type { Signal } from "@hav/shared/signal";
 import type { IndexPoint } from "./travel-index";
 
+// 국제항공료 지수를 받으려다 실패했을 때(작업 0407 · 오류 정의 4번) — 발표 전이라 아직 없는 경우("준비 중")와 나눔 · 기술 이유는 글에 쓰지 않음(로그에만)
+export const FLIGHTS_FAILED = {
+  headline: "항공료 자료를 받지 못했습니다",
+  lead: "통계청 국제항공료 지수로 언제 떠나면 쌀지 봅니다.",
+  title: "국제항공료 지수를 아직 받지 못했습니다",
+  reason: "받으면 이 자리에 선 그래프 · 3D 비행기 · 작년 대비가 표시됩니다.",
+  links: [
+    { label: "오늘 환율", href: "/" },
+    { label: "여행 물가", href: "/prices" },
+    { label: "통화 둘러보기", href: "/currencies" },
+  ],
+};
+
 export function flightsHeadline(airCheap: number | null, tourCheap: number | null): string {
   // 싼 달이 같으면 한 번만 (작업 0211)
   if (airCheap !== null && airCheap === tourCheap) return `항공료 · 단체여행 모두 ${airCheap}월이 싼 편`;

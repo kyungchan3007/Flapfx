@@ -12,7 +12,8 @@ import { SlideIn } from "@hav/ui/motion/slide-in";
 import { EmphText } from "@hav/ui/text/emph";
 import { Title } from "@hav/ui/text/heading";
 import type { IndexPoint } from "./travel-index";
-import { yoyCard } from "./flights-copy";
+import { FLIGHTS_FAILED, yoyCard } from "./flights-copy";
+import { DataEmpty } from "@hav/ui/feedback/data-empty";
 import { fxText, indexText, latestNumbers, yoyParts } from "./flights-view";
 import { type TravelItem, flightsPageView } from "./flights-page-view";
 import { signalDot } from "@/shared/signal/signal-tone";
@@ -44,8 +45,8 @@ function YoyItem({ name, points }: { name: string; points: IndexPoint[] | null }
   );
 }
 
-export function FlightsPage({ travel, fxMonthly, airfare = null }: { travel: TravelItem[]; fxMonthly: IndexPoint[]; airfare?: AirfareCalendar | null }) {
-  const { air, graphAir, tour, ready, headline, cheaps, board, strip } = flightsPageView(travel, fxMonthly);
+export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = false }: { travel: TravelItem[]; fxMonthly: IndexPoint[]; airfare?: AirfareCalendar | null; /** 국제항공료 지수를 받으려다 실패함 — 발표 전이라 없는 것("준비 중")과 다름 (작업 0407) */ airFailed?: boolean }) {
+  const { air, graphAir, tour, ready, headline, failed, cheaps, board, strip } = flightsPageView(travel, fxMonthly, airFailed);
   return (
     <>
       <SiteNav page="flights" />
@@ -58,6 +59,8 @@ export function FlightsPage({ travel, fxMonthly, airfare = null }: { travel: Tra
               </Title>
               {ready ? (
                 <p className="mt-6 max-w-[36em] text-body text-fg-2">통계청 소비자물가 중 국제항공료 · 해외단체여행비 지수(2020 = 100). 작년 같은 달과 비교하고, 원/달러 환율 월평균과 나란히 봅니다.</p>
+              ) : failed ? (
+                <p className="mt-6 max-w-[36em] text-body text-fg-2">{FLIGHTS_FAILED.lead}</p>
               ) : (
                 <p className="mt-6 max-w-[36em] text-body text-fg-2">준비 중 — 통계청 국제항공료 지수를 아직 받지 못했습니다. 받으면 이 자리 아래에 선 그래프 · 3D 비행기 · 작년 대비가 표시됩니다 (월 자료는 발표가 늦어 최근 몇 달을 매달 다시 받아 덮어씁니다).</p>
               )}
@@ -76,6 +79,7 @@ export function FlightsPage({ travel, fxMonthly, airfare = null }: { travel: Tra
         {/* 표 뒤 구간 — 옅은 면(surface-2) · 절취선 끝 동그라미(홈)는 없고 점선만 (작업 0218 사용자 지적 "동그라미가 없어야 하는거 아냐?") */}
         <div data-testid="flights-back" className="bg-surface-2 px-4 pt-[4.5rem] pb-10 sm:px-8 sm:pt-24">
           <div className="mx-auto max-w-page">
+            {failed && <DataEmpty kind="missing" title={FLIGHTS_FAILED.title} reason={FLIGHTS_FAILED.reason} links={FLIGHTS_FAILED.links} />}
             {ready && (
               <>
                 <SlideIn from="left">
