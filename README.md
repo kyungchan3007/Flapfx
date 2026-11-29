@@ -57,13 +57,20 @@
 <details>
 <summary><b>기술 선택 이유</b></summary>
 
-| 결정 | 비교 | 선택 | 이유 |
-| --- | --- | --- | --- |
-| 렌더링 | Workers SSR vs 정적 생성 + BFF | 정적 생성 + BFF | 데이터가 하루 한 번 바뀌어 정적 생성으로 충분했습니다 |
-| UI 부품 | shadcn/ui vs Base UI + Tailwind v4 | Base UI + Tailwind v4 | 숫자 표시판, 비행기 창, 3D처럼 화면 대부분을 직접 그려, shadcn/ui를 쓰면 기본 모양을 대부분 걷어내야 했습니다. 기본 모양 없이 동작과 접근성만 제공하는 헤드리스 UI 위에 프로젝트 토큰으로 스타일을 입혔습니다. 대신 부품을 하나씩 직접 만들어야 했습니다 |
-| 데이터베이스 | PostgreSQL vs D1 + Drizzle | D1 + Drizzle | 수집(Workers Cron), 사이트, D1을 모두 Cloudflare 무료 요금제에서 운영할 수 있었고, 이후 PostgreSQL로 옮길 수 있도록 Drizzle을 사용했습니다 |
-| 환율 수집 | Actions 예약 vs Worker Cron | Worker Cron | Actions 예약은 몇 시간씩 늦게 실행되는 경우가 있었습니다 |
-| AI 답변 측정 | AI 검색 API vs 에이전트 세션 직접 검색 | 세션 측정 | API 비용 때문에 측정을 이어 갈 수 없었습니다 |
+**렌더링: 정적 생성 + BFF** (Workers SSR과 비교)
+- 데이터가 하루 한 번 바뀌어 정적 생성으로 충분했습니다.
+
+**UI 부품: Base UI + Tailwind v4** (shadcn/ui와 비교)
+- 숫자 표시판, 비행기 창, 3D처럼 화면 대부분을 직접 그려, shadcn/ui를 쓰면 기본 모양을 대부분 걷어내야 했습니다.
+- 기본 모양 없이 동작과 접근성만 제공하는 헤드리스 UI 위에 프로젝트 토큰으로 스타일을 입혔습니다.
+- 대신 부품을 하나씩 직접 만들어야 했습니다.
+
+**데이터베이스: D1 + Drizzle** (PostgreSQL과 비교)
+- 수집(Workers Cron), 사이트, D1을 모두 Cloudflare 무료 요금제에서 운영할 수 있었습니다.
+- 이후 PostgreSQL로 옮길 수 있도록 Drizzle을 사용했습니다.
+
+**환율 수집: Worker Cron** (GitHub Actions 예약과 비교)
+- Actions 예약은 몇 시간씩 늦게 실행되는 경우가 있었습니다.
 
 </details>
 
