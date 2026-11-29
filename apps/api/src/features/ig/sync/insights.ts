@@ -1,10 +1,11 @@
 // 인스타 성과 가져오기: 응답 → 행 · SQL · 토큰 지우기 (순수 함수 · 작업 0323) — 숫자는 받은 값만 · 받지 못한 지표는 0 이 아니라 행이 없음 · 받은 0 은 0
+import { isRecord } from "../../../shared/plain/guards.ts";
 import { sqlText } from "../../../shared/plain/sql.ts";
+
 export type MediaRow = { day: string; mediaId: string; metric: string; value: number };
 export type AccountRow = { day: string; metric: string; value: number };
 export type MediaInfo = { mediaId: string; postedAt: string; permalink: string; kind: string };
 
-const isRecord = (v: unknown): v is Record<string, unknown> => typeof v === "object" && v !== null && !Array.isArray(v);
 /** 받은 값이 유한한 숫자일 때만 */
 const num = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) ? v : null);
 const items = (apiJson: unknown): Record<string, unknown>[] => (isRecord(apiJson) && Array.isArray(apiJson.data) ? apiJson.data.filter(isRecord) : []);
