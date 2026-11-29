@@ -81,7 +81,8 @@ test.describe("1번 없는 주소 — 404 (작업 0407)", () => {
       expect(flat(await page.getByRole("heading", { level: 1 }).innerText())).toBe("찾는 페이지가 없습니다");
       await expect(page.locator("main")).toContainText("주소가 바뀌었거나 잘못 입력되었을 수 있습니다.");
       await expect(page).toHaveTitle(/없는 페이지/);
-      await expect(page.locator('meta[name="robots"]')).toHaveAttribute("content", /noindex/);
+      const robots = await page.locator('meta[name="robots"]').evaluateAll((ms) => ms.map((m) => m.getAttribute("content") ?? ""));
+      expect(robots.length > 0 && robots.every((c) => /noindex/.test(c)), "robots 표시가 모두 noindex").toBe(true);
     });
   }
 
@@ -113,8 +114,9 @@ test.describe("1번 없는 주소 — 404 (작업 0407)", () => {
     await page.goto("/no-such-page");
     expect(await tid(page, "error-board-cell").allInnerTexts(), "시작 직후에도 최종 글자").toEqual(["4", "0", "4"]);
     await page.waitForTimeout(3500);
-    const running = await page.evaluate(() => document.getAnimations().filter((a) => a.playState === "running" && (a.effect as KeyframeEffect | null)?.getComputedTiming().iterations === Infinity).length);
-    expect(running, "끝없이 도는 애니메이션 없음").toBe(0);
+    // 바닥 환율 띠(.rt-track)는 원래 끝없이 흐르므로 안내판 안의 애니메이션만 봄
+    const running = await tid(page, "error-board").evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length);
+    expect(running, "안내판 애니메이션이 끝남").toBe(0);
     expect(await tid(page, "error-board-cell").allInnerTexts()).toEqual(["4", "0", "4"]);
   });
 
