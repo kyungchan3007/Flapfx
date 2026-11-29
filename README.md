@@ -29,12 +29,12 @@
 
 | 홈 | 통화별 환율 |
 | --- | --- |
-| <img src="docs/images/screens/home.png" alt="홈"> | <img src="docs/images/screens/currency.png" alt="통화"> |
+| <img src="docs/images/screens/home.gif" alt="홈"> | <img src="docs/images/screens/currency.gif" alt="통화"> |
 | 목적지를 입력하는 첫 화면 | 1년 최저·최고 환율과 실제 환전 금액 |
 
 | 직구 계산 | 여행 타이밍 |
 | --- | --- |
-| <img src="docs/images/screens/calc.png" alt="직구 계산"> | <img src="docs/images/screens/flights.png" alt="여행 타이밍"> |
+| <img src="docs/images/screens/calc.gif" alt="직구 계산"> | <img src="docs/images/screens/flights.gif" alt="여행 타이밍"> |
 | 면세 한도, 관세, 부가세 예상 | 항공료 지수로 보는 가장 저렴한 달 |
 
 ## 3. 기술 스택
