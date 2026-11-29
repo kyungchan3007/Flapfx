@@ -1,6 +1,6 @@
 /* 안내판(작업 0407) — 점검 화면(apps/web/maintenance)과 같은 모양: 남색 판 · 칸 · 가운데 이음선 · 햇빛 노랑 글자
    칸 크기는 고정(넘어가는 동안 높이 · 위치 변화 없음) · 칸은 처음 한 번만 넘어감(글자 칸만 transform) · 움직임 줄이기면 바로 최종 글자 */
-.fb-board {
+.eb-board {
   display: inline-grid;
   grid-auto-flow: column;
   gap: 6px;
@@ -9,7 +9,7 @@
   border-radius: 10px;
   box-shadow: 0 10px 24px var(--hav-board-shadow);
 }
-.fb-cell {
+.eb-cell {
   position: relative;
   width: 58px;
   height: 74px;
@@ -23,7 +23,7 @@
   font-weight: 800;
   line-height: 1;
 }
-.fb-cell::after {
+.eb-cell::after {
   content: "";
   position: absolute;
   left: 0;
@@ -32,15 +32,15 @@
   height: 2px;
   background: var(--hav-on-band);
 }
-.fb-cell > span {
+.eb-cell > span {
   display: block;
-  animation: fb-flip 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
-  animation-delay: calc(var(--fb-i, 0) * 0.08s);
+  animation: eb-flip 0.5s cubic-bezier(0.3, 1.4, 0.5, 1) both;
+  animation-delay: calc(var(--eb-i, 0) * 0.08s);
 }
-@keyframes fb-flip {
+@keyframes eb-flip {
   from { transform: rotateX(90deg); opacity: 0; }
   to { transform: none; opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .fb-cell > span { animation: none; }
+  .eb-cell > span { animation: none; }
 }

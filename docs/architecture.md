@@ -93,7 +93,7 @@
 - 401 · 관리 경로 404 는 어드민 Worker · 에이전트 훅만 받음 → 화면 없음.
 - "준비 중"(출처가 아직 발표 안 함 · 노란 점)과 "받지 못함"(받으려다 실패 · 빨간 점)을 나눔 — DataEmpty 의 `kind`(`pending` · `missing`) · 없으면 점 없는 지금 모양.
 - 기술 이유("연결 실패" · "HTTP 500" · "응답 모양이 다름: …")는 화면에 쓰지 않고 빌드 로그(`logFetchFailure`)에만. 화면 오류(3번)의 이유는 브라우저 console 에만.
-- 안내판은 공통 부품 `@hav/ui/feedback/flap-board` (1 · 3 · 6번) · 글 · 링크는 `apps/web/src/shared/errors/` · 화면은 `apps/web/src/app/{not-found,error,global-error}.tsx` · `apps/admin/src/app/not-found.tsx`.
+- 안내판은 공통 부품 `@hav/ui/feedback/error-board` (`ErrorBoard`) (1 · 3 · 6번) · 글 · 링크는 `apps/web/src/shared/errors/` · 화면은 `apps/web/src/app/{not-found,error,global-error}.tsx` · `apps/admin/src/app/not-found.tsx`.
 
 ## 저장소 구조
 ```text

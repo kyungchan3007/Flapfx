@@ -5,7 +5,7 @@
 import Link from "next/link";
 import { SiteNav } from "@/shared/nav/site-nav";
 import { Title } from "@hav/ui/text/heading";
-import { FlapBoard } from "@hav/ui/feedback/flap-board";
+import { ErrorBoard } from "@hav/ui/feedback/error-board";
 import { PageFooter } from "@hav/ui/layout/page-footer";
 import { ErrorLinks } from "@/shared/errors/error-links";
 import { CRASH_BOARD, CRASH_LEAD, CRASH_RETRY, CRASH_TITLE } from "@/shared/errors/error-copy";
@@ -18,7 +18,7 @@ export default function Error({ error }: { error: Error & { digest?: string } })
       <SiteNav page="home" />
       <main id="main" tabIndex={-1} className="bg-surface px-4 pt-24 pb-16 text-fg sm:px-8">
         <div className="mx-auto max-w-page">
-          <FlapBoard chars={CRASH_BOARD} />
+          <ErrorBoard chars={CRASH_BOARD} />
           <Title as="h1" size="page" className="mt-6">
             {CRASH_TITLE}
           </Title>
