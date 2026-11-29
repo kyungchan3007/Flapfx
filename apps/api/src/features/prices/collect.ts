@@ -1,9 +1,8 @@
 // 물가 수준 수집 — 연 단위 자료라 월 1회면 충분 (최근 5년치를 매번 다시 받아 덮어씀: 세계은행이 과거 값을 고치기도 함)
-import { type PriceLevelRow, fetchPriceLevels } from "./worldbank";
+import type { RunLog } from "../../db/runs";
+import { type PriceLevelRow, fetchPriceLevels } from "./sources/worldbank";
 
-export interface PriceStore {
-  startRun(source: string, startedAt: string): Promise<number>;
-  finishRun(id: number, r: { source: string; status: "ok" | "empty" | "error"; rows: number; message: string | null; finishedAt: string }): Promise<void>;
+export interface PriceStore extends RunLog {
   saveLevels(rows: PriceLevelRow[]): Promise<number>;
 }
 

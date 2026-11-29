@@ -5,7 +5,7 @@
 //   BFF 허용 목록(apps/web/worker/bff-routes.ts · apps/admin/worker/bff-routes.ts)에는 넣지 않음 — 빌드 때만 읽음
 import { AirfareCalendar } from "@hav/shared/airfare";
 import { describe, expect, it } from "vitest";
-import type { Env } from "../../env";
+import type { Env } from "../../shared/env";
 import { app } from "../../index";
 
 function dbWith(rows: unknown[]) {

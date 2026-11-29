@@ -20,7 +20,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { type AirfareRow, type AirfareStore, collectAirfare } from "./collect";
 import raw from "./fixtures/serpapi-nrt.json";
-import { AIRFARE_CITIES } from "./serpapi";
+import { AIRFARE_CITIES } from "./sources/serpapi";
 
 const KEY = "S3cr3t+Key/with==chars";
 const MON = "2026-11-23"; // 월

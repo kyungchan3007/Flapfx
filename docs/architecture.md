@@ -90,10 +90,14 @@ apps/
 │       └── checks/              사이트 전체 소스 검사 테스트
 ├── admin/                       @hav/admin — 어드민 admin.flapfx.com (Next.js 정적 + worker/)
 │   └── src/ app/ · features/<기능>/<하위 도메인>/ · shared/<묶음>/(nav · ui · time · text · repo · clipboard · fold · live · search)
-└── api/                         @hav/api — Hono (Workers)
+└── api/                         @hav/api — Hono (Workers) · 자세한 규칙은 아래 "백엔드 구조"
+    ├── scripts/                 GitHub Actions 가 node 로 바로 돌리는 수집 스크립트 (워크플로가 경로로 부름)
     └── src/
-        ├── index.ts             app.route() 로 슬라이스 묶기 + scheduled(Cron)
-        └── features/<기능>/     VSA 슬라이스: 라우트(핸들러 직접) · 로직 · D1 쿼리 · 스키마 · 테스트
+        ├── index.ts             app.route() 로 슬라이스 묶기 · 어드민 열쇠 · 처리하지 못한 예외
+        ├── scheduled/           예약 실행: cron 표 · 로그 포장(runJob) · 회차별 작업
+        ├── db/                  schema(보호) · cache · runs(실행 기록) · chunk · snapshot-keys
+        ├── shared/              env · log · http/(validate · auth) · collect/(SourceError · withRun · scrubKey) · plain/(의존 없는 도구)
+        └── features/<기능>/     VSA 슬라이스: routes · store · 계산 · sources/(외부 API) · sync/(스크립트용) · 테스트
 packages/
 ├── ui/                          @hav/ui — 범용 디자인 시스템: components/{layout,text,form,data,feedback,motion} · hooks/<묶음>(browser · view · motion · flap · chart · nav) · lib/<묶음>(chart · motion · text · color) · tokens.css · three/(보관)
 ├── shared/                      @hav/shared — contracts/ 스키마 · domain/ 업무 규칙 · utils/ 공통 도구 · site/ 주소 · client/ API 받기 (공개 이름은 exports 로 유지)
@@ -128,6 +132,19 @@ turbo.json                       작업 그래프 (build · lint · typecheck ·
 | `apps/web` 은 빌드 때 fetch 로 부르고 **같은 zod 스키마로 응답을 검사** — 실패해도 빌드는 성공 · 화면은 "자료 없음" (Hono RPC `hc` 는 쓰지 않음: 타입만 주고 런타임 검사는 안 해서) | 작업 0035 · 실제 응답에서 원본 오류(짐바브웨 물가 0.0003)를 스키마가 잡음 |
 | HTTP 와 예약 실행을 한 Worker 에: `export default { fetch: app.fetch, scheduled }` | [Cloudflare Hono 가이드](https://developers.cloudflare.com/workers/framework-guides/web-apps/more-web-frameworks/hono/index.md) · [Cron 예제](https://developers.cloudflare.com/workers/examples/cron-trigger/) |
 
+### 백엔드 구조 (2026-11-29 · 작업 0404 · 사용자 요청 "리펙토링 할건데 확인좀 해보자 저번처럼" → "이대로 진행해")
+- **파일 역할** — 도메인(`features/<기능>/`) 안에서
+  - `routes.ts`: 입력 검사(`validate()`) · 응답 조립만 · 쿼리 없음 · 인증은 미들웨어(`shared/http/auth.ts`)
+  - `store.ts`: D1 읽기 · 쓰기만 · 계산(Math · reduce · sort)은 순수 함수 파일로 (예: `prices/levels.ts` · `airfare/calendar.ts`)
+  - `sources/`: 외부 API 요청 · 응답 해석 · 실패는 `SourceError` 하나 (`shared/collect/source-error.ts`)
+  - `collect.ts`: 수집 묶기 — 키 확인 · 실행 기록(`withRun`) · 던지지 않음 (fx · prices 는 기록 실패를 던지는 예전 동작이라 직접)
+  - `sync/`: GitHub Actions 스크립트용 — 패키지 이름 가져오기 금지 · 상대 경로는 `.ts` 까지 (node 타입 지우기 실행 · 작업 0325)
+- **공통 자리**
+  - 두 도메인 이상이 쓰고 Worker 만 쓰면 `src/shared/*` · 스크립트도 쓰면 `src/shared/plain/*` (의존 없음) · 두 앱(web · admin)과도 함께 쓰면 `@hav/shared`
+  - 예외 한 곳: `ga4/sync/clicks.ts` 와 `scripts/ga4-sync.ts` 는 `packages/shared` 의 이벤트 표를 상대 경로로 가져옴 (node 가 node_modules 안 .ts 를 못 읽음)
+- **쿼리 방식** — 기본은 drizzle · 직접 SQL 은 읽는 줄 수가 중요한 존재 확인(`limit 1`) · drizzle 로 쓰기 어려운 조건(튜플 `in` · 여러 줄 upsert)에만 · 어느 쪽이든 `store.ts` 안에서만
+- **예약 실행** — `scheduled/handler.ts` 가 회차마다 작업을 고르고 `runJob` 으로 감쌈 (작업이 던져도 오류 로그만 · 다음 작업은 그대로) · cron 문자열은 `scheduled/cron.ts` = `wrangler.jsonc`
+
 ## 경계 규칙 → 강제 위치
 | 규칙 | 강제 | 위치 |
 | --- | --- | --- |
@@ -141,7 +158,8 @@ turbo.json                       작업 그래프 (build · lint · typecheck ·
 | `apps/web` 은 외부 환율 API를 직접 부르지 않음 | (예정) eslint · 테스트 | `@hav/config` eslint |
 | API 입력은 zod 검증을 거침 | 슬라이스 테스트 | `apps/api` 테스트 |
 | API 라우트에 쿼리 금지 · 쿼리는 기능별 `store.ts` | 테스트 (작업 0127) | `apps/api/src/role-boundary.test.ts` |
-| 로그는 JSON 한 줄 · 비밀값 가림 | 테스트 (작업 0127) | `apps/api/src/log.ts` |
+| API store 는 계산 없음 · 인증 머리글은 `auth.ts` 에서만 · 라우트 직접 safeParse 금지 · 도메인 오류 클래스 금지 · 도메인끼리 가져오기 금지 · `sync` · `plain` 은 패키지 없이 `.ts` 상대 경로만 · 도메인 하위 폴더는 sources · sync · collect · fixtures | 테스트 (작업 0404) | `apps/api/src/role-boundary.test.ts` |
+| 로그는 JSON 한 줄 · 비밀값 가림 | 테스트 (작업 0127) | `apps/api/src/shared/log.ts` |
 | 끝나지 않은 Promise 금지 | eslint (작업 0127) | `packages/config/eslint.mjs` |
 | 비밀값은 `.env*` · Wrangler secret · CI Secrets 에만 | `.gitignore` + 보호 파일 | `.gitignore` · `.agents/protected.txt` |
 

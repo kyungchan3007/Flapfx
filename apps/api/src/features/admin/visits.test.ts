@@ -11,9 +11,10 @@
 //   저장하는 것: 이름 · 처음 시각 · 마지막 시각 — IP · 기기 · 경로는 받지도 저장하지도 않음
 import { AdminVisits } from "@hav/shared/admin-visits";
 import { describe, expect, it } from "vitest";
-import type { Env } from "../../env";
+import type { Env } from "../../shared/env";
 import { app } from "../../index";
-import { adminVisitsReport, recordVisit } from "./visits";
+import { recordVisit } from "./store";
+import { adminVisitsReport } from "./visits";
 
 type Write = { sql: string; binds: unknown[] };
 /** 쓰기를 기록하는 가짜 D1 (run · all · first · batch 모두) */

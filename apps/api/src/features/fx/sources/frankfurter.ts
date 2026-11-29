@@ -3,7 +3,8 @@
 //   주말 · 휴일은 출처가 알려 주는 날짜를 그대로 쓴다 (요청한 날짜로 바꾸지 않음 — FX-02)
 import { IsoDate } from "@hav/shared/date";
 import { z } from "zod";
-import { type RateRow, SourceError } from "./rate";
+import { SourceError, ensureOk } from "../../../shared/collect/source-error";
+import type { RateRow } from "./rate";
 
 export const FRANKFURTER_URL = "https://api.frankfurter.dev/v2/rates";
 
@@ -41,6 +42,6 @@ export async function fetchFrankfurter(
   now: () => Date = () => new Date(),
 ): Promise<RateRow[]> {
   const res = await fetcher(`${FRANKFURTER_URL}?base=KRW&date=${date}`);
-  if (!res.ok) throw new SourceError("frankfurter", `http-${res.status}`, `HTTP ${res.status}`);
+  ensureOk("frankfurter", res);
   return parseFrankfurter(await res.json(), now().toISOString());
 }

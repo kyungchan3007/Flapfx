@@ -2,8 +2,8 @@
 import { IndicatorParam, IndicatorQuery, type IndicatorSeries } from "@hav/shared/indicators";
 import { Hono } from "hono";
 import { cached } from "../../db/cache";
-import type { Env } from "../../env";
-import { validate } from "../../validate";
+import type { Env } from "../../shared/env";
+import { validate } from "../../shared/http/validate";
 import { recentPoints } from "./store";
 
 export const indicatorRoutes = new Hono<{ Bindings: Env }>().get("/:series", validate("param", IndicatorParam), validate("query", IndicatorQuery), cached(), async (c) => {

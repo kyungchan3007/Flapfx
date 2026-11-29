@@ -11,7 +11,8 @@
 import { AirfareCalendar } from "@hav/shared/airfare";
 import { describe, expect, it } from "vitest";
 import type { AirfareRow } from "./collect";
-import { d1AirfareStore, readAirfareCalendar } from "./store";
+import { calendarOf } from "./calendar";
+import { d1AirfareStore, latestCalendarRows } from "./store";
 
 type Call = { sql: string; binds: unknown[] };
 function fakeD1(opts: { rows?: unknown[] } = {}) {
@@ -65,11 +66,11 @@ describe("airfare_calendar 저장 (R9)", () => {
   });
 });
 
-describe("readAirfareCalendar — 도시별 가장 최근 묶음 (R9 · R10)", () => {
+describe("latestCalendarRows → calendarOf — 도시별 가장 최근 묶음 (R9 · R10)", () => {
   const r = (airport: string, fetched_on: string, depart: string, price: number) => ({ airport, fetched_on, depart, return_date: new Date(Date.parse(`${depart}T00:00:00Z`) + 7 * 86_400_000).toISOString().slice(0, 10), price });
   it("계약 모양으로 돌려줌 · 도시 이름 · 줄은 depart 오름차순 · 도시마다 자기 묶음 날짜", async () => {
     const { d1 } = fakeD1({ rows: [r("NRT", "2026-11-23", "2026-11-25", 300000), r("NRT", "2026-11-23", "2026-11-24", 310000), r("KIX", "2026-11-21", "2026-11-24", 250000)] });
-    const cal = await readAirfareCalendar(d1);
+    const cal = calendarOf(await latestCalendarRows(d1));
     expect(AirfareCalendar.safeParse(cal).success).toBe(true);
     const nrt = cal.cities.find((c) => c.airport === "NRT");
     expect(nrt).toMatchObject({ city: "도쿄", fetchedOn: "2026-11-23" });
@@ -79,15 +80,15 @@ describe("readAirfareCalendar — 도시별 가장 최근 묶음 (R9 · R10)", (
   });
   it("받은 적 없는 도시는 목록에 없음 · 모르는 공항 줄은 버림 (숫자를 만들지 않음)", async () => {
     const { d1 } = fakeD1({ rows: [r("NRT", "2026-11-23", "2026-11-24", 310000), r("ZZZ", "2026-11-23", "2026-11-24", 1)] });
-    const cal = await readAirfareCalendar(d1);
+    const cal = calendarOf(await latestCalendarRows(d1));
     expect(cal.cities.map((c) => c.airport)).toEqual(["NRT"]);
   });
   it("자료가 하나도 없으면 { fetchedOn: null, cities: [] }", async () => {
-    expect(await readAirfareCalendar(fakeD1().d1)).toEqual({ fetchedOn: null, cities: [] });
+    expect(calendarOf(await latestCalendarRows(fakeD1().d1))).toEqual({ fetchedOn: null, cities: [] });
   });
   it("읽기 SQL 은 도시별 최신 묶음만 — 전체 묶음을 읽지 않음 (D1 읽기 한도)", async () => {
     const { d1, calls } = fakeD1();
-    await readAirfareCalendar(d1);
+    calendarOf(await latestCalendarRows(d1));
     const q = calls.find((c) => /airfare_calendar/i.test(c.sql));
     expect(q?.sql).toMatch(/max\(\s*"?fetched_on"?\s*\)|order by\s+"?fetched_on"?\s+desc/i);
   });

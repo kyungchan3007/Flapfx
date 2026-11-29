@@ -1,8 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { kstDate } from "@hav/shared/date";
+import { isIsoDate, kstDate } from "@hav/shared/date";
 import { fetchFrankfurter, parseFrankfurter } from "./frankfurter";
 import { fetchKoreaexim, parseKoreaexim, parseNumber, parseUnit } from "./koreaexim";
-import { SourceError, isIsoDate, isWeekend } from "./rate";
+import { SourceError } from "../../../shared/collect/source-error";
+import { isWeekendDay as isWeekend } from "../../../shared/plain/date";
 
 const AT = "2026-10-28T03:00:00.000Z";
 

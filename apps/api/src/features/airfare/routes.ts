@@ -2,10 +2,11 @@
 import type { AirfareCalendar } from "@hav/shared/airfare";
 import { Hono } from "hono";
 import { cached } from "../../db/cache";
-import type { Env } from "../../env";
-import { readAirfareCalendar } from "./store";
+import type { Env } from "../../shared/env";
+import { calendarOf } from "./calendar";
+import { latestCalendarRows } from "./store";
 
 export const airfareRoutes = new Hono<{ Bindings: Env }>().get("/calendar", cached(), async (c) => {
-  const body: AirfareCalendar = await readAirfareCalendar(c.env.DB);
+  const body: AirfareCalendar = calendarOf(await latestCalendarRows(c.env.DB));
   return c.json(body);
 });

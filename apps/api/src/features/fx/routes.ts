@@ -2,14 +2,15 @@
 import { type CollectResult, CollectQuery, CurrencyParam, type FxChanges, FxChangesQuery, type FxHistory, FxHistoryQuery, type FxLatest } from "@hav/shared/fx";
 import { isoDaysBefore, kstDate } from "@hav/shared/date";
 import { Hono } from "hono";
-import { adminGuard } from "../../admin";
+import { adminToken } from "../../shared/http/auth";
 import { cached } from "../../db/cache";
-import type { Env } from "../../env";
-import { validate } from "../../validate";
+import type { Env } from "../../shared/env";
+import { validate } from "../../shared/http/validate";
 import { changesOf } from "./changes";
 import { collectDay } from "./collect/collect";
 import { ensureToday } from "./collect/ensure";
-import { d1RateStore, fallbackDate, hasOfficialRates, hasRates, lastFxRunAt, latestRates, rateHistory, ratesSince } from "./store";
+import { ensureDeps } from "./deps";
+import { d1RateStore, latestRates, rateHistory, ratesSince } from "./store";
 
 export const fxRoutes = new Hono<{ Bindings: Env }>()
   .get("/latest", cached(), async (c) => {
@@ -32,23 +33,12 @@ export const fxRoutes = new Hono<{ Bindings: Env }>()
   })
   // 오늘 환율이 없으면 수집 — 예약(cron)이 안 돌아도 GitHub Actions 가 불러 메움 (작업 0106) · 토큰 없이 · 20분에 한 번까지
   .post("/ensure-today", async (c) => {
-    const db = c.env.DB;
-    const r = await ensureToday({
-      store: d1RateStore(db),
-      hasRates: (date) => hasRates(db, date),
-      hasOfficialRates: (date) => hasOfficialRates(db, date),
-      fallbackDate: (today) => fallbackDate(db, today),
-      lastRunAt: () => lastFxRunAt(db),
-      koreaeximKey: c.env.KOREAEXIM_KEY,
-      deployHook: c.env.PAGES_DEPLOY_HOOK,
-    });
+    const r = await ensureToday(ensureDeps(c.env));
     // 결과에는 출처 메시지를 넣지 않음 (공개 경로)
     return c.json(r.done && !r.skipped ? { done: true, status: r.status, rows: r.rows, rebuild: r.rebuild } : r, 200, { "cache-control": "no-store" });
   })
   // 과거 날짜 채우기 · 수동 재수집 — ADMIN_TOKEN 이 없으면 경로 자체가 없는 것처럼 (404)
-  .post("/collect", validate("query", CollectQuery), async (c) => {
-    const blocked = adminGuard(c);
-    if (blocked) return blocked;
+  .post("/collect", validate("query", CollectQuery), adminToken, async (c) => {
     const date = c.req.valid("query").date ?? kstDate();
     const body: CollectResult = await collectDay(d1RateStore(c.env.DB), date, { koreaeximKey: c.env.KOREAEXIM_KEY });
     return c.json(body);

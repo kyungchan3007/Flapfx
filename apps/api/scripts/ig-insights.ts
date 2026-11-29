@@ -1,7 +1,7 @@
 // GitHub Actions 가 부름: 인스타 Graph API → SQL (표준 출력) · 진행은 표준 오류 · 토큰은 출력하지 않음 (작업 0323)
 //   IG_USER_ID=... IG_ACCESS_TOKEN=... node --experimental-strip-types apps/api/scripts/ig-insights.ts > .tmp/ig.sql
 //   받지 못한 지표(오류 · 값 없음)는 행을 만들지 않음 · 오류 문구에서는 토큰을 지움
-import { type AccountRow, type MediaInfo, type MediaRow, accountRows, fetchMediaRows, followersRows, insightsSql, mediaInfoSql, pruneSql, scrubToken } from "../src/features/ig/insights.ts";
+import { type AccountRow, type MediaInfo, type MediaRow, accountRows, fetchMediaRows, followersRows, insightsSql, mediaInfoSql, pruneSql, scrubToken } from "../src/features/ig/sync/insights.ts";
 
 const userId = process.env.IG_USER_ID;
 const token = process.env.IG_ACCESS_TOKEN;

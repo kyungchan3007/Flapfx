@@ -9,7 +9,7 @@
 //   쓰기 경로 없음 — POST 등은 404/405 (읽기 전용)
 import { ApiError } from "@hav/shared/errors";
 import { describe, expect, it } from "vitest";
-import type { Env } from "../../env";
+import type { Env } from "../../shared/env";
 import { app } from "../../index";
 
 /** indicator_points 읽기에는 rows 를 주고 나머지(캐시 등)는 비어 있는 D1 */

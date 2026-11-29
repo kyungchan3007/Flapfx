@@ -2,7 +2,7 @@
 //   node --experimental-strip-types apps/api/scripts/team-snapshot-sql.ts .tmp/items.json .tmp/runs.json .tmp/pulls.json > .tmp/team.sql
 // 이슈 본문 · 브랜치 이름은 남이 쓴 글 — 셸에 끼우지 않고 파일로만 받고, 변환기가 골라 이스케이프
 import { readFileSync } from "node:fs";
-import { parseJsonStream, parseTodayItems, pickTodayIssue, snapshotSql, summarizeRuns } from "../src/features/tasks/team-snapshot.ts";
+import { parseJsonStream, parseTodayItems, pickTodayIssue, snapshotSql, summarizeRuns } from "../src/features/tasks/sync/team-snapshot.ts";
 
 const [issuesFile, runsFile, pullsFile] = process.argv.slice(2);
 const read = (f: string | undefined) => (f ? readFileSync(f, "utf8") : "");

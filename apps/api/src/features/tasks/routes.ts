@@ -1,6 +1,6 @@
 // 작업 목록 API — 읽기만 (쓰기는 GitHub Actions 가 D1 에 바로) · 모양은 @hav/shared/tasks
 import { Hono } from "hono";
-import type { Env } from "../../env";
+import type { Env } from "../../shared/env";
 import { taskRows } from "./store";
 import { summarize } from "./summary";
 

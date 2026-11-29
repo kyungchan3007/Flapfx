@@ -3,8 +3,8 @@ import { CurrencyParam } from "@hav/shared/fx";
 import type { CurrencySignal, SignalList } from "@hav/shared/signal";
 import { Hono } from "hono";
 import { cached } from "../../db/cache";
-import type { Env } from "../../env";
-import { validate } from "../../validate";
+import type { Env } from "../../shared/env";
+import { validate } from "../../shared/http/validate";
 import { SIGNAL_RULE, computeSignal, perUnit, signalsByCurrency } from "./signal";
 import { allSignalRates, currencySignalRates } from "./store";
 

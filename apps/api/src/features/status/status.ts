@@ -2,6 +2,7 @@
 //   2026-10-30 12:00 · 13:30 예약이 아예 돌지 않았는데 화면에서는 알 수 없었음
 import { kstDate, kstNow } from "@hav/shared/date";
 import type { SiteStatus, SlotState, StatusRun, StatusSlot } from "@hav/shared/status";
+import { sourceCode } from "../../shared/collect/source-error";
 
 export type RunRow = { startedAt: string; source: string; status: "running" | "ok" | "empty" | "error"; rows: number; message: string | null };
 export type Slot = { cron: string; kind: "collect" | "retry" };
@@ -9,13 +10,7 @@ export type Slot = { cron: string; kind: "collect" | "retry" };
 export const SLOT_WINDOW_MS = 5 * 60_000;
 const kstDay = (iso: string) => kstDate(new Date(iso));
 
-/** 수집 코드의 메시지 "koreaexim no-key: 키 없음" → "no-key" (원본 글은 내보내지 않음) */
-export function reasonOf(message: string | null): string | null {
-  const m = message?.match(/^(?:koreaexim|frankfurter|worldbank)\s+([a-z0-9-]{1,32}):/);
-  return m ? m[1] : null;
-}
-
-const toRun = (r: RunRow): StatusRun => ({ at: r.startedAt, source: r.source, status: r.status, rows: r.rows, reason: reasonOf(r.message) });
+const toRun = (r: RunRow): StatusRun => ({ at: r.startedAt, source: r.source, status: r.status, rows: r.rows, reason: sourceCode(r.message) });
 
 /** 평일 cron "분 시 * * MON-FRI" (UTC) → 한국 시각 */
 function slotTime(cron: string): string {
