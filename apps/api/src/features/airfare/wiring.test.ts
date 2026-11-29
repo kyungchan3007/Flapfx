@@ -14,8 +14,8 @@ const walk = (dir: string): string[] =>
   });
 
 describe("env · 연결 (R9 · R11)", () => {
-  it("env.ts 에 SERPAPI_KEY?: string — 이름만 · 값 없음", () => {
-    expect(read("apps/api/src/env.ts")).toMatch(/SERPAPI_KEY\?:\s*string/);
+  it("shared/env.ts 에 SERPAPI_KEY?: string — 이름만 · 값 없음", () => {
+    expect(read("apps/api/src/shared/env.ts")).toMatch(/SERPAPI_KEY\?:\s*string/);
   });
   it("index.ts: airfareRoutes 를 /airfare 에 연결 · scheduled 에서 collectAirfare · 새 cron 없음", () => {
     const src = read("apps/api/src/index.ts");

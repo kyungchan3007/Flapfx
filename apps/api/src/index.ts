@@ -3,9 +3,9 @@ import { kstDate } from "@hav/shared/date";
 import type { ApiError } from "@hav/shared/errors";
 import { Hono } from "hono";
 import { dbAlive } from "./db/health";
-import type { Env } from "./env";
+import type { Env } from "./shared/env";
 import { activityRoutes } from "./features/activity/routes";
-import { adminOnlyGuard } from "./features/admin/key";
+import { adminOnlyGuard } from "./shared/http/auth";
 import { adminVisitRoutes } from "./features/admin/routes";
 import { collectAirfare } from "./features/airfare/collect";
 import { airfareRoutes } from "./features/airfare/routes";
@@ -26,7 +26,7 @@ import { igRoutes } from "./features/ig/routes";
 import { signalRoutes } from "./features/signal/routes";
 import { statusRoutes } from "./features/status/routes";
 import { taskRoutes } from "./features/tasks/routes";
-import { logError, logEvent } from "./log";
+import { logError, logEvent } from "./shared/log";
 
 export const app = new Hono<{ Bindings: Env }>()
   // 어드민 전용 경로는 어드민 Worker 의 열쇠(x-admin-key)가 있어야 답함 — 운영 사이트 경로 · POST /activity 는 그대로 (작업 0326)

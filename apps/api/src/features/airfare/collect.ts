@@ -1,6 +1,6 @@
 // 항공권 달력 수집 (작업 0234) — 키가 없으면 건너뜀 · 도시 하나가 실패해도 다음 도시 계속 · 절대 던지지 않음 (환율 수집에 번지지 않게)
 // 받지 못한 도시는 저장하지 않음 — 숫자를 지어내지 않는다 (AGENTS.md 7) · 키 값 · 검색 주소는 어떤 글에도 남기지 않음 (AGENTS.md 6)
-import { redact } from "../../log";
+import { redact } from "../../shared/log";
 import { airfareDue } from "./due";
 import { AIRFARE_CITIES, AirfareError, calendarUrl, parseCalendar } from "./serpapi";
 

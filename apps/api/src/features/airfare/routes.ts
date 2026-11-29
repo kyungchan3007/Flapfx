@@ -2,7 +2,7 @@
 import type { AirfareCalendar } from "@hav/shared/airfare";
 import { Hono } from "hono";
 import { cached } from "../../db/cache";
-import type { Env } from "../../env";
+import type { Env } from "../../shared/env";
 import { readAirfareCalendar } from "./store";
 
 export const airfareRoutes = new Hono<{ Bindings: Env }>().get("/calendar", cached(), async (c) => {

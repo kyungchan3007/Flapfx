@@ -7,9 +7,9 @@
 //        운영 사이트 경로(/fx · /signal · /prices · /indicators · /airfare · /health)는 키 없이 그대로 · POST /activity 는 지금처럼 ACTIVITY_TOKEN(에이전트 훅) — x-admin-key 가 필요 없음
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
-import type { Env } from "../../env";
+import type { Env } from "../env";
 import { app } from "../../index";
-import { requireAdminKey } from "./key";
+import { requireAdminKey } from "./auth";
 
 const KEY = "test-admin-api-key-0326-0123456789";
 const broken = () => { throw new Error("db down"); };

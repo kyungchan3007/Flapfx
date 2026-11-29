@@ -5,7 +5,7 @@ import type { SiteStatus } from "@hav/shared/status";
 import { kstDate } from "@hav/shared/date";
 import { Hono } from "hono";
 import { cached } from "../../db/cache";
-import type { Env } from "../../env";
+import type { Env } from "../../shared/env";
 import { type Slot, siteStatus } from "./status";
 import { statusRows } from "./store";
 

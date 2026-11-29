@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Env } from "./env";
+import type { Env } from "./shared/env";
 import { app } from "./index";
 
 const envWith = (first: () => Promise<unknown>) =>

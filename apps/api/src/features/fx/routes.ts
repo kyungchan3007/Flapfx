@@ -2,10 +2,10 @@
 import { type CollectResult, CollectQuery, CurrencyParam, type FxChanges, FxChangesQuery, type FxHistory, FxHistoryQuery, type FxLatest } from "@hav/shared/fx";
 import { isoDaysBefore, kstDate } from "@hav/shared/date";
 import { Hono } from "hono";
-import { adminGuard } from "../../admin";
+import { adminToken } from "../../shared/http/auth";
 import { cached } from "../../db/cache";
-import type { Env } from "../../env";
-import { validate } from "../../validate";
+import type { Env } from "../../shared/env";
+import { validate } from "../../shared/http/validate";
 import { changesOf } from "./changes";
 import { collectDay } from "./collect/collect";
 import { ensureToday } from "./collect/ensure";
@@ -46,9 +46,7 @@ export const fxRoutes = new Hono<{ Bindings: Env }>()
     return c.json(r.done && !r.skipped ? { done: true, status: r.status, rows: r.rows, rebuild: r.rebuild } : r, 200, { "cache-control": "no-store" });
   })
   // 과거 날짜 채우기 · 수동 재수집 — ADMIN_TOKEN 이 없으면 경로 자체가 없는 것처럼 (404)
-  .post("/collect", validate("query", CollectQuery), async (c) => {
-    const blocked = adminGuard(c);
-    if (blocked) return blocked;
+  .post("/collect", validate("query", CollectQuery), adminToken, async (c) => {
     const date = c.req.valid("query").date ?? kstDate();
     const body: CollectResult = await collectDay(d1RateStore(c.env.DB), date, { koreaeximKey: c.env.KOREAEXIM_KEY });
     return c.json(body);

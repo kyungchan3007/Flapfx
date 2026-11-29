@@ -1,6 +1,6 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
-import type { Env } from "../env";
+import type { Env } from "../shared/env";
 import { cacheKey, cached, clearApiCache } from "./cache";
 
 /** api_cache 만 흉내 내는 가짜 D1 — select · insert or replace · delete */

@@ -1,6 +1,6 @@
 // 과세환율 수집 — 키가 없으면 건너뜀 · 이미 받은 주는 호출하지 않음 · 어떤 실패도 던지지 않음 (환율 수집에 번지지 않게 · 작업 0163)
 import { kstNow, weekStartOf } from "@hav/shared/date";
-import { redact } from "../../log";
+import { redact } from "../../shared/log";
 import { EcosError, ecosUrl, parseEcosJson } from "./ecos";
 import { KCS_URL, KcsError, parseKcsXml } from "./kcs";
 import { KOSIS_ITEMS, KOSIS_URL, KosisError, parseKosisJson } from "./kosis";
