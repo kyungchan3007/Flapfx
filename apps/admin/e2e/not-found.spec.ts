@@ -1,6 +1,6 @@
 // 작업 0407 — 6번 어드민 없는 주소: 한국어 404 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
 //   요청 원문: .agents/specs/0407-error-screens/request.md (6번) — 1번과 같은 안내판 · 제목 · 설명 · 링크는 "어드민 처음으로 ›" 하나 · noindex
-//   DOM 계약: 안내판 [data-testid="notice-board"](aria-hidden="true") 칸 [data-testid="notice-board-cell"] "4" "0" "4" · h1 "찾는 페이지가 없습니다" · 설명 문단 · 링크 하나 href="/"
+//   DOM 계약: 안내판 [data-testid="error-board"](aria-hidden="true") 칸 [data-testid="error-board-cell"] "4" "0" "4" · h1 "찾는 페이지가 없습니다" · 설명 문단 · 링크 하나 href="/"
 //   정적 서버(e2e/serve.mjs)는 없는 주소에 404.html 을 404 상태로 냄 — 어드민 Worker 의 보호 경로는 이 화면과 상관없음
 import { type Page, expect, test } from "@playwright/test";
 
@@ -13,9 +13,9 @@ test.describe("어드민 없는 주소 — 한국어 404 (작업 0407)", () => {
     test(`${path} — 404 상태 · 안내판 4 0 4(aria-hidden) · 한국어 제목 · 설명`, async ({ page }) => {
       const res = await page.goto(path);
       expect(res?.status(), "상태 번호").toBe(404);
-      await expect(tid(page, "notice-board")).toHaveCount(1);
-      await expect(tid(page, "notice-board")).toHaveAttribute("aria-hidden", "true");
-      expect(await tid(page, "notice-board-cell").allInnerTexts()).toEqual(["4", "0", "4"]);
+      await expect(tid(page, "error-board")).toHaveCount(1);
+      await expect(tid(page, "error-board")).toHaveAttribute("aria-hidden", "true");
+      expect(await tid(page, "error-board-cell").allInnerTexts()).toEqual(["4", "0", "4"]);
       await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
       expect(flat(await page.getByRole("heading", { level: 1 }).innerText())).toBe("찾는 페이지가 없습니다");
       await expect(page.locator("body")).toContainText("주소가 바뀌었거나 잘못 입력되었을 수 있습니다.");
@@ -47,9 +47,9 @@ test.describe("어드민 없는 주소 — 한국어 404 (작업 0407)", () => {
   test("움직임 줄이기 — 넘어가는 애니메이션 없이 최종 글자", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/no-such-page");
-    const n = await tid(page, "notice-board-cell").evaluateAll((cells) => cells.flatMap((c) => c.getAnimations({ subtree: true })).filter((a) => a.playState === "running").length);
+    const n = await tid(page, "error-board-cell").evaluateAll((cells) => cells.flatMap((c) => c.getAnimations({ subtree: true })).filter((a) => a.playState === "running").length);
     expect(n).toBe(0);
-    expect(await tid(page, "notice-board-cell").allInnerTexts()).toEqual(["4", "0", "4"]);
+    expect(await tid(page, "error-board-cell").allInnerTexts()).toEqual(["4", "0", "4"]);
   });
 
   for (const w of [320, 390, 1280]) {
@@ -59,7 +59,7 @@ test.describe("어드민 없는 주소 — 한국어 404 (작업 0407)", () => {
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
       const r = await page.evaluate(() => {
         const b = (e: Element | null) => e?.getBoundingClientRect();
-        const board = b(document.querySelector('[data-testid="notice-board"]'));
+        const board = b(document.querySelector('[data-testid="error-board"]'));
         const h1 = b(document.querySelector("h1"));
         const a = b(document.querySelector("main a"));
         return { board: board && { bottom: board.bottom, left: board.left, right: board.right }, h1: h1 && { top: h1.top, bottom: h1.bottom }, a: a && { top: a.top, right: a.right }, vw: document.documentElement.clientWidth };
