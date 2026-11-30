@@ -57,7 +57,18 @@ for (const who of ["회사", "owner"] as const) {
 
 test("측정 · 후보 글꼴 존재 여부 · 100% 폭", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) >= 640, "휴대폰만");
-  const names = ["Arial", "Arial Bold", "Arial-BoldMT", "ArialMT", "Liberation Sans", "Liberation Sans Bold", "Helvetica", "DejaVu Sans", "Noto Sans", "Noto Sans CJK KR", "NotoSansCJKkr-Regular", "Noto Sans CJK KR Medium", "Noto Sans CJK KR Bold", "Noto Sans KR", "Noto Sans CJK JP", "Noto Sans CJK SC", "WenQuanYi Zen Hei", "WenQuanYi Micro Hei", "Nanum Gothic", "NanumGothic", "Malgun Gothic", "Unifont", "IPAGothic", "Droid Sans Fallback", "Apple SD Gothic Neo"];
+  const names = [
+    "Arial", "Arial Bold", "Arial-BoldMT", "ArialMT", "Arial Regular",
+    "Liberation Sans", "Liberation Sans Regular", "Liberation Sans Bold", "LiberationSans", "LiberationSans-Regular", "LiberationSans-Bold",
+    "Helvetica", "DejaVu Sans", "DejaVu Sans Book", "DejaVu Sans Bold", "DejaVuSans", "DejaVuSans-Bold",
+    "Noto Sans", "Noto Sans Regular", "NotoSans-Regular", "Noto Sans Bold", "NotoSans-Bold",
+    "Noto Sans CJK KR", "Noto Sans CJK KR Regular", "NotoSansCJKkr-Regular", "Noto Sans CJK KR Medium", "NotoSansCJKkr-Medium", "Noto Sans CJK KR Bold", "NotoSansCJKkr-Bold",
+    "Noto Sans CJK JP Regular", "NotoSansCJKjp-Regular", "Noto Sans CJK SC Regular", "NotoSansCJKsc-Regular",
+    "Noto Sans KR", "Noto Sans KR Regular", "NotoSansKR-Regular", "Noto Sans KR Medium", "NotoSansKR-Medium", "Noto Sans KR Bold", "NotoSansKR-Bold",
+    "WenQuanYi Zen Hei", "WenQuanYi Zen Hei Regular", "WenQuanYi Micro Hei", "WenQuanYi Micro Hei Regular",
+    "Nanum Gothic", "Nanum Gothic Regular", "NanumGothic", "NanumGothic-Regular", "NanumGothic Bold", "NanumGothic-Bold",
+    "Malgun Gothic", "Unifont", "IPAGothic", "IPAexGothic", "Droid Sans Fallback", "DroidSansFallbackFull", "Apple SD Gothic Neo Regular", "AppleSDGothicNeo-Regular",
+  ];
   const css = names.map((n, i) => `@font-face{font-family:c${i};src:local("${n}");size-adjust:200%}`).join("");
   await page.setContent(`<style>${css}span{white-space:nowrap}</style><span id=ref style="font-size:13px;font-family:sans-serif">작업실</span>` + names.map((_, i) => `<div><span id=c${i} style="font-size:13px;font-family:c${i},serif">작업실</span></div>`).join(""));
   await page.evaluate(() => document.fonts.ready);
@@ -69,7 +80,7 @@ test("측정 · 후보 글꼴 존재 여부 · 100% 폭", async ({ page }) => {
     const baseW = base.getBoundingClientRect().width;
     return n.map((name, i) => {
       const w = document.getElementById(`c${i}`)?.getBoundingClientRect().width ?? 0;
-      return { name, found: w > baseW * 1.5 || Math.abs(w - baseW) > baseW * 0.4 };
+      return { name, found: w > baseW * 1.4 };
     });
   }, names);
   // 시스템 글꼴 하나하나의 100% 폭(찾은 것만): 로고 · 어드민 · 메뉴 글자
