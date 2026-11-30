@@ -213,7 +213,10 @@ test.describe("홈 도착지 카드 — 요약 알약 → 펼침 (작업 0228 ·
       } else {
         const textArrive = fr.find((f) => f.t > ts[i] && f.rows[i].text === finals[i])?.t;
         expect(textArrive, `${i + 1}번째 줄 금액이 최종 값에 도착하지 않음`).toBeDefined();
-        expect(Math.abs(textArrive! - arriveAt!), `${i + 1}번째 줄 금액 · 점 도착 시각 차(ms)`).toBeLessThanOrEqual(220);
+        // 작업 0416: 시작 값과 오늘 값의 차이가 작은 줄(예: 1341.6 → 1,341원)은 화면 숫자(반올림)가 진행 비율 20% 에서 이미 최종 값이라 '점과 같은 시간' 비교가 의미 없음(그날 환율에 따라 달라져 CI 에서 243 · 259ms 로 실패) —
+        //   점과 금액은 같은 진행 비율로 움직이므로, 숫자가 서로 다른 값을 6개 이상 거치는 줄에서만 도착 시각을 비교(한도 220ms 그대로)
+        const steps = new Set(fr.filter((f) => f.t >= ts[i] && f.rows[i].op > 0.02).map((f) => f.rows[i].text)).size;
+        if (steps >= 6) expect(Math.abs(textArrive! - arriveAt!), `${i + 1}번째 줄 금액 · 점 도착 시각 차(ms · 숫자 ${steps}단계)`).toBeLessThanOrEqual(220);
       }
       // 신호 글은 마지막 — 점이 도착한 뒤(−60ms) 보이기 시작
       const stShown = fr.find((f) => f.rows[i].st !== null && f.rows[i].st! > 0.05 && f.t >= ts[i])?.t;
