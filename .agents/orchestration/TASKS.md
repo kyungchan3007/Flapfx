@@ -218,3 +218,4 @@
 | 0409 | main 은 운영 · admin 은 admin: main 으로 가는 PR · main push 의 e2e 는 운영 사이트만(E2E_APPS=web) · 어드민 e2e 는 admin 브랜치 push 때 admin-e2e.yml (Quick · 보호 파일 승인: 사용자 "지금 나눠") | claude-desktop | PR 열림 | task/0409-admin-e2e-split | scripts/e2e.mjs · .agents/checks.sh · .github/workflows/admin-e2e.yml · .agents/scripts/harness.test.mjs · .agents/orchestration/{team,verdict}.md |
 | 0410 | 운영 e2e 경합 두 곳(여행 타이밍 그래프 한 번만 · 물가 노선 정거장 이름) (Quick · develop 머지까지) | test | 머지됨 (#491) | task/0410-web-e2e-race | apps/web/e2e/{flights-chart,prices-route}.spec.ts |
 | 0411 | 어드민 휴대폰 메뉴 글꼴 밀림 리눅스 값 다시 맞춤(배치 유지 · #489) (Quick · 패치(버그) · develop 머지까지 · admin ff 는 claude-desktop) | test → builder → test | PR 열림 | admin-0411-nav-font | apps/admin/src/app/globals.css · apps/admin/e2e/** |
+| 0415 | 바닥 띠 가로 넘침 검사 시간 초과(폭 셋 × 다섯 페이지를 폭마다 나눔 · 뜻 · 기대값 · 시간 한도 그대로) (Quick · develop 머지까지) | test | PR 열림 | task/0415-footer-e2e | apps/web/e2e/footer-same.spec.ts |
