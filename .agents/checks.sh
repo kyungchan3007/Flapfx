@@ -55,7 +55,8 @@ run "보호 파일" node .agents/scripts/protected-check.mjs
 # 2) 프로젝트 검사 — package.json 에 있는 것만 (없으면 건너뜀). 다른 언어면 여기에 명령 추가
 #    Quick: typecheck · lint · test   /   Full: + build · test:e2e
 #    CI 의 PR 실행은 e2e 를 PR 의 대상 브랜치(GITHUB_BASE_REF)에 따라 고름 (e2e-select.mjs · 작업 0244)
-#      main → build + 전체 e2e(넓은 화면 + 휴대폰)   /   develop → build 만 · e2e 없음 (작업 0295 · 사용자 결정)
+#      main → build + 운영 사이트 전체 e2e(넓은 화면 + 휴대폰 · E2E_APPS=web)   /   develop → build 만 · e2e 없음 (작업 0295 · 사용자 결정)
+#        어드민 e2e 는 main 과 상관없음 — admin 브랜치 push 때 .github/workflows/admin-e2e.yml 이 돎 (작업 0409 · 사용자 "메인은 운영 admin은 admin")
 #        develop 은 작업마다 고른 spec 이 20 ~ 30개 · 테스트 200 ~ 300개라 PR 마다 3 ~ 6분 → 로컬은 바꾼 spec 만 · 전체는 main PR 에서
 #      조용한 파일뿐이면 none → 건너뜀 (Full 이어도)
 #      GITHUB_BASE_REF 가 없으면 예전 규칙(0243): Full 은 늘 · Quick 은 화면에 영향 있는 변경일 때 전체
@@ -64,6 +65,8 @@ QUICK_SCRIPTS="typecheck lint test"
 WITH_LONG=0
 E2E_ARGS=()   # test:e2e 에 더 줄 인자 (고른 프로젝트 · spec) — 비면 전체
 SKIP_E2E=0    # 1 이면 build 만 돌리고 test:e2e 는 건너뜀 (대상 develop · 작업 0295)
+# main push(운영 반영 뒤) 검사도 운영 사이트 e2e 만 — 어드민은 admin 브랜치에서 (작업 0409)
+if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "push" ] && [ "${GITHUB_REF:-}" = "refs/heads/main" ]; then export E2E_APPS=web; fi
 if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ -n "${GITHUB_BASE_REF:-}" ]; then
   # 디자인 PR 판정 (작업 0246) — design 라벨 그리고 바뀐 파일이 모두 화면 쪽일 때만. 판정을 못 하면 평소 PR(막는 쪽)
   DJSON=$(node .agents/scripts/design-pr.mjs 2>/dev/null) || DJSON=""
@@ -78,7 +81,7 @@ if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ 
   if [ -z "$SEL" ]; then
     # 고르기가 실패하면 안전하게 전체
     if [ "$GITHUB_BASE_REF" = "main" ]; then
-      WITH_LONG=1; echo "🔁 CI PR — e2e 고르기 실패, 전체 e2e 로 돎"
+      WITH_LONG=1; export E2E_APPS=web; echo "🔁 CI PR — e2e 고르기 실패, 운영 사이트 전체 e2e 로 돎 (어드민은 admin 브랜치 · 작업 0409)"
     else
       WITH_LONG=1; SKIP_E2E=1; echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — e2e 고르기 실패 · 대상이 main 이 아니라 build 만 (작업 0295)"
     fi
@@ -87,7 +90,15 @@ if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ 
     SEL="$SEL" node -e 'const r = JSON.parse(process.env.SEL); if (r.warn) console.log("⚠️  " + r.warn);'
     case "$E2E_MODE" in
       none) echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — 문서 · 하네스 · 자료만 바뀌어 e2e 건너뜀" ;;
-      full) WITH_LONG=1; echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — build + 전체 e2e (넓은 화면 · 휴대폰)" ;;
+      full)
+        WITH_LONG=1
+        if [ "$GITHUB_BASE_REF" = "main" ]; then
+          # main 은 운영(운영 사이트 · API)만 — 어드민 e2e 는 admin 브랜치에 올라갈 때 admin-e2e.yml 이 돎 (작업 0409)
+          export E2E_APPS=web
+          echo "🔁 CI PR(대상 main) — build + 운영 사이트 전체 e2e (넓은 화면 · 휴대폰) · 어드민 e2e 는 admin 브랜치에서"
+        else
+          echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — build + 전체 e2e (넓은 화면 · 휴대폰)"
+        fi ;;
       *)
         WITH_LONG=1; SKIP_E2E=1
         echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — build 만 · e2e 없음(로컬은 바꾼 spec 만 · 전체 e2e 는 main 으로 가는 PR 에서) (작업 0295)" ;;
