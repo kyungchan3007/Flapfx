@@ -107,8 +107,9 @@ test.describe("바닥 띠 같은 형식 (작업 0286)", () => {
     }
   });
 
-  test("환율 출처 문구가 길어져도 바닥 띠가 가로로 넘치지 않음 · 줄바꿈으로 다 보임(1280 · 390 · 360 · 다섯 페이지)", async ({ page }) => {
-    for (const width of [1280, 390, 360]) {
+  // 작업 0415: 폭 3 × 페이지 5 = 15번 이동을 한 테스트에서 돌면 CI 에서 30초 한계에 걸림(#499 run 46351945258 · 30.4s) — 폭마다 테스트를 나눔(뜻 · 기대값은 그대로 · 폭 하나 ≈ 14s)
+  for (const width of [1280, 390, 360]) {
+    test(`환율 출처 문구가 길어져도 바닥 띠가 가로로 넘치지 않음 · 줄바꿈으로 다 보임(${width} · 다섯 페이지)`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       for (const [label, path] of RATE_PAGES) {
         await page.goto(path);
@@ -121,8 +122,8 @@ test.describe("바닥 띠 같은 형식 (작업 0286)", () => {
         expect(r.scrollW, `${width}px ${label} 바닥 띠 안에서 잘림`).toBeLessThanOrEqual(0);
         expect(r.right, `${width}px ${label} 바닥 띠 오른쪽이 화면 안`).toBeLessThanOrEqual(r.vw + 0.5);
       }
-    }
-  });
+    });
+  }
 
   test("바닥 띠가 길어져도 가로로 넘치지 않음(휴대폰 390 · 여섯 곳)", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
