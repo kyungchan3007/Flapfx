@@ -15,11 +15,11 @@
 @font-face { font-family: "Adm Plex Fallback Noto"; src: local("Noto Sans CJK KR"), local("NotoSansCJKkr-Regular"), local("Noto Sans KR"); font-weight: 400 500; size-adjust: 89.2%; unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3; }
 @font-face { font-family: "Adm Plex Fallback Noto"; src: local("Noto Sans CJK KR Bold"), local("NotoSansCJKkr-Bold"), local("Noto Sans KR Bold"); font-weight: 600 700; size-adjust: 89.2%; unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3; }
 /* 한글 글꼴이 하나도 없는 리눅스(CI ubuntu 측정): 한글이 DejaVu Sans 빈 네모(글자당 0.6003em)로 그려짐 → Plex KR 한글 폭(0.8925em)에 맞춰 키움(0.8925/0.6003 = 148.7%) · 라틴 면의 Liberation Sans 는 Arial 과 폭이 같아 맥 값이 그대로 맞음(측정)
-   목록에서 라틴 면보다 앞에 둠(한글 범위라 라틴 글자는 영향 없음 · 공백이 든 낱말의 빈 네모를 라틴 면이 가져가 폭이 틀어지던 것 · 측정) · DejaVu 한글 글리프는 없어 한글 글꼴이 있는 기기는 다음 면으로 넘어감 */
+   목록 맨 앞에 둠(Plex 라틴 조각만 먼저 와도 아직 안 온 한글의 빈 네모가 Plex 폭 0.72em 으로 그려져 약 55ms 튀던 것 · CI 타임라인 측정 · 한글 범위 밖은 이 면을 건너뜀)(한글 범위라 라틴 글자는 영향 없음 · 공백이 든 낱말의 빈 네모를 라틴 면이 가져가 폭이 틀어지던 것 · 측정) · DejaVu 한글 글리프는 없어 한글 글꼴이 있는 기기는 다음 면으로 넘어감 */
 @font-face { font-family: "Adm Plex Fallback Tofu"; src: local("DejaVu Sans"), local("DejaVuSans"); font-weight: 400 700; size-adjust: 148.7%; unicode-range: U+1100-11FF, U+3130-318F, U+AC00-D7A3; }
 :root {
   /* 변수(--font-ibm-plex-sans-kr)는 Next 자동 대체 글꼴 이름을 함께 넣어 새 대체 글꼴보다 앞서므로 글꼴 이름을 직접 씀 */
-  --font-sans: "IBM Plex Sans KR", "Adm Plex Fallback Tofu", "Adm Plex Fallback", "Adm Plex Fallback Mac", "Adm Plex Fallback Noto", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  --font-sans: "Adm Plex Fallback Tofu", "IBM Plex Sans KR", "Adm Plex Fallback", "Adm Plex Fallback Mac", "Adm Plex Fallback Noto", -apple-system, BlinkMacSystemFont, system-ui, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
 }
 
 /* 바탕은 토큰 (하늘 종이 하나) */
