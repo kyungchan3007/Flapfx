@@ -1,12 +1,20 @@
 // 두 앱(운영 apps/web · 어드민 apps/admin) e2e 를 나눠 돌림 (작업 0312)
 //   node scripts/e2e.mjs [spec 이름 …] [playwright 인자 …]
 //   spec 이름을 주면 그 spec 이 있는 앱에서만 · 안 주면 두 앱 모두 전체 · --grep 같은 인자는 두 앱에 그대로
+//   E2E_APPS=web 처럼 돌릴 앱을 고름(쉼표로 여럿) · 없으면 둘 다 — main 으로 가는 PR 은 web 만, 어드민은 admin 브랜치에서 (작업 0409)
 import { spawnSync } from "node:child_process";
 import { existsSync } from "node:fs";
 import { basename, join } from "node:path";
 
 const ROOT = new URL("..", import.meta.url).pathname;
-const APPS = ["web", "admin"];
+const ALL_APPS = ["web", "admin"];
+const picked = (process.env.E2E_APPS ?? "").split(",").map((a) => a.trim()).filter(Boolean);
+const unknown = picked.filter((a) => !ALL_APPS.includes(a));
+if (unknown.length) {
+  console.error(`E2E_APPS 에 없는 앱: ${unknown.join(", ")} (쓸 수 있는 것: ${ALL_APPS.join(", ")})`);
+  process.exit(1);
+}
+const APPS = picked.length ? ALL_APPS.filter((a) => picked.includes(a)) : ALL_APPS;
 const args = process.argv.slice(2);
 const isSpec = (a) => !a.startsWith("-") && /\.spec\.ts$/.test(a);
 const specs = args.filter(isSpec);
