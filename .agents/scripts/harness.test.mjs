@@ -536,6 +536,23 @@ test("고르기: 대상 main 은 전체 · 두 프로젝트 (연결표를 보지
   assert.equal(selectE2e(["apps/api/src/index.ts"], { target: "main", map: FAKE_MAP }).mode, "full");
 });
 
+test("main 은 운영만: 게이트가 main 대상 PR · main push 에서 E2E_APPS=web 으로 어드민 e2e 를 뺌 (작업 0409)", async () => {
+  const { readFileSync } = await import("node:fs");
+  const sh = readFileSync(new URL("../checks.sh", import.meta.url), "utf8");
+  assert.match(sh, /GITHUB_REF:-\}" = "refs\/heads\/main" \]; then export E2E_APPS=web; fi/, "main push 에서 운영만");
+  assert.match(sh, /"\$GITHUB_BASE_REF" = "main" \]; then\s+# main 은 운영[^\n]*\n\s+export E2E_APPS=web/, "main 대상 PR 에서 운영만");
+  const wf = readFileSync(new URL("../../.github/workflows/admin-e2e.yml", import.meta.url), "utf8");
+  assert.match(wf, /branches: \[admin\]/, "어드민 e2e 는 admin 브랜치 push 에서");
+  assert.match(wf, /E2E_APPS: admin/, "어드민 e2e 는 어드민만");
+});
+
+test("e2e 실행기: E2E_APPS 에 없는 앱 이름이면 아무것도 돌리지 않고 실패 (작업 0409)", async () => {
+  const { spawnSync } = await import("node:child_process");
+  const r = spawnSync(process.execPath, [new URL("../../scripts/e2e.mjs", import.meta.url).pathname, "--list"], { env: { ...process.env, E2E_APPS: "nope" }, encoding: "utf8" });
+  assert.equal(r.status, 1);
+  assert.match(r.stderr, /E2E_APPS 에 없는 앱: nope/);
+});
+
 test("고르기: 조용한 파일뿐이면 대상이 무엇이든 none (rigs 포함) (작업 0244)", async () => {
   const { selectE2e } = await import("./e2e-select.mjs");
   const quiet = [".agents/e2e-map.json", "docs/a.md", "README.md", "apps/api/data/x.json", "rigs/hav/rig.template.yaml"];
