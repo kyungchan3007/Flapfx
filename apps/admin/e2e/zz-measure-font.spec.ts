@@ -116,3 +116,56 @@ test("측정 · 후보 글꼴 존재 여부 · 100% 폭", async ({ page }) => {
   }
   out({ kind: "candidates", exist, widths });
 });
+
+// 프레임별 타임라인 — 글꼴(woff2)을 1.5초 늦게 줄 때 로고 · 메뉴 폭이 언제 어떻게 바뀌는지 (회사 · 390)
+test("측정 · 프레임 타임라인(글꼴 1.5초 지연)", async ({ page }) => {
+  test.skip((page.viewportSize()?.width ?? 0) >= 640, "휴대폰만");
+  await page.setViewportSize({ width: 390, height: 800 });
+  await companySession(page);
+  await page.route("**/*.woff2", async (route) => {
+    await new Promise((r) => setTimeout(r, 1500));
+    await route.continue();
+  });
+  await page.addInitScript(() => {
+    const w = window as unknown as { __fr: Record<string, unknown>[] };
+    w.__fr = [];
+    const t0 = performance.now();
+    const wd = (e: Element | null | undefined) => (e ? Math.round(e.getBoundingClientRect().width * 100) / 100 : null);
+    const tick = () => {
+      const hd = document.querySelector("header.adm-mtop");
+      if (hd) {
+        const nav = hd.querySelector("nav");
+        const ls = [...(nav?.querySelectorAll("a") ?? [])].filter((a) => a.getClientRects().length > 0);
+        w.__fr.push({
+          t: Math.round(performance.now() - t0),
+          b: wd(hd.querySelector(".adm-brand b")),
+          sp: wd(hd.querySelector(".adm-brand span")),
+          nav: wd(nav),
+          links: ls.map((a) => wd(a)).join("/"),
+          x0: Math.round((ls[0]?.getBoundingClientRect().x ?? -1) * 100) / 100,
+          faces: [...document.fonts].filter((f) => /Adm/.test(f.family)).map((f) => `${f.family.replace("Adm Plex Fallback", "").trim() || "라틴"}${f.weight}:${f.status[0]}`).join(","),
+        });
+      }
+      requestAnimationFrame(tick);
+    };
+    requestAnimationFrame(tick);
+  });
+  await page.goto("/how", { waitUntil: "commit" });
+  await page.waitForSelector("header.adm-mtop .adm-brand b", { state: "attached" });
+  // 초기 시점(글꼴 받기 전)의 실제 그리는 글꼴
+  await page.waitForTimeout(300);
+  const early = {
+    b: await fontsOf(page, "header.adm-mtop .adm-brand b"),
+    span: await fontsOf(page, "header.adm-mtop .adm-brand span"),
+    geo: await fontsOf(page, 'header.adm-mtop nav a[href*="geo"]'),
+    how: await fontsOf(page, 'header.adm-mtop nav a[href*="how"]'),
+  };
+  await page.waitForTimeout(2600);
+  const fr = await page.evaluate(() => (window as unknown as { __fr: Record<string, unknown>[] }).__fr);
+  const states: Record<string, unknown>[] = [];
+  for (const f of fr) {
+    const k = JSON.stringify({ ...f, t: 0 });
+    if (JSON.stringify({ ...states.at(-1), t: 0 }) !== k) states.push(f);
+  }
+  out({ kind: "timeline", early, states: states.slice(0, 12) });
+});
