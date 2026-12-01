@@ -12,7 +12,7 @@
 import { Ga4Report } from "@hav/shared/ga4";
 import { describe, expect, it } from "vitest";
 import { instagramVisits } from "./instagram";
-import type { Ga4SourceRow } from "./report";
+import type { Ga4SourceRow } from "./rows";
 import { ga4Report } from "./summary";
 
 const s = (source: string, medium: string, campaign: string, sessions: number, users: number, day = "2026-11-25"): Ga4SourceRow => ({ day, source, medium, campaign, sessions, users });

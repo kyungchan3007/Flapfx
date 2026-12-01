@@ -13,13 +13,14 @@ LLM 상시 실행은 검사 기준이 명확한 이 작업에 비용과 운영 �
 - `.agents/specs/0403-site-monitor/**` — 원문·설계·추적
 - `apps/api/src/features/monitor/**` — 검사·판정·알림
 - `apps/api/src/env.ts`, `apps/api/src/index.ts` — 연동
+- `apps/api/src/shared/env.ts`, `apps/api/src/scheduled/handler.ts` — 최신 develop의 구조 변경에 맞춰 바인딩 타입과 예약 연결을 옮김
 - `apps/api/src/**/*.test.ts` — 관련 검증
 - `apps/web/src/features/home/home.tsx` — 빌드 때 사용한 환율 기준일을 검사 가능한 속성으로 노출
 - `docs/architecture.md` — 운영 구조
 - `apps/api/wrangler.jsonc`, `.github/workflows/deploy-api.yml` — 필요 시 바인딩·배포 설정(보호 파일, 승인 전 수정 금지)
 
 ## 계획 밖 변경 이유
-발생 시 기록한다.
+- 최신 develop에서 예약 실행 코드가 `apps/api/src/index.ts`에서 `apps/api/src/scheduled/handler.ts`로 이동했고 환경 타입도 `apps/api/src/shared/env.ts`로 이동해, 감시 연결 위치를 함께 옮겼다.
 
 ## 위험
 Pages 재빌드 중 오래된 화면을 데이터 미반영으로 오판할 수 있다. 배포 완료 확인 또는 유예 시간이 필요하다.

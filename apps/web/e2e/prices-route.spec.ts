@@ -26,19 +26,29 @@ type Pin = { name: string; value: number; pill: string | null };
 /** 아래 세 칸 목록(필터 반영)의 구간마다 맨 위 두 줄 — 노선 정거장이 이 나라들이어야 함 */
 async function listPins(page: Page): Promise<Pin[]> {
   // 줄이 아직 최종 배치가 되기 전에는 innerText 첫 줄에 이름 · 물가 · 알약이 한 줄로 붙어 읽힘('인도 국기인도물가 37 (한국 100)환율 없음') — 첫 줄이 이름뿐인 최종 모양이 되기를 기다림 (작업 0242)
-  const rows = () => tid(page, "price-bands").locator("section").evaluateAll((secs) => secs.flatMap((s) => Array.from(s.querySelectorAll("li")).slice(0, 2).map((li) => (li as HTMLElement).innerText)));
-  await expect.poll(async () => (await rows()).every((t) => t.includes("\n") && !t.split("\n")[0].includes("물가") && /물가\s*\d+\s*\(한국 100\)/.test(t)), { message: "나라 줄이 최종 모양으로 그려지기를 기다림" }).toBe(true);
-  const pins = await tid(page, "price-bands").locator("section").evaluateAll((secs) =>
-    secs.flatMap((s) =>
-      Array.from(s.querySelectorAll("li")).slice(0, 2).map((li) => {
-        const t = (li as HTMLElement).innerText;
-        const name = t.split("\n")[0].trim();
-        const v = Number((t.match(/물가\s*(\d+)\s*\(한국 100\)/) ?? [])[1]);
-        const pill = (t.match(/환율 [^\n]*·[^\n]*/) ?? [])[0] ?? null;
-        return { name, value: v, pill };
-      }),
-    ),
-  );
+  // 작업 0408: '최종 모양인지 확인'과 '값 읽기'를 한 번의 읽기로 — 둘이 따로면 확인이 통과한 뒤 읽기 전에 배치가 바뀌어 '인도 국기인도물가 37 (한국 100)…' 한 줄로 읽히는 경합이 있었음(CI)
+  const read = () =>
+    tid(page, "price-bands").locator("section").evaluateAll((secs) =>
+      secs.flatMap((s) => Array.from(s.querySelectorAll("li")).slice(0, 2).map((li) => (li as HTMLElement).innerText)),
+    );
+  const final = (t: string) => t.includes("\n") && !t.split("\n")[0].includes("물가") && /물가\s*\d+\s*\(한국 100\)/.test(t);
+  let texts: string[] = [];
+  await expect
+    .poll(
+      async () => {
+        const got = await read();
+        if (got.length > 0 && got.every(final)) texts = got;
+        return got.length > 0 && got.every(final);
+      },
+      { message: "나라 줄이 최종 모양으로 그려지기를 기다림" },
+    )
+    .toBe(true);
+  const pins = texts.map((t) => {
+    const name = t.split("\n")[0].trim();
+    const v = Number((t.match(/물가\s*(\d+)\s*\(한국 100\)/) ?? [])[1]);
+    const pill = (t.match(/환율 [^\n]*·[^\n]*/) ?? [])[0] ?? null;
+    return { name, value: v, pill };
+  });
   return pins.sort((a, b) => a.value - b.value);
 }
 const expectedStops = (pins: Pin[]) => {

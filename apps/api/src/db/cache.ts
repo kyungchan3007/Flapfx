@@ -4,7 +4,7 @@
 //   환율 · 물가를 저장하면 통째로 비움 (clearApiCache) → 새 자료가 바로 보임
 //   캐시가 고장 나도(표 없음 · 오류) 원래대로 DB 를 읽어 응답함 — 캐시 때문에 API 가 멈추지 않게
 import type { MiddlewareHandler } from "hono";
-import type { Env } from "../env";
+import type { Env } from "../shared/env";
 
 export const cacheKey = (version: string, day: string, url: string) => {
   const u = new URL(url);

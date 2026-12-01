@@ -1,5 +1,5 @@
 import { describe, expect, it, vi } from "vitest";
-import type { Env } from "./env";
+import type { Env } from "./shared/env";
 import { app } from "./index";
 
 const envWith = (first: () => Promise<unknown>) =>
@@ -23,7 +23,7 @@ describe("Cron 설정", () => {
   it("wrangler.jsonc 의 crons 와 코드의 CRON 이 같다 (한쪽만 바꾸면 예약 실행이 엉뚱한 수집을 함)", async () => {
     const { readFileSync } = await import("node:fs");
     const { fileURLToPath } = await import("node:url");
-    const { CRON } = await import("./index");
+    const { CRON } = await import("./scheduled/cron");
     const jsonc = readFileSync(fileURLToPath(new URL("../wrangler.jsonc", import.meta.url).href), "utf8");
     const crons = JSON.parse(/"crons":\s*(\[[^\]]*\])/.exec(jsonc)![1]);
     expect(crons.sort()).toEqual(Object.values(CRON).sort());
@@ -42,6 +42,18 @@ describe("처리하지 못한 예외 (작업 0127)", () => {
     const line = String(err.mock.calls[0][0]);
     expect(JSON.parse(line)).toMatchObject({ level: "error", event: "request_failed", path: "/tasks" });
     expect(line).not.toContain("SECRET");
+    err.mockRestore();
+  });
+});
+
+describe("요청 쪽 잘못은 400 그대로 (작업 0404)", () => {
+  it("JSON 이 아닌 본문 → 400 ApiError (예전에는 처리기가 500 으로 바꿈)", async () => {
+    const err = vi.spyOn(console, "error").mockImplementation(() => undefined);
+    const env = { DB: {}, ACTIVITY_TOKEN: "act" } as unknown as Env;
+    const res = await app.request("/activity", { method: "POST", headers: { authorization: "Bearer act", "content-type": "application/json" }, body: "not json" }, env);
+    expect(res.status).toBe(400);
+    expect(await res.json()).toEqual({ error: "입력값이 올바르지 않습니다" });
+    expect(err).not.toHaveBeenCalled();
     err.mockRestore();
   });
 });

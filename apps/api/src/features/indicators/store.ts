@@ -2,22 +2,22 @@
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { clearApiCache } from "../../db/cache";
+import { chunks } from "../../db/chunk";
 import { runLog } from "../../db/runs";
 import { indicatorPoints } from "../../db/schema";
 import type { IndicatorStore } from "./collect";
 
-// D1 바인딩 100개 제한 → 5칸 × 20줄
-const CHUNK = 20;
+const COLUMNS = 5;
 
 export function d1IndicatorStore(d1: D1Database): IndicatorStore {
   const db = drizzle(d1);
   return {
     ...runLog(db),
     async savePoints(rows) {
-      for (let i = 0; i < rows.length; i += CHUNK) {
+      for (const part of chunks(rows, COLUMNS)) {
         await db
           .insert(indicatorPoints)
-          .values(rows.slice(i, i + CHUNK))
+          .values(part)
           .onConflictDoUpdate({
             target: [indicatorPoints.series, indicatorPoints.period],
             set: { value: sql`excluded.value`, source: sql`excluded.source`, fetchedAt: sql`excluded.fetched_at` },

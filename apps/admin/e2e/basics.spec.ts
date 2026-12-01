@@ -1,7 +1,7 @@
 // 어드민 화면 기본기 (작업 0312 에 운영 e2e 에서 어드민 경로 부분만 옮김)
 //   a11y.spec(0213) · features.spec(0101 · 0105) · emphasis.spec · light-only.spec(0173) · no-photos.spec(0222) · site-name.spec(0197) · pages.spec(SR-LOG-01 · SR-GEO-01)
 import { type Locator, type Page, expect, test } from "@playwright/test";
-import { mockGeo, quietSession } from "./helpers";
+import { mockGeo, ownerSession, quietSession } from "./helpers";
 
 const PAGES = ["/log", "/geo", "/how"];
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
@@ -90,6 +90,7 @@ test.describe("탭 제목 (작업 0197)", () => {
 
 test.describe("작업실 /log (SR-LOG-01)", () => {
   test("사이트 상태 점검판이 맨 위 · 지금 화면 표시가 작업실 (작업 0105 · 0303)", async ({ page }) => {
+    await ownerSession(page); // 작업 0408: 작업실 메뉴는 owner 에게만 보임(0403 · 회사 세션에는 CSS 로 숨김) — owner 로 열어야 지금 화면 표시가 보임
     await page.goto("/log");
     const board = page.locator('section[aria-labelledby="status-title"]');
     await expect(board).toContainText("사이트 상태");

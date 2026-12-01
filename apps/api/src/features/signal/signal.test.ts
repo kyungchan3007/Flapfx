@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { type Point, computeSignal, weekdaysBetween, signalsByCurrency } from "./signal";
+import type { Point } from "@hav/shared/signal";
+import { computeSignal, weekdaysBetween, signalsByCurrency } from "./signal";
 
 /** 끝날짜에서 거꾸로 평일마다 값을 붙인다 (values[마지막] = 끝날짜 값) */
 function weekdaySeries(end: string, values: number[]): Point[] {

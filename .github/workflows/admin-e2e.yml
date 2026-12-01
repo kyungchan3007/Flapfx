@@ -1,0 +1,25 @@
+name: "검사 · 어드민 e2e (admin 브랜치)"
+# 어드민 e2e 는 main 과 상관없음 — admin 브랜치(어드민 배포 브랜치 · 작업 0368)에 올라갈 때 여기서만 돈다 (작업 0409)
+#   main 으로 가는 PR · main push 의 게이트는 운영 사이트 e2e 만 돈다(.agents/checks.sh 의 E2E_APPS=web)
+#   어드민 배포(Cloudflare flapfx-admin)는 이 결과와 따로 돌아 막지 않음 · 실패는 실행 기록으로 알림
+on:
+  push:
+    branches: [admin]
+  workflow_dispatch:
+concurrency:
+  group: admin-e2e
+  cancel-in-progress: true
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npx turbo run build --filter=@hav/admin
+      - run: npm run -s test:e2e
+        env:
+          E2E_APPS: admin

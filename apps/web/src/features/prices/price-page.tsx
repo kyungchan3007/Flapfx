@@ -8,7 +8,8 @@ import type { SignalList } from "@hav/shared/signal";
 import { travelBands } from "@hav/shared/travel";
 import { PageFooter } from "@hav/ui/layout/page-footer";
 import { TextLink } from "@hav/ui/text/text-link";
-import { EmptyState } from "@hav/ui/feedback/empty-state";
+import { DataEmpty } from "@hav/ui/feedback/data-empty";
+import { PRICES_EMPTY } from "./prices-copy";
 import { pricesHeadline } from "./prices-copy";
 import { BudgetPlanner } from "./budget/budget-planner";
 import { Suspense } from "react";
@@ -62,13 +63,13 @@ export function PricePage({ levels, signals, side = [] }: { levels: Fetched<Pric
             </Suspense>
           ) : (
             <div>
-              <EmptyState>물가 자료를 받지 못했습니다 ({levels.ok ? "여행지 나라 자료 없음" : levels.reason})</EmptyState>
+              <DataEmpty kind={levels.ok ? "pending" : "missing"} {...PRICES_EMPTY[levels.ok ? "pending" : "missing"]} />
             </div>
           )}
 
           {data && !signals.ok && (
             <div className="mt-6 space-y-1 text-small text-fg-2">
-              <p>오늘 환율 신호를 받지 못해 비워 두었습니다 ({signals.reason})</p>
+              <p>오늘 환율 신호를 받지 못해 비워 두었습니다</p>
             </div>
           )}
         </div>

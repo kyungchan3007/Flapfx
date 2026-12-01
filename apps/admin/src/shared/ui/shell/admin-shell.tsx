@@ -5,7 +5,6 @@
 //   찾기 창(⌘K · Ctrl+K): 화면들 + 지금 화면의 [data-cmd] 요소(판 · 질문 · 규칙 · 궁금한 것)를 낱자 · 초성으로 찾음 (palette.tsx · use-palette)
 //   단축키(use-shell-keys) · 주소 끝 #판id 로 들어오면 그 판으로 스크롤(use-shell-mount) · 알림(use-toast) — 이 파일은 그리기만 (작업 0312)
 import type { ReactNode } from "react";
-import { GateWelcome } from "../../gate/gate-welcome";
 import { IconCamera, IconChart, IconGeo, IconHow, IconLog, IconMegaphone, IconOut, IconSearch } from "../icons/icons";
 import { Palette } from "./palette";
 import { type AdminNavPage, type SiteLink, kbdText } from "./palette-items";
@@ -17,14 +16,17 @@ import "../admin.css";
 
 export type { AdminNavPage };
 
+/** 채용 담당자(owner 아닌 세션)에게만 보이는 글 — 원문 그대로 · owner 는 html[data-viewer=owner] 일 때 CSS 가 숨김 (작업 0403) */
+const DEMO_NOTE = "채용 담당자분들을 위한 데모 링크입니다. 열람 기록이 남지 않도록 모든 분께 같은 링크 하나를 드리고 있습니다.";
+
 const ICONS = { log: IconLog, geo: IconGeo, how: IconHow, marketing: IconMegaphone, traffic: IconChart, instagram: IconCamera } satisfies Record<AdminNavPage["icon"], () => ReactNode>;
 
-export function AdminShell({ brand, pages, page, site, children }: { brand: string; pages: AdminNavPage[]; page: string; site: SiteLink; children: ReactNode }) {
-  const pal = usePalette(pages, page, site);
+export function AdminShell({ brand, pages, reachable = pages, page, site, children }: { brand: string; pages: AdminNavPage[]; reachable?: AdminNavPage[]; page: string; site: SiteLink; children: ReactNode }) {
+  const pal = usePalette(reachable, page, site);
   const toast = useToast();
   const { mainRef, mod } = useShellMount();
-  useShellKeys({ pages, page, open: pal.open, show: pal.show, hide: pal.hide });
-  const home = pages[0]?.href ?? "/";
+  useShellKeys({ pages: reachable, page, open: pal.open, show: pal.show, hide: pal.hide });
+  const home = reachable[0]?.href ?? "/";
 
   return (
     <div className="adm">
@@ -35,7 +37,7 @@ export function AdminShell({ brand, pages, page, site, children }: { brand: stri
         </a>
         <nav aria-label="어드민 메뉴">
           {pages.map((p) => (
-            <a key={p.id} href={p.href} aria-current={p.id === page ? "page" : undefined}>
+            <a key={p.id} href={p.href} aria-current={p.id === page ? "page" : undefined} data-owner-only={p.ownerOnly ? "" : undefined}>
               {p.short}
             </a>
           ))}
@@ -59,7 +61,7 @@ export function AdminShell({ brand, pages, page, site, children }: { brand: stri
             {pages.map((p) => {
               const Icon = ICONS[p.icon];
               return (
-                <a key={p.id} href={p.href} aria-current={p.id === page ? "page" : undefined}>
+                <a key={p.id} href={p.href} aria-current={p.id === page ? "page" : undefined} data-owner-only={p.ownerOnly ? "" : undefined}>
                   <Icon />
                   {p.label}
                   <kbd>{p.key}</kbd>
@@ -73,6 +75,7 @@ export function AdminShell({ brand, pages, page, site, children }: { brand: stri
               사이트로 가기
             </a>
           </nav>
+          <p className="adm-demo-note adm-demo-note-side">{DEMO_NOTE}</p>
           {/* 어드민 입구 쿠키를 지움 (작업 0326) — 어드민 메뉴 밖 */}
           <a className="adm-logout" href="/logout">
             로그아웃
@@ -80,9 +83,9 @@ export function AdminShell({ brand, pages, page, site, children }: { brand: stri
         </aside>
         <main id="main" ref={mainRef} tabIndex={-1} className="adm-main">
           {children}
+          <p className="adm-demo-note adm-demo-note-main">{DEMO_NOTE}</p>
         </main>
       </div>
-      <GateWelcome />
       {pal.open && <Palette p={pal} />}
       <div className={`adm-toast${toast.on ? " on" : ""}`} role="status" aria-live="polite">
         {toast.text}

@@ -6,7 +6,7 @@
 //     월 · 수 · 금이 아니면 [] · 맞으면 AIRFARE_CITIES 의 공항 중 이미 받은 것을 뺀 나머지(순서 유지) — 재시도 회차가 다시 부르지 않게(한 달 104회 유지)
 import { describe, expect, it } from "vitest";
 import { airfareDue, isAirfareDay } from "./due";
-import { AIRFARE_CITIES } from "./serpapi";
+import { AIRFARE_CITIES } from "./sources/serpapi";
 
 const ALL = AIRFARE_CITIES.map((c) => c.airport);
 

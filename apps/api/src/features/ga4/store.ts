@@ -2,7 +2,8 @@
 import { gte, inArray } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { ga4Daily, ga4Pages, ga4Sources, teamSnapshots } from "../../db/schema";
-import type { Ga4DailyRow, Ga4PageRow, Ga4SourceRow } from "./report";
+import { SNAPSHOT_KEYS } from "../../db/snapshot-keys";
+import type { Ga4DailyRow, Ga4PageRow, Ga4SourceRow } from "./rows";
 
 export async function ga4Rows(d1: D1Database, since: string): Promise<{ daily: Ga4DailyRow[]; sources: Ga4SourceRow[]; pages: Ga4PageRow[] }> {
   const db = drizzle(d1);
@@ -24,7 +25,7 @@ export async function ga4Rows(d1: D1Database, since: string): Promise<{ daily: G
  */
 export async function engagementSnapshots(d1: D1Database): Promise<{ key: string; body: string }[]> {
   try {
-    const rows = await drizzle(d1).select().from(teamSnapshots).where(inArray(teamSnapshots.key, ["ga4-page-engagement", "ga4-page-engagement-baseline", "ga4-click-events", "ga4-human"]));
+    const rows = await drizzle(d1).select().from(teamSnapshots).where(inArray(teamSnapshots.key, [SNAPSHOT_KEYS.ga4Engagement, SNAPSHOT_KEYS.ga4EngagementBaseline, SNAPSHOT_KEYS.ga4Clicks, SNAPSHOT_KEYS.ga4Human]));
     return rows.map((r) => ({ key: r.key, body: r.body }));
   } catch {
     return [];

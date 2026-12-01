@@ -1,6 +1,7 @@
 // GitHub Actions 가 부름: Search Console → SQL (표준 출력) · 진행은 표준 오류 · 키 · 토큰은 출력하지 않음
 //   GSC_SERVICE_ACCOUNT_JSON=... node --experimental-strip-types apps/api/scripts/gsc-sync.ts > .tmp/gsc.sql
-import { GSC_SITE, type GscRow, TOP_LIMIT, accessToken, gscSql, toGscData } from "../src/features/geo/gsc.ts";
+import { GSC_SITE, type GscRow, TOP_LIMIT, gscSql, toGscData } from "../src/features/geo/sync/gsc.ts";
+import { accessToken } from "../src/shared/plain/google-auth.ts";
 
 const raw = process.env.GSC_SERVICE_ACCOUNT_JSON;
 if (!raw) throw new Error("GSC_SERVICE_ACCOUNT_JSON 이 없습니다");

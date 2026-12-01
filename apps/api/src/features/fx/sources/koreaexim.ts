@@ -3,7 +3,8 @@
 //   RESULT 1 성공 · 2 DATA코드 오류 · 3 인증코드 오류 · 4 일일제한횟수(1000회) 마감
 //   비영업일 · 영업일 11시 이전 → null (데이터 없음 — 실패가 아님)
 import { z } from "zod";
-import { type RateRow, SourceError } from "./rate";
+import { SourceError, ensureOk } from "../../../shared/collect/source-error";
+import type { RateRow } from "./rate";
 
 export const KOREAEXIM_URL = "https://oapi.koreaexim.go.kr/site/program/financial/exchangeJSON";
 
@@ -78,7 +79,7 @@ export async function fetchKoreaexim(
   if (!key) throw new SourceError("koreaexim", "no-key", "KOREAEXIM_KEY 가 설정되지 않음");
   const url = `${KOREAEXIM_URL}?authkey=${encodeURIComponent(key)}&searchdate=${date.replace(/-/g, "")}&data=AP01`;
   const res = await fetcher(url);
-  if (!res.ok) throw new SourceError("koreaexim", `http-${res.status}`, `HTTP ${res.status}`);
+  ensureOk("koreaexim", res);
   const text = await res.text();
   return parseKoreaexim(text.trim() === "" ? null : JSON.parse(text), date, now().toISOString());
 }

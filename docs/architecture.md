@@ -75,8 +75,25 @@
 - 들어오는 길: 지원 링크 `?t=토큰` → 303 으로 `?t` 를 지우고 쿠키 `__Host-admin`(HttpOnly · Secure · SameSite=Lax · 리뷰어 7일 · owner 30일) · 접힌 예비 `POST /login` · `/logout` 은 쿠키를 지움 · `GET /session` 은 {name}. 틀림 · 지움 · 기한 지남 · 쿠키 무효는 같은 화면(구분하지 않음).
 - 토큰 목록(`ADMIN_TOKENS` 비밀값)은 원문이 아니라 SHA-256 해시와 기한뿐이다. 쿠키 서명 열쇠는 `ADMIN_SESSION_SECRET`. 쿠키 값은 `이름.만료.서명`(HMAC-SHA256 · 이름 · 만료 · 그 토큰의 해시에 묶임)이라 목록에서 지우거나 owner 를 다시 만들면 쿠키도 바로 무효. 비밀값이 하나라도 없으면 아무도 못 들어온다(닫힌 쪽).
 - API 의 어드민 전용 경로(GET `/activity` · `/geo` · `/ga4` · `/ig` · `/status` · `/admin-visits` — `/tasks` 는 공개 저장소 PR 제목 자료라 제외)는 `x-admin-key` 가 `ADMIN_API_KEY` 와 같을 때만 답한다 (`apps/api/src/features/admin/key.ts`) — 어드민 Worker 의 BFF(`@hav/edge/bff` 의 `apiKey` 옵션)만 이 머리글을 붙인다. 키가 없으면 닫힘. 운영 사이트 경로 · 에이전트 훅의 `POST /activity`(`ACTIVITY_TOKEN`) · 관리 쓰기(`ADMIN_TOKEN` 단수)는 그대로이고 서로 다른 값이다.
-- 접속 기록: 토큰을 받아 쿠키를 심을 때와 로그인한 페이지 요청 때 Worker 가 API 에 `POST /admin-visits {name}` 을 보낸다(owner 제외 · 이름만 · 실패해도 화면 그대로). D1 `admin_visits(name, first_at, last_at)` 한 문장 upsert · IP · 기기 · 경로는 받지도 저장하지도 않는다. 어드민 "만드는 방식" 아래 표로 본다.
-- 관리: `npm run admin:token -- add|remove|list|init` (`scripts/admin-token.mjs` · 순수 부분 `scripts/admin-token-lib.ts`). 목록은 로컬 `.tmp/admin-tokens.json`(해시만 · git 무시)에 두고 `wrangler secret put` 으로 올린다 · 새 링크는 한 번만 출력 · `init` 은 이미 있는 비밀값을 덮어쓰지 않는다. · `add` 는 `--exp` 가 없으면 발급일 + 7일을 기한으로 넣는다(owner 는 기한 없음 · 작업 0330).
+- 접속 기록(작업 0403): 어드민은 접속 기록을 남기지 않는다 — Worker 는 `POST /admin-visits` 를 보내지 않는다("열람 기록이 남지 않도록" 이 사실이 되게). API 경로 `POST /admin-visits` · `GET /admin-visits` · D1 `admin_visits(name, first_at, last_at)` 는 그대로이고, 어드민 "만드는 방식" 아래 표는 owner 에게만 보이며 지난 기록만 보여 준다(새 기록은 쌓이지 않음).
+- 회사 세션(owner 가 아닌 토큰 · 채용 담당자 공용 `recruiter`) 범위(작업 0403): 서버 — `apps/admin/worker/gate/owner-only.ts` 한 표에 막을 경로를 둔다(화면 `/log` · `/marketing` · `/traffic` · `/instagram` 와 변형은 302 `/geo`, 그 화면 전용 BFF `/bff/activity` · `tasks` · `ga4` · `ig` 는 403, `/` 와 `?t=` 이동 주소가 막힌 경로면 `/geo`). 화면 — 메뉴는 정적 HTML 에 여섯 개를 그리고 owner 전용 항목은 `html:not([data-viewer=owner])` 일 때 CSS 로 숨긴다(Worker 가 owner 응답의 HTML 에만 `data-viewer=owner` 를 붙임 · `worker/viewer.ts` · `Vary: Cookie`). 찾기 · 숫자 단축키 · 로고도 같은 표시를 읽는다(`useViewerOwner`). 숨김은 화면 정리일 뿐 막기는 서버가 한다.
+- 관리: `npm run admin:token -- add|remove|list|init` (`scripts/admin-token.mjs` · 순수 부분 `scripts/admin-token-lib.ts`). 목록은 로컬 `.tmp/admin-tokens.json`(해시만 · git 무시)에 두고 `wrangler secret put` 으로 올린다 · 새 링크는 한 번만 출력 · `init` 은 이미 있는 비밀값을 덮어쓰지 않는다. · `add` 는 `--exp` 가 없으면 발급일 + 7일을 기한으로 넣는다(owner 는 기한 없음 · 작업 0330). 채용 담당자 공용 링크는 `add recruiter --exp YYYY-MM-DD` 로 기한을 길게(예: 1년 뒤) 줄 수 있다 · 브라우저 쿠키는 그대로 7일(작업 0403).
+
+## 오류와 사용자 화면 (2026-11-30 · 작업 0407 · 사용자 요청: 오류를 정의하고 오류가 나올 때 사용자에게 주는 화면을 만든다 · API 계약은 바꾸지 않음)
+
+| 번호 | 종류 | 언제 | HTTP | 사용자에게 보이는 것 |
+| --- | --- | --- | --- | --- |
+| 1 | 없는 주소 | 잘못된 · 옛 주소 | 404 | 전체 페이지: 안내판 "4 0 4" + 메뉴 링크 |
+| 2 | 점검 중 | 사람이 점검 화면을 켬 | 503 | 점검 화면(작업 0387 · 기준 모양) |
+| 3 | 화면 오류 | 브라우저에서 화면 코드가 멈춤 | 없음 | 전체 페이지: 안내판 "오류" + 다시 불러오기 |
+| 4 | 자료를 받지 못함 | 빌드 때 출처 · API 실패(5xx · 시간 초과 · 연결 실패 · 응답 모양 다름) | 5xx 등 | 그 자리에 DataEmpty 카드 하나 · 기술 이유 숨김 |
+| 5 | 입력 오류 | 계산기 등 잘못된 값 | 400 | 입력칸 아래 한 줄 |
+| 6 | 어드민 없는 주소 | admin.flapfx.com 없는 주소 | 404 | 1번과 같은 모양 · 링크는 어드민 처음으로 |
+
+- 401 · 관리 경로 404 는 어드민 Worker · 에이전트 훅만 받음 → 화면 없음.
+- "준비 중"(출처가 아직 발표 안 함 · 노란 점)과 "받지 못함"(받으려다 실패 · 빨간 점)을 나눔 — DataEmpty 의 `kind`(`pending` · `missing`) · 없으면 점 없는 지금 모양.
+- 기술 이유("연결 실패" · "HTTP 500" · "응답 모양이 다름: …")는 화면에 쓰지 않고 빌드 로그(`logFetchFailure`)에만. 화면 오류(3번)의 이유는 브라우저 console 에만.
+- 안내판은 공통 부품 `@hav/ui/feedback/error-board` (`ErrorBoard`) (1 · 3 · 6번) · 글 · 링크는 `apps/web/src/shared/errors/` · 화면은 `apps/web/src/app/{not-found,error,global-error}.tsx` · `apps/admin/src/app/not-found.tsx`.
 
 ## 저장소 구조
 ```text
@@ -89,10 +106,14 @@ apps/
 │       └── checks/              사이트 전체 소스 검사 테스트
 ├── admin/                       @hav/admin — 어드민 admin.flapfx.com (Next.js 정적 + worker/)
 │   └── src/ app/ · features/<기능>/<하위 도메인>/ · shared/<묶음>/(nav · ui · time · text · repo · clipboard · fold · live · search)
-└── api/                         @hav/api — Hono (Workers)
+└── api/                         @hav/api — Hono (Workers) · 자세한 규칙은 아래 "백엔드 구조"
+    ├── scripts/                 GitHub Actions 가 node 로 바로 돌리는 수집 스크립트 (워크플로가 경로로 부름)
     └── src/
-        ├── index.ts             app.route() 로 슬라이스 묶기 + scheduled(Cron)
-        └── features/<기능>/     VSA 슬라이스: 라우트(핸들러 직접) · 로직 · D1 쿼리 · 스키마 · 테스트
+        ├── index.ts             app.route() 로 슬라이스 묶기 · 어드민 열쇠 · 처리하지 못한 예외
+        ├── scheduled/           예약 실행: cron 표 · 로그 포장(runJob) · 회차별 작업
+        ├── db/                  schema(보호) · cache · runs(실행 기록) · chunk · snapshot-keys
+        ├── shared/              env · log · http/(validate · auth) · collect/(SourceError · withRun · scrubKey) · plain/(의존 없는 도구)
+        └── features/<기능>/     VSA 슬라이스: routes · store · 계산 · sources/(외부 API) · sync/(스크립트용) · 테스트
 packages/
 ├── ui/                          @hav/ui — 범용 디자인 시스템: components/{layout,text,form,data,feedback,motion} · hooks/<묶음>(browser · view · motion · flap · chart · nav) · lib/<묶음>(chart · motion · text · color) · tokens.css · three/(보관)
 ├── shared/                      @hav/shared — contracts/ 스키마 · domain/ 업무 규칙 · utils/ 공통 도구 · site/ 주소 · client/ API 받기 (공개 이름은 exports 로 유지)
@@ -127,6 +148,19 @@ turbo.json                       작업 그래프 (build · lint · typecheck ·
 | `apps/web` 은 빌드 때 fetch 로 부르고 **같은 zod 스키마로 응답을 검사** — 실패해도 빌드는 성공 · 화면은 "자료 없음" (Hono RPC `hc` 는 쓰지 않음: 타입만 주고 런타임 검사는 안 해서) | 작업 0035 · 실제 응답에서 원본 오류(짐바브웨 물가 0.0003)를 스키마가 잡음 |
 | HTTP 와 예약 실행을 한 Worker 에: `export default { fetch: app.fetch, scheduled }` | [Cloudflare Hono 가이드](https://developers.cloudflare.com/workers/framework-guides/web-apps/more-web-frameworks/hono/index.md) · [Cron 예제](https://developers.cloudflare.com/workers/examples/cron-trigger/) |
 
+### 백엔드 구조 (2026-11-29 · 작업 0404 · 사용자 요청 "리펙토링 할건데 확인좀 해보자 저번처럼" → "이대로 진행해")
+- **파일 역할** — 도메인(`features/<기능>/`) 안에서
+  - `routes.ts`: 입력 검사(`validate()`) · 응답 조립만 · 쿼리 없음 · 인증은 미들웨어(`shared/http/auth.ts`)
+  - `store.ts`: D1 읽기 · 쓰기만 · 계산(Math · reduce · sort)은 순수 함수 파일로 (예: `prices/levels.ts` · `airfare/calendar.ts`)
+  - `sources/`: 외부 API 요청 · 응답 해석 · 실패는 `SourceError` 하나 (`shared/collect/source-error.ts`)
+  - `collect.ts`: 수집 묶기 — 키 확인 · 실행 기록(`withRun`) · 던지지 않음 (fx · prices 는 기록 실패를 던지는 예전 동작이라 직접)
+  - `sync/`: GitHub Actions 스크립트용 — 패키지 이름 가져오기 금지 · 상대 경로는 `.ts` 까지 (node 타입 지우기 실행 · 작업 0325)
+- **공통 자리**
+  - 두 도메인 이상이 쓰고 Worker 만 쓰면 `src/shared/*` · 스크립트도 쓰면 `src/shared/plain/*` (의존 없음) · 두 앱(web · admin)과도 함께 쓰면 `@hav/shared`
+  - 예외 한 곳: `ga4/sync/clicks.ts` 와 `scripts/ga4-sync.ts` 는 `packages/shared` 의 이벤트 표를 상대 경로로 가져옴 (node 가 node_modules 안 .ts 를 못 읽음)
+- **쿼리 방식** — 기본은 drizzle · 직접 SQL 은 읽는 줄 수가 중요한 존재 확인(`limit 1`) · drizzle 로 쓰기 어려운 조건(튜플 `in` · 여러 줄 upsert)에만 · 어느 쪽이든 `store.ts` 안에서만
+- **예약 실행** — `scheduled/handler.ts` 가 회차마다 작업을 고르고 `runJob` 으로 감쌈 (작업이 던져도 오류 로그만 · 다음 작업은 그대로) · cron 문자열은 `scheduled/cron.ts` = `wrangler.jsonc`
+
 ## 경계 규칙 → 강제 위치
 | 규칙 | 강제 | 위치 |
 | --- | --- | --- |
@@ -140,7 +174,8 @@ turbo.json                       작업 그래프 (build · lint · typecheck ·
 | `apps/web` 은 외부 환율 API를 직접 부르지 않음 | (예정) eslint · 테스트 | `@hav/config` eslint |
 | API 입력은 zod 검증을 거침 | 슬라이스 테스트 | `apps/api` 테스트 |
 | API 라우트에 쿼리 금지 · 쿼리는 기능별 `store.ts` | 테스트 (작업 0127) | `apps/api/src/role-boundary.test.ts` |
-| 로그는 JSON 한 줄 · 비밀값 가림 | 테스트 (작업 0127) | `apps/api/src/log.ts` |
+| API store 는 계산 없음 · 인증 머리글은 `auth.ts` 에서만 · 라우트 직접 safeParse 금지 · 도메인 오류 클래스 금지 · 도메인끼리 가져오기 금지 · `sync` · `plain` 은 패키지 없이 `.ts` 상대 경로만 · 도메인 하위 폴더는 sources · sync · collect · fixtures | 테스트 (작업 0404) | `apps/api/src/role-boundary.test.ts` |
+| 로그는 JSON 한 줄 · 비밀값 가림 | 테스트 (작업 0127) | `apps/api/src/shared/log.ts` |
 | 끝나지 않은 Promise 금지 | eslint (작업 0127) | `packages/config/eslint.mjs` |
 | 비밀값은 `.env*` · Wrangler secret · CI Secrets 에만 | `.gitignore` + 보호 파일 | `.gitignore` · `.agents/protected.txt` |
 

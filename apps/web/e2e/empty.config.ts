@@ -4,7 +4,7 @@ import { defineConfig, devices } from "@playwright/test";
 
 export default defineConfig({
   testDir: ".",
-  testMatch: /empty-states\.spec\.ts/,
+  testMatch: /(empty-states|error-data-empty)\.spec\.ts/,
   timeout: 30_000,
   retries: 0,
   reporter: [["list"]],

@@ -4,6 +4,7 @@
 //   선 셋: air(국제항공료 · 면 있음 · 최고/최저 점) · tour(해외단체여행비 · 면 있음) · fx(원/달러 · 점선 · 면 없음) — 각자 끝 말풍선
 //   배치는 그대로(탑승권 안 왼쪽 그래프 · 오른쪽 숫자 칸 · 범례) — 그래프 그림만 바뀜
 import { type Page, expect, test } from "@playwright/test";
+import { hydrated } from "./helpers";
 import { expectInsideViewport, expectLineChartFinal, expectTextsInside, firstAbove, firstDone, reveal, scrollJustBelow, scrollTo, startRecording, stopRecording, tid } from "./chart-helpers";
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
@@ -154,6 +155,9 @@ test.describe("/flights 그래프 — 풍성한 2D (작업 0218 · 시안 F)", (
     await page.goto("/flights");
     test.skip(!(await ready(page)), "자료 없음");
     const chart = chartOf(page);
+    // 작업 0408: 서버가 그린 첫 그림은 이미 data-state="done"(최종 모양)이라 하이드레이션 전에 "done" 을 읽고 지나가면, 느린 기기(CI)에서 하이드레이션이 늦게 끝난 뒤
+    //   그래프가 처음 모양(idle)으로 돌아갔다가 다시 재생되어 '다시 숨음' 으로 잡힘(CPU 8배 느리게 하면 6번 모두 재현) — 하이드레이션이 끝난 뒤의 done 만 믿음
+    await hydrated(chart);
     await scrollTo(page, chart);
     await expect(chart).toHaveAttribute("data-state", "done", { timeout: 8000 });
     await page.evaluate(() => window.scrollTo(0, 0));

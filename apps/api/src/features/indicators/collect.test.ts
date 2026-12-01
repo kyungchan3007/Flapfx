@@ -8,8 +8,8 @@
 //     savePoints(rows: IndicatorPoint[]): Promise<number>                  // 같은 (series, period) 는 덮어씀
 //     hasPeriod(series: string, period: string): Promise<boolean>          // 그 주가 이미 저장됐는지
 //   }
-//   export type CustomsResult = { status: "ok" | "empty" | "error" | "skipped" | "already"; rows: number; message: string | null }
-//   export async function collectCustomsRates(store: IndicatorStore, opts: { key?: string; today: string /* 한국 날짜 YYYY-MM-DD */; fetcher?: typeof fetch; now?: () => Date }): Promise<CustomsResult>
+//   export type IndicatorResult = { status: "ok" | "empty" | "error" | "skipped" | "already"; rows: number; message: string | null }
+//   export async function collectCustomsRates(store: IndicatorStore, opts: { key?: string; today: string /* 한국 날짜 YYYY-MM-DD */; fetcher?: typeof fetch; now?: () => Date }): Promise<IndicatorResult>
 //   규칙
 //     - series = `kcs-import:${통화}` (예 kcs-import:USD) · period = 응답의 적용 시작일 YYYY-MM-DD · value = 1단위당 원 · source "kcs"
 //     - 요청: GET KCS_URL?serviceKey=<key>&aplyBgnDt=<today YYYYMMDD>&weekFxrtTpcd=2 (수입)
@@ -19,7 +19,7 @@
 //     - 오류(resultCode ≠ 00 · 게이트웨이 오류 · HTTP 오류 · 네트워크 오류 · 저장 오류) → 절대 던지지 않고 status "error" · 아무것도 저장하지 않음 · 실행 기록은 error
 //     - message 와 실행 기록에 인증키 값을 남기지 않음 (AGENTS 규칙 6)
 import { describe, expect, it } from "vitest";
-import { type CustomsResult, type IndicatorPoint, type IndicatorStore, collectCustomsRates } from "./collect";
+import { type IndicatorResult, type IndicatorPoint, type IndicatorStore, collectCustomsRates } from "./collect";
 import { DIRTY_XML, EMPTY_XML, GATEWAY_ERROR_XML, LAST_WEEK_XML, THIS_WEEK_XML, errorXml } from "./fixtures/kcs-xml";
 
 const NOW = () => new Date("2026-11-18T03:00:00Z"); // 수요일 12:00 KST
@@ -58,7 +58,7 @@ const spyFetch = (respond: () => Response | Promise<Response>) => {
   return { fetcher, urls };
 };
 // 키를 안 넘기면 KEY · undefined 를 넘기면 그대로 undefined (기본값 매개변수는 undefined 를 KEY 로 바꿔서 쓰지 않음)
-const run = (store: IndicatorStore, fetcher: typeof fetch, ...k: [key?: string | undefined]): Promise<CustomsResult> => collectCustomsRates(store, { key: k.length > 0 ? k[0] : KEY, today: TODAY, fetcher, now: NOW });
+const run = (store: IndicatorStore, fetcher: typeof fetch, ...k: [key?: string | undefined]): Promise<IndicatorResult> => collectCustomsRates(store, { key: k.length > 0 ? k[0] : KEY, today: TODAY, fetcher, now: NOW });
 
 describe("과세환율 수집 — 정상", () => {
   it("저장: series kcs-import:통화 · period 적용 시작일 · value 1단위당 원 · source kcs", async () => {

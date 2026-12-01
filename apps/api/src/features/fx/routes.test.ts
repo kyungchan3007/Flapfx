@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import type { Env } from "../../env";
+import type { Env } from "../../shared/env";
 import { app } from "../../index";
 
 const env = (extra: Partial<Env> = {}) => ({ DB: {} as D1Database, ...extra }) as Env;

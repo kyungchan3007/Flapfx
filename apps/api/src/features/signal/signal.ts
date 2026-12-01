@@ -2,8 +2,8 @@
 //   백분위 = 최근 90일 중 오늘보다 낮았던 날의 비율 · 아래 30% 싼 편 · 위 30% 비싼 편 (사용자 확인: "전부 추천대로")
 
 import type { Point, Signal, SignalResult, SignalRule } from "@hav/shared/signal";
-
-export type { Point, Signal, SignalResult, SignalRule }; // 모양의 원본은 @hav/shared/signal
+import { isWeekendDay } from "../../shared/plain/date";
+import { median } from "../../shared/plain/stats";
 
 export const SIGNAL_RULE: SignalRule = {
   windowDays: 90,
@@ -21,18 +21,13 @@ const iso = (t: number) => new Date(t).toISOString().slice(0, 10);
 /** from ~ to (둘 다 포함) 의 평일 수 */
 export function weekdaysBetween(from: string, to: string): number {
   let n = 0;
-  for (let t = day(from); t <= day(to); t += DAY) {
-    const d = new Date(t).getUTCDay();
-    if (d !== 0 && d !== 6) n++;
-  }
+  for (let t = day(from); t <= day(to); t += DAY) if (!isWeekendDay(iso(t))) n++;
   return n;
 }
 
 /** 중간값 — 짝수 개면 가운데 두 값의 평균 · 값이 2개 미만이면 null (숫자를 지어내지 않음 · 작업 0228) */
 export function medianOf(values: number[]): number | null {
-  if (values.length < 2) return null;
-  const a = [...values].sort((x, y) => x - y);
-  return (a[Math.floor((a.length - 1) / 2)] + a[Math.floor(a.length / 2)]) / 2;
+  return values.length < 2 ? null : median(values);
 }
 
 export function computeSignal(points: Point[], rule: SignalRule = SIGNAL_RULE): SignalResult {

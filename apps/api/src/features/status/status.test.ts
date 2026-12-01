@@ -1,7 +1,8 @@
 import { SiteStatus } from "@hav/shared/status";
 import { describe, expect, it } from "vitest";
-import { CRON } from "../../index";
-import { type RunRow, reasonOf, scheduleOf, siteStatus } from "./status";
+import { CRON } from "../../scheduled/cron";
+import { sourceCode as reasonOf } from "../../shared/collect/source-error";
+import { type RunRow, scheduleOf, siteStatus } from "./status";
 
 const SLOTS = [
   { cron: "0 3 * * MON-FRI", kind: "collect" as const },

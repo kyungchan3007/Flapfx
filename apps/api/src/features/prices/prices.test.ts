@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { type PriceStore, collectPriceLevels } from "./collect";
-import { combineLevels, parseCountries, parseIndicator } from "./worldbank";
+import { combineLevels, parseCountries, parseIndicator } from "./sources/worldbank";
 
 const AT = "2026-10-28T00:00:00.000Z";
 
