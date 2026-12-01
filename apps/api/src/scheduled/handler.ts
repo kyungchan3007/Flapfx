@@ -12,12 +12,20 @@ import { ECOS_PUBLISH_DAY, KOSIS_PUBLISH_DAY, monthlyDue } from "../features/ind
 import { d1IndicatorStore, recentPoints } from "../features/indicators/store";
 import { collectPriceLevels } from "../features/prices/collect";
 import { d1PriceStore } from "../features/prices/store";
+import { runMonitor } from "../features/monitor/run";
 import type { Env } from "../shared/env";
 import { CRON } from "./cron";
 import { levelOf, resultFields, runJob } from "./run-job";
 
 /** 예약 수집 결과 로그 — 2026-11 수출입은행 525 조사 때 실패 시각의 기록이 부족했음 (이슈 #128) */
 const fxFields = (r: DailyResult) => (r.skipped ? { skipped: true } : { date: r.date, status: r.status, source: r.source, rows: r.rows, rebuild: r.rebuild, message: r.message });
+
+/** 환율 수집 회차 뒤 별도로 화면을 확인한다. 수집 실패가 감시 실행을 막지 않는다. */
+const checkSite = (cron: string, env: Env, rebuildRequested: boolean) => runJob(cron, { done: "monitor_checked", failed: "monitor_failed" }, async () => {
+  if (!env.BROWSER || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return { level: "warn", fields: { configured: false } };
+  await runMonitor({ DB: env.DB, BROWSER: env.BROWSER, TELEGRAM_BOT_TOKEN: env.TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID: env.TELEGRAM_CHAT_ID }, rebuildRequested);
+  return { level: "info" };
+});
 
 /** 매달 1일 — 세계은행(연 단위 자료) · KOSIS · ECOS (월 단위 · 최근 24개월 다시 받기 · 작업 0164) · 서로 따로 */
 function monthly(cron: string, env: Env, ctx: ExecutionContext) {
@@ -54,11 +62,13 @@ export const scheduled: ExportedHandlerScheduledHandler<Env> = async (controller
   // 평일 12:00 KST — 오늘(한국 날짜) 환율 · 결과는 fetch_runs 에 · 새 값이면 사이트 다시 빌드 · 다시 하는 예약은 놓친 날만
   //   첫 예약은 수출입은행 5xx 면 30초 · 90초 뒤 다시 시도 (작업 0156) — 기다리는 동안 끝나지 않게 결과를 기다림
   const retry = cron !== CRON.fxDaily;
+  let rebuildRequested = false;
   await runJob(cron, { done: "fx_scheduled", failed: "fx_scheduled_failed" }, async () => {
     const r = await dailyFx(kstDate(), retry, { ...fxDeps(env), retryDelays: [30_000, 90_000] });
+    rebuildRequested = !r.skipped && r.rebuild === "requested";
     return { level: !r.skipped && r.status === "error" ? "warn" : "info", fields: fxFields(r) };
   });
-  if (retry) return;
+  if (retry) return checkSite(cron, env, rebuildRequested);
 
   // 과세환율(주간) — 첫 회차에서만 · 이미 받은 주는 건너뜀 (작업 0163)
   await runJob(cron, { done: "kcs_scheduled", failed: "kcs_scheduled_failed" }, async () => {
@@ -72,4 +82,5 @@ export const scheduled: ExportedHandlerScheduledHandler<Env> = async (controller
   });
   await fillMonthly(cron, env, "kosis", "kosis-cpi:air-fare", KOSIS_PUBLISH_DAY, () => collectKosis(d1IndicatorStore(env.DB), { key: env.KOSIS_KEY }));
   await fillMonthly(cron, env, "ecos", "ecos-import-price:krw", ECOS_PUBLISH_DAY, () => collectEcos(d1IndicatorStore(env.DB), { key: env.ECOS_KEY }));
+  await checkSite(cron, env, rebuildRequested);
 };

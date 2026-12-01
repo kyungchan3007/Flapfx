@@ -2,6 +2,8 @@
 //   비밀값 값은 wrangler secret · 로컬은 .dev.vars
 export type Env = Pick<Cloudflare.Env, "DB"> &
   Partial<Pick<Cloudflare.Env, "CF_VERSION_METADATA">> & {
+    /** Browser Run 바인딩 — 배포 설정 전에는 없음 */
+    BROWSER?: BrowserRun;
     /** 한국수출입은행 Open API 인증키 — 없으면 Frankfurter 예비로 */
     KOREAEXIM_KEY?: string;
     /** 공공데이터포털 인증키 (관세청 과세환율 · 활용신청 후 발급) — 없으면 과세환율 수집을 건너뜀 (작업 0163) */
@@ -20,4 +22,8 @@ export type Env = Pick<Cloudflare.Env, "DB"> &
     ACTIVITY_TOKEN?: string;
     /** Cloudflare Pages 배포 훅 주소 — 새 환율을 저장하면 사이트를 바로 다시 빌드 (비밀값 · deploy-api 가 GitHub Secrets 에서 넣음 · 작업 0094) · 없으면 안 함 */
     PAGES_DEPLOY_HOOK?: string;
+    /** 사이트 감시 알림용 텔레그램 봇 토큰 — Cloudflare Secret */
+    TELEGRAM_BOT_TOKEN?: string;
+    /** 사이트 감시 알림 수신 채팅 ID — Cloudflare Secret */
+    TELEGRAM_CHAT_ID?: string;
   };
