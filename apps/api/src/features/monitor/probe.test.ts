@@ -9,9 +9,9 @@ const content = (html: string, status = 200) => new Response(JSON.stringify({ su
 
 describe("Browser Run 화면 검사", () => {
   it("실제로 렌더링된 홈의 핵심 영역과 브라우저 사용 시간을 읽는다", async () => {
-    const b = browser(content('<html><body><section data-testid="home-hero"><h1 id="timing-title">여행</h1></section></body></html>'));
+    const b = browser(content('<html><body><main data-fx-date="2026-12-01"><section data-testid="home-hero"><h1 id="timing-title">여행</h1></section></main></body></html>'));
     const result = await probePage(b as never, "https://flapfx.com/", "mobile");
-    expect(result.observation).toMatchObject({ httpStatus: 200, rendered: true, headingVisible: true });
+    expect(result.observation).toMatchObject({ httpStatus: 200, rendered: true, headingVisible: true, displayedFxDate: "2026-12-01" });
     expect(result.browserMs).toBe(1500);
     expect(b.quickAction).toHaveBeenCalledWith("content", expect.objectContaining({ viewport: { width: 390, height: 844 } }));
   });

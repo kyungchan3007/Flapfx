@@ -34,12 +34,14 @@ export async function probePage(browser: Browser, url: string, viewport: Viewpor
     const html = body.result;
     const hasHero = /data-testid=["']home-hero["']/.test(html);
     const hasHeading = /<h1\b[^>]*id=["']timing-title["'][^>]*>/.test(html);
+    const displayedFxDate = /data-fx-date=["'](\d{4}-\d{2}-\d{2})["']/.exec(html)?.[1] ?? null;
     return {
       observation: {
         ...empty,
         httpStatus: body.meta.status,
         rendered: /<body\b/i.test(html) && hasHero,
         headingVisible: hasHeading,
+        displayedFxDate,
       },
       browserMs,
     };

@@ -2,6 +2,8 @@
 //   비밀값 값은 wrangler secret · 로컬은 .dev.vars
 export type Env = Pick<Cloudflare.Env, "DB"> &
   Partial<Pick<Cloudflare.Env, "CF_VERSION_METADATA">> & {
+    /** Browser Run 바인딩 — 배포 설정 전에는 없음 */
+    BROWSER?: BrowserRun;
     /** 한국수출입은행 Open API 인증키 — 없으면 Frankfurter 예비로 */
     KOREAEXIM_KEY?: string;
     /** 공공데이터포털 인증키 (관세청 과세환율 · 활용신청 후 발급) — 없으면 과세환율 수집을 건너뜀 (작업 0163) */

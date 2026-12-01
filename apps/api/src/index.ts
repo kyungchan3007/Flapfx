@@ -27,6 +27,7 @@ import { signalRoutes } from "./features/signal/routes";
 import { statusRoutes } from "./features/status/routes";
 import { taskRoutes } from "./features/tasks/routes";
 import { logError, logEvent } from "./log";
+import { runMonitor } from "./features/monitor/run";
 
 export const app = new Hono<{ Bindings: Env }>()
   // 어드민 전용 경로는 어드민 Worker 의 열쇠(x-admin-key)가 있어야 답함 — 운영 사이트 경로 · POST /activity 는 그대로 (작업 0326)
@@ -69,6 +70,19 @@ export const CRON = { fxDaily: "0 3 * * MON-FRI", fxRetry1: "30 4 * * MON-FRI", 
 /** 예약 수집 결과 로그 — 2026-11 수출입은행 525 조사 때 실패 시각의 기록이 부족했음 (이슈 #128) */
 const fxLog = (r: DailyResult) => (r.skipped ? { skipped: true } : { date: r.date, status: r.status, source: r.source, rows: r.rows, rebuild: r.rebuild, message: r.message });
 
+async function checkSite(env: Env, rebuildRequested: boolean) {
+  if (!env.BROWSER || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) {
+    logEvent("warn", "monitor_unconfigured");
+    return;
+  }
+  try {
+    await runMonitor({ DB: env.DB, BROWSER: env.BROWSER, TELEGRAM_BOT_TOKEN: env.TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID: env.TELEGRAM_CHAT_ID }, rebuildRequested);
+    logEvent("info", "monitor_checked");
+  } catch (e) {
+    logError("monitor_failed", e);
+  }
+}
+
 export default {
   fetch: app.fetch,
   async scheduled(controller, env, ctx) {
@@ -96,6 +110,7 @@ export default {
     // 평일 12:00 KST — 오늘(한국 날짜) 환율 · 결과는 fetch_runs 에 · 새 값이면 사이트 다시 빌드 · 다시 하는 예약은 놓친 날만
     const retry = controller.cron !== CRON.fxDaily;
     // 첫 예약은 수출입은행 5xx 면 30초 · 90초 뒤 다시 시도 (작업 0156) — 기다리는 동안 끝나지 않게 결과를 기다림
+    let rebuildRequested = false;
     await dailyFx(kstDate(), retry, {
         store: d1RateStore(env.DB),
         hasRates: (date) => hasRates(env.DB, date),
@@ -104,10 +119,16 @@ export default {
         deployHook: env.PAGES_DEPLOY_HOOK,
         retryDelays: [30_000, 90_000],
       })
-      .then((r) => logEvent(!r.skipped && r.status === "error" ? "warn" : "info", "fx_scheduled", { cron: controller.cron, ...fxLog(r) }))
+      .then((r) => {
+        rebuildRequested = !r.skipped && r.rebuild === "requested";
+        logEvent(!r.skipped && r.status === "error" ? "warn" : "info", "fx_scheduled", { cron: controller.cron, ...fxLog(r) });
+      })
       .catch((e) => logError("fx_scheduled_failed", e, { cron: controller.cron }));
     // 과세환율(주간) — 환율 수집과 따로 (서로 던져도 영향 없음) · 평일 12:00 첫 회차에서만 · 이미 받은 주는 건너뜀 (작업 0163)
-    if (retry) return;
+    if (retry) {
+      await checkSite(env, rebuildRequested);
+      return;
+    }
     await Promise.resolve()
       .then(() => collectCustomsRates(d1IndicatorStore(env.DB), { key: env.KCS_KEY, today: kstDate() }))
       .then((r) => logEvent(r.status === "error" ? "warn" : "info", "kcs_scheduled", { cron: controller.cron, status: r.status, rows: r.rows, message: r.message }))
@@ -130,5 +151,6 @@ export default {
         .catch((e) => logError(`${name}_backfill_failed`, e, { cron: controller.cron }));
     await fillMonthly("kosis", "kosis-cpi:air-fare", KOSIS_PUBLISH_DAY, () => collectKosis(d1IndicatorStore(env.DB), { key: env.KOSIS_KEY }));
     await fillMonthly("ecos", "ecos-import-price:krw", ECOS_PUBLISH_DAY, () => collectEcos(d1IndicatorStore(env.DB), { key: env.ECOS_KEY }));
+    await checkSite(env, rebuildRequested);
   },
 } satisfies ExportedHandler<Env>;

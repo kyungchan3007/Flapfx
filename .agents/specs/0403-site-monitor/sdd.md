@@ -3,7 +3,7 @@
 > 요구사항: [prd.md](prd.md)
 
 ## 접근
-기존 수집 예약을 유지하고 수집 결과 및 Pages 재빌드 완료를 확인한 뒤 별도 화면 검사를 실행한다. 감시 상태를 저장해 중복 알림과 복구 알림을 처리한다. 실제 Cloudflare 바인딩과 요금은 구현 전에 확인한다.
+기존 수집 예약을 유지하고 수집 결과 및 Pages 재빌드 후 화면의 환율 기준일을 확인한 뒤 화면 검사를 실행한다. 감시 상태를 저장해 중복 알림과 복구 알림을 처리한다. Pages 배포 완료 API 대신 빌드된 화면의 기준일을 최대 5분 재확인한다. 실제 Cloudflare 바인딩 설정은 보호 파일 승인 후 연결한다.
 
 ## 대안 · 트레이드오프
 LLM 상시 실행은 검사 기준이 명확한 이 작업에 비용과 운영 복잡도만 더한다. 단순 HTTP 검사는 빈 화면을 놓치므로 브라우저 검사도 필요하다.
@@ -13,6 +13,7 @@ LLM 상시 실행은 검사 기준이 명확한 이 작업에 비용과 운영 �
 - `apps/api/src/features/monitor/**` — 검사·판정·알림
 - `apps/api/src/env.ts`, `apps/api/src/index.ts` — 연동
 - `apps/api/src/**/*.test.ts` — 관련 검증
+- `apps/web/src/features/home/home.tsx` — 빌드 때 사용한 환율 기준일을 검사 가능한 속성으로 노출
 - `docs/architecture.md` — 운영 구조
 - `apps/api/wrangler.jsonc`, `.github/workflows/deploy-api.yml` — 필요 시 바인딩·배포 설정(보호 파일, 승인 전 수정 금지)
 
