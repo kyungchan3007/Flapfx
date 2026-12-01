@@ -20,4 +20,8 @@ export type Env = Pick<Cloudflare.Env, "DB"> &
     ACTIVITY_TOKEN?: string;
     /** Cloudflare Pages 배포 훅 주소 — 새 환율을 저장하면 사이트를 바로 다시 빌드 (비밀값 · deploy-api 가 GitHub Secrets 에서 넣음 · 작업 0094) · 없으면 안 함 */
     PAGES_DEPLOY_HOOK?: string;
+    /** 사이트 감시 알림용 텔레그램 봇 토큰 — Cloudflare Secret */
+    TELEGRAM_BOT_TOKEN?: string;
+    /** 사이트 감시 알림 수신 채팅 ID — Cloudflare Secret */
+    TELEGRAM_CHAT_ID?: string;
   };
