@@ -9,6 +9,7 @@ export async function sendTelegram(input: {
   viewport: Viewport;
   decision: Decision;
   at: string;
+  photo?: Blob | null;
   fetcher?: typeof fetch;
 }): Promise<void> {
   const label = input.viewport === "mobile" ? "모바일" : "PC";
@@ -16,13 +17,23 @@ export async function sendTelegram(input: {
   const text = `${title}\n화면: ${label}\n시각: ${input.at}\n결과: ${input.decision.detail}`;
   let response: Response;
   try {
-    response = await (input.fetcher ?? fetch)(`https://api.telegram.org/bot${input.token}/sendMessage`, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ chat_id: input.chatId, text }),
-    });
+    if (input.action === "failure" && input.photo) {
+      const form = new FormData();
+      form.set("chat_id", input.chatId);
+      form.set("caption", text);
+      form.set("photo", input.photo, "flapfx-error.png");
+      response = await (input.fetcher ?? fetch)(`https://api.telegram.org/bot${input.token}/sendPhoto`, { method: "POST", body: form });
+    } else {
+      response = await (input.fetcher ?? fetch)(`https://api.telegram.org/bot${input.token}/sendMessage`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ chat_id: input.chatId, text }),
+      });
+    }
   } catch {
     throw new Error("텔레그램 전송 실패: 네트워크 오류");
   }
   if (!response.ok) throw new Error(`텔레그램 전송 실패: HTTP ${response.status}`);
+  const body: unknown = await response.json().catch(() => null);
+  if (typeof body !== "object" || body === null || !("ok" in body) || body.ok !== true) throw new Error("텔레그램 전송 실패: 응답 오류");
 }

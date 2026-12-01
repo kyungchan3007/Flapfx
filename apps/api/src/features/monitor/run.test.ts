@@ -3,10 +3,12 @@ import { runMonitor } from "./run";
 import { probePage } from "./probe";
 import { monitorStore } from "./store";
 import { sendTelegram } from "./telegram";
+import { captureEvidence } from "./evidence";
 
 vi.mock("./probe", () => ({ probePage: vi.fn() }));
 vi.mock("./store", () => ({ monitorStore: vi.fn() }));
 vi.mock("./telegram", () => ({ sendTelegram: vi.fn() }));
+vi.mock("./evidence", () => ({ captureEvidence: vi.fn() }));
 
 const observed = (httpStatus: number | null, displayedFxDate = "2026-12-01") => ({
   observation: { httpStatus, rendered: httpStatus === 200, headingVisible: httpStatus === 200, displayedFxDate, collectedFxDate: null, dataReady: false },
@@ -23,12 +25,14 @@ describe("예약 후 감시 실행", () => {
     vi.mocked(monitorStore).mockReturnValue({ latest, record });
     vi.mocked(probePage).mockResolvedValueOnce(observed(null)).mockResolvedValueOnce(observed(null)).mockResolvedValueOnce(observed(200));
     vi.mocked(sendTelegram).mockResolvedValue(undefined);
+    vi.mocked(captureEvidence).mockResolvedValue(new Blob(["png"], { type: "image/png" }));
     const env = { DB: { prepare: () => ({ first: async () => ({ date: "2026-12-01" }) }) }, BROWSER: {}, TELEGRAM_BOT_TOKEN: "test", TELEGRAM_CHAT_ID: "123" } as never;
     const pending = runMonitor(env, false);
     await vi.runAllTimersAsync();
     await pending;
     expect(sendTelegram).toHaveBeenCalledTimes(1);
     expect(sendTelegram).toHaveBeenCalledWith(expect.objectContaining({ action: "failure", viewport: "desktop" }));
+    expect(sendTelegram).toHaveBeenCalledWith(expect.objectContaining({ photo: expect.any(Blob) }));
     expect(record).toHaveBeenCalledWith("desktop", expect.any(String), expect.objectContaining({ incident: "unreachable" }), { incident: "unreachable", confirmed: true }, 1200);
     expect(record).toHaveBeenCalledWith("mobile", expect.any(String), expect.objectContaining({ incident: null }), { incident: null, confirmed: false }, 1200);
   });

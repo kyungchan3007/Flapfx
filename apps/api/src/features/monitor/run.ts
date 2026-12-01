@@ -2,6 +2,7 @@ import { advance, decide, type Observation } from "./decision";
 import { probePage, type Viewport } from "./probe";
 import { monitorStore } from "./store";
 import { sendTelegram } from "./telegram";
+import { captureEvidence } from "./evidence";
 
 const URL = "https://flapfx.com/";
 const sleep = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms));
@@ -34,7 +35,8 @@ export async function runMonitor(env: MonitorEnv, rebuildRequested: boolean): Pr
     }
     const at = new Date().toISOString();
     if (next.action) {
-      await sendTelegram({ token: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID, action: next.action, viewport: viewport as Viewport, decision, at });
+      const photo = next.action === "failure" ? await captureEvidence(env.BROWSER, viewport as Viewport) : null;
+      await sendTelegram({ token: env.TELEGRAM_BOT_TOKEN, chatId: env.TELEGRAM_CHAT_ID, action: next.action, viewport: viewport as Viewport, decision, at, photo });
     }
     await store.record(viewport, at, decision, next.state, result.browserMs);
   }
