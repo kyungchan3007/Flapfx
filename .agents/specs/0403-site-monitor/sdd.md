@@ -18,9 +18,11 @@ LLM 상시 실행은 검사 기준이 명확한 이 작업에 비용과 운영 �
 - `apps/web/src/features/home/home.tsx` — 빌드 때 사용한 환율 기준일을 검사 가능한 속성으로 노출
 - `docs/architecture.md` — 운영 구조
 - `apps/api/wrangler.jsonc`, `.github/workflows/deploy-api.yml` — 필요 시 바인딩·배포 설정(보호 파일, 승인 전 수정 금지)
+- `apps/api/worker-configuration.d.ts` — Browser Run 바인딩에 맞춰 Wrangler 생성 타입 갱신
 
 ## 계획 밖 변경 이유
 - 최신 develop에서 예약 실행 코드가 `apps/api/src/index.ts`에서 `apps/api/src/scheduled/handler.ts`로 이동했고 환경 타입도 `apps/api/src/shared/env.ts`로 이동해, 감시 연결 위치를 함께 옮겼다.
+- CI에서 설정과 생성 타입의 불일치를 확인해 `worker-configuration.d.ts`를 갱신했다.
 
 ## 위험
 Pages 재빌드 중 오래된 화면을 데이터 미반영으로 오판할 수 있다. 배포 완료 확인 또는 유예 시간이 필요하다.
