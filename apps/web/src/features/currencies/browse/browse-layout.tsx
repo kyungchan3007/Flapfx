@@ -26,12 +26,12 @@ export function BrowseLayout({ latest, signals, changes, children }: { latest: F
       <section data-surface="light" className="bg-surface px-4 pt-8 pb-24 text-fg sm:px-8 sm:pt-10">
         <div className="mx-auto max-w-page">
           {/* 위쪽 — 통화 검색(자동완성) + 국기 칩 줄 (작업 0219) */}
-          <div data-testid="currency-jump" className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
+          <nav aria-label="통화 고르기" data-testid="currency-jump" className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
             <div className="lg:w-80 lg:shrink-0">
               <CurrencySearch codes={items.map((i) => i.currency)} />
             </div>
             <CurrencyChips codes={items.map((i) => i.currency)} />
-          </div>
+          </nav>
           {/* 본문 표시 — 위쪽 검색 · 칩 다음에 두어 키보드 이동 순서가 화면과 같음 (작업 0114 · 0219) */}
           {/* 상세의 "다른 나라 통화 보기"(작업 0356)가 둘러보기 표와 같은 자료(items)를 쓰도록 한 번 감쌈 */}
           <MoreProvider items={items} date={ratesDate(latest.ok ? latest.data.rates : [])}>
