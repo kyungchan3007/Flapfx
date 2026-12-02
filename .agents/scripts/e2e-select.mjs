@@ -6,10 +6,13 @@
 //   파일마다 "가장 긴 접두어" 하나가 이김 · apps/(web|admin)/e2e/<이름>.spec.ts 가 바뀌면 그 spec 자신
 //   내용 판정(opts.decision · 작업 0425): { needed:false } → none · { full:true }(full-e2e 라벨) → 대상 상관없이 full · 결과에 reason 한 줄
 //   decision 이 없으면 예전처럼 파일 종류(e2eNeeded)로 판정
+//   main 대상 · 의존성과 e2e 불필요 파일뿐 · 판정이 "필요"면 결과물 비교(build-compare.mjs · 작업 0425 추가): 같으면 none · 다르거나 실패하면 full
 //   CLI: node .agents/scripts/e2e-select.mjs → 결과를 JSON 한 줄로 (대상은 GITHUB_BASE_REF · 없으면 develop)
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { compareFromGit, shouldCompareBuilds } from "./build-compare.mjs";
+import { readLabels } from "./design-pr.mjs";
 import { decideFromGit, e2eNeeded } from "./e2e-needed.mjs";
 import { ROOT, changedFiles } from "./lib.mjs";
 
@@ -60,5 +63,15 @@ export function selectE2e(files, { target, map, decision }) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const map = JSON.parse(readFileSync(join(ROOT, ".agents", "e2e-map.json"), "utf8"));
   const target = process.env.GITHUB_BASE_REF || "develop";
-  console.log(JSON.stringify(selectE2e(changedFiles(), { target, map, decision: decideFromGit() })));
+  const files = changedFiles();
+  const decision = decideFromGit();
+  let result = selectE2e(files, { target, map, decision });
+  if (result.mode === "full") {
+    const check = shouldCompareBuilds({ files, decision, labels: readLabels(process.env.GITHUB_EVENT_PATH), target });
+    if (check.compare) {
+      const c = compareFromGit(); // 빌드 로그는 stderr · 실패는 needed true
+      result = c.needed ? { ...result, reason: c.reason } : { mode: "none", specs: [], projects: [], reason: c.reason };
+    } else if (target === "main") result = { ...result, reason: `${result.reason} · ${check.reason}` };
+  }
+  console.log(JSON.stringify(result));
 }
