@@ -221,3 +221,99 @@ test("실제 모양 한 벌: 시각 · buildId · RSC 번호가 함께 달라도
   const ok = compareDecision({ baseDir: out(A), headDir: out(B), baseBuildOk: true, headBuildOk: true, ...REAL });
   assert.equal(ok.needed, false);
 });
+
+// ───────── 9단계: 6 · 8단계 실제 파일 모양 (줄인 것) ─────────
+//   실제 .txt 에는 번호 없는 힌트 줄(':HL[...]')이 대부분이고, I[...] 안 참조는 "$2a" 처럼 L 이 없고,
+//   HTML 의 self.__next_f.push 조각은 빌드마다 다르게 쪼개진다(같은 행 모음이 7조각 ↔ 6조각).
+const HINT1 = ':HL["/_next/static/chunks/407kaw37nsvc-.css","style"]';
+const HINT2 = ':HL["/_next/static/chunks/2dbe1v66pe2b0.css","style"]';
+const rowsX = (ref, id) => [
+  HINT1,
+  `${id}:I[71653,["$15","$16","${ref}"],"default"]`,
+  '0:{"P":null,"c":["","currencies","AED"],"q":"","i":false}',
+  HINT2,
+  '2:["$","html",null,{"lang":"ko"}]',
+  '3:["$","p",null,{"data-rate":360.7}]',
+];
+// 같은 내용: 번호 · 참조 번호가 다르고 줄 순서가 다름
+const rowsA = rowsX("$2a", "2a");
+const rowsB = [...rowsX("$2b", "2b")].reverse();
+
+test("(a) 번호 없는 ':HL[...]' 힌트 줄이 섞인 .txt 가 번호 · 순서만 다르면 같음", () => {
+  const r = same({ "currencies/AED.txt": rsc(rowsA) }, { "currencies/AED.txt": rsc(rowsB) });
+  assert.equal(r.same, true);
+});
+
+test("(a) 힌트 줄의 실제 값(css 파일 이름)이 다르면 다름", () => {
+  const changed = rowsB.map((l) => l.replace("2dbe1v66pe2b0", "9zzzzzzzzzzzz"));
+  assert.equal(same({ "currencies/AED.txt": rsc(rowsA) }, { "currencies/AED.txt": rsc(changed) }).same, false);
+  // 힌트 줄이 하나 없어져도 다름
+  assert.equal(same({ "currencies/AED.txt": rsc(rowsA) }, { "currencies/AED.txt": rsc(rowsB.filter((l) => l !== HINT1)) }).same, false);
+});
+
+test("(b) L 없는 \"$2a\" 참조 번호만 다르면 같음", () => {
+  const a = [HINT1, '5:I[22016,["$15","$16","$2d"],""]'];
+  const b = [HINT1, '5:I[22016,["$15","$16","$2e"],""]'];
+  assert.equal(same({ "x.txt": rsc(a) }, { "x.txt": rsc(b) }).same, true);
+});
+
+test("(b) 참조가 아닌 글 · 숫자는 가리지 않는다 (달러 표시 · 소수 · 모듈 번호)", () => {
+  const base = [HINT1, '5:["$","span",null,{"children":"$12 부터"}]'];
+  assert.equal(same({ "x.txt": rsc(base) }, { "x.txt": rsc([HINT1, '5:["$","span",null,{"children":"1 부터"}]']) }).same, false);
+  assert.equal(same({ "x.txt": rsc([HINT1, '5:["$","p",null,{"data-rate":360.7}]']) }, { "x.txt": rsc([HINT1, '5:["$","p",null,{"data-rate":360.8}]']) }).same, false);
+  assert.equal(same({ "x.txt": rsc([HINT1, '5:I[71653,["$15"],"default"]']) }, { "x.txt": rsc([HINT1, '5:I[71654,["$15"],"default"]']) }).same, false); // 모듈 번호가 달라지면 다름
+});
+
+// HTML: 같은 행 모음을 다른 조각 수로 나눈 두 모양
+const html = (chunks) => `<html><body>${chunks.map((c) => `<script>self.__next_f.push([1,${JSON.stringify(c)}])</script>`).join("")}</body></html>`;
+const joinRows = (rows) => rsc(rows);
+const splitInto = (rows, sizes) => {
+  const out = [];
+  let i = 0;
+  for (const s of sizes) { out.push(rows.slice(i, i + s).join("\n") + "\n"); i += s; }
+  return out;
+};
+
+test("(c) HTML push 조각 쪼개짐만 다르면 같음 (같은 행 모음을 다른 조각 수로)", () => {
+  const six = html(splitInto(rowsA, [1, 1, 1, 1, 1, 1])); // 6조각
+  const three = html(splitInto(rowsB, [4, 1, 1])); // 3조각 · 번호 · 참조 · 순서도 다름
+  assert.equal(same({ "currencies/AED.html": six }, { "currencies/AED.html": three }).same, true);
+});
+
+test("(c) 조각이 줄 중간에서 끊겨도(한 행이 두 조각에 걸침) 이어 붙여 같음", () => {
+  const joined = joinRows(rowsA);
+  const cut = Math.floor(joined.length / 2);
+  const split = html([joined.slice(0, cut), joined.slice(cut)]);
+  assert.equal(same({ "a.html": html([joined]) }, { "a.html": split }).same, true);
+});
+
+test("(d) HTML: 조각 쪼개짐 · 번호가 달라도 실제 값이 다르면 다름", () => {
+  const changed = rowsB.map((l) => l.replace("360.7", "360.8"));
+  const r = same({ "currencies/AED.html": html(splitInto(rowsA, [3, 3])) }, { "currencies/AED.html": html(splitInto(changed, [4, 1, 1])) });
+  assert.equal(r.same, false);
+  assert.deepEqual(r.changed, ["currencies/AED.html"]);
+  // 행이 하나 더 있어도 다름
+  const more = html(splitInto([...rowsB, '9:["$","li",null,{}]'], [4, 2, 1]));
+  assert.equal(same({ "a.html": html(splitInto(rowsA, [3, 3])) }, { "a.html": more }).same, false);
+});
+
+test("(d) HTML 의 RSC 밖 글이 다르면 다름", () => {
+  const a = html(splitInto(rowsA, [3, 3]));
+  const b = html(splitInto(rowsB, [2, 4])).replace("<body>", '<body class="x">');
+  assert.equal(same({ "a.html": a }, { "a.html": b }).same, false);
+});
+
+test("(d) 실제 모양 한 벌 사이트: 번호 · 참조 · 조각 · buildId 가 다르고 값은 같음 → 같음 · 값 하나 다르면 다름", () => {
+  const site = (id, rows, sizes) => ({
+    "currencies/AED.txt": rsc(rows),
+    "currencies/AED.html": html(splitInto(rows, sizes)),
+    [`_next/static/${id}/_buildManifest.js`]: "m()",
+    "chunks/app.js": "console.log(1)",
+  });
+  const A = site("ggujzaidMDCQt3dJQKBJe", rowsA, [1, 1, 1, 1, 1, 1]);
+  const B = site("xn1206CBLq0zfUWvj468V", rowsB, [4, 1, 1]);
+  assert.equal(same(A, B).same, true);
+  const d = compareDecision({ baseDir: out(A), headDir: out(site("xn1206CBLq0zfUWvj468V", rowsB.map((l) => l.replace("360.7", "360.9")), [4, 1, 1])), baseBuildOk: true, headBuildOk: true, ...REAL });
+  assert.equal(d.needed, true);
+  assert.match(d.reason, /currencies\/AED\.(txt|html)/);
+});
