@@ -27,6 +27,7 @@
 - .agents/orchestration/TASKS.md
 
 ## 계획 밖 변경 이유
+- .agents/scripts/e2e-guard.mjs: OWN_SPEC 정규식이 apps/(web|admin)/e2e/ 만 '바꾼 spec' 으로 인정해, 이번에 고친 apps/web/e2e-responsive/responsive.spec.ts 를 로컬에서 돌릴 수 없었다(test 확인 · 12-02). e2e-responsive 를 더하는 한 줄. 보호 파일이라 이 PR 의 harness-approved 로 함께 승인.
 
 ## 완료 기준
 - [ ] bash .agents/checks.sh PASS (PR 최신 커밋 CI gate · harness-approved 라벨 뒤 새로 돈 gate)
