@@ -2,10 +2,15 @@ name: "검사 · 운영 화면 크기별 확인"
 # 운영 사이트 반응형 점검 — 크롬 · 파이어폭스 · 사파리 엔진 × 320 · 375 · 768 · 1280 (작업 0110)
 #   매일 새벽 한 번(한국 04:00) · 손으로도 (main 에 머지될 때는 돌지 않음 · 작업 0429)
 #   운영 페이지를 열기만 함 (빌드 안 함 → D1 읽기 없음)
+#   결과는 성공 · 실패 · 시간 초과 모두 라벨 responsive-report 이슈 하나에 회차 댓글 + 텔레그램 (작업 0430 · 보안 리포트 security-audit.yml 방식)
+#   점검 단계에 따로 시간 제한을 둬 댓글 · 텔레그램 단계가 돌 여유를 남김 · 자동으로 고치지 않음
 on:
   schedule:
     - cron: "0 19 * * *" # 한국 04:00 (UTC 19:00)
   workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
 concurrency:
   group: responsive
   cancel-in-progress: true
@@ -13,6 +18,11 @@ jobs:
   check:
     runs-on: ubuntu-latest
     timeout-minutes: 25
+    env:
+      GH_REPO: ${{ github.repository }}
+      LABEL: responsive-report
+      TITLE: "반응형 점검 리포트"
+      RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,4 +30,43 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npx -w @hav/web playwright install --with-deps firefox webkit
-      - run: npm -w @hav/web run test:responsive
+      - name: 반응형 점검
+        timeout-minutes: 18 # 넘으면 이 단계만 끊기고 아래 댓글 · 텔레그램 단계는 돎
+        run: npm -w @hav/web run test:responsive
+      - name: 리포트 만들기
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/r"
+          node .agents/scripts/responsive-report.mjs apps/web/test-results/responsive.json "$RUNNER_TEMP/r"
+      - name: 리포트 이슈 찾기 · 댓글 달기
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          d="$RUNNER_TEMP/r"
+          gh label create "$LABEL" --color 1D76DB --description "매일 04:00 반응형 점검 리포트" --force
+          num=$(gh issue list --label "$LABEL" --state open --json number -q '.[0].number // empty')
+          if [ -z "$num" ]; then
+            url=$(gh issue create --title "$TITLE" --label "$LABEL" --assignee kyungchan3007 \
+              --body "매일 04:00 운영 화면 크기별 점검 결과를 댓글로 올립니다. 어긋난 곳이 있으면 확인 뒤 별도 작업으로 고칩니다.")
+            num="${url##*/}"
+            gh api graphql -f query='mutation($id:ID!){pinIssue(input:{issueId:$id}){issue{number}}}' \
+              -f id="$(gh issue view "$num" --json id -q .id)" > /dev/null || echo "고정 실패(무시)"
+          fi
+          url=$(gh issue comment "$num" --body-file "$d/body.md")
+          echo "$url" > "$d/comment-url"
+      - name: 텔레그램 (실패해도 댓글은 남음)
+        if: always()
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          d="$RUNNER_TEMP/r"
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "텔레그램 설정 없음"; exit 0; fi
+          text="$(cat "$d/summary.txt")
+          $(cat "$d/comment-url" 2>/dev/null)"
+          code=$(curl -sS -o /dev/null -w '%{http_code}' "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=${text}" || echo 000)
+          echo "텔레그램: HTTP $code"
+          [ "$code" = "200" ]
