@@ -9,7 +9,8 @@ export default defineConfig({
   testDir: "e2e-responsive",
   timeout: 45_000,
   retries: process.env.CI ? 1 : 0,
-  reporter: [["list"]],
+  // CI 에서는 JSON 결과 파일도 씀 — 리포트 이슈 댓글(.agents/scripts/responsive-report.mjs)이 읽음 (작업 0430)
+  reporter: process.env.CI ? [["list"], ["json", { outputFile: "test-results/responsive.json" }]] : [["list"]],
   // 작업 0185: 공항 인트로(데스크톱 홈 덮개)는 반응형 점검에서 끔 — 끄기 스위치 localStorage flapfx:intro-off=1
   use: {
     baseURL: RESP_BASE,
