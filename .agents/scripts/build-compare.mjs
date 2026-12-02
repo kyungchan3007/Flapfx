@@ -28,27 +28,34 @@ export const MASK_PATTERNS = [
 const MASK = "<빌드값>";
 const maskText = (text, patterns) => patterns.reduce((t, re) => t.replace(re, MASK), text);
 
-// RSC(React 서버 컴포넌트 전송 글) 정규화 — .html · .txt 만 (작업 0425 7단계)
-//   줄 앞 번호(20:) · $L 참조 번호($L20)는 빌드마다 다시 매겨지고 줄 순서도 바뀌므로 지우고 줄을 정렬해 비교
-//   값(숫자 · 글자)은 그대로 둠. 줄이 모두 "번호:" 로 시작하는 RSC 모양일 때만 — 확실하지 않은 모양은 건드리지 않아 '다름'(e2e)으로 남김
-const RSC_ROW = /^[0-9a-f]{1,3}:/;
+// RSC(React 서버 컴포넌트 전송 글) 정규화 — .html · .txt 만 (작업 0425 7 · 9단계)
+//   줄 앞 번호(20: · 힌트 줄은 번호가 비어 ":HL[...]") · 참조 번호($L20 · "$2a")는 빌드마다 다시 매겨지고 줄 순서도 바뀌므로 지우고 줄을 정렬해 비교
+//   값(숫자 · 글자 · 소수 · 모듈 번호 I[71653 · "$12 부터" 같은 글)은 그대로 둠 — 참조는 따옴표로 딱 감싼 "$16진수" 만 (글 속 달러는 RSC 가 "$$" 로 쓰므로 겹치지 않음)
+//   줄이 모두 RSC 모양일 때만 — 확실하지 않은 모양은 건드리지 않아 '다름'(e2e)으로 남김
+//   근거: 6 · 8단계 실제 빌드 비교(2026-12-02) — .txt 는 번호 없는 :HL 줄이 섞이고, html 은 같은 행 모음이 push 조각 6개 ↔ 3개로 다르게 쪼개짐
+const RSC_ROW = /^[0-9a-f]{0,3}:/;
 function normalizeRows(text) {
   const lines = text.split("\n").filter((l) => l !== "");
   if (lines.length === 0 || !lines.every((l) => RSC_ROW.test(l))) return null;
-  return lines.map((l) => l.replace(RSC_ROW, "").replace(/\$L[0-9a-f]+/g, "$L")).sort().join("\n");
+  return lines
+    .map((l) => l.replace(RSC_ROW, "").replace(/\$L[0-9a-f]+/g, "$L").replace(/"\$[0-9a-f]{1,3}"/g, '"$"'))
+    .sort()
+    .join("\n");
 }
-const PUSH = /self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g;
+// html: <script>self.__next_f.push([1,"…"])</script> 조각을 모두 걷어 내고(조각 수가 달라도 같게), 이어 붙인 RSC 를 한 번에 정규화
+const PUSH_SCRIPT = /<script[^>]*>\s*self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)\s*<\/script>/g;
 function normalizeRsc(rel, text) {
   if (rel.endsWith(".txt")) return normalizeRows(text) ?? text;
   if (!rel.endsWith(".html")) return text;
-  return text.replace(PUSH, (whole, literal) => {
-    try {
-      const rows = normalizeRows(JSON.parse(literal));
-      return rows === null ? whole : `self.__next_f.push([1,${JSON.stringify(rows)}])`;
-    } catch {
-      return whole;
-    }
+  const pieces = [];
+  let parseFailed = false;
+  const rest = text.replace(PUSH_SCRIPT, (_, literal) => {
+    try { pieces.push(JSON.parse(literal)); } catch { parseFailed = true; }
+    return "";
   });
+  if (parseFailed || pieces.length === 0 || rest.includes("__next_f.push([1,")) return text; // 못 알아보는 모양은 그대로(다름 → e2e)
+  const rows = normalizeRows(pieces.join(""));
+  return rows === null ? text : `${rest}\n<!--rsc-->${rows}`;
 }
 
 const normalizeIf = (on, rel, text) => (on ? normalizeRsc(rel, text) : text);
