@@ -37,4 +37,4 @@
 - [ ] develop 머지 뒤 미리보기 axe: color-contrast · link-name · region 위반 0 (환율 띠 · 카드 넘어가는 중 흐려지는 순간 제외)
 
 ## 허점
--
+- 높이 · 위치 전후 측정 생략: 바뀐 것이 색 값 · 투명도 · aria-label · div → nav(둘 다 block · Tailwind 기본 스타일 없음)라 배치를 바꾸는 구조가 아님. 색 두 개는 작업서 쪽에서 320~1600 높이 변화 없음 확인됨. (lead 판단 · 12-02)
