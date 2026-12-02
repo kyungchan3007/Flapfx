@@ -21,8 +21,8 @@
 
 ## 파일 계획
 - apps/web/e2e/{currency-fixes,rate-decimals,motion-light}.spec.ts
-- "39.0원" 출처 파일(builder 가 찾음 · 찾으면 여기 적음)
-- apps/web/src/features/flights/calendar/airfare-calendar.tsx (또는 원인 쪽 파일)
+- "39.0원" 출처: packages/shared/src/utils/format.ts(wonText · 바닥 환율 띠 · 홈 · 인트로 공용) · apps/web/src/features/home/common/destinations.ts(rateDigits 를 글과 맞춤)
+- apps/web/src/features/flights/calendar/airfare-view.ts (원인 쪽 · weekBars percent)
 - 새 단위 테스트 파일
 - .agents/specs/0433-patch-main-gate/** · .agents/orchestration/TASKS.md
 
@@ -31,4 +31,5 @@
 - [ ] claude-desktop 이 #553 에 cherry-pick 뒤 main gate 에서 세 spec 통과
 
 ## 허점
--
+- 2: wonText 가 100 미만을 toFixed(1) 로 써 끝자리 0 이 남음(0287 규칙이 공용 함수까지 닿지 않았음). 바닥 환율 띠 글도 39원으로 바뀜(0432 의 띠 제외는 접근성 범위 · 이번은 표시 규칙 버그).
+- 3: (100*v)/hi 부동소수 오차로 가장 긴 막대가 100 에서 미세하게 벗어나 transform 에 지수 표기. builder 추정 · spec 재실행으로 확인.
