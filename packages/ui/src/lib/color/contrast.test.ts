@@ -201,3 +201,18 @@ describe("입력 칸 선 — 옅은 선(--hav-field-line) · 포커스 파랑", 
     expect(contrastRatio(light.cheap, line)).toBeGreaterThanOrEqual(1.5);
   });
 });
+
+// 작업 0432 (#551 접근성 1차) — 홈 탑승권 카드 작은 글씨 · 고른 곳 라벨은 흰 바탕에서 4.5 이상 (axe color-contrast)
+//   --hav-pass-muted #8a92b3 → #646d93 (3.07 → 5.06) · --hav-pass-mine #c48a00 → #946700 (3.01 → 5.00)
+describe("tokens.css — 탑승권 카드 작은 글씨 (작업 0432)", () => {
+  const token = (name: string) => {
+    const m = new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})\\s*;`).exec(CSS);
+    if (!m) throw new Error(`${name} 값을 tokens.css 에서 못 찾음`);
+    return m[1];
+  };
+  for (const name of ["--hav-pass-muted", "--hav-pass-mine"]) {
+    it(`${name} — 흰 바탕(#ffffff) 대비 4.5 이상`, () => {
+      expect(contrastRatio(token(name), "#ffffff")).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+});
