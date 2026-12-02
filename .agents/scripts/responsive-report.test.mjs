@@ -62,7 +62,7 @@ test("실패(여러 개): 머리 · 실패 목록(페이지 · 폭 · 브라우�
   });
   const r = buildResponsiveReport({ results, now: NOW, runUrl: RUN });
   const [head] = r.body.split("\n");
-  assert.equal(head, "⚠️ 2026-12-03 04:00 · 실패 3 / 12");
+  assert.equal(head, "⚠️ 2026-12-03 04:00 · 실패 3 / 9");
   assert.match(r.body, /\/currencies.*320px.*파이어폭스.*가로 스크롤 발생: 340 > 320/);
   assert.match(r.body, /\/prices.*1280px.*크롬.*메뉴 '오늘 환율' 이 화면 밖/);
   assert.match(r.body, /\/prices.*1280px.*사파리.*메뉴 '통화' 이 화면 밖/);
@@ -70,7 +70,7 @@ test("실패(여러 개): 머리 · 실패 목록(페이지 · 폭 · 브라우�
   assert.ok(r.body.trimEnd().endsWith("@kyungchan3007"), "맨 끝에 담당자 알림");
   // 통과한 칸은 목록에 없음
   assert.ok(!/\/about.*(크롬|파이어폭스|사파리)/.test(r.body));
-  assert.ok(r.summary.includes("실패 3 / 12"));
+  assert.ok(r.summary.includes("실패 3 / 9"));
   assert.ok(!r.summary.includes("\n"));
 });
 
