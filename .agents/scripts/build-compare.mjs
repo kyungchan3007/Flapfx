@@ -48,10 +48,18 @@ const PUSH_SCRIPT = /<script[^>]*>\s*self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*
 //   async 가 아닌 script · 다른 속성 · head 와 body 로 나뉜 묶음은 건드리지 않아 위치 · 순서가 바뀌면 '다름'
 const ASYNC_RUN = /(?:<script src="[^"]*" async=""><\/script>)+/g;
 const sortAsyncRuns = (html) => html.replace(ASYNC_RUN, (run) => (run.match(/<script [^>]*><\/script>/g) ?? []).sort().join(""));
+// html head 의 <meta name="next-size-adjust" content="…"/> 한 태그는 빌드마다 head 안 자리가 바뀜(10 · 12단계 실측) — 문서에서 떼어 끝에 표지로 붙임(개수 · content 는 보존)
+//   다른 meta · title · link 는 건드리지 않아 그 순서가 바뀌면 '다름'
+const SIZE_ADJUST = /<meta name="next-size-adjust" content="([^"]*)"\/>/g;
+function pullSizeAdjust(html) {
+  const marks = [];
+  const rest = html.replace(SIZE_ADJUST, (_, content) => { marks.push(`<!--next-size-adjust:${content}-->`); return ""; });
+  return marks.length === 0 ? html : `${rest}\n${marks.join("")}`;
+}
 function normalizeRsc(rel, original) {
   if (rel.endsWith(".txt")) return normalizeRows(original) ?? original;
   if (!rel.endsWith(".html")) return original;
-  const text = sortAsyncRuns(original);
+  const text = pullSizeAdjust(sortAsyncRuns(original));
   const pieces = [];
   let parseFailed = false;
   const rest = text.replace(PUSH_SCRIPT, (_, literal) => {
@@ -162,13 +170,17 @@ function run(cmd, args, cwd) {
   return spawnSync(cmd, args, { cwd, stdio: ["ignore", process.stderr.fd, process.stderr.fd] }).status === 0;
 }
 
-const buildHere = (cwd) => {
-  for (const o of OUTPUTS) rmSync(join(cwd, o.dir), { recursive: true, force: true });
-  return run("npx", ["turbo", "run", "build", "--force", "--filter=./apps/web", "--filter=./apps/api"], cwd);
+const defaultInstall = (dir) => run("npm", ["ci"], dir);
+const defaultBuild = (dir) => {
+  for (const o of OUTPUTS) rmSync(join(dir, o.dir), { recursive: true, force: true });
+  return run("npx", ["turbo", "run", "build", "--force", "--filter=./apps/web", "--filter=./apps/api"], dir);
 };
 
-/** 갈림점 상태(저장소 안 .tmp 의 git worktree)와 지금 상태를 빌드해 비교 — 어떤 실패도 "전체"로 */
-export function compareFromGit(cwd = ROOT, env = process.env) {
+/**
+ * 갈림점 상태(저장소 안 .tmp 의 git worktree)와 지금 상태를 빌드해 비교 — 어떤 실패도 "전체"로
+ * @param {{ install?: (dir: string) => boolean, build?: (dir: string) => boolean }} steps 기본은 npm ci · turbo build (테스트가 바꿔 끼움) · install 은 갈림점에서만
+ */
+export function compareFromGit(cwd = ROOT, env = process.env, { install = defaultInstall, build = defaultBuild } = {}) {
   const base = baseRef(cwd, env);
   if (!base) return { needed: true, reason: "e2e 전체 — 갈림점을 찾지 못해 결과물을 비교하지 못함" };
   const tmp = join(cwd, ".tmp", "build-compare");
@@ -177,9 +189,9 @@ export function compareFromGit(cwd = ROOT, env = process.env) {
     rmSync(tmp, { recursive: true, force: true });
     mkdirSync(tmp, { recursive: true });
     if (!run("git", ["worktree", "add", "--detach", baseTree, base], cwd)) return { needed: true, reason: "e2e 전체 — 갈림점 폴더를 만들지 못함" };
-    const baseOk = run("npm", ["ci"], baseTree) && buildHere(baseTree);
-    const headOk = buildHere(cwd);
-    const results = OUTPUTS.map((o) => ({ ...o, ...compareDecision({ baseDir: join(baseTree, o.dir), headDir: join(cwd, o.dir), baseBuildOk: baseOk, headBuildOk: headOk, maskPatterns: MASK_PATTERNS }) }));
+    const baseOk = install(baseTree) && build(baseTree);
+    const headOk = build(cwd);
+    const results = OUTPUTS.map((o) => ({ ...o, ...compareDecision({ baseDir: join(baseTree, o.dir), headDir: join(cwd, o.dir), baseBuildOk: baseOk, headBuildOk: headOk, maskPatterns: MASK_PATTERNS, normalizeRsc: true }) }));
     const diff = results.find((r) => r.needed);
     if (diff) return { needed: true, reason: `${diff.reason} — ${diff.label}` };
     return { needed: false, reason: `e2e 건너뜀 — 의존성 변경, 사이트 · API 결과물 같음(${results.map((r) => `${r.label} ${r.reason.replace(/^e2e 건너뜀 — 결과물 같음/, "")}`).join(" · ")})` };
@@ -187,6 +199,7 @@ export function compareFromGit(cwd = ROOT, env = process.env) {
     return { needed: true, reason: `e2e 전체 — 결과물 비교 실패(${e.message})` };
   } finally {
     git(["worktree", "remove", "--force", baseTree], cwd);
+    git(["worktree", "prune"], cwd);
     rmSync(tmp, { recursive: true, force: true });
   }
 }
