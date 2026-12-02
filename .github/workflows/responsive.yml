@@ -1,13 +1,10 @@
 name: "검사 · 운영 화면 크기별 확인"
 # 운영 사이트 반응형 점검 — 크롬 · 파이어폭스 · 사파리 엔진 × 320 · 375 · 768 · 1280 (작업 0110)
-#   main 에 머지되면 사이트 배포(Workers Builds)를 기다렸다가 · 매일 한 번 · 손으로도
+#   매일 새벽 한 번(한국 04:00) · 손으로도 (main 에 머지될 때는 돌지 않음 · 작업 0429)
 #   운영 페이지를 열기만 함 (빌드 안 함 → D1 읽기 없음)
 on:
-  push:
-    branches: [main]
-    paths: ["apps/web/**", "packages/ui/**", "packages/shared/**"]
   schedule:
-    - cron: "40 3 * * *" # 한국 12:40 (점심 수집 뒤)
+    - cron: "0 19 * * *" # 한국 04:00 (UTC 19:00)
   workflow_dispatch:
 concurrency:
   group: responsive
@@ -23,7 +20,4 @@ jobs:
           node-version: 22
       - run: npm ci
       - run: npx -w @hav/web playwright install --with-deps firefox webkit
-      - name: 사이트 배포 기다림 (머지 때만 · Workers Builds)
-        if: github.event_name == 'push'
-        run: sleep 300
       - run: npm -w @hav/web run test:responsive
