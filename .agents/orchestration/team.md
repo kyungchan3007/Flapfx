@@ -9,10 +9,10 @@
   - builder 지시에 확인 일(빌드 · 단위 테스트 · e2e · 화면 비교)을 넣지 않는다 — builder 가 하는 확인은 푸시 전 타입 검사와 바꾼 파일의 lint 뿐이고, 나머지는 test 의 일이다 (2026-11-22 재발 방지)
   - test 의 보고(로컬에서 무엇을 돌렸는지)를 확인하고 PR 을 연다. PR 뒤에는 최신 커밋의 CI `gate` 결과를 [verdict.md "게이트 판정 규칙"](verdict.md) 대로 확인한 뒤에만 "확인 끝" · "통과"라고 쓴다 (미리보기 빌드 통과만 보고 통과라고 쓰지 않는다)
   - 브랜치 흐름(작업 0244): main(운영) · develop(모으는 곳) · task/NNNN(develop 에서 땀). 작업 폴더와 브랜치는 origin/develop 에서 만들고, PR 의 base 는 develop 이다(급한 버그 같은 예외만 main). e2e 는 PR 의 대상에 따라 다르다: develop 은 CI e2e 없음(build 까지 · 로컬은 바꾼 spec 만 · 작업 0295), main 은 전체(넓은 화면 + 휴대폰).
-  - lead 가 여는 PR 이 둘 더 있다: 하루 마무리 PR(develop → main · fast-forward · 전체 e2e)과 data · geo 반영 PR(그날 자료 커밋만 cherry-pick → main). 머지도 다른 PR 과 같이 gate 통과 즉시 lead 가 한다(아래 공통의 머지 줄).
-  - 운영 버전(작업 0313 · `.changeset/README.md`): 하루 마무리 PR 을 열기 전에 develop 에 변경 기록(`.changeset/*.md`)이 쌓여 있으면 develop 에서 `npm run release:version` 을 돌려 "운영 v<버전>" 커밋을 올린다. main 에 fast-forward 되면 `release-web.yml` 이 `web-v<버전>` 태그 · GitHub 릴리스를 만든다. 쌓인 변경 기록이 없으면 버전을 올리지 않는다(자료 · 어드민만 바뀐 날).
+  - main 반영 PR(작업 0424 · 2026-12-02 사용자 결정 "골라서 올려야해 다올라가면 안돼"): main 은 운영이라 **운영에 필요한 것만 골라** 올린다. develop 을 main 으로 통째로 fast-forward 하지 않는다. 자세한 절차는 아래 공통의 "main 반영" 줄. main 반영은 사용자가 말할 때만 하고, 머지는 사용자가 바뀐 파일 · gate 결과를 확인한 뒤 한다(lead 가 gate 통과만 보고 머지하지 않는다).
+  - 운영 버전(작업 0313 · `.changeset/README.md`): main 반영 PR 을 열기 전에 develop 에 변경 기록(`.changeset/*.md`)이 쌓여 있으면 develop 에서 `npm run release:version` 을 돌려 "운영 v<버전>" 커밋을 올리고, 그 커밋도 골라 올릴 목록에 넣는다. main 에 머지되면 `release-web.yml` 이 `web-v<버전>` 태그 · GitHub 릴리스를 만든다. 쌓인 변경 기록이 없으면 버전을 올리지 않는다(자료 · 어드민만 바뀐 날).
   - 디자인 PR(작업 0246 · [verdict.md "디자인 PR 판정"](verdict.md)): 화면만 바꾸는 작업이면 PR 을 **열 때** `design` 라벨을 단다(`gh pr create --label design` · 나중에 달면 다음 푸시부터 반영). 동작을 바꾸는 변경에는 달지 않는다. PR 본문에 "디자인 테스트 실패 N개"를 한 줄로 적고, 미리보기 주소와 볼 경로를 사용자에게 준다. 팀 안에서 모양을 맞추는 왕복은 하지 않는다 — 모양은 사용자가 미리보기에서 보고, 고칠 곳을 말하면 그때 고친다.
-  - 하루 마무리 PR 의 `design` 라벨은 그날 머지된 PR 이 모두 design 일 때만 단다. 본문에는 그날 바뀐 화면 목록(페이지 · 무엇이 바뀌었는지 한 줄씩) · 미리보기 주소 · "미뤄 둔 디자인 테스트 N개" 한 줄(기한 알림은 두지 않음)을 적는다.
+  - main 반영 PR 의 `design` 라벨은 골라 올린 PR 이 모두 design 일 때만 단다. 본문에는 그날 바뀐 화면 목록(페이지 · 무엇이 바뀌었는지 한 줄씩) · 미리보기 주소 · "미뤄 둔 디자인 테스트 N개" 한 줄(기한 알림은 두지 않음)을 적는다.
   - 새 자료를 받는 작업(수집 · 새 API)은 PR 본문과 사용자 회신 맨 위에 쓴다: "운영에 자료가 생기기 전까지 미리보기 · 운영에 빈 상태로 보입니다. 첫 수집: 언제" + 고정 자료로 본 비교 캡처 경로. data 의 "첫 수집 미리 알림"과 같은 내용을 lead 회신에도 넣는다.
   - 작업 묶음 하나가 끝나면 자리를 새로 연다는 규칙을 지킨다. 새로 여는 일은 claude-desktop 이 하고, lead 는 "묶음 끝"을 알린다.
 - 고칠 수 있는 곳: .agents/specs/, .agents/orchestration/TASKS.md
@@ -52,11 +52,11 @@
   - 빌드 · e2e 는 꼭 필요할 때만 실행한다 (D1 하루 읽기 한도)
   - 테스트는 두 종류다(작업 0246 · [verdict.md "디자인 PR 판정"](verdict.md)). 기능 테스트(표시 없음)는 늘 막고, 디자인 테스트(이름에 `@design`)는 좌표 · 여백 · 색 · 글꼴 · 모서리 · 그림자 · 배치 순서 · 정렬 · 움직임의 시작과 끝 모양처럼 정해 둔 값을 본다. 한 테스트에 둘을 섞지 않고(섞였으면 둘로 나눔) 헷갈리면 표시하지 않는다. "첫 화면에 들어온다" · "가로로 넘치지 않는다" · "값이 바뀌어도 밀리지 않는다"처럼 사용자가 정한 조건은 기능 테스트로 둔다(조건 자체를 사용자가 바꿀 때만 고침). 630개를 전부 분류하지 않고, 디자인 작업에서 깨질 때마다 표시한다.
   - 디자인 PR 이면 기능 테스트가 깨졌을 때만 움직인다. 디자인 테스트는 고치지 않고 시안 비교 캡처도 하지 않는다. `@design` 표시가 빠진 것을 발견하면 표시만 붙인다. 실패한 디자인 테스트는 `docs/design-tests-pending.md` 에 쌓는다.
-  - 로컬 전체 e2e · 로컬 전체 게이트는 돌리지 않는다. 전체 e2e 는 하루 마무리 PR(대상 main)에서 CI 가 본다. (작업 0244)
+  - 로컬 전체 e2e · 로컬 전체 게이트는 돌리지 않는다. 전체 e2e 는 main 반영 PR(대상 main)에서 CI 가 본다. (작업 0244)
     - 훅이 실행 전에 막는다(`.agents/scripts/e2e-guard.mjs` · 작업 0294 · 0295): spec 없는 로컬 e2e · 이 작업에서 바꾸지 않은 spec · spec 이름이 아닌 걸러내기 인자 · Full 작업의 로컬 checks.sh. 막히면 이유와 돌릴 수 있는 spec 목록이 나온다. 지시(lead)로 범위를 넓히지 않는다.
     - 푸시 전 로컬: 단위 · typecheck · lint 전체 + **이 작업에서 새로 쓰거나 고친 spec 파일만**(작업 0295 · 사용자 결정 — 연결표로 고르면 20 ~ 30개 · 테스트 200 ~ 300개라 오래 걸림). 바꾼 spec 이 없으면 로컬 e2e 는 없다. 전체 e2e 실패는 main 으로 가는 PR 에서 그 spec 만 로컬에서 고친다.
     - CI(PR 대상 develop)는 e2e 를 돌리지 않는다 — build 까지만(작업 0295). 문서 · 하네스 · 자료 · rigs 만 바뀌면 build 도 없음. 전체 e2e(넓은 화면 + 휴대폰)는 main 으로 가는 PR 에서만 돈다.
-    - main 으로 가는 PR 의 전체 e2e 는 운영 사이트만이다. 어드민 e2e 는 develop → admin fast-forward 뒤 admin push 에서 `admin-e2e.yml` 이 돈다. 어드민 실패는 main 반영을 막지 않고, 어드민 작업으로 따로 고친다(작업 0409).
+    - main 으로 가는 PR 의 전체 e2e 는 운영 사이트만이다. 어드민 e2e 는 admin 에 올릴 때(admin push) `admin-e2e.yml` 이 돈다. 어드민 실패는 main 반영을 막지 않고, 어드민 작업으로 따로 고친다(작업 0409).
     - 새 기능 · 새 spec 은 연결표(.agents/e2e-map.json) 한 줄까지가 작업이다(하네스 검사가 봄 · main PR 의 전체 e2e 와 앞으로의 고르기에 씀).
 - 고칠 수 있는 곳:
   - 소스 옆의 *.test.ts · *.test.tsx
@@ -122,8 +122,13 @@
   - PR 은 lead만 연다. base 는 develop 이다(급한 버그 같은 예외만 main). 제목은 "작업 NNNN: 요약", 버그 · 보안 수정은 "작업 NNNN: 패치(버그|보안) — 요약"
   - 담당자는 kyungchan3007 로 지정한다
   - 머지: PR 최신 커밋의 CI gate 가 통과하면 lead 가 바로 `gh pr merge --rebase` 로 머지한다. 사람의 "머지해"를 기다리지 않는다(2026-11-24 사용자 결정 · 작업 0343). 보호 파일이 바뀐 PR 은 harness-approved 라벨이 붙은 뒤 새로 돈 gate 가 통과해야 머지한다. harness-approved 라벨은 lead 가 붙이지 않는다(사용자 · claude-desktop 이 붙임)
-  - main 반영: develop → main 은 fast-forward(`git push origin origin/develop:main`). 보내기 전에 `git log origin/main..origin/develop` 을 확인하고, 사용자 확인을 기다리는 작업이 섞여 있으면 보내지 말고 claude-desktop 에 먼저 알린다
-  - 어드민 반영(작업 0368): 어드민(`flapfx-admin`)의 운영 브랜치는 `admin` 이다(main 아님 · 다른 브랜치 빌드는 꺼 둠). 어드민 작업은 develop 머지 뒤 바로 `git push origin origin/develop:admin` 으로 fast-forward 한다. main 반영(운영 사이트)과는 따로 한다. admin 에 develop 의 운영 사이트 커밋이 함께 가도 어드민 빌드에는 영향이 없다
+  - main 반영(작업 0424 · 골라 올리기 · fast-forward 금지): 사용자가 "main 반영"이라고 할 때만 한다.
+    1. 고른다: develop 에서 운영에 필요한 변경만 — 운영 코드(`apps/web` · `packages/*`) · API(`apps/api`) · 의존성(`package-lock.json`) · main 에 있어야 도는 예약 워크플로(`schedule` · `workflow_dispatch`) · 운영 버전 커밋. develop 에만 두는 것: 훅(`.claude/`) · 게이트 · 하네스(`.agents/`) · 작업 기록 · 작업표 · 알리기 · 측정 자료 문서
+    2. `origin/main` 에서 반영용 브랜치(`release/YYYY-MM-DD`, 같은 날 두 번째면 `-2`)를 따고, 고른 PR 의 커밋만 `git cherry-pick` 한다
+    3. `git diff origin/main...HEAD --stat` 로 올라갈 파일만 있는지 확인한다. 고른 변경이 develop 에만 있는 다른 커밋에 기대면(충돌 · 빠진 파일) 멈추고 claude-desktop 에 알린다
+    4. main 대상 PR 을 연다(제목: 운영 반영 날짜 (n): 내용 · 본문에 고른 PR 번호와 뺀 PR 번호). gate(전체 e2e)가 통과하면 사용자가 확인하고 머지한다. 반영용 브랜치는 머지할 때 지운다
+    - main 은 develop 과 달라도 된다(작업은 develop 에서 따고 main 을 받아서 작업하지 않음). 무엇이 나갔는지는 `git log origin/main..origin/develop` 이 아니라 main 대상 PR 기록으로 본다(cherry-pick 은 커밋 번호가 바뀜)
+  - 어드민 반영(작업 0368 · 0424): 어드민(`flapfx-admin`)의 운영 브랜치는 `admin` 이다(main 아님 · 다른 브랜치 빌드는 꺼 둠). 어드민은 main 과 따로 하고, gate 통과 뒤 사람 확인 없이 바로 올린다 · fast-forward 를 써도 된다(사용자 "어드민은 그냥 바로 머지 되도 상관없는데" · "어드민은 패스트포워드 사용해도 돼")
   - 완료는 PR 최신 커밋의 CI gate 가 COMPLETED + SUCCESS 일 때만 말한다. "통과"의 기준은 [verdict.md "게이트 판정 규칙"](verdict.md) 하나다. 로컬 전체 게이트 PASS 는 PR 전 조건이 아니고, 로컬에서 돌린 것(바뀐 spec · 실패한 spec 등)은 보고에 무엇을 돌렸는지 적는다. 비밀값은 코드 · 로그 · 커밋에 쓰지 않는다
 - PR · 이슈 본문 · 댓글에는 팀 내부 절차 문장을 쓰지 않는다 (게이트 결과 한 줄만) — 11-20 사용자 지적
 - 남의 범위를 바꿔야 하면: 직접 고치지 말고 lead에게 요청
