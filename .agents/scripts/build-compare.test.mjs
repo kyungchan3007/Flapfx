@@ -5,7 +5,7 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { compareBuilds, compareDecision, shouldCompareBuilds } from "./build-compare.mjs";
+import { MASK_PATTERNS, compareBuilds, compareDecision, shouldCompareBuilds } from "./build-compare.mjs";
 
 const made = [];
 /** 가짜 결과 폴더 — files: { 상대경로: 내용 } */
@@ -118,4 +118,106 @@ test("full-e2e 라벨 · lockfile 판정 불필요 · main 아닌 대상은 비�
 test("package.json 의존성 줄만 바뀐 경우도 비교 대상", () => {
   const r = shouldCompareBuilds({ files: ["apps/web/package.json", "package-lock.json"], decision: { needed: true, full: false }, labels: [], target: "main" });
   assert.equal(r.compare, true);
+});
+
+// ───────── 7단계: 실제 빌드에서 드러난 빌드마다 바뀌는 값 (6단계 실측) ─────────
+//   MASK_PATTERNS(내보낸 목록)는 경로 · 내용 가리기, normalizeRsc: true 는 RSC 줄 번호 · 참조 번호 · 줄 순서 정규화
+const REAL = { maskPatterns: MASK_PATTERNS, normalizeRsc: true };
+const same = (a, b, opts = REAL) => compareBuilds({ baseDir: out(a), headDir: out(b), ...opts });
+
+const README = (t) => `This folder contains the built output assets for the worker "tripfx-api" generated at ${t}.`;
+const rsc = (rows) => rows.join("\n") + "\n";
+const ROWS_A = [
+  '20:I[53755,["$13","$14"],"AnalyticsScript"]',
+  '1f:["$","$L20",null,{}]',
+  '21:["$","h2",null,{"className":"font-sans"}]',
+  '22:["$","p",null,{"data-rate":1350}]',
+];
+// 줄 순서가 바뀌고 줄 앞 번호 · $L 참조 번호가 달라진 같은 내용
+const ROWS_B = [
+  '22:["$","p",null,{"data-rate":1350}]',
+  '21:["$","h2",null,{"className":"font-sans"}]',
+  '25:I[53755,["$13","$14"],"AnalyticsScript"]',
+  '1f:["$","$L25",null,{}]',
+];
+
+test("MASK_PATTERNS 가 내보내진 RegExp 목록이다", () => {
+  assert.ok(Array.isArray(MASK_PATTERNS) && MASK_PATTERNS.length > 0);
+  for (const re of MASK_PATTERNS) assert.ok(re instanceof RegExp && re.global, "g 플래그가 있어야 모두 바뀜");
+});
+
+test("API README.md 의 'generated at <시각>' 만 다르면 같음", () => {
+  const r = same({ "README.md": README("2026-12-02T03:31:01.713Z"), "index.js": "a" }, { "README.md": README("2026-12-02T07:43:39.328Z"), "index.js": "a" });
+  assert.equal(r.same, true);
+  // 시각 말고 다른 글이 바뀌면 다름
+  const diff = same({ "README.md": README("2026-12-02T03:31:01.713Z") }, { "README.md": README("2026-12-02T07:43:39.328Z").replace("tripfx-api", "other") });
+  assert.equal(diff.same, false);
+});
+
+test("HTML 안 역슬래시 형태 buildId(\\\"b\\\":\\\"21자\\\")만 다르면 같음", () => {
+  const html = (id) => `<html><script>self.__next_f.push([1,"{\\"p\\":\\"$undefined\\",\\"d\\":\\"$undefined\\",\\"b\\":\\"${id}\\"}"])</script></html>`;
+  const r = same({ "404.html": html("ggujzaidMDCQt3dJQKBJe") }, { "404.html": html("xn1206CBLq0zfUWvj468V") });
+  assert.equal(r.same, true);
+  // 바깥 따옴표만 쓴 형태 · 폴더 이름도 같이 가림
+  const txt = (id) => `x,"p":"$undefined","b":"${id}"}`;
+  assert.equal(same({ "a.txt": txt("ggujzaidMDCQt3dJQKBJe") }, { "a.txt": txt("xn1206CBLq0zfUWvj468V") }).same, true);
+});
+
+test("RSC(.txt) 줄 앞 번호 · $L 참조 번호 · 줄 순서만 다르면 같음", () => {
+  const r = same({ "about.txt": rsc(ROWS_A) }, { "about.txt": rsc(ROWS_B) });
+  assert.equal(r.same, true);
+  assert.deepEqual(r.changed, []);
+  // 정규화를 켜지 않으면 다름 (켜야만 같음)
+  assert.equal(same({ "about.txt": rsc(ROWS_A) }, { "about.txt": rsc(ROWS_B) }, { maskPatterns: MASK_PATTERNS }).same, false);
+});
+
+test("RSC 안 실제 값(숫자 하나 · 글자 하나)이 다르면 다름 — 정규화가 진짜 차이를 가리지 않는다", () => {
+  const numberChanged = ROWS_B.map((l) => l.replace("1350", "1351"));
+  const r = same({ "about.txt": rsc(ROWS_A) }, { "about.txt": rsc(numberChanged) });
+  assert.equal(r.same, false);
+  assert.deepEqual(r.changed, ["about.txt"]);
+  const textChanged = ROWS_B.map((l) => l.replace("font-sans", "font-serif"));
+  assert.equal(same({ "about.txt": rsc(ROWS_A) }, { "about.txt": rsc(textChanged) }).same, false);
+  // 줄 하나가 없어지거나 늘어도 다름
+  assert.equal(same({ "about.txt": rsc(ROWS_A) }, { "about.txt": rsc(ROWS_B.slice(1)) }).same, false);
+  assert.equal(same({ "about.txt": rsc(ROWS_A) }, { "about.txt": rsc([...ROWS_B, '30:["$","li",null,{}]']) }).same, false);
+});
+
+test("정규화는 .html · .txt 에만 — .js 는 줄 순서만 바뀌어도 다름", () => {
+  const a = "const a=1;\nconst b=2;\n";
+  const b = "const b=2;\nconst a=1;\n";
+  assert.equal(same({ "chunk.js": a }, { "chunk.js": b }).same, false);
+});
+
+// HTML 안에 든 RSC 글(self.__next_f.push) — 줄은 \n 글자로 이어진 한 문자열이다
+const pushHtml = (rows) => `<html><body><script>self.__next_f.push([1,${JSON.stringify(rsc(rows))}])</script></body></html>`;
+
+test("HTML 안 RSC 글: 실제 값이 다르면 다름 (구현이 html 정규화를 못 해도 이 기대값은 같음)", () => {
+  const changed = ROWS_B.map((l) => l.replace("1350", "1351"));
+  const r = same({ "about.html": pushHtml(ROWS_A) }, { "about.html": pushHtml(changed) });
+  assert.equal(r.same, false);
+  assert.deepEqual(r.changed, ["about.html"]);
+});
+
+test("HTML 안 RSC 글: 번호 · 참조 · 줄 순서만 다르면 같음 (원하는 동작 — 구현이 html 정규화를 못 하면 '다름 → e2e' 가 기대값)", () => {
+  const r = same({ "about.html": pushHtml(ROWS_A) }, { "about.html": pushHtml(ROWS_B) });
+  assert.equal(r.same, true);
+});
+
+test("실제 모양 한 벌: 시각 · buildId · RSC 번호가 함께 달라도 같음 · 한 곳만 진짜 다르면 다름", () => {
+  const site = (id, rows, t) => ({
+    "README.md": README(t),
+    "index.html": `<script src="/_next/static/${id}/b.js"></script>`,
+    [`_next/static/${id}/b.js`]: "run()",
+    "about.txt": rsc(rows).replace("$undefined", `$undefined","b":"${id}`),
+    "chunks/app.js": "console.log(1)",
+  });
+  const A = site("ggujzaidMDCQt3dJQKBJe", ROWS_A, "2026-12-02T03:31:01.713Z");
+  const B = site("xn1206CBLq0zfUWvj468V", ROWS_B, "2026-12-02T07:43:39.328Z");
+  assert.equal(same(A, B).same, true);
+  const d = compareDecision({ baseDir: out(A), headDir: out({ ...B, "chunks/app.js": "console.log(2)" }), baseBuildOk: true, headBuildOk: true, ...REAL });
+  assert.equal(d.needed, true);
+  assert.match(d.reason, /chunks\/app\.js/);
+  const ok = compareDecision({ baseDir: out(A), headDir: out(B), baseBuildOk: true, headBuildOk: true, ...REAL });
+  assert.equal(ok.needed, false);
 });
