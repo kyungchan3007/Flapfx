@@ -300,7 +300,7 @@ function Route({ stops, rt, extras, signalOf, percentileOf, latestYear }: { stop
                     data-value={s.value}
                     data-side={s.side}
                     data-mine={s.mine ? "true" : undefined}
-                    className={`absolute flex -translate-x-1/2 flex-col items-center transition-[opacity,transform] duration-[350ms] ${up ? "bottom-[calc(var(--rh)-var(--tt)+2px+var(--tier)*7rem)]" : "top-[calc(var(--tt)+24px+var(--tier)*7rem)]"} ${on ? (up ? "-translate-y-1.5 scale-[1.12] opacity-100" : "translate-y-1.5 scale-[1.12] opacity-100") : past ? "opacity-70" : "opacity-45"}`}
+                    className={`absolute flex -translate-x-1/2 flex-col items-center transition-[opacity,transform] duration-[350ms] ${up ? "bottom-[calc(var(--rh)-var(--tt)+2px+var(--tier)*7rem)]" : "top-[calc(var(--tt)+24px+var(--tier)*7rem)]"} ${on ? (up ? "-translate-y-1.5 scale-[1.12] opacity-100" : "translate-y-1.5 scale-[1.12] opacity-100") : past ? "opacity-90" : "opacity-80"}`}
                     style={{ left: `${x(s.value)}%`, color: col, "--tier": tier, ...(appear ? { animation: "route-fade .4s ease-out both", animationDelay: `${s.index * 60}ms` } : {}) } as CSSProperties}
                   >
                     {up ? (
