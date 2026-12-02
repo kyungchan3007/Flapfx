@@ -1,11 +1,12 @@
 // 결과물 비교 테스트 (작업 0425 추가) — node --test .agents/scripts/build-compare.test.mjs
 //   빌드는 돌리지 않고 작은 가짜 결과 폴더로 만든다. 같으면 e2e 건너뜀 · 다르거나 실패하면 전체 e2e (애매하면 돌림)
 import assert from "node:assert/strict";
-import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { execFileSync } from "node:child_process";
+import { existsSync, mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
-import { MASK_PATTERNS, compareBuilds, compareDecision, shouldCompareBuilds } from "./build-compare.mjs";
+import { MASK_PATTERNS, compareBuilds, compareDecision, compareFromGit, shouldCompareBuilds } from "./build-compare.mjs";
 
 const made = [];
 /** 가짜 결과 폴더 — files: { 상대경로: 내용 } */
@@ -376,4 +377,93 @@ test("③ async script 가 head 와 body 에 나뉘어 있으면 위치 그대�
 test("① async script 순서 정규화는 .html 에만 — .txt · .js 안의 같은 글은 그대로", () => {
   const body = (names) => names.map(asyncTag).join("");
   assert.equal(same({ "a.txt": body(NAMES) }, { "a.txt": body([NAMES[1], NAMES[0], NAMES[2]]) }).same, false);
+});
+
+// ───────── 13단계: 게이트 경로(compareFromGit) 연결 · head 의 next-size-adjust 한 태그 ─────────
+const NSA = '<meta name="next-size-adjust" content=""/>';
+const THEME = '<meta name="theme-color" content="#FFFFFF"/>';
+const TITLE = "<title>뉴질랜드 달러 NZD 환율 · Flapfx</title>";
+const DESC = '<meta name="description" content="NZD 2026-12-02 기준"/>';
+const headPage = (tags) => `<html><head>${tags.join("")}</head><body></body></html>`;
+
+test("B) head 의 next-size-adjust meta 한 태그만 자리가 바뀌면 같음", () => {
+  const a = headPage([THEME, NSA, TITLE, DESC]);
+  const b = headPage([THEME, TITLE, DESC, NSA]);
+  assert.equal(same({ "currencies/NZD.html": a }, { "currencies/NZD.html": b }).same, true);
+  // RSC 조각이 없는 html 에서도 (실제 10 · 12단계 4개 파일은 RSC 행이 같고 head 순서만 달랐음)
+  assert.equal(same({ "x.html": headPage([NSA, THEME]) }, { "x.html": headPage([THEME, NSA]) }).same, true);
+  // 끄면(normalizeRsc 없이) 다름
+  assert.equal(same({ "x.html": a }, { "x.html": b }, { maskPatterns: MASK_PATTERNS }).same, false);
+});
+
+test("B) next-size-adjust 가 없어지거나 늘거나 content 가 바뀌면 다름", () => {
+  const a = headPage([THEME, NSA, TITLE]);
+  assert.equal(same({ "x.html": a }, { "x.html": headPage([THEME, TITLE]) }).same, false);
+  assert.equal(same({ "x.html": a }, { "x.html": headPage([THEME, NSA, NSA, TITLE]) }).same, false);
+  assert.equal(same({ "x.html": a }, { "x.html": headPage([THEME, '<meta name="next-size-adjust" content="1"/>', TITLE]) }).same, false);
+  assert.equal(same({ "x.html": a }, { "x.html": headPage([THEME, '<meta name="next-size-adjust" content=""/><meta name="x" content=""/>', TITLE]) }).same, false);
+});
+
+test("B) 다른 meta · title · link 의 순서가 바뀌면 다름 (좁게만 가림)", () => {
+  const link = '<link rel="stylesheet" href="/_next/static/chunks/a.css"/>';
+  assert.equal(same({ "x.html": headPage([THEME, TITLE, DESC]) }, { "x.html": headPage([THEME, DESC, TITLE]) }).same, false);
+  assert.equal(same({ "x.html": headPage([TITLE, THEME]) }, { "x.html": headPage([THEME, TITLE]) }).same, false);
+  assert.equal(same({ "x.html": headPage([link, THEME]) }, { "x.html": headPage([THEME, link]) }).same, false);
+  // next-size-adjust 자리가 바뀌면서 다른 태그 순서도 바뀌면 다름
+  assert.equal(same({ "x.html": headPage([THEME, NSA, TITLE, DESC]) }, { "x.html": headPage([THEME, DESC, TITLE, NSA]) }).same, false);
+});
+
+// ── A) compareFromGit: 작은 진짜 git 저장소 + 주입한 설치 · 빌드 함수 ──
+//   기대 모양: compareFromGit(cwd, env, { install(dir) → boolean, build(dir) → boolean })
+//   기본값은 지금처럼 npm ci · turbo build. 주입한 build 는 갈림점 worktree(<cwd>/.tmp/build-compare/base)와 cwd 에서 각각 불림.
+function repo() {
+  const dir = mkdtempSync(join(tmpdir(), "build-compare-repo-"));
+  made.push(dir);
+  const g = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@t", "-c", "commit.gpgsign=false", ...a], { cwd: dir, stdio: "pipe" });
+  g("init", "-q", "-b", "main");
+  writeFileSync(join(dir, "package-lock.json"), "{}");
+  g("add", "."); g("commit", "-q", "-m", "base");
+  g("checkout", "-q", "-b", "feat");
+  writeFileSync(join(dir, "package-lock.json"), '{"a":1}');
+  g("add", "."); g("commit", "-q", "-m", "feat");
+  return dir;
+}
+const put = (dir, rel, text) => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); writeFileSync(join(dir, rel), text); };
+/** 갈림점이면 rowsA · 아니면 rows(head) 로 사이트를 쓰는 가짜 빌드 */
+const fakeBuild = (headRows, { fail = false } = {}) => (dir) => {
+  const isBase = dir.includes(join(".tmp", "build-compare", "base"));
+  if (fail && !isBase) return false;
+  put(dir, "apps/web/out/currencies/AED.txt", rsc(isBase ? rowsA : headRows));
+  put(dir, "apps/web/out/index.html", "<html>홈</html>");
+  put(dir, "apps/api/dist/index.js", "worker()");
+  return true;
+};
+const env = { GITHUB_BASE_REF: "main" };
+
+test("A) compareFromGit 이 정규화를 켠다: RSC 번호 · 순서만 다른 두 결과는 '같음' → e2e 건너뜀", () => {
+  const dir = repo();
+  const r = compareFromGit(dir, env, { install: () => true, build: fakeBuild(rowsB) });
+  assert.equal(r.needed, false, r.reason);
+  assert.match(r.reason, /e2e 건너뜀/);
+  assert.ok(!r.reason.includes("\n"));
+});
+
+test("A) compareFromGit: 실제 값이 다르면 전체 · 이유에 사이트", () => {
+  const dir = repo();
+  const r = compareFromGit(dir, env, { install: () => true, build: fakeBuild(rowsB.map((l) => l.replace("360.7", "360.8"))) });
+  assert.equal(r.needed, true);
+  assert.match(r.reason, /e2e 전체/);
+  assert.match(r.reason, /사이트/);
+});
+
+test("A) compareFromGit: 빌드나 설치가 실패하면 전체", () => {
+  assert.equal(compareFromGit(repo(), env, { install: () => true, build: fakeBuild(rowsB, { fail: true }) }).needed, true);
+  assert.equal(compareFromGit(repo(), env, { install: () => false, build: fakeBuild(rowsB) }).needed, true);
+});
+
+test("A) compareFromGit 이 끝나면 임시 worktree 를 남기지 않는다", () => {
+  const dir = repo();
+  compareFromGit(dir, env, { install: () => true, build: fakeBuild(rowsB) });
+  assert.equal(existsSync(join(dir, ".tmp", "build-compare")), false);
+  assert.ok(!execFileSync("git", ["worktree", "list"], { cwd: dir, encoding: "utf8" }).includes(join(".tmp", "build-compare")));
 });
