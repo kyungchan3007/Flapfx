@@ -2,6 +2,8 @@
 //   운영 결과물을 바꿀 수 있는가로 e2e 여부를 정한다. 애매하면 필요.
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { e2eNeeded } from "./e2e-needed.mjs";
+import { selectE2e } from "./e2e-select.mjs";
 import { e2eDecision } from "./lockfile-impact.mjs";
 
 const roles = {
@@ -128,4 +130,59 @@ test("판정 이유는 건너뜀 · 전체 모두 한 줄", () => {
   const skip = e2eDecision({ files: [".agents/checks.sh"], roles, labels: [] });
   const run = decide({ headLock: lock({ react: "19.1.0" }) });
   for (const r of [skip, run]) assert.ok(!r.reason.includes("\n"));
+});
+
+// ───────── 작업 0428: e2e 불필요 목록에 .claude/ · .tmp 로 시작하는 경로 (경로 맨 앞만) ─────────
+//   판정은 두 곳에서 같아야 한다: e2eNeeded(e2e-needed.mjs) · e2eDecision(lockfile-impact.mjs) · 게이트의 selectE2e
+const both = (files) => ({ needed: e2eNeeded(files), decision: e2eDecision({ files, roles, labels: [] }).needed });
+
+test("0428: .claude/ 아래 파일만 바뀌면 불필요 (훅 · 에이전트 설정)", () => {
+  const files = [".claude/settings.json", ".claude/hooks/x.mjs"];
+  assert.deepEqual(both(files), { needed: false, decision: false });
+  assert.equal(e2eDecision({ files, roles, labels: [] }).full, false);
+});
+
+test("0428: .tmp 로 시작하는 경로(.tmp-r2.json · .tmp/a.txt)만 바뀌면 불필요", () => {
+  assert.deepEqual(both([".tmp-r2.json", ".tmp/a.txt"]), { needed: false, decision: false });
+  assert.deepEqual(both([".tmp-r2.json"]), { needed: false, decision: false });
+  assert.deepEqual(both([".tmp/wt-0428/x.json"]), { needed: false, decision: false });
+});
+
+test("0428: 경로 맨 앞만 — apps/web/.claude/x.ts · 하위 .tmp 는 필요", () => {
+  assert.deepEqual(both(["apps/web/.claude/x.ts"]), { needed: true, decision: true });
+  assert.deepEqual(both(["apps/web/.tmp/a.json"]), { needed: true, decision: true });
+  assert.deepEqual(both(["packages/ui/src/.tmp-x.ts"]), { needed: true, decision: true });
+});
+
+test("0428: .claude/ 는 폴더 경계까지 — .claudex/ 처럼 이름만 비슷하면 필요", () => {
+  assert.deepEqual(both([".claudex/settings.json"]), { needed: true, decision: true });
+  assert.deepEqual(both([".claude.json.ts"]), { needed: true, decision: true });
+});
+
+test("0428: .claude/ 파일과 앱 소스가 같이 바뀌면 필요", () => {
+  assert.deepEqual(both([".claude/settings.json", "apps/web/src/a.tsx"]), { needed: true, decision: true });
+  assert.deepEqual(both([".tmp-r2.json", "apps/web/src/a.tsx"]), { needed: true, decision: true });
+});
+
+test("0428: 두 목록 판정 일치 — 같은 경로 묶음이면 e2eNeeded 와 e2eDecision 이 같은 답", () => {
+  // .github/ 는 일부러 제외: e2eNeeded 는 판정을 못 할 때의 보수적 대비라 .github/ 를 조용하게 보지 않음(작업 0425)
+  const samples = [
+    [".claude/settings.json"], [".claude/hooks/x.mjs", ".claude/agents/a.md"], [".tmp-r2.json"], [".tmp/a.txt"], [".tmp/x/y/z.json", ".tmp-r3.json"],
+    [".agents/checks.sh"], ["docs/a.md"], ["README.md"], ["rigs/hav/rig.yaml"], ["apps/api/data/x.json"],
+    ["apps/web/.claude/x.ts"], ["apps/web/src/a.tsx"], [".claude/settings.json", "apps/web/src/a.tsx"], [".agentsx/x.ts"], [".claudex/a.json"], [],
+  ];
+  for (const files of samples) {
+    const r = both(files);
+    assert.equal(r.needed, r.decision, `두 판정이 다름: ${JSON.stringify(files)} → e2eNeeded ${r.needed} · e2eDecision ${r.decision}`);
+  }
+});
+
+test("0428: 게이트 e2e 고르기(selectE2e)도 .claude/ · .tmp 만이면 e2e 없음 · main 대상도 전체 아님", () => {
+  for (const target of ["main", "develop"]) {
+    for (const files of [[".claude/settings.json", ".claude/hooks/x.mjs"], [".tmp-r2.json", ".tmp/a.txt"]]) {
+      assert.deepEqual(selectE2e(files, { target, map: { smoke: [] } }), { mode: "none", specs: [], projects: [] }, `${target} ${files}`);
+    }
+  }
+  // 섞이면 main 은 전체
+  assert.equal(selectE2e([".claude/settings.json", "apps/web/src/a.tsx"], { target: "main", map: { smoke: [] } }).mode, "full");
 });

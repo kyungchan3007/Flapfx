@@ -3,11 +3,12 @@
 //   lockfile 은 버전이 바뀐 · 생긴 · 없어진 패키지마다 "누가 끌어왔는지"를 위로 따라가 워크스페이스 직접 의존성을 찾아 분류
 //   e2eDecision({ files, baseLock, headLock, packageJsons, roles, labels }) → { needed, full, reason(한 줄) }
 //   CLI 가 아니라 순수 함수 — 파일 · git 읽기는 e2e-needed.mjs 의 decideFromGit 가 함
-const QUIET_PREFIXES = [".github/", ".agents/", "docs/", "rigs/", "apps/api/data/"];
+import { isQuietPath } from "./quiet-paths.mjs"; // 조용한 경로 목록은 한 곳(quiet-paths.mjs · 작업 0428) · 워크플로(.github/)만 이쪽에서 더함
+const EXTRA_QUIET = [".github/"];
 const DEP_SECTIONS = ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"];
 const EDGE_SECTIONS = ["dependencies", "optionalDependencies", "peerDependencies"]; // 설치된 패키지가 끌어오는 줄 (워크스페이스는 devDependencies 도)
 
-export const isQuiet = (f) => f.endsWith(".md") || QUIET_PREFIXES.some((p) => f.startsWith(p));
+export const isQuiet = (f) => isQuietPath(f, EXTRA_QUIET);
 const isWorkspaceKey = (k) => !k.includes("node_modules/");
 const nameOf = (key) => key.slice(key.lastIndexOf("node_modules/") + "node_modules/".length);
 
