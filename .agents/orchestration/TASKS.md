@@ -222,3 +222,4 @@
 | 0416 | 홈 도착지 카드 모션 검사가 그날 환율 값에 따라 실패(금액 차이가 작은 줄은 시간 비교 건너뜀 · 한도 · 차례 · 0.62초 그대로) (Quick · develop 머지까지) | test | PR 열림 | task/0416-home-pill-e2e | apps/web/e2e/home-pill.spec.ts |
 | 0419 | Stop 훅에서 로컬 게이트(stop-gate) 빼기 | claude-desktop | PR 올림 (harness-approved 대기) | task/0419-stop-gate-off | .claude/settings.json · .agents/specs/0419-stop-gate-off/** |
 | 0420 | 12-02 태국 바트 캐러셀 알리기 기록(https://www.instagram.com/p/DgbpRIRD4I_/) (Quick · 0419 에서 번호 옮김) | geo · dev-geo@hav | PR 올림 | task/0420-marketing-1202-thb | docs/marketing/2026-12-02/** · .agents/specs/0420-marketing-1202-thb/** |
+| 0421 | Dependabot 보안 수정(cross-spawn 7.1.2 · minimatch 11.0.10)을 develop 으로 옮김 (#523 · #524 대체) | claude-desktop | PR 올림 (harness-approved 대기) | task/0421-deps-security | package-lock.json · .agents/specs/0421-deps-security/** |
