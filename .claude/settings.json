@@ -29,10 +29,6 @@
         "hooks": [
           {
             "type": "command",
-            "command": "node \"$CLAUDE_PROJECT_DIR/.agents/scripts/stop-gate.mjs\""
-          },
-          {
-            "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.agents/scripts/korean-gate.mjs\""
           }
         ]
