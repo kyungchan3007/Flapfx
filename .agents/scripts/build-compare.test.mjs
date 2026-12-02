@@ -317,3 +317,63 @@ test("(d) 실제 모양 한 벌 사이트: 번호 · 참조 · 조각 · buildId
   assert.equal(d.needed, true);
   assert.match(d.reason, /currencies\/AED\.(txt|html)/);
 });
+
+// ───────── 11단계: HTML 의 async script 태그 나열 순서 (10단계 실측) ─────────
+//   같은 스크립트 집합인데 빌드마다 <script src="/_next/static/chunks/….js" async=""> 의 나열 순서가 바뀐다.
+const asyncTag = (name) => `<script src="/_next/static/chunks/${name}.js" async=""></script>`;
+const page = (head, tags, tail = "") => `<html><head>${head}${tags.join("")}</head><body>${tail}</body></html>`;
+const NAMES = ["0cdwaouaa6k98", "0ys3y7hy2z_g4", "1quqvqnn_72m5"];
+const asyncPage = (names, head = '<link rel="stylesheet" href="/_next/static/chunks/a.css"/>') => page(head, names.map(asyncTag));
+
+test("① 같은 async script 태그 집합이 순서만 다르면 같음", () => {
+  const r = same({ "about.html": asyncPage(NAMES) }, { "about.html": asyncPage([NAMES[2], NAMES[0], NAMES[1]]) });
+  assert.equal(r.same, true);
+  assert.deepEqual(r.changed, []);
+  // 순서 정규화는 normalizeRsc 를 켠 비교에서만 (끄면 다름)
+  assert.equal(same({ "about.html": asyncPage(NAMES) }, { "about.html": asyncPage([NAMES[1], NAMES[0], NAMES[2]]) }, { maskPatterns: MASK_PATTERNS }).same, false);
+});
+
+test("① 순서만 다른 async script 와 RSC 조각 · 번호 차이가 함께 있어도 같음", () => {
+  const withRsc = (names, rows, sizes) =>
+    page('<meta charSet="utf-8"/>', names.map(asyncTag), splitInto(rows, sizes).map((c) => `<script>self.__next_f.push([1,${JSON.stringify(c)}])</script>`).join(""));
+  const r = same({ "currencies/AED.html": withRsc(NAMES, rowsA, [1, 1, 1, 1, 1, 1]) }, { "currencies/AED.html": withRsc([NAMES[1], NAMES[2], NAMES[0]], rowsB, [4, 1, 1]) });
+  assert.equal(r.same, true);
+});
+
+test("② async 스크립트 하나가 다른 이름으로 바뀌면 다름 (chunk 이름은 내용 해시)", () => {
+  const r = same({ "about.html": asyncPage(NAMES) }, { "about.html": asyncPage([NAMES[0], NAMES[1], "9zzzzzzzzzzzz"]) });
+  assert.equal(r.same, false);
+  assert.deepEqual(r.changed, ["about.html"]);
+});
+
+test("② async 스크립트가 늘거나 줄어도 다름", () => {
+  assert.equal(same({ "a.html": asyncPage(NAMES) }, { "a.html": asyncPage([...NAMES, "0newchunk0000"]) }).same, false);
+  assert.equal(same({ "a.html": asyncPage(NAMES) }, { "a.html": asyncPage(NAMES.slice(1)) }).same, false);
+  // 같은 이름이 한 번 더 들어간 것도 집합이 아니라 개수까지 같아야 함
+  assert.equal(same({ "a.html": asyncPage(NAMES) }, { "a.html": asyncPage([...NAMES, NAMES[0]]) }).same, false);
+});
+
+test("③ async 가 아닌 script · 다른 태그 · 속성은 그대로 비교 (순서도)", () => {
+  const plain = (name) => `<script src="/_next/static/chunks/${name}.js"></script>`;
+  const mk = (tags) => page('<meta charSet="utf-8"/>', tags);
+  // async 속성이 빠진 스크립트는 async 집합에 섞이면 안 됨
+  assert.equal(same({ "a.html": mk([asyncTag(NAMES[0]), asyncTag(NAMES[1])]) }, { "a.html": mk([asyncTag(NAMES[0]), plain(NAMES[1])]) }).same, false);
+  // async 아닌 script 끼리는 순서가 바뀌어도 다름
+  assert.equal(same({ "a.html": mk([plain(NAMES[0]), plain(NAMES[1])]) }, { "a.html": mk([plain(NAMES[1]), plain(NAMES[0])]) }).same, false);
+  // 다른 태그(link href · meta) 값이 바뀌면 다름
+  assert.equal(same({ "a.html": asyncPage(NAMES) }, { "a.html": asyncPage(NAMES, '<link rel="stylesheet" href="/_next/static/chunks/b.css"/>') }).same, false);
+  // src 가 아닌 속성이 바뀌면 다름 (async="" ↔ defer="")
+  const deferred = `<script src="/_next/static/chunks/${NAMES[0]}.js" defer=""></script>`;
+  assert.equal(same({ "a.html": mk([asyncTag(NAMES[0])]) }, { "a.html": mk([deferred]) }).same, false);
+});
+
+test("③ async script 가 head 와 body 에 나뉘어 있으면 위치 그대로 비교", () => {
+  const a = `<html><head>${asyncTag(NAMES[0])}</head><body>${asyncTag(NAMES[1])}</body></html>`;
+  const b = `<html><head>${asyncTag(NAMES[1])}</head><body>${asyncTag(NAMES[0])}</body></html>`;
+  assert.equal(same({ "a.html": a }, { "a.html": b }).same, false);
+});
+
+test("① async script 순서 정규화는 .html 에만 — .txt · .js 안의 같은 글은 그대로", () => {
+  const body = (names) => names.map(asyncTag).join("");
+  assert.equal(same({ "a.txt": body(NAMES) }, { "a.txt": body([NAMES[1], NAMES[0], NAMES[2]]) }).same, false);
+});
