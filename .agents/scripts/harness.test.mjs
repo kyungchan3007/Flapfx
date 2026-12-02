@@ -1034,16 +1034,19 @@ test("e2e 훅: 실행 위치는 첫 cd 를 따름 · heredoc 본문은 명령이
   assert.deepEqual(playwrightArgs(["--project", "휴대폰", "-g", "제목"]).filters, []);
 });
 
-test("e2e 훅: 로컬로 돌릴 수 있는 spec = 이 작업에서 바꾼 apps/web/e2e/*.spec.ts 만 (화면 파일 · 도우미 · e2e-responsive 는 아님) (작업 0295)", () => {
+test("e2e 훅: 로컬로 돌릴 수 있는 spec = 이 작업에서 바꾼 apps/web/e2e/*.spec.ts · e2e-responsive/*.spec.ts 만 (화면 파일 · 도우미는 아님) (작업 0295 · 0429)", () => {
   assert.deepEqual(changedSpecs([
     "apps/web/src/features/travel-price/lib/airfare-view.ts",
     "apps/web/e2e/flights-axis.spec.ts",
     "apps/web/e2e/airfare-calendar.spec.ts",
     "apps/web/e2e/helpers.ts",
     "apps/web/e2e-responsive/prod.spec.ts",
+    "apps/web/e2e-responsive/helpers.ts",
     ".agents/e2e-map.json",
-  ]), ["airfare-calendar.spec.ts", "flights-axis.spec.ts"]);
+  ]), ["airfare-calendar.spec.ts", "flights-axis.spec.ts", "prod.spec.ts"]);
   assert.deepEqual(changedSpecs(["apps/web/src/a.tsx"]), []);
+  assert.deepEqual(changedSpecs(["apps/web/e2e-responsive/responsive.spec.ts"]), ["responsive.spec.ts"], "0429: 반응형 spec 만 바꿔도 로컬로 돌릴 수 있음");
+  assert.deepEqual(changedSpecs(["apps/web/e2e-responsive/sub/x.spec.ts", "apps/web/e2e-responsivex/y.spec.ts", "apps/web/e2e-responsive/z.ts"]), [], "하위 폴더 · 이름만 비슷한 폴더 · spec 이 아닌 파일은 아님");
 });
 
 test("게이트: CI(PR) 대상 develop 은 build 만 · test:e2e 없음 — 대상 main 은 그대로 전체 (작업 0295)", () => {
