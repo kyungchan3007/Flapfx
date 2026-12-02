@@ -1,0 +1,19 @@
+{
+  "_설명": "게이트 e2e 판정용 의존성 분류 (작업 0425). 새 개발 도구를 넣을 때 여기도 고친다. 목록 밖이면 e2e 를 돌린다. 이름 끝의 * 는 앞부분이 같은 모두.",
+  "productionWorkspaces": ["apps/web", "apps/api", "apps/admin", "packages/ui", "packages/shared", "packages/edge"],
+  "buildTools": ["next", "wrangler", "esbuild", "tailwindcss", "@tailwindcss/postcss", "postcss", "turbo", "drizzle-kit"],
+  "checkTools": [
+    "eslint",
+    "eslint-config-*",
+    "eslint-plugin-*",
+    "@eslint/*",
+    "@next/eslint-plugin-next",
+    "typescript-eslint",
+    "typescript",
+    "vitest",
+    "@playwright/test",
+    "@types/*",
+    "@cloudflare/workers-types",
+    "@changesets/cli"
+  ]
+}
