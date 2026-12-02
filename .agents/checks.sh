@@ -51,6 +51,8 @@ echo "🔁 루프: $MODE"
 run "작업 기록 ($MODE)" env LOOP="$MODE" node .agents/scripts/spec-check.mjs
 spec_fail=$fail
 run "보호 파일" node .agents/scripts/protected-check.mjs
+# 보호 파일 실패(사람 승인 없음)도 긴 단계를 건너뜀 — 라벨 없는 Dependabot PR 이 실패가 정해진 채 전체 e2e 를 41분씩 돈 일(12-02 · 작업 0422)
+pre_fail=$fail
 
 # 2) 프로젝트 검사 — package.json 에 있는 것만 (없으면 건너뜀). 다른 언어면 여기에 명령 추가
 #    Quick: typecheck · lint · test   /   Full: + build · test:e2e
@@ -125,8 +127,9 @@ for s in $QUICK_SCRIPTS; do
   fi
 done
 if [ "$WITH_LONG" = "1" ]; then
-  if [ "$spec_fail" -ne 0 ]; then
-    echo ""; echo "▶ build · test:e2e 건너뜀 — 작업 기록이 실패해 긴 단계를 돌리지 않음"
+  if [ "$pre_fail" -ne 0 ]; then
+    if [ "$spec_fail" -ne 0 ]; then why="작업 기록"; else why="보호 파일(사람 승인 없음)"; fi
+    echo ""; echo "▶ build · test:e2e 건너뜀 — ${why} 검사가 실패해 긴 단계를 돌리지 않음"
   else
     has_script build && run "프로젝트 build" npm run -s build
     # 루트 test:e2e 는 npm -w 를 한 번 더 거쳐서 인자 앞에 -- 가 두 번 필요
