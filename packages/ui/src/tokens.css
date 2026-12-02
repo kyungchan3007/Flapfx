@@ -129,7 +129,7 @@
   --hav-flag-edge: rgb(22 36 110 / 0.22);
   /* 블랙프라이데이 hero(작업 0381) — 검정 바탕 · 해 노랑 포인트 · 감열지 영수증 */
   /* 첫 화면 탑승권 hero(작업 0380) — 바다 띠 위 흰 탑승권 · 칩 · 꼬리표 */
-  --hav-pass-muted: #8a92b3;
+  --hav-pass-muted: #646d93;
   --hav-pass-city: #5b6690;
   --hav-pass-dash: #c6d0ee;
   --hav-pass-glow: rgb(157 192 255 / 0.38);
@@ -152,7 +152,7 @@
   --hav-list-shadow: 0 18px 40px rgb(10 20 80 / 0.35);
   --hav-list-hover: #eef2ff;
   --hav-list-code: #6a75a0;
-  --hav-pass-mine: #c48a00;
+  --hav-pass-mine: #946700;
   /* hero 캐러셀 알약 · ‹ › (작업 0385) — 어두운 면(울트라마린 · 블프 검정) 위 */
   --hav-car-bg: rgb(255 255 255 / 0.08);
   --hav-car-bg-on: rgb(255 255 255 / 0.14);
