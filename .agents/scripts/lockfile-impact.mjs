@@ -7,7 +7,7 @@ const QUIET_PREFIXES = [".github/", ".agents/", "docs/", "rigs/", "apps/api/data
 const DEP_SECTIONS = ["dependencies", "devDependencies", "optionalDependencies", "peerDependencies"];
 const EDGE_SECTIONS = ["dependencies", "optionalDependencies", "peerDependencies"]; // 설치된 패키지가 끌어오는 줄 (워크스페이스는 devDependencies 도)
 
-const isQuiet = (f) => f.endsWith(".md") || QUIET_PREFIXES.some((p) => f.startsWith(p));
+export const isQuiet = (f) => f.endsWith(".md") || QUIET_PREFIXES.some((p) => f.startsWith(p));
 const isWorkspaceKey = (k) => !k.includes("node_modules/");
 const nameOf = (key) => key.slice(key.lastIndexOf("node_modules/") + "node_modules/".length);
 
