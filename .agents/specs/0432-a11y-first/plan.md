@@ -27,7 +27,8 @@
 - apps/web/src/features/prices/route/price-route.tsx
 - apps/web/src/features/home/destinations/** (destination-table.tsx · 링크 이름 함수 · 그 테스트)
 - apps/web/src/features/currencies/browse/browse-layout.tsx
-- apps/web/e2e/ 의 통화 · 홈 spec (구역 · 링크 이름 확인을 더할 때)
+- apps/web/e2e/ 의 통화 · 홈 spec (구역 · 링크 이름 확인을 더할 때) · test 가 새로 쓴 apps/web/e2e/a11y-first.spec.ts
+- .agents/e2e-map.json (새 spec 연결 한 줄 · team.md 규칙)
 - .agents/specs/0432-a11y-first/** · .agents/orchestration/TASKS.md
 
 ## 완료 기준
