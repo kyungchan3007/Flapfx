@@ -60,6 +60,12 @@
 
 - 디자인 테스트를 끄지 않는다. 돌려서 실패 목록을 로그에 한 묶음("막지 않음")으로 남긴다. 그 목록은 `docs/design-tests-pending.md` 에 쌓는다.
 - e2e 는 main 으로 가는 PR 에서만 돈다(develop PR 은 e2e 없음 · 작업 0295). 디자인 PR 판정으로 달라지는 것은 `@design` 실패가 막느냐뿐이다.
+- e2e 여부는 파일 종류가 아니라 **운영 결과물(사이트 빌드 결과 · API Worker 묶음)을 바꿀 수 있는가**로 정한다(작업 0425 · `.agents/scripts/lockfile-impact.mjs` · 분류 목록 `.agents/dep-roles.json`). 애매하면 돌린다.
+  - 불필요: `.github/**` · `.agents/**` · 문서 · `rigs/` · 자료 · package.json `scripts` 줄 · 검사 도구(eslint · typescript · vitest · @playwright/test · @types/* · @changesets/cli)만 바뀐 의존성.
+  - 필요: 앱 · 패키지 소스 · 운영 라이브러리 · 빌드 도구(next · wrangler · esbuild · tailwindcss · postcss · turbo · drizzle-kit) · 목록 밖 도구 · 판정을 못 한 경우. lockfile 은 버전이 바뀐 패키지를 끌어온 워크스페이스 직접 의존성까지 거슬러 올라가 판정한다(검사 도구와 운영 라이브러리 두 갈래면 필요).
+  - PR 라벨 `full-e2e` 가 있으면 늘 전체. 판정 이유는 게이트 로그 한 줄(`🔎 e2e 건너뜀 — …` / `🔎 e2e 필요 — …`)로 남는다.
+  - 결과물 비교(main 대상 · 바뀐 것이 의존성과 e2e 불필요 파일뿐 · 판정이 "필요"): 갈림점 상태와 PR 상태로 사이트(`apps/web/out`) · API Worker(`apps/api/dist`)를 빌드해 파일 목록 · 해시를 비교한다(`.agents/scripts/build-compare.mjs`). 같으면 e2e 건너뜀 · 다르거나 빌드 실패 · 결과 없음이면 전체. 앱 · 패키지 소스가 섞이거나 `full-e2e` 라벨이면 비교 없이 전체.
+  - main 대상 PR 은 작업 기록(`.agents/specs/NNNN`)이 develop 에만 있어 작업 기록 검사를 건너뛴다.
 - main 반영 PR 에는 골라 올린 PR 이 모두 design 일 때만 `design` 라벨을 단다. 게이트는 main...develop 구간 바뀐 파일도 허용 목록 안인지 다시 보므로 잘못 달아도 평소 규칙으로 떨어진다.
 - `design` 라벨은 PR 을 열 때 단다(나중에 달면 다음 푸시부터 반영). 동작을 바꾸는 변경에는 달지 않는다.
 - 판정 줄: `디자인 PR: 예 · 디자인 테스트 실패 N개(막지 않음)` / `디자인 PR: 아니오(이유)`. 완료 판단은 그대로 PR 최신 커밋의 CI `gate` 하나다.

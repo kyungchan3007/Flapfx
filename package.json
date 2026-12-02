@@ -16,7 +16,7 @@
     "test": "turbo run test",
     "check": "bash .agents/checks.sh",
     "spec:new": "node .agents/scripts/new-spec.mjs",
-    "test:harness": "node --test .agents/scripts/harness.test.mjs .agents/scripts/security-report.test.mjs",
+    "test:harness": "node --test .agents/scripts/harness.test.mjs .agents/scripts/security-report.test.mjs .agents/scripts/lockfile-impact.test.mjs .agents/scripts/build-compare.test.mjs",
     "test:e2e": "node scripts/e2e.mjs",
     "maintenance:on": "node apps/web/maintenance/maintenance.mjs on",
     "maintenance:off": "node apps/web/maintenance/maintenance.mjs off",
