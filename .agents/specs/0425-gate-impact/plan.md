@@ -15,7 +15,12 @@
    - `.agents/checks.sh`: 판정 이유 한 줄을 게이트 로그에 · main 대상 PR 에서 develop 에만 있는 작업 기록(`.agents/specs/NNNN`)을 요구해 spec-check 등이 막히면 main 대상은 그 검사를 건너뜀
    - `.agents/protected.txt`: `.agents/dep-roles.json` 을 보호 목록에 넣음(게이트 판정을 바꾸는 목록이라)
    - 문서: `.agents/orchestration/verdict.md` e2e 판정 줄 · `.agents/orchestration/team.md` main 반영 "1. 고른다" 줄(request.md "main 에 올리는 것 · 올리지 않는 것" 그대로)
-3. test: 단위 · 하네스 · typecheck · lint 로컬 확인 후 lead 에게 보고
+3. test: 단위 · 하네스 · typecheck · lint 로컬 확인 후 lead 에게 보고 (끝남 · 58e03bcf)
+
+### 결과물 비교 (12-02 07:37 작업서 추가 · request.md "결과물 비교")
+4. test: `.agents/scripts/build-compare.test.mjs` 먼저(FAIL 확인 · 커밋 · 푸시). 경우: 두 결과 같음 → 건너뜀 · 파일 하나 다름 → 전체 · 파일 생김/없어짐 → 전체 · 빌드 실패 → 전체 · 빌드마다 바뀌는 값만 다름 → 건너뜀 · 앱 소스와 의존성이 함께 바뀜 → 비교 없이 전체
+5. builder: `.agents/scripts/build-compare.mjs`(두 결과 폴더의 파일 목록 · 해시 비교 · 빌드마다 바뀌는 값 빼기) + `checks.sh`/`e2e-select.mjs` 연결: main 대상 PR 에서 lockfile 판정이 "필요"이고 바뀐 것이 의존성과 e2e 불필요 파일뿐이면, 갈림점 상태와 PR 상태로 사이트(apps/web 정적 결과) · API Worker(apps/api dry-run 묶음)를 빌드해 비교 · 같으면 건너뜀 · 다르거나 실패하면 전체 · full-e2e 라벨이면 비교 없이 전체
+6. test: 로컬 확인 + 실제로 #528 전후 상태 빌드 비교를 한 번(같게 나오는지) 보고
 
 ## 애매한 곳
 - develop 대상 PR 의 build 를 같은 판정으로 건너뛸지는 작업서에 "선택"으로 되어 있다. 이번에는 건너뛰지 않는다(지금 동작 유지 · 애매하면 돌린다는 기준). (가정)
@@ -27,6 +32,8 @@
 - .agents/dep-roles.json
 - .agents/scripts/lockfile-impact.mjs
 - .agents/scripts/lockfile-impact.test.mjs
+- .agents/scripts/build-compare.mjs
+- .agents/scripts/build-compare.test.mjs
 - .agents/scripts/e2e-needed.mjs
 - .agents/scripts/e2e-select.mjs
 - .agents/scripts/harness.test.mjs
