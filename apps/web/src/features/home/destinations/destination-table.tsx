@@ -14,6 +14,7 @@ import { useDestinationsPill } from "./use-destinations-pill";
 import type { DestinationRowData } from "../common/destinations";
 import { type PillFrame, pillFrame, rateAt } from "./dest-motion";
 import { DestinationsPill } from "./destinations-pill";
+import { rowLinkLabel } from "./row-link-label";
 
 const DOT = { cheap: "bg-pin-cheap", normal: "bg-pin-line", expensive: "bg-pin-expensive" } as const;
 
@@ -76,7 +77,7 @@ function Row({ row, f, motion }: { row: DestinationRowData; f: PillFrame; motion
     </div>
   );
   return row.href ? (
-    <Link href={row.href} style={rowStyle} className="block hover:bg-surface-2/60">
+    <Link href={row.href} aria-label={rowLinkLabel(row)} style={rowStyle} className="block hover:bg-surface-2/60">
       {body}
     </Link>
   ) : (
