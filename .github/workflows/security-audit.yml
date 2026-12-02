@@ -1,40 +1,79 @@
-name: "검사 · 매일 보안 점검"
-# 매일 보안 점검 — Claude 없이 npm audit (작업 0118) · 고칠 것이 있으면 이슈 · 없어지면 닫음
-#   앱 예약(한국 07:05 · 꺼져 있었으면 다음에 켤 때)이 이 이슈를 보고 고침 · GitHub 예약이 늦을 수 있어 넉넉히 앞에
+name: "검사 · 매일 보안 리포트"
+# 매일 한국 07:00 보안 리포트 (작업 0423 · 이슈 #522) — main 기준
+#   Dependabot 열린 경고 + npm audit 숫자를 라벨 security-report 이슈 하나에 회차 댓글로 올리고 텔레그램으로 알림
+#   고칠 것이 나와도 자동으로 고치지 않음 · 경고 · 텔레그램이 실패해도 댓글은 남김
 on:
   schedule:
-    - cron: "30 20 * * *" # 한국 05:30
+    - cron: "0 22 * * *" # 한국 07:00
   workflow_dispatch:
 permissions:
   contents: read
   issues: write
 jobs:
-  audit:
+  report:
     runs-on: ubuntu-latest
     env:
-      GH_TOKEN: ${{ github.token }}
       GH_REPO: ${{ github.repository }}
-      LABEL: security-audit
-      TITLE: "보안 점검: 고칠 의존성이 있습니다"
+      LABEL: security-report
+      TITLE: "보안 점검 리포트"
     steps:
       - uses: actions/checkout@v4
+        with:
+          ref: main
       - uses: actions/setup-node@v4
         with:
           node-version: 22
-      - name: 점검 (취약점이 있으면 npm audit 이 실패로 끝나서 결과 파일로 판단)
+      - name: 경고 · npm audit 읽기
+        env:
+          ALERTS_TOKEN: ${{ secrets.DEPENDABOT_ALERTS_TOKEN }}
         run: |
-          npm audit --omit=dev --json > "$RUNNER_TEMP/prod.json" || true
-          npm audit --json > "$RUNNER_TEMP/all.json" || true
-          node .agents/scripts/audit-report.mjs "$RUNNER_TEMP/prod.json" "$RUNNER_TEMP/all.json" "$RUNNER_TEMP/body.md" > "$RUNNER_TEMP/count"
-          echo "고칠 항목: $(cat "$RUNNER_TEMP/count")개"
-      - name: 이슈 열기 · 갱신 · 닫기
-        run: |
-          count=$(cat "$RUNNER_TEMP/count")
-          open=$(gh issue list --label "$LABEL" --state open --json number -q '.[0].number // empty' || true)
-          if [ "$count" -gt 0 ]; then
-            gh label create "$LABEL" --color B60205 --description "매일 보안 점검에서 나온 항목" --force
-            if [ -n "$open" ]; then gh issue edit "$open" --body-file "$RUNNER_TEMP/body.md"
-            else gh issue create --title "$TITLE" --label "$LABEL" --assignee kyungchan3007 --body-file "$RUNNER_TEMP/body.md"; fi
-          elif [ -n "$open" ]; then
-            gh issue close "$open" --reason completed --comment "다시 점검한 결과 고칠 항목이 없습니다."
+          mkdir -p "$RUNNER_TEMP/r"
+          d="$RUNNER_TEMP/r"
+          code=000
+          if [ -n "$ALERTS_TOKEN" ]; then
+            code=$(curl -sS -o "$d/alerts.json" -w '%{http_code}' \
+              -H "Authorization: Bearer $ALERTS_TOKEN" -H "Accept: application/vnd.github+json" \
+              "https://api.github.com/repos/$GH_REPO/dependabot/alerts?state=open&per_page=100" || echo 000)
           fi
+          echo "$code" > "$d/alerts-status"
+          echo "경고 API: HTTP $code"
+          npm audit --package-lock-only --json > "$d/audit.json" || true
+      - name: 리포트 이슈 찾기 · 직전 댓글
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          d="$RUNNER_TEMP/r"
+          gh label create "$LABEL" --color 0E8A16 --description "매일 07:00 보안 리포트" --force
+          num=$(gh issue list --label "$LABEL" --state open --json number -q '.[0].number // empty')
+          if [ -z "$num" ]; then
+            url=$(gh issue create --title "$TITLE" --label "$LABEL" --assignee kyungchan3007 \
+              --body "매일 07:00 Dependabot 경고와 npm audit 결과를 댓글로 올립니다. 고칠 것이 있으면 확인 뒤 별도 작업으로 고칩니다.")
+            num="${url##*/}"
+            gh api graphql -f query='mutation($id:ID!){pinIssue(input:{issueId:$id}){issue{number}}}' \
+              -f id="$(gh issue view "$num" --json id -q .id)" > /dev/null || echo "고정 실패(무시)"
+          fi
+          echo "$num" > "$d/issue"
+          gh api --paginate "repos/$GH_REPO/issues/$num/comments?per_page=100" --jq '[.[].body]' | jq -s 'add // []' > "$d/comments.json" || echo '[]' > "$d/comments.json"
+      - name: 리포트 만들기
+        run: node .agents/scripts/security-report.mjs "$RUNNER_TEMP/r"
+      - name: 댓글 달기
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          d="$RUNNER_TEMP/r"
+          url=$(gh issue comment "$(cat "$d/issue")" --body-file "$d/body.md")
+          echo "$url" > "$d/comment-url"
+      - name: 텔레그램 (실패해도 댓글은 남음)
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          d="$RUNNER_TEMP/r"
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "텔레그램 설정 없음"; exit 0; fi
+          text="$(cat "$d/summary.txt")
+          $(cat "$d/comment-url")"
+          code=$(curl -sS -o /dev/null -w '%{http_code}' "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=${text}" || echo 000)
+          echo "텔레그램: HTTP $code"
+          [ "$code" = "200" ]
