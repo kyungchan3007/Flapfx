@@ -44,9 +44,14 @@ function normalizeRows(text) {
 }
 // html: <script>self.__next_f.push([1,"…"])</script> 조각을 모두 걷어 내고(조각 수가 달라도 같게), 이어 붙인 RSC 를 한 번에 정규화
 const PUSH_SCRIPT = /<script[^>]*>\s*self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)\s*<\/script>/g;
-function normalizeRsc(rel, text) {
-  if (rel.endsWith(".txt")) return normalizeRows(text) ?? text;
-  if (!rel.endsWith(".html")) return text;
+// html: 연속한 <script src="…" async=""></script> 묶음은 빌드마다 나열 순서가 바뀜(10단계 실측) — 묶음 안에서만 정렬(개수는 그대로 · 순서만 무시)
+//   async 가 아닌 script · 다른 속성 · head 와 body 로 나뉜 묶음은 건드리지 않아 위치 · 순서가 바뀌면 '다름'
+const ASYNC_RUN = /(?:<script src="[^"]*" async=""><\/script>)+/g;
+const sortAsyncRuns = (html) => html.replace(ASYNC_RUN, (run) => (run.match(/<script [^>]*><\/script>/g) ?? []).sort().join(""));
+function normalizeRsc(rel, original) {
+  if (rel.endsWith(".txt")) return normalizeRows(original) ?? original;
+  if (!rel.endsWith(".html")) return original;
+  const text = sortAsyncRuns(original);
   const pieces = [];
   let parseFailed = false;
   const rest = text.replace(PUSH_SCRIPT, (_, literal) => {
