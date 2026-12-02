@@ -186,3 +186,31 @@ test("0428: 게이트 e2e 고르기(selectE2e)도 .claude/ · .tmp 만이면 e2e
   // 섞이면 main 은 전체
   assert.equal(selectE2e([".claude/settings.json", "apps/web/src/a.tsx"], { target: "main", map: { smoke: [] } }).mode, "full");
 });
+
+// 작업 0430: 운영 사이트 대상 점검 폴더(apps/*/e2e-responsive/)만 바뀌면 e2e 불필요
+test("0430: apps/web/e2e-responsive/ 만 바뀌면 불필요 (두 목록 모두)", () => {
+  assert.deepEqual(both(["apps/web/e2e-responsive/responsive.spec.ts"]), { needed: false, decision: false });
+  assert.deepEqual(both(["apps/admin/e2e-responsive/a.spec.ts", "apps/web/e2e-responsive/responsive.spec.ts"]), { needed: false, decision: false });
+  assert.equal(e2eDecision({ files: ["apps/web/e2e-responsive/responsive.spec.ts"], roles, labels: [] }).full, false);
+});
+
+test("0430: apps/web/e2e/ 는 지금처럼 필요", () => {
+  assert.deepEqual(both(["apps/web/e2e/home.spec.ts"]), { needed: true, decision: true });
+});
+
+test("0430: src 와 섞이면 필요", () => {
+  assert.deepEqual(both(["apps/web/e2e-responsive/responsive.spec.ts", "apps/web/src/a.tsx"]), { needed: true, decision: true });
+  assert.deepEqual(both(["apps/web/e2e-responsive/responsive.spec.ts", "apps/web/e2e/home.spec.ts"]), { needed: true, decision: true });
+});
+
+test("0430: 폴더 경계까지 — e2e-responsivex/ · 하위 폴더 이름만 비슷한 경로 · apps 바로 아래 아닌 경로는 필요", () => {
+  assert.deepEqual(both(["apps/web/e2e-responsivex/a.spec.ts"]), { needed: true, decision: true });
+  assert.deepEqual(both(["apps/web/src/e2e-responsive/a.ts"]), { needed: true, decision: true });
+  assert.deepEqual(both(["packages/ui/e2e-responsive/a.ts"]), { needed: true, decision: true });
+});
+
+test("0430: 게이트 e2e 고르기도 e2e-responsive 만이면 e2e 없음 · main 대상도 전체 아님", () => {
+  for (const target of ["main", "develop"]) {
+    assert.deepEqual(selectE2e(["apps/web/e2e-responsive/responsive.spec.ts"], { target, map: { smoke: [] } }), { mode: "none", specs: [], projects: [] }, target);
+  }
+});
