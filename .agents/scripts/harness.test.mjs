@@ -81,27 +81,31 @@ test("밖 쓰기: 프로젝트 안 · /dev 는 허용, 밖은 차단", () => {
 });
 
 // 오케스트레이션 뼈대 — 지침서마다 필수 칸이 있는지 (내용은 비어도 됨)
-import { readFileSync as read, readdirSync as list } from "node:fs";
+import { existsSync as exists, readFileSync as read, readdirSync as list } from "node:fs";
 const ORCH = new URL("../orchestration/", import.meta.url);
+// main 에는 팀 지침 · 작업 틀이 없다(작업 0427) — 읽을 폴더 · 파일이 없으면 건너뜀, 있으면(develop) 지금처럼 검사
+const SKIP_NO_ORCH = "main 에는 팀 지침 · 작업 틀 없음";
+const missingOrch = (...paths) => (paths.every((p) => exists(new URL(p, ORCH))) ? false : SKIP_NO_ORCH);
+const missingSpecTemplate = () => (exists(new URL("../specs/_template-full/", import.meta.url)) ? false : SKIP_NO_ORCH);
 const headings = (file) => read(new URL(file, ORCH), "utf8").split("\n").filter((l) => l.startsWith("## ")).map((l) => l.slice(3).trim());
 const ROLE_SECTIONS = ["목적", "먼저 읽을 것", "할 일", "하지 않을 것", "받는 것", "넘기는 것", "완료 기준"];
 const PATTERN_SECTIONS = ["언제 쓰나", "참여 역할", "흐름", "단계", "전달물", "합류 · 판정", "충돌 방지", "주의"];
 
-test("오케스트레이션: 역할 지침서 필수 칸", () => {
+test("오케스트레이션: 역할 지침서 필수 칸", { skip: missingOrch("roles/") }, () => {
   for (const f of list(new URL("roles/", ORCH)).filter((f) => f.endsWith(".md"))) {
     const missing = ROLE_SECTIONS.filter((s) => !headings(`roles/${f}`).includes(s));
     assert.deepEqual(missing, [], `roles/${f} 에 빠진 칸`);
   }
 });
 
-test("오케스트레이션: 패턴 지침서 필수 칸", () => {
+test("오케스트레이션: 패턴 지침서 필수 칸", { skip: missingOrch("patterns/") }, () => {
   for (const f of list(new URL("patterns/", ORCH)).filter((f) => f.endsWith(".md"))) {
     const missing = PATTERN_SECTIONS.filter((s) => !headings(`patterns/${f}`).includes(s));
     assert.deepEqual(missing, [], `patterns/${f} 에 빠진 칸`);
   }
 });
 
-test("오케스트레이션: 6요소 · 4패턴이 README에 연결됨", () => {
+test("오케스트레이션: 6요소 · 4패턴이 README에 연결됨", { skip: missingOrch("README.md") }, () => {
   const readme = read(new URL("README.md", ORCH), "utf8");
   for (const s of ["분해·배정", "흐름", "전달물", "상태 공유", "합류·판정", "충돌 방지", "역할 분리", "병렬 분산", "감독자-작업자", "토론"]) assert.ok(readme.includes(s), s);
 });
@@ -111,6 +115,9 @@ test("작업 기록: 작은 작업은 plan, 큰 작업은 prd + sdd", () => {
   assert.deepEqual(requiredDocs((f) => f === "plan.md"), ["plan.md"]);
   assert.deepEqual(requiredDocs((f) => f === "prd.md"), ["prd.md", "sdd.md", "trace.md"]);
   assert.deepEqual(requiredDocs(() => false, "full"), ["prd.md", "sdd.md", "trace.md"]);
+});
+
+test("작업 기록: 큰 작업 템플릿은 빈 것으로 판정 · 필수 칸", { skip: missingSpecTemplate() }, () => {
   for (const f of ["request.md", "prd.md", "sdd.md", "trace.md"]) assert.ok(emptyTemplate(read(new URL(`../specs/_template-full/${f}`, import.meta.url), "utf8")), `${f} 템플릿은 빈 것으로 판정`);
   const sdd = read(new URL("../specs/_template-full/sdd.md", import.meta.url), "utf8");
   for (const s of ["접근", "대안 · 트레이드오프", "파일 계획", "계획 밖 변경 이유", "위험", "검증 계획", "계획과 달라진 점"]) assert.ok(sdd.includes(`## ${s}`), s);
