@@ -64,6 +64,14 @@ describe("한 줄 답 (시안 5-new · 작업 0366 으로 줄임)", () => {
     expect(a).toContain("1년 최저(833.45원)와는 1.6% 차이");
   });
 
+  it("작업 0433: 오늘 값이 1년 최저와 같으면 '차이' 대신 '같은 값입니다.' (소수 첫째 자리까지 같으면 같은 값)", () => {
+    const same = (baseRate: number, min: number) => currencyFaq({ code: "JPY", name: "엔화", rate: { ...JPY, baseRate }, stats: { min, avg: 912.92 }, signalText: "최근 90일 중 가장 낮은 수준", country: null })[0].a;
+    expect(same(823.82, 823.82)).toContain("1년 최저(823.82원)와는 같은 값입니다.");
+    expect(same(823.82, 823.82)).not.toContain("차이");
+    expect(same(823.9, 823.82)).toContain("1년 최저(823.82원)와는 같은 값입니다."); // 0.0097% → 0.0
+    expect(same(833.45, 823.82)).toContain("1년 최저(823.82원)와는 1.2% 차이입니다.");
+  });
+
   it("1년 기록을 못 받았으면 비교를 빼고 오늘 값만 (지어내지 않음)", () => {
     expect(answerLine({ code: "JPY", rate: JPY, stats: null })?.text).toBe("100엔은 846.76원입니다.");
   });
