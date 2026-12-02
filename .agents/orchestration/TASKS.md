@@ -220,3 +220,4 @@
 | 0411 | 어드민 휴대폰 메뉴 글꼴 밀림 리눅스 값 다시 맞춤(배치 유지 · #489) (Quick · 패치(버그) · develop 머지까지 · admin ff 는 claude-desktop) | test → builder → test | PR 열림 | admin-0411-nav-font | apps/admin/src/app/globals.css · apps/admin/e2e/** |
 | 0415 | 바닥 띠 가로 넘침 검사 시간 초과(폭 셋 × 다섯 페이지를 폭마다 나눔 · 뜻 · 기대값 · 시간 한도 그대로) (Quick · develop 머지까지) | test | PR 열림 | task/0415-footer-e2e | apps/web/e2e/footer-same.spec.ts |
 | 0416 | 홈 도착지 카드 모션 검사가 그날 환율 값에 따라 실패(금액 차이가 작은 줄은 시간 비교 건너뜀 · 한도 · 차례 · 0.62초 그대로) (Quick · develop 머지까지) | test | PR 열림 | task/0416-home-pill-e2e | apps/web/e2e/home-pill.spec.ts |
+| 0419 | Stop 훅에서 로컬 게이트(stop-gate) 빼기 | claude-desktop | PR 올림 (harness-approved 대기) | task/0419-stop-gate-off | .claude/settings.json · .agents/specs/0419-stop-gate-off/** |
