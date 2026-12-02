@@ -48,7 +48,12 @@ echo "🔁 루프: $MODE"
 
 # 1) 작업 기록 · 보호 파일 — 프로젝트 검사보다 먼저 (작업 0243)
 #    작업 기록이 실패하면 긴 단계(build · test:e2e)는 돌리지 않고 바로 FAIL — 문서가 비어 18분을 버린 일(0241)을 막음
-run "작업 기록 ($MODE)" env LOOP="$MODE" node .agents/scripts/spec-check.mjs
+#    main 대상 PR(골라 올리기 · 작업 0425)은 develop 에만 있는 작업 기록(.agents/specs/NNNN)이 없는 반영용 브랜치라 이 검사를 건너뜀
+if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ "${GITHUB_BASE_REF:-}" = "main" ]; then
+  echo ""; echo "▶ 작업 기록 — 건너뜀 (main 대상 PR 은 작업 기록이 develop 에만 있음 · 작업 0425)"
+else
+  run "작업 기록 ($MODE)" env LOOP="$MODE" node .agents/scripts/spec-check.mjs
+fi
 spec_fail=$fail
 run "보호 파일" node .agents/scripts/protected-check.mjs
 # 보호 파일 실패(사람 승인 없음)도 긴 단계를 건너뜀 — 라벨 없는 Dependabot PR 이 실패가 정해진 채 전체 e2e 를 41분씩 돈 일(12-02 · 작업 0422)
@@ -89,9 +94,9 @@ if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ 
     fi
   else
     E2E_MODE=$(SEL="$SEL" node -e 'process.stdout.write(JSON.parse(process.env.SEL).mode)')
-    SEL="$SEL" node -e 'const r = JSON.parse(process.env.SEL); if (r.warn) console.log("⚠️  " + r.warn);'
+    SEL="$SEL" node -e 'const r = JSON.parse(process.env.SEL); if (r.reason) console.log("🔎 " + r.reason); if (r.warn) console.log("⚠️  " + r.warn);'
     case "$E2E_MODE" in
-      none) echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — 문서 · 하네스 · 자료만 바뀌어 e2e 건너뜀" ;;
+      none) echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — 운영 결과물에 영향 없는 변경이라 e2e 건너뜀 (판정: dep-roles.json · lockfile-impact.mjs · 작업 0425)" ;;
       full)
         WITH_LONG=1
         if [ "$GITHUB_BASE_REF" = "main" ]; then
@@ -110,10 +115,11 @@ elif [ "$MODE" = "full" ]; then
   WITH_LONG=1
 elif [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ]; then
   if node --input-type=module -e '
-    import { changedFiles } from "./.agents/scripts/lib.mjs";
-    import { e2eNeeded } from "./.agents/scripts/e2e-needed.mjs";
-    process.exit(e2eNeeded(changedFiles()) ? 0 : 1);
-  '; then WITH_LONG=1; echo "🔁 CI PR — 화면에 영향 있는 변경이라 build · test:e2e 도 돎"; else echo "🔁 CI PR — 문서 · 하네스 · 자료만 바뀌어 e2e 건너뜀"; fi
+    import { decideFromGit } from "./.agents/scripts/e2e-needed.mjs";
+    const d = decideFromGit();
+    console.log("🔎 " + d.reason);
+    process.exit(d.needed ? 0 : 1);
+  '; then WITH_LONG=1; echo "🔁 CI PR — 운영 결과물에 영향 있는 변경이라 build · test:e2e 도 돎"; else echo "🔁 CI PR — 운영 결과물에 영향 없는 변경이라 e2e 건너뜀"; fi
 fi
 for s in $QUICK_SCRIPTS; do
   if has_script "$s"; then
