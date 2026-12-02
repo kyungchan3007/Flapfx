@@ -12,17 +12,46 @@ import { ROOT, baseRef, git } from "./lib.mjs";
 
 /**
  * 빌드마다 바뀌는 값 — 비교 전에 경로 · 내용에서 가림 (g 플래그)
- *   근거: Next 가 빌드마다 새 buildId(21자 무작위)를 만들어 `_next/static/<id>/` 폴더 이름 · HTML(RSC 본문)의 "b":"<id>" 에 씀.
- *   실제로 무엇이 더 바뀌는지는 6단계(실제 빌드 비교)에서 확인해 여기에 더한다. Worker 묶음(wrangler dry-run)에는 시각 · 번호를 넣지 않는 것으로 알고 있음(미확인).
+ *   Next buildId: 빌드마다 새 21자 무작위 — `_next/static/<id>/` 폴더 이름 · "b":"<id>" (HTML 안 문자열에서는 \"b\":\"<id>\" 역슬래시 형태도)
+ *   API Worker 의 README.md: "generated at <ISO 시각>" 한 줄이 빌드 때마다 바뀜
+ *   근거: 6단계 실제 빌드 비교(2026-12-02) — 날짜 · 시각 모양만 가리고 숫자 값은 가리지 않는다
  */
 export const MASK_PATTERNS = [
   /(_next\/static\/)[A-Za-z0-9_-]{21}(?=\/)/g,
   /"b":"[A-Za-z0-9_-]{21}"/g,
   /"buildId":"[A-Za-z0-9_-]{21}"/g,
+  /\\"b\\":\\"[A-Za-z0-9_-]{21}\\"/g,
+  /\\"buildId\\":\\"[A-Za-z0-9_-]{21}\\"/g,
+  /generated at \d{4}-\d{2}-\d{2}T[\d:.]+Z/g,
 ];
 
 const MASK = "<빌드값>";
 const maskText = (text, patterns) => patterns.reduce((t, re) => t.replace(re, MASK), text);
+
+// RSC(React 서버 컴포넌트 전송 글) 정규화 — .html · .txt 만 (작업 0425 7단계)
+//   줄 앞 번호(20:) · $L 참조 번호($L20)는 빌드마다 다시 매겨지고 줄 순서도 바뀌므로 지우고 줄을 정렬해 비교
+//   값(숫자 · 글자)은 그대로 둠. 줄이 모두 "번호:" 로 시작하는 RSC 모양일 때만 — 확실하지 않은 모양은 건드리지 않아 '다름'(e2e)으로 남김
+const RSC_ROW = /^[0-9a-f]{1,3}:/;
+function normalizeRows(text) {
+  const lines = text.split("\n").filter((l) => l !== "");
+  if (lines.length === 0 || !lines.every((l) => RSC_ROW.test(l))) return null;
+  return lines.map((l) => l.replace(RSC_ROW, "").replace(/\$L[0-9a-f]+/g, "$L")).sort().join("\n");
+}
+const PUSH = /self\.__next_f\.push\(\[1,("(?:[^"\\]|\\.)*")\]\)/g;
+function normalizeRsc(rel, text) {
+  if (rel.endsWith(".txt")) return normalizeRows(text) ?? text;
+  if (!rel.endsWith(".html")) return text;
+  return text.replace(PUSH, (whole, literal) => {
+    try {
+      const rows = normalizeRows(JSON.parse(literal));
+      return rows === null ? whole : `self.__next_f.push([1,${JSON.stringify(rows)}])`;
+    } catch {
+      return whole;
+    }
+  });
+}
+
+const normalizeIf = (on, rel, text) => (on ? normalizeRsc(rel, text) : text);
 
 /** 폴더 아래 모든 파일의 상대경로(슬래시) 정렬 목록 — 없는 폴더는 빈 목록 */
 function listFiles(dir) {
@@ -40,19 +69,20 @@ function listFiles(dir) {
 }
 
 /** 파일 하나의 비교 키 — 글자 파일은 가린 뒤 해시 · 바이너리(NUL 포함)는 바이트 해시 */
-function fingerprint(dir, rel, patterns) {
+function fingerprint(dir, rel, patterns, rsc) {
   const buf = readFileSync(join(dir, rel.split("/").join(sep)));
   const binary = buf.subarray(0, 8000).includes(0);
-  const data = binary || patterns.length === 0 ? buf : Buffer.from(maskText(buf.toString("utf8"), patterns));
+  const plain = binary || (patterns.length === 0 && !rsc);
+  const data = plain ? buf : Buffer.from(normalizeIf(rsc, rel, maskText(buf.toString("utf8"), patterns)));
   return createHash("sha256").update(data).digest("hex");
 }
 
-function snapshot(dir, patterns) {
+function snapshot(dir, patterns, rsc) {
   const map = new Map();
   for (const rel of listFiles(dir)) {
     let key = maskText(rel, patterns);
     while (map.has(key)) key += "#"; // 가린 뒤 이름이 겹치면 구분
-    map.set(key, { rel, hash: fingerprint(dir, rel, patterns) });
+    map.set(key, { rel, hash: fingerprint(dir, rel, patterns, rsc) });
   }
   return map;
 }
@@ -61,9 +91,9 @@ function snapshot(dir, patterns) {
  * @param {{ baseDir: string, headDir: string, maskPatterns?: RegExp[] }} o
  * @returns {{ same: boolean, changed: string[], added: string[], removed: string[], count: number }}
  */
-export function compareBuilds({ baseDir, headDir, maskPatterns = [] }) {
-  const base = snapshot(baseDir, maskPatterns);
-  const head = snapshot(headDir, maskPatterns);
+export function compareBuilds({ baseDir, headDir, maskPatterns = [], normalizeRsc: rsc = false }) {
+  const base = snapshot(baseDir, maskPatterns, rsc);
+  const head = snapshot(headDir, maskPatterns, rsc);
   const changed = [];
   const added = [];
   const removed = [];
@@ -79,13 +109,13 @@ export function compareBuilds({ baseDir, headDir, maskPatterns = [] }) {
 const sample = (list, max = 3) => (list.length > max ? `${list.slice(0, max).join(", ")} 외 ${list.length - max}개` : list.join(", "));
 
 /** @returns {{ needed: boolean, reason: string }} */
-export function compareDecision({ baseDir, headDir, baseBuildOk, headBuildOk, maskPatterns = [] }) {
+export function compareDecision({ baseDir, headDir, baseBuildOk, headBuildOk, maskPatterns = [], normalizeRsc: rsc = false }) {
   if (!baseBuildOk || !headBuildOk) {
     const who = !baseBuildOk && !headBuildOk ? "기준 · PR 둘 다" : !baseBuildOk ? "기준(갈림점)" : "PR";
     return { needed: true, reason: `e2e 전체 — 빌드 실패(${who}) 라 결과물을 비교하지 못함` };
   }
   if (listFiles(baseDir).length === 0 || listFiles(headDir).length === 0) return { needed: true, reason: "e2e 전체 — 빌드 결과 폴더가 비어 있어 비교하지 못함" };
-  const r = compareBuilds({ baseDir, headDir, maskPatterns });
+  const r = compareBuilds({ baseDir, headDir, maskPatterns, normalizeRsc: rsc });
   if (r.same) return { needed: false, reason: `e2e 건너뜀 — 결과물 같음(파일 ${r.count}개 비교)` };
   const diffs = [...r.changed, ...r.added.map((f) => `${f}(생김)`), ...r.removed.map((f) => `${f}(없어짐)`)];
   return { needed: true, reason: `e2e 전체 — 결과물이 달라진 파일 ${diffs.length}개 (예: ${sample(diffs)})` };
@@ -122,7 +152,7 @@ function run(cmd, args, cwd) {
 
 const buildHere = (cwd) => {
   for (const o of OUTPUTS) rmSync(join(cwd, o.dir), { recursive: true, force: true });
-  return run("npx", ["turbo", "run", "build", "--filter=./apps/web", "--filter=./apps/api"], cwd);
+  return run("npx", ["turbo", "run", "build", "--force", "--filter=./apps/web", "--filter=./apps/api"], cwd);
 };
 
 /** 갈림점 상태(저장소 안 .tmp 의 git worktree)와 지금 상태를 빌드해 비교 — 어떤 실패도 "전체"로 */
