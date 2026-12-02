@@ -6,6 +6,7 @@ AGENTS.md
 CLAUDE.md
 .agents/checks.sh
 .agents/protected.txt
+.agents/dep-roles.json
 .agents/scripts/**
 .claude/settings.json
 .github/workflows/**
