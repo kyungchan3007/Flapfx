@@ -216,3 +216,15 @@ describe("tokens.css — 탑승권 카드 작은 글씨 (작업 0432)", () => {
     });
   }
 });
+
+// 작업 0436 — 12월 동남아 두 장(울트라마린 바탕 = data-surface="dark" · 판 = elevated) 위 글자 · 노랑 강조가 4.5 이상
+describe("울트라마린 hero 위 글자 대비 (작업 0436)", () => {
+  for (const surface of ["dark", "elevated"] as const) {
+    it(`${surface} — 글자 · 보조 글자 · 노랑 · 비쌈 글자가 4.5 이상`, () => {
+      for (const key of ["fg", "fg-2", "accent", "expensive"] as const) expect(contrastRatio(base[surface][key], base[surface].surface), key).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+  it("노랑 단추 · 라벨 위 짙은 글자(on-accent)도 4.5 이상", () => {
+    expect(contrastRatio(base.dark["on-accent"], base.dark.accent)).toBeGreaterThanOrEqual(4.5);
+  });
+});
