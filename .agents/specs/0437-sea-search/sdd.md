@@ -33,6 +33,8 @@
 - apps/api/src/features/airfare/sources/serpapi.ts `AIRFARE_CITIES` 8곳 더함(CEB DPS KUL HKT CNX HAN SGN CXR)
 - docs/domain/airfare-calendar.md AIR-02 · due.ts 주석 · due.test.ts 한도 104 → 208 (test)
 - /flights 칩 16곳 화면은 claude-desktop 시안 · 지시대로
+- 사용자 결정(12-03 07:49 · claude-desktop 경유): 칩 줄바꿈 금지 · 옆으로 넘기기(캐러셀) 또는 더보기 · 방식은 claude-desktop 시안 확인 뒤 알림 → 그때까지 PR 2 멈춤
+  - PR 2 파일 계획에 apps/web/src/features/flights/calendar/** 더해질 예정
 
 ## 계획 밖 변경 이유
 <!-- 경고가 뜬 파일과 이유 -->
