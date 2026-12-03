@@ -69,3 +69,6 @@
 - 보호 파일이라 PR 올리면 claude-desktop 에 알림 → 사용자 harness-approved → gate 통과 → claude-desktop 이 develop 머지
 - main 반영 없음
 
+
+## 추가 (12-03 12:07 · claude-desktop)
+- 품질 장치 묶음 이슈 #570 · ② PR 본문에 "Refs #570" · 끝나면 #570 체크 갱신 · ③ 중복 코드 기록 이슈는 ③ 때 따로 만들고 #570 에 링크
