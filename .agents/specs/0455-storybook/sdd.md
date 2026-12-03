@@ -1,0 +1,54 @@
+# SDD — 어떻게
+
+> 요구사항: [prd.md](prd.md) · 설계 원본 #550
+
+## 접근
+- `storybook/` 은 독립 npm 프로젝트(자기 lockfile) · 부품은 상대 경로 별칭(`@hav/ui` → `../packages/ui/src`) · `@hav/shared` 도 별칭
+- 프레임워크: `@storybook/react-vite` (PR 1 · 2 공통) · Next 의존 부품은 PR 2 에서 결정
+- 스토리 위치: `storybook/<층>/stories/<부품 폴더>/<이름>.stories.tsx` (부품 쪽 패키지를 건드리지 않음 · 루트 lockfile 보호)
+- 테스트: `@storybook/addon-vitest` 프로젝트 · 브라우저 모드 · 크롬 하나
+- 루트 명령: `storybook:ui` = `node scripts/storybook.mjs ui` 류(설치 확인 → 안내 · 실행)
+- 색 검사: `raw-color.mjs` SKIP 에서 stories 빼고 대상에 `storybook/**` · 예외 없음
+- 커밋 전: lint-staged 에 `storybook/**/*.{ts,tsx}` → storybook 폴더 eslint 설정(루트 공용 규칙 조각 재사용)
+- 푸시 전: 바뀐 파일이 `storybook/**` 뿐이면 건너뜀 · 아니면 기존대로(turbo 는 storybook 을 모름)
+
+## 대안 · 트레이드오프
+- 패키지 안 `.storybook`: 루트 lockfile 바뀜 → #550 결정대로 `storybook/`
+- Chromatic: 유료 · 쓰지 않음
+
+## 파일 계획
+- storybook/**
+- package.json
+- scripts/storybook.mjs
+- .gitignore
+- .lintstagedrc.mjs
+- .husky/**
+- .agents/scripts/raw-color.mjs
+- .agents/scripts/raw-color.test.mjs
+- .agents/scripts/precommit-scan.mjs
+- .agents/scripts/precommit-scan.test.mjs
+- .agents/scripts/quiet-paths.mjs
+- .agents/scripts/harness.test.mjs
+- .agents/checks.sh
+- .github/workflows/**
+- packages/config/**
+- apps/web/src/checks/no-raw-color.test.ts
+- docs/architecture.md
+- README.md
+- .agents/orchestration/team.md
+- .agents/orchestration/verdict.md
+- rigs/hav/rig.template.yaml
+- .agents/specs/0455-storybook/**
+- .agents/orchestration/TASKS.md
+
+## 계획 밖 변경 이유
+
+## 위험
+- 루트 lockfile 이 바뀜 → PR 마다 `git diff origin/develop -- package-lock.json` 0 확인
+- React 두 벌 → dedupe · 렌더 확인
+- CI 시간 → PR 3 실측
+
+## 검증 계획
+- test: PR 마다 루트 lockfile 0 · 렌더 · a11y · play · 캡처 · (PR 3) 바뀐 층에서만 도는지 · gate
+
+## 계획과 달라진 점
