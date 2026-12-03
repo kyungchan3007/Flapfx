@@ -18,9 +18,8 @@ test("R2 hooks 바로 아래 use-* 는 막고 도메인 폴더는 통과", () =>
   for (const p of ["apps/web/src/hooks/home/use-a.ts", "apps/web/src/features/x/use-a.ts", "apps/web/src/hooks/helper.ts", "apps/web/src/webhooks/use-a.ts"]) assert.ok(!flatHook(p), p);
 });
 
-// R3 (12-03 12:28 바뀜) — barrel 은 허용 · 다시 내보내는 index 가 있으면 가장 가까운 package.json 에 sideEffects 가 있어야 함
+// R3 (12-03 12:32 확정 · #570) — 앱 안 barrel 막음 · 패키지 루트 export * 막음 · 묶음 index 는 조건 4가지 · 부수 효과 모듈은 경고만
 // 함수 이름에 기대지 않고 두 CLI(저장소 전체 검사 · 커밋 전 검사)로 확인
-const RE = 'export * from "./a";\n';
 function run(files) {
   mkdirSync(join(ROOT, ".tmp"), { recursive: true });
   const dir = mkdtempSync(join(ROOT, ".tmp", "barrel-"));
@@ -41,27 +40,59 @@ function run(files) {
   }
 }
 const pkg = (extra = {}) => JSON.stringify({ name: "p", ...extra });
+const NAMED = 'export { a } from "./a";\n';
+const bundle = (index, extra = { sideEffects: false }, more = {}) => ({ "packages/p/package.json": pkg(extra), "packages/p/src/x/index.ts": index, "packages/p/src/x/a.ts": "export const a = 1;\n", ...more });
+const blocks = (name, files) => {
+  for (const r of run(files)) {
+    assert.notEqual(r.status, 0, `${name} ${r.script} 가 통과시킴`);
+    assert.match(r.out, /index/, `${name} ${r.script}`);
+  }
+};
+const passes = (name, files) => {
+  for (const r of run(files)) assert.equal(r.status, 0, `${name} ${r.script} ${r.out}`);
+};
 
-test("R3 barrel 이 있는 패키지에 sideEffects 가 없으면 막힘", () => {
-  for (const files of [
-    { "packages/p/package.json": pkg(), "packages/p/src/x/index.ts": RE },
-    { "apps/q/package.json": pkg(), "apps/q/src/index.tsx": "export { a } from './a';\n" },
-    // 가장 가까운 package.json 이 기준
-    { "package.json": pkg({ sideEffects: false }), "packages/p/package.json": pkg(), "packages/p/src/index.ts": RE },
-  ]) {
-    for (const r of run(files)) {
-      assert.notEqual(r.status, 0, `${r.script} ${Object.keys(files)}`);
-      assert.match(r.out, /sideEffects/, r.script);
-    }
+test("R3 ① 앱 안 barrel 은 막고 앱 진입점은 통과", () => {
+  for (const f of ["apps/web/src/features/x/index.ts", "apps/admin/src/x/index.tsx"]) {
+    blocks(f, { "apps/web/package.json": pkg({ sideEffects: false }), "apps/admin/package.json": pkg({ sideEffects: false }), [f]: NAMED });
+  }
+  for (const f of ["apps/web/worker/index.ts", "apps/admin/worker/index.ts", "apps/api/src/index.ts"]) passes(f, { [f]: NAMED });
+  passes("직접 코드만 있는 index", { "apps/web/src/x/index.ts": "export const a = 1;\n" });
+});
+
+test("R3 ② 패키지 루트 index 의 export * 는 막음", () => {
+  for (const f of ["packages/p/src/index.ts", "packages/p/index.ts"]) {
+    for (const line of ['export * from "./a";\n', 'export * as b from "./a";\n']) blocks(`${f} ${line}`, { "packages/p/package.json": pkg({ sideEffects: false }), [f]: line });
   }
 });
 
-test("R3 sideEffects 가 있으면 통과 (false · 목록) · barrel 이 없으면 없어도 통과", () => {
-  for (const files of [
-    { "packages/p/package.json": pkg({ sideEffects: false }), "packages/p/src/x/index.ts": RE },
-    { "packages/p/package.json": pkg({ sideEffects: ["**/*.css"] }), "packages/p/src/index.ts": RE },
-    { "packages/p/package.json": pkg(), "packages/p/src/index.ts": "export const a = 1;\n", "packages/p/src/barrel.ts": RE },
-  ]) for (const r of run(files)) assert.equal(r.status, 0, `${r.script} ${r.out}`);
+test("R3 ③ 묶음 index: 조건을 다 지키면 통과", () => {
+  passes("false", bundle(NAMED));
+  passes("목록 · 여러 줄 · type", bundle('// 설명\nexport {\n  a,\n} from "./a";\nexport type { A } from "./a";\n', { sideEffects: ["**/*.css"] }));
+});
+
+test("R3 ③ 묶음 index: 조건 네 가지를 하나씩 어기면 막힘", () => {
+  blocks("export *", bundle('export * from "./a";\n'));
+  blocks("직접 코드", bundle(`${NAMED}export const b = 1;\n`));
+  blocks("sideEffects 없음", bundle(NAMED, {}));
+  blocks("가장 가까운 package.json 기준", bundle(NAMED, {}, { "package.json": pkg({ sideEffects: false }) }));
+  const nested = { "packages/p/src/x/y/index.ts": NAMED, "packages/p/src/x/y/a.ts": "export const a = 1;\n" };
+  for (const from of ["./y", "./y/index"]) blocks(`index 가 index (${from})`, bundle(`export { a } from "${from}";\n`, { sideEffects: false }, nested));
+});
+
+test("R3 ④ 부수 효과 모듈을 다시 내보내면 경고만 (막지 않음)", () => {
+  const files = bundle('export { reg } from "./reg";\n', { sideEffects: ["./src/x/reg.ts"] }, { "packages/p/src/x/reg.ts": "export const reg = 1;\n" });
+  for (const r of run(files)) {
+    assert.equal(r.status, 0, `${r.script} ${r.out}`);
+    assert.match(r.out, /경고/, r.script);
+    assert.match(r.out, /reg/, r.script);
+  }
+});
+
+test("R3 ⑤ packages/ui · shared 에 sideEffects 지정 · ui 의 CSS 는 부수 효과로 남김", () => {
+  for (const p of ["ui", "shared"]) assert.notEqual(JSON.parse(read(`packages/${p}/package.json`)).sideEffects, undefined, p);
+  const ui = JSON.parse(read("packages/ui/package.json")).sideEffects;
+  assert.ok(Array.isArray(ui) && ui.some((x) => x.includes(".css")), "ui sideEffects 에 css 가 없음");
 });
 
 test("R2 · R3 저장소 전체 위반 0건 · checks.sh 가 이 검사를 돌림", () => {
