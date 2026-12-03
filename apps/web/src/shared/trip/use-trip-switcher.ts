@@ -6,6 +6,7 @@ import { type DestinationHit, POPULAR_DESTINATIONS, searchDestinations } from "@
 import { type ChangeEvent, type KeyboardEvent, useId, useState } from "react";
 import { trackClick } from "@/shared/seo/track-click";
 import { savePickedTrip } from "./save-picked-trip";
+import { useListKeys } from "./use-list-keys";
 import { usePickedTrip } from "./use-picked-trip";
 
 /** find 를 주면 그 함수가 제안을 만듦(작업 0436 · 0437 · 12월 동남아) — 렌더마다 같은 결과여야 함 */
@@ -25,18 +26,10 @@ export function useTripSwitcher(find: (query: string) => DestinationHit[] = sear
     setQuery("");
     setActive(-1);
   };
+  const onListKey = useListKeys({ count: hits.length, active, setActive, onEnter: (i) => choose(hits[i]) });
   const onInputKey = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      if (!expanded) return;
-      e.preventDefault();
-      const n = hits.length;
-      setActive(e.key === "ArrowDown" ? (active + 1) % n : (active - 1 + n) % n);
-    } else if (e.key === "Enter") {
-      const hit = hits[active] ?? hits[0];
-      if (!hit) return;
-      e.preventDefault();
-      choose(hit);
-    } else if (e.key === "Escape" && query !== "") {
+    onListKey(e);
+    if (e.key === "Escape" && query !== "") {
       e.preventDefault();
       setQuery("");
       setActive(-1);

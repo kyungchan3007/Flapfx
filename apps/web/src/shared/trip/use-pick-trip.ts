@@ -5,6 +5,7 @@
 import { type ChangeEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { type DestinationHit, POPULAR_DESTINATIONS, searchDestinations } from "@hav/shared/destination-search";
 import { savePickedTrip } from "./save-picked-trip";
+import { useListKeys } from "./use-list-keys";
 import { usePickedTrip } from "./use-picked-trip";
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -43,19 +44,7 @@ export function usePickTrip() {
     if (open) document.getElementById(ids.input)?.focus();
   }, [open, ids.input]);
 
-  const onInputKey = (e: KeyboardEvent<HTMLInputElement>) => {
-    if (e.key === "ArrowDown" || e.key === "ArrowUp") {
-      if (!expanded) return;
-      e.preventDefault();
-      const n = hits.length;
-      setActive(e.key === "ArrowDown" ? (active + 1) % n : (active - 1 + n) % n);
-    } else if (e.key === "Enter") {
-      const hit = hits[active] ?? hits[0];
-      if (!hit) return;
-      e.preventDefault();
-      choose(hit);
-    }
-  };
+  const onInputKey = useListKeys({ count: hits.length, active, setActive, onEnter: (i) => choose(hits[i]) });
   // 시트 전체 키 — Esc 로 닫기 · Tab 은 시트 안에서만 돌게
   const onDialogKey = (e: KeyboardEvent<HTMLElement>) => {
     if (e.key === "Escape") {
