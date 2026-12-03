@@ -12,6 +12,8 @@ import { blockedFile, scan } from "./precommit-scan.mjs";
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const SCRIPT = fileURLToPath(new URL("./precommit-scan.mjs", import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
+// main 에는 팀 문서(.agents/orchestration) · .claude 가 없음 → 그 파일을 읽는 검사는 건너뜀 (main 반영 2026-12-04 · 0427 · 스토리북 PR 4 와 같은 방식)
+const missing = (p) => (existsSync(join(ROOT, p)) ? false : `${p} 없음 (main)`);
 const A = (n) => "a1B2c3D4e5".repeat(10).slice(0, n);
 
 const SECRETS = {
@@ -159,7 +161,7 @@ const guards = () =>
 const blocked = (command) =>
   guards().some((s) => spawnSync("node", [join(ROOT, ".agents/scripts", s)], { input: JSON.stringify({ tool_name: "Bash", tool_input: { command }, cwd: ROOT }), env: { ...process.env, CLAUDE_PROJECT_DIR: ROOT }, encoding: "utf8" }).status === 2);
 
-test("R5 Claude Code 훅이 우회를 막음", () => {
+test("R5 Claude Code 훅이 우회를 막음", { skip: missing(".claude/settings.json") }, () => {
   for (const c of [
     'git commit --no-verify -m "작업 0451: x"',
     'git commit -n -m "작업 0451: x"',
@@ -185,7 +187,7 @@ test("R5 Claude Code 훅이 우회를 막음", () => {
   ]) assert.ok(blocked(c), c);
 });
 
-test("R5 정상 명령은 통과", () => {
+test("R5 정상 명령은 통과", { skip: missing(".claude/settings.json") }, () => {
   for (const c of [
     'git commit -m "작업 0451: x"',
     'git commit -am "작업 0451: x"',
@@ -201,7 +203,7 @@ test("R5 정상 명령은 통과", () => {
   ]) assert.ok(!blocked(c), c);
 });
 
-test("R6 팀 규칙에 훅 안내", () => {
+test("R6 팀 규칙에 훅 안내", { skip: missing(".agents/orchestration/team.md") }, () => {
   for (const f of [".agents/orchestration/team.md", "rigs/hav/rig.template.yaml"]) assert.match(read(f), /pre-(commit|push)/, f);
   // README 는 "개발 명령 절이 있으면" 한 줄 — 지금 그 절이 없어 확인 대상 아님
 });

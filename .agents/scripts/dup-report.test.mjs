@@ -3,7 +3,7 @@
 //   env GITHUB_REPOSITORY · GITHUB_SHA → 표준 출력 = 댓글 글 · 새 중복이 없으면 아무것도 안 찍음 · 종료 0
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -11,6 +11,8 @@ import { fileURLToPath } from "node:url";
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const SCRIPT = fileURLToPath(new URL("./dup-report.mjs", import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
+// main 에는 팀 문서(.agents/orchestration) · .claude 가 없음 → 그 파일을 읽는 검사는 건너뜀 (main 반영 2026-12-04 · 0427 · 스토리북 PR 4 와 같은 방식)
+const missing = (p) => (existsSync(join(ROOT, p)) ? false : `${p} 없음 (main)`);
 const SHA = "0123456789abcdef0123456789abcdef01234567";
 const REPO = "o/r";
 
@@ -102,6 +104,6 @@ test("R3 워크플로: push develop · 수동 실행 · 막지 않음 · 라벨�
   assert.doesNotMatch(y, /(echo|printf)[^\n]*(GH_TOKEN|github\.token|secrets\.)|set -x/);
 });
 
-test("R5 팀 규칙 한 줄", () => {
+test("R5 팀 규칙 한 줄", { skip: missing(".agents/orchestration/team.md") }, () => {
   assert.match(read(".agents/orchestration/team.md"), /중복[^\n]*#572/);
 });
