@@ -1,4 +1,4 @@
-/* 12월 동남아 엽서 장 (작업 0436 · 시안 C) — 색은 토큰 · 엽서 종이 · 그림 색만 예외 · 글자는 엽서 폭(cqw) */
+/* 12월 동남아 엽서 장 (작업 0436 · 시안 C) — 색은 토큰 · 엽서 안 풍경 그림 색만 예외 · 글자는 엽서 폭(cqw) */
 
 /* 칩 누르는 높이 44px — 늘어난 만큼 위아래 여백을 줄여 장 높이는 기본 hero 와 같게 */
 .sc-hero .hp-chips button {
@@ -29,7 +29,7 @@
   grid-template-columns: 40% minmax(0, 1fr);
   overflow: hidden;
   border-radius: 12px;
-  background: #fbf4e6;
+  background: var(--hav-postcard-paper);
   box-shadow: var(--hav-pass-shadow);
   color: var(--hav-pin-ink);
   container-type: inline-size;
@@ -86,7 +86,7 @@
   height: 100%;
 }
 .sc-art .sky {
-  fill: #f7c548;
+  fill: var(--hav-accent);
 }
 .sc-art .sun {
   fill: #fff6d6;
