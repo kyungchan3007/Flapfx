@@ -228,3 +228,13 @@ describe("울트라마린 hero 위 글자 대비 (작업 0436)", () => {
     expect(contrastRatio(base.dark["on-accent"], base.dark.accent)).toBeGreaterThanOrEqual(4.5);
   });
 });
+
+// 작업 0436 — 엽서 종이(--hav-postcard-paper) 위 글자 토큰 셋 모두 본문 기준 4.5 이상 (pin-line 도 글자에 씀)
+describe("엽서 종이 위 글자 대비 (작업 0436)", () => {
+  const token = (name: string) => new RegExp(`--hav-${name}\\s*:\\s*(#[0-9a-f]{6})`, "i").exec(CSS)?.[1] ?? "";
+  for (const name of ["pin-ink", "pin-line", "pin-cheap"]) {
+    it(`${name} on postcard-paper ≥ 4.5`, () => {
+      expect(contrastRatio(token(name), token("postcard-paper"))).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+});
