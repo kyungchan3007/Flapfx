@@ -6,18 +6,18 @@ import { describe, expect, it } from "vitest";
 import { findRawColors } from "../../../../.agents/scripts/raw-color.mjs";
 
 const ROOT = resolve(__dirname, "../../../..");
-const DIRS = ["apps/web/src", "apps/admin/src", "packages/ui/src"].map((d) => join(ROOT, d));
+const DIRS = ["apps/web/src", "apps/admin/src", "packages/ui/src", "storybook"].map((d) => join(ROOT, d));
 
 function files(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
     const p = join(dir, d.name);
-    if (d.isDirectory()) return d.name === "node_modules" ? [] : files(p);
+    if (d.isDirectory()) return d.name === "node_modules" || d.name === "storybook-static" ? [] : files(p);
     return /\.(tsx?|css)$/.test(d.name) && !/\.test\.tsx?$/.test(d.name) ? [p] : [];
   });
 }
 
 describe("색 값은 토큰으로 (작업 0215 · 0452)", () => {
-  it("화면 코드(web · admin · ui)에 직접 쓴 색이 없음 (예외 목록 제외)", () => {
+  it("화면 코드 · 스토리(web · admin · ui · storybook)에 직접 쓴 색이 없음 (예외 목록 제외)", () => {
     const bad = DIRS.flatMap(files)
       .map((f) => relative(ROOT, f))
       .filter((f) => findRawColors(readFileSync(join(ROOT, f), "utf8"), f).length > 0);
