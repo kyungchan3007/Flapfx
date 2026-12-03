@@ -5,8 +5,8 @@ import { execFileSync } from "node:child_process";
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-const TARGET = /^(?:apps\/(?:web|admin)\/src|packages\/ui\/src)\/.+\.(?:tsx?|css)$/;
-const SKIP = /\.(?:test|stories)\.tsx?$|^packages\/ui\/src\/tokens\.css$/;
+const TARGET = /^(?:apps\/(?:web|admin)\/src|packages\/ui\/src|storybook)\/.+\.(?:tsx?|css)$/;
+const SKIP = /\.test\.tsx?$|^packages\/ui\/src\/tokens\.css$|(?:^|\/)(?:node_modules|storybook-static)\//;
 
 const HEX = /(?<![\w&/])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})(?![\w-])/gi;
 const FUNC = /\b(?:rgba?|hsla?)\(\s*[\d.+-][^)]*\)?/gi;
@@ -68,7 +68,7 @@ export function findRawColors(text, path, allow = loadAllow()) {
 }
 
 function main() {
-  const files = execFileSync("git", ["ls-files", "-z", "--", "apps/web/src", "apps/admin/src", "packages/ui/src"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).split("\0").filter(isColorTarget);
+  const files = execFileSync("git", ["ls-files", "-z", "--", "apps/web/src", "apps/admin/src", "packages/ui/src", "storybook"], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 }).split("\0").filter(isColorTarget);
   const found = [];
   for (const path of files) {
     let text;
