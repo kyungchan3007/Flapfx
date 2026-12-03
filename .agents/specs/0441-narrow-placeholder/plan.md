@@ -10,11 +10,15 @@
 - 화면 변경 → PR 열기 전에 320 · 360 · 390 캡처를 claude-desktop 에 보냄(사용자 확인)
 
 ## 파일 계획
-- apps/web/src/features/home/dec-sea/** (sea-copy · sea-ask · sea.css)
-- apps/web/src/features/home/hero/** · apps/web/src/features/home/timing/hero-guide.ts (기본 hero 도 잘리면)
+- apps/web/src/features/home/dec-sea/**
+- apps/web/src/features/home/hero/**
+- apps/web/src/features/home/timing/hero-guide.ts
 - .changeset/*.md
-- 테스트(test): apps/web/e2e/ hero spec(320~400 placeholder scrollWidth ≤ clientWidth) · .agents/e2e-map.json
-- .agents/specs/0441-narrow-placeholder/** · .agents/orchestration/TASKS.md
+- apps/web/e2e/**
+- .agents/e2e-map.json
+- .agents/specs/0441-narrow-placeholder/**
+- .agents/orchestration/TASKS.md
+<!-- 테스트(e2e · e2e-map)는 test · 320~400 placeholder scrollWidth ≤ clientWidth -->
 
 ## 계획 밖 변경 이유
 
