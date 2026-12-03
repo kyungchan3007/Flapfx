@@ -4,7 +4,7 @@
 //   매 프레임 상태를 바꾸지 않음 — 노란 줄은 CSS animation(지속 시간 = 장 시간 · 멈춤은 animation-play-state)이 그림
 //   멈춤 · 재생 단추: stopped 를 사람이 바꿈 · 움직임 줄이기면 처음부터 꺼짐 · 사람이 넘긴 때만 aria-live polite
 //   세 장은 home 이 서버에서 만들어 넘긴 요소라 여기 상태가 바뀌어도 hero 안은 다시 그려지지 않음
-import { useReducedMotion } from "motion/react";
+import { useStill } from "@hav/ui/hooks/motion/use-still";
 import { type FocusEvent, type FormEvent, type TouchEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { HERO_ATTR, heroOf } from "../dec-sea/sea-period";
 import { type SlideId, SLIDES, isEntryField, nextSlide, prevSlide, remainingMs, slideMs, swipeDirection } from "./carousel";
@@ -14,7 +14,7 @@ const none = () => () => {};
 const useSeaPeriodNow = (): boolean => useSyncExternalStore(none, () => heroOf(Date.now()) === "sea", () => true);
 
 export function useHeroCarousel() {
-  const reduce = useReducedMotion();
+  const still = useStill(); // 첫 그림은 서버와 같게 · 붙은 뒤 움직임 줄이기를 읽음 (작업 0457)
   const inPeriod = useSeaPeriodNow();
   const [shown, setShown] = useState<{ id: SlideId; epoch: number }>({ id: SLIDES[0], epoch: 0 });
   const [stopped, setStopped] = useState<boolean | null>(null); // null = 아직 안 정함 → 움직임 줄이기면 꺼짐
@@ -28,7 +28,7 @@ export function useHeroCarousel() {
   const touchX = useRef<number | null>(null);
 
   const active: SlideId = inPeriod ? shown.id : "sea";
-  const auto = inPeriod && !(stopped ?? !!reduce);
+  const auto = inPeriod && !(stopped ?? still);
 
   // head 스크립트가 꺼졌거나 실패했을 때를 위해 붙은 뒤 같은 판정으로 한 번 더 맞춤
   useEffect(() => {
