@@ -1,0 +1,26 @@
+# 계획
+
+## 무엇을 · 왜
+- 320 폭에서 엽서 장 입력칸 placeholder "어디로 가세요? 동남아 도시" 끝이 잘림("동남0") · 기본 hero "어디로 가세요? 도시 · 나라" 도 같은지 확인
+- 줄바꿈 · 높이 변화 없이 한 줄에 다 보이게
+
+## 애매한 곳
+- 방법(lead 결정): 좁은 폭(입력칸이 문구보다 좁을 때 · CSS container query 또는 폭 기준)에서만 짧은 문구 "동남아 도시 검색"(기본 hero 도 잘리면 "도시 · 나라 검색") · 글자 크기 · 높이 그대로 · 낭독기 이름(aria-label)은 원래 문구 유지
+  - 글자 크기를 줄이는 안은 0268 · 0272 글자 12px 이상 · 가독성 때문에 고르지 않음
+- 화면 변경 → PR 열기 전에 320 · 360 · 390 캡처를 claude-desktop 에 보냄(사용자 확인)
+
+## 파일 계획
+- apps/web/src/features/home/dec-sea/** (sea-copy · sea-ask · sea.css)
+- apps/web/src/features/home/hero/** · apps/web/src/features/home/timing/hero-guide.ts (기본 hero 도 잘리면)
+- .changeset/*.md
+- 테스트(test): apps/web/e2e/ hero spec(320~400 placeholder scrollWidth ≤ clientWidth) · .agents/e2e-map.json
+- .agents/specs/0441-narrow-placeholder/** · .agents/orchestration/TASKS.md
+
+## 계획 밖 변경 이유
+
+## 완료 기준
+- [ ] PR 최신 커밋 CI gate PASS
+- [ ] 320~400 폭 placeholder 잘림 없음 · 높이 그대로 · aria-label 원래 문구
+- [ ] 320 · 360 · 390 캡처 사용자 확인 뒤 PR
+
+## 허점
