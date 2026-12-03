@@ -4,7 +4,7 @@ import type { AirfareCity } from "@hav/shared/airfare";
 import { type Day, WEEKDAYS, bestSubline, cheapestDay, formatDay, headline, pickedSubline, priceTier, priciestDay, summaryFacts, weekdayAverages, weekdayLabel } from "@hav/shared/airfare-domain";
 
 /** 도착 공항 → 국기 나라 코드 (ISO 3166) */
-export const AIRPORT_FLAG: Record<string, string> = { NRT: "JP", KIX: "JP", BKK: "TH", CDG: "FR", DAD: "VN", SIN: "SG", JFK: "US", LHR: "GB" };
+export const AIRPORT_FLAG: Record<string, string> = { NRT: "JP", KIX: "JP", BKK: "TH", CDG: "FR", DAD: "VN", SIN: "SG", JFK: "US", LHR: "GB", CEB: "PH", DPS: "ID", KUL: "MY", HKT: "TH", CNX: "TH", HAN: "VN", SGN: "VN", CXR: "VN" };
 
 export const manWon = (price: number) => (price / 10000).toFixed(1);
 export const won = (price: number) => `${Math.round(price).toLocaleString("ko-KR")}원`;
@@ -82,4 +82,10 @@ export const noBreakParts = (text: string) => text.split(/(\(?[\d,.]+(?:만 원|
 export function headParts(head: string): [string, string, string] {
   const [a = "", b = "", c = ""] = head.split(/(\d+월 \d+일\([월화수목금토일]\))/);
   return [a, b, c];
+}
+
+/** 도시 칩에 넘기는 값 — 화면 순서의 도시 · 공항 코드 · 이름 */
+export function chipProps(items: { city: { airport: string; city: string } }[]) {
+  const cities = items.map(({ city }) => ({ airport: city.airport, city: city.city }));
+  return { cities, airports: cities.map((c) => c.airport), names: Object.fromEntries(cities.map((c) => [c.airport, c.city])) };
 }
