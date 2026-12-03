@@ -11,8 +11,6 @@ const noop = () => {};
 
 export const Default: Story = {
   name: "기본",
-  // 부품이 aside 에 role="dialog" 를 줌 — axe aria-allowed-role 한 건만 끔 (부품을 고칠지는 작업 0455 에서 결정)
-  parameters: { a11y: { config: { rules: [{ id: "aria-allowed-role", enabled: false }] } } },
   render: () => (
     <SidePanel panelRef={createRef()} backdropRef={createRef()} onClose={noop} onKeyDown={noop} labelledBy="panel-title">
       <div className="p-6">

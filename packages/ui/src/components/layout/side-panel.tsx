@@ -45,8 +45,9 @@ export function SidePanel({ panelRef, backdropRef, onClose, onKeyDown, labelledB
   return createPortal(
     <>
       {backdrop && <div ref={backdropRef} data-testid={backdropTestId} onClick={onClose} className="fixed inset-0 z-[70] bg-scrim/45" />}
-      <aside
-        ref={panelRef}
+      {/* 대화창은 div — aside 에 role="dialog" 는 허용되지 않음 (작업 0455 접근성 검사) */}
+      <div
+        ref={panelRef as Ref<HTMLDivElement>}
         role="dialog"
         aria-modal={modal}
         aria-labelledby={labelledBy}
@@ -58,7 +59,7 @@ export function SidePanel({ panelRef, backdropRef, onClose, onKeyDown, labelledB
         className={`fixed z-[71] flex flex-col overflow-hidden bg-card text-fg outline-none ${LAYOUT[layout]}`}
       >
         {children}
-      </aside>
+      </div>
     </>,
     document.body,
   );
