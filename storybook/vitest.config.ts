@@ -13,4 +13,4 @@ const layer = (name: string) => ({
   },
 });
 
-export default defineConfig({ test: { projects: [layer("ui")] } });
+export default defineConfig({ test: { projects: [layer("ui"), layer("web"), layer("admin")] } });
