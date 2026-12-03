@@ -12,6 +12,7 @@ import { summarize as auditSummary } from "./audit-report.mjs";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join as pathJoin } from "node:path";
+import { execFileSync } from "node:child_process";
 
 test("glob: ** · * · 폴더", () => {
   assert.ok(globToRegExp("src/cart/**").test("src/cart/a/b.ts"));
@@ -1109,4 +1110,41 @@ test("릴리스 글: CHANGELOG 의 그 버전 칸만 · 없으면 null (작업 0
   assert.equal(notesFor(log, "1.1.0"), "### 기능\n\n- 새 단추");
   assert.equal(notesFor(log, "1.0.0"), "첫 버전");
   assert.equal(notesFor(log, "2.0.0"), null);
+});
+
+test("작업 번호: 폴더 · 브랜치 · 열린 PR 중 가장 큰 번호 + 1 · 번호 없는 이름 무시 · 비면 0001 (작업 0440)", async () => {
+  const { nextSpecId } = await import("./new-spec.mjs");
+  const dirs = ["0007-cart", "_template", "_template-full", "memo-9999"];
+  assert.equal(nextSpecId({ dirs, branches: [], titles: [] }), "0008");
+  assert.equal(nextSpecId({ dirs, branches: ["main", "origin/task/0012-sea", "origin/release-9999", "origin/task/no-number"], titles: [] }), "0013", "원격 작업 브랜치");
+  assert.equal(nextSpecId({ dirs, branches: ["task/0015-local"], titles: [] }), "0016", "푸시 전 로컬 브랜치");
+  assert.equal(nextSpecId({ dirs, branches: ["origin/admin-0020-board", "admin-0018-x"], titles: [] }), "0021", "어드민 브랜치");
+  assert.equal(nextSpecId({ dirs, branches: ["origin/task/0012-a"], titles: ["작업 0030: 패치(버그): 번호", "문구 수정", "Bump lib from 1000 to 2000", "되돌림: 작업 9000: x"] }), "0031", "열린 PR 제목");
+  assert.equal(nextSpecId({ dirs: [], branches: [], titles: [] }), "0001");
+  assert.equal(nextSpecId({}), "0001");
+});
+
+test("작업 번호: 원격 · gh 가 안 되면 경고 한 줄씩 · 죽지 않고 아는 것으로 정함 (작업 0440)", () => {
+  const root = mkdtempSync(pathJoin(tmpdir(), "hav-spec-id-"));
+  try {
+    for (const d of ["0004-old", "_template"]) mkdirSync(pathJoin(root, ".agents/specs", d), { recursive: true });
+    writeFileSync(pathJoin(root, ".agents/specs/_template/request.md"), "x\n");
+    const bin = pathJoin(root, "bin");
+    mkdirSync(bin);
+    writeFileSync(pathJoin(bin, "gh"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+    const sh = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...a], { cwd: root, stdio: "ignore" });
+    sh("init", "-q");
+    sh("commit", "-q", "--allow-empty", "-m", "init");
+    sh("branch", "task/0009-x");
+    sh("remote", "add", "origin", pathJoin(root, "no-such-remote"));
+    const r = spawnSync(process.execPath, [fileURLToPath(new URL("./new-spec.mjs", import.meta.url)), "demo"], { cwd: root, encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: root, PATH: `${bin}:${process.env.PATH}` } });
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(fsExists(pathJoin(root, ".agents/specs/0010-demo/request.md")), r.stdout);
+    const warns = r.stderr.split("\n").filter((l) => l.startsWith("경고:"));
+    assert.equal(warns.length, 2, r.stderr);
+    assert.match(warns[0], /원격/);
+    assert.match(warns[1], /gh/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
 });
