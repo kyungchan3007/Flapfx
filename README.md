@@ -151,6 +151,19 @@ packages/ui     디자인 시스템, 3D
 packages/shared 공용 타입, zod 스키마
 docs            구조, 디자인, 기능별 규칙
 .agents         게이트, 보호 파일 목록, 작업 폴더
+storybook       부품 스토리북 (따로 설치, develop 에만 있음)
 ```
+
+</details>
+
+<details>
+<summary>부품 스토리북 명령</summary>
+
+처음 한 번 `cd storybook && npm ci` 로 설치합니다.
+
+- `npm run storybook:ui`: 디자인 시스템 부품 (6006)
+- `npm run storybook:web`: 사이트 공용 부품 (6007)
+- `npm run storybook:admin`: 어드민 공용 부품 (6008)
+- `npm run storybook:test`: 렌더, 동작, 접근성, 폭별 검사
 
 </details>
