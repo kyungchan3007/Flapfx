@@ -6,6 +6,7 @@ import { Flag } from "@hav/ui/data/flag";
 import { TRAVEL_COUNTRIES } from "@hav/shared/travel";
 import { HERO_GUIDE } from "../timing/hero-guide";
 import { HeroPickFacts, type PickFactsOptions } from "./hero-pick-facts";
+import { useFinishOnFocus } from "./ask/use-finish-on-focus";
 import { useHeroAsk } from "./use-hero-ask";
 
 /** 다른 장(작업 0436 · 12월 동남아)이 같은 입력칸 · 칩 · 숫자 칸을 쓸 때 바꾸는 것 — 렌더마다 바뀌지 않는 값 */
@@ -29,8 +30,9 @@ const BASE: AskVariant = {
 
 export function HeroAsk({ variant: v = BASE }: { variant?: AskVariant }) {
   const { mountInput, ...a } = useHeroAsk({ chips: v.chips, find: v.find, codeOf: v.codeOf });
+  const riseRef = useFinishOnFocus<HTMLDivElement>();
   return (
-    <div className="hp-ask-wrap">
+    <div ref={riseRef} className="hp-ask-wrap">
       <div className="hp-ask-box hp-rise" data-i="2">
         <form
           className="hp-ask"
