@@ -18,6 +18,16 @@
 - 운영 테마: `apps/web` 전역 스타일(globals.css) · Pretendard · 어드민: `.adm` 틀 · admin.css · admin-colors.css · IBM Plex
 - 데이터 묶인 부품은 스토리 안 가짜 값(args)으로 · 실제 API 호출 없음
 
+## PR 3 결정 (lead)
+- 층 표에 테마로 불러오는 파일(짧은 고정 목록): web 전역 globals.css → web · pretendard.css · public/fonts → ui · web(ui 스토리북도 불러옴) · 어드민 전역 globals.css → admin
+- 위치: 게이트(.agents/checks.sh)에 "부품 검증" 단계 · CI PR 대상이 develop 일 때만 · 바뀐 파일(origin/$GITHUB_BASE_REF...HEAD)로 층 고르기는 순수 함수 스크립트(.agents/scripts/storybook-select.mjs · #550 표) · 해당 없으면 "부품 검증 없음" 한 줄
+- 층 표: packages/ui/** 는 ui · apps/web/src/shared/** 는 web · apps/admin/src/shared/ui/** 는 admin · storybook/<층>/** 는 그 층 · storybook/ 공통(package.json · lock · 공용 설정)은 셋 다
+- 실행: storybook/ 에서 npm ci 뒤 고른 층의 vitest 스토리 프로젝트 · 폭은 #550 표(ui · web 320 · 375 · 768 · 1280 · admin 375 · 1280) · 크롬 하나 · 실패하면 gate FAIL
+- 브라우저: CI 에 Playwright 크롬이 없으면 이 단계에서만 설치
+- 로컬: 같은 실행을 루트 명령(storybook:test 류)으로
+- quiet-paths.mjs 에 storybook/ (운영 e2e 불필요)
+- 시간: 첫 CI 실측을 #550 댓글로
+
 ## 대안 · 트레이드오프
 - 패키지 안 `.storybook`: 루트 lockfile 바뀜 → #550 결정대로 `storybook/`
 - Chromatic: 유료 · 쓰지 않음
@@ -34,6 +44,8 @@
 - .agents/scripts/precommit-scan.mjs
 - .agents/scripts/precommit-scan.test.mjs
 - .agents/scripts/quiet-paths.mjs
+- .agents/scripts/storybook-select.mjs
+- .agents/scripts/storybook-select.test.mjs
 - .agents/scripts/harness.test.mjs
 - .agents/checks.sh
 - .github/workflows/**
@@ -65,6 +77,8 @@
 - test: PR 마다 루트 lockfile 0 · 렌더 · a11y · play · 캡처 · (PR 3) 바뀐 층에서만 도는지 · gate
 
 ## 계획과 달라진 점
+- PR 3: 폭별은 층 · 폭마다 vitest 를 한 번씩(`VITE_STORY_WIDTH` → preview 의 처음 화면 폭) · ui 4 · web 4 · admin 2 번 · 설정은 한 곳 유지
+- PR 3: 실행은 `scripts/storybook.mjs test`(게이트 · `npm run storybook:test` 가 같이 씀) · workflow 는 npm 캐시에 storybook lockfile 만 더함
 - 바닥 고정 환율 띠 기본 스토리만 axe `color-contrast` 하나를 끔(다른 규칙은 계속 막음): 색 대비는 #551 에 있는 항목 · 색은 시안 먼저(사용자 결정) (lead 결정)
 - 설치 판: storybook 11.0.2 · vite 8 · vitest 5.0.5 · playwright 1.64.1 (크롬 헤드리스) · 부품이 쓰는 @base-ui/react · motion · country-flag-icons 도 storybook/ 에 설치(한 벌만 쓰게 dedupe)
 - 글꼴: IBM Plex Sans KR 은 @fontsource(사이트는 next/font) · Pretendard 는 apps/web 의 css · public/fonts 를 그대로 읽음

@@ -11,6 +11,8 @@
 | 5 | test | PR 1 a08776bc 확인 통과 | 루트 lockfile 0 · node 243 · turbo 18/18 · 스토리 58건 · 가짜 위반 실제 FAIL · 옆 패널 develop 과 같음(태그만) |
 | 6 | lead | PR 2 접근성 3건: 어드민 찾기 버튼 이름 · 결과 0건 안내는 부품 고침 · 환율 띠 대비는 그 스토리 color-contrast 하나만 끔(#551 시안 대기) | todo 는 스토리 전체 위반을 경고로 바꿔 범위가 넓음 → 규칙 하나로 좁힘 |
 | 7 | test | PR 2 4fbaf937 확인 통과 | node 248 · turbo 18/18 · 스토리 91/91 · lockfile 0 · 테마 사이트와 같음 |
+| 8 | lead | PR 3 층 표에 스토리북 테마 파일 더함(test 지적) | 운영 globals.css · 글꼴만 바뀐 PR 에서 운영 스토리 검사가 빠지는 틈 |
+| 9 | test | PR 3 137bf230 로컬 통과 | scripts 256 · turbo 18/18 · 39초(ui 19 · web 15 · admin 5) · 폭 적용 · 일부러 위반 해당 폭만 FAIL |
 
 ## 허점
 - 어드민 찾기 버튼 e2e 는 로컬 미실행 · admin push 에서 돎
