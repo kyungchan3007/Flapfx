@@ -174,7 +174,7 @@ describe("질문별 결과 순서 (작업 0142)", () => {
 describe("실패 이유 · 조기 중단 (작업 0147)", () => {
   it("상태 코드 · 오류 종류 · 메시지 앞부분 · 키처럼 보이는 값은 가림", () => {
     expect(failReason(400, { type: "error", error: { type: "invalid_request_error", message: "bad  \n field" } }, "x")).toBe("HTTP 400 · invalid_request_error · bad field");
-    expect(failReason(401, { error: { type: "authentication_error", message: "key sk-ant-abcdefgh123 invalid" } }, "x")).toBe("HTTP 401 · authentication_error · key sk-… invalid");
+    expect(failReason(401, { error: { type: "authentication_error", message: "key sk-ant-abcdefgh123 invalid" } }, "x")).toBe("HTTP 401 · authentication_error · key sk-… invalid"); // precommit-allow: 테스트용 가짜 값
     expect(failReason(undefined, null, "timeout")).toBe("timeout");
     expect(failReason(500, "이상한 응답", "x")).toBe("HTTP 500");
     expect(failReason(400, { error: { message: "가".repeat(300) } }, "x").length).toBeLessThan(180);
