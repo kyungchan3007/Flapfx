@@ -7,7 +7,7 @@ const dir = fileURLToPath(new URL("../storybook", import.meta.url));
 const layer = process.argv[2] ?? "ui";
 
 if (!existsSync(`${dir}/node_modules`)) {
-  console.error("storybook/ 설치가 없습니다: npm --prefix storybook ci 를 먼저 실행하세요.");
+  console.error("storybook/ 설치가 없습니다: cd storybook && npm ci 를 먼저 실행하세요.");
   process.exit(1);
 }
 const r = spawnSync("npm", ["--prefix", dir, "run", layer], { cwd: dir, stdio: "inherit" });
