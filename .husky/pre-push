@@ -1,0 +1,34 @@
+#!/bin/sh
+# 푸시 전 (작업 0451) — origin/develop 대비 바뀐 패키지만 typecheck · 단위 test (e2e · 빌드는 CI)
+#   문서 · 작업 기록만 바뀐 푸시, 브랜치 지우기는 건너뜀
+cd "$(git rev-parse --show-toplevel)" || exit 1
+if [ ! -x node_modules/.bin/turbo ]; then
+  echo "[git 훅] 이 작업 폴더에 node_modules 가 없습니다. npm install 하세요." >&2
+  exit 1
+fi
+
+# 올리는 것이 없거나 모두 지우기면 끝
+pushing=0
+while read -r _ sha _ _; do
+  case "$sha" in *[!0]*) pushing=1 ;; esac
+done
+[ "$pushing" = 1 ] || exit 0
+
+if ! git rev-parse -q --verify origin/develop >/dev/null; then
+  echo "[git 훅] origin/develop 이 없습니다. git fetch origin 하세요." >&2
+  exit 1
+fi
+changed=$(git diff --name-only origin/develop...HEAD) || exit 1
+code=$(printf '%s\n' "$changed" | grep -vE '^$|\.md$|^docs/|^\.agents/specs/|^\.changeset/' || true)
+if [ -z "$code" ]; then
+  echo "[git 훅] 문서 · 작업 기록만 바뀌어 검사를 건너뜁니다."
+  exit 0
+fi
+
+# git 이 훅에 넘기는 GIT_DIR 등이 테스트 속 임시 저장소를 건드리지 않게
+unset $(git rev-parse --local-env-vars)
+start=$(date +%s)
+node_modules/.bin/turbo run typecheck test '--filter=...[origin/develop]'
+rc=$?
+echo "[git 훅] 푸시 전 검사 $(( $(date +%s) - start ))초"
+exit $rc
