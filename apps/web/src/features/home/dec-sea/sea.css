@@ -1,0 +1,269 @@
+/* 12월 동남아 엽서 장 (작업 0436 · 시안 C) — 색은 토큰 · 엽서 종이 · 그림 색만 예외 · 글자는 엽서 폭(cqw) */
+
+/* 칩 누르는 높이 44px — 늘어난 만큼 위아래 여백을 줄여 장 높이는 기본 hero 와 같게 */
+.sc-hero .hp-chips button {
+  min-height: 44px;
+}
+.sc-hero .hp-chips {
+  margin-top: 12px;
+}
+.sc-hero .hp-facts-place {
+  margin-top: 18px;
+}
+
+.sc-stack {
+  position: relative;
+  width: 100%;
+  max-width: 540px;
+  margin-inline: auto;
+  aspect-ratio: 560 / 420;
+  pointer-events: none;
+}
+.sc-card {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: grid;
+  width: 88%;
+  aspect-ratio: 560 / 360;
+  grid-template-columns: 40% minmax(0, 1fr);
+  overflow: hidden;
+  border-radius: 12px;
+  background: #fbf4e6;
+  box-shadow: var(--hav-pass-shadow);
+  color: var(--hav-pin-ink);
+  container-type: inline-size;
+  word-break: keep-all;
+  transition:
+    transform 0.9s cubic-bezier(0.6, 0, 0.2, 1),
+    opacity 0.9s;
+  animation: sc-deal 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 0.15s both;
+}
+.sc-card[data-s="0"] {
+  z-index: 30;
+  transform: translate(6.8%, 30%) rotate(-1.5deg);
+}
+.sc-card[data-s="1"] {
+  z-index: 20;
+  transform: translate(4.5%, 6.6%) rotate(-5deg);
+}
+.sc-card[data-s="2"] {
+  z-index: 10;
+  transform: translate(13.6%, 0) rotate(7deg);
+}
+.sc-card[data-s="out"] {
+  z-index: 40;
+  opacity: 0;
+  transform: translate(-26%, 70%) rotate(-20deg);
+}
+/* 고른 엽서 — 넘기는 동안 맨 앞 바로 밑 같은 자리에 전환 없이 (탑승권 0393 과 같은 결) */
+.sc-card[data-s="next"] {
+  z-index: 25;
+  transform: translate(6.8%, 30%) rotate(-1.5deg);
+  transition: none;
+}
+.sc-card[data-s="in"] {
+  z-index: 0;
+  opacity: 0;
+  transform: translate(13.6%, -6%) rotate(12deg);
+  transition: none;
+}
+@keyframes sc-deal {
+  from {
+    translate: 20% -6%;
+    rotate: 10deg;
+  }
+}
+
+.sc-pic {
+  position: relative;
+  overflow: hidden;
+}
+.sc-art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.sc-art .sky {
+  fill: #f7c548;
+}
+.sc-art .sun {
+  fill: #fff6d6;
+}
+.sc-art .sea {
+  fill: #1f7a8c;
+}
+.sc-art .wave {
+  stroke: #ffffff;
+  stroke-opacity: 0.35;
+  stroke-width: 3;
+}
+.sc-art .sand {
+  fill: #f2dcae;
+}
+.sc-art .trunk,
+.sc-art .leaf {
+  fill: none;
+  stroke: #4a3220;
+  stroke-width: 7;
+  stroke-linecap: round;
+}
+.sc-art .leaf {
+  stroke: #1f5f3a;
+  stroke-width: 6;
+}
+.sc-art[data-art="DAD"] .sky {
+  fill: #ffb38a;
+}
+.sc-art[data-art="DAD"] .sea {
+  fill: #2a6f9e;
+}
+.sc-art[data-art="CEB"] .sky {
+  fill: #9fd6c1;
+}
+.sc-art[data-art="CEB"] .sea {
+  fill: #146b5a;
+}
+.sc-art[data-art="DPS"] .sky {
+  fill: #f29a76;
+}
+.sc-art[data-art="DPS"] .sea {
+  fill: #35597f;
+}
+.sc-art[data-art="KUL"] .sky {
+  fill: #b9c8f0;
+}
+.sc-art[data-art="KUL"] .sea {
+  fill: #2f5d6e;
+}
+.sc-art[data-art="SIN"] .sky {
+  fill: #f6d58a;
+}
+.sc-art[data-art="SIN"] .sea {
+  fill: #286a86;
+}
+/* 그림 위 공항 코드 — 어두운 띠를 깔아 대비를 지킴 */
+.sc-code {
+  position: absolute;
+  bottom: 4cqw;
+  left: 5cqw;
+  padding: 0 1.5cqw;
+  border-radius: 1cqw;
+  background: var(--hav-pin-ink);
+  color: #ffffff;
+  font-family: ui-monospace, "SF Mono", Menlo, monospace;
+  font-size: max(16px, 9cqw);
+  font-weight: 800;
+  line-height: 1.2;
+}
+
+.sc-txt {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  padding: 4.5cqw 4.5cqw 3cqw 5cqw;
+}
+.sc-city {
+  margin: 0;
+  padding-right: 17cqw;
+  font-family: var(--font-display);
+  font-size: max(13px, 5.2cqw);
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.02em;
+}
+.sc-to {
+  margin: 0.6cqw 0 0;
+  padding-right: 17cqw;
+  color: var(--hav-pin-line);
+  font-size: max(12px, 2.6cqw);
+  font-weight: 600;
+}
+.sc-stamp {
+  position: absolute;
+  top: 4cqw;
+  right: 3.5cqw;
+  display: grid;
+  min-width: 13cqw;
+  min-height: 15cqw;
+  place-content: center;
+  margin: 0;
+  padding: 2px;
+  border: max(1px, 0.5cqw) dashed var(--hav-pin-cheap);
+  border-radius: 1cqw;
+  color: var(--hav-pin-cheap);
+  font-size: max(12px, 2.6cqw);
+  font-weight: 800;
+  line-height: 1.25;
+  text-align: center;
+}
+.sc-stamp b {
+  font-size: max(12px, 3.6cqw);
+}
+.sc-mark {
+  position: absolute;
+  top: 14cqw;
+  right: 14cqw;
+  display: grid;
+  width: max(48px, 14cqw);
+  height: max(48px, 14cqw);
+  place-content: center;
+  border: 1px solid var(--hav-pass-dash);
+  border-radius: 50%;
+  color: var(--hav-pin-line);
+  font-size: max(12px, 2.1cqw);
+  font-weight: 700;
+  line-height: 1.2;
+  text-align: center;
+  transform: rotate(-14deg);
+}
+.sc-rows {
+  margin: auto 0 0;
+}
+.sc-rows div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 1.5cqw;
+  padding: 1.4cqw 0;
+  border-bottom: 1px dotted var(--hav-pass-dash);
+  white-space: nowrap;
+}
+.sc-rows dt {
+  color: var(--hav-pin-line);
+  font-size: max(12px, 2.9cqw);
+  font-weight: 600;
+}
+.sc-rows dd {
+  margin: 0;
+  font-size: max(13px, 4cqw);
+  font-weight: 800;
+  font-variant-numeric: tabular-nums;
+}
+
+/* 좁은 엽서 — 소인 · 한 줄 인사를 빼고 그림 칸을 줄여 글 자리를 확보 */
+@container (max-width: 380px) {
+  .sc-to,
+  .sc-mark {
+    display: none;
+  }
+}
+@media (max-width: 400px) {
+  .sc-card {
+    grid-template-columns: 30% minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 899px) {
+  .sc-stack {
+    margin-top: 26px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .sc-card {
+    animation: none;
+    transition: none;
+  }
+}
