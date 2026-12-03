@@ -160,7 +160,7 @@ describe("받지 못함 — 지어내지 않음 (R10)", () => {
     const r = await collectAirfare(m.store, { key: KEY, today: MON, fetcher: f.fetcher, now: NOW });
     expect(r.cities.find((c) => c.airport === "SIN")?.status).toBe("error");
     expect(r.cities.find((c) => c.airport === "JFK")?.status).toBe("error");
-    expect(r.cities.filter((c) => c.status === "ok")).toHaveLength(6);
+    expect(r.cities.filter((c) => c.status === "ok")).toHaveLength(14);
   });
   it("모두 실패하면 error · 던지지 않음 · 실행 기록 error · 저장 없음", async () => {
     const m = memoryStore();
