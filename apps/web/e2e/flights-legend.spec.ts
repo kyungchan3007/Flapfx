@@ -12,6 +12,7 @@ const open = async (page: Page, width = 1440) => {
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => document.fonts.ready);
   await tid(page, "airfare-section").scrollIntoViewIfNeeded();
+  await page.waitForTimeout(500); // 처음 등장 처리(띠 자리 잡기)가 끝난 뒤 누름
 };
 const needData = async (page: Page) => test.skip((await tid(page, "airfare-day").count()) === 0, "항공권 자료가 없는 빌드");
 const days = (page: Page) => tid(page, "airfare-day").evaluateAll((els) => els.map((e) => ({ depart: e.getAttribute("data-depart")!, price: Number(e.getAttribute("data-price")), tier: e.getAttribute("data-tier") })));
