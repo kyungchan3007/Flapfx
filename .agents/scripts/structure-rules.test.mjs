@@ -1,13 +1,13 @@
 // 작업 0452 R1 · R2 · R3 · R7 — 코드 구조 규칙 · node --test .agents/scripts/structure-rules.test.mjs
-// 약속: flatHook(경로) → 위반이면 참 · barrelOnly(경로, 글) → 위반이면 참 (경로는 저장소 기준 상대 경로)
+// 약속: flatHook(경로) → 위반이면 참 (경로는 저장소 기준 상대 경로)
 import assert from "node:assert/strict";
-import { execFileSync } from "node:child_process";
-import { existsSync, readFileSync } from "node:fs";
+import { execFileSync, spawnSync } from "node:child_process";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
-import { join } from "node:path";
+import { dirname, join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { barrelOnly, flatHook } from "./structure-rules.mjs";
+import { flatHook } from "./structure-rules.mjs";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
@@ -18,27 +18,56 @@ test("R2 hooks 바로 아래 use-* 는 막고 도메인 폴더는 통과", () =>
   for (const p of ["apps/web/src/hooks/home/use-a.ts", "apps/web/src/features/x/use-a.ts", "apps/web/src/hooks/helper.ts", "apps/web/src/webhooks/use-a.ts"]) assert.ok(!flatHook(p), p);
 });
 
-test("R3 다시 내보내기만 하는 index 는 막음 (주석 · 여러 줄 포함)", () => {
-  for (const text of ['export * from "./a";\n', "// 설명\nexport * from './a';\nexport * as b from './b';\n", 'export {\n  a,\n  b,\n} from "./a";\n', '/* x */\nexport type { A } from "./a";\nexport { default } from "./b";\n']) {
-    assert.ok(barrelOnly("packages/ui/src/lib/index.ts", text), text);
-    assert.ok(barrelOnly("apps/web/src/x/index.tsx", text), text);
+// R3 (12-03 12:28 바뀜) — barrel 은 허용 · 다시 내보내는 index 가 있으면 가장 가까운 package.json 에 sideEffects 가 있어야 함
+// 함수 이름에 기대지 않고 두 CLI(저장소 전체 검사 · 커밋 전 검사)로 확인
+const RE = 'export * from "./a";\n';
+function run(files) {
+  mkdirSync(join(ROOT, ".tmp"), { recursive: true });
+  const dir = mkdtempSync(join(ROOT, ".tmp", "barrel-"));
+  const env = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
+  try {
+    execFileSync("git", ["init", "-q"], { cwd: dir, env });
+    for (const [name, text] of Object.entries(files)) {
+      mkdirSync(dirname(join(dir, name)), { recursive: true });
+      writeFileSync(join(dir, name), text);
+    }
+    execFileSync("git", ["add", "-A", "-f"], { cwd: dir, env });
+    return ["structure-rules.mjs", "precommit-scan.mjs"].map((script) => {
+      const r = spawnSync("node", [join(ROOT, ".agents/scripts", script)], { cwd: dir, env, encoding: "utf8" });
+      return { script, status: r.status, out: r.stdout + r.stderr };
+    });
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+const pkg = (extra = {}) => JSON.stringify({ name: "p", ...extra });
+
+test("R3 barrel 이 있는 패키지에 sideEffects 가 없으면 막힘", () => {
+  for (const files of [
+    { "packages/p/package.json": pkg(), "packages/p/src/x/index.ts": RE },
+    { "apps/q/package.json": pkg(), "apps/q/src/index.tsx": "export { a } from './a';\n" },
+    // 가장 가까운 package.json 이 기준
+    { "package.json": pkg({ sideEffects: false }), "packages/p/package.json": pkg(), "packages/p/src/index.ts": RE },
+  ]) {
+    for (const r of run(files)) {
+      assert.notEqual(r.status, 0, `${r.script} ${Object.keys(files)}`);
+      assert.match(r.out, /sideEffects/, r.script);
+    }
   }
 });
 
-test("R3 코드가 있는 index · 다른 이름 · 앱 진입점은 통과", () => {
-  const re = 'export * from "./a";\n';
-  assert.ok(!barrelOnly("apps/web/src/x/index.ts", `${re}export const b = 1;\n`));
-  assert.ok(!barrelOnly("apps/web/src/x/index.ts", 'import { a } from "./a";\nexport default { fetch: a };\n'));
-  assert.ok(!barrelOnly("apps/web/src/x/barrel.ts", re));
-  assert.ok(!barrelOnly("apps/api/src/index.ts", re));
-  assert.ok(!barrelOnly("apps/web/worker/index.ts", re));
+test("R3 sideEffects 가 있으면 통과 (false · 목록) · barrel 이 없으면 없어도 통과", () => {
+  for (const files of [
+    { "packages/p/package.json": pkg({ sideEffects: false }), "packages/p/src/x/index.ts": RE },
+    { "packages/p/package.json": pkg({ sideEffects: ["**/*.css"] }), "packages/p/src/index.ts": RE },
+    { "packages/p/package.json": pkg(), "packages/p/src/index.ts": "export const a = 1;\n", "packages/p/src/barrel.ts": RE },
+  ]) for (const r of run(files)) assert.equal(r.status, 0, `${r.script} ${r.out}`);
 });
 
 test("R2 · R3 저장소 전체 위반 0건 · checks.sh 가 이 검사를 돌림", () => {
-  const files = execFileSync("git", ["ls-files", "-z", "apps", "packages"], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 }).split("\0").filter((f) => f && existsSync(join(ROOT, f)));
-  assert.deepEqual(files.filter((f) => flatHook(f)), []);
-  assert.deepEqual(files.filter((f) => /(^|\/)index\.tsx?$/.test(f) && barrelOnly(f, read(f))), []);
-  assert.match(read(".agents/checks.sh"), /structure-rules|test:harness/);
+  const r = spawnSync("node", [join(ROOT, ".agents/scripts/structure-rules.mjs")], { cwd: ROOT, encoding: "utf8" });
+  assert.equal(r.status, 0, r.stderr);
+  assert.match(read(".agents/checks.sh"), /structure-rules/);
 });
 
 // R1 — 각 설정이 파일에 실제로 적용하는 no-restricted-syntax 만 꺼내 돌림

@@ -90,7 +90,7 @@ test("CLI: 스테이징한 내용만 검사 — 비밀값 · PC 경로 · .env �
   }
 });
 
-test("0452 CLI: 평평한 hooks · barrel index · 직접 쓴 색은 커밋 전에 막음", () => {
+test("0452 CLI: 평평한 hooks · 직접 쓴 색은 커밋 전에 막음", () => {
   const dir = tmp("rule-");
   const git = (...a) => execFileSync("git", a, { cwd: dir, env: cleanEnv, stdio: "pipe" });
   const stage = (name, text) => {
@@ -102,7 +102,7 @@ test("0452 CLI: 평평한 hooks · barrel index · 직접 쓴 색은 커밋 전�
   };
   try {
     git("init", "-q");
-    for (const [name, text] of [["apps/web/src/hooks/use-a.ts", "export const a = 1;\n"], ["apps/web/src/x/index.ts", 'export * from "./a";\n'], ["apps/web/src/x/a.css", ".a { color: #123456; }\n"]]) {
+    for (const [name, text] of [["apps/web/src/hooks/use-a.ts", "export const a = 1;\n"], ["apps/web/src/x/a.css", ".a { color: #123456; }\n"]]) {
       const r = stage(name, text);
       assert.notEqual(r.status, 0, name);
       assert.ok((r.stdout + r.stderr).includes(name), name);
