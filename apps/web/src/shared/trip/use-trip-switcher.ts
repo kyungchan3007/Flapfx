@@ -8,13 +8,13 @@ import { type ChangeEvent, type KeyboardEvent, useId, useState } from "react";
 import { trackClick } from "@/shared/seo/track-click";
 import { usePickedTrip } from "./use-picked-trip";
 
-/** accepts 를 주면 그 곳들만 제안(작업 0436 · 동남아 여섯 도시) — 렌더마다 같은 판정이어야 함 */
-export function useTripSwitcher(accepts?: (hit: DestinationHit) => boolean) {
+/** find 를 주면 그 함수가 제안을 만듦(작업 0436 · 0437 · 12월 동남아) — 렌더마다 같은 결과여야 함 */
+export function useTripSwitcher(find: (query: string) => DestinationHit[] = searchDestinations) {
   const picked = usePickedTrip();
   const uid = useId();
   const [query, setQuery] = useState("");
   const [active, setActive] = useState(-1);
-  const hits: DestinationHit[] = accepts ? searchDestinations(query, Number.MAX_SAFE_INTEGER).filter(accepts) : searchDestinations(query);
+  const hits = find(query);
   const expanded = hits.length > 0;
   const empty = query.trim() !== "" && hits.length === 0;
   const ids = { list: `${uid}-list`, option: (i: number) => `${uid}-opt-${i}` };
