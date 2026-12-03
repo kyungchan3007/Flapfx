@@ -1,6 +1,6 @@
 // 작업 0380 — hero 새 문구 · 입력창 · 칩 e2e (테스트 먼저 · 구현 전에는 FAIL 이 정상) · 0347 의 옛 안내 줄(hero-guide · hero-free) 검사는 새 문구로 바꿈
 //   builder 가 다는 표시(data-testid) — 홈 hero(home-hero) 안: hero-lede(한 줄 "항공료가 … 가장 낮은 달입니다.") · hero-tag(꼬리표 "통계청 국제항공료 지수") · hero-sub(입력창 아래 작은 줄)
-//     hero-search(입력창 · role combobox · 자리 글 "어디로 가세요? 도시 · 나라") · hero-go(버튼 "보기") · hero-chip(칩 넷 · 글 도쿄 방콕 다낭 파리 · 국기 이모지 허용)
+//     hero-search(입력창 · role combobox · 자리 글 "도시 · 나라 검색") · hero-go(버튼 "보기") · hero-chip(칩 넷 · 글 도쿄 방콕 다낭 파리 · 국기 이모지 허용)
 //   작업 0384: 아래 예전 탑승권 카드(ticket · flap-board · trip-switcher · 카드 검색 칸 · picked-country-link)는 지워짐 — 카드 검사는 뺐고 hero 입력창 · 칩이 같은 저장 값(flapfx:picked)을 씀
 //   제목 위 작은 라벨 "여행 타이밍" 은 새 hero 에 없음(시안 · prd 에 없음) — 이 라벨을 보던 검사는 지웠다
 // (아래는 작업 0347 때 머리 주석 · 카드 쪽 표시는 그대로)
@@ -85,8 +85,8 @@ test.describe("예전 탑승권 카드 없음 (작업 0384)", () => {
 test.describe("hero 입력창 · 칩 (작업 0380 · 새 문구)", () => {
   test("입력창 자리 글 · 버튼 · 칩 넷(도쿄 · 방콕 · 다낭 · 파리)", async ({ page }) => {
     await page.goto("/");
-    await expect(heroSearch(page)).toHaveAttribute("placeholder", "어디로 가세요? 도시 · 나라");
-    await expect(heroSearch(page)).toHaveAttribute("aria-label", "어디로 가세요? 도시 · 나라");
+    await expect(heroSearch(page)).toHaveAttribute("placeholder", "도시 · 나라 검색");
+    await expect(heroSearch(page)).toHaveAttribute("aria-label", "도시 · 나라 검색");
     await expect(tid(page, "hero-go")).toHaveText("보기");
     await expect(tid(page, "hero-chip")).toHaveCount(4);
     const names = await tid(page, "hero-chip").allInnerTexts();
