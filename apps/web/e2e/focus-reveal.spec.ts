@@ -13,6 +13,7 @@ const open = async (page: Page, path: string) => {
   await page.goto(path);
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => document.fonts.ready);
+  await page.waitForTimeout(1200); // 첫 화면 로드 모션(hero hp-rise · 0.7초)은 이 작업 대상(화면에 들어올 때) 밖
 };
 /** Tab 으로 한 바퀴 — 초점이 간 순간 조상까지 곱한 투명도가 1 이 아닌 것 */
 const walk = async (page: Page) => {
