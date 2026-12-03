@@ -41,7 +41,7 @@
 - apps/web/src/features/home/home.tsx
 - apps/web/src/app/layout.tsx (첫 그림 전 기간 스크립트를 새 판정으로)
 - apps/web/src/app/page.tsx (넘길 값이 늘면)
-- packages/ui/src/tokens.css (새 색 없음 · 대비 측정에 필요한 기존 토큰 확인만 · 바꾸면 이유 기록)
+- packages/ui/src/tokens.css (새 토큰 `--hav-postcard-paper` 하나 · 사용자 지시 12-03)
 - .changeset/*.md (운영 화면 변경 기록 한 줄)
 - 테스트(test): apps/web/src/features/home/carousel/carousel.test.ts · apps/web/src/features/home/dec-sea/*.test.ts · packages/ui/src/lib/color/contrast.test.ts · apps/web/e2e/home-carousel.spec.ts · apps/web/e2e/home-sea.spec.ts(새) · apps/web/e2e/fixtures/** · .agents/e2e-map.json
 - .agents/specs/0436-hero-sea/** · .agents/orchestration/TASKS.md
@@ -68,6 +68,7 @@
 <!-- 구현하며 바뀐 결정과 이유 (끝나고 채움) -->
 - C 엽서 묶음은 자동 넘김 없음(캐러셀 7초 넘김과 겹침 방지 · 시안대로) · 처음 방콕 · 고른 곳 배지 처음부터 · 검색 제안은 동남아 여섯 도시만 (builder 제안 · lead 확정 12-03)
 - 블프 장이 빠져 page.tsx 의 관세청 customs 받기가 쓰이지 않음 · 블프 정리 작업 때 함께 지움(이번 범위 밖)
+- 사용자 지시(12-03 · claude-desktop 경유): sea.css 노랑 → `var(--hav-accent)` · 엽서 종이 바탕 → 새 토큰 `--hav-postcard-paper` · 그 위 글자 대비 4.5 이상을 contrast.test.ts 에 · 날색 예외는 엽서 풍경 그림 색만
 - A 제목 "물가는 한국의 절반." 은 작업서 고정 문구(받은 값으로 계산하지 않음) · 사용자 확인 필요 항목으로 PR 에 적음
 
 ## 단위 테스트 이름 (test 제안 · lead 확정 12-03)
