@@ -28,7 +28,8 @@ export function useCityChips(airports: string[], selected: string, choose: (airp
     read();
     const watch = new ResizeObserver(read);
     watch.observe(root);
-    watch.observe(measure);
+    // 글꼴이 늦게 오면 칩 폭이 바뀜
+    Array.from(measure.children, (el) => watch.observe(el, { box: "border-box" }));
     return () => watch.disconnect();
   }, [narrow]);
 

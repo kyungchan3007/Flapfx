@@ -17,7 +17,8 @@
 .af-panel[hidden]{display:none}
 .af-group{display:flex;flex-wrap:wrap;gap:8px}
 .af .af-group p{width:100%;font-size:13px;font-weight:700;color:var(--sub)}
-.af-measure{position:absolute;top:0;left:0;width:max-content;flex-wrap:nowrap;visibility:hidden;pointer-events:none}
+/* 재기 줄 — 크기 0 상자에 잘라 넣어 페이지 가로 넘침을 만들지 않음 (칩 폭은 flex:none 이라 그대로 잼) */
+.af-measure{position:absolute;top:0;left:0;width:0;height:0;overflow:hidden;flex-wrap:nowrap;visibility:hidden;pointer-events:none}
 .af-chips button,.af-chip-m{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:7px 15px 7px 10px;border-radius:999px;border:2px solid var(--line);background:var(--hav-foam);font-weight:700;font-size:15px;transition:background .25s,color .25s,border-color .25s}
 .af-chips button,.af-chip-m{flex:none;white-space:nowrap}
 .af-panel button{min-height:44px;box-sizing:border-box}
