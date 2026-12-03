@@ -14,3 +14,9 @@
   --font-ibm-plex-sans-kr: "IBM Plex Sans KR";
   --font-adm-mono: "IBM Plex Mono";
 }
+
+/* 바탕 · 글자색은 사이트 layout 의 body(bg-surface text-fg)와 같게 */
+body {
+  background: var(--hav-surface);
+  color: var(--hav-fg);
+}
