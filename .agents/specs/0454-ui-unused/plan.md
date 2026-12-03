@@ -39,7 +39,7 @@
 - typecheck · lint · 단위 · 운영 · 어드민 빌드 · 번들에서 빠진 것 기록 · 화면 변화 없음 · gate
 
 ## 계획 밖 변경 이유
-- 바뀐 파일 16개(Quick 기준 10 넘음): 부품 · 전용 lib · 테스트 지우기뿐이라 Quick 유지
+- 바뀐 파일 24개(Quick 기준 10 넘음): 부품 · 전용 lib · 테스트 지우기와 의존성 빼기뿐이라 Quick 유지
 
 ## 확인 기록 (test · dce8219a)
 - typecheck · lint · test 18/18(ui 304 · web 1158) · node 235/235 · 웹 · 어드민 build
@@ -49,3 +49,9 @@
 - 결과(builder): plane.tsx · stage.tsx · lib/plane(+테스트) 지움 · packages/ui 의 three · @react-three/fiber · drei · @types/three 와 exports `./three/*` 두 줄 뺌 · kept-parts 는 dirs · files 모두 빈 목록 · apps/web 의 three 는 그대로
 - plane.tsx · scene/stage.tsx · three/lib/plane(+테스트) 도 지움 · three/ 가 비면 kept-parts.json dirs 에서도 뺌
 - 의존성: `three` 는 apps/web intro scene 이 씀 → apps/web 쪽은 그대로 · packages/ui 의 three · @react-three/* 는 다른 곳이 안 쓰면 packages/ui/package.json 에서 뺌 (package-lock.json 바뀜 · 보호)
+- plane.glb 는 지우지 않음: 인트로 비행기가 씀(packages/shared domain/travel.ts:191 · intro scene.ts:470) · lead 가 검색 결과를 앞 10줄만 보고 참조 0 으로 잘못 판단 → builder 가 바로잡음
+
+## 확인 기록 (test · 22769f60 · 추가 삭제 뒤)
+- typecheck · lint · test 18/18(ui 280 · web 1156) · node 235/235 · 웹 · 어드민 build
+- develop 대비 JS 같음 · 웹 CSS 는 안 쓰는 .blur 규칙 1개(212B) 빠짐 · 어드민 CSS 같음
+- 인트로(1280 · 1440): canvas 1 · /models/plane.glb 200 · 오류 없음 · 캡처 같음
