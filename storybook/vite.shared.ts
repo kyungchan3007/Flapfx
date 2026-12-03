@@ -17,6 +17,7 @@ export const sharedConfig: InlineConfig = {
     alias: [
       ...sharedAlias,
       { find: /^@hav\/ui\/tokens\.css$/, replacement: repo("packages/ui/src/tokens.css") },
+      { find: /^@hav\/ui\/styles\/(.*)$/, replacement: `${repo("packages/ui/src/styles")}/$1` },
       { find: /^@hav\/ui\/contrast$/, replacement: repo("packages/ui/src/lib/contrast.ts") },
       { find: /^@hav\/ui\/chart$/, replacement: repo("packages/ui/src/lib/chart.ts") },
       { find: /^@hav\/ui\/(lib|hooks)\/(.*)$/, replacement: `${repo("packages/ui/src")}/$1/$2` },
