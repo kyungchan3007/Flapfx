@@ -44,7 +44,7 @@ export function SidePanel({ panelRef, backdropRef, onClose, onKeyDown, labelledB
   }
   return createPortal(
     <>
-      {backdrop && <div ref={backdropRef} data-testid={backdropTestId} onClick={onClose} className="fixed inset-0 z-[70] bg-[#0f1432]/45" />}
+      {backdrop && <div ref={backdropRef} data-testid={backdropTestId} onClick={onClose} className="fixed inset-0 z-[70] bg-scrim/45" />}
       <aside
         ref={panelRef}
         role="dialog"

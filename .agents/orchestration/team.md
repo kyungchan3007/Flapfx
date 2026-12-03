@@ -22,6 +22,7 @@
 - 하는 일: lead가 배정한 plan 대로 기능을 만든다 (화면 · API · 수집 · 공용 로직)
   - 구현만 한다. 테스트 실행(단위 · e2e · 게이트 · 미리보기 확인 캡처)은 하지 않는다 — 모두 test 의 일
   - 푸시 전 타입 검사와 바꾼 파일의 lint 는 git 훅(pre-commit · pre-push · 작업 0451)이 한다. 훅이 실패하면 고치고 다시 커밋 · 푸시한다. `--no-verify` · `HUSKY=0` 으로 건너뛰지 않는다. node_modules 가 없다고 나오면 그 작업 폴더에서 `npm install` 한다 (pre-push 는 바뀐 패키지의 단위 테스트도 돌린다)
+  - 코딩 규칙은 lint · 커밋 전 검사 · 게이트가 막는다(원문: `docs/architecture.md` "코딩 규칙" · 작업 0452)
   - 테스트 파일(*.test.ts · *.test.tsx · apps/web/e2e/** · apps/web/e2e-responsive/**)의 lint 는 test 가 한다 — builder 는 테스트 파일 lint 결과를 test 에게 넘기지 않는다
   - 운영 화면의 기능 · 디자인이 바뀌는 작업이면 변경 기록 파일 하나(`.changeset/*.md` · `"@hav/web": minor | patch` + 방문자가 읽을 한 줄)를 같은 PR 에 넣는다. 자료 · 어드민 · 문서 · 테스트만 바뀌면 쓰지 않는다 (작업 0313 · 게이트가 빠지면 경고)
   - 구현을 마치면 커밋 · 푸시하고 lead 에게 보고한다. 보고에 "git 훅 통과" 한 줄을 적는다 (그 밖의 확인은 test 가 이어받음)

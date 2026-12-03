@@ -74,7 +74,7 @@ export function MonthBars({ bars, ticks, aria, highText, lowText }: { bars: Mont
     const oy = by + th + tail;
     return (
       <g key={kind} data-testid="year-tag" data-kind={kind} data-reveal={rv(span(ms, hiAt + 260 + k * 120, 480))} opacity={e > 0 ? 1 : 0} transform={`translate(${ox} ${oy}) scale(${Math.max(0.0001, e)}) translate(${-ox} ${-oy})`} filter={`url(#${uid}s${kind})`}>
-        {oy < top - 8 && <line x1={cx} x2={cx} y1={oy} y2={top - 4} stroke={kind === "high" ? "var(--hav-pin-expensive)" : "#b8901f"} strokeWidth={1.6} strokeDasharray="3 3" />}
+        {oy < top - 8 && <line x1={cx} x2={cx} y1={oy} y2={top - 4} stroke={kind === "high" ? "var(--hav-pin-expensive)" : "var(--hav-sun-deep)"} strokeWidth={1.6} strokeDasharray="3 3" />}
         <rect x={bx} y={by} width={tw} height={th} rx={th / 2} fill={color} />
         <path d={`M${cx - 6},${by + th - 1} L${cx},${by + th + tail} L${cx + 6},${by + th - 1}Z`} fill={color} />
         <text x={bx + tw / 2} y={by + th / 2 + 4.3} textAnchor="middle" fontSize={12} fontWeight={700} fill={ink} className="font-sans">
@@ -113,7 +113,7 @@ export function MonthBars({ bars, ticks, aria, highText, lowText }: { bars: Mont
             <feDropShadow dx={0} dy={4} stdDeviation={4} floodColor="var(--hav-pin-expensive)" floodOpacity={0.32} />
           </filter>
           <filter id={`${uid}slow`} x="-30%" y="-30%" width="160%" height="160%">
-            <feDropShadow dx={0} dy={4} stdDeviation={4} floodColor="#b8901f" floodOpacity={0.32} />
+            <feDropShadow dx={0} dy={4} stdDeviation={4} floodColor="var(--hav-sun-deep)" floodOpacity={0.32} />
           </filter>
         </defs>
 

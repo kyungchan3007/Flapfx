@@ -90,6 +90,29 @@ test("CLI: 스테이징한 내용만 검사 — 비밀값 · PC 경로 · .env �
   }
 });
 
+test("0452 CLI: 평평한 hooks · 직접 쓴 색은 커밋 전에 막음", () => {
+  const dir = tmp("rule-");
+  const git = (...a) => execFileSync("git", a, { cwd: dir, env: cleanEnv, stdio: "pipe" });
+  const stage = (name, text) => {
+    git("rm", "-rfq", "--cached", "--ignore-unmatch", ".");
+    mkdirSync(join(dir, name, ".."), { recursive: true });
+    writeFileSync(join(dir, name), text);
+    git("add", "-f", name);
+    return spawnSync("node", [SCRIPT], { cwd: dir, env: cleanEnv, encoding: "utf8" });
+  };
+  try {
+    git("init", "-q");
+    for (const [name, text] of [["apps/web/src/hooks/use-a.ts", "export const a = 1;\n"], ["apps/web/src/x/a.css", ".a { color: #123456; }\n"]]) {
+      const r = stage(name, text);
+      assert.notEqual(r.status, 0, name);
+      assert.ok((r.stdout + r.stderr).includes(name), name);
+    }
+    for (const [name, text] of [["apps/web/src/hooks/home/use-a.ts", "export const a = 1;\n"], ["apps/web/src/x/index.ts", "export const a = 1;\n"], ["apps/web/src/x/a.css", ".a { color: var(--a); }\n"]]) assert.equal(stage(name, text).status, 0, name);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 test("저장소 전체(추적 파일) 검사 0건", () => {
   const files = execFileSync("git", ["ls-files", "-z"], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 }).split("\0").filter(Boolean);
   const hits = [];
@@ -149,6 +172,16 @@ test("R5 Claude Code 훅이 우회를 막음", () => {
     "export HUSKY=0 && git push",
     'git add a && git commit --no-verify -m "x"',
     "git -C apps/web commit --no-verify -m x",
+    // 0452 R6
+    "git config core.hooksPath /dev/null",
+    "git config core.hookspath .x",
+    "git config --local core.hooksPath .x",
+    "git config --global core.hooksPath /dev/null",
+    "git config --unset core.hooksPath",
+    "git config unset core.hooksPath",
+    "git config set core.hooksPath .x",
+    "git -C apps/web config core.hooksPath .x",
+    "git -c core.hooksPath=/dev/null commit -m x",
   ]) assert.ok(blocked(c), c);
 });
 
@@ -160,6 +193,9 @@ test("R5 정상 명령은 통과", () => {
     "git push origin HEAD:task/0451-husky-hooks",
     "git push -n",
     "git log -n 5",
+    "git config core.hooksPath",
+    "git config --get core.hooksPath",
+    "git config user.name x",
     'grep -rn "HUSKY=0" .agents',
     "git commit -F - <<'EOF'\n작업 0451: x\n\ngit push --no-verify 막기\nEOF",
   ]) assert.ok(!blocked(c), c);

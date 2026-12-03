@@ -4,13 +4,19 @@
 //   3) 훅 · lib 는 묶음 폴더에 · 한 폴더에 훅 4개까지 · lib 는 React 를 가져오지 않음
 //   4) 이 사이트 도메인(여행지 · 통화 · 판정)을 아는 부품은 두지 않음 — 운영만 쓰면 apps/web/src/shared/<도메인>
 //   보관(three/** · motion/lazy-near): 3D 비행기 부품은 "부품 파일은 그대로 둔다"는 예전 결정으로 남김 — 쓰는 곳이 없어 검사에서 뺌
+import kept from "@hav/config/kept-parts.json";
 import { readFileSync, readdirSync } from "node:fs";
 import { dirname, join, relative, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const SRC = resolve(__dirname);
 const rel = (f: string) => relative(SRC, f);
-const KEPT = (f: string) => rel(f).startsWith("three/") || rel(f) === "components/motion/lazy-near.tsx";
+// 보관 목록은 ESLint · 색 검사와 같은 곳(@hav/config/kept-parts.json · 저장소 기준 경로 · 작업 0452)
+const REPO = resolve(SRC, "../../..");
+const KEPT = (f: string) => {
+  const p = relative(REPO, f);
+  return kept.dirs.some((d) => p.startsWith(d)) || kept.files.includes(p);
+};
 /** 그리기 안에 좌표 계산(말풍선 · 꼬리표 비킴 · 막대 튐)이 남은 SVG 그래프 — 배치 묶음은 lib/chart 로 옮겼고 나머지는 다음 작업 */
 const LOGIC_LATER = new Set(["components/data/line-chart.tsx", "components/data/month-bars.tsx"]);
 

@@ -115,6 +115,13 @@
   --hav-pin-line: #4a5a8c;
   /* 해 노랑 도형 — 하늘 종이 위에서는 글자로 쓰지 않음 (대비 부족) · 가장 싼 달 점 · 도장 바탕 */
   --hav-sun: #f7c548;
+  /* 해 노랑 꼬리표의 글 · 바탕 · 테두리 · 그래프 낮은 달 선 · 그림자 (작업 0452 · 예전엔 부품에 값으로) */
+  --hav-sun-ink: #7a5600;
+  --hav-sun-wash: #fff7dd;
+  --hav-sun-line: #f2db98;
+  --hav-sun-deep: #b8901f;
+  /* 옆 패널 뒤 가림막 */
+  --hav-scrim: #0f1432;
   /* 인트로 창문 — 덧문 줄무늬 밝은 회색 · 하늘 그림(3D 장면 · 단순 화면)의 위쪽 하늘색 · 가운데 하늘색 (작업 0215 · 예전엔 화면 코드에 값으로 적혀 있었음) */
   --hav-window-shade: #f4f6f8;
   --hav-sky-top: #afd4e6;
@@ -205,6 +212,7 @@
   --color-expensive: var(--hav-expensive);
   --color-expensive-shape: var(--hav-expensive-shape);
   --color-sun: var(--hav-sun);
+  --color-scrim: var(--hav-scrim);
   --color-flap-cell: var(--hav-flap-cell);
   --color-line: var(--hav-line);
   --color-field-line: var(--hav-field-line);
