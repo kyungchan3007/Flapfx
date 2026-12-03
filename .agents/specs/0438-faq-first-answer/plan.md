@@ -19,6 +19,11 @@
 - .agents/specs/0438-faq-first-answer/** · .agents/orchestration/TASKS.md
 
 ## 계획 밖 변경 이유
+- packages/ui/src/components/data/faq-list.tsx: 자주 묻는 질문을 그리는 공용 부품 · 첫 답을 결론 + 근거 목록(ul)으로 그리는 answer 옵션만 더함 · 나라 페이지 등 기본 동작 그대로 (builder 알림 · lead 승인 12-03)
+
+## 계획과 달라진 점
+- 단위가 1이 아닌 통화(엔 등)는 근거 줄에 단위를 붙임 "오늘 100엔 846.76원" (builder 가정 · lead 받음)
+- detail-faq 의 내부 용어(pinBasis "하위 10% · 낮음") 쓰지 않음
 
 ## 완료 기준
 - [ ] PR 최신 커밋 CI gate PASS
