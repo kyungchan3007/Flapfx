@@ -3,7 +3,7 @@
 // 가짜 값은 조각을 이어 붙여 만든다 (이 파일이 검사 · 비밀 탐지에 걸리지 않게)
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -204,4 +204,65 @@ test("R5 정상 명령은 통과", () => {
 test("R6 팀 규칙에 훅 안내", () => {
   for (const f of [".agents/orchestration/team.md", "rigs/hav/rig.template.yaml"]) assert.match(read(f), /pre-(commit|push)/, f);
   // README 는 "개발 명령 절이 있으면" 한 줄 — 지금 그 절이 없어 확인 대상 아님
+});
+
+// 0455 R6 · R7 — 스토리 색 값은 커밋 전에 막고, 푸시 전 검사는 storybook/ 만 바뀐 푸시를 건너뜀
+test("0455 CLI: 색 값을 쓴 스토리는 커밋 전에 막음 · 토큰 스토리는 통과", () => {
+  const dir = tmp("story-");
+  const git = (...a) => execFileSync("git", a, { cwd: dir, env: cleanEnv, stdio: "pipe" });
+  const name = "storybook/ui/stories/data/a.stories.tsx";
+  const stage = (text) => {
+    git("rm", "-rfq", "--cached", "--ignore-unmatch", ".");
+    mkdirSync(join(dir, name, ".."), { recursive: true });
+    writeFileSync(join(dir, name), text);
+    git("add", "-f", name);
+    return spawnSync("node", [SCRIPT], { cwd: dir, env: cleanEnv, encoding: "utf8" });
+  };
+  try {
+    git("init", "-q");
+    const bad = stage('export const A = { args: { color: "#123456" } };\n');
+    assert.notEqual(bad.status, 0);
+    assert.ok((bad.stdout + bad.stderr).includes(name));
+    assert.equal(stage('export const A = { args: { color: "var(--hav-sun)" } };\n').status, 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+/** 진짜 pre-push 를 임시 저장소에서 돌림 — turbo 는 불렸는지만 남기는 가짜 */
+function prePush(files) {
+  const dir = tmp("push-");
+  const git = (...a) => execFileSync("git", a, { cwd: dir, env: cleanEnv, encoding: "utf8", stdio: "pipe" }).trim();
+  const put = (f, text) => {
+    mkdirSync(join(dir, f, ".."), { recursive: true });
+    writeFileSync(join(dir, f), text);
+  };
+  try {
+    git("init", "-q");
+    git("config", "user.email", "t@t");
+    git("config", "user.name", "t");
+    git("config", "core.hooksPath", "/dev/null");
+    put("a.txt", "a\n");
+    git("add", "a.txt");
+    git("commit", "-qm", "base");
+    git("update-ref", "refs/remotes/origin/develop", "HEAD");
+    for (const f of files) put(f, "x\n");
+    git("add", "-A", "-f", ...files);
+    git("commit", "-qm", "change");
+    put("node_modules/.bin/turbo", '#!/bin/sh\necho turbo-called > turbo.log\n');
+    chmodSync(join(dir, "node_modules/.bin/turbo"), 0o755);
+    const r = spawnSync("sh", [join(ROOT, ".husky/pre-push")], { cwd: dir, env: cleanEnv, encoding: "utf8", input: `refs/heads/x ${git("rev-parse", "HEAD")} refs/heads/x ${"0".repeat(40)}\n` });
+    return { status: r.status, ran: existsSync(join(dir, "turbo.log")), out: r.stdout + r.stderr };
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+}
+
+test("0455 푸시 전: storybook/ 만(문서 포함) 바뀌면 건너뜀 · 코드가 섞이면 검사", () => {
+  for (const files of [["storybook/ui/stories/a.stories.tsx", "storybook/package.json", "storybook/package-lock.json"], ["storybook/ui/.storybook/main.ts", "docs/a.md"]]) {
+    const r = prePush(files);
+    assert.equal(r.status, 0, r.out);
+    assert.equal(r.ran, false, `${files} 인데 turbo 실행`);
+  }
+  for (const files of [["storybook/ui/stories/a.stories.tsx", "apps/web/src/a.ts"], ["apps/web/src/storybook/a.ts"]]) assert.equal(prePush(files).ran, true, `${files}`);
 });
