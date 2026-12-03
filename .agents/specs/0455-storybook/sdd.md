@@ -12,6 +12,12 @@
 - 커밋 전: lint-staged 에 `storybook/**/*.{ts,tsx}` → storybook 폴더 eslint 설정(루트 공용 규칙 조각 재사용)
 - 푸시 전: 바뀐 파일이 `storybook/**` 뿐이면 건너뜀 · 아니면 기존대로(turbo 는 storybook 을 모름)
 
+## PR 2 결정 (lead)
+- Next 의존(`next/link` · `next/navigation`): `@storybook/nextjs-vite` 대신 Vite 별칭으로 가벼운 가짜(`storybook/web/mocks/` · Link → a · 주소 훅 → 고정 값) · 세 스토리북이 같은 react-vite 틀 유지 · 설치 한 벌 늘지 않음
+- `seo/analytics-script.tsx` · `seo/json-ld.tsx`: 화면 없음 → 스토리 대상 아님 · 13개
+- 운영 테마: `apps/web` 전역 스타일(globals.css) · Pretendard · 어드민: `.adm` 틀 · admin.css · admin-colors.css · IBM Plex
+- 데이터 묶인 부품은 스토리 안 가짜 값(args)으로 · 실제 API 호출 없음
+
 ## 대안 · 트레이드오프
 - 패키지 안 `.storybook`: 루트 lockfile 바뀜 → #550 결정대로 `storybook/`
 - Chromatic: 유료 · 쓰지 않음
