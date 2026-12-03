@@ -53,7 +53,7 @@ export function AdminShell({ brand, pages, reachable = pages, page, site, childr
             <b>{brand}</b>
             <span>어드민</span>
           </a>
-          <button type="button" className="adm-find" onClick={pal.show} aria-label={`찾기 (${mod})`}>
+          <button type="button" className="adm-find" onClick={pal.show}>
             <IconSearch />
             찾기
             <kbd>{kbdText(mod)}</kbd>
