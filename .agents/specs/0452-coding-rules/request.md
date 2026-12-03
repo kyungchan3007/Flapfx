@@ -72,3 +72,6 @@
 
 ## 추가 (12-03 12:07 · claude-desktop)
 - 품질 장치 묶음 이슈 #570 · ② PR 본문에 "Refs #570" · 끝나면 #570 체크 갱신 · ③ 중복 코드 기록 이슈는 ③ 때 따로 만들고 #570 에 링크
+
+## 추가 (12-03 12:28 · claude-desktop 경유 사용자 지적 · 그대로)
+- "#571 머지 보류 · barrel 규칙 고쳐 주세요(사용자 지적 · 기준 저장소 frontend-architecture #61 · 0042 결론). barrel 은 무조건 금지가 아님: 배포 결과물 차이는 거의 없고(10~35B), 문제는 불러올 때 실행되는 부수 효과 모듈(차트 등록 등)인데 package.json sideEffects 지정으로 해결됨 · 현업도 종류별 · 앱 공통 · 메뉴별 index.ts 사용. 고칠 것: 1) '다시 내보내기만 하는 index 금지' 규칙 빼기 2) 대신 index 로 모아 내보내는 패키지는 package.json 에 sideEffects 가 있는지 검사(없으면 막음) 3) 작업서 · sdd · docs/architecture.md 코딩 규칙 절 문구도 같이."

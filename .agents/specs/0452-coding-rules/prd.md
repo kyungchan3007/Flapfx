@@ -9,7 +9,7 @@
 ## 요구사항
 - R1 tsx 로직 금지: 모든 앱 · 패키지 `*.tsx` 에서 React 기본 훅(useState · useEffect · useLayoutEffect · useReducer · useMemo · useCallback · useRef · useSyncExternalStore · useTransition · useDeferredValue) · `fetch` 직접 호출 금지(`React.useX` 포함) · 커스텀 훅 허용 · 테스트 · stories 예외 · 한국어 메시지 · 공용 조각 하나를 세 설정이 씀
 - R2 hooks 평평하게 금지: `hooks/` 바로 아래 `use-*.ts(x)` 금지 → `hooks/<도메인>/` · 커밋 전 + CI
-- R3 barrel 금지: 다시 내보내기만 하는 `index.ts(x)` 금지 · 앱 진입점 예외 목록 · 커밋 전 + CI
+- R3 barrel 은 허용(12-03 12:28 사용자 지적 · frontend-architecture #61): 다시 내보내기 `index.ts(x)` 가 있는 패키지는 가장 가까운 package.json 에 `sideEffects` 필드가 있어야 함(없으면 막음) · 커밋 전 + CI
 - R4 색 토큰: `apps/web/src` · `apps/admin/src` · `packages/ui/src` 의 `*.{ts,tsx,css}`(테스트 제외) 모든 hex · rgb(a) · hsl(a) 금지 · 예외는 `tokens.css` · 이유 붙은 목록(일러스트 그림 색은 파일 · 선택자 단위) · 커밋 전엔 바뀐 파일만
 - R5 지금 위반: 1 · 2 · 3 은 0건 확인 뒤 바로 막음 · 4 는 10 파일 하나씩 토큰으로 바꾸거나 이유 붙은 예외로 · 기존 위반 목록(baseline) 없음이 목표 · 남기면 그 목록은 보호 파일
 - R6 Claude Code 훅에서 `git config core.hooksPath` 바꾸기(설정 · 해제) 막기
