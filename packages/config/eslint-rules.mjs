@@ -1,9 +1,11 @@
 // 코딩 규칙 조각 (작업 0452) — apps/web · apps/admin · 공용 설정(eslint.mjs)이 함께 씀 · 규칙 원문: docs/architecture.md "코딩 규칙"
+import kept from "./kept-parts.json" with { type: "json" };
+
 const HOOKS = "/^(useState|useEffect|useLayoutEffect|useReducer|useMemo|useCallback|useRef|useSyncExternalStore|useTransition|useDeferredValue)$/";
 const message = "tsx 에는 로직을 두지 않습니다 · 커스텀 훅(use-*.ts)으로 옮기세요";
 
-// 쓰는 곳 없는 보관 부품 — "부품 파일은 그대로 둔다"는 예전 결정 (packages/ui/src/role-boundary.test.ts 6 · 13행과 같은 목록)
-const KEPT = ["**/src/three/**", "**/src/components/motion/lazy-near.tsx"];
+// 쓰는 곳 없는 보관 부품 — 목록은 kept-parts.json 한 곳 (role-boundary.test · raw-color.mjs 와 같이 씀)
+const KEPT = [...kept.dirs.map((d) => `**/${d.replace("packages/ui/", "")}**`), ...kept.files.map((f) => `**/${f.replace("packages/ui/", "")}`)];
 
 export const noLogicInTsx = {
   files: ["**/*.tsx"],

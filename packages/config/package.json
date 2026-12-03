@@ -6,7 +6,8 @@
     "./tsconfig/base.json": "./tsconfig/base.json",
     "./tsconfig/nextjs.json": "./tsconfig/nextjs.json",
     "./eslint": "./eslint.mjs",
-    "./eslint-rules": "./eslint-rules.mjs"
+    "./eslint-rules": "./eslint-rules.mjs",
+    "./kept-parts.json": "./kept-parts.json"
   },
   "type": "module",
   "dependencies": {

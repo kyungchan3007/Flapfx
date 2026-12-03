@@ -171,7 +171,7 @@ turbo.json                       작업 그래프 (build · lint · typecheck ·
 | 다시 내보내기만 하는 `index.ts(x)`(barrel) 금지 → `package.json` 의 `exports` · 앱 진입점 3개만 예외 | 같은 곳 |
 | 색은 `tokens.css` 의 토큰만 · hex · rgb(a) · hsl(a) 직접 값 금지 | 커밋 전(`.agents/scripts/raw-color.mjs`) · 단위 테스트 |
 
-예외 고치는 법: 색은 `.agents/raw-color-allow.json` 에 파일(CSS 는 선택자까지) · 이유를 적음(값이 꼭 필요한 곳 · 일러스트 그림 색만) · 보호 파일이라 사람 승인. ESLint 예외는 쓰는 곳 없는 보관 부품(`three/**` · `lazy-near`)뿐.
+예외 고치는 법: 색은 `.agents/raw-color-allow.json` 에 파일(CSS 는 선택자까지) · 이유를 적음(값이 꼭 필요한 곳 · 일러스트 그림 색만) · 보호 파일이라 사람 승인. ESLint 예외는 쓰는 곳 없는 보관 부품뿐(목록: `packages/config/kept-parts.json` · 색 검사도 같은 목록을 뺌).
 
 ## 경계 규칙 → 강제 위치
 | 규칙 | 강제 | 위치 |

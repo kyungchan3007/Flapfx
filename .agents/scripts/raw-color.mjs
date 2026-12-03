@@ -11,7 +11,15 @@ const SKIP = /\.(?:test|stories)\.tsx?$|^packages\/ui\/src\/tokens\.css$/;
 const HEX = /(?<![\w&/])#(?:[0-9a-f]{8}|[0-9a-f]{6}|[0-9a-f]{4}|[0-9a-f]{3})(?![\w-])/gi;
 const FUNC = /\b(?:rgba?|hsla?)\(\s*[\d.+-][^)]*\)?/gi;
 
-export const loadAllow = () => JSON.parse(readFileSync(new URL("../raw-color-allow.json", import.meta.url), "utf8"));
+const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), "utf8"));
+export const loadAllow = () => readJson("../raw-color-allow.json");
+
+/** 보관 부품(쓰는 곳 없음)은 검사에서 뺌 — 목록은 packages/config/kept-parts.json */
+function isKept(path) {
+  let kept;
+  try { kept = readJson("../../packages/config/kept-parts.json"); } catch { return false; } // 목록이 없으면 모두 검사
+  return kept.files.includes(path) || kept.dirs.some((d) => path.startsWith(d));
+}
 
 export const isColorTarget = (path) => TARGET.test(path) && !SKIP.test(path);
 
@@ -44,7 +52,7 @@ const hasSelector = (prelude, selector) => {
 
 /** 걸린 직접 색 값 → [{ path, line, value }] */
 export function findRawColors(text, path, allow = loadAllow()) {
-  if (!isColorTarget(path)) return [];
+  if (!isColorTarget(path) || isKept(path)) return [];
   const entries = allow.filter((e) => e.file === path);
   if (entries.some((e) => !e.selector)) return [];
   const code = stripComments(text);
