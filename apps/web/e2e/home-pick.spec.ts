@@ -154,7 +154,7 @@ test.describe("검색으로 고르기 — 네 도시 밖 (작업 0393 R1 · R3)"
     await typeHero(page, "인도");
     const list = page.getByRole("listbox", { name: "도시 · 나라 제안" });
     await expect(list).toBeVisible();
-    const f = await box(page.locator("form.hp-ask"), "입력칸");
+    const f = await box(page.locator('[data-testid="home-hero"] form.hp-ask'), "입력칸");
     const l = await box(list, "제안 목록");
     expect(l.y, "목록 위쪽은 입력칸 아래쪽보다 아래").toBeGreaterThanOrEqual(f.y + f.height + 4);
     expect(l.y - (f.y + f.height)).toBeLessThanOrEqual(14);
@@ -349,9 +349,9 @@ test.describe("입력 · 목록 · 고르기로 hero 높이 · 위치 변화 0 (
     const r = async (sel: string) => (await box(page.locator(sel), sel));
     const car = await r('[data-testid="hero-carousel"]');
     const hero = await r('[data-testid="home-hero"]');
-    const chips = await r("ul.hp-chips");
+    const chips = await r('[data-testid="home-hero"] ul.hp-chips');
     const facts = await r('[data-testid="hero-facts"]');
-    const ask = await r("form.hp-ask");
+    const ask = await r('[data-testid="home-hero"] form.hp-ask');
     return { carH: car.height, heroH: hero.height, chipsTop: chips.y, factsTop: facts.y, askTop: ask.y, askH: ask.height };
   };
   const same = (a: Record<string, number>, b: Record<string, number>, why: string) => {
