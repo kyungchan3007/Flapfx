@@ -39,6 +39,9 @@ export function seaCards(rates: FactRate[], signals: FactSignal[], levels: Price
   });
 }
 
+/** 글자판 칸 — 글자와 넘어가는 시각(줄 · 칸 순서대로 0.05초씩) */
+export const flapLetters = (code: string, row: number): { ch: string; delay: string }[] => code.split("").map((ch, j) => ({ ch, delay: `${(row * 3 + j + 1) * 0.05}s` }));
+
 /** 안내판의 짧은 신호 글 "낮음" · "보통" · "높음" */
 export const shortBand = (band: SeaBand | null): string | null => (band === null ? null : band === "보통" ? band : band.replace("은 편", "음"));
 

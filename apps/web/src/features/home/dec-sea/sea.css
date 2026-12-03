@@ -95,7 +95,7 @@
   fill: #1f7a8c;
 }
 .sc-art .wave {
-  stroke: #ffffff;
+  stroke: var(--hav-foam);
   stroke-opacity: 0.35;
   stroke-width: 3;
 }
@@ -151,7 +151,7 @@
   padding: 0 1.5cqw;
   border-radius: 1cqw;
   background: var(--hav-pin-ink);
-  color: #ffffff;
+  color: var(--hav-foam);
   font-family: ui-monospace, "SF Mono", Menlo, monospace;
   font-size: max(16px, 9cqw);
   font-weight: 800;

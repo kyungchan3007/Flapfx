@@ -4,7 +4,7 @@
 import type { CSSProperties } from "react";
 import { SEA_COPY } from "./sea-copy";
 import { SeaValue } from "./sea-value";
-import { type SeaRow, shortBand } from "./sea-view";
+import { type SeaRow, flapLetters, shortBand } from "./sea-view";
 import { useFlapOnce } from "./use-flap-once";
 
 export function SeaBoard({ rows, date, note }: { rows: SeaRow[]; /** "12.02" */ date: string; note: string }) {
@@ -30,9 +30,9 @@ export function SeaBoard({ rows, date, note }: { rows: SeaRow[]; /** "12.02" */ 
             <tr key={r.code} role="row" data-testid="sea-board-row" data-code={r.code} className="sb-row">
               <th role="rowheader" scope="row" className="sb-place">
                 <span className="sb-code" aria-hidden="true">
-                  {r.code.split("").map((ch, j) => (
-                    <i key={j} style={{ "--d": `${(i * 3 + j + 1) * 0.05}s` } as CSSProperties}>
-                      {ch}
+                  {flapLetters(r.code, i).map((f, j) => (
+                    <i key={j} style={{ "--d": f.delay } as CSSProperties}>
+                      {f.ch}
                     </i>
                   ))}
                 </span>
