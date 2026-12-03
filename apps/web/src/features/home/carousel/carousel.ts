@@ -1,17 +1,25 @@
-// hero 캐러셀 순수 계산 (작업 0385) — 장 순서 · 장별 시간 · 다음/이전 · 밀기 판정 · 남은 시간 · 그리기는 hero-carousel.tsx · 상태는 use-hero-carousel.ts
-export type SlideId = "bf" | "sea";
+// hero 캐러셀 순수 계산 (작업 0385 · 0436) — 장 순서 · 장별 시간 · 다음/이전 · 밀기 판정 · 남은 시간 · 접근성 이름 · 그리기는 hero-carousel.tsx · 상태는 use-hero-carousel.ts
+export type SlideId = "card" | "board" | "sea";
 
-/** 장 순서 — 처음 열리면 첫 장(블랙프라이데이) */
-export const SLIDES: readonly SlideId[] = ["bf", "sea"];
+/** 장 순서 — 처음 열리면 첫 장(12월 동남아 엽서) · sea = 여행 타이밍 */
+export const SLIDES: readonly SlideId[] = ["card", "board", "sea"];
 
-/** 자동 넘김 장별 시간(ms) — 블프 9초 · 여행 타이밍 7초 */
-export const SLIDE_MS: Record<SlideId, number> = { bf: 9000, sea: 7000 };
+/** 자동 넘김 장별 시간(ms) */
+export const SLIDE_MS: Record<SlideId, number> = { card: 7000, board: 7000, sea: 7000 };
 
 /** 옆으로 밀기 최소 거리(px) */
 export const SWIPE_MIN = 50;
 
-/** 알약 · 접근성 이름에 쓰는 장 이름 */
-export const SLIDE_LABEL: Record<SlideId, string> = { bf: "블랙프라이데이", sea: "여행 타이밍" };
+/** 접근성 이름에 쓰는 장 제목 */
+export const SLIDE_LABEL: Record<SlideId, string> = { card: "12월엔 동남아로", board: "12월 동남아, 물가는 한국의 절반", sea: "여행 타이밍" };
+
+export const CAROUSEL_COPY = { name: "오늘의 여행 소식", role: "캐러셀", slideRole: "장", dots: "첫 화면 고르기", prev: "이전 장", next: "다음 장", stop: "자동 넘김 멈춤", play: "자동 넘김 재생" } as const;
+
+/** 장 이름 "1 / 3 · 12월엔 동남아로" */
+export const slideName = (id: SlideId): string => `${SLIDES.indexOf(id) + 1} / ${SLIDES.length} · ${SLIDE_LABEL[id]}`;
+
+/** 점 단추 이름 "1번째 장: 12월엔 동남아로" */
+export const dotName = (id: SlideId): string => `${SLIDES.indexOf(id) + 1}번째 장: ${SLIDE_LABEL[id]}`;
 
 export const slideMs = (id: SlideId): number => SLIDE_MS[id];
 

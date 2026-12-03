@@ -9,8 +9,8 @@ import { useHeroDeckValue } from "./use-hero-deck-context";
 import { heroChips } from "./hero-pass";
 import { airportOf } from "./hero-pick";
 
-export function useHeroAsk() {
-  const s = useTripSwitcher();
+export function useHeroAsk({ chips, accepts }: { chips?: DestinationHit[]; accepts?: (hit: DestinationHit) => boolean } = {}) {
+  const s = useTripSwitcher(accepts);
   const deck = useHeroDeckValue();
   // React 가 붙기 전에 입력칸에 쓴 글자는 칸에 남음 — 붙을 때 칸 값이 상태와 다르면 상태로 이어받아야 제안이 뜸 (작업 0394)
   const mountInput = (el: HTMLInputElement | null) => {
@@ -27,7 +27,7 @@ export function useHeroAsk() {
   };
   return {
     mountInput,
-    chips: heroChips(),
+    chips: chips ?? heroChips(),
     query: s.query,
     hits: s.hits.map((hit) => ({ hit, code: airportOf(hit.city) })),
     expanded: s.expanded,

@@ -1,23 +1,25 @@
 "use client";
 
-// hero 캐러셀 상태 (작업 0385) — 고른 장 · 자동 넘김(setTimeout 한 개 · 남은 시간부터) · 마우스 · 초점 멈춤 · 입력하면 영구 끔 · 옆으로 밀기
+// hero 캐러셀 상태 (작업 0385 · 0436) — 고른 장 · 자동 넘김(setTimeout 한 개 · 남은 시간부터) · 마우스 · 초점 멈춤 · 입력하면 영구 끔 · 옆으로 밀기
 //   매 프레임 상태를 바꾸지 않음 — 노란 줄은 CSS animation(지속 시간 = 장 시간 · 멈춤은 animation-play-state)이 그림
-//   두 장은 home 이 서버에서 만들어 넘긴 요소라 여기 상태가 바뀌어도 hero 안은 다시 그려지지 않음
+//   멈춤 · 재생 단추: stopped 를 사람이 바꿈 · 움직임 줄이기면 처음부터 꺼짐 · 사람이 넘긴 때만 aria-live polite
+//   세 장은 home 이 서버에서 만들어 넘긴 요소라 여기 상태가 바뀌어도 hero 안은 다시 그려지지 않음
 import { useReducedMotion } from "motion/react";
 import { type FocusEvent, type FormEvent, type TouchEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { heroOf } from "../blackfriday/bf-period";
+import { HERO_ATTR, heroOf } from "../dec-sea/sea-period";
 import { type SlideId, SLIDES, isEntryField, nextSlide, prevSlide, remainingMs, slideMs, swipeDirection } from "./carousel";
 
 const none = () => () => {};
-/** 기간 안(블프)인가 — 서버 그림은 블프로 두고 붙은 뒤 지금 시각으로 맞춤 (보이는 쪽은 CSS 가 html data-hero 로 먼저 정함) */
-const useBfPeriodNow = (): boolean => useSyncExternalStore(none, () => heroOf(Date.now()) === "bf", () => true);
+/** 기간 안(12월 동남아)인가 — 서버 그림은 기간 안으로 두고 붙은 뒤 지금 시각으로 맞춤 (보이는 쪽은 CSS 가 html data-hero 로 먼저 정함) */
+const useSeaPeriodNow = (): boolean => useSyncExternalStore(none, () => heroOf(Date.now()) === "sea", () => true);
 
 export function useHeroCarousel() {
   const reduce = useReducedMotion();
-  const inPeriod = useBfPeriodNow();
+  const inPeriod = useSeaPeriodNow();
   const [shown, setShown] = useState<{ id: SlideId; epoch: number }>({ id: SLIDES[0], epoch: 0 });
-  const [stopped, setStopped] = useState(false);
+  const [stopped, setStopped] = useState<boolean | null>(null); // null = 아직 안 정함 → 움직임 줄이기면 꺼짐
   const [held, setHeld] = useState(false);
+  const [byHand, setByHand] = useState(false); // 마지막으로 넘긴 것이 사람인가 — 낭독기 알림
   const hover = useRef(false);
   const focused = useRef(false);
   const left = useRef(slideMs(SLIDES[0]));
@@ -26,12 +28,22 @@ export function useHeroCarousel() {
   const touchX = useRef<number | null>(null);
 
   const active: SlideId = inPeriod ? shown.id : "sea";
-  const auto = inPeriod && !stopped && !reduce;
+  const auto = inPeriod && !(stopped ?? !!reduce);
+
+  // head 스크립트가 꺼졌거나 실패했을 때를 위해 붙은 뒤 같은 판정으로 한 번 더 맞춤
+  useEffect(() => {
+    document.documentElement.setAttribute(HERO_ATTR, heroOf(Date.now()));
+  }, []);
 
   const show = useCallback((id: SlideId) => {
     fresh.current = true;
     setShown((s) => ({ id, epoch: s.epoch + 1 }));
   }, []);
+  /** 사람이 넘김(점 · ‹ › · 밀기) */
+  const go = (id: SlideId) => {
+    setByHand(true);
+    show(id);
+  };
 
   useEffect(() => {
     if (fresh.current) {
@@ -40,7 +52,10 @@ export function useHeroCarousel() {
     }
     if (!auto || held) return;
     startedAt.current = performance.now();
-    const t = setTimeout(() => show(nextSlide(shown.id)), left.current);
+    const t = setTimeout(() => {
+      setByHand(false);
+      show(nextSlide(shown.id));
+    }, left.current);
     return () => {
       clearTimeout(t);
       if (!fresh.current) left.current = remainingMs(shown.id, slideMs(shown.id) - left.current + (performance.now() - startedAt.current));
@@ -66,6 +81,13 @@ export function useHeroCarousel() {
       hold();
     },
     onFocus: (e: FocusEvent<HTMLElement>) => {
+      const target = e.target as HTMLElement;
+      if (target.closest(".hc-slide")) setByHand(false); // 장 안에서 만지는 동안의 바뀜(숫자 칸 · 제안)은 알리지 않음
+      if (target.closest("[data-play]")) {
+        focused.current = false; // 멈춤 · 재생 단추의 초점은 멈춤으로 치지 않음 — 재생을 누른 자리에서 바로 흘러야 함
+        hold();
+        return;
+      }
       if (isEntryField((e.target as HTMLElement).tagName)) setStopped(true);
       focused.current = true;
       hold();
@@ -86,8 +108,8 @@ export function useHeroCarousel() {
       touchX.current = null;
       if (x0 === null) return;
       const dir = swipeDirection((e.changedTouches[0]?.clientX ?? x0) - x0);
-      if (dir === "next") show(nextSlide(active));
-      if (dir === "prev") show(prevSlide(active));
+      if (dir === "next") go(nextSlide(active));
+      if (dir === "prev") go(prevSlide(active));
     },
   };
 
@@ -97,11 +119,16 @@ export function useHeroCarousel() {
     auto,
     held,
     inPeriod,
+    live: byHand ? ("polite" as const) : ("off" as const),
+    toggle: () => {
+      setByHand(false);
+      setStopped(auto);
+    },
     bind,
     pick: (id: SlideId) => {
-      if (id !== active) show(id);
+      if (id !== active) go(id);
     },
-    next: () => show(nextSlide(active)),
-    prev: () => show(prevSlide(active)),
+    next: () => go(nextSlide(active)),
+    prev: () => go(prevSlide(active)),
   };
 }

@@ -18,14 +18,14 @@ const WIDE_FONT = `*{font-family:"Arial Black","Verdana",sans-serif !important;l
 type Variant = { name: string; path: string; settleMs?: number; prep?: (page: Page) => Promise<void>; after?: (page: Page) => Promise<void> };
 const VARIANTS: Variant[] = [
   {
-    name: "home-bf",
+    name: "home-sea",
     path: "/",
     settleMs: 700, // 도착지 알약 · 펼침 움직임이 끝난 최종 상태에서 잼(움직이는 동안의 겹침은 설계상)
-    // 블프 기간 장 — 지금 시각이 기간 안이라도 기간 밖이 되지 않게 시계를 앞으로 당기지 않고 그대로 둠(기간이 끝난 뒤에는 기간 안으로 되돌림)
+    // 동남아 기간 장 — 지금 시각이 기간 안이라도 기간 밖이 되지 않게 시계를 앞으로 당기지 않고 그대로 둠(기간이 끝난 뒤에는 기간 안으로 되돌림)
     prep: async (page) => {
       await page.addInitScript(() => {
         const realNow = Date.now.bind(Date);
-        const end = Date.parse("2026-12-01T17:00:00+09:00");
+        const end = Date.parse("2026-12-31T23:59:00+09:00");
         const shift = realNow() >= end ? realNow() - (end - 86_400_000) : 0;
         if (shift > 0) Date.now = () => realNow() - shift;
       });

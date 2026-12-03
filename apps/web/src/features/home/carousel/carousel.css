@@ -1,16 +1,13 @@
-/* hero 캐러셀 스타일 (작업 0385 · 시안 mockup) — 색은 모두 tokens.css 토큰 · 두 장은 grid 한 칸에 겹침(높이 = 긴 장 · JS 로 재지 않음) · 초점 고리는 공통(data-surface 어두운 면 흰색) */
+/* hero 캐러셀 스타일 (작업 0385 · 0436) — 색은 모두 tokens.css 토큰 · 장들은 grid 한 칸에 겹침(높이 = 긴 장 · JS 로 재지 않음) · 초점 고리는 공통(data-surface 어두운 면 흰색) */
 
 .hc {
   position: relative;
   background: var(--hav-surface);
   transition: background-color 0.5s;
 }
-.hc[data-slide="bf"] {
-  background: var(--hav-bf-bg);
-}
-/* 두 장의 바탕은 캐러셀이 그림 — 배경색이 0.5초에 바뀌고 글 · 그림만 0.35초 흐려짐 */
-.hc .bf-hero,
-.hc .hp-hero {
+/* 장의 바탕은 캐러셀이 그림 — 글 · 그림만 0.35초 흐려짐 */
+.hc .hp-hero,
+.hc .sb {
   background: transparent;
 }
 
@@ -35,94 +32,66 @@
   transition: opacity 0.35s;
 }
 
-/* 기간이 끝났거나 값이 없으면 여행 타이밍 한 장 · 알약 · ‹ › 없음 (html data-hero 는 head 스크립트가 첫 그림 전에 정함) */
-html:not([data-hero="bf"]) .hc {
-  background: var(--hav-surface);
-}
-html:not([data-hero="bf"]) .hc-slide[data-slide="bf"],
-html:not([data-hero="bf"]) .hc-nav {
+/* 기간이 끝났으면 여행 타이밍 한 장 · 점 · ‹ › · 멈춤 없음 (html data-hero 는 head 스크립트가 첫 그림 전에 정함) */
+html:not([data-hero="sea"]) .hc-slide:not([data-slide="sea"]),
+html:not([data-hero="sea"]) .hc-nav {
   display: none;
 }
-html:not([data-hero="bf"]) .hc-slide[data-slide="sea"] {
+html:not([data-hero="sea"]) .hc-slide[data-slide="sea"] {
   opacity: 1;
   visibility: visible;
 }
 
-/* 첫 페이지에서만 상단 메뉴 바탕을 지금 장 hero 바탕과 같게 (작업 0386) — 블프 기간(head 스크립트의 html data-hero)이고 장이 여행 타이밍이 아니면 검정 · JS 전(data-slide 없음)에도 검정 · 기간 뒤 · 다른 페이지는 그대로 */
-html:has([data-testid="hero-carousel"]) header[data-surface="dark"] {
-  transition: background-color 0.5s;
-}
-html[data-hero="bf"]:has([data-testid="hero-carousel"]):not([data-slide="sea"]) header[data-surface="dark"] {
-  background: var(--hav-bf-bg);
-}
-/* 휴대폰(sm 미만)에서 펼친 메뉴 판도 같은 바탕 — 넓은 화면은 판이 투명이라 그대로 */
-@media (max-width: 639px) {
-  html:has([data-testid="hero-carousel"]) header[data-surface="dark"] nav > ul {
-    transition: background-color 0.5s;
-  }
-  html[data-hero="bf"]:has([data-testid="hero-carousel"]):not([data-slide="sea"]) header[data-surface="dark"] nav > ul {
-    background: var(--hav-bf-bg);
-  }
-}
-
-/* 알약 · ‹ › */
+/* 점 · ‹ › · 멈춤/재생 — 누르는 영역은 모두 44px */
 .hc-nav {
   position: absolute;
-  bottom: 22px;
+  bottom: 18px;
   left: 50%;
   z-index: 6;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 4px;
   transform: translateX(-50%);
 }
 .hc-tabs {
   display: flex;
-  gap: 8px;
 }
 .hc-tab,
 .hc-arrow {
-  border: 1px solid var(--hav-car-line);
-  background: var(--hav-car-bg);
-  color: var(--hav-car-fg);
+  display: grid;
+  place-items: center;
+  min-width: 44px;
+  height: 44px;
+  padding: 0;
   font: inherit;
   cursor: pointer;
 }
 .hc-tab {
-  position: relative;
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  height: 36px;
-  padding: 0 14px;
-  overflow: hidden;
-  border-radius: 999px;
-  font-size: 0.8125rem;
-  font-weight: 600;
-  white-space: nowrap;
-}
-.hc-tab[aria-selected="true"] {
-  border-color: var(--hav-car-line-on);
-  background: var(--hav-car-bg-on);
-  color: var(--hav-fg);
+  border: 0;
+  background: transparent;
+  color: var(--hav-car-fg);
 }
 .hc-dot {
-  width: 6px;
-  height: 6px;
-  border-radius: 50%;
-  background: currentColor;
-  opacity: 0.6;
+  position: relative;
+  display: block;
+  width: 10px;
+  height: 10px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--hav-car-line-on);
 }
-.hc-tab[aria-selected="true"] .hc-dot {
+.hc-tab[aria-current="true"] .hc-dot {
+  width: 28px;
   background: var(--hav-sun);
-  opacity: 1;
+}
+.hc-tab[aria-current="true"] .hc-dot:has(.hc-fill) {
+  background: var(--hav-car-line);
 }
 .hc-fill {
   position: absolute;
-  bottom: 0;
+  inset-block: 0;
   left: 0;
   width: 0;
-  height: 2px;
   background: var(--hav-sun);
   animation: hc-fill var(--dur) linear forwards;
 }
@@ -135,9 +104,10 @@ html[data-hero="bf"]:has([data-testid="hero-carousel"]):not([data-slide="sea"]) 
   }
 }
 .hc-arrow {
-  width: 36px;
-  height: 36px;
+  width: 44px;
+  border: 1px solid var(--hav-car-line);
   border-radius: 50%;
+  background: var(--hav-car-bg);
   color: var(--hav-fg);
   font-size: 1rem;
   line-height: 1;
@@ -150,11 +120,11 @@ html[data-hero="bf"]:has([data-testid="hero-carousel"]):not([data-slide="sea"]) 
   }
   /* 맨 아래 환율 띠(52px · 작업 0399)가 있으면 알약은 그 위에 */
   .hc:has(.rt) .hc-nav {
-    bottom: calc(22px + 52px);
+    bottom: calc(18px + 52px);
   }
 }
 
-/* 899 이하: 알약은 그림 아래 흐름 안 · ‹ › 없음 */
+/* 899 이하: 점 · 멈춤은 그림 아래 흐름 안 · ‹ › 없음 */
 @media (max-width: 899px) {
   .hc-nav {
     position: relative;
@@ -162,23 +132,17 @@ html[data-hero="bf"]:has([data-testid="hero-carousel"]):not([data-slide="sea"]) 
     left: auto;
     width: max-content;
     margin: 0 auto;
-    padding-bottom: 18px;
+    padding-bottom: 10px;
     transform: none;
   }
-  .hc-arrow {
+  .hc-arrow:not(.hc-play) {
     display: none;
-  }
-  .hc-tab {
-    padding: 0 12px;
-    font-size: 0.75rem;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .hc,
-  .hc-slide,
-  html:has([data-testid="hero-carousel"]) header[data-surface="dark"],
-  html:has([data-testid="hero-carousel"]) header[data-surface="dark"] nav > ul {
+  .hc-slide {
     transition: none;
   }
   .hc-fill {
