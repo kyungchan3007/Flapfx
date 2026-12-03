@@ -42,7 +42,7 @@
 - .agents/orchestration/TASKS.md
 
 ## 계획 밖 변경 이유
-- `packages/ui/src/components/layout/side-panel.tsx`: 스토리북이 찾은 접근성 위반(`aria-allowed-role` · aside + role="dialog")을 부품에서 고침 → 열린 패널을 div 로 (lead 결정 · 닫힌 채 미리 그리는 `aside hidden` 은 role 이 없어 그대로)
+- `packages/ui/src/components/layout/side-panel.tsx`: 스토리북이 찾은 접근성 위반(`aria-allowed-role` · aside + role="dialog")을 부품에서 고침 → 열린 패널을 div 로 · 패널 ref 타입도 `use-side-panel` 에서 HTMLDivElement 로 (lead 결정 · 닫힌 채 미리 그리는 `aside hidden` 은 role 이 없어 그대로)
 
 ## 위험
 - 루트 lockfile 이 바뀜 → PR 마다 `git diff origin/develop -- package-lock.json` 0 확인

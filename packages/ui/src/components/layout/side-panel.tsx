@@ -5,7 +5,7 @@ import type { CSSProperties, KeyboardEvent, ReactNode, Ref } from "react";
 import { createPortal } from "react-dom";
 
 type Props = {
-  panelRef: Ref<HTMLElement>;
+  panelRef: Ref<HTMLDivElement>;
   backdropRef: Ref<HTMLDivElement>;
   onClose: () => void;
   onKeyDown: (e: KeyboardEvent) => void;
@@ -47,7 +47,7 @@ export function SidePanel({ panelRef, backdropRef, onClose, onKeyDown, labelledB
       {backdrop && <div ref={backdropRef} data-testid={backdropTestId} onClick={onClose} className="fixed inset-0 z-[70] bg-scrim/45" />}
       {/* 대화창은 div — aside 에 role="dialog" 는 허용되지 않음 (작업 0455 접근성 검사) */}
       <div
-        ref={panelRef as Ref<HTMLDivElement>}
+        ref={panelRef}
         role="dialog"
         aria-modal={modal}
         aria-labelledby={labelledBy}
