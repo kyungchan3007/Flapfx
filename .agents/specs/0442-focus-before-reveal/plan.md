@@ -19,6 +19,8 @@
 - apps/web/src/features/flights/window/use-window-months.ts
 - apps/web/src/features/flights/calendar/airfare-motion.ts
 - apps/web/src/shared/rate/use-year-chart.ts
+- apps/web/src/features/home/hero/hero.css
+- apps/web/src/features/home/dec-sea/**
 - .changeset/*.md
 - apps/web/e2e/**
 - packages/ui/src/**/*.test.ts
@@ -34,6 +36,7 @@
 - 대상 아님: /calc 라디오(calc-form.tsx:76 · 일부러 opacity 0 · 라벨 보임) · use-window-months · use-year-chart(안 걸림)
 
 ## 계획 밖 변경 이유
+- apps/web/src/features/home/hero/hero.css · dec-sea 등장 클래스: 홈 첫 장 로드 모션(hp-rise 0.7초) 직후 0.3초 안 초점이 투명 · 같은 문제라 :focus-within 에서 모션 끔 (test 알림 · lead 결정)
 - packages/ui/src/lib/motion/reveal.ts: 공용 함수 revealUnlessFocused(root, start) · 초점이 안에 있으면 시작 안 함 · 움직이는 중 focusin 이면 finish · 공용 훅 둘과 기능 폴더 모션이 함께 씀(2곳 이상 공통 규칙) (builder 알림 · lead 승인)
 
 ## 완료 기준
@@ -43,3 +46,6 @@
 - [ ] PR 제목 "작업 0442: 접근성 나타나기 전 초점" · #551 기록
 
 ## 허점
+
+## 확인 기록
+- test 84392027: ui 단위 327(reveal 4건) · web 1161 · 타입 6/6 · build · focus-reveal 18/18 · focus.mjs 375 · 1280 7쪽 0건(/calc 라디오 제외) · 접힌 알약 줄 Tab 으로 닿음 · 마우스 모션 그대로
