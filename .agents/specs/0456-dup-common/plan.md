@@ -26,3 +26,12 @@
 
 ## 공통 확인
 - typecheck · lint · 단위 · 부품 검증 · gate · 머지 뒤 중복 기록이 같은 4건을 다시 올리지 않는지
+
+## 판단 기록
+- 층 표: base.css 는 packages/ui 라 바뀌어도 범용 스토리북만 돎(tokens.css 와 같음 · #550 결정 "범용이 바뀌어도 범용만") · 그대로 둠
+
+## PR A 확인 (test · 86563e02)
+- node 256 · turbo 18/18 · 부품 검증 3층 40초 · 루트 lockfile 0
+- 빌드 CSS 운영 · 어드민 규칙 빠짐 · 더해짐 0 (순서만 일부 다름)
+- 375 · 1280 develop 대비 계산 스타일 · 위치 같음 · keep-all · color-scheme · main:focus · 가로 넘침 같음
+- 고친 테스트: light-only 가 base.css 를 봄 · 색 검사 storybook/dist 건너뜀
