@@ -38,3 +38,6 @@
 - test: 타입 6/6 · web 단위 1160 · build · home-placeholder 28/28 · 높이 전후 같음(엽서 장 1070/1107/1135 · 기본 hero 972/1009/1037) · 390 원래 글 · 320 · 360 짧은 글
 - role-boundary(폴더당 훅 4개 이하) FAIL → 훅 옮김
 - 첫 그림 깜빡임: 긴 글 → 짧은 글이 첫 그림 뒤 약 30~40ms(로컬) · 느린 휴대폰은 더 길게 → 사용자 확인 항목(캡처와 함께)
+
+## 확인 기록 (최종)
+- test 5d09c95d(구현 2ad17680): home-placeholder · home-sea · home-guide 107 PASS · 타입 6/6 · web 1161 · build · 320~1600 안내 글 = aria-label = 짧은 문구 · 잘림 없음 · 첫 HTML 부터 짧은 문구
