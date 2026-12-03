@@ -19,7 +19,8 @@
 ## 계획 밖 변경 이유
 
 ## 계획과 달라진 점
-- CSS 로는 placeholder 글을 바꿀 수 없어 훅(home/hero/use-fit-placeholder.ts)이 글이 실제로 잘릴 때만 짧은 문구로 바꿈(container query 대신 · builder 알림 · lead 받음) · 첫 그림에서 긴 문구 → 짧은 문구로 바뀌는 깜빡임이 보이는지 test 확인
+- CSS 로는 placeholder 글을 바꿀 수 없어 훅(home/hero/use-fit-placeholder.ts)이 글이 실제로 잘릴 때만 짧은 문구로 바꿈(container query 대신 · builder 알림 · lead 받음)
+- 훅 자리: apps/web/src/features/home/hero/ask/use-fit-placeholder.ts · 쓰는 곳은 두 hero 모두 같은 HeroAsk(use-hero-ask) 하나라 shared/ 대신 hero 하위 폴더 · role-boundary(폴더당 훅 4개) 때문에 옮김 · 첫 그림에서 긴 문구 → 짧은 문구로 바뀌는 깜빡임이 보이는지 test 확인
 
 ## 완료 기준
 - [ ] PR 최신 커밋 CI gate PASS
