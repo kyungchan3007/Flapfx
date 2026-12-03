@@ -1,5 +1,5 @@
 // 작업 0366 — 통화 상세 고칠 것 넷 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-//   1) 한 줄 답: "1파운드는 1,761.5원으로, 1년 평균 1,937.1원보다 9% 낮습니다." · 상자 높이 고정(넓은 화면 한 줄 · 휴대폰 두 줄 · 통화를 바꿔도 상자 · 1년 최저 · 최고 카드 위치 그대로 · 문장이 가장 긴 통화 포함) · 자주 묻는 질문 첫 답은 그대로(단위 테스트 + 여기)
+//   1) 한 줄 답: "1파운드는 1,761.5원으로, 1년 평균 1,937.1원보다 9% 낮습니다." · 상자 높이 고정(넓은 화면 한 줄 · 휴대폰 두 줄 · 통화를 바꿔도 상자 · 1년 최저 · 최고 카드 위치 그대로 · 문장이 가장 긴 통화 포함) · 자주 묻는 질문 첫 답(작업 0438 결론 + 근거 목록)
 //   2) 사이드바에서 몇 번을 골라도 버튼 국기는 마지막 통화 하나 · 아래 줄 "고른 통화 · …"
 //   3) 칩 · 검색으로 바꿔도 같은 규칙 · 새로 고치면 기본 넷
 //   4) 넓은 화면: 열 때 날아간 국기가 사이드바 목록의 보이는 범위 안 줄에 앉음(사이드바 밖으로 빠지지 않음) · 보이지 않으면 날지 않음 · 닫을 때도 보이는 줄에서만 버튼으로 돌아감
@@ -53,14 +53,33 @@ test.describe("한 줄 답 문장 (작업 0366 · 1)", () => {
     }
   });
 
-  test("자주 묻는 질문 첫 답은 그대로 — 1년 평균(값) · 1년 최저(값)와는 \"n% 차이\" 또는 \"같은 값\" 문장이 있음", async ({ page }) => {
-    await page.goto("/currencies/JPY");
-    const first = tid(page, "faq-item").first();
-    await expect(first).toBeVisible();
-    const text = (await first.innerText()).replace(/\s+/g, " ");
-    expect(text).toMatch(/1년 평균\([\d,.]+원\)/);
-    // 오늘 값이 1년 최저와 소수 첫째 자리까지 같으면 "차이" 대신 "같은 값입니다." (currency-faq.ts · 작업 0433: 12-03 JPY 오늘 값 = 1년 최저)
-    expect(text).toMatch(/1년 최저\([\d,.]+원\)와는 (?:[\d.]+% 차이|같은 값)입니다\./);
+  // 작업 0438: 첫 답은 결론 한 줄 + 근거 목록 · 구조화 자료는 짧은 문장
+  for (const code of ["USD", "JPY"]) {
+    test(`자주 묻는 질문 첫 답 ${code} — 결론(있으면) + 근거 목록 · 내부 용어 없음 · 구조화 자료는 짧은 문장`, async ({ page }) => {
+      await page.goto(`/currencies/${code}`);
+      const first = tid(page, "faq-item").first();
+      await expect(first.getByRole("list")).toHaveCount(1);
+      const items = await first.getByRole("listitem").allInnerTexts();
+      const shapes = [/^오늘 (\d+[^\s\d]+ )?[\d,.]+원$/, /^1년 평균(보다 \d+% (낮음|높음)|과 거의 같음)$/, /^1년 최저와 ([\d.]+% 차이|같음)$/];
+      expect([1, 3]).toContain(items.length);
+      items.forEach((t, i) => expect(t.replace(/\s+/g, " ").trim(), `${i + 1}번째 줄`).toMatch(shapes[i]));
+      const verdict = first.locator("p");
+      if (await verdict.count()) {
+        await expect(verdict).toHaveText(/^(네, 싼 편입니다\.|보통입니다\.|비싼 편입니다\.)$/);
+        expect(Number(await verdict.evaluate((e) => getComputedStyle(e).fontWeight))).toBeGreaterThanOrEqual(700);
+      }
+      await expect(first).not.toContainText(/신호 기준|하위|상위/);
+      const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
+      const faq = ld.map((t) => JSON.parse(t) as { "@type": string; mainEntity?: { acceptedAnswer: { text: string } }[] }).find((d) => d["@type"] === "FAQPage");
+      expect(faq!.mainEntity![0].acceptedAnswer.text).toMatch(/^((네, 싼 편입니다|보통입니다|비싼 편입니다)\. )?오늘 .*[\d,.]+원(입니다|으로 1년 평균(보다 \d+% (낮|높)습니다|과 거의 같습니다))\.$/);
+    });
+  }
+
+  test("나라 페이지의 자주 묻는 질문은 그대로 — 답은 한 문단 · 목록 없음", async ({ page }) => {
+    await page.goto("/prices/JPN");
+    const items = tid(page, "faq-item");
+    expect(await items.count()).toBeGreaterThan(0);
+    await expect(items.getByRole("list")).toHaveCount(0);
   });
 });
 

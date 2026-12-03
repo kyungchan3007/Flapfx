@@ -15,6 +15,13 @@ describe("FAQPage 구조화 자료", () => {
     });
   });
 
+  it("작업 0438: 화면용 answer 가 있어도 구조화 자료에는 짧은 문장 a 만 들어감", () => {
+    const item = { q: "달러 지금 싼 편인가요?", a: "네, 싼 편입니다. 오늘 1,326.1원으로 1년 평균보다 8% 낮습니다.", answer: { verdict: "네, 싼 편입니다.", lines: [{ label: "1년 최저와", value: "0.3% 차이" }] } };
+    const text = jsonLdText(faqLd([item]) as object);
+    expect(text).toContain(item.a);
+    expect(text).not.toMatch(/answer"|lines|0\.3% 차이/);
+  });
+
   it("문항이 없으면 null (빈 FAQPage 를 내지 않음)", () => {
     expect(faqLd([])).toBeNull();
   });
