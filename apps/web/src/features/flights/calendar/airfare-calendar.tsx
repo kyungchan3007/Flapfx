@@ -9,7 +9,7 @@ import { formatDay, receivedNote } from "@hav/shared/airfare-domain";
 import type { ReactNode } from "react";
 import { CityChips } from "./city-chips";
 import { useAirfareCalendar, type AirfareItem } from "./use-airfare-calendar";
-import { calendarItems, cheapDays, chipProps, dotDay, headParts, legendSamples, manWon, noBreakParts, subline, won } from "./airfare-view";
+import { LEGEND, calendarItems, chipProps, dotDay, headParts, legendSamples, manWon, noBreakParts, subline, topDays, won } from "./airfare-view";
 import "./airfare-calendar.css";
 
 const PLANE = (
@@ -52,6 +52,9 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
   const picked = view.cells[sel] ?? view.cells[view.bestIndex];
   const isBest = picked.best;
   const [headStart, headDate, headEnd] = headParts(view.head);
+  const days = city.days;
+  const top = topDays(days);
+  const samples = legendSamples(days);
 
   return (
     <div ref={rootRef}>
@@ -93,19 +96,23 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
                 <button type="button" data-testid="airfare-next" aria-label="뒤 날짜 보기" disabled={range.atEnd} onClick={() => page(1)}>›</button>
               </span>
             </div>
-            <div className="af-cheap" role="group" aria-labelledby="airfare-cheap-title">
-              <p id="airfare-cheap-title" className="af-cheap-title">
-                가장 싼 날 3일 <span>· 앞으로 {view.cells.length}일 중</span>
-              </p>
-              <div className="af-cheap-row">
-                {cheapDays(view.cells).map((d) => (
-                  <button key={d.index} type="button" data-testid="airfare-cheap" data-rank={d.rank} aria-label={d.label} aria-pressed={d.index === sel} onClick={() => jumpDay(d.index)}>
-                    <small>{d.rank}</small>
-                    {d.date}
-                    <b>{d.price}</b>
-                  </button>
-                ))}
-              </div>
+            <div data-testid="airfare-top" className="af-cheap" role="group" aria-label="가장 싼 날">
+              {top.length > 0 && (
+                <>
+                  <p className="af-cheap-title">
+                    가장 싼 날 {top.length}일 <span>· 앞으로 {days.length}일 중</span>
+                  </p>
+                  <div className="af-cheap-row">
+                    {top.map((d) => (
+                      <button key={d.depart} type="button" data-testid="airfare-top-chip" data-depart={d.depart} data-rank={d.rank} aria-label={d.name} aria-pressed={d.index === sel} onClick={() => jumpDay(d.index)}>
+                        <small>{d.rank}</small>
+                        {d.date}
+                        <b>{d.price}</b>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
             </div>
             <div className="af-strip">
               <div data-testid="airfare-scroll" className="af-scroll">
@@ -134,12 +141,12 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
               </div>
               <span data-testid="airfare-plane" className="af-plane" aria-hidden="true">{PLANE}</span>
             </div>
-            <div className="af-legend">
+            <div data-testid="airfare-legend" className="af-legend">
               <ul>
-                {legendSamples(view.cells).map((l) => (
-                  <li key={l.tier}>
-                    <span data-testid="airfare-sample" data-tier={l.tier} className="af-sample" aria-hidden="true">
-                      {l.value}
+                {LEGEND.map((l) => (
+                  <li key={l.kind}>
+                    <span data-testid="airfare-sample" data-kind={l.kind} className="af-sample" aria-hidden="true">
+                      {samples[l.kind]}
                     </span>
                     {l.name}
                   </li>
