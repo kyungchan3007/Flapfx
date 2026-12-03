@@ -2,7 +2,7 @@
 // 약속: flatHook(경로) → 위반이면 참 (경로는 저장소 기준 상대 경로)
 import assert from "node:assert/strict";
 import { execFileSync, spawnSync } from "node:child_process";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { createRequire } from "node:module";
 import { dirname, join } from "node:path";
 import { test } from "node:test";
@@ -11,6 +11,8 @@ import { flatHook } from "./structure-rules.mjs";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const read = (p) => readFileSync(join(ROOT, p), "utf8");
+// main 에는 팀 문서(.agents/orchestration) · .claude 가 없음 → 그 파일을 읽는 검사는 건너뜀 (main 반영 2026-12-04 · 0427 · 스토리북 PR 4 와 같은 방식)
+const missing = (p) => (existsSync(join(ROOT, p)) ? false : `${p} 없음 (main)`);
 const require = createRequire(join(ROOT, "package.json"));
 
 test("R2 hooks 바로 아래 use-* 는 막고 도메인 폴더는 통과", () => {
@@ -134,7 +136,7 @@ test("R1 커스텀 훅 · ts 파일 · 테스트 · stories 는 통과", async (
   }
 });
 
-test("R7 코딩 규칙 절 · 팀 문서 한 줄", () => {
+test("R7 코딩 규칙 절 · 팀 문서 한 줄", { skip: missing(".agents/orchestration/team.md") }, () => {
   assert.match(read("docs/architecture.md"), /^## .*코딩 규칙/m);
   for (const f of [".agents/orchestration/team.md", "rigs/hav/rig.template.yaml"]) assert.match(read(f), /코딩 규칙/, f);
 });
