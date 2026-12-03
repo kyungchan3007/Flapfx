@@ -28,6 +28,13 @@
 - quiet-paths.mjs 에 storybook/ (운영 e2e 불필요)
 - 시간: 첫 CI 실측을 #550 댓글로
 
+## PR 4 결정 (lead)
+- main 반영: team.md 129~133행 "고른다" · "main 에는 … 없다" 줄에 `storybook/` 추가(작업 기록 · docs 와 같은 방식) · 게이트가 main 에서 storybook/ 없으면 부품 검증을 건너뛰는지 확인(PR 3 은 develop 대상만이라 이미 건너뜀)
+- verdict.md: 판정표에 "부품 검증(develop PR · 바뀐 층만 · 머지 막음)" 한 줄
+- docs/architecture.md: "스토리북" 절(구조 · 설치 한 벌 · 층 표 · 브랜치 전략 · 승격 규칙) · #550 링크
+- README 개발 명령: storybook:ui · storybook:web · storybook:admin · storybook:test 한 줄씩
+- rig.template.yaml: team.md 와 같은 내용이 있으면 맞춤
+
 ## 대안 · 트레이드오프
 - 패키지 안 `.storybook`: 루트 lockfile 바뀜 → #550 결정대로 `storybook/`
 - Chromatic: 유료 · 쓰지 않음
