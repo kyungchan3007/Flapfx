@@ -89,3 +89,40 @@ export function chipProps(items: { city: { airport: string; city: string } }[]) 
   const cities = items.map(({ city }) => ({ airport: city.airport, city: city.city }));
   return { cities, airports: cities.map((c) => c.airport), names: Object.fromEntries(cities.map((c) => [c.airport, c.city])) };
 }
+
+export type TopDay = { index: number; rank: number; /** "12/2(수)" */ date: string; /** "26.8만" */ price: string; /** "1위 12월 2일(수) 출발 267,600원" */ name: string; depart: string };
+
+/** 받은 날 중 가격이 낮은 순 n 일 (작업 0439) — 같은 가격은 이른 날짜 먼저 · 날이 모자라면 있는 만큼 · index 는 days 안 자리 */
+export function topDays(days: Day[], n = 3): TopDay[] {
+  return days
+    .map((day, index) => ({ day, index }))
+    .sort((a, b) => a.day.price - b.day.price || a.day.depart.localeCompare(b.day.depart))
+    .slice(0, n)
+    .map(({ day, index }, i) => ({
+      index,
+      rank: i + 1,
+      date: `${Number(day.depart.slice(5, 7))}/${Number(day.depart.slice(8, 10))}(${weekdayLabel(day.depart)})`,
+      price: `${manWon(day.price)}만`,
+      name: `${i + 1}위 ${formatDay(day.depart)} 출발 ${won(day.price)}`,
+      depart: day.depart,
+    }));
+}
+
+/** 범례 견본 셋의 숫자(만 원 한 자리) — best 최저가 · low 싼 편 칸 중 최저가보다 큰 첫 값 · high 비싼 편 칸의 최고가 · 그런 칸이 없으면 null (지어내지 않음) */
+export function legendSamples(days: Day[]): { best: string | null; low: string | null; high: string | null } {
+  const best = cheapestDay(days)?.price;
+  const low = days.filter((d) => priceTier(d.price, days) === "low" && d.price > (best ?? 0)).map((d) => d.price);
+  const high = days.filter((d) => priceTier(d.price, days) === "high").map((d) => d.price);
+  return {
+    best: best === undefined ? null : manWon(best),
+    low: low.length ? manWon(Math.min(...low)) : null,
+    high: high.length ? manWon(Math.max(...high)) : null,
+  };
+}
+
+/** 범례 견본 순서 · 이름 */
+export const LEGEND = [
+  { kind: "best", name: "가장 싼 날" },
+  { kind: "low", name: "싼 편" },
+  { kind: "high", name: "비싼 편" },
+] as const;

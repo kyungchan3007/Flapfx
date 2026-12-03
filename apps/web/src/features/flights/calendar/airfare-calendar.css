@@ -69,9 +69,26 @@
 .af-sel[data-hide]{opacity:0}
 .af-sel[data-land]::before{animation:af-land .5s cubic-bezier(.3,1.5,.5,1)}
 @keyframes af-land{0%{transform:scale(.6);opacity:0}45%{transform:scale(1.12);opacity:1}100%{transform:scale(1)}}
-.af-legend{display:flex;align-items:center;gap:6px 16px;margin-top:12px;font-size:12px;color:var(--sub);flex-wrap:wrap}
-.af-legend .ring{display:inline-block;width:12px;height:12px;border-radius:4px;border:2px solid var(--yellow);margin-right:5px;vertical-align:-2px;box-sizing:border-box}
-.af-legend .lo{color:var(--blue)}.af-legend .hi{color:var(--red)}
+/* 범례 = 날짜 칸 모양 견본 셋 + 안내 한 줄 (작업 0439) — 색은 칸과 같은 토큰 */
+.af-legend{margin-top:12px;font-size:12px;color:var(--sub)}
+.af-legend ul{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;padding:0;list-style:none}
+.af-legend li{display:inline-flex;align-items:center;gap:6px}
+.af .af-legend p{margin-top:6px}
+.af-sample{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;min-width:36px;height:24px;padding:0 5px;border:2px solid var(--line);border-radius:8px;background:var(--hav-foam);font-weight:700;font-variant-numeric:tabular-nums;color:var(--sub)}
+.af-sample[data-kind="best"]{border-color:var(--yellow);color:var(--ink)}
+.af-sample[data-kind="low"]{color:var(--blue)}.af-sample[data-kind="high"]{color:var(--red)}
+/* 가장 싼 날 3일 — 줄바꿈 없이 넘치면 옆으로 밂 · 칩 높이는 늘 같아 누름 · 도시 바꿈에 높이 변화 없음 */
+.af-cheap{margin-top:10px;min-height:76px}
+.af .af-cheap-title{font-size:13px;font-weight:700;color:var(--ink);white-space:nowrap}
+.af-cheap-title span{font-weight:500;color:var(--sub)}
+.af-cheap-row{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:6px 4px 4px;margin:0 -4px}
+.af-cheap-row::-webkit-scrollbar{display:none}
+.af-cheap-row button{all:unset;box-sizing:border-box;flex:none;display:inline-flex;align-items:baseline;gap:6px;min-height:44px;padding:10px 14px;border:2px solid var(--line);border-radius:999px;background:var(--hav-foam);color:var(--ink);font-weight:700;font-size:14px;line-height:1.4;white-space:nowrap;cursor:pointer}
+.af-cheap-row button[data-rank="1"]{border-color:var(--yellow)}
+.af-cheap-row button[aria-pressed="true"]{box-shadow:inset 0 0 0 2px var(--blue)}
+.af-cheap-row button:focus-visible{outline:2px solid var(--hav-ring);outline-offset:2px}
+.af-cheap-row small{font-size:12px;color:var(--sub)}
+.af-cheap-row b{color:var(--blue)}
 /* 요일 경향 · 요약 */
 .af-side h3{font-family:var(--head);font-weight:800;font-size:16px;margin:0}
 .af-side h3 small{font-weight:800;font-size:12px;color:var(--sub)}
@@ -85,7 +102,7 @@
 @media (max-width:900px){.af-card{grid-template-columns:1fr;padding:20px;border-radius:24px}}
 /* 휴대폰(640 이하)에서만 바깥 테두리 카드를 없앰 — 탑승권 · 날짜 판이 구간 좌우 여백 선에 바로 닿음 · 641~900(한 단 태블릿)은 카드 그대로 · 넓은 화면(두 단)은 그대로 (작업 0263 · 시안 34 A안) */
 @media (max-width:640px){.af-card{border:0;background:none;padding:0}}
-@media (max-width:640px){.af{padding-top:48px;padding-bottom:64px}.af-track{--n:7}.af-stage{padding:14px 10px;border-radius:14px}.af-bar{padding:0 4px}.af-strip{padding:5px 4px;border-radius:14px}.af-d .dt{font-size:18px}.af-d .pr{font-size:12px}.af-legend{padding:0 4px}.af-head{font-size:18px}}
+@media (max-width:640px){.af{padding-top:48px;padding-bottom:64px}.af-track{--n:7}.af-stage{padding:14px 10px;border-radius:14px}.af-bar{padding:0 4px}.af-strip{padding:5px 4px;border-radius:14px}.af-d .dt{font-size:18px}.af-d .pr{font-size:12px}.af-legend{padding:0 4px}.af-cheap{padding:0 4px}.af-head{font-size:18px}}
 
 /* 가장 싼 출발 탑승권 — 처음 한 번 왼쪽에서 미끄러져 들어옴 (사이트 탑승권 모양 · 파인 동그라미 없음) */
 .af-pass{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--hav-foam)}
