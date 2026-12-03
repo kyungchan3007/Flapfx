@@ -325,7 +325,8 @@ test.describe("하나씩 다 눌러 보기 (작업 0186)", () => {
 
   /** 홈(인트로를 건너뛴 뒤)의 사이트 안 링크 — 주소 기준 중복 없이
    *  작업 0401: 흐르는 환율 띠 항목(rate-ticker 안)은 뺌 — 계속 움직여 눌리는 자리가 안 멈추고(stable 대기 시간 초과) · 눌러 가기는 rate-ticker.spec 이 검사 */
-  const NOT_TICKER = ':not([data-testid="rate-ticker"] a)';
+  //   작업 0459: 이 파일은 12월 기간 뒤 홈(forceDefaultHero)이라 여행 타이밍 장만 보임 — 숨은 두 장의 링크는 사람이 누를 수 없어 뺌
+  const NOT_TICKER = ':not([data-testid="rate-ticker"] a):not([data-testid="hero-slide"]:not([data-slide="sea"]) a)';
   async function homeLinks(page: import("@playwright/test").Page) {
     return page.$$eval(`a[href]${NOT_TICKER}`, (as) => [...new Set(as.map((a) => a.getAttribute("href") ?? ""))].filter((h) => h.startsWith("/") && !h.startsWith("//")));
   }
@@ -342,8 +343,8 @@ test.describe("하나씩 다 눌러 보기 (작업 0186)", () => {
     for (const href of links) {
       await test.step(`링크 ${href}`, async () => {
         const link = page.locator(`a[href="${href}"]${NOT_TICKER}`).first();
-        await link.scrollIntoViewIfNeeded();
-        await link.click();
+        await link.scrollIntoViewIfNeeded({ timeout: 15_000 });
+        await link.click({ timeout: 15_000 }); // 못 누르는 링크는 시험 전체 시간 초과 대신 그 링크 이름으로 바로 실패
         const [path, hash] = href.split("#");
         await expect.poll(() => new URL(page.url()).pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/").toBe(path.replace(/\/$/, "") || "/");
         if (hash) await expect.poll(() => new URL(page.url()).hash).toBe(`#${hash}`);
