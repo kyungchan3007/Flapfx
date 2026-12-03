@@ -62,7 +62,7 @@
 - test: PR 마다 루트 lockfile 0 · 렌더 · a11y · play · 캡처 · (PR 3) 바뀐 층에서만 도는지 · gate
 
 ## 계획과 달라진 점
-- 바닥 고정 환율 띠 기본 스토리만 `a11y.test: "todo"`(경고): 색 대비는 #551 에 있는 항목 · 색은 시안 먼저(사용자 결정) (lead 결정)
+- 바닥 고정 환율 띠 기본 스토리만 axe `color-contrast` 하나를 끔(다른 규칙은 계속 막음): 색 대비는 #551 에 있는 항목 · 색은 시안 먼저(사용자 결정) (lead 결정)
 - 설치 판: storybook 11.0.2 · vite 8 · vitest 5.0.5 · playwright 1.64.1 (크롬 헤드리스) · 부품이 쓰는 @base-ui/react · motion · country-flag-icons 도 storybook/ 에 설치(한 벌만 쓰게 dedupe)
 - 글꼴: IBM Plex Sans KR 은 @fontsource(사이트는 next/font) · Pretendard 는 apps/web 의 css · public/fonts 를 그대로 읽음
 - 검사는 움직임 줄이기 설정으로 돎(나타나는 중간 색을 접근성 검사가 읽지 않게)
