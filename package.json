@@ -22,10 +22,13 @@
     "maintenance:off": "node apps/web/maintenance/maintenance.mjs off",
     "admin:token": "node scripts/admin-token.mjs",
     "changeset": "changeset",
-    "release:version": "changeset version && node scripts/changelog-ko.mjs"
+    "release:version": "changeset version && node scripts/changelog-ko.mjs",
+    "prepare": "husky && git config core.hooksPath .husky"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
     "turbo": "2.11.10"
   },
   "overrides": {
