@@ -8,6 +8,8 @@ export const SEA_COPY = {
   button: "보기",
   hint: "동남아 도시 항공권, 나라별 환율 · 물가까지",
   none: "값 없음",
+  fare: "12월 항공권",
+  priceLink: "물가 자세히 보기 ›",
   postcardFrom: "인천에서 보내는 12월",
   tenK: "1만원이면",
   price: "물가 (한국 100)",
