@@ -1224,7 +1224,9 @@ test("0455 Next 의존은 별칭 가짜 · 스토리는 실제 API 를 부르지
   const files = sbWalk("storybook").filter((f) => /\.tsx?$/.test(f) && !f.includes("storybook-static"));
   for (const f of files) {
     assert.doesNotMatch(sbText(f), /api\.flapfx\.com|workers\.dev/, f);
-    assert.doesNotMatch(sbText(f), /enabled:\s*false|a11y:\s*\{[^}]*(disable|test:\s*["'](off|todo))/, f);
+    // 하나뿐인 예외 (lead 결정 · sdd): 바닥 환율 띠 기본 스토리의 color-contrast — #551 시안 대기. 그 밖의 끄기는 모두 실패
+    const text = f === "storybook/web/stories/ticker/fixed-ticker.stories.tsx" ? sbText(f).replace('{ id: "color-contrast", enabled: false }', "") : sbText(f);
+    assert.doesNotMatch(text, /enabled:\s*false|a11y:\s*\{[^}]*(disable|test:\s*["'](off|todo))/, f);
   }
   for (const layer of ["web", "admin"]) assert.match(sbWalk(`storybook/${layer}/.storybook`).map(sbText).join("\n"), /test:\s*["']error["']|preview-shared|\.\.\/\.\.\//, layer);
 });
