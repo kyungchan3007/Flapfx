@@ -11,9 +11,15 @@
 
 ## 파일 계획
 - packages/ui/src/hooks/motion/** · packages/ui/src/hooks/view/** · packages/ui/src/components/motion/**
-- 자체 등장 모션이 있는 곳: apps/web/src/features/home/destinations/use-destinations-pill.ts · apps/web/src/features/flights/window/use-window-months.ts · apps/web/src/features/flights/calendar/airfare-motion.ts · apps/web/src/shared/rate/use-year-chart.ts (test 목록에 있을 때만)
+- 자체 등장 모션이 있는 곳: apps/web/src/features/home/destinations/{use-destinations-pill.ts,destination-table.tsx} · apps/web/src/features/flights/window/use-window-months.ts · apps/web/src/features/flights/calendar/airfare-motion.ts · apps/web/src/shared/rate/use-year-chart.ts (test 목록에 있을 때만)
 - 테스트(test): apps/web/e2e/ a11y spec(Tab 으로 간 줄 opacity 1) · 공용 훅 단위 · .agents/e2e-map.json
 - .agents/specs/0442-focus-before-reveal/** · .agents/orchestration/TASKS.md
+
+## 대상 목록 (test 측정 · 12-03 09:36 · 375 · 1280 · 7개 페이지 · Tab 순간 투명도 < 0.5)
+- 공용 FadeUpGroup(use-fade-up): 홈 375 "항공료 그래프 자세히"(year-bars) · /currencies 1280 목록 줄(browse-list) · /prices 1280 물가 띠 링크(price-bands)
+- 홈 도착지 줄: use-destinations-pill 접힌 알약 상태 · destination-table.tsx:28 인라인 opacity → 초점 오면 상태 'final'
+- /flights 1280 날짜 칸: airfare-motion.ts 첫 등장 떠오름 → 초점 오면 finish
+- 대상 아님: /calc 라디오(calc-form.tsx:76 · 일부러 opacity 0 · 라벨 보임) · use-window-months · use-year-chart(안 걸림)
 
 ## 계획 밖 변경 이유
 
