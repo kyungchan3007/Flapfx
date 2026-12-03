@@ -12,6 +12,7 @@ import { usePalette } from "./use-palette";
 import { useShellKeys } from "./use-shell-keys";
 import { useShellMount } from "./use-shell-mount";
 import { useToast } from "./use-toast";
+import "../admin-colors.css";
 import "../admin.css";
 
 export type { AdminNavPage };
