@@ -14,7 +14,7 @@ function stubWindow(storage: () => Storage) {
   vi.stubGlobal("window", win);
   return events;
 }
-const hit = { country: "JP", city: "도쿄" } as Parameters<typeof savePickedTrip>[0];
+const hit = { country: "JPN", city: "도쿄" } as Parameters<typeof savePickedTrip>[0];
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -23,14 +23,14 @@ describe("savePickedTrip", () => {
     const storage = memory();
     const events = stubWindow(() => storage);
     savePickedTrip(hit);
-    const trip = { v: 1, country: "JP", city: "도쿄", budget: 0 };
+    const trip = { v: 1, country: "JPN", city: "도쿄", budget: 0 };
     expect(readPicked(storage)).toEqual(trip);
     expect(events.map((e) => [e.type, e.detail])).toEqual([[PICK_EVENT, trip]]);
   });
 
   it("인트로에서 고른 예산을 이어 씀", () => {
     const storage = memory();
-    writePicked(storage, { v: 1, country: "TH", city: "방콕", budget: 800000 });
+    writePicked(storage, { v: 1, country: "THA", city: "방콕", budget: 800000 });
     stubWindow(() => storage);
     savePickedTrip(hit);
     expect(readPicked(storage)?.budget).toBe(800000);
