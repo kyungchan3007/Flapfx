@@ -6,6 +6,8 @@ export const HERO_GUIDE = {
   // 작업 0380 — 새 hero 에서 쓰는 글 (lead · free 는 화면에서 뺌)
   tag: "통계청 국제항공료 지수",
   placeholder: "어디로 가세요? 도시 · 나라",
+  /** 칸이 좁아 위 글이 잘릴 때 (작업 0441) */
+  placeholderShort: "도시 · 나라 검색",
   button: "보기",
   hint: "환율 · 물가 · 떠나기 좋은 때를 한 번에",
   chips: ["도쿄", "방콕", "다낭", "파리"],

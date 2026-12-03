@@ -12,6 +12,8 @@ import { useHeroAsk } from "./use-hero-ask";
 export type AskVariant = {
   testid: { search: string; go: string; sub: string; chip: string; suggestCode: string };
   placeholder: string;
+  /** 좁아서 잘릴 때 보이는 짧은 글 */
+  placeholderShort: string;
   button: string;
   hint: string;
   chips?: DestinationHit[];
@@ -23,12 +25,13 @@ export type AskVariant = {
 const BASE: AskVariant = {
   testid: { search: "hero-search", go: "hero-go", sub: "hero-sub", chip: "hero-chip", suggestCode: "hero-suggest-code" },
   placeholder: HERO_GUIDE.placeholder,
+  placeholderShort: HERO_GUIDE.placeholderShort,
   button: HERO_GUIDE.button,
   hint: HERO_GUIDE.hint,
 };
 
 export function HeroAsk({ variant: v = BASE }: { variant?: AskVariant }) {
-  const { mountInput, ...a } = useHeroAsk({ chips: v.chips, find: v.find, codeOf: v.codeOf });
+  const { mountInput, ...a } = useHeroAsk({ chips: v.chips, find: v.find, codeOf: v.codeOf, placeholder: v.placeholder, placeholderShort: v.placeholderShort });
   return (
     <div className="hp-ask-wrap">
       <div className="hp-ask-box hp-rise" data-i="2">
@@ -53,7 +56,7 @@ export function HeroAsk({ variant: v = BASE }: { variant?: AskVariant }) {
             aria-expanded={a.expanded}
             aria-controls={a.expanded ? a.ids.list : undefined}
             aria-activedescendant={a.activeId}
-            placeholder={v.placeholder}
+            placeholder={a.placeholder}
             value={a.query}
             onChange={a.onChange}
             onKeyDown={a.onKey}

@@ -8,12 +8,15 @@ import { useTripSwitcher } from "@/shared/trip/use-trip-switcher";
 import { useHeroDeckValue } from "./use-hero-deck-context";
 import { heroChips } from "./hero-pass";
 import { airportOf } from "./hero-pick";
+import { useFitPlaceholder } from "./use-fit-placeholder";
 
-export function useHeroAsk({ chips, find, codeOf = airportOf }: { chips?: DestinationHit[]; find?: (query: string) => DestinationHit[]; codeOf?: (city: string) => string | null } = {}) {
+export function useHeroAsk({ chips, find, codeOf = airportOf, placeholder, placeholderShort }: { chips?: DestinationHit[]; find?: (query: string) => DestinationHit[]; codeOf?: (city: string) => string | null; placeholder: string; placeholderShort: string }) {
   const s = useTripSwitcher(find);
   const deck = useHeroDeckValue();
+  const fit = useFitPlaceholder(placeholder, placeholderShort);
   // React 가 붙기 전에 입력칸에 쓴 글자는 칸에 남음 — 붙을 때 칸 값이 상태와 다르면 상태로 이어받아야 제안이 뜸 (작업 0394)
   const mountInput = (el: HTMLInputElement | null) => {
+    fit.attach(el);
     if (el && el.value !== "" && el.value !== s.query) s.adopt(el.value);
   };
   // 목록이 넘치면 화살표로 옮긴 항목이 보이게 (작업 0437)
@@ -31,6 +34,7 @@ export function useHeroAsk({ chips, find, codeOf = airportOf }: { chips?: Destin
   };
   return {
     mountInput,
+    placeholder: fit.placeholder,
     chips: chips ?? heroChips(),
     query: s.query,
     hits: s.hits.map((hit) => ({ hit, code: codeOf(hit.city) ?? "" })),
