@@ -9,9 +9,10 @@ import { decide, isOutside, writeTargets } from "./outside-guard.mjs";
 import { englishReason, lastTurnTexts } from "./korean-gate.mjs";
 import { classifyBash, resultOf, safeFile, stripText, taskFor, toActivity } from "./activity.mjs";
 import { summarize as auditSummary } from "./audit-report.mjs";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join as pathJoin } from "node:path";
+import { execFileSync } from "node:child_process";
 
 test("glob: ** · * · 폴더", () => {
   assert.ok(globToRegExp("src/cart/**").test("src/cart/a/b.ts"));
@@ -303,7 +304,8 @@ function sandbox({ changed = [], base = ["apps/web/src/seed.ts"] } = {}) {
   mkdirSync(pathJoin(root, ".agents", "scripts"), { recursive: true });
   mkdirSync(pathJoin(root, "bin"), { recursive: true });
   copyFileSync(pathJoin(REPO, ".agents", "checks.sh"), pathJoin(root, ".agents", "checks.sh"));
-  cpSync(pathJoin(REPO, ".agents", "scripts"), pathJoin(root, ".agents", "scripts"), { recursive: true });
+  // 게이트가 *.test.mjs 전부를 돌리므로(0452) 모래판에는 가짜 harness.test 만 둠 — 다른 테스트는 진짜 저장소가 필요
+  cpSync(pathJoin(REPO, ".agents", "scripts"), pathJoin(root, ".agents", "scripts"), { recursive: true, filter: (f) => !f.endsWith(".test.mjs") });
   const stub = (name, body) => writeFileSync(pathJoin(root, ".agents", "scripts", name), `import { appendFileSync } from "node:fs";\n${body}\n`);
   // 가짜: 부르면 기록만 남김 · 실패는 환경변수로 (진짜 검사는 이 모래판에 없음)
   stub("spec-check.mjs", `appendFileSync(process.env.GATE_LOG, "spec-check\\n"); process.exit(process.env.SPEC_FAIL === "1" ? 1 : 0);`);
@@ -1109,4 +1111,131 @@ test("릴리스 글: CHANGELOG 의 그 버전 칸만 · 없으면 null (작업 0
   assert.equal(notesFor(log, "1.1.0"), "### 기능\n\n- 새 단추");
   assert.equal(notesFor(log, "1.0.0"), "첫 버전");
   assert.equal(notesFor(log, "2.0.0"), null);
+});
+
+test("작업 번호: 폴더 · 브랜치 · 열린 PR 중 가장 큰 번호 + 1 · 번호 없는 이름 무시 · 비면 0001 (작업 0440)", async () => {
+  const { nextSpecId } = await import("./new-spec.mjs");
+  const dirs = ["0007-cart", "_template", "_template-full", "memo-9999"];
+  assert.equal(nextSpecId({ dirs, branches: [], titles: [] }), "0008");
+  assert.equal(nextSpecId({ dirs, branches: ["main", "origin/task/0012-sea", "origin/release-9999", "origin/task/no-number"], titles: [] }), "0013", "원격 작업 브랜치");
+  assert.equal(nextSpecId({ dirs, branches: ["task/0015-local"], titles: [] }), "0016", "푸시 전 로컬 브랜치");
+  assert.equal(nextSpecId({ dirs, branches: ["origin/admin-0020-board", "admin-0018-x"], titles: [] }), "0021", "어드민 브랜치");
+  assert.equal(nextSpecId({ dirs, branches: ["origin/task/0012-a"], titles: ["작업 0030: 패치(버그): 번호", "문구 수정", "Bump lib from 1000 to 2000", "되돌림: 작업 9000: x"] }), "0031", "열린 PR 제목");
+  assert.equal(nextSpecId({ dirs: [], branches: [], titles: [] }), "0001");
+  assert.equal(nextSpecId({}), "0001");
+});
+
+test("작업 번호: 원격 · gh 가 안 되면 경고 한 줄씩 · 죽지 않고 아는 것으로 정함 (작업 0440)", () => {
+  const root = mkdtempSync(pathJoin(tmpdir(), "hav-spec-id-"));
+  try {
+    for (const d of ["0004-old", "_template"]) mkdirSync(pathJoin(root, ".agents/specs", d), { recursive: true });
+    writeFileSync(pathJoin(root, ".agents/specs/_template/request.md"), "x\n");
+    const bin = pathJoin(root, "bin");
+    mkdirSync(bin);
+    writeFileSync(pathJoin(bin, "gh"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+    const sh = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...a], { cwd: root, stdio: "ignore" });
+    sh("init", "-q");
+    sh("commit", "-q", "--allow-empty", "-m", "init");
+    sh("branch", "task/0009-x");
+    sh("remote", "add", "origin", pathJoin(root, "no-such-remote"));
+    const r = spawnSync(process.execPath, [fileURLToPath(new URL("./new-spec.mjs", import.meta.url)), "demo"], { cwd: root, encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: root, PATH: `${bin}:${process.env.PATH}` } });
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(fsExists(pathJoin(root, ".agents/specs/0010-demo/request.md")), r.stdout);
+    const warns = r.stderr.split("\n").filter((l) => l.startsWith("경고:"));
+    assert.equal(warns.length, 2, r.stderr);
+    assert.match(warns[0], /원격/);
+    assert.match(warns[1], /gh/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// 작업 0455 PR 1 — 스토리북 설치 구조 (파일만 읽음 · 설치 없이 돎)
+// main 에는 storybook/ 을 보내지 않음 — 폴더가 통째로 없을 때만 건너뜀 (작업 0427 방식)
+const sbTest = (name, fn) => test(name, { skip: !fsExists(pathJoin(REPO, "storybook")) && "storybook/ 없음 (main)" }, fn);
+const sbText = (p) => fsRead(pathJoin(REPO, p), "utf8");
+const sbJson = (p) => JSON.parse(sbText(p));
+const sbWalk = (dir) => (fsExists(pathJoin(REPO, dir)) ? readdirSync(pathJoin(REPO, dir), { withFileTypes: true }) : []).flatMap((d) => (d.name === "node_modules" ? [] : d.isDirectory() ? sbWalk(`${dir}/${d.name}`) : [`${dir}/${d.name}`]));
+
+sbTest("0455 R1 · R4 스토리북은 워크스페이스 밖 한 벌 · 루트 lockfile 에 없음 · a11y · vitest 애드온 · 유료 없음", () => {
+  assert.ok(fsExists(pathJoin(REPO, "storybook/package-lock.json")));
+  const pkg = sbJson("storybook/package.json");
+  const deps = { ...pkg.dependencies, ...pkg.devDependencies };
+  for (const d of ["storybook", "@storybook/react-vite", "@storybook/addon-a11y", "@storybook/addon-vitest", "vitest"]) assert.ok(deps[d], d);
+  assert.ok(!Object.keys(deps).some((d) => /chromatic/i.test(d)));
+  assert.ok(!JSON.stringify(sbJson("package.json").workspaces).includes("storybook"));
+  assert.ok(!/node_modules\/(@storybook|storybook)[\/"]/.test(sbText("package-lock.json")), "루트 lockfile 에 storybook");
+  const major = (v) => v.replace(/^\D*/, "").split(".")[0];
+  assert.equal(major(deps.vitest), major(sbJson("packages/ui/package.json").devDependencies.vitest), "vitest 큰 판이 다름");
+});
+
+sbTest("0455 R2 설정: 토큰 CSS · React 한 벌(dedupe)", () => {
+  const all = sbWalk("storybook/ui/.storybook").map(sbText).join("\n");
+  assert.match(all, /tokens\.css/);
+  assert.match(all, /dedupe[\s\S]{0,80}react/);
+});
+
+sbTest("0455 R3 범용 부품마다 스토리 하나 (storybook/ui/stories/<폴더>/<이름>.stories.tsx)", () => {
+  const parts = sbWalk("packages/ui/src/components").filter((f) => f.endsWith(".tsx") && !/\.(test|stories)\.tsx$/.test(f)).map((f) => f.slice("packages/ui/src/components/".length, -".tsx".length));
+  assert.equal(parts.length, 31);
+  const missing = parts.filter((p) => !fsExists(pathJoin(REPO, `storybook/ui/stories/${p}.stories.tsx`)));
+  assert.deepEqual(missing, []);
+});
+
+sbTest("0455 R5 · R8 npm run storybook:ui · 설치 전 안내 · 빌드 결과물 ignore", () => {
+  assert.ok(sbJson("package.json").scripts["storybook:ui"]);
+  assert.match(sbText(".gitignore"), /storybook-static/);
+  mkdirSync(pathJoin(REPO, ".tmp"), { recursive: true });
+  const root = mkdtempSync(pathJoin(REPO, ".tmp", "sb-"));
+  try {
+    mkdirSync(pathJoin(root, "scripts"), { recursive: true });
+    mkdirSync(pathJoin(root, "storybook"), { recursive: true });
+    copyFileSync(pathJoin(REPO, "scripts/storybook.mjs"), pathJoin(root, "scripts/storybook.mjs"));
+    copyFileSync(pathJoin(REPO, "storybook/package.json"), pathJoin(root, "storybook/package.json"));
+    const r = spawnSync(process.execPath, [pathJoin(root, "scripts/storybook.mjs"), "ui"], { cwd: root, encoding: "utf8", timeout: 20_000 });
+    assert.notEqual(r.status, 0);
+    assert.match(r.stdout + r.stderr, /npm (install|ci)/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// 작업 0455 PR 2 — 운영 · 어드민 스토리북 구조 (파일만 읽음)
+const sbParts = (base, skip = () => false) => sbWalk(base).filter((f) => f.endsWith(".tsx") && !/\.(test|stories)\.tsx$/.test(f)).map((f) => f.slice(base.length + 1, -".tsx".length)).filter((p) => !skip(p));
+
+for (const [layer, base, count, skip] of [["web", "apps/web/src/shared", 13, (p) => p.startsWith("seo/")], ["admin", "apps/admin/src/shared/ui", 7, undefined]]) {
+  sbTest(`0455 R9~R11 ${layer}: 부품마다 스토리 하나 · npm run storybook:${layer} · 검사 프로젝트`, () => {
+    const parts = sbParts(base, skip);
+    assert.equal(parts.length, count);
+    assert.deepEqual(parts.filter((p) => !fsExists(pathJoin(REPO, `storybook/${layer}/stories/${p}.stories.tsx`))), []);
+    assert.ok(sbJson("package.json").scripts[`storybook:${layer}`]);
+    assert.ok(sbJson("storybook/package.json").scripts[layer]);
+    assert.match(sbText("storybook/vitest.config.ts"), new RegExp(`layer\\(["']${layer}["']\\)`));
+  });
+}
+
+sbTest("0455 R9 · R10 테마: 운영은 전역 스타일 · Pretendard · 어드민은 .adm 틀 · admin.css · 색 변수 · IBM Plex", () => {
+  const cfg = (layer) => sbWalk(`storybook/${layer}/.storybook`).map(sbText).join("\n");
+  for (const re of [/globals\.css/, /pretendard/i]) assert.match(cfg("web"), re);
+  for (const re of [/admin\.css/, /admin-colors\.css/, /\badm\b/, /ibm-plex/i]) assert.match(cfg("admin"), re);
+});
+
+sbTest("0455 Next 의존은 별칭 가짜 · 스토리는 실제 API 를 부르지 않음 · 접근성 규칙 끄기 없음", () => {
+  assert.ok(sbWalk("storybook/web/mocks").length > 0);
+  assert.ok(!Object.keys({ ...sbJson("storybook/package.json").devDependencies }).includes("@storybook/nextjs-vite"));
+  const files = sbWalk("storybook").filter((f) => /\.tsx?$/.test(f) && !f.includes("storybook-static"));
+  for (const f of files) {
+    assert.doesNotMatch(sbText(f), /api\.flapfx\.com|workers\.dev/, f);
+    // 하나뿐인 예외 (lead 결정 · sdd): 바닥 환율 띠 기본 스토리의 color-contrast — #551 시안 대기. 그 밖의 끄기는 모두 실패
+    const text = f === "storybook/web/stories/ticker/fixed-ticker.stories.tsx" ? sbText(f).replace('{ id: "color-contrast", enabled: false }', "") : sbText(f);
+    assert.doesNotMatch(text, /enabled:\s*false|a11y:\s*\{[^}]*(disable|test:\s*["'](off|todo))/, f);
+  }
+  for (const layer of ["web", "admin"]) assert.match(sbWalk(`storybook/${layer}/.storybook`).map(sbText).join("\n"), /test:\s*["']error["']|preview-shared|\.\.\/\.\.\//, layer);
+});
+
+sbTest("0455 R9 테마: 운영 스토리북 body 도 사이트(layout.tsx)처럼 바탕 bg-surface · 글자 text-fg", () => {
+  assert.match(sbText("apps/web/src/app/layout.tsx"), /<body className="bg-surface text-fg"/);
+  const cfg = sbWalk("storybook/web/.storybook").map(sbText).join("\n");
+  assert.match(cfg, /text-fg|--hav-fg|--color-fg/);
+  assert.match(cfg, /bg-surface|--hav-surface|--color-surface/);
 });

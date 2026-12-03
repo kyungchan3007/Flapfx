@@ -24,6 +24,10 @@ dist/
 # wrangler 로컬 비밀값
 .dev.vars
 
+# 스토리북 빌드 결과 (작업 0455)
+storybook-static/
+*storybook.log
+
 # e2e 결과 (작업 0101)
 test-results/
 playwright-report/
