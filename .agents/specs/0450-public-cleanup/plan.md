@@ -3,9 +3,9 @@
 요청: [request.md](request.md)
 
 ## 할 일
-1. 지원 회사 이름: 0369 request `apply-whitecube-1125` → `apply-company-1125`
+1. 지원 회사 이름: 0369 request 토큰 이름 속 회사 이름 → `apply-company-1125`
 2. 열람 추적 원문: 0326 request 13 · 38행 뒷부분 → "(공개 저장소라 일부 가림 · 12-03 사용자 결정)" · 앞부분 그대로
-3. 내 PC 경로: `/Users/chan/Documents/develop/harness-auto-web/` → 저장소 기준 상대 경로 · 이력서 폴더 경로 → "(로컬 이력서 폴더)/파일 이름" · 14개 파일
+3. 내 PC 경로: 저장소 절대 경로 → 저장소 기준 상대 경로 · 이력서 폴더 경로 → "(로컬 이력서 폴더)/파일 이름" · 14개 파일
 
 ## 파일 계획
 .agents/specs/0326-admin-token-gate/request.md
@@ -33,5 +33,5 @@
 - HANDOFF.md `~/Documents/develop/harness-lab`: 사용자 이름 없음 · lead 범위 밖 파일
 
 ## 확인
-- `git grep -ni whitecube` · `git grep -nE "추적 하는거지|추적하는거지"` · `git grep -n "/Users/chan"` 모두 0 (lead 확인)
+- 작업서의 세 검색(회사 이름 · 추적 원문 · 사용자 홈 경로) 모두 0건 (lead 확인)
 - 새 테스트 없음(문서만) · gate
