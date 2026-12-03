@@ -1,6 +1,6 @@
 # tripfx 디자인 구현 기준 (Figma 추출)
 
-- 원본: Figma 파일 `ssKUqcVolukUjz3paXjxg2` (https://www.figma.com/design/ssKUqcVolukUjz3paXjxg2)
+- 원본: 피그마 파일(키 생략)
 - 추출일: 2026-11-15 · 읽기만 함 (get_metadata · get_design_context · get_variable_defs · get_screenshot)
 - 표기
   - 글은 Figma 텍스트 노드의 글을 그대로 옮겼다. 따옴표 안이 원문.
