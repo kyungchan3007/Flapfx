@@ -161,6 +161,18 @@ turbo.json                       작업 그래프 (build · lint · typecheck ·
 - **쿼리 방식** — 기본은 drizzle · 직접 SQL 은 읽는 줄 수가 중요한 존재 확인(`limit 1`) · drizzle 로 쓰기 어려운 조건(튜플 `in` · 여러 줄 upsert)에만 · 어느 쪽이든 `store.ts` 안에서만
 - **예약 실행** — `scheduled/handler.ts` 가 회차마다 작업을 고르고 `runJob` 으로 감쌈 (작업이 던져도 오류 로그만 · 다음 작업은 그대로) · cron 문자열은 `scheduled/cron.ts` = `wrangler.jsonc`
 
+## 코딩 규칙
+작업 0452 · 사람 · 에이전트가 기억으로 지키던 구조 규칙을 기계가 막음. 이 절이 원문.
+
+| 규칙 | 막는 곳 |
+| --- | --- |
+| `*.tsx` 에서 React 기본 훅(`useState` · `useEffect` · `useLayoutEffect` · `useReducer` · `useMemo` · `useCallback` · `useRef` · `useSyncExternalStore` · `useTransition` · `useDeferredValue`) · `fetch` 를 직접 부르지 않음 → 커스텀 훅 `use-*.ts` | ESLint (`packages/config/eslint-rules.mjs`) |
+| `hooks/` 바로 아래에 `use-*.ts(x)` 를 두지 않음 → `hooks/<도메인>/` | 커밋 전 · 게이트 (`.agents/scripts/structure-rules.mjs`) |
+| 다시 내보내기만 하는 `index.ts(x)`(barrel) 금지 → `package.json` 의 `exports` · 앱 진입점 3개만 예외 | 같은 곳 |
+| 색은 `tokens.css` 의 토큰만 · hex · rgb(a) · hsl(a) 직접 값 금지 | 커밋 전(`.agents/scripts/raw-color.mjs`) · 단위 테스트 |
+
+예외 고치는 법: 색은 `.agents/raw-color-allow.json` 에 파일(CSS 는 선택자까지) · 이유를 적음(값이 꼭 필요한 곳 · 일러스트 그림 색만) · 보호 파일이라 사람 승인. ESLint 예외는 쓰는 곳 없는 보관 부품(`three/**` · `lazy-near`)뿐.
+
 ## 경계 규칙 → 강제 위치
 | 규칙 | 강제 | 위치 |
 | --- | --- | --- |
