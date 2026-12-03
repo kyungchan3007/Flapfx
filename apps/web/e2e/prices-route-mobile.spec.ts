@@ -23,6 +23,7 @@ const visibleDetails = (page: Page) => tid(page, "route-row-budget").evaluateAll
 test.describe("여행 물가 휴대폰 세로 노선 (작업 0283)", () => {
   test("390 — 옆으로 밀지 않고 정거장 일곱 줄이 모두 보임 · 값은 물가 낮은 순 · 한국 100 한 줄 · 문서 가로 넘침 0", async ({ page }) => {
     test.skip(!(await open(page)), "물가 자료 없음");
+    await hydrate(page); // 작업 0459: 붙기 전에는 요소가 다시 만들어져 떨어질 수 있음
     await tid(page, "route-list").scrollIntoViewIfNeeded();
     const rows = tid(page, "route-row");
     const n = await rows.count();
