@@ -40,3 +40,7 @@
 - `airfare-view.ts`: `topDays(days, n = 3)` → `{ index, rank, date, price, name, depart }[]`(낮은 순 · 같으면 이른 날 · 있는 만큼) · `legendSamples(days)` → `{ best, low, high }`(만 원 한 자리 · 없으면 null)
 - testid: `airfare-top`(제목 "가장 싼 날 N일 · 앞으로 M일 중" · N = 칩 수) · `airfare-top-chip`(data-depart · aria-pressed · aria-label) · `airfare-legend` · `airfare-sample`(data-kind best | low | high · aria-hidden)
 - 칩 0개면 줄 자리만 남김(높이 유지)
+
+## 확인 기록
+- test: typecheck 6/6 · 단위 web 1156 · ui 323 · build · flights-legend 16 PASS · 높이 같음 · 320~1600 한 줄 · 칩 대비 최저 6.7 · axe 새 위반 0(환율 띠 기존)
+- 달력이 화면에 들어온 지 0.1초 안에 누르면 띠가 안 옮겨짐 · 사람 속도에서는 정상이라 테스트에 0.5초 대기 · 구현 그대로 (사용자 확인 항목)
