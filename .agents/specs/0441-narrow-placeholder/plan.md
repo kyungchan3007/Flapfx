@@ -18,6 +18,9 @@
 
 ## 계획 밖 변경 이유
 
+## 계획과 달라진 점
+- CSS 로는 placeholder 글을 바꿀 수 없어 훅(home/hero/use-fit-placeholder.ts)이 글이 실제로 잘릴 때만 짧은 문구로 바꿈(container query 대신 · builder 알림 · lead 받음) · 첫 그림에서 긴 문구 → 짧은 문구로 바뀌는 깜빡임이 보이는지 test 확인
+
 ## 완료 기준
 - [ ] PR 최신 커밋 CI gate PASS
 - [ ] 320~400 폭 placeholder 잘림 없음 · 높이 그대로 · aria-label 원래 문구
