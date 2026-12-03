@@ -26,6 +26,7 @@ dist/
 
 # 스토리북 빌드 결과 (작업 0455)
 storybook-static/
+*storybook.log
 
 # e2e 결과 (작업 0101)
 test-results/
