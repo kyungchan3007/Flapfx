@@ -127,7 +127,7 @@ turbo.json                       작업 그래프 (build · lint · typecheck ·
 | 규칙 | 이유 |
 | --- | --- |
 | 앱 · 서비스는 `apps/`, 나머지는 `packages/` · 중첩 glob(`apps/**`) 금지 | 공식 권장 구조 |
-| 패키지마다 `package.json` · 고유 이름(`@hav/…`) · `exports` 로 진입점 지정 · 전체를 다시 내보내는 barrel 파일 지양 | 패키지 경계를 명확히 |
+| 패키지마다 `package.json` · 고유 이름(`@hav/…`) · `exports` 로 진입점 지정 · barrel 파일을 두면 `sideEffects` 지정(아래 "코딩 규칙") | 패키지 경계를 명확히 |
 | 패키지끼리 `../` 상대 경로 import 금지 → 패키지 이름으로 import | 의존성이 lock 파일 · 작업 그래프에 드러나게 |
 | 루트 `tsconfig.json` 두지 않음 → 각 패키지가 `@hav/config` 를 상속 | 공식 권장 |
 | 루트 `package.json` 은 `private` · 스크립트는 `turbo run …` | 게이트(`checks.sh`)가 루트 스크립트를 그대로 부름 |
@@ -168,7 +168,7 @@ turbo.json                       작업 그래프 (build · lint · typecheck ·
 | --- | --- |
 | `*.tsx` 에서 React 기본 훅(`useState` · `useEffect` · `useLayoutEffect` · `useReducer` · `useMemo` · `useCallback` · `useRef` · `useSyncExternalStore` · `useTransition` · `useDeferredValue`) · `fetch` 를 직접 부르지 않음 → 커스텀 훅 `use-*.ts` | ESLint (`packages/config/eslint-rules.mjs`) |
 | `hooks/` 바로 아래에 `use-*.ts(x)` 를 두지 않음 → `hooks/<도메인>/` | 커밋 전 · 게이트 (`.agents/scripts/structure-rules.mjs`) |
-| 다시 내보내기만 하는 `index.ts(x)`(barrel) 금지 → `package.json` 의 `exports` · 앱 진입점 3개만 예외 | 같은 곳 |
+| barrel(다시 내보내는 `index.ts(x)`)은 써도 됨 · 다만 가장 가까운 `package.json` 에 `sideEffects` 필드가 있어야 함(불러올 때 실행되는 모듈이 있으면 그 파일 목록 · 없으면 `false`) | 같은 곳 |
 | 색은 `tokens.css` 의 토큰만 · hex · rgb(a) · hsl(a) 직접 값 금지 | 커밋 전(`.agents/scripts/raw-color.mjs`) · 단위 테스트 |
 
 예외 고치는 법: 색은 `.agents/raw-color-allow.json` 에 파일(CSS 는 선택자까지) · 이유를 적음(값이 꼭 필요한 곳 · 일러스트 그림 색만) · 보호 파일이라 사람 승인. ESLint 예외는 쓰는 곳 없는 보관 부품뿐(목록: `packages/config/kept-parts.json` · 색 검사도 같은 목록을 뺌).

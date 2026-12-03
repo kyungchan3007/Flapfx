@@ -54,6 +54,7 @@
 - test: 규칙마다 막힘 · 통과 단위 테스트 · `npm run lint` 전체 · 색 검사 · 커밋 전 시간 · 색 바꾼 화면 전후 · gate
 
 ## 계획과 달라진 점
+- R3 변경(12-03 12:28 사용자 지적): barrel 금지를 빼고, 다시 내보내는 index 가 있으면 가장 가까운 package.json 의 `sideEffects` 필수(`barrelWithoutSideEffects` · 앱 진입점 예외 없음) · 지금 해당 index 0개라 package.json 은 바꾸지 않음 · 위의 '접근' 절 barrelOnly 설명은 이 줄로 대체
 - R1: 측정(0건)과 달리 packages/ui 보관 부품 5파일 22건 → lead 결정 B: `**/src/three/**` · `lazy-near.tsx` 예외(role-boundary.test 6 · 13행과 같은 목록 ) → 목록은 `packages/config/kept-parts.json` 한 곳(ESLint · raw-color · role-boundary.test)
 - R2 · R3 CI: 게이트에 `structure-rules.mjs` 단계 · 하네스 단계는 `.agents/scripts/*.test.mjs` 전부
 - R4: ts · tsx 의 숫자만 3 · 4자리(#214)는 PR 번호로 보고 통과 · 이름 색(white 등)은 검사하지 않음
