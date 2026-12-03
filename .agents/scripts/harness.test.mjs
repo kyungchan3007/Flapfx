@@ -1230,3 +1230,10 @@ test("0455 Next 의존은 별칭 가짜 · 스토리는 실제 API 를 부르지
   }
   for (const layer of ["web", "admin"]) assert.match(sbWalk(`storybook/${layer}/.storybook`).map(sbText).join("\n"), /test:\s*["']error["']|preview-shared|\.\.\/\.\.\//, layer);
 });
+
+test("0455 R9 테마: 운영 스토리북 body 도 사이트(layout.tsx)처럼 바탕 bg-surface · 글자 text-fg", () => {
+  assert.match(sbText("apps/web/src/app/layout.tsx"), /<body className="bg-surface text-fg"/);
+  const cfg = sbWalk("storybook/web/.storybook").map(sbText).join("\n");
+  assert.match(cfg, /text-fg|--hav-fg|--color-fg/);
+  assert.match(cfg, /bg-surface|--hav-surface|--color-surface/);
+});
