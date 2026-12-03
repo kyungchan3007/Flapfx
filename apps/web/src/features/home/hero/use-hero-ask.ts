@@ -8,7 +8,7 @@ import { useTripSwitcher } from "@/shared/trip/use-trip-switcher";
 import { useHeroDeckValue } from "./use-hero-deck-context";
 import { heroChips } from "./hero-pass";
 import { airportOf } from "./hero-pick";
-import { useFitPlaceholder } from "./use-fit-placeholder";
+import { useFitPlaceholder } from "./ask/use-fit-placeholder";
 
 export function useHeroAsk({ chips, find, codeOf = airportOf, placeholder, placeholderShort }: { chips?: DestinationHit[]; find?: (query: string) => DestinationHit[]; codeOf?: (city: string) => string | null; placeholder: string; placeholderShort: string }) {
   const s = useTripSwitcher(find);
