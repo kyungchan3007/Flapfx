@@ -1,0 +1,34 @@
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import type { Facts } from "@/shared/facts/facts";
+import { FactsCard } from "@/shared/facts/facts-card";
+
+const meta = {
+  title: "운영/facts/FactsCard",
+  // 쓰는 화면처럼 파란(어두운) 바탕 위에 — 글래스 칸 · 띠
+  decorators: [
+    (Story) => (
+      <div data-surface="dark" className="bg-surface p-4 text-fg">
+        <Story />
+      </div>
+    ),
+  ],
+} satisfies Meta;
+export default meta;
+
+type Story = StoryObj;
+
+const facts: Facts = { title: "일본 도쿄", rateText: "912원", perText: "100엔", tenKValue: "1,096", tenKUnit: "엔", priceText: "한국보다 8% 낮음", position: 24, positionText: "90일 중 낮은 편", medianText: "930원", fxNote: null };
+const missing: Facts = { ...facts, rateText: null, perText: null, tenKValue: null, tenKUnit: null, priceText: null, position: null, positionText: null, medianText: null };
+
+export const Default: Story = {
+  name: "기본",
+  render: () => <FactsCard id="hero" facts={facts} mine link={{ href: "#", text: "자세히 보기" }} />,
+};
+export const Empty: Story = {
+  name: "빈 값",
+  render: () => <FactsCard id="hero" facts={missing} />,
+};
+export const Missing: Story = {
+  name: "오류",
+  render: () => <FactsCard id="country" facts={missing} note="환율을 받지 못했습니다" />,
+};
