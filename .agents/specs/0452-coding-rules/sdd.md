@@ -53,11 +53,11 @@
 - test: 규칙마다 막힘 · 통과 단위 테스트 · `npm run lint` 전체 · 색 검사 · 커밋 전 시간 · 색 바꾼 화면 전후 · gate
 
 ## 계획과 달라진 점
-- R1: 측정(0건)과 달리 packages/ui 보관 부품 5파일 22건 → lead 결정 B: `**/src/three/**` · `lazy-near.tsx` 예외(role-boundary.test 6 · 13행과 같은 목록 · 그 테스트 파일은 따로라 목록이 두 곳)
+- R1: 측정(0건)과 달리 packages/ui 보관 부품 5파일 22건 → lead 결정 B: `**/src/three/**` · `lazy-near.tsx` 예외(role-boundary.test 6 · 13행과 같은 목록 ) → 목록은 `packages/config/kept-parts.json` 한 곳(ESLint · raw-color · role-boundary.test)
 - R2 · R3 CI: 게이트에 `structure-rules.mjs` 단계 · 하네스 단계는 `.agents/scripts/*.test.mjs` 전부
 - R4: ts · tsx 의 숫자만 3 · 4자리(#214)는 PR 번호로 보고 통과 · 이름 색(white 등)은 검사하지 않음
 - R5 토큰으로 바꾼 것: side-panel 가림막 → `--hav-scrim`(`bg-scrim/45`) · line-chart 노랑 꼬리표 3색 → `--hav-sun-ink/wash/line` · month-bars 선 · 그림자 → `--hav-sun-deep` (값 같음)
 - R5 어드민: admin.css · how.css 의 값 → 새 `admin-colors.css` 의 `--a-*` 변수(값 같음 · 이 파일만 예외)
-- R5 예외: layout(web · admin) · manifest · opengraph(값이 필요) · window-scene.ts · window-months.tsx · sea.css `.sc-art`(일러스트 그림 색) · bf-hero.css `.bf-paper`(종이 음영 · mask) · 보관 3D 4파일 · baseline 목록 없음
+- R5 예외: layout(web · admin) · manifest · opengraph(값이 필요) · window-scene.ts · window-art-colors.ts(창 그림 색을 tsx 에서 옮김) · sea.css `.sc-art`(일러스트 그림 색) · bf-hero.css `.bf-paper`(종이 음영 · mask) · baseline 목록 없음
 - changeset 없음(보이는 변화 없음)
 
