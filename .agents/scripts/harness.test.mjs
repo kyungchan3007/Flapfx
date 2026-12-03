@@ -1151,11 +1151,13 @@ test("작업 번호: 원격 · gh 가 안 되면 경고 한 줄씩 · 죽지 않
 });
 
 // 작업 0455 PR 1 — 스토리북 설치 구조 (파일만 읽음 · 설치 없이 돎)
+// main 에는 storybook/ 을 보내지 않음 — 폴더가 통째로 없을 때만 건너뜀 (작업 0427 방식)
+const sbTest = (name, fn) => test(name, { skip: !fsExists(pathJoin(REPO, "storybook")) && "storybook/ 없음 (main)" }, fn);
 const sbText = (p) => fsRead(pathJoin(REPO, p), "utf8");
 const sbJson = (p) => JSON.parse(sbText(p));
 const sbWalk = (dir) => (fsExists(pathJoin(REPO, dir)) ? readdirSync(pathJoin(REPO, dir), { withFileTypes: true }) : []).flatMap((d) => (d.name === "node_modules" ? [] : d.isDirectory() ? sbWalk(`${dir}/${d.name}`) : [`${dir}/${d.name}`]));
 
-test("0455 R1 · R4 스토리북은 워크스페이스 밖 한 벌 · 루트 lockfile 에 없음 · a11y · vitest 애드온 · 유료 없음", () => {
+sbTest("0455 R1 · R4 스토리북은 워크스페이스 밖 한 벌 · 루트 lockfile 에 없음 · a11y · vitest 애드온 · 유료 없음", () => {
   assert.ok(fsExists(pathJoin(REPO, "storybook/package-lock.json")));
   const pkg = sbJson("storybook/package.json");
   const deps = { ...pkg.dependencies, ...pkg.devDependencies };
@@ -1167,20 +1169,20 @@ test("0455 R1 · R4 스토리북은 워크스페이스 밖 한 벌 · 루트 loc
   assert.equal(major(deps.vitest), major(sbJson("packages/ui/package.json").devDependencies.vitest), "vitest 큰 판이 다름");
 });
 
-test("0455 R2 설정: 토큰 CSS · React 한 벌(dedupe)", () => {
+sbTest("0455 R2 설정: 토큰 CSS · React 한 벌(dedupe)", () => {
   const all = sbWalk("storybook/ui/.storybook").map(sbText).join("\n");
   assert.match(all, /tokens\.css/);
   assert.match(all, /dedupe[\s\S]{0,80}react/);
 });
 
-test("0455 R3 범용 부품마다 스토리 하나 (storybook/ui/stories/<폴더>/<이름>.stories.tsx)", () => {
+sbTest("0455 R3 범용 부품마다 스토리 하나 (storybook/ui/stories/<폴더>/<이름>.stories.tsx)", () => {
   const parts = sbWalk("packages/ui/src/components").filter((f) => f.endsWith(".tsx") && !/\.(test|stories)\.tsx$/.test(f)).map((f) => f.slice("packages/ui/src/components/".length, -".tsx".length));
   assert.equal(parts.length, 31);
   const missing = parts.filter((p) => !fsExists(pathJoin(REPO, `storybook/ui/stories/${p}.stories.tsx`)));
   assert.deepEqual(missing, []);
 });
 
-test("0455 R5 · R8 npm run storybook:ui · 설치 전 안내 · 빌드 결과물 ignore", () => {
+sbTest("0455 R5 · R8 npm run storybook:ui · 설치 전 안내 · 빌드 결과물 ignore", () => {
   assert.ok(sbJson("package.json").scripts["storybook:ui"]);
   assert.match(sbText(".gitignore"), /storybook-static/);
   mkdirSync(pathJoin(REPO, ".tmp"), { recursive: true });
@@ -1202,7 +1204,7 @@ test("0455 R5 · R8 npm run storybook:ui · 설치 전 안내 · 빌드 결과�
 const sbParts = (base, skip = () => false) => sbWalk(base).filter((f) => f.endsWith(".tsx") && !/\.(test|stories)\.tsx$/.test(f)).map((f) => f.slice(base.length + 1, -".tsx".length)).filter((p) => !skip(p));
 
 for (const [layer, base, count, skip] of [["web", "apps/web/src/shared", 13, (p) => p.startsWith("seo/")], ["admin", "apps/admin/src/shared/ui", 7, undefined]]) {
-  test(`0455 R9~R11 ${layer}: 부품마다 스토리 하나 · npm run storybook:${layer} · 검사 프로젝트`, () => {
+  sbTest(`0455 R9~R11 ${layer}: 부품마다 스토리 하나 · npm run storybook:${layer} · 검사 프로젝트`, () => {
     const parts = sbParts(base, skip);
     assert.equal(parts.length, count);
     assert.deepEqual(parts.filter((p) => !fsExists(pathJoin(REPO, `storybook/${layer}/stories/${p}.stories.tsx`))), []);
@@ -1212,13 +1214,13 @@ for (const [layer, base, count, skip] of [["web", "apps/web/src/shared", 13, (p)
   });
 }
 
-test("0455 R9 · R10 테마: 운영은 전역 스타일 · Pretendard · 어드민은 .adm 틀 · admin.css · 색 변수 · IBM Plex", () => {
+sbTest("0455 R9 · R10 테마: 운영은 전역 스타일 · Pretendard · 어드민은 .adm 틀 · admin.css · 색 변수 · IBM Plex", () => {
   const cfg = (layer) => sbWalk(`storybook/${layer}/.storybook`).map(sbText).join("\n");
   for (const re of [/globals\.css/, /pretendard/i]) assert.match(cfg("web"), re);
   for (const re of [/admin\.css/, /admin-colors\.css/, /\badm\b/, /ibm-plex/i]) assert.match(cfg("admin"), re);
 });
 
-test("0455 Next 의존은 별칭 가짜 · 스토리는 실제 API 를 부르지 않음 · 접근성 규칙 끄기 없음", () => {
+sbTest("0455 Next 의존은 별칭 가짜 · 스토리는 실제 API 를 부르지 않음 · 접근성 규칙 끄기 없음", () => {
   assert.ok(sbWalk("storybook/web/mocks").length > 0);
   assert.ok(!Object.keys({ ...sbJson("storybook/package.json").devDependencies }).includes("@storybook/nextjs-vite"));
   const files = sbWalk("storybook").filter((f) => /\.tsx?$/.test(f) && !f.includes("storybook-static"));
@@ -1231,7 +1233,7 @@ test("0455 Next 의존은 별칭 가짜 · 스토리는 실제 API 를 부르지
   for (const layer of ["web", "admin"]) assert.match(sbWalk(`storybook/${layer}/.storybook`).map(sbText).join("\n"), /test:\s*["']error["']|preview-shared|\.\.\/\.\.\//, layer);
 });
 
-test("0455 R9 테마: 운영 스토리북 body 도 사이트(layout.tsx)처럼 바탕 bg-surface · 글자 text-fg", () => {
+sbTest("0455 R9 테마: 운영 스토리북 body 도 사이트(layout.tsx)처럼 바탕 bg-surface · 글자 text-fg", () => {
   assert.match(sbText("apps/web/src/app/layout.tsx"), /<body className="bg-surface text-fg"/);
   const cfg = sbWalk("storybook/web/.storybook").map(sbText).join("\n");
   assert.match(cfg, /text-fg|--hav-fg|--color-fg/);

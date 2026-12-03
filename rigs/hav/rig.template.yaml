@@ -32,7 +32,7 @@ pods:
                 gate 가 통과하면 "머지해"를 기다리지 않고 바로 --rebase 로 머지한다. harness-approved 라벨은 붙이지 않는다.
                 브랜치는 main(운영) · develop(모으는 곳) · task/NNNN(develop 에서 땀)이다. 작업 폴더와 브랜치는 origin/develop 에서 만들고 PR 의 base 는 develop 이다(급한 버그 같은 예외만 main).
                 e2e 는 PR 의 대상에 따라 CI 가 고른다(develop: 연결표 .agents/e2e-map.json 으로 고른 spec 만 · main: 전체).
-                lead 는 하루 마무리 PR(develop → main · fast-forward)과 data · geo 반영 PR(그날 자료 커밋만 cherry-pick → main)도 연다.
+                main 반영은 사용자가 말할 때만 한다: 운영에 필요한 것만 골라 origin/main 에서 딴 반영용 브랜치에 cherry-pick → main PR → gate 통과 뒤 사용자가 확인하고 머지한다(fast-forward 금지 · team.md "main 반영"). 단 geo · data 그날 자료(team.md geo · data 절)는 lead 가 같은 날 cherry-pick 반영 PR 을 연다.
                 새 자료를 받는 작업(수집 · 새 API)은 PR 본문과 사용자 회신 맨 위에
                 "운영에 자료가 생기기 전까지 미리보기 · 운영에 빈 상태로 보입니다. 첫 수집: 언제" 와 고정 자료로 본 비교 캡처 경로를 쓴다.
                 디자인 PR(작업 0246 · verdict.md "디자인 PR 판정"): 화면만 바꾸는 작업이면 PR 을 열 때 design 라벨을 단다(gh pr create --label design · 나중에 달면 다음 푸시부터 반영).
