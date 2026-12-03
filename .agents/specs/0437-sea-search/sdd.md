@@ -49,3 +49,9 @@
 - 미리보기(머지 뒤): axe · keys.mjs
 
 ## 계획과 달라진 점
+
+## 단위 테스트 이름 (test 제안 · lead 확정 12-03)
+- `sea-deck.ts`: `isSeaHit(hit)`(8개 나라 21곳) · `seaHits(query)`("동남아" → 21곳 · 그 밖은 searchDestinations 중 동남아만) · `SEA_DECK.idOf`(치앙마이 → "BKK" · 캄보디아 · 라오스 → "")
+- `sea-places.ts`: `seaAirport(city) → string | null` (17곳 · 파타야 · 보라카이 · 씨엠립 · 프놈펜 null)
+- `sea-view.ts`: `seaFare(calendar, airport, today)` → `{ price, depart } | null`(그해 12월 출발 · 당일 포함 이후 최저) · `fareText(fare)` → `{ value: "44.6만원", date: "12/3 출발", spoken }`(만원 소수 한 자리 반올림) · `missingLine({ rate, price, fare })` → 한 줄 | null (순서 환율 · 물가 · 항공권 가격 · 조사는 마지막 말 기준)
+- testid: `sea-fact-fare` · `sea-facts-base` · `sea-facts-note`
