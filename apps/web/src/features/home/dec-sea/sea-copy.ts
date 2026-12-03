@@ -4,7 +4,7 @@ export const SEA_COPY = {
   titleRest: "엔 동남아로.",
   lede: "도시를 누르면 엽서가 바뀝니다.",
   source: "세계은행 물가 수준",
-  placeholder: "어디로 가세요? 동남아 도시",
+  placeholder: "동남아 도시 검색",
   button: "보기",
   hint: "동남아 도시 항공권, 나라별 환율 · 물가까지",
   none: "값 없음",

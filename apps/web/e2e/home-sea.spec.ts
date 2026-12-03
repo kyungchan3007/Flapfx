@@ -40,7 +40,7 @@ test.describe("C 엽서 장 — 왼쪽 문구 · 입력 · 칩 · 숫자 칸", (
     await expect(c.getByRole("heading", { level: 1 })).toHaveText("12월엔 동남아로.");
     await expect(c).toContainText("도시를 누르면 엽서가 바뀝니다.");
     await expect(c).toContainText("세계은행 물가 수준");
-    await expect(tid(page, "sea-search")).toHaveAttribute("placeholder", "어디로 가세요? 동남아 도시");
+    await expect(tid(page, "sea-search")).toHaveAttribute("placeholder", "동남아 도시 검색");
     await expect(tid(page, "sea-sub")).toHaveText("동남아 도시 항공권, 나라별 환율 · 물가까지");
     expect(await tid(page, "sea-chip").evaluateAll((els) => els.map((e) => e.getAttribute("data-city")))).toEqual(CHIPS);
     for (const city of CHIPS) await expect(chip(page, city)).toHaveAccessibleName(new RegExp(city));
