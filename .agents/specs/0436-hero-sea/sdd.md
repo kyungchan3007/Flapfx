@@ -22,6 +22,13 @@
 - `home.tsx`: slides 에 card · board 넣음 · 필요한 값(rates · signals · levels · windowDays) 넘김
 - 코드 구조: tsx 로직 없음(계산은 .ts · 상태는 use-*.ts) · 2곳 이상 쓰면 공통
 
+## test · builder 약속 (testid · 속성)
+- 유지: `hero-carousel` · `hero-slide`(data-slide · data-active) · `hero-prev` · `hero-next` · `hero-tab`(data-slide · 점 단추) · `hero-progress` · `home-hero` · `hero-search` · html `data-slide` · `data-hero`
+- 바뀜: `hero-tabs` 는 tablist 역할 없이 점 묶음 · `hero-tab` 은 role 없는 button + `aria-current`
+- 새로: `hero-play`(멈춤/재생) · `hero-live`(장 묶음 aria-live 자리) · `sea-card`(C 장 section) · `sea-postcard`(엽서 · data-city · data-front) · `sea-chip`(data-city) · `sea-announce`(숨은 알림 한 줄) · `sea-board`(A 장 section) · `sea-board-row`(data-code) · `sea-rate`(값 · 없으면 "—" + 숨은 글 "값 없음")
+- 장 id 문자열: `card` · `board` · `sea` · html data-hero 값 `sea` | `default`
+- 바꿀 일이 생기면 lead 에게 먼저 알림 (두 담당이 같은 이름을 씀)
+
 ## 대안 · 트레이드오프
 - 블프 장을 목록에 남기고 기간으로 숨김: 기간이 이미 끝났고 장 세 개 + 숨은 하나는 점 · 이름 계산만 복잡해짐 → 뺌
 - 엽서 넘김을 새 훅으로: 0393 탑승권 모션과 결을 맞추라는 요구 · 복제 금지 규칙 → `use-hero-deck` 재사용
@@ -36,7 +43,7 @@
 - apps/web/src/app/page.tsx (넘길 값이 늘면)
 - packages/ui/src/tokens.css (새 색 없음 · 대비 측정에 필요한 기존 토큰 확인만 · 바꾸면 이유 기록)
 - .changeset/*.md (운영 화면 변경 기록 한 줄)
-- 테스트(test): apps/web/src/features/home/carousel/carousel.test.ts · apps/web/src/features/home/dec-sea/*.test.ts · packages/ui/src/**/contrast.test.ts · apps/web/e2e/home-carousel.spec.ts · apps/web/e2e/home-sea.spec.ts(새) · apps/web/e2e/fixtures/** · .agents/e2e-map.json
+- 테스트(test): apps/web/src/features/home/carousel/carousel.test.ts · apps/web/src/features/home/dec-sea/*.test.ts · packages/ui/src/lib/color/contrast.test.ts · apps/web/e2e/home-carousel.spec.ts · apps/web/e2e/home-sea.spec.ts(새) · apps/web/e2e/fixtures/** · .agents/e2e-map.json
 - .agents/specs/0436-hero-sea/** · .agents/orchestration/TASKS.md
 
 ## 계획 밖 변경 이유
