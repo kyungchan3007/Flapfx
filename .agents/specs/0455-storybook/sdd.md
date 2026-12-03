@@ -48,6 +48,7 @@
 - .agents/orchestration/TASKS.md
 
 ## 계획 밖 변경 이유
+- apps/admin/src/shared/ui/shell/admin-shell.tsx · palette.tsx · admin.css (PR 2): 스토리북 접근성 검사가 찾은 위반 고침(찾기 버튼 이름 · 결과 0건 안내를 listbox 밖 role=status) · lead 결정
 - `palette.tsx` · `admin.css`: 결과 0건일 때 listbox 에 option 이 없던 위반(aria-required-children) → 안내를 목록 밖 role=status 로 · 빈 목록은 hidden (lead 결정)
 - `admin-shell.tsx` 찾기 버튼: 스토리북이 찾은 위반(label-content-name-mismatch) → aria-label 을 지워 보이는 글(찾기 + 단축키)이 이름 (lead 결정)
 - packages/ui/src/hooks/side-panel/use-side-panel.ts: 패널 ref 타입을 HTMLDivElement 로(부품 aside → div 에 맞춤 · 타입 단언 없애기 · lead 지시)
