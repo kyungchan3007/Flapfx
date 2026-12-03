@@ -690,6 +690,30 @@ test("changedFiles: 대상 main 이면 develop 에만 있던 변경도 바뀐 �
   } finally { r.done(); }
 });
 
+test("baseRef: CI(push)는 푸시 직전 커밋(before)과 비교 — main 이 develop 과 갈라져도 예전 보호 파일이 잡히지 않음 (작업 0434)", async () => {
+  const { baseRef, changedFiles } = await import("./lib.mjs");
+  const r = gitRepo();
+  try {
+    // main 을 골라 반영: main 에 develop 과 다른 커밋 m1(보호 파일 반영) → 이번 푸시 m2
+    r.g("checkout", "-q", "main");
+    writeFileSync(pathJoin(r.root, "m1"), "m1"); r.g("add", "-A"); r.g("commit", "-q", "-m", "m1");
+    const m1 = r.g("rev-parse", "HEAD");
+    writeFileSync(pathJoin(r.root, "m2"), "m2"); r.g("add", "-A"); r.g("commit", "-q", "-m", "m2");
+    r.g("checkout", "-q", "--detach", "HEAD"); // CI 는 브랜치 이름 없이 받음
+    const ev = pathJoin(r.root, ".git", "event.json");
+    writeFileSync(ev, JSON.stringify({ before: m1 }));
+    const env = { GITHUB_EVENT_NAME: "push", GITHUB_EVENT_PATH: ev };
+    assert.equal(baseRef(r.root, env), m1);
+    assert.deepEqual(changedFiles(r.root, env), ["m2"], "이번 푸시 파일만");
+    assert.deepEqual(changedFiles(r.root, {}), ["m1", "m2"], "before 없으면 예전 규칙(develop 갈림점) — 고치기 전 실패 재현");
+    writeFileSync(ev, JSON.stringify({ before: "0".repeat(40) }));
+    assert.equal(baseRef(r.root, env), r.m0, "새 브랜치(0000)는 예전 규칙");
+    writeFileSync(ev, JSON.stringify({ before: "a".repeat(40) }));
+    assert.equal(baseRef(r.root, env), r.m0, "저장소에 없는 커밋은 예전 규칙");
+    assert.equal(baseRef(r.root, { ...env, GITHUB_EVENT_NAME: "pull_request" }), r.m0, "PR 은 그대로");
+  } finally { r.done(); }
+});
+
 test("e2e 필요 판정: rigs/ 는 조용한 파일 — 폴더 경계까지 맞아야 함 (작업 0244)", async () => {
   const { e2eNeeded } = await import("./e2e-needed.mjs");
   assert.equal(e2eNeeded(["rigs/hav/rig.template.yaml"]), false);
