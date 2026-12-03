@@ -96,11 +96,11 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
                 <button type="button" data-testid="airfare-next" aria-label="뒤 날짜 보기" disabled={range.atEnd} onClick={() => page(1)}>›</button>
               </span>
             </div>
-            <div data-testid="airfare-top" className="af-cheap" role="group" aria-label="가장 싼 날">
+            <div data-testid="airfare-top" className="af-cheap" role="group" aria-label="가장 저렴한 날">
               {top.length > 0 && (
                 <>
                   <p className="af-cheap-title">
-                    가장 싼 날 {top.length}일 <span>· 앞으로 {days.length}일 중</span>
+                    가장 저렴한 날 {top.length}일 <span>· 앞으로 {days.length}일 중</span>
                   </p>
                   <div className="af-cheap-row">
                     {top.map((d) => (
