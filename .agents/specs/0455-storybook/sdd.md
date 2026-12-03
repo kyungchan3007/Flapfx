@@ -18,6 +18,15 @@
 - 운영 테마: `apps/web` 전역 스타일(globals.css) · Pretendard · 어드민: `.adm` 틀 · admin.css · admin-colors.css · IBM Plex
 - 데이터 묶인 부품은 스토리 안 가짜 값(args)으로 · 실제 API 호출 없음
 
+## PR 3 결정 (lead)
+- 위치: 게이트(.agents/checks.sh)에 "부품 검증" 단계 · CI PR 대상이 develop 일 때만 · 바뀐 파일(origin/$GITHUB_BASE_REF...HEAD)로 층 고르기는 순수 함수 스크립트(.agents/scripts/storybook-select.mjs · #550 표) · 해당 없으면 "부품 검증 없음" 한 줄
+- 층 표: packages/ui/** 는 ui · apps/web/src/shared/** 는 web · apps/admin/src/shared/ui/** 는 admin · storybook/<층>/** 는 그 층 · storybook/ 공통(package.json · lock · 공용 설정)은 셋 다
+- 실행: storybook/ 에서 npm ci 뒤 고른 층의 vitest 스토리 프로젝트 · 폭은 #550 표(ui · web 320 · 375 · 768 · 1280 · admin 375 · 1280) · 크롬 하나 · 실패하면 gate FAIL
+- 브라우저: CI 에 Playwright 크롬이 없으면 이 단계에서만 설치
+- 로컬: 같은 실행을 루트 명령(storybook:test 류)으로
+- quiet-paths.mjs 에 storybook/ (운영 e2e 불필요)
+- 시간: 첫 CI 실측을 #550 댓글로
+
 ## 대안 · 트레이드오프
 - 패키지 안 `.storybook`: 루트 lockfile 바뀜 → #550 결정대로 `storybook/`
 - Chromatic: 유료 · 쓰지 않음
