@@ -49,3 +49,5 @@
 
 ## 확인 기록
 - test 84392027: ui 단위 327(reveal 4건) · web 1161 · 타입 6/6 · build · focus-reveal 18/18 · focus.mjs 375 · 1280 7쪽 0건(/calc 라디오 제외) · 접힌 알약 줄 Tab 으로 닿음 · 마우스 모션 그대로
+- hero 로드 모션: CSS 규칙(첫 시도 · 초점이 나가면 되감김) 대신 home/hero/ask/use-finish-on-focus.ts 훅이 초점 오면 CSS 애니메이션 finish · ac06f4c6
+- 0441 과 같은 폴더(home/hero/ask) · hero-ask.tsx import 줄 겹침 → 0441 먼저 머지 뒤 0442 를 develop 위로 맞추며 해결(lead)
