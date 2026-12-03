@@ -15,7 +15,7 @@ const rel = (f: string) => relative(SRC, f);
 const REPO = resolve(SRC, "../../..");
 const KEPT = (f: string) => {
   const p = relative(REPO, f);
-  return kept.dirs.some((d) => p.startsWith(d)) || kept.files.includes(p);
+  return kept.dirs.some((d) => p.startsWith(d)) || (kept.files as string[]).includes(p);
 };
 /** 그리기 안에 좌표 계산(말풍선 · 꼬리표 비킴 · 막대 튐)이 남은 SVG 그래프 — 배치 묶음은 lib/chart 로 옮겼고 나머지는 다음 작업 */
 const LOGIC_LATER = new Set(["components/data/line-chart.tsx", "components/data/month-bars.tsx"]);

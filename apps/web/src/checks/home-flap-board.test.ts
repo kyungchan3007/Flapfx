@@ -45,10 +45,9 @@ describe("사진 머리 없음 (작업 0217 · 0222)", () => {
 });
 
 describe("3D 지구 제거 · 비행기는 그대로 (작업 0177 수정)", () => {
-  // 비행기 · 비행기 길 · 장면 코드는 그대로 — /flights 와 홈 그래프가 씀 (지구만 지움)
+  // 비행기 · 장면 코드는 그대로 (지구만 지움 · 비행기 길 부품은 쓰는 곳이 없어 작업 0454 에서 지움)
   const HASH: Record<string, string> = {
     "three/objects/plane.tsx": "3078d67e7503b99c822ef40b46d9c663938be6529cdcf13719574b7ad464ea8a",
-    "three/objects/plane-route.tsx": "5ba9463304d795d2", // 앞 16자만 비교
     "three/scene/stage.tsx": "1cee7f2529c4a122",
   };
   for (const [file, expected] of Object.entries(HASH)) {
@@ -63,11 +62,10 @@ describe("3D 지구 제거 · 비행기는 그대로 (작업 0177 수정)", () =
     expect(read(join(WEB_SRC, "features/home/common/places.ts"))).not.toMatch(/SEOUL|EARTH_TEXTURE|earth-2048/);
   });
 
-  it("쓰지 않는 지구 부품 · 계산 · 그림 파일을 남기지 않음 (globe.tsx · lib/geo.ts · textures/earth-2048.jpg · lazy 의 GlobeLazy)", () => {
+  it("쓰지 않는 지구 부품 · 계산 · 그림 파일을 남기지 않음 (globe.tsx · lib/geo.ts · textures/earth-2048.jpg)", () => {
     expect(existsSync(join(UI_SRC, "three/objects/globe.tsx"))).toBe(false);
     expect(existsSync(join(UI_SRC, "three/lib/geo.ts"))).toBe(false);
     expect(existsSync(join(WEB_SRC, "../public/textures/earth-2048.jpg"))).toBe(false);
-    expect(read(join(UI_SRC, "three/scene/lazy.tsx"))).not.toMatch(/Globe/);
   });
 });
 
