@@ -106,7 +106,8 @@ test("저장소 전체(추적 파일) 검사 0건", () => {
 test("R1 설치: husky · lint-staged · prepare · 훅 파일 셋 · 보호 목록", () => {
   const pkg = JSON.parse(read("package.json"));
   assert.ok(pkg.devDependencies?.husky && pkg.devDependencies?.["lint-staged"]);
-  assert.equal(pkg.scripts.prepare, "husky");
+  // core.hooksPath=.husky: husky 기본(.husky/_)은 설치 전 worktree 에서 훅이 빠짐 (sdd "계획과 달라진 점")
+  assert.match(pkg.scripts.prepare, /^husky\b.*core\.hooksPath \.husky$/);
   for (const h of ["pre-commit", "commit-msg", "pre-push"]) assert.ok(existsSync(join(ROOT, ".husky", h)), h);
   assert.match(read(".agents/protected.txt"), /^\.husky\/\*\*$/m);
 });
@@ -164,7 +165,7 @@ test("R5 정상 명령은 통과", () => {
   ]) assert.ok(!blocked(c), c);
 });
 
-test("R6 팀 규칙 · 문서에 훅 안내", () => {
+test("R6 팀 규칙에 훅 안내", () => {
   for (const f of [".agents/orchestration/team.md", "rigs/hav/rig.template.yaml"]) assert.match(read(f), /pre-(commit|push)/, f);
-  assert.match(read("README.md"), /husky|pre-commit/i);
+  // README 는 "개발 명령 절이 있으면" 한 줄 — 지금 그 절이 없어 확인 대상 아님
 });
