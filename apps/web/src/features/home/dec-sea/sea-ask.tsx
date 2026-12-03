@@ -12,7 +12,6 @@ import type { FareText } from "./sea-view";
 const ASK: AskVariant = {
   testid: { search: "sea-search", go: "sea-go", sub: "sea-sub", chip: "sea-chip", suggestCode: "sea-suggest-code" },
   placeholder: SEA_COPY.placeholder,
-  placeholderShort: SEA_COPY.placeholderShort,
   button: SEA_COPY.button,
   hint: SEA_COPY.hint,
   chips: seaChips(),
