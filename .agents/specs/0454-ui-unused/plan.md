@@ -37,3 +37,13 @@
 
 ## 확인 (test)
 - typecheck · lint · 단위 · 운영 · 어드민 빌드 · 번들에서 빠진 것 기록 · 화면 변화 없음 · gate
+
+## 계획 밖 변경 이유
+- 바뀐 파일 16개(Quick 기준 10 넘음): 부품 · 전용 lib · 테스트 지우기뿐이라 Quick 유지
+
+## 확인 기록 (test · dce8219a)
+- typecheck · lint · test 18/18(ui 304 · web 1158) · node 235/235 · 웹 · 어드민 build
+- develop 대비 CSS · JS 결과물 같음 → 지운 부품은 원래 결과물에 없었음 · 화면 코드 변화 없음
+
+## 남은 결정 (사용자)
+- plane.tsx · scene/stage.tsx · lib/plane: lazy 를 지우면 쓰는 곳 없음 · 작업서 6개 밖이라 그대로 둠
