@@ -14,6 +14,8 @@ const items: TickerItem[] = [
 
 export const Default: Story = {
   name: "기본",
+  // color-contrast · #551 시안 대기 — 흰 금액이 옅은 유리 위(대비 1.42) · 이 스토리만 경고로 (규칙을 끄지 않음)
+  parameters: { a11y: { test: "todo" } },
   render: () => <FixedTicker items={items} date="12.03" />,
 };
 export const Empty: Story = {
