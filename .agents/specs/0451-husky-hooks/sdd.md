@@ -50,3 +50,10 @@ packages/shared/src/contracts/activity.ts
 - test: request.md "확인" 항목 · 단위(precommit-scan · commit-msg-check) · 저장소 전체 scan 0건 · 최근 메시지 통과 · 걸린 시간 · gate
 
 ## 계획과 달라진 점
+- `prepare` 는 `husky && git config core.hooksPath .husky` · husky 기본값(`.husky/_`)은 npm install 때 만들어져, 설치하지 않은 worktree 에서는 훅이 조용히 빠짐(R1 위반) → 커밋된 `.husky/` 를 git 이 바로 실행
+- lint-staged 는 16 판(17 은 Node 22.22.1 이상 · 지금 22.18)
+- lint-staged 는 워크스페이스별 `npm exec -w <폴더> -- eslint`
+- 내 PC 경로에서 `me`(예시 자리) · `runner`(CI 기계)는 통과
+- `.lintstagedrc.mjs` 도 보호 파일에 더함 · `e2e-guard.mjs` 는 `segments` 내보내기만
+- `packages/shared/src/contracts/activity.ts` · `harness.test.mjs` 는 걸리는 줄이 없어 바꾸지 않음 · README 는 개발 명령 절이 없어 바꾸지 않음
+- 걸린 시간(구현 때 한 번): 커밋 전 약 2초(파일 2개) · 푸시 전 약 13초(전 패키지 · 캐시 없음)
