@@ -119,6 +119,7 @@ packages/
 ├── shared/                      @hav/shared — contracts/ 스키마 · domain/ 업무 규칙 · utils/ 공통 도구 · site/ 주소 · client/ API 받기 (공개 이름은 exports 로 유지)
 ├── edge/                        @hav/edge — Worker 공용: bff(프록시 · 경로표는 앱이 넘김) · noindex(검색 막음)
 └── config/                      @hav/config — tsconfig · eslint 공용 설정
+storybook/                       부품 스토리북 (워크스페이스 밖 · 아래 "스토리북" 절)
 turbo.json                       작업 그래프 (build · lint · typecheck · test)
 ```
 
@@ -127,7 +128,7 @@ turbo.json                       작업 그래프 (build · lint · typecheck ·
 | 규칙 | 이유 |
 | --- | --- |
 | 앱 · 서비스는 `apps/`, 나머지는 `packages/` · 중첩 glob(`apps/**`) 금지 | 공식 권장 구조 |
-| 패키지마다 `package.json` · 고유 이름(`@hav/…`) · `exports` 로 진입점 지정 · 전체를 다시 내보내는 barrel 파일 지양 | 패키지 경계를 명확히 |
+| 패키지마다 `package.json` · 고유 이름(`@hav/…`) · `exports` 로 진입점 지정 · barrel 파일은 아래 "코딩 규칙" 기준 | 패키지 경계를 명확히 |
 | 패키지끼리 `../` 상대 경로 import 금지 → 패키지 이름으로 import | 의존성이 lock 파일 · 작업 그래프에 드러나게 |
 | 루트 `tsconfig.json` 두지 않음 → 각 패키지가 `@hav/config` 를 상속 | 공식 권장 |
 | 루트 `package.json` 은 `private` · 스크립트는 `turbo run …` | 게이트(`checks.sh`)가 루트 스크립트를 그대로 부름 |
@@ -160,6 +161,50 @@ turbo.json                       작업 그래프 (build · lint · typecheck ·
   - 예외 한 곳: `ga4/sync/clicks.ts` 와 `scripts/ga4-sync.ts` 는 `packages/shared` 의 이벤트 표를 상대 경로로 가져옴 (node 가 node_modules 안 .ts 를 못 읽음)
 - **쿼리 방식** — 기본은 drizzle · 직접 SQL 은 읽는 줄 수가 중요한 존재 확인(`limit 1`) · drizzle 로 쓰기 어려운 조건(튜플 `in` · 여러 줄 upsert)에만 · 어느 쪽이든 `store.ts` 안에서만
 - **예약 실행** — `scheduled/handler.ts` 가 회차마다 작업을 고르고 `runJob` 으로 감쌈 (작업이 던져도 오류 로그만 · 다음 작업은 그대로) · cron 문자열은 `scheduled/cron.ts` = `wrangler.jsonc`
+
+## 스토리북 — 부품 검증 (작업 0455 · [설계 #550](https://github.com/kyungchan3007/harness-auto-web/issues/550))
+```text
+storybook/                    npm 워크스페이스 밖 · 설치 한 벌(package.json · package-lock.json) · 루트 lockfile 은 바뀌지 않음
+├── ui/     .storybook + stories   packages/ui/src/components · 테마 tokens.css
+├── web/    .storybook + stories   apps/web/src/shared · 전역 스타일 · next/* 는 가짜(web/mocks)
+└── admin/  .storybook + stories   apps/admin/src/shared/ui · .adm 틀 · admin.css
+```
+- 부품은 경로 별칭으로 가져옴 · React 등은 storybook/ 설치본 한 벌(`resolve.dedupe`) · 데이터는 스토리 안 가짜 값(API 호출 없음)
+- 명령: `npm run storybook:ui | storybook:web | storybook:admin` · 검사 `npm run storybook:test` (처음 한 번 `cd storybook && npm ci`)
+- 접근성 위반은 실패 · 규칙을 끄지 않고 부품을 고침 (예외 한 곳: 바닥 환율 띠 `color-contrast` · #551 시안 대기)
+
+### 부품 검증: develop 대상 PR · 바뀐 층만 · 머지 막음
+| 바뀐 곳 | 도는 스토리북 | 폭(px) |
+| --- | --- | --- |
+| `packages/ui/` | ui | 320 · 375 · 768 · 1280 |
+| `apps/web/src/shared/` · `apps/web/src/app/globals.css` | web | 320 · 375 · 768 · 1280 |
+| `apps/web/src/app/pretendard.css` · `apps/web/public/fonts/` | ui · web | 위와 같음 |
+| `apps/admin/src/shared/ui/` · `apps/admin/src/app/globals.css` | admin | 375 · 1280 |
+| `storybook/<층>/` | 그 층 | 위와 같음 |
+| `storybook/` 공통 설정 | 셋 다 | 위와 같음 |
+
+- 표의 원본은 `.agents/scripts/storybook-select.mjs` · 폭마다 검사를 한 번씩 · 크롬 하나
+- `storybook/` 만 바뀐 변경은 운영 e2e 불필요(`quiet-paths.mjs`) · 푸시 전 검사에서도 뺌
+
+### 브랜치 · 승격
+- 스토리북 전용 브랜치 없음 · 부품과 스토리는 같은 작업 브랜치 → develop (admin 은 develop 에서 fast-forward)
+- main 에는 `storybook/` 을 올리지 않음 (team.md "main 반영")
+- 앱 부품이 두 곳 이상에서 쓰이면 `packages/ui` 로 옮기고 스토리도 `storybook/ui` 로
+
+## 코딩 규칙
+작업 0452 · 사람 · 에이전트가 기억으로 지키던 구조 규칙을 기계가 막음. 이 절이 원문.
+
+| 규칙 | 막는 곳 |
+| --- | --- |
+| `*.tsx` 에서 React 기본 훅(`useState` · `useEffect` · `useLayoutEffect` · `useReducer` · `useMemo` · `useCallback` · `useRef` · `useSyncExternalStore` · `useTransition` · `useDeferredValue`) · `fetch` 를 직접 부르지 않음 → 커스텀 훅 `use-*.ts` | ESLint (`packages/config/eslint-rules.mjs`) |
+| `hooks/` 바로 아래에 `use-*.ts(x)` 를 두지 않음 → `hooks/<도메인>/` | 커밋 전 · 게이트 (`.agents/scripts/structure-rules.mjs`) |
+| barrel(다시 내보내는 `index.ts(x)`): 앱(`apps/*`) 안에는 두지 않음(앱 진입점 `worker/index.ts` · `apps/api/src/index.ts` 예외) · 직접 경로 | 커밋 전 · 게이트 (`structure-rules.mjs`) |
+| 공용 패키지는 루트 index 하나로 모으지 않고 `exports` 로 종류별 경로 · 루트 index 의 `export *` 금지 | 같은 곳 |
+| 묶음 index 가 꼭 필요하면: 이름을 적어 다시 내보내기만(`export *` · 직접 코드 없음) · 그 패키지에 `sideEffects` · index 가 index 를 다시 내보내지 않음 | 같은 곳 |
+| 묶음에서 3D · 차트 · 부수 효과 모듈은 빼기 | 같은 곳 (경고만) |
+| 색은 `tokens.css` 의 토큰만 · hex · rgb(a) · hsl(a) 직접 값 금지 | 커밋 전(`.agents/scripts/raw-color.mjs`) · 단위 테스트 |
+
+예외 고치는 법: 색은 `.agents/raw-color-allow.json` 에 파일(CSS 는 선택자까지) · 이유를 적음(값이 꼭 필요한 곳 · 일러스트 그림 색만) · 보호 파일이라 사람 승인. ESLint 예외는 쓰는 곳 없는 보관 부품뿐(목록: `packages/config/kept-parts.json` · 색 검사도 같은 목록을 뺌).
 
 ## 경계 규칙 → 강제 위치
 | 규칙 | 강제 | 위치 |
