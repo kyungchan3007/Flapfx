@@ -17,6 +17,8 @@ export type AirfareMotion = {
   show(o: ShowOpts): void;
   /** 사용자가 날짜 칸을 누름 */
   pick(i: number): void;
+  /** 띠 밖에 있는 날짜 칸이 보이게 띠를 옮김 (작업 0439 · 가장 싼 날 칩) */
+  reveal(i: number): void;
   destroy(): void;
 };
 
@@ -289,6 +291,14 @@ export function createAirfareMotion(root: HTMLElement, cb: { onRange(text: strin
       plane.style.opacity = "0";
       scroller.style.scrollSnapType = "";
       if (i !== sel || mid) select(i, { smooth: !mid, roll: i !== sel, fly: i !== sel });
+    },
+    reveal(i) {
+      const first = i * cellW() - scroller.scrollLeft;
+      if (first >= -1 && first + cellW() <= scroller.clientWidth + 1) return;
+      flying++; // 흘러가던 비행은 멈춤
+      plane.style.opacity = "0";
+      scroller.style.scrollSnapType = "";
+      scroller.scrollTo({ left: snapTo(centerOf(i)), behavior: reduced() ? "auto" : "smooth" });
     },
     destroy() {
       flying++;
