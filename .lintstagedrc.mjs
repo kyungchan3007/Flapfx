@@ -15,10 +15,14 @@ const quote = (f) => `"${f.replace(/(["\\$`])/g, "\\$1")}"`;
 export default {
   "*.{ts,tsx}": (files) => {
     const groups = new Map();
+    // storybook/ 은 워크스페이스 밖 — 루트 설치의 eslint 로 그 폴더 설정을 씀 (storybook/ 을 설치하지 않아도 돎 · 작업 0455)
+    const stories = files.filter((f) => relative(root, f).split(sep)[0] === "storybook");
     for (const file of files) {
       const ws = workspaceOf(file);
       if (ws) groups.set(ws, [...(groups.get(ws) ?? []), file]);
     }
-    return [...groups].map(([ws, list]) => `npm exec -w ${ws} -- eslint --no-warn-ignored ${list.map(quote).join(" ")}`);
+    const commands = [...groups].map(([ws, list]) => `npm exec -w ${ws} -- eslint --no-warn-ignored ${list.map(quote).join(" ")}`);
+    if (stories.length) commands.push(`npm exec -- eslint -c storybook/eslint.config.mjs --no-warn-ignored ${stories.map(quote).join(" ")}`);
+    return commands;
   },
 };

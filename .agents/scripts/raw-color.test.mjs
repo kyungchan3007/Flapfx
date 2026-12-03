@@ -57,3 +57,16 @@ test("선택자 단위 예외는 그 선택자 밖의 색을 통과시키지 않
     assert.ok(findRawColors(".zz-not-allowed { fill: #123456; }", e.file).length > 0, `${e.file} 전체가 열림`);
   }
 });
+
+// 0455 R6 — 색 토큰 검사는 스토리에도 · storybook/** 도 대상 (빌드 결과 · 설치 폴더 제외)
+test("0455 스토리 · storybook/** 의 색 값은 걸림", () => {
+  const code = 'export const A = { args: { color: "#123456" } };';
+  for (const p of ["storybook/ui/stories/data/stamp.stories.tsx", "storybook/web/stories/a.stories.tsx", "storybook/ui/.storybook/preview.tsx", "storybook/ui/.storybook/preview.css", "apps/web/src/a.stories.tsx", "packages/ui/src/components/data/a.stories.tsx"]) {
+    assert.ok(findRawColors(code, p).length > 0, p);
+  }
+});
+
+test("0455 토큰을 쓴 스토리 · storybook 설치 · 빌드 폴더는 통과", () => {
+  assert.deepEqual(findRawColors('export const A = { args: { color: "var(--hav-sun)" } };', "storybook/ui/stories/a.stories.tsx"), []);
+  for (const p of ["storybook/node_modules/x/a.css", "storybook/ui/storybook-static/a.css", "storybook/package.json"]) assert.deepEqual(findRawColors("#123456", p), [], p);
+});

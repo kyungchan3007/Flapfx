@@ -9,7 +9,7 @@ import { decide, isOutside, writeTargets } from "./outside-guard.mjs";
 import { englishReason, lastTurnTexts } from "./korean-gate.mjs";
 import { classifyBash, resultOf, safeFile, stripText, taskFor, toActivity } from "./activity.mjs";
 import { summarize as auditSummary } from "./audit-report.mjs";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join as pathJoin } from "node:path";
 import { execFileSync } from "node:child_process";
@@ -1145,6 +1145,54 @@ test("작업 번호: 원격 · gh 가 안 되면 경고 한 줄씩 · 죽지 않
     assert.equal(warns.length, 2, r.stderr);
     assert.match(warns[0], /원격/);
     assert.match(warns[1], /gh/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// 작업 0455 PR 1 — 스토리북 설치 구조 (파일만 읽음 · 설치 없이 돎)
+const sbText = (p) => fsRead(pathJoin(REPO, p), "utf8");
+const sbJson = (p) => JSON.parse(sbText(p));
+const sbWalk = (dir) => (fsExists(pathJoin(REPO, dir)) ? readdirSync(pathJoin(REPO, dir), { withFileTypes: true }) : []).flatMap((d) => (d.name === "node_modules" ? [] : d.isDirectory() ? sbWalk(`${dir}/${d.name}`) : [`${dir}/${d.name}`]));
+
+test("0455 R1 · R4 스토리북은 워크스페이스 밖 한 벌 · 루트 lockfile 에 없음 · a11y · vitest 애드온 · 유료 없음", () => {
+  assert.ok(fsExists(pathJoin(REPO, "storybook/package-lock.json")));
+  const pkg = sbJson("storybook/package.json");
+  const deps = { ...pkg.dependencies, ...pkg.devDependencies };
+  for (const d of ["storybook", "@storybook/react-vite", "@storybook/addon-a11y", "@storybook/addon-vitest", "vitest"]) assert.ok(deps[d], d);
+  assert.ok(!Object.keys(deps).some((d) => /chromatic/i.test(d)));
+  assert.ok(!JSON.stringify(sbJson("package.json").workspaces).includes("storybook"));
+  assert.ok(!/node_modules\/(@storybook|storybook)[\/"]/.test(sbText("package-lock.json")), "루트 lockfile 에 storybook");
+  const major = (v) => v.replace(/^\D*/, "").split(".")[0];
+  assert.equal(major(deps.vitest), major(sbJson("packages/ui/package.json").devDependencies.vitest), "vitest 큰 판이 다름");
+});
+
+test("0455 R2 설정: 토큰 CSS · React 한 벌(dedupe)", () => {
+  const all = sbWalk("storybook/ui/.storybook").map(sbText).join("\n");
+  assert.match(all, /tokens\.css/);
+  assert.match(all, /dedupe[\s\S]{0,80}react/);
+});
+
+test("0455 R3 범용 부품마다 스토리 하나 (storybook/ui/stories/<폴더>/<이름>.stories.tsx)", () => {
+  const parts = sbWalk("packages/ui/src/components").filter((f) => f.endsWith(".tsx") && !/\.(test|stories)\.tsx$/.test(f)).map((f) => f.slice("packages/ui/src/components/".length, -".tsx".length));
+  assert.equal(parts.length, 31);
+  const missing = parts.filter((p) => !fsExists(pathJoin(REPO, `storybook/ui/stories/${p}.stories.tsx`)));
+  assert.deepEqual(missing, []);
+});
+
+test("0455 R5 · R8 npm run storybook:ui · 설치 전 안내 · 빌드 결과물 ignore", () => {
+  assert.ok(sbJson("package.json").scripts["storybook:ui"]);
+  assert.match(sbText(".gitignore"), /storybook-static/);
+  mkdirSync(pathJoin(REPO, ".tmp"), { recursive: true });
+  const root = mkdtempSync(pathJoin(REPO, ".tmp", "sb-"));
+  try {
+    mkdirSync(pathJoin(root, "scripts"), { recursive: true });
+    mkdirSync(pathJoin(root, "storybook"), { recursive: true });
+    copyFileSync(pathJoin(REPO, "scripts/storybook.mjs"), pathJoin(root, "scripts/storybook.mjs"));
+    copyFileSync(pathJoin(REPO, "storybook/package.json"), pathJoin(root, "storybook/package.json"));
+    const r = spawnSync(process.execPath, [pathJoin(root, "scripts/storybook.mjs"), "ui"], { cwd: root, encoding: "utf8", timeout: 20_000 });
+    assert.notEqual(r.status, 0);
+    assert.match(r.stdout + r.stderr, /npm (install|ci)/);
   } finally {
     rmSync(root, { recursive: true, force: true });
   }

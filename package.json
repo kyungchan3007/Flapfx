@@ -19,6 +19,7 @@
     "test:harness": "node --test .agents/scripts/harness.test.mjs .agents/scripts/security-report.test.mjs .agents/scripts/lockfile-impact.test.mjs .agents/scripts/build-compare.test.mjs .agents/scripts/precommit-scan.test.mjs .agents/scripts/commit-msg-check.test.mjs .agents/scripts/structure-rules.test.mjs .agents/scripts/raw-color.test.mjs",
     "test:e2e": "node scripts/e2e.mjs",
     "dup": "jscpd apps/*/src packages/*/src",
+    "storybook:ui": "node scripts/storybook.mjs ui",
     "maintenance:on": "node apps/web/maintenance/maintenance.mjs on",
     "maintenance:off": "node apps/web/maintenance/maintenance.mjs off",
     "admin:token": "node scripts/admin-token.mjs",
