@@ -69,6 +69,7 @@
 - 미리보기(머지 뒤): axe · keys.mjs
 
 ## 계획과 달라진 점
+- PR 2 builder 가정(lead 받음): 열린 단추 이름 '접기 ▲' · 바깥 누름 · 초점 나감에도 판 닫힘 · 판에서 고르면 초점 더보기 단추 · 좁음 기준 500px 미만 · 새 파일 calendar/airfare-chips.ts · use-city-chips.ts · city-chips.tsx
 - 환율 없는 곳 숫자 칸 링크 글 '{나라} 물가 자세히 보기 ›' (확정 시안 air.mjs · 작업서 목록엔 없음 · builder 알림 · lead 승인)
 - 환율 있고 다른 값만 없으면 안내가 90일 설명 줄 자리를 대신함 (sdd 가정대로)
 - 새 파일 dec-sea/sea-detail.ts · .changeset/sea-search-fare.md (계획 안)
