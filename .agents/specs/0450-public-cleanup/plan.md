@@ -25,6 +25,8 @@
 .agents/orchestration/TASKS.md
 
 ## 계획 밖 변경 이유
+- .agents/orchestration/TASKS.md: 작업 보드 줄 추가 · 0442 머지됨 표시
+- 바뀐 파일 19개(Quick 기준 10 넘음): 같은 종류의 문서 글 바꿈뿐이라 Quick 유지
 - 공개 저장소 개인정보 · 오해 소지 가림 (사용자 결정 12-03) · AGENTS.md 규칙 2 "요청 원문 고정"의 예외
 
 ## 그대로 둔 것
