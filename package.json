@@ -16,16 +16,19 @@
     "test": "turbo run test",
     "check": "bash .agents/checks.sh",
     "spec:new": "node .agents/scripts/new-spec.mjs",
-    "test:harness": "node --test .agents/scripts/harness.test.mjs .agents/scripts/security-report.test.mjs .agents/scripts/lockfile-impact.test.mjs .agents/scripts/build-compare.test.mjs",
+    "test:harness": "node --test .agents/scripts/harness.test.mjs .agents/scripts/security-report.test.mjs .agents/scripts/lockfile-impact.test.mjs .agents/scripts/build-compare.test.mjs .agents/scripts/precommit-scan.test.mjs .agents/scripts/commit-msg-check.test.mjs",
     "test:e2e": "node scripts/e2e.mjs",
     "maintenance:on": "node apps/web/maintenance/maintenance.mjs on",
     "maintenance:off": "node apps/web/maintenance/maintenance.mjs off",
     "admin:token": "node scripts/admin-token.mjs",
     "changeset": "changeset",
-    "release:version": "changeset version && node scripts/changelog-ko.mjs"
+    "release:version": "changeset version && node scripts/changelog-ko.mjs",
+    "prepare": "husky && git config core.hooksPath .husky"
   },
   "devDependencies": {
     "@changesets/cli": "^3.0.3",
+    "husky": "^9.1.7",
+    "lint-staged": "^16.4.0",
     "turbo": "2.11.10"
   },
   "overrides": {

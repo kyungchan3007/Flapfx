@@ -47,7 +47,7 @@ describe("공개 기록 거르기 (서버 쪽)", () => {
   });
 
   it("비밀 모양 글은 거절 — 토큰 접두사 · 긴 16진수 · JWT · Bearer", () => {
-    for (const s of ["ghp_abcdefghijklmnop1234", "sk-ant-abcdefghijk", "a".repeat(8) + "0123456789abcdef0123456789abcdef", "eyJhbGciOiJIUzI1NiJ9.x", "Bearer abc"]) {
+    for (const s of ["ghp_abcdefghijklmnop1234", "sk-ant-abcdefghijk", "a".repeat(8) + "0123456789abcdef0123456789abcdef", "eyJhbGciOiJIUzI1NiJ9.x", "Bearer abc"]) { // precommit-allow: 테스트용 가짜 값
       expect(looksSecret(s), s).toBe(true);
       expect(ActivityIn.safeParse({ ...ok, label: s.slice(0, 60) }).success, s).toBe(false);
     }

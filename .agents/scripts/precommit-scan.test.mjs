@@ -1,0 +1,171 @@
+// 작업 0451 R1 · R2 · R5 · R6 — git 훅 · node --test .agents/scripts/precommit-scan.test.mjs
+// 약속: scan(글, 경로) → 걸린 것 목록(없으면 []) · blockedFile(경로) → 막으면 참 · CLI: 스테이징한 내용만 검사, 걸리면 0 아님
+// 가짜 값은 조각을 이어 붙여 만든다 (이 파일이 검사 · 비밀 탐지에 걸리지 않게)
+import assert from "node:assert/strict";
+import { execFileSync, spawnSync } from "node:child_process";
+import { copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { join } from "node:path";
+import { test } from "node:test";
+import { fileURLToPath } from "node:url";
+import { blockedFile, scan } from "./precommit-scan.mjs";
+
+const ROOT = fileURLToPath(new URL("../../", import.meta.url));
+const SCRIPT = fileURLToPath(new URL("./precommit-scan.mjs", import.meta.url));
+const read = (p) => readFileSync(join(ROOT, p), "utf8");
+const A = (n) => "a1B2c3D4e5".repeat(10).slice(0, n);
+
+const SECRETS = {
+  "GitHub 토큰": "gh" + "p_" + A(36),
+  "GitHub 세분 토큰": "github" + "_pat_" + A(60),
+  "Anthropic 키": "sk-" + "ant-api03-" + A(60),
+  "긴 sk- 키": "sk" + "-" + A(48),
+  "AWS 키": "AK" + "IA" + "ABCDEFGH12345678",
+  "Google 키": "AI" + "za" + A(35),
+  "텔레그램 봇": "123456789" + ":AA" + A(33),
+  "개인 키": "-----BEGIN " + "RSA PRIVATE KEY-----",
+  "JWT": "ey" + "JhbGciOiJIUzI1NiJ9." + "ey" + "JzdWIiOiIxIn0." + A(32),
+};
+const HOME_PATHS = ["/Us" + "ers/someone/Documents/x", "/ho" + "me/someone/project", "C:" + "\\Us" + "ers\\someone\\x"];
+
+test("R2b 비밀값 모양은 걸림", () => {
+  for (const [name, v] of Object.entries(SECRETS)) assert.ok(scan(`const k = "${v}";\n`, "src/a.ts").length > 0, name);
+});
+
+test("R2b 비슷하지만 비밀값이 아닌 글은 통과", () => {
+  const text = ["task-0451-husky-hooks", "risk-based", "sk-" + "short", "ghp_ 로 시작하는 토큰", "eyJ 하나만", "12:34", "class=\"mask-image-linear-to-transparent\""].join("\n");
+  assert.deepEqual(scan(text, "src/a.ts"), []);
+});
+
+test("R2b 표시 주석이 있는 줄만 예외", () => {
+  const line = `const k = "${SECRETS["GitHub 토큰"]}"; // precommit-allow: 테스트용 가짜 값`;
+  assert.deepEqual(scan(line, "a.test.ts"), []);
+  assert.ok(scan(`${line}\nconst j = "${SECRETS["AWS 키"]}";`, "a.test.ts").length > 0);
+});
+
+test("R2c 내 PC 경로는 걸림 (줄 처음 · 따옴표 · 백틱 · 괄호 · = 뒤)", () => {
+  for (const p of HOME_PATHS) for (const t of [p, `"${p}"`, `'${p}'`, `\`${p}\``, `(${p})`, `DIR=${p}`, `cd ${p}`]) assert.ok(scan(t, "docs/a.md").length > 0, t);
+});
+
+test("R2c 저장소 상대 경로 · 주소 경로는 통과", () => {
+  const text = ["apps/web/src/features/home/dec-sea/sea-search.ts", "import x from './home/a/b'", "https://example.com/users/me/x", "components/Users/list/a", "~/home/x"].join("\n");
+  assert.deepEqual(scan(text, "src/a.ts"), []);
+});
+
+test("R2d 막는 파일 이름", () => {
+  for (const p of [".env", ".env.local", "apps/web/.env.production", ".dev.vars", "apps/api/.dev.vars", "key.pem", "certs/a.pem"]) assert.ok(blockedFile(p), p);
+  for (const p of [".env.example", "apps/web/.env.example", "src/env.ts", "docs/env.md", "a.pem.md"]) assert.ok(!blockedFile(p), p);
+});
+
+const tmp = (prefix) => {
+  mkdirSync(join(ROOT, ".tmp"), { recursive: true });
+  return mkdtempSync(join(ROOT, ".tmp", prefix));
+};
+const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
+
+test("CLI: 스테이징한 내용만 검사 — 비밀값 · PC 경로 · .env 는 실패, 정상은 통과, 값은 출력하지 않음", () => {
+  const dir = tmp("scan-");
+  const git = (...a) => execFileSync("git", a, { cwd: dir, env: cleanEnv, stdio: "pipe" });
+  const run = () => spawnSync("node", [SCRIPT], { cwd: dir, env: cleanEnv, encoding: "utf8" });
+  const stage = (name, text) => {
+    git("rm", "-rfq", "--cached", "--ignore-unmatch", ".");
+    writeFileSync(join(dir, name), text);
+    git("add", "-f", name);
+    return run();
+  };
+  try {
+    git("init", "-q");
+    assert.equal(stage("ok.ts", "export const a = 1;\n").status, 0);
+    const secret = stage("s.ts", `export const k = "${SECRETS["GitHub 토큰"]}";\n`);
+    assert.notEqual(secret.status, 0);
+    assert.match(secret.stdout + secret.stderr, /s\.ts/);
+    assert.ok(!(secret.stdout + secret.stderr).includes(SECRETS["GitHub 토큰"]), "비밀값이 출력에 남음");
+    assert.notEqual(stage("p.md", `${HOME_PATHS[0]}\n`).status, 0);
+    assert.notEqual(stage(".env", "A=1\n").status, 0);
+    // 작업 폴더에서 지웠어도 스테이징된 내용이 기준
+    stage("s2.ts", `"${SECRETS["AWS 키"]}"\n`);
+    writeFileSync(join(dir, "s2.ts"), "export {};\n");
+    assert.notEqual(run().status, 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+test("저장소 전체(추적 파일) 검사 0건", () => {
+  const files = execFileSync("git", ["ls-files", "-z"], { cwd: ROOT, encoding: "utf8", maxBuffer: 1 << 26 }).split("\0").filter(Boolean);
+  const hits = [];
+  for (const f of files) {
+    if (!existsSync(join(ROOT, f))) continue;
+    if (blockedFile(f)) hits.push(`${f} (파일 이름)`);
+    const buf = readFileSync(join(ROOT, f));
+    if (buf.includes(0)) continue;
+    if (scan(buf.toString("utf8"), f).length) hits.push(f);
+  }
+  assert.deepEqual(hits, []);
+});
+
+test("R1 설치: husky · lint-staged · prepare · 훅 파일 셋 · 보호 목록", () => {
+  const pkg = JSON.parse(read("package.json"));
+  assert.ok(pkg.devDependencies?.husky && pkg.devDependencies?.["lint-staged"]);
+  // core.hooksPath=.husky: husky 기본(.husky/_)은 설치 전 worktree 에서 훅이 빠짐 (sdd "계획과 달라진 점")
+  assert.match(pkg.scripts.prepare, /^husky\b.*core\.hooksPath \.husky$/);
+  for (const h of ["pre-commit", "commit-msg", "pre-push"]) assert.ok(existsSync(join(ROOT, ".husky", h)), h);
+  assert.match(read(".agents/protected.txt"), /^\.husky\/\*\*$/m);
+});
+
+test("R1 node_modules 가 없으면 npm install 안내 한 줄 내고 실패", () => {
+  const dir = tmp("nomod-");
+  try {
+    execFileSync("git", ["init", "-q"], { cwd: dir, env: cleanEnv });
+    for (const h of ["pre-commit", "pre-push"]) {
+      copyFileSync(join(ROOT, ".husky", h), join(dir, h));
+      const r = spawnSync("sh", ["-e", h], { cwd: dir, env: cleanEnv, encoding: "utf8", input: "", timeout: 30_000 });
+      assert.notEqual(r.status, 0, h);
+      assert.match(r.stdout + r.stderr, /npm (install|ci)/, h);
+    }
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
+// settings.json 의 Bash PreToolUse 훅을 실제로 돌림 (기록 훅 activity 는 제외) — 어느 스크립트에 넣든 같은 테스트
+const guards = () =>
+  JSON.parse(read(".claude/settings.json")).hooks.PreToolUse.filter((m) => /(^|\|)Bash(\||$)/.test(m.matcher))
+    .flatMap((m) => m.hooks)
+    .map((h) => /\.agents\/scripts\/([\w-]+\.mjs)/.exec(h.command)?.[1])
+    .filter((s) => s && s !== "activity.mjs");
+const blocked = (command) =>
+  guards().some((s) => spawnSync("node", [join(ROOT, ".agents/scripts", s)], { input: JSON.stringify({ tool_name: "Bash", tool_input: { command }, cwd: ROOT }), env: { ...process.env, CLAUDE_PROJECT_DIR: ROOT }, encoding: "utf8" }).status === 2);
+
+test("R5 Claude Code 훅이 우회를 막음", () => {
+  for (const c of [
+    'git commit --no-verify -m "작업 0451: x"',
+    'git commit -n -m "작업 0451: x"',
+    'git commit -anm "작업 0451: x"',
+    'git commit -m "작업 0451: x" --no-verify',
+    "git push --no-verify",
+    "git push --no-verify origin HEAD:task/0451-husky-hooks",
+    'HUSKY=0 git commit -m "작업 0451: x"',
+    "HUSKY=0 git push",
+    "export HUSKY=0 && git push",
+    'git add a && git commit --no-verify -m "x"',
+    "git -C apps/web commit --no-verify -m x",
+  ]) assert.ok(blocked(c), c);
+});
+
+test("R5 정상 명령은 통과", () => {
+  for (const c of [
+    'git commit -m "작업 0451: x"',
+    'git commit -am "작업 0451: x"',
+    'git commit -m "작업 0451: --no-verify · -n · HUSKY=0 막기"',
+    "git push origin HEAD:task/0451-husky-hooks",
+    "git push -n",
+    "git log -n 5",
+    'grep -rn "HUSKY=0" .agents',
+    "git commit -F - <<'EOF'\n작업 0451: x\n\ngit push --no-verify 막기\nEOF",
+  ]) assert.ok(!blocked(c), c);
+});
+
+test("R6 팀 규칙에 훅 안내", () => {
+  for (const f of [".agents/orchestration/team.md", "rigs/hav/rig.template.yaml"]) assert.match(read(f), /pre-(commit|push)/, f);
+  // README 는 "개발 명령 절이 있으면" 한 줄 — 지금 그 절이 없어 확인 대상 아님
+});

@@ -9,6 +9,8 @@ CLAUDE.md
 .agents/dep-roles.json
 .agents/scripts/**
 .claude/settings.json
+.husky/**
+.lintstagedrc.mjs
 .github/workflows/**
 
 # 의존성

@@ -52,7 +52,7 @@ export function words(segment) {
 }
 
 /** 명령을 조각으로 — && · || · ; · | · 줄바꿈 (따옴표 안은 자르지 않음) */
-function segments(command) {
+export function segments(command) {
   const out = [];
   let cur = "";
   let quote = null;
