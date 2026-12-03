@@ -64,3 +64,4 @@
 - 글꼴: IBM Plex Sans KR 은 @fontsource(사이트는 next/font) · Pretendard 는 apps/web 의 css · public/fonts 를 그대로 읽음
 - 검사는 움직임 줄이기 설정으로 돎(나타나는 중간 색을 접근성 검사가 읽지 않게)
 - 커밋 전 ESLint 는 `storybook/eslint.config.mjs` 를 루트 설치로 돌림
+- PR 2: `@hav/shared/*` 별칭은 그 패키지 exports 에서 만듦 · `zod` · IBM Plex Mono 를 storybook/ 에 더 설치 · 어드민 부품은 상대 경로로 가져옴(`@/` 는 층마다 그 앱 src) · OutageNotice 는 지금 장애가 없어 빈 상태 하나
