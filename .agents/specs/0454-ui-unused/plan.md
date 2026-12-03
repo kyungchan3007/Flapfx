@@ -46,5 +46,6 @@
 - develop 대비 CSS · JS 결과물 같음 → 지운 부품은 원래 결과물에 없었음 · 화면 코드 변화 없음
 
 ## 추가 결정 (사용자 13:31)
+- 결과(builder): plane.tsx · stage.tsx · lib/plane(+테스트) 지움 · packages/ui 의 three · @react-three/fiber · drei · @types/three 와 exports `./three/*` 두 줄 뺌 · kept-parts 는 dirs · files 모두 빈 목록 · apps/web 의 three 는 그대로
 - plane.tsx · scene/stage.tsx · three/lib/plane(+테스트) 도 지움 · three/ 가 비면 kept-parts.json dirs 에서도 뺌
 - 의존성: `three` 는 apps/web intro scene 이 씀 → apps/web 쪽은 그대로 · packages/ui 의 three · @react-three/* 는 다른 곳이 안 쓰면 packages/ui/package.json 에서 뺌 (package-lock.json 바뀜 · 보호)
