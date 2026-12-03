@@ -122,7 +122,7 @@ export function legendSamples(days: Day[]): { best: string | null; low: string |
 
 /** 범례 견본 순서 · 이름 */
 export const LEGEND = [
-  { kind: "best", name: "가장 싼 날" },
+  { kind: "best", name: "가장 저렴한 날" },
   { kind: "low", name: "싼 편" },
   { kind: "high", name: "비싼 편" },
 ] as const;

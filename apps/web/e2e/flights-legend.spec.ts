@@ -26,13 +26,13 @@ test("자료가 없으면 줄 · 칩 없음", async ({ page }) => {
   await expect(tid(page, "airfare-top-chip")).toHaveCount(0);
 });
 
-test.describe("가장 싼 날 3일", () => {
+test.describe("가장 저렴한 날 3일", () => {
   test("날짜 띠 위 · 제목(받은 날 수) · 가격 낮은 순 3일 · 글과 이름", async ({ page }) => {
     await open(page);
     await needData(page);
     const all = await days(page);
     const top = await expected(page);
-    await expect(tid(page, "airfare-top")).toContainText(`가장 싼 날 ${top.length}일`);
+    await expect(tid(page, "airfare-top")).toContainText(`가장 저렴한 날 ${top.length}일`);
     await expect(tid(page, "airfare-top")).toContainText(`앞으로 ${all.length}일 중`);
     const chips = tid(page, "airfare-top-chip");
     await expect(chips).toHaveCount(top.length);
@@ -158,7 +158,7 @@ test.describe("범례 — 날짜 칸 모양 견본", () => {
     await open(page);
     await needData(page);
     const legend = tid(page, "airfare-legend");
-    for (const t of ["가장 싼 날", "싼 편", "비싼 편", "가격은 만 원 단위 · 날짜를 누르면 탑승권이 바뀝니다"]) await expect(legend).toContainText(t);
+    for (const t of ["가장 저렴한 날", "싼 편", "비싼 편", "가격은 만 원 단위 · 날짜를 누르면 탑승권이 바뀝니다"]) await expect(legend).toContainText(t);
     const all = await days(page);
     const man = all.map((d) => (d.price / 10000).toFixed(1));
     for (const kind of ["best", "low", "high"]) {
