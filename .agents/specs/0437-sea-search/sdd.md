@@ -78,3 +78,8 @@
 - `sea-places.ts`: `seaAirport(city) → string | null` (17곳 · 파타야 · 보라카이 · 씨엠립 · 프놈펜 null)
 - `sea-view.ts`: `seaFare(calendar, airport, today)` → `{ price, depart } | null`(그해 12월 출발 · 당일 포함 이후 최저) · `fareText(fare)` → `{ value: "44.6만원", date: "12/3 출발", spoken }`(만원 소수 한 자리 반올림) · `missingLine({ rate, price, fare })` → 한 줄 | null (순서 환율 · 물가 · 항공권 가격 · 조사는 마지막 말 기준)
 - testid: `sea-fact-fare` · `sea-facts-base` · `sea-facts-note`
+
+## PR 2 단위 테스트 이름 (test 제안 · lead 확정 12-03)
+- `features/flights/calendar/airfare-chips.ts`: `fitCount(widths, available, moreWidth, gap = 8, extra = 0)` · `chipLayout(airports, fit, selected)` → `{ row, other, sea }`(판 도시를 고르면 row 마지막 칸 대신 · 밀린 원래 칩은 other 앞) · `moreLabel(count, narrow)` → `{ text, name }` · `AIRPORT_FLAG` 8곳 더함
+- testid: `airfare-chip` 그대로 · `airfare-more`(aria-expanded) · `airfare-pane` · `airfare-pane-chip` · 판 묶음 role=group "다른 도시" · "동남아"(빈 묶음 없음) · 판에 넣을 것이 없으면 단추 · 판 없음
+- API: `AIRFARE_CITIES` 뒤에 CEB DPS KUL HKT CNX HAN SGN CXR (id = airport · 한글 도시 이름)
