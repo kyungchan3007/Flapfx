@@ -8,6 +8,10 @@ const NONE = "-";
 export type FactsCardProps = {
   /** 쓰는 화면 — 시험용 이름표(testid) 접두사 · "country" 는 환율 안내가 있으면 물가만 그림 */
   id: "hero" | "country";
+  /** testid 접두사를 바꿀 때 (작업 0436 · 같은 화면에 칸이 둘) — 없으면 id */
+  prefix?: string;
+  /** 값이 바뀌면 칸 전체를 읽어 줄지 — 따로 알림 한 줄을 두는 화면은 false */
+  live?: boolean;
   facts: Facts;
   /** 칸 이름(스크린리더) */
   label?: string;
@@ -19,11 +23,11 @@ export type FactsCardProps = {
   className?: string;
 };
 
-export function FactsCard({ id, facts, label = "오늘 숫자", mine = false, link = null, className = "" }: FactsCardProps) {
+export function FactsCard({ id, prefix, live = true, facts, label = "오늘 숫자", mine = false, link = null, className = "" }: FactsCardProps) {
   const priceOnly = id === "country" && facts.fxNote !== null;
-  const t = (k: string) => `${id}-${k}`;
+  const t = (k: string) => `${prefix ?? id}-${k}`;
   return (
-    <section data-testid={t("facts")} className={`facts ${className}`.trim()} aria-live="polite" aria-label={label}>
+    <section data-testid={t("facts")} className={`facts ${className}`.trim()} aria-live={live ? "polite" : undefined} aria-label={label}>
       <div className="facts-hd">
         <span data-testid={t("facts-title")} className="facts-title">
           {facts.title}
