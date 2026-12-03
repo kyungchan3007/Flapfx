@@ -1,0 +1,36 @@
+# 0454 안 쓰는 범용 UI 부품 정리 (Quick · 지우기만)
+
+요청: [request.md](request.md) · Refs #570 #550
+
+## 할 일
+1. 사용처 다시 확인(builder): 6개 부품마다 `@hav/ui/...` · 상대 경로 · 동적 `import()` · `next/dynamic` · 문자열 경로 · 테스트 · e2e · 어드민 · 결과를 이 문서 "사용처 확인"에 · 쓰는 곳이 있으면 지우지 않고 lead 에 알림
+2. 지우기: 부품 · 전용 테스트 · 전용 훅 · lib · CSS (다른 곳이 안 쓰는 것만)
+3. `packages/ui/package.json` exports · sideEffects 목록에서 뺌
+4. three.js 의존성: 그대로 (apps/web intro scene 이 `three` 를 씀 · lead 확인) · `three/` 에 남는 파일(plane.tsx · lib 등)이 쓰는 `@react-three/*` 도 남는 파일이 쓰면 그대로
+5. 보관 부품 목록 `packages/config/kept-parts.json`(0452 · 보호 파일): 지운 파일 빼기 · three/ 가 남으면 dirs 그대로 → 바뀌면 harness-approved 필요
+6. 문서: 지운 부품을 "있는 부품"처럼 적은 곳(docs/design.md 등) 고침 · 지난 .agents/specs 는 그대로
+
+## 미리 본 것 (lead)
+- `apps/web/src/checks/home-flap-board.test.ts` 50~52행이 plane.tsx · plane-route.tsx · stage.tsx 해시를 고정("부품 파일은 그대로" 결정) · 70행이 lazy.tsx 를 읽음 → test 가 고침
+- `client-boundary.test.ts` · `role-boundary.test.ts`(kept-parts 읽음) 확인 필요
+
+## 파일 계획
+- packages/ui/src/three/**
+- packages/ui/src/components/motion/**
+- packages/ui/src/components/text/**
+- packages/ui/package.json
+- packages/config/kept-parts.json
+- package.json
+- package-lock.json
+- docs/design.md
+- docs/architecture.md
+- apps/web/src/checks/**
+- packages/ui/src/**/*.test.ts
+- .agents/specs/0454-ui-unused/**
+- .agents/orchestration/TASKS.md
+
+## 사용처 확인
+<!-- builder 가 채움 -->
+
+## 확인 (test)
+- typecheck · lint · 단위 · 운영 · 어드민 빌드 · 번들에서 빠진 것 기록 · 화면 변화 없음 · gate
