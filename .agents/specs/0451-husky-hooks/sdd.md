@@ -53,6 +53,7 @@ packages/shared/src/contracts/activity.ts
 - `prepare` 는 `husky && git config core.hooksPath .husky` · husky 기본값(`.husky/_`)은 npm install 때 만들어져, 설치하지 않은 worktree 에서는 훅이 조용히 빠짐(R1 위반) → 커밋된 `.husky/` 를 git 이 바로 실행
 - lint-staged 는 16 판(17 은 Node 22.22.1 이상 · 지금 22.18)
 - lint-staged 는 워크스페이스별 `npm exec -w <폴더> -- eslint`
+- 커밋 전 lint-staged 는 `--no-stash --no-hide-partially-staged` (stash 는 worktree 공용이라 쓰지 않음 · --fix 없음 · 일부만 스테이징한 파일은 작업 파일 내용으로 lint)
 - 내 PC 경로에서 `me`(예시 자리) · `runner`(CI 기계)는 통과
 - `.lintstagedrc.mjs` 도 보호 파일에 더함 · `e2e-guard.mjs` 는 `segments` 내보내기만
 - `packages/shared/src/contracts/activity.ts` · `harness.test.mjs` 는 걸리는 줄이 없어 바꾸지 않음 · README 는 개발 명령 절이 없어 바꾸지 않음

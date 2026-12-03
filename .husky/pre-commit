@@ -6,4 +6,5 @@ if [ ! -x node_modules/.bin/lint-staged ]; then
   exit 1
 fi
 node .agents/scripts/precommit-scan.mjs || exit 1
-node_modules/.bin/lint-staged
+# 검사만 하므로(--fix 없음) 공용 git stash 를 쓰지 않고 작업 파일도 건드리지 않음 — 일부만 스테이징한 파일은 작업 파일 내용으로 lint
+node_modules/.bin/lint-staged --no-stash --no-hide-partially-staged
