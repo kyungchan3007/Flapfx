@@ -11,10 +11,12 @@
 - 번호 고르는 계산은 순수 함수로 떼어 테스트(입력: 폴더 이름 · 브랜치 이름 · PR 제목 목록)
 
 ## 파일 계획
-- .agents/scripts/new-spec.mjs (보호 파일 · harness-approved 필요)
-- .agents/scripts/lib.mjs (필요하면 · 보호 파일)
-- 테스트(test): .agents/scripts/harness.test.mjs 또는 새 `new-spec.test.mjs`
-- .agents/specs/0440-spec-number/** · .agents/orchestration/TASKS.md
+- .agents/scripts/new-spec.mjs
+- .agents/scripts/lib.mjs
+- .agents/scripts/harness.test.mjs
+- .agents/specs/0440-spec-number/**
+- .agents/orchestration/TASKS.md
+<!-- new-spec.mjs · lib.mjs · harness.test.mjs 는 보호 파일 · harness-approved 필요 · 테스트는 test -->
 
 ## 계획 밖 변경 이유
 
