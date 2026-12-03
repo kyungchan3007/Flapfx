@@ -36,6 +36,24 @@
 - 사용자 결정(12-03 07:49 · claude-desktop 경유): 칩 줄바꿈 금지 · 옆으로 넘기기(캐러셀) 또는 더보기 · 방식은 claude-desktop 시안 확인 뒤 알림 → 그때까지 PR 2 멈춤
   - PR 2 파일 계획에 apps/web/src/features/flights/calendar/** 더해질 예정
 
+## PR 2 접근 (사용자 결정 B 더보기 · 12-03 08:18)
+- 시안: `.tmp/flights-chips-mock/proto/index.html`(눌러 보는 페이지 · "B 더보기" · `.mk-b` · `.mk-more` · `.mk-pane` · 파일 끝 동작 스크립트) · `board.png`
+- API: `AIRFARE_CITIES` 8곳 더함(CEB DPS KUL HKT CNX HAN SGN CXR · 묶음 표시 필요하면 `group: "sea"` 같은 칸) · AIR-02 문구 · due.ts 주석 · due.test 한도 208(test)
+- /flights 칩(`features/flights/calendar/`): 한 줄 · 줄바꿈 없음 · 들어가는 칩만 남기고 나머지는 판 · 끝에 "도시 N곳 더 ▼" / 좁으면 "+N ▼"(이름 "도시 N곳 더 보기") · 열리면 "접기 ▲" · aria-expanded
+  - 판: 칩 줄 아래 6px 겹쳐 뜸(아래 안 밀림) · 묶음 "다른 도시"(잘린 원래 칩) · "동남아"(새 8곳) · 길면 판 안 스크롤 · 고르면 닫힘 · Esc 닫힘 → 초점 더보기 단추 · 폭 바뀌면 다시 계산
+  - 판 안 도시를 골랐을 때 표시(lead 결정): 더보기 단추 바로 앞에 고른 칩 하나를 눌린 상태로 붙여 보임(줄에서 마지막 칩 자리를 대신 · 줄 칸 수 그대로) · 캡처로 claude-desktop 확인
+  - 받은 적 없는 도시는 지금처럼 칩 없음(첫 수집 전 "동남아" 묶음은 받은 도시만)
+- 홈 hero 넷째 칸은 PR 1 그대로 · 수집 뒤 자동으로 값이 생김
+- 색 토큰만 · 초점 표시 · 44px · 키보드 열고 닫기 · 높이: 판은 겹쳐 떠 달력 높이 그대로
+
+## PR 2 파일 계획
+- apps/api/src/features/airfare/** (sources/serpapi.ts · due.ts 주석 · calendar.ts 필요 시)
+- docs/domain/airfare-calendar.md
+- apps/web/src/features/flights/calendar/**
+- packages/shared/src/contracts/** (도시 묶음 칸을 응답에 넣을 경우만 · 넣으면 lead 에게 알림)
+- .changeset/*.md
+- 테스트(test): apps/api/src/features/airfare/*.test.ts · apps/web/src/features/flights/calendar/*.test.ts · apps/web/e2e/flights*.spec.ts · e2e 새 spec · fixtures · .agents/e2e-map.json
+
 ## 계획 밖 변경 이유
 <!-- 경고가 뜬 파일과 이유 -->
 
