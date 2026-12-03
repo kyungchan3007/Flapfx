@@ -15,7 +15,9 @@ export type AskVariant = {
   button: string;
   hint: string;
   chips?: DestinationHit[];
-  accepts?: (hit: DestinationHit) => boolean;
+  /** 제안 만들기 · 제안 오른쪽 공항 코드 */
+  find?: (query: string) => DestinationHit[];
+  codeOf?: (city: string) => string | null;
   facts?: PickFactsOptions;
 };
 const BASE: AskVariant = {
@@ -26,7 +28,7 @@ const BASE: AskVariant = {
 };
 
 export function HeroAsk({ variant: v = BASE }: { variant?: AskVariant }) {
-  const { mountInput, ...a } = useHeroAsk({ chips: v.chips, accepts: v.accepts });
+  const { mountInput, ...a } = useHeroAsk({ chips: v.chips, find: v.find, codeOf: v.codeOf });
   return (
     <div className="hp-ask-wrap">
       <div className="hp-ask-box hp-rise" data-i="2">

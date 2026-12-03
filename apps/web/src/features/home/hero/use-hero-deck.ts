@@ -81,7 +81,14 @@ export function useHeroDeck(data: HeroData, config: DeckConfig = PASS_DECK): Her
         return;
       }
       const id = hit ? config.idOf(hit) : cur.order[1];
-      if (!id) return;
+      if (!id) {
+        // 넘길 장이 없는 곳(작업 0437) — 덱은 그대로 두고 고른 곳만 바꿈
+        if (hit) {
+          pinned.current = true;
+          set({ ...cur, picked: hit });
+        }
+        return;
+      }
       if (hit) pinned.current = true;
       if (cur.order[0] === id) {
         if (hit) set({ ...cur, picked: hit });
@@ -135,8 +142,12 @@ export function useHeroDeck(data: HeroData, config: DeckConfig = PASS_DECK): Her
     if (!config.accepts(hit)) return;
     const id = config.idOf(hit);
     const cur = ref.current;
-    const fresh = !cur.order.includes(id);
     pinned.current = true;
+    if (!id) {
+      set({ ...cur, picked: hit });
+      return;
+    }
+    const fresh = !cur.order.includes(id);
     set({ order: frontWith(fresh ? [...cur.order, id] : cur.order, id), leaving: false, extras: fresh ? [...cur.extras, hit] : cur.extras, picked: hit, to: null });
   }, [config, saved, set]);
 
