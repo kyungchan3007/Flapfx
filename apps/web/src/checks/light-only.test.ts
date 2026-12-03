@@ -5,7 +5,7 @@
 //   packages/ui/src/tokens.css: @media (prefers-color-scheme: dark) 블록 삭제 · :root 에 color-scheme: light (tokens.test.ts · contrast.test.ts 가 검사)
 //   apps/web/src/app/globals.css: html { color-scheme: light } (light dark 아님) · 주석도 밤 포스터 설명 없앰
 //   apps/web/src/app/layout.tsx: viewport.themeColor 를 하늘 종이 한 값("#EAF4F2")으로 — media 배열 없음
-//   3D(packages/ui/src/three): 기기 다크 모드에 반응하는 코드 없음 (data-surface 로 시안의 어두운 띠 위인지 고르는 분기는 남김)
+//   (3D 부품 packages/ui/src/three 는 작업 0454 에서 지움)
 //   docs/design.md: 밤 포스터 결정 → "바뀐 결정" 한 줄(밝은 화면 하나) · 현재 결정 표에서 빼기
 //   e2e: apps/web/e2e/light-only.spec.ts (colorScheme dark 로 열어도 바탕 하늘 종이 — 실행은 lead)
 import { readFileSync, readdirSync } from "node:fs";
@@ -29,11 +29,6 @@ const CODE = [...files(WEB_SRC, /\.(tsx?|css)$/), ...files(UI_SRC, /\.(tsx?|css)
 describe("기기 다크 모드에 반응하는 코드가 없음", () => {
   it("prefers-color-scheme · tailwind dark: 변형 · color-scheme: dark 가 어느 코드 · 스타일에도 없음 (주석 설명은 세지 않음)", () => {
     const bad = CODE.filter((f) => /prefers-color-scheme|\bdark:[a-z\[]|color-scheme\s*:[^;]*\bdark\b/.test(stripComments(readFileSync(f, "utf8")))).map(rel);
-    expect(bad).toEqual([]);
-  });
-
-  it("3D(packages/ui/src/three)가 기기 설정을 읽지 않음 — matchMedia · prefers-color-scheme 없음 (data-surface 분기는 허용)", () => {
-    const bad = files(join(UI_SRC, "three"), /\.tsx?$/).filter((f) => /matchMedia|prefers-color-scheme/.test(stripComments(readFileSync(f, "utf8")))).map(rel);
     expect(bad).toEqual([]);
   });
 });
