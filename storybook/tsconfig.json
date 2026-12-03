@@ -4,10 +4,11 @@
     "allowImportingTsExtensions": true,
     "types": ["vite/client", "node"],
     "paths": {
+      "@/*": ["../apps/web/src/*"],
       "@hav/ui/lib/*": ["../packages/ui/src/lib/*"],
       "@hav/ui/hooks/*": ["../packages/ui/src/hooks/*"],
       "@hav/ui/*": ["../packages/ui/src/components/*"]
     }
   },
-  "include": ["*.ts", "ui/.storybook/*.ts", "ui/.storybook/*.tsx", "ui/stories", "css.d.ts"]
+  "include": ["*.ts", "ui/.storybook/*.ts", "ui/.storybook/*.tsx", "ui/stories", "web/.storybook/*.ts", "web/.storybook/*.tsx", "web/stories", "web/mocks", "admin/.storybook/*.ts", "admin/.storybook/*.tsx", "admin/stories", "css.d.ts"]
 }

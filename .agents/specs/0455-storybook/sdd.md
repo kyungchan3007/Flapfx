@@ -12,6 +12,12 @@
 - 커밋 전: lint-staged 에 `storybook/**/*.{ts,tsx}` → storybook 폴더 eslint 설정(루트 공용 규칙 조각 재사용)
 - 푸시 전: 바뀐 파일이 `storybook/**` 뿐이면 건너뜀 · 아니면 기존대로(turbo 는 storybook 을 모름)
 
+## PR 2 결정 (lead)
+- Next 의존(`next/link` · `next/navigation`): `@storybook/nextjs-vite` 대신 Vite 별칭으로 가벼운 가짜(`storybook/web/mocks/` · Link → a · 주소 훅 → 고정 값) · 세 스토리북이 같은 react-vite 틀 유지 · 설치 한 벌 늘지 않음
+- `seo/analytics-script.tsx` · `seo/json-ld.tsx`: 화면 없음 → 스토리 대상 아님 · 13개
+- 운영 테마: `apps/web` 전역 스타일(globals.css) · Pretendard · 어드민: `.adm` 틀 · admin.css · admin-colors.css · IBM Plex
+- 데이터 묶인 부품은 스토리 안 가짜 값(args)으로 · 실제 API 호출 없음
+
 ## 대안 · 트레이드오프
 - 패키지 안 `.storybook`: 루트 lockfile 바뀜 → #550 결정대로 `storybook/`
 - Chromatic: 유료 · 쓰지 않음
@@ -42,6 +48,11 @@
 - .agents/orchestration/TASKS.md
 
 ## 계획 밖 변경 이유
+- apps/admin/src/shared/ui/shell/admin-shell.tsx: PR 2 접근성 위반 고침(찾기 버튼 이름)
+- apps/admin/src/shared/ui/shell/palette.tsx: PR 2 접근성 위반 고침(결과 0건 안내를 listbox 밖 role=status)
+- apps/admin/src/shared/ui/admin.css: PR 2 같은 고침의 빈 목록 숨김 스타일
+- `palette.tsx` · `admin.css`: 결과 0건일 때 listbox 에 option 이 없던 위반(aria-required-children) → 안내를 목록 밖 role=status 로 · 빈 목록은 hidden (lead 결정)
+- `admin-shell.tsx` 찾기 버튼: 스토리북이 찾은 위반(label-content-name-mismatch) → aria-label 을 지워 보이는 글(찾기 + 단축키)이 이름 (lead 결정)
 - packages/ui/src/hooks/side-panel/use-side-panel.ts: 패널 ref 타입을 HTMLDivElement 로(부품 aside → div 에 맞춤 · 타입 단언 없애기 · lead 지시)
 - `packages/ui/src/components/layout/side-panel.tsx`: 스토리북이 찾은 접근성 위반(`aria-allowed-role` · aside + role="dialog")을 부품에서 고침 → 열린 패널을 div 로 · 패널 ref 타입도 `use-side-panel` 에서 HTMLDivElement 로 (lead 결정 · 닫힌 채 미리 그리는 `aside hidden` 은 role 이 없어 그대로)
 
@@ -54,7 +65,9 @@
 - test: PR 마다 루트 lockfile 0 · 렌더 · a11y · play · 캡처 · (PR 3) 바뀐 층에서만 도는지 · gate
 
 ## 계획과 달라진 점
+- 바닥 고정 환율 띠 기본 스토리만 axe `color-contrast` 하나를 끔(다른 규칙은 계속 막음): 색 대비는 #551 에 있는 항목 · 색은 시안 먼저(사용자 결정) (lead 결정)
 - 설치 판: storybook 11.0.2 · vite 8 · vitest 5.0.5 · playwright 1.64.1 (크롬 헤드리스) · 부품이 쓰는 @base-ui/react · motion · country-flag-icons 도 storybook/ 에 설치(한 벌만 쓰게 dedupe)
 - 글꼴: IBM Plex Sans KR 은 @fontsource(사이트는 next/font) · Pretendard 는 apps/web 의 css · public/fonts 를 그대로 읽음
 - 검사는 움직임 줄이기 설정으로 돎(나타나는 중간 색을 접근성 검사가 읽지 않게)
 - 커밋 전 ESLint 는 `storybook/eslint.config.mjs` 를 루트 설치로 돌림
+- PR 2: `@hav/shared/*` 별칭은 그 패키지 exports 에서 만듦 · `zod` · IBM Plex Mono 를 storybook/ 에 더 설치 · 어드민 부품은 상대 경로로 가져옴(`@/` 는 층마다 그 앱 src) · OutageNotice 는 지금 장애가 없어 빈 상태 하나

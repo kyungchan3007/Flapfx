@@ -20,6 +20,8 @@
     "test:e2e": "node scripts/e2e.mjs",
     "dup": "jscpd apps/*/src packages/*/src",
     "storybook:ui": "node scripts/storybook.mjs ui",
+    "storybook:web": "node scripts/storybook.mjs web",
+    "storybook:admin": "node scripts/storybook.mjs admin",
     "maintenance:on": "node apps/web/maintenance/maintenance.mjs on",
     "maintenance:off": "node apps/web/maintenance/maintenance.mjs off",
     "admin:token": "node scripts/admin-token.mjs",

@@ -9,7 +9,10 @@
 | 3 | lead | 색 검사가 지금 stories 를 건너뜀 확인 → PR 1 에서 적용 | 작업서 "스토리에서 색 값 직접 쓰지 않음" |
 | 4 | lead | SidePanel 접근성 위반은 규칙 끄기 대신 부품 고침(aside → div) · 훅 ref 타입도 맞춤(단언 없음) | 스토리북이 찾은 실제 위반을 숨기지 않음 |
 | 5 | test | PR 1 a08776bc 확인 통과 | 루트 lockfile 0 · node 243 · turbo 18/18 · 스토리 58건 · 가짜 위반 실제 FAIL · 옆 패널 develop 과 같음(태그만) |
+| 6 | lead | PR 2 접근성 3건: 어드민 찾기 버튼 이름 · 결과 0건 안내는 부품 고침 · 환율 띠 대비는 그 스토리 color-contrast 하나만 끔(#551 시안 대기) | todo 는 스토리 전체 위반을 경고로 바꿔 범위가 넓음 → 규칙 하나로 좁힘 |
+| 7 | test | PR 2 4fbaf937 확인 통과 | node 248 · turbo 18/18 · 스토리 91/91 · lockfile 0 · 테마 사이트와 같음 |
 
 ## 허점
+- 어드민 찾기 버튼 e2e 는 로컬 미실행 · admin push 에서 돎
 - 옆 패널 기존 e2e 는 바꾼 spec 이 아니라 로컬 미실행 · main PR CI 에서 돎
 

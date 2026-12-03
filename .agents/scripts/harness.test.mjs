@@ -1197,3 +1197,43 @@ test("0455 R5 · R8 npm run storybook:ui · 설치 전 안내 · 빌드 결과�
     rmSync(root, { recursive: true, force: true });
   }
 });
+
+// 작업 0455 PR 2 — 운영 · 어드민 스토리북 구조 (파일만 읽음)
+const sbParts = (base, skip = () => false) => sbWalk(base).filter((f) => f.endsWith(".tsx") && !/\.(test|stories)\.tsx$/.test(f)).map((f) => f.slice(base.length + 1, -".tsx".length)).filter((p) => !skip(p));
+
+for (const [layer, base, count, skip] of [["web", "apps/web/src/shared", 13, (p) => p.startsWith("seo/")], ["admin", "apps/admin/src/shared/ui", 7, undefined]]) {
+  test(`0455 R9~R11 ${layer}: 부품마다 스토리 하나 · npm run storybook:${layer} · 검사 프로젝트`, () => {
+    const parts = sbParts(base, skip);
+    assert.equal(parts.length, count);
+    assert.deepEqual(parts.filter((p) => !fsExists(pathJoin(REPO, `storybook/${layer}/stories/${p}.stories.tsx`))), []);
+    assert.ok(sbJson("package.json").scripts[`storybook:${layer}`]);
+    assert.ok(sbJson("storybook/package.json").scripts[layer]);
+    assert.match(sbText("storybook/vitest.config.ts"), new RegExp(`layer\\(["']${layer}["']\\)`));
+  });
+}
+
+test("0455 R9 · R10 테마: 운영은 전역 스타일 · Pretendard · 어드민은 .adm 틀 · admin.css · 색 변수 · IBM Plex", () => {
+  const cfg = (layer) => sbWalk(`storybook/${layer}/.storybook`).map(sbText).join("\n");
+  for (const re of [/globals\.css/, /pretendard/i]) assert.match(cfg("web"), re);
+  for (const re of [/admin\.css/, /admin-colors\.css/, /\badm\b/, /ibm-plex/i]) assert.match(cfg("admin"), re);
+});
+
+test("0455 Next 의존은 별칭 가짜 · 스토리는 실제 API 를 부르지 않음 · 접근성 규칙 끄기 없음", () => {
+  assert.ok(sbWalk("storybook/web/mocks").length > 0);
+  assert.ok(!Object.keys({ ...sbJson("storybook/package.json").devDependencies }).includes("@storybook/nextjs-vite"));
+  const files = sbWalk("storybook").filter((f) => /\.tsx?$/.test(f) && !f.includes("storybook-static"));
+  for (const f of files) {
+    assert.doesNotMatch(sbText(f), /api\.flapfx\.com|workers\.dev/, f);
+    // 하나뿐인 예외 (lead 결정 · sdd): 바닥 환율 띠 기본 스토리의 color-contrast — #551 시안 대기. 그 밖의 끄기는 모두 실패
+    const text = f === "storybook/web/stories/ticker/fixed-ticker.stories.tsx" ? sbText(f).replace('{ id: "color-contrast", enabled: false }', "") : sbText(f);
+    assert.doesNotMatch(text, /enabled:\s*false|a11y:\s*\{[^}]*(disable|test:\s*["'](off|todo))/, f);
+  }
+  for (const layer of ["web", "admin"]) assert.match(sbWalk(`storybook/${layer}/.storybook`).map(sbText).join("\n"), /test:\s*["']error["']|preview-shared|\.\.\/\.\.\//, layer);
+});
+
+test("0455 R9 테마: 운영 스토리북 body 도 사이트(layout.tsx)처럼 바탕 bg-surface · 글자 text-fg", () => {
+  assert.match(sbText("apps/web/src/app/layout.tsx"), /<body className="bg-surface text-fg"/);
+  const cfg = sbWalk("storybook/web/.storybook").map(sbText).join("\n");
+  assert.match(cfg, /text-fg|--hav-fg|--color-fg/);
+  assert.match(cfg, /bg-surface|--hav-surface|--color-surface/);
+});
