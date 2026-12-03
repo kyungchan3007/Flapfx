@@ -1,0 +1,26 @@
+# 계획
+
+## 무엇을 · 왜
+- 화면에 들어올 때 나타나는 모션(투명 → 보임)이 있는 줄 · 칸이 아직 투명할 때 Tab 초점을 받음 → 보이지 않는 곳에 초점 (12-03 0436 · 0437 미리보기 375 홈: "항공료 그래프 자세히" · 도착지 줄 4개 · #551 2차 "숨은 초점": 통화 둘러보기 목록 · 물가 띠 · 항공 날짜 등)
+- 원인 추정(확인 필요): 공용 훅 `packages/ui/src/hooks/motion/use-fade-up.ts` · `use-slide-in.ts` 가 화면에 들어오면 `fill: "backwards"` + 늦춤으로 opacity 0 부터 그림 → Tab 으로 스크롤되어 들어오는 순간 초점 요소가 투명 · 기능 폴더의 자체 등장 모션(use-destinations-pill · use-window-months · airfare-motion · use-year-chart 등)도 같은 모양이면 대상
+- 고침(lead 결정): 공용 훅에서 한 번에 · 묶음 안 요소가 초점을 받으면(focusin) 그 묶음의 나타나기 애니메이션을 바로 끝 상태로(finish) · 초점이 이미 안에 있으면 시작하지 않음 · 마우스로 보는 화면 · 모션은 그대로 · 높이 · 위치 변화 없음 · 자체 모션은 같은 규칙을 공용 함수로(2곳 이상 공통)
+
+## 애매한 곳
+- 대상 전부는 test 가 먼저 훑어 목록으로 줌(keys.mjs · 홈 · 통화 · 물가 · 여행 타이밍 · 직구 · 소개 · 375 · 1280) → builder 가 그 목록 기준으로 고침
+- #551 기록(이슈 댓글)은 lead 가 PR 때 남김
+
+## 파일 계획
+- packages/ui/src/hooks/motion/** · packages/ui/src/hooks/view/** · packages/ui/src/components/motion/**
+- 자체 등장 모션이 있는 곳: apps/web/src/features/home/destinations/use-destinations-pill.ts · apps/web/src/features/flights/window/use-window-months.ts · apps/web/src/features/flights/calendar/airfare-motion.ts · apps/web/src/shared/rate/use-year-chart.ts (test 목록에 있을 때만)
+- 테스트(test): apps/web/e2e/ a11y spec(Tab 으로 간 줄 opacity 1) · 공용 훅 단위 · .agents/e2e-map.json
+- .agents/specs/0442-focus-before-reveal/** · .agents/orchestration/TASKS.md
+
+## 계획 밖 변경 이유
+
+## 완료 기준
+- [ ] PR 최신 커밋 CI gate PASS
+- [ ] Tab 으로 간 줄 · 칸 opacity 1 (e2e) · keys.mjs 숨은 초점 0 (375 · 1280)
+- [ ] 마우스 화면 모션 그대로 · 높이 · 위치 변화 없음
+- [ ] PR 제목 "작업 0442: 접근성 나타나기 전 초점" · #551 기록
+
+## 허점
