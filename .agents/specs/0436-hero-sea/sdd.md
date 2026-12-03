@@ -64,3 +64,9 @@
 
 ## 계획과 달라진 점
 <!-- 구현하며 바뀐 결정과 이유 (끝나고 채움) -->
+
+## 단위 테스트 이름 (test 제안 · lead 확정 12-03)
+- `dec-sea/sea-period.ts`: `SEA_END` · `isSeaPeriod(now)` · `heroOf(now): "sea" | "default"` · `heroScript()` · `HERO_ATTR = "data-hero"`
+- `carousel/carousel.ts`: `SlideId = "card" | "board" | "sea"` · `SLIDES` · `SLIDE_MS` 각 7000
+- `dec-sea/sea-places.ts`: `SEA_PLACES` `{ code, city, country(ISO3), currency | null }[]` 순서 BKK DAD DPS KUL CEB SIN · `SEA_CHIPS = ["방콕","다낭","세부","발리"]`
+- `dec-sea/sea-view.ts`: `seaRows(rates, signals, levels, windowDays)` → `{ code, city, tenKValue, tenKUnit, price(한국 100 반올림), band }[]` · VND · PHP 는 값이 있어도 null (shared/facts `fxGiven` 규칙)
