@@ -33,3 +33,9 @@
 
 ## 허점
 - spec:new 가 develop 기준 번호를 매겨, 머지 안 된 작업(0437)과 번호가 겹침 → 손으로 0438 로 고침
+
+## 확인 기록
+- test f43d228c: typecheck 6/6 · 단위 web 1126 · ui 323 · build · currency-fixes 34 PASS · axe 새 위반 0(환율 띠 기존) · 나라 페이지 질문 그대로
+- currency-answer-faq.spec 은 질문 이름만 봐 첫 답 변경과 무관(lead 확인)
+- 390 근거 세 줄 간격이 시안보다 조금 좁음(사용자 확인 항목)
+- PR 은 0437 PR 1 · PR 2 머지 뒤 차례
