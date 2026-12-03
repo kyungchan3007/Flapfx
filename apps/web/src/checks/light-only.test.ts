@@ -34,10 +34,13 @@ describe("기기 다크 모드에 반응하는 코드가 없음", () => {
 });
 
 describe("항상 밝은 화면으로 알림", () => {
-  it("globals.css 의 html 이 color-scheme: light (light dark 가 아님)", () => {
-    const css = stripComments(readFileSync(join(WEB_SRC, "app/globals.css"), "utf8"));
-    expect(css).toMatch(/color-scheme\s*:\s*light\s*;/);
-    expect(css).not.toMatch(/color-scheme\s*:\s*light\s+dark/);
+  // 작업 0456: html 기본 규칙은 packages/ui 의 base.css 로 옮김 — globals.css 가 불러오고, 두 파일 모두 light dark 가 아님
+  it("globals.css 가 불러오는 base.css 의 html 이 color-scheme: light (light dark 가 아님)", () => {
+    const globals = stripComments(readFileSync(join(WEB_SRC, "app/globals.css"), "utf8"));
+    const base = stripComments(readFileSync(join(UI_SRC, "styles/base.css"), "utf8"));
+    expect(globals).toMatch(/@import\s+"@hav\/ui\/styles\/base\.css"/);
+    expect(base).toMatch(/html\s*\{[^}]*color-scheme\s*:\s*light\s*;/);
+    for (const css of [globals, base]) expect(css).not.toMatch(/color-scheme\s*:\s*light\s+dark/);
   });
 
   it("layout.tsx 의 주소창 색 themeColor 가 흰색 한 값(작업 0216 · 예전 하늘 종이) — media 배열 · 어두운 값 없음", () => {
