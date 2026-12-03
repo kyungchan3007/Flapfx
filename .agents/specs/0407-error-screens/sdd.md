@@ -1,6 +1,6 @@
 # SDD — 어떻게
 
-> 요구사항: [prd.md](prd.md) · 시안: /Users/chan/Documents/develop/harness-auto-web/.tmp/mockup-errors/index.html (확정 Version 4)
+> 요구사항: [prd.md](prd.md) · 시안: .tmp/mockup-errors/index.html (확정 Version 4)
 
 ## 접근
 - **안내판 공통 부품** `packages/ui/src/components/feedback/flap-board.tsx` (+ css): 글자 배열을 받아 칸을 그림. 남색 판 · 칸 · 가운데 이음선 · 햇빛 노랑 글자. 색은 tokens.css 에 토큰 추가(`--hav-board-*`). 칸은 처음 한 번만 넘어감(CSS 애니메이션 · 칸마다 지연) · `prefers-reduced-motion` 이면 애니메이션 없음 · `aria-hidden`. 칸 크기는 고정이라 넘어가는 동안 높이 변화 없음. 훅 없음(서버에서 그려도 됨).

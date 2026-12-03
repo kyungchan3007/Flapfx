@@ -15,7 +15,7 @@
 - lead 가 PR 을 열 때 `design` 라벨을 단다. 바뀐 파일이 모두 화면 쪽(features/*/components · app 화면 코드 · packages/ui/src/components · *.css · 테스트 · 작업 기록 · 문서)이어야 디자인 PR 로 판정된다.
 - **builder 는 `lib/` · `hooks/` · `packages/shared` · `apps/api` · 설정을 바꾸지 않는다.** 바꿔야만 하는 항목이 나오면 구현하지 말고 lead 에게 알린다(그 항목은 따로 평소 PR).
 - builder 구현만 · 한 항목 = 한 커밋. test 는 기능 테스트가 깨졌을 때만. 디자인 테스트(@design) 실패는 고치지 않고 PR 본문 숫자 · docs/design-tests-pending.md 로 넘긴다(lead). 팀 안 비교 캡처 · 모양 맞추기 왕복 없음.
-- 비교 그림: /Users/chan/Documents/develop/harness-auto-web/.tmp/handoff-1121/shots17/ (`*-now` 지금 · `*-after` 만들 모습) · 값 참고: 같은 폴더 위 cmp24.mjs · pop.mjs (그대로 옮기지 않음).
+- 비교 그림: .tmp/handoff-1121/shots17/ (`*-now` 지금 · `*-after` 만들 모습) · 값 참고: 같은 폴더 위 cmp24.mjs · pop.mjs (그대로 옮기지 않음).
 - 파일 수가 10 을 넘을 수 있다(6번 간격처럼 여러 페이지에 걸침) — 화면만 바뀌고 계약이 그대로라 Quick 유지.
 
 ## 누가 · 순서
