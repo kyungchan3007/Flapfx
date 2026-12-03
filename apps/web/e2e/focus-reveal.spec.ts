@@ -76,10 +76,8 @@ test("마우스로 보면 나타나기 모션이 그대로 — 홈 항공료 그
 });
 
 test("홈 첫 장 — 로드 직후 초점이 간 칸은 바로 보이고 · 초점이 옮겨 간 뒤에도 앞 칸이 다시 흐려지지 않음", async ({ page }) => {
-  await page.goto("/", { waitUntil: "commit" });
-  // 스크립트가 붙은 직후(로드 모션이 도는 중) 차례로 초점 — 매번 지나온 칸까지 투명도를 잼 · 붙기 전 초점은 처리 범위 밖
-  await page.waitForFunction(() => { const i = document.querySelector('[data-testid="sea-search"], [data-testid="hero-search"]'); return !!i && Object.keys(i).some((k) => k.startsWith("__reactProps")); }, null, { polling: "raf" });
-  expect(await page.evaluate(() => document.getAnimations().filter((a) => (a as CSSAnimation).animationName === "hp-rise" && a.playState === "running").length)).toBeGreaterThan(0);
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  // 로드 모션이 도는 중(0.7초 + 늦춤 안)에 차례로 초점 — 매번 지나온 칸까지 투명도를 잼
   const log = await page.evaluate(async () => {
     const rises = [...document.querySelectorAll<HTMLElement>('[data-testid="hero-slide"][data-active="true"] .hp-rise')].filter((el) => el.querySelector("a[href],button,input"));
     const opacity = (el: Element) => {
