@@ -28,12 +28,9 @@ export function Palette({ p }: { p: ReturnType<typeof usePalette> }) {
             onKeyDown={onInputKey}
           />
         </label>
-        <ul id="adm-pl" className="adm-pl" role="listbox" aria-label="찾은 것">
-          {found.length === 0 && (
-            <li className="none" role="presentation">
-              찾는 것이 없습니다. 초성(예: ㄱㅅ)으로도 찾을 수 있습니다
-            </li>
-          )}
+        {/* 결과 없음 안내는 목록 밖 — listbox 안에는 option 만 (작업 0455 접근성 검사) */}
+        <div role="status">{found.length === 0 && <p className="adm-pnone">찾는 것이 없습니다. 초성(예: ㄱㅅ)으로도 찾을 수 있습니다</p>}</div>
+        <ul id="adm-pl" className="adm-pl" role="listbox" aria-label="찾은 것" hidden={found.length === 0}>
           {found.map(({ it, m }, i) => (
             <li
               key={`${it.group}-${it.label}-${i}`}
