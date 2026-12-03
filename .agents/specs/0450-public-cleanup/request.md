@@ -13,3 +13,4 @@
 ## 추가 (12-03 10:42 · 10:43 · claude-desktop 경유)
 - 4번 피그마 파일 키: 사용자 "이거도 지워 필요없으니까" · 주소 · 키 → "피그마 파일(키 생략)" · node-id 등 뒤 값도 빼고 프레임 이름은 남김
 - README.md 7행 피그마 링크(작업 0335 포트폴리오 링크) · docs/design.md 는 사용자 확인 전까지 보류 · .agents/specs 9곳만 먼저
+- (10:44 사용자 결정) README.md 피그마 링크 · docs/design.md 는 남김 · 피그마 키는 .agents/specs 9곳만 지움

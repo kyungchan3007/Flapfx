@@ -6,7 +6,7 @@
 1. 지원 회사 이름: 0369 request 토큰 이름 속 회사 이름 → `apply-company-1125`
 2. 열람 추적 원문: 0326 request 13 · 38행 뒷부분 → "(공개 저장소라 일부 가림 · 12-03 사용자 결정)" · 앞부분 그대로
 3. 내 PC 경로: 저장소 절대 경로 → 저장소 기준 상대 경로 · 이력서 폴더 경로 → "(로컬 이력서 폴더)/파일 이름" · 14개 파일
-4. 피그마 파일 키: .agents/specs 9곳 주소 · 키 → "피그마 파일(키 생략)" · 프레임 이름은 남김 · README.md · docs/design.md 는 보류(사용자 확인 대기) · 코드 · 설정에서 키를 쓰는 곳 없음
+4. 피그마 파일 키: .agents/specs 9곳 주소 · 키 → "피그마 파일(키 생략)" · 프레임 이름은 남김 · README.md · docs/design.md 는 남김(사용자 결정 10:44) · 코드 · 설정에서 키를 쓰는 곳 없음
 
 ## 파일 계획
 .agents/specs/0326-admin-token-gate/request.md
@@ -38,6 +38,6 @@
 - HANDOFF.md `~/Documents/develop/harness-lab`: 사용자 이름 없음 · lead 범위 밖 파일
 
 ## 확인
-- 피그마 키 검색: .agents 0건 · README.md 1 · docs/design.md 1 남음(보류)
+- 피그마 키 검색: .agents 0건 · README.md 1 · docs/design.md 1 남음(사용자 결정으로 남김)
 - 작업서의 세 검색(회사 이름 · 추적 원문 · 사용자 홈 경로) 모두 0건 (lead 확인)
 - 새 테스트 없음(문서만) · gate
