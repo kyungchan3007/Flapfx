@@ -2,6 +2,7 @@
 // 페이지에 이미 있는 값(오늘 값 · 1년 평균 · 1년 최저 · 90일 신호 · 물가)으로만 · 받지 못한 값은 "자료 없음" (지어내지 않음 · AGENTS 규칙 7)
 import { currencyListName, rateMaxDigits } from "@hav/shared/currency";
 import { numberText } from "@hav/shared/format";
+import type { Signal } from "@hav/shared/signal";
 import { TRAVEL_COUNTRIES, countriesOf, countryPath, priceGapSentence } from "@hav/shared/travel";
 
 type Rate = { baseRate: number; unit: number; date: string };
@@ -19,14 +20,12 @@ const eunNeun = (s: string) => (hasBatchim(s) ? "은" : "는");
 /** 원 값 글 — 1,000원 이상은 소수 첫째 자리까지 · 미만은 둘째 자리까지 · 끝자리 0 은 생략 (통화 상세 전부가 쓰는 같은 규칙) */
 const won = (v: number) => `${numberText(v, { minimumFractionDigits: 0, maximumFractionDigits: rateMaxDigits(v) })}원`;
 
-/** 오늘 값을 1년 평균 · 1년 최저와 견준 말 — 평균은 반올림한 % (0 이면 거의 같음) · 최저는 소수 첫째 자리 차이(0.0 이면 같은 값) */
+/** 오늘 값을 1년 평균 · 1년 최저와 견줌 — 평균은 반올림한 % (0 이면 거의 같음) · 최저는 소수 첫째 자리 차이(0.0 이면 같은 값) */
 function compare(rate: Rate, stats: Stats) {
   const pct = Math.round((rate.baseRate / stats.avg - 1) * 100);
   const gap = Math.round(((rate.baseRate - stats.min) / stats.min) * 1000) / 10;
   return {
-    avgText: `1년 평균(${won(stats.avg)})`,
     avgGap: pct === 0 ? null : `${Math.abs(pct)}% ${pct < 0 ? "낮" : "높"}`,
-    minText: `1년 최저(${won(stats.min)})`,
     minGap: gap === 0 ? null : `${gap.toFixed(1)}%`,
   };
 }
@@ -67,27 +66,41 @@ export function faqCountry(code: string, rows: { country: string; relative: numb
   return { country, name: TRAVEL_COUNTRIES[country].name, relative: row?.relative ?? null, year: row?.year ?? null };
 }
 
-export type CurrencyFaqItem = { q: string; a: string; open: boolean; href: string | null };
+/** 화면에서 줄로 나눠 그리는 답 (작업 0438) — 결론(신호 없으면 null) + 근거 줄 · value 는 굵게 */
+export type FaqAnswer = { verdict: string | null; lines: { label: string; value: string }[] };
+
+/** a 는 한 문단 답(구조화 자료 FAQPage 에도 씀) · answer 가 있으면 화면은 그것을 그림 */
+export type CurrencyFaqItem = { q: string; a: string; open: boolean; href: string | null; answer?: FaqAnswer };
+
+const VERDICT: Record<Signal, string> = { cheap: "네, 싼 편입니다.", normal: "보통입니다.", expensive: "비싼 편입니다." };
+
+/** "지금 싼 편인가요?" 의 답 — 단위가 1 이 아니면(100엔) 오늘 값 앞에 단위를 붙임 · 받지 못한 값의 줄은 뺌 */
+function cheapAnswer(code: string, rate: Rate, stats: Stats | null, signal: Signal | null): { a: string; answer: FaqAnswer } {
+  const verdict = signal ? VERDICT[signal] : null;
+  const today = `${rate.unit === 1 ? "" : `${unitText(code, rate)} `}${won(rate.baseRate)}`;
+  const lines = [{ label: "오늘", value: today }];
+  let said = `오늘 ${today}입니다.`;
+  if (stats) {
+    const c = compare(rate, stats);
+    lines.push(c.avgGap ? { label: "1년 평균보다", value: `${c.avgGap}음` } : { label: "1년 평균과", value: "거의 같음" });
+    lines.push({ label: "1년 최저와", value: c.minGap ? `${c.minGap} 차이` : "같음" });
+    said = `오늘 ${today}으로 ${c.avgGap ? `1년 평균보다 ${c.avgGap}습니다.` : "1년 평균과 거의 같습니다."}`;
+  }
+  return { a: verdict ? `${verdict} ${said}` : said, answer: { verdict, lines } };
+}
 
 const NONE = "자료 없음";
 const SCHEDULE = "평일 한국 시간 12시 이후 한국수출입은행 값을 받습니다. 받지 못하면 12:10 ~ 17:40 에 30분마다 다시 시도하고, 주말 · 공휴일은 직전 영업일 값을 그대로 보여 줍니다.";
 
 /** 자주 묻는 질문 — 지금 싼 편인가 · 큰 금액은 원화로 얼마 · 쓰는 나라 물가 · 환율은 언제 바뀌나 · 처음 두 개 펼침 · 쓰는 나라가 여행지 표에 없으면 물가 질문만 뺌 */
-export function currencyFaq(p: { code: string; name: string; rate: Rate | null; stats: Stats | null; signalText: string; country: FaqCountry | null }): CurrencyFaqItem[] {
+export function currencyFaq(p: { code: string; name: string; rate: Rate | null; stats: Stats | null; signal: Signal | null; country: FaqCountry | null }): CurrencyFaqItem[] {
   const big = bigAmount(p.code);
   const r = p.rate;
-  const cheap = (() => {
-    if (!r) return NONE;
-    const head = `${unitText(p.code, r)} ${won(r.baseRate)}입니다. 신호 기준: ${p.signalText}.`;
-    if (!p.stats) return head;
-    const c = compare(r, p.stats);
-    const avg = c.avgGap ? `${c.avgText}보다 ${c.avgGap}고` : `${c.avgText}과 거의 같고`;
-    return `${head} ${avg}, ${c.minText}와는 ${c.minGap ? `${c.minGap} 차이입니다.` : "같은 값입니다."}`;
-  })();
+  const cheap = r ? cheapAnswer(p.code, r, p.stats, p.signal) : { a: NONE };
   const exchange = r ? `${big.text}${eunNeun(big.text)} ${r.date} 매매기준율 기준 약 ${numberText(Math.round((big.amount * r.baseRate) / r.unit))}원입니다. 송금이나 현찰로 바꾸면 은행 수수료(우대율)에 따라 달라집니다.` : NONE;
   const c = p.country;
   const items: Omit<CurrencyFaqItem, "open">[] = [
-    { q: `${p.name} 지금 싼 편인가요?`, a: cheap, href: null },
+    { q: `${p.name} 지금 싼 편인가요?`, ...cheap, href: null },
     { q: `${big.text}${eunNeun(big.text)} 원화로 얼마인가요?`, a: exchange, href: null },
     ...(c ? [{ q: `${c.name} 물가는 한국보다 비싼가요?`, a: c.relative !== null && c.year !== null ? priceGapSentence(c.name, c.relative, c.year) : NONE, href: c.relative !== null && c.year !== null ? countryPath(c.country) : null }] : []),
     { q: "오늘 환율은 언제 바뀌나요?", a: SCHEDULE, href: null },
