@@ -1,5 +1,6 @@
 // 작업 0436 — 12월 동남아 두 장: C 엽서 묶음 · A 출발 안내판 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
 //   값은 빌드 때 받은 것 — 숫자는 고정하지 않고 모양만 · 받지 않는 통화(다낭 VND · 세부 PHP)는 "—" + 낭독 "값 없음"
+//   0437: 21곳 검색 · 넷째 칸 "12월 항공권" · 없는 값 "—" + 안내 한 줄 · 문구 두 곳
 //   builder 표시: sea-card · sea-search · sea-go · sea-sub · sea-chip(data-city) · sea-facts · sea-postcard(data-city · data-front) · sea-announce · sea-board · sea-board-row(data-code) · sea-rate
 import { type Locator, type Page, expect, test } from "@playwright/test";
 
@@ -40,7 +41,7 @@ test.describe("C 엽서 장 — 왼쪽 문구 · 입력 · 칩 · 숫자 칸", (
     await expect(c).toContainText("도시를 누르면 엽서가 바뀝니다.");
     await expect(c).toContainText("세계은행 물가 수준");
     await expect(tid(page, "sea-search")).toHaveAttribute("placeholder", "어디로 가세요? 동남아 도시");
-    await expect(tid(page, "sea-sub")).toHaveText("여섯 도시 환율과 물가를 한 번에");
+    await expect(tid(page, "sea-sub")).toHaveText("동남아 도시 항공권, 나라별 환율 · 물가까지");
     expect(await tid(page, "sea-chip").evaluateAll((els) => els.map((e) => e.getAttribute("data-city")))).toEqual(CHIPS);
     for (const city of CHIPS) await expect(chip(page, city)).toHaveAccessibleName(new RegExp(city));
     await expect(tid(page, "sea-facts")).toContainText("오늘 환율");
@@ -122,12 +123,138 @@ test.describe("C 엽서 장 — 왼쪽 문구 · 입력 · 칩 · 숫자 칸", (
   });
 });
 
+const pickCity = async (page: Page, city: string) => {
+  await tid(page, "sea-search").fill(city);
+  await expect(page.getByRole("option", { name: new RegExp(city) }).first()).toBeVisible();
+  await tid(page, "sea-search").press("Enter");
+  await expect(tid(page, "sea-facts-title")).toContainText(city);
+  await page.waitForTimeout(900);
+};
+const facts = (page: Page) => tid(page, "sea-facts");
+const note = (page: Page) => tid(page, "sea-facts-note");
+
+test.describe("0437 — 동남아 도시 전부 검색", () => {
+  test('"동남아" → 21곳 · aria-controls · 화살표로 끝까지 가도 활성 항목이 목록 안에 보임', async ({ page }) => {
+    await open(page);
+    const input = tid(page, "sea-search");
+    await input.fill("동남아");
+    const list = tid(page, "sea-card").getByRole("listbox");
+    await expect(list.getByRole("option")).toHaveCount(21);
+    await expect(input).toHaveAttribute("aria-controls", (await list.getAttribute("id")) ?? "목록 id 없음");
+    for (let i = 0; i < 21; i++) {
+      await input.press("ArrowDown");
+      const out = await list.evaluate((el) => {
+        const a = el.querySelector('[role="option"][aria-selected="true"]');
+        if (!a) return 999;
+        const [l, r] = [el.getBoundingClientRect(), a.getBoundingClientRect()];
+        return Math.max(l.top - r.top, r.bottom - l.bottom);
+      });
+      expect(out, `${i + 1}번째`).toBeLessThanOrEqual(1);
+    }
+  });
+
+  test("제안 오른쪽 공항 코드 — 확실한 곳만 · 씨엠립 · 파타야는 빈 칸", async ({ page }) => {
+    await open(page);
+    for (const [city, code] of [["치앙마이", "CNX"], ["씨엠립", ""], ["파타야", ""]]) {
+      await tid(page, "sea-search").fill(city);
+      await expect(tid(page, "sea-suggest-code").first(), city).toHaveText(code);
+    }
+  });
+
+  test("치앙마이 — 방콕 엽서가 앞(글 그대로) · 제목 · 태국 기준 · 칩 눌림 없음 · 알림 한 줄", async ({ page }) => {
+    await open(page);
+    await expect(facts(page)).toContainText("태국 기준");
+    await chip(page, "발리").click();
+    await expect(front(page)).toHaveAttribute("data-city", "발리", { timeout: 4_000 });
+    await pickCity(page, "치앙마이");
+    await expect(front(page)).toHaveAttribute("data-city", "방콕", { timeout: 4_000 });
+    await expect(front(page)).not.toContainText("치앙마이");
+    await expect(tid(page, "sea-postcard")).toHaveCount(6);
+    await expect(tid(page, "sea-facts-title")).toHaveText("태국 치앙마이");
+    await expect(tid(page, "sea-facts-base")).toHaveText("태국 기준");
+    await expect(tid(page, "sea-card").locator('[data-testid="sea-chip"][aria-pressed="true"]')).toHaveCount(0);
+    await expect(tid(page, "sea-announce")).toContainText("치앙마이");
+  });
+
+  test("씨엠립 — 엽서 그대로 · 환율 · 1만원 · 항공권 '—'(값 없음) · 안내 한 줄", async ({ page }) => {
+    await open(page);
+    await chip(page, "발리").click();
+    await expect(front(page)).toHaveAttribute("data-city", "발리", { timeout: 4_000 });
+    await pickCity(page, "씨엠립");
+    await expect(front(page)).toHaveAttribute("data-city", "발리");
+    await expect(tid(page, "sea-facts-base")).toHaveText("캄보디아 기준");
+    for (const id of ["sea-fact-rate", "sea-fact-tenk", "sea-fact-fare"]) {
+      await expect(tid(page, id), id).toContainText("—");
+      await expect(tid(page, id), id).not.toContainText(/\d+(\.\d+)?(원|만원)/);
+      expect(await spoken(tid(page, id)), id).toContain("값 없음");
+    }
+    await expect(note(page)).toHaveText("환율 · 항공권 가격이 확인되지 않습니다.");
+  });
+
+  test("안내는 알림 한 줄에 함께 · 숫자 칸 전체는 live 아님 · 장 안 알림 자리 하나", async ({ page }) => {
+    await open(page);
+    await pickCity(page, "씨엠립");
+    await expect(tid(page, "sea-announce")).toContainText("확인되지 않습니다");
+    const live = await tid(page, "sea-card").evaluate((el) => [...el.querySelectorAll('[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"]')].map((x) => x.getAttribute("data-testid")));
+    expect(live).toEqual(["sea-announce"]);
+  });
+
+  test("넷째 칸 — 방콕: 이름 · 값(만원 + 출발일) 한 묶음, 값이 없으면 '—' + 안내 (지어내지 않음)", async ({ page }) => {
+    await open(page);
+    await chip(page, "방콕").click();
+    const cell = tid(page, "sea-fact-fare");
+    await expect(cell).toBeVisible();
+    await expect(facts(page)).toContainText("12월 항공권");
+    const text = await spoken(cell);
+    if (/\d/.test((await cell.textContent()) ?? "") && !text.includes("값 없음")) expect(text).toMatch(/^12월 항공권 \d+(\.\d)?만원, 12월 \d{1,2}일 출발$/);
+    else await expect(note(page)).toContainText("항공권 가격이 확인되지 않습니다.");
+  });
+
+  test("기본 장(여행 타이밍) 숫자 칸에는 넷째 칸이 없음", async ({ page }) => {
+    await open(page);
+    await expect(tid(page, "hero-facts")).toHaveCount(1);
+    await expect(tid(page, "hero-facts")).not.toContainText("12월 항공권");
+    await expect(tid(page, "hero-fact-fare")).toHaveCount(0);
+  });
+
+  for (const [w, h] of [[1440, 900], [390, 844]] as const) {
+    test(`${w}px — 검색 · 고르기 · 안내 전후 hero 높이 같음 · 안내 · 항공권 값 줄바꿈 없음`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: h });
+      await open(page);
+      const before = await heroH(page);
+      const same = async (at: string) => expect(Math.abs((await heroH(page)) - before), `${at}: ${before} → ${await heroH(page)}`).toBeLessThanOrEqual(0.5);
+      await tid(page, "sea-search").fill("동남아");
+      await same("목록 펼침");
+      for (const city of ["치앙마이", "씨엠립", "다낭", "방콕"]) {
+        await pickCity(page, city);
+        await same(city);
+        /** 칸 안 글 한 덩이씩 몇 줄인지 · 넘침 */
+        const wrapped = await facts(page).evaluate((el) => {
+          const bad: string[] = [];
+          el.querySelectorAll('[data-testid="sea-fact-fare"] *, [data-testid="sea-facts-note"]').forEach((x) => {
+            if (!(x as HTMLElement).checkVisibility() || x.getBoundingClientRect().width <= 1 || x.children.length) return;
+            const range = document.createRange();
+            range.selectNodeContents(x);
+            const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
+            const over = range.getBoundingClientRect().right - el.getBoundingClientRect().right;
+            if (tops.size > 1 || over > 1) bad.push(`${x.textContent} (${tops.size}줄 · 넘침 ${Math.round(over)})`);
+          });
+          const cells = [...el.querySelectorAll(".facts-st > *")].map((c) => Math.round(c.getBoundingClientRect().top));
+          if (cells.length !== 4 || new Set(cells).size !== 1) bad.push(`윗줄 칸 ${cells.join(" · ")}`);
+          return bad;
+        });
+        expect(wrapped, city).toEqual([]);
+      }
+    });
+  }
+});
+
 test.describe("A 안내판 장", () => {
   test("라벨 · 제목 · 한 줄 · 단추 두 개의 목적지", async ({ page }) => {
     await open(page, "board");
     const b = tid(page, "sea-board");
     await expect(b).toContainText("12월 동남아");
-    await expect(b.getByRole("heading", { level: 1 })).toContainText("물가는 한국의 절반.");
+    await expect(b.getByRole("heading", { level: 1 })).toContainText("대부분 물가가 절반");
     await expect(b).toContainText("동남아 여섯 도시, 오늘 환율과 물가.");
     await expect(b).toContainText("세계은행 물가 수준");
     await expect(b.getByRole("link", { name: "동남아 물가 비교" })).toHaveAttribute("href", /^\/prices/);
