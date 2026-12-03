@@ -8,6 +8,7 @@
   ],
   "exports": {
     "./tokens.css": "./src/tokens.css",
+    "./styles/base.css": "./src/styles/base.css",
     "./contrast": "./src/lib/contrast.ts",
     "./chart": "./src/lib/chart.ts",
     "./lib/*": "./src/lib/*.ts",

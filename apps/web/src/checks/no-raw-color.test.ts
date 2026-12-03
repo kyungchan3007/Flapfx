@@ -13,7 +13,7 @@ const DIRS = ["apps/web/src", "apps/admin/src", "packages/ui/src", ...STORYBOOK]
 function files(dir: string): string[] {
   return readdirSync(dir, { withFileTypes: true }).flatMap((d) => {
     const p = join(dir, d.name);
-    if (d.isDirectory()) return d.name === "node_modules" || d.name === "storybook-static" ? [] : files(p);
+    if (d.isDirectory()) return ["node_modules", "storybook-static", "dist"].includes(d.name) ? [] : files(p);
     return /\.(tsx?|css)$/.test(d.name) && !/\.test\.tsx?$/.test(d.name) ? [p] : [];
   });
 }
