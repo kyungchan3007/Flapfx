@@ -18,8 +18,12 @@ export function git(args, cwd = ROOT) {
  *   CI(PR) — GITHUB_BASE_REF 가 있으면 origin/<그것> 과의 갈림점 (대상 main 이면 develop 에만 있던 변경도 바뀐 파일에 들어옴)
  *   로컬 — origin/develop → origin/main 순서로 첫 갈림점 (작업 브랜치는 origin/develop 에서 땀)
  *   가리키는 브랜치가 없으면 로컬 규칙으로 (죽지 않음) · 그 브랜치 위에서 작업 중이면 HEAD
+ *   CI(push) — 푸시 직전 커밋(이벤트의 before)과 비교 (작업 0434)
+ *     main 을 골라 반영(cherry-pick)한 뒤로 main 과 develop 갈림점이 예전에 머물러, 이미 승인돼 들어간 보호 파일이 매번 바뀐 파일로 잡혀 main 푸시 gate 가 실패하던 것
  */
 export function baseRef(cwd = ROOT, env = process.env) {
+  const before = pushBefore(cwd, env);
+  if (before) return before;
   const branch = git(["rev-parse", "--abbrev-ref", "HEAD"], cwd);
   const wanted = env.GITHUB_BASE_REF ? [`origin/${env.GITHUB_BASE_REF}`] : [];
   for (const ref of [...wanted, "origin/develop", "origin/main", "develop", "main", "origin/master", "master"]) {
@@ -28,6 +32,19 @@ export function baseRef(cwd = ROOT, env = process.env) {
     if (mb) return mb;
   }
   return git(["rev-parse", "--verify", "-q", "HEAD"], cwd) || null;
+}
+
+/** CI push 이벤트의 푸시 직전 커밋 — 없거나(새 브랜치 0000…) 저장소에 없으면 null */
+export function pushBefore(cwd = ROOT, env = process.env) {
+  if (env.GITHUB_EVENT_NAME !== "push" || !env.GITHUB_EVENT_PATH || !existsSync(env.GITHUB_EVENT_PATH)) return null;
+  let before = "";
+  try {
+    before = JSON.parse(readFileSync(env.GITHUB_EVENT_PATH, "utf8")).before || "";
+  } catch {
+    return null;
+  }
+  if (!/^[0-9a-f]{40}$/.test(before) || /^0+$/.test(before)) return null;
+  return git(["rev-parse", "--verify", "-q", `${before}^{commit}`], cwd) || null;
 }
 
 /** 이 작업에서 바뀐 파일 = 기준 이후 커밋 + 커밋 안 한 변경(새 파일 포함) */
