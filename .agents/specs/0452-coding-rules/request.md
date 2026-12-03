@@ -75,3 +75,52 @@
 
 ## 추가 (12-03 12:28 · claude-desktop 경유 사용자 지적 · 그대로)
 - "#571 머지 보류 · barrel 규칙 고쳐 주세요(사용자 지적 · 기준 저장소 frontend-architecture #61 · 0042 결론). barrel 은 무조건 금지가 아님: 배포 결과물 차이는 거의 없고(10~35B), 문제는 불러올 때 실행되는 부수 효과 모듈(차트 등록 등)인데 package.json sideEffects 지정으로 해결됨 · 현업도 종류별 · 앱 공통 · 메뉴별 index.ts 사용. 고칠 것: 1) '다시 내보내기만 하는 index 금지' 규칙 빼기 2) 대신 index 로 모아 내보내는 패키지는 package.json 에 sideEffects 가 있는지 검사(없으면 막음) 3) 작업서 · sdd · docs/architecture.md 코딩 규칙 절 문구도 같이."
+
+## 추가 (12-03 12:32 · claude-desktop 경유 · 사용자 승인 기준 · 그대로)
+- "#571 barrel 기준 확정(사용자 승인) · 근거와 기준은 #570 댓글 그대로 따르면 됩니다. 검사: 1) 앱 안 barrel 막기(앱 진입점 예외) 2) 패키지 루트 export * 막기 3) 묶음 index 조건 막기: 이름 적은 다시 내보내기만 · index 안 직접 코드 없음 · 그 패키지 package.json sideEffects 있음 · index 가 index 다시 내보내기 없음 4) 부수 효과 모듈 목록 대조는 경고만 5) packages/ui · packages/shared package.json 에 sideEffects 지정(CSS 등 실제 부수 효과 파일은 목록으로) 6) docs/architecture.md 코딩 규칙 절 · sdd 문구 같이. 고친 커밋 gate 결과 알려 주세요. 머지는 그 뒤."
+
+### #570 댓글 원문 (barrel 기준)
+
+## barrel(index.ts) 기준 다시 잡음 (② 코딩 규칙 · #571)
+
+### 배경
+- ② 작업서에 "barrel 금지"로 들어감 · 기준 저장소(frontend-architecture #61) 결론을 "barrel 대신 exports"로 잘못 줄인 것이 원인
+- #61 측정: 배포 결과물 차이는 10~35바이트로 거의 없음 · 개발 서버 요청은 앱마다 11~14개 늘어남 · 부수 효과 모듈(차트 등록)은 25.8KB 늘었다가 `sideEffects` 지정으로 해결
+- 현업 사례를 더 확인하고 기준을 다시 정함
+
+### 번들러가 barrel 을 건너뛰는 조건
+- index 와 안의 모듈이 부수 효과 없음(`sideEffects: false`)
+- `export *` 가 아니라 이름을 적어 다시 내보냄
+- index 안에 직접 쓴 코드 없음
+- 하나라도 빠지면 안의 모듈을 모두 읽고, 경우에 따라 결과물에도 넣음 · 결과물에서 빠져도 개발 서버 · 타입 검사 · 테스트 · 빌드의 처리 비용은 남음
+
+### 현업 사례
+- Vercel(Next.js): barrel 이 큰 라이브러리 때문에 `optimizePackageImports` 도입 · 콜드 부트 40% · 빌드 28% 단축 · Next.js 16.4.6 문서에도 있음
+- Atlassian(Jira 프런트엔드): 앱 코드의 barrel 제거로 빌드 75% 단축 · 타입 검사 · 테스트도 빨라짐 · 새 barrel 막기 → 직접 경로로 바꾸기 → 지우기 순서
+- Rspack: 부수 효과 없는 barrel 의 안 쓰는 모듈을 빌드하지 않는 lazy barrel 기본
+
+### 정한 기준
+- 앱 안 코드: barrel 쓰지 않음 · 직접 경로
+- 공용 패키지: 루트 index 하나로 모으지 않음 · `exports` 로 종류별 경로(`@hav/ui/text/text-link`)
+- 묶음이 꼭 필요하면(종류별 · 메뉴별) 조건
+  - 이름을 적어 다시 내보내기 · `export *` 금지
+  - index 안에 직접 쓴 코드 없음
+  - 그 패키지 `package.json` 에 `sideEffects` 지정
+  - index 가 index 를 다시 내보내지 않음
+  - 3D · 차트 같은 무거운 모듈 · 부수 효과 모듈은 빼기
+- `packages/ui` · `packages/shared` 에 `sideEffects` 미리 지정 (지금 지정 없음)
+
+### 자동 검사 (#571 에 반영)
+- 앱 안 barrel 막기 (앱 진입점 예외)
+- 패키지 루트 `export *` 막기
+- 묶음 조건(이름 내보내기 · 직접 코드 없음 · `sideEffects` · 중첩 없음) 막기
+- 부수 효과 모듈은 목록 대조 경고만
+
+### 출처
+- https://github.com/kyungchan3007/frontend-architecture/issues/61
+- https://vercel.com/blog/how-we-optimized-package-imports-in-next-js
+- https://nextjs.org/docs/app/api-reference/config/next-config-js/optimizePackageImports
+- https://www.atlassian.com/blog/how-we-build/faster-builds-when-removing-barrel-files
+- https://gist.github.com/timneutkens/63f95e096a7a060627ca53056720022e
+- https://webpack.js.org/guides/tree-shaking/
+- https://rspack.rs/guide/advanced/lazy-barrel

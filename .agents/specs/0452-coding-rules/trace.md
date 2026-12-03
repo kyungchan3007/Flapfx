@@ -11,6 +11,7 @@
 | 5 | lead | checks.sh 하네스 단계를 .agents/scripts/*.test.mjs 전체로 | test 지적: 0451 precommit-scan · commit-msg-check 테스트가 CI 에서 안 돌았음 |
 | 6 | test | d53e37a1 확인 통과 | node 223/223 · turbo 18/18 · 커밋 전 0.1~1.3초 · 색 전후 높이 · 계산값 같음 · 어드민 선언 차이 0 |
 | 7 | 사용자 | barrel 금지 빼고 sideEffects 검사로 (#571 머지 보류) | frontend-architecture #61 · 0042 결론: 무조건 금지가 아님 |
+| 8 | 사용자 | barrel 기준 확정(#570 댓글) · 검사 6가지 | 번들러가 barrel 을 건너뛰는 조건(sideEffects · 이름 내보내기 · 직접 코드 없음) 기준 · 현업 사례 |
 
 ## 허점
 - 작업서 측정(위반 0 · 색 10파일)이 apps 만 · 정해 둔 색만 본 값이라 실제(ui 22건 · 어드민 42곳)와 다름

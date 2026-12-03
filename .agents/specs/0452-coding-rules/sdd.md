@@ -11,7 +11,7 @@
 
 ## 대안 · 트레이드오프
 - barrel 을 ESLint 로: 파일 내용 전체 판단이 필요해 경로 검사 쪽이 단순 → 경로 검사
-- barrel 금지(처음 안): 사용자 지적으로 뺌 · 결과물 차이 10~35B 뿐 · 문제는 부수 효과 모듈이고 sideEffects 로 해결 → barrelOnly 대신 "barrel 이 있는 패키지의 package.json 에 sideEffects 있음" 검사
+- barrel 금지(처음 안): 사용자 지적으로 뺌 · 결과물 차이 10~35B 뿐 · 문제는 부수 효과 모듈이고 sideEffects 로 해결 → 12:32 사용자 승인 기준으로 다시: 앱 안 barrel 막기 · 패키지 루트 export * 막기 · 묶음 조건 4개 막기 · 부수 효과 모듈 다시 내보내기는 경고 · ui · shared 에 sideEffects 지정
 - 색을 stylelint 로: 새 도구 · 의존성 추가 → 기존 테스트 확장
 
 ## 파일 계획
