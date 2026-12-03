@@ -35,3 +35,10 @@
 - 빌드 CSS 운영 · 어드민 규칙 빠짐 · 더해짐 0 (순서만 일부 다름)
 - 375 · 1280 develop 대비 계산 스타일 · 위치 같음 · keep-all · color-scheme · main:focus · 가로 넘침 같음
 - 고친 테스트: light-only 가 base.css 를 봄 · 색 검사 storybook/dist 건너뜀
+- 기존 버그(옮기기 전부터): 고른 줄이 없을 때 위 화살표가 끝 줄이 아니라 끝에서 둘째 줄로 감 · PR B 는 옮기기만이라 그대로 고정 · 고치기는 사용자 결정 뒤 따로
+- 별개 발견(test): TripSwitcher 부품은 지금 화면에서 안 쓰임(스토리만) · 여행지를 고른 뒤 /prices 에서 React #418(수화 불일치) 콘솔 오류가 develop 에도 같음 · 둘 다 이번 범위 밖
+
+## PR B 확인 (test · 5f13c198)
+- turbo 18/18 · scripts 256 · web 부품 검증 · 중복 0 · 루트 lockfile 0
+- 키보드(375 · 1280 · 홈 hero 검색 · 여행 물가 시트 32단계) develop 과 다른 것 0
+- 고친 테스트: 국가 코드 alpha-3 · 파일 이름 list-keys.test.ts · shared 허용 목록
