@@ -30,7 +30,7 @@ const BASE: AskVariant = {
 
 export function HeroAsk({ variant: v = BASE }: { variant?: AskVariant }) {
   const { mountInput, ...a } = useHeroAsk({ chips: v.chips, find: v.find, codeOf: v.codeOf });
-  const riseRef = useFinishOnFocus<HTMLDivElement>(".hp-rise");
+  const riseRef = useFinishOnFocus<HTMLDivElement>();
   return (
     <div ref={riseRef} className="hp-ask-wrap">
       <div className="hp-ask-box hp-rise" data-i="2">
