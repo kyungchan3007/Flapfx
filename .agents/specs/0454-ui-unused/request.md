@@ -47,3 +47,6 @@ Quick · 지우기만 · 화면 변화 없음 · 보호 파일 없음 예상(`pa
 - gate 통과하면 claude-desktop 에 알림 (보호 파일이면 사용자 harness-approved 먼저)
 - main 반영 없음
 
+
+## 추가 (12-03 13:31 · claude-desktop 경유 사용자 결정 · 그대로)
+- "plane.tsx · scene/stage.tsx · three/lib/plane 도 지워 주세요(#574 같은 PR). 3D 가 다 빠지면 three.js 의존성(three · @react-three/*)을 아무도 안 쓰는지 확인하고, 안 쓰면 빼기(package-lock.json 바뀜 · 보호 파일). 다시 올리면 알려 주세요(라벨 확인)."

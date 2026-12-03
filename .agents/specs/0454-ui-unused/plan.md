@@ -45,5 +45,6 @@
 - typecheck · lint · test 18/18(ui 304 · web 1158) · node 235/235 · 웹 · 어드민 build
 - develop 대비 CSS · JS 결과물 같음 → 지운 부품은 원래 결과물에 없었음 · 화면 코드 변화 없음
 
-## 남은 결정 (사용자)
-- plane.tsx · scene/stage.tsx · lib/plane: lazy 를 지우면 쓰는 곳 없음 · 작업서 6개 밖이라 그대로 둠
+## 추가 결정 (사용자 13:31)
+- plane.tsx · scene/stage.tsx · three/lib/plane(+테스트) 도 지움 · three/ 가 비면 kept-parts.json dirs 에서도 뺌
+- 의존성: `three` 는 apps/web intro scene 이 씀 → apps/web 쪽은 그대로 · packages/ui 의 three · @react-three/* 는 다른 곳이 안 쓰면 packages/ui/package.json 에서 뺌 (package-lock.json 바뀜 · 보호)
