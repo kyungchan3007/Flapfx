@@ -16,15 +16,15 @@ import raw from "../fixtures/serpapi-nrt.json";
 import { SourceError } from "../../../shared/collect/source-error";
 import { AIRFARE_CITIES, calendarUrl, parseCalendar } from "./serpapi";
 
-describe("도착지 8곳 (R9)", () => {
-  it("8곳 · 공항 하나씩 · 겹침 없음 · 홈 4곳 포함", () => {
-    expect(AIRFARE_CITIES.map((c) => c.airport)).toEqual(["NRT", "KIX", "BKK", "CDG", "DAD", "SIN", "JFK", "LHR"]);
-    expect(AIRFARE_CITIES.map((c) => c.city)).toEqual(["도쿄", "오사카", "방콕", "파리", "다낭", "싱가포르", "뉴욕", "런던"]);
-    expect(new Set(AIRFARE_CITIES.map((c) => c.id)).size).toBe(8);
-    for (const c of AIRFARE_CITIES) expect(c.airport).toMatch(/^[A-Z]{3}$/);
+describe("도착지 16곳 (R9 · 작업 0437: 동남아 8곳 더함)", () => {
+  const AIRPORTS = ["NRT", "KIX", "BKK", "CDG", "DAD", "SIN", "JFK", "LHR", "CEB", "DPS", "KUL", "HKT", "CNX", "HAN", "SGN", "CXR"];
+  it("기존 8곳 뒤에 8곳 · 공항 하나씩 · 겹침 없음", () => {
+    expect(AIRFARE_CITIES.map((c) => c.airport)).toEqual(AIRPORTS);
+    expect(AIRFARE_CITIES.map((c) => c.city)).toEqual(["도쿄", "오사카", "방콕", "파리", "다낭", "싱가포르", "뉴욕", "런던", "세부", "발리", "쿠알라룸푸르", "푸껫", "치앙마이", "하노이", "호찌민", "나트랑"]);
+    expect(new Set(AIRFARE_CITIES.map((c) => c.id)).size).toBe(16);
   });
-  it("한 달 호출 수 = 8곳 × 월 · 수 · 금(약 13회) ≈ 104 — 무료 250회 안", () => {
-    expect(AIRFARE_CITIES.length * 13).toBeLessThanOrEqual(250);
+  it("한 달 호출 수 = 16곳 × 월 · 수 · 금(약 13회) ≈ 208 — 무료 250회 안", () => {
+    expect(AIRFARE_CITIES.length * 13).toBe(208);
   });
 });
 

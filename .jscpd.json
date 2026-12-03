@@ -1,0 +1,21 @@
+{
+  "minLines": 10,
+  "minTokens": 70,
+  "pattern": "**/*.{ts,tsx,css}",
+  "ignore": [
+    "**/*.test.*",
+    "**/*.spec.*",
+    "**/*.stories.*",
+    "**/e2e/**",
+    "**/e2e-responsive/**",
+    "**/fixtures/**",
+    "**/node_modules/**",
+    "**/*.d.ts",
+    "**/*.generated.*",
+    "**/tokens.css"
+  ],
+  "reporters": ["json"],
+  "output": ".tmp/jscpd",
+  "silent": true,
+  "absolute": true
+}

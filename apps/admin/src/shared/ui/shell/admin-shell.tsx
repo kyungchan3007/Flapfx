@@ -12,6 +12,7 @@ import { usePalette } from "./use-palette";
 import { useShellKeys } from "./use-shell-keys";
 import { useShellMount } from "./use-shell-mount";
 import { useToast } from "./use-toast";
+import "../admin-colors.css";
 import "../admin.css";
 
 export type { AdminNavPage };
@@ -52,7 +53,7 @@ export function AdminShell({ brand, pages, reachable = pages, page, site, childr
             <b>{brand}</b>
             <span>어드민</span>
           </a>
-          <button type="button" className="adm-find" onClick={pal.show} aria-label={`찾기 (${mod})`}>
+          <button type="button" className="adm-find" onClick={pal.show}>
             <IconSearch />
             찾기
             <kbd>{kbdText(mod)}</kbd>

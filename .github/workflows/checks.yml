@@ -20,7 +20,9 @@ jobs:
         with:
           node-version: 22
           cache: npm
-          cache-dependency-path: package-lock.json
+          cache-dependency-path: |
+            package-lock.json
+            storybook/package-lock.json
       - run: if [ -f package-lock.json ]; then npm ci; fi
       # main 푸시: 이 커밋을 머지한 PR 에 사람이 harness-approved 를 붙였으면 승인 (작업 0435)
       #   PR 에서 승인받은 보호 파일이 main 에 들어갈 때 푸시 검사가 승인을 몰라 실패 → API 배포가 건너뛰어지던 것

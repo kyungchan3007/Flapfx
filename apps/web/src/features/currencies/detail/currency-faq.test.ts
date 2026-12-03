@@ -8,8 +8,8 @@
 //   export type FaqCountry = { country: string; name: string; relative: number | null; year: number | null }
 //   export function faqCountry(code: string, rows: { country: string; relative: number; year: number }[] | null): FaqCountry | null   // 그 통화를 쓰는 첫 나라(TRAVEL_COUNTRIES 순서) · 물가 줄이 없으면 relative · year 는 null · 쓰는 나라가 없으면 null
 //   export type CurrencyFaqItem = { q: string; a: string; open: boolean; href: string | null }
-//   export function currencyFaq(p: { code: string; name: string; rate: { baseRate: number; unit: number; date: string } | null; stats: { min: number; avg: number } | null; signalText: string; country: FaqCountry | null }): CurrencyFaqItem[]
-//       name = currencyName(code) 예 "엔화" · signalText = percentileText(...) 가 만든 글(사이트 신호 규칙 그대로)
+//   export function currencyFaq(p: { code: string; name: string; rate: { baseRate: number; unit: number; date: string } | null; stats: { min: number; avg: number } | null; signal: 'cheap'|'normal'|'expensive'|null; country: FaqCountry | null }): CurrencyFaqItem[]
+//       name = currencyName(code) 예 "엔화" · signal = 90일 신호 단계(작업 0438) · 첫 문항 answer { verdict, lines: { label, value }[] } · a 는 구조화 데이터용 짧은 문장
 //   apps/web/src/app/currencies/[code]/page.tsx — JsonLd 로 faqLd(items) (작업 0344 에 만든 apps/web/src/shared/seo/seo.ts 의 faqLd)
 // 주소는 작업 0344 의 countryPath(code) = "/prices/JPN"
 import { describe, expect, it } from "vitest";
@@ -56,20 +56,6 @@ describe("한 줄 답 (시안 5-new · 작업 0366 으로 줄임)", () => {
       expect(t, t).not.toMatch(/[()]|1년 최저|차이/);
       expect(t.endsWith("."), t).toBe(true);
     }
-  });
-
-  it("자주 묻는 질문 첫 답은 그대로 — 1년 최저 · 차이 문장을 계속 포함", () => {
-    const a = currencyFaq({ code: "JPY", name: "엔화", rate: JPY, stats: STATS, signalText: "최근 90일 중간 수준", country: null })[0].a;
-    expect(a).toContain("1년 평균(912.92원)보다 7% 낮");
-    expect(a).toContain("1년 최저(833.45원)와는 1.6% 차이");
-  });
-
-  it("작업 0433: 오늘 값이 1년 최저와 같으면 '차이' 대신 '같은 값입니다.' (소수 첫째 자리까지 같으면 같은 값)", () => {
-    const same = (baseRate: number, min: number) => currencyFaq({ code: "JPY", name: "엔화", rate: { ...JPY, baseRate }, stats: { min, avg: 912.92 }, signalText: "최근 90일 중 가장 낮은 수준", country: null })[0].a;
-    expect(same(823.82, 823.82)).toContain("1년 최저(823.82원)와는 같은 값입니다.");
-    expect(same(823.82, 823.82)).not.toContain("차이");
-    expect(same(823.9, 823.82)).toContain("1년 최저(823.82원)와는 같은 값입니다."); // 0.0097% → 0.0
-    expect(same(833.45, 823.82)).toContain("1년 최저(823.82원)와는 1.2% 차이입니다.");
   });
 
   it("1년 기록을 못 받았으면 비교를 빼고 오늘 값만 (지어내지 않음)", () => {
@@ -125,20 +111,12 @@ describe("쓰는 나라 (질문 셋)", () => {
 });
 
 describe("자주 묻는 질문 넷 (시안 6-new · 처음 두 개 펼침)", () => {
-  const base = { code: "JPY", name: "엔화", rate: JPY, stats: STATS, signalText: "최근 90일 중간 수준", country: { country: "JPN", name: "일본", relative: 1.12, year: 2025 } };
+  const base = { code: "JPY", name: "엔화", rate: JPY, stats: STATS, signal: "normal" as const, country: { country: "JPN", name: "일본", relative: 1.12, year: 2025 } };
 
   it("질문 문장 — 시안 6-new 그대로 · 순서 · 처음 두 개만 펼침", () => {
     const f = currencyFaq(base);
     expect(f.map((i) => i.q)).toEqual(["엔화 지금 싼 편인가요?", "10만 엔은 원화로 얼마인가요?", "일본 물가는 한국보다 비싼가요?", "오늘 환율은 언제 바뀌나요?"]);
     expect(f.map((i) => i.open)).toEqual([true, true, false, false]);
-  });
-
-  it("질문 1 — 오늘 값 · 신호 문장(사이트 규칙 그대로) · 1년 평균 · 1년 최저 대비", () => {
-    const a = currencyFaq(base)[0].a;
-    expect(a).toContain("100엔 846.76원");
-    expect(a).toContain("최근 90일 중간 수준");
-    expect(a).toContain("1년 평균(912.92원)보다 7% 낮");
-    expect(a).toContain("1년 최저(833.45원)와는 1.6% 차이");
   });
 
   it("질문 2 — 매매기준율로 계산한 원화 · 송금 · 현찰은 수수료로 달라짐", () => {
@@ -182,14 +160,55 @@ describe("자주 묻는 질문 넷 (시안 6-new · 처음 두 개 펼침)", () 
   it("오늘 환율이 없으면 환율 값이 들어가는 답은 '자료 없음' (질문 1 · 2) · 일정 답(4)은 그대로", () => {
     const f = currencyFaq({ ...base, rate: null, stats: null });
     expect(f[0].a).toBe("자료 없음");
+    expect(f[0].answer).toBeUndefined();
     expect(f[1].a).toBe("자료 없음");
     expect(f[3].a).toContain("평일");
   });
+});
 
-  it("1년 기록이 없으면 질문 1 은 평균 · 최저 비교만 빼고 오늘 값 · 신호는 그대로", () => {
-    const a = currencyFaq({ ...base, stats: null })[0].a;
-    expect(a).toContain("100엔 846.76원");
-    expect(a).toContain("최근 90일 중간 수준");
-    expect(a).not.toContain("1년 평균");
+// 작업 0438 — 첫 답: 결론 한 줄 + 근거 짧은 줄 셋 (요청: "문장이 너무 길고 줄바꿈까지 되니까 핵심 내용이 한눈에 안 들어와")
+describe("첫 답 — 결론 · 근거 줄 · 구조화 데이터용 짧은 문장 (작업 0438)", () => {
+  type P = Parameters<typeof currencyFaq>[0];
+  const USD: P = { code: "USD", name: "달러", rate: { baseRate: 1326.1, unit: 1, date: "2026-12-03" }, stats: { min: 1322.6, avg: 1441.3 }, signal: "cheap", country: null };
+  const first = (over: Partial<P> = {}) => currencyFaq({ ...USD, ...over })[0];
+  const lines = (over: Partial<P> = {}) => first(over).answer?.lines.map((l) => `${l.label} ${l.value}`);
+
+  it("결론 셋 — 신호 낮음 · 보통 · 높음", () => {
+    expect(first().answer?.verdict).toBe("네, 싼 편입니다.");
+    expect(first({ signal: "normal" }).answer?.verdict).toBe("보통입니다.");
+    expect(first({ signal: "expensive" }).answer?.verdict).toBe("비싼 편입니다.");
+  });
+  it("신호가 없으면 결론 없음 · 근거는 그대로 · 문장에도 결론을 지어내지 않음", () => {
+    expect(first({ signal: null }).answer?.verdict).toBeNull();
+    expect(lines({ signal: null })).toHaveLength(3);
+    expect(first({ signal: null }).a).toBe("오늘 1,326.1원으로 1년 평균보다 8% 낮습니다.");
+  });
+  it("근거 세 줄 — 오늘 · 1년 평균보다 · 1년 최저와", () => {
+    expect(lines()).toEqual(["오늘 1,326.1원", "1년 평균보다 8% 낮음", "1년 최저와 0.3% 차이"]);
+    expect(lines({ rate: { baseRate: 1500, unit: 1, date: "2026-12-03" } })?.[1]).toBe("1년 평균보다 4% 높음");
+  });
+  it("같은 값 — 최저와 같으면 '같음' · 평균과 같으면 '거의 같음'", () => {
+    expect(lines({ rate: { baseRate: 1322.6, unit: 1, date: "2026-12-03" } })?.[2]).toBe("1년 최저와 같음");
+    const same = { stats: { min: 1300, avg: 1326.1 } };
+    expect(lines(same)?.[1]).toBe("1년 평균과 거의 같음");
+    expect(first(same).a).toBe("네, 싼 편입니다. 오늘 1,326.1원으로 1년 평균과 거의 같습니다.");
+  });
+  it("값 없음 — 1년 기록이 없으면 오늘 줄만 · 오늘 값이 없으면 '자료 없음'", () => {
+    expect(lines({ stats: null })).toEqual(["오늘 1,326.1원"]);
+    expect(first({ stats: null }).a).toBe("네, 싼 편입니다. 오늘 1,326.1원입니다.");
+    expect(first({ rate: null, stats: null }).a).toBe("자료 없음");
+    expect(first({ rate: null, stats: null }).answer).toBeUndefined();
+  });
+  it("구조화 데이터용 a — 작업서 문장 그대로", () => {
+    expect(first().a).toBe("네, 싼 편입니다. 오늘 1,326.1원으로 1년 평균보다 8% 낮습니다.");
+  });
+  it("단위가 1 이 아니면(100엔) 오늘 값 앞에 단위", () => {
+    const jpy = { code: "JPY", name: "엔화", rate: JPY, stats: STATS };
+    expect(lines(jpy)).toEqual(["오늘 100엔 846.76원", "1년 평균보다 7% 낮음", "1년 최저와 1.6% 차이"]);
+    expect(first(jpy).a).toBe("네, 싼 편입니다. 오늘 100엔 846.76원으로 1년 평균보다 7% 낮습니다.");
+  });
+  it("내부 용어 없음 · 나눠 그리는 답은 첫 문항만", () => {
+    expect(JSON.stringify(first())).not.toMatch(/신호|하위|상위|백분위/);
+    expect(currencyFaq(USD).slice(1).every((i) => i.answer === undefined)).toBe(true);
   });
 });

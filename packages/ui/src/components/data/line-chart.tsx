@@ -16,7 +16,7 @@ export type { ChartMark, ChartRef, ChartSeries, ChartTick, LineChartProps };
 
 const TONES = {
   red: { dot: "var(--hav-pin-expensive)", ink: "var(--hav-pin-expensive)", bg: "var(--hav-card)", border: "color-mix(in srgb, var(--hav-pin-expensive) 32%, transparent)" },
-  sun: { dot: "var(--hav-sun)", ink: "#7a5600", bg: "#fff7dd", border: "#f2db98" },
+  sun: { dot: "var(--hav-sun)", ink: "var(--hav-sun-ink)", bg: "var(--hav-sun-wash)", border: "var(--hav-sun-line)" },
   navy: { dot: "var(--hav-pin-ink)", ink: "var(--hav-pin-ink)", bg: "var(--hav-card)", border: "color-mix(in srgb, var(--hav-pin-ink) 24%, transparent)" },
 } as const;
 const GRID = "color-mix(in srgb, var(--hav-pin-line) 16%, transparent)";

@@ -172,3 +172,29 @@
   font-size: 0.8125rem;
   line-height: 1.5;
 }
+/* 넷째 칸(작업 0437) — 이름 · 값 모두 한 줄 · 네 칸이 좁은 화면에서도 한 줄 */
+.facts-st4 {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.facts-st4 small {
+  white-space: nowrap;
+}
+@media (max-width: 499px) {
+  .facts-st4 {
+    grid-template-columns: repeat(4, auto);
+    justify-content: space-between;
+    gap: 6px;
+  }
+}
+/* 없는 값 안내 — 한 줄 · 막대 자리에 놓일 때 높이는 막대 구간과 같음 */
+.facts-rng .facts-miss {
+  min-height: 32px;
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  white-space: nowrap;
+}
+.facts-ft span.facts-miss {
+  color: var(--hav-fg);
+  white-space: nowrap;
+}

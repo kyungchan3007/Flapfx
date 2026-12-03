@@ -2,7 +2,6 @@
 // 사용자 "출발 안내판 C안 사진에 걸치기로 가자" — 울트라마린 전체 띠(today-band) 삭제 → 판에만 울트라마린 · 사진에 반쯤 걸침 · 지구는 하늘 종이 위(배경 없이)
 //
 // 작업 0384: 예전 hero(TodayBoard · today/ 폴더 · 탑승권 카드 ticket*)를 지움 — 판 · 카드만 검사하던 것은 빼고 지구 제거 · 밝은 화면 · 예전 카드 없음만 남김
-import { createHash } from "node:crypto";
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -33,8 +32,8 @@ describe("예전 hero · 울트라마린 전체 띠 없음 (B1 · 작업 0384)",
     expect(ui).not.toMatch(/id="board"/);
   });
 
-  it("홈 화면 코드에 data-surface=\"dark\" · \"elevated\"(전체 띠)가 없음 — 새 hero 첫 면(hero-section) · 그 위의 캐러셀(hero-carousel · 작업 0385)만 예외", () => {
-    for (const f of HOME_COMPONENTS.filter((x) => !x.endsWith("hero-section.tsx") && !x.endsWith("carousel/hero-carousel.tsx"))) expect(read(f), f).not.toMatch(/data-surface="(dark|elevated)"/);
+  it("홈 화면 코드에 data-surface=\"dark\" · \"elevated\"(전체 띠)가 없음 — 새 hero 첫 면(hero-section) · 그 위의 캐러셀(hero-carousel · 작업 0385) · 12월 동남아 두 장(dec-sea/sea-*-hero · 작업 0436)만 예외", () => {
+    for (const f of HOME_COMPONENTS.filter((x) => !x.endsWith("hero-section.tsx") && !x.endsWith("carousel/hero-carousel.tsx") && !/dec-sea\/sea-(card|board)-hero\.tsx$/.test(x))) expect(read(f), f).not.toMatch(/data-surface="(dark|elevated)"/);
   });
 });
 
@@ -44,30 +43,21 @@ describe("사진 머리 없음 (작업 0217 · 0222)", () => {
   });
 });
 
-describe("3D 지구 제거 · 비행기는 그대로 (작업 0177 수정)", () => {
-  // 비행기 · 비행기 길 · 장면 코드는 그대로 — /flights 와 홈 그래프가 씀 (지구만 지움)
-  const HASH: Record<string, string> = {
-    "three/objects/plane.tsx": "3078d67e7503b99c822ef40b46d9c663938be6529cdcf13719574b7ad464ea8a",
-    "three/objects/plane-route.tsx": "5ba9463304d795d2", // 앞 16자만 비교
-    "three/scene/stage.tsx": "1cee7f2529c4a122",
-  };
-  for (const [file, expected] of Object.entries(HASH)) {
-    it(`${file} 가 그대로`, () => {
-      const sha = createHash("sha256").update(readFileSync(join(UI_SRC, file))).digest("hex");
-      expect(sha.startsWith(expected)).toBe(true);
-    });
-  }
+describe("3D 지구 · 비행기 부품 제거 (작업 0177 · 0454)", () => {
+  // 인트로 3D 는 apps/web/src/features/intro/scene 이 three 를 직접 씀 — 디자인 시스템의 3D 부품은 쓰는 곳이 없어 지움 (0454 사용자 결정)
+  it("packages/ui 에 3D 비행기 · 장면 부품이 남지 않음", () => {
+    for (const f of ["three/objects/plane.tsx", "three/scene/stage.tsx", "three/lib/plane.ts"]) expect(existsSync(join(UI_SRC, f)), f).toBe(false);
+  });
 
   it("홈에 3D 지구 · 둘레 원 · 지구 그림 파일이 없음 — GlobeLazy · SEOUL · EARTH_TEXTURE 를 쓰지 않음", () => {
     for (const f of HOME_COMPONENTS) expect(read(f), f).not.toMatch(/\bGlobeLazy\b|\bSEOUL\b|EARTH_TEXTURE/); // 작업 0217: 상태 점 · 막대 끝은 rounded-full 을 씀 (지구 둘레 원이 아님)
     expect(read(join(WEB_SRC, "features/home/common/places.ts"))).not.toMatch(/SEOUL|EARTH_TEXTURE|earth-2048/);
   });
 
-  it("쓰지 않는 지구 부품 · 계산 · 그림 파일을 남기지 않음 (globe.tsx · lib/geo.ts · textures/earth-2048.jpg · lazy 의 GlobeLazy)", () => {
+  it("쓰지 않는 지구 부품 · 계산 · 그림 파일을 남기지 않음 (globe.tsx · lib/geo.ts · textures/earth-2048.jpg)", () => {
     expect(existsSync(join(UI_SRC, "three/objects/globe.tsx"))).toBe(false);
     expect(existsSync(join(UI_SRC, "three/lib/geo.ts"))).toBe(false);
     expect(existsSync(join(WEB_SRC, "../public/textures/earth-2048.jpg"))).toBe(false);
-    expect(read(join(UI_SRC, "three/scene/lazy.tsx"))).not.toMatch(/Globe/);
   });
 });
 

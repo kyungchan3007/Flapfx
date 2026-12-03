@@ -21,7 +21,7 @@ npx changeset          # 대화형 — @hav/web 고르고 patch / minor 고르�
 - minor: 기능이 생기거나 바뀜 · patch: 디자인 수정 · 버그 수정 · major: 크게 갈아엎음
 - 설명은 방문자가 읽어도 알 수 있게 한국어 한 줄 (내부 용어 · 작업 번호 없이)
 
-## 버전 올리기 → 릴리스 (하루 마무리 때)
+## 버전 올리기 → 릴리스 (main 반영 때)
 1. develop 에서 `npm run version` — 쌓인 파일을 모아 `apps/web/package.json` 버전을 올리고 `apps/web/CHANGELOG.md` 를 씀 · 파일은 지워짐
-2. 그 커밋을 develop 에 올린 뒤 main 으로 fast-forward
+2. 그 커밋을 develop 에 올린 뒤, main 반영 PR(반영용 브랜치에 골라 cherry-pick · team.md "main 반영")에 함께 넣는다
 3. main 에 올라가면 `.github/workflows/release-web.yml` 이 `web-v<버전>` 태그와 GitHub 릴리스를 만듦 (글은 CHANGELOG 의 그 버전 칸)

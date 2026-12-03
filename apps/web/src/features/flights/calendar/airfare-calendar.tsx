@@ -6,10 +6,10 @@
 //   받지 못한 도시는 칩을 뺌 · 자료가 하나도 없으면 "아직 받지 못했습니다" (숫자를 지어내지 않음 · AGENTS.md 7)
 import type { AirfareCalendar } from "@hav/shared/airfare";
 import { formatDay, receivedNote } from "@hav/shared/airfare-domain";
-import { Flag } from "@hav/ui/data/flag";
 import type { ReactNode } from "react";
+import { CityChips } from "./city-chips";
 import { useAirfareCalendar, type AirfareItem } from "./use-airfare-calendar";
-import { AIRPORT_FLAG, calendarItems, dotDay, headParts, manWon, noBreakParts, subline, won } from "./airfare-view";
+import { LEGEND, calendarItems, chipProps, dotDay, headParts, legendSamples, manWon, noBreakParts, subline, topDays, won } from "./airfare-view";
 import "./airfare-calendar.css";
 
 const PLANE = (
@@ -47,25 +47,19 @@ function noBreak(text: string): ReactNode[] {
 }
 
 function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: string }) {
-  const { airport, item, sel, grown, range, rootRef, chooseCity, chooseDay, page } = useAirfareCalendar(items);
+  const { airport, item, sel, grown, range, rootRef, chooseCity, chooseDay, jumpDay, page } = useAirfareCalendar(items);
   const { city, view } = item;
   const picked = view.cells[sel] ?? view.cells[view.bestIndex];
   const isBest = picked.best;
   const [headStart, headDate, headEnd] = headParts(view.head);
+  const days = city.days;
+  const top = topDays(days);
+  const samples = legendSamples(days);
 
   return (
     <div ref={rootRef}>
       <p data-testid="airfare-lede" className="af-lede">인천 출발 기준으로, 출발일마다 그날 떠나 1주 뒤 돌아오는 왕복 최저가입니다. 날짜를 고를 필요 없이 가장 저렴한 날을 바로 봅니다.</p>
-      <div className="af-chips" role="group" aria-label="도시 고르기">
-        {items.map(({ city: c }) => (
-          <button key={c.airport} type="button" data-testid="airfare-chip" data-airport={c.airport} aria-pressed={c.airport === airport} onClick={() => chooseCity(c.airport)}>
-            <span data-testid="airfare-chip-flag" className="fl">
-              <Flag country={AIRPORT_FLAG[c.airport] ?? null} label="" className="h-full w-full" />
-            </span>
-            {c.city}
-          </button>
-        ))}
-      </div>
+      <CityChips {...chipProps(items)} selected={airport} onChoose={chooseCity} />
       <div className="af-card">
         <div data-testid="airfare-pass" className="af-pass">
           <div className="main">
@@ -102,6 +96,24 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
                 <button type="button" data-testid="airfare-next" aria-label="뒤 날짜 보기" disabled={range.atEnd} onClick={() => page(1)}>›</button>
               </span>
             </div>
+            <div data-testid="airfare-top" className="af-cheap" role="group" aria-label="가장 저렴한 날">
+              {top.length > 0 && (
+                <>
+                  <p className="af-cheap-title">
+                    가장 저렴한 날 {top.length}일 <span>· 앞으로 {days.length}일 중</span>
+                  </p>
+                  <div className="af-cheap-row">
+                    {top.map((d) => (
+                      <button key={d.depart} type="button" data-testid="airfare-top-chip" data-depart={d.depart} data-rank={d.rank} aria-label={d.name} aria-pressed={d.index === sel} onClick={() => jumpDay(d.index)}>
+                        <small>{d.rank}</small>
+                        {d.date}
+                        <b>{d.price}</b>
+                      </button>
+                    ))}
+                  </div>
+                </>
+              )}
+            </div>
             <div className="af-strip">
               <div data-testid="airfare-scroll" className="af-scroll">
                 <div className="af-track" role="group" aria-label="출발일별 왕복 최저가">
@@ -129,12 +141,18 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
               </div>
               <span data-testid="airfare-plane" className="af-plane" aria-hidden="true">{PLANE}</span>
             </div>
-            <div className="af-legend">
-              <span><i className="ring" />가장 저렴한 날</span>
-              <span><b className="lo">파랑</b> 싼 편</span>
-              <span><b className="hi">빨강</b> 비싼 편</span>
-              <span>가격은 만 원 단위</span>
-              <span>날짜를 누르면 탑승권이 바뀝니다</span>
+            <div data-testid="airfare-legend" className="af-legend">
+              <ul>
+                {LEGEND.map((l) => (
+                  <li key={l.kind}>
+                    <span data-testid="airfare-sample" data-kind={l.kind} className="af-sample" aria-hidden="true">
+                      {samples[l.kind]}
+                    </span>
+                    {l.name}
+                  </li>
+                ))}
+              </ul>
+              <p>가격은 만 원 단위 · 날짜를 누르면 탑승권이 바뀝니다</p>
             </div>
             <p data-testid="airfare-sub" className="af-sub">{noBreak(subline(view, sel))}</p>
           </div>
