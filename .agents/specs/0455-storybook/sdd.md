@@ -44,6 +44,8 @@
 - .agents/scripts/precommit-scan.mjs
 - .agents/scripts/precommit-scan.test.mjs
 - .agents/scripts/quiet-paths.mjs
+- .agents/scripts/storybook-select.mjs
+- .agents/scripts/storybook-select.test.mjs
 - .agents/scripts/harness.test.mjs
 - .agents/checks.sh
 - .github/workflows/**
