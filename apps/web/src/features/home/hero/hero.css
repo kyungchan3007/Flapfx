@@ -235,6 +235,14 @@
 .hp-rise[data-i="3"] {
   animation-delay: 0.21s;
 }
+/* 초점이 오면 바로 보임 (작업 0442)
+   :focus-within 은 스크립트가 붙기 전용(초점이 나가면 되감김) · 붙은 뒤에는 data-reveal-done 이 남아 초점이 나가도 그대로 */
+.hp-rise:focus-within {
+  animation-delay: -10s;
+}
+[data-reveal-done] .hp-rise {
+  animation: none;
+}
 @keyframes hp-rise {
   from {
     opacity: 0;

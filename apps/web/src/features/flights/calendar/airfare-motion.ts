@@ -5,6 +5,8 @@
 //   - 고른 날 표시 위치는 퍼센트가 아니라 칸의 실제 픽셀 자리 (사파리 16px 어긋남)
 //   - 비행기 사라지기 효과(fill: forwards)를 다음 비행 전에 지움 (두 번째 비행도 보임)
 //   - 움직임 줄이기(prefers-reduced-motion)는 움직임 없이 바로 최종 상태
+import { revealUnlessFocused } from "@hav/ui/lib/motion/reveal";
+
 const SEL = "airfare-sel";
 const q = (root: ParentNode, id: string) => root.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -17,6 +19,8 @@ export type AirfareMotion = {
   show(o: ShowOpts): void;
   /** 사용자가 날짜 칸을 누름 */
   pick(i: number): void;
+  /** 띠 밖에 있는 날짜 칸이 보이게 띠를 옮김 (작업 0439 · 가장 싼 날 칩) */
+  reveal(i: number): void;
   destroy(): void;
 };
 
@@ -80,6 +84,7 @@ export function createAirfareMotion(root: HTMLElement, cb: { onRange(text: strin
   let introShown = false;
   let shownOnce = false;
   let timers: number[] = [];
+  let stopReveal = () => {};
   const later = (fn: () => void, ms: number) => {
     const t = window.setTimeout(fn, ms);
     timers.push(t);
@@ -232,9 +237,11 @@ export function createAirfareMotion(root: HTMLElement, cb: { onRange(text: strin
       if (first) {
         // 처음 한 번만 날짜가 왼쪽부터 떠오름 (도시를 바꿀 때는 날짜가 그대로 있어야 함)
         const n = perView();
-        cells()
-          .slice(0, n + 2)
-          .forEach((el, i) => el.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 320, delay: 60 + i * 28, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" }));
+        stopReveal = revealUnlessFocused(track, () =>
+          cells()
+            .slice(0, n + 2)
+            .map((el, i) => el.animate([{ opacity: 0, transform: "translateY(8px)" }, { opacity: 1, transform: "none" }], { duration: 320, delay: 60 + i * 28, easing: "cubic-bezier(.2,.8,.2,1)", fill: "backwards" })),
+        );
         wait = 60 + n * 28 + 260;
       }
       if (Math.abs(end - start) < 2) {
@@ -290,8 +297,17 @@ export function createAirfareMotion(root: HTMLElement, cb: { onRange(text: strin
       scroller.style.scrollSnapType = "";
       if (i !== sel || mid) select(i, { smooth: !mid, roll: i !== sel, fly: i !== sel });
     },
+    reveal(i) {
+      const first = i * cellW() - scroller.scrollLeft;
+      if (first >= -1 && first + cellW() <= scroller.clientWidth + 1) return;
+      flying++; // 흘러가던 비행은 멈춤
+      plane.style.opacity = "0";
+      scroller.style.scrollSnapType = "";
+      scroller.scrollTo({ left: snapTo(centerOf(i)), behavior: reduced() ? "auto" : "smooth" });
+    },
     destroy() {
       flying++;
+      stopReveal();
       io.disconnect();
       scroller.removeEventListener("scroll", onScroll);
       removeEventListener("resize", onResize);

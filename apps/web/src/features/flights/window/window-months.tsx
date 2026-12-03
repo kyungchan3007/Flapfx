@@ -5,6 +5,7 @@
 //   오른쪽(휴대폰은 아래): 달 글자판 · 계절 · 꼬리표 · 같은 달 평균 지수(홈 12달 막대와 같은 계산) · 달 고르기 막대 · 다시 보기 · 설명
 //   지수는 페이지가 이미 받는 air-fare 로 계산(추가 API 없음) · 값이 없는 달은 없는 채로(지어내지 않음) · 숫자 · 달은 화면 읽기에도 같은 글 (글자판은 aria-hidden)
 import { useFlapChar, useWindowMonths } from "./use-window-months";
+import { WINDOW_ART } from "./window-art-colors";
 import { type IndexPoint, flapChars, monthValues, oneDecimal, periodRange, windowMonths, windowPick } from "./window-months-view";
 
 function FlapCell({ char }: { char: string }) {
@@ -41,10 +42,10 @@ function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof wi
         </h2>
         <p className="mt-1.5 text-small text-fg-2">1월부터 12월까지 같은 달의 국제항공료 지수를 창밖 계절과 함께 봅니다.</p>
         <div ref={trip} className="mt-6 grid overflow-hidden rounded-[1.5rem] bg-card shadow-ticket max-[760px]:grid-cols-1 max-[760px]:rounded-[1.5rem] min-[761px]:grid-cols-[22.5rem_minmax(0,1fr)] min-[1101px]:grid-cols-[26.25rem_minmax(0,1fr)]">
-          <div className="relative grid place-items-center bg-surface-2 py-10 max-[760px]:py-7" style={{ background: "linear-gradient(#EEF2F8,#E3E9F2)" }}>
+          <div className="relative grid place-items-center bg-surface-2 py-10 max-[760px]:py-7" style={WINDOW_ART.wall}>
             <div
               className="relative w-[18.75rem] rounded-[7.375rem] p-4 max-[760px]:w-[min(15.625rem,70vw)] max-[760px]:rounded-[6.25rem] max-[760px]:p-[0.8125rem] min-[761px]:max-[1100px]:w-[16.875rem]"
-              style={{ background: "linear-gradient(150deg,#FBFCFE,#DCE3EE)" }}
+              style={WINDOW_ART.frame}
             >
               <div
                 ref={view}
@@ -52,7 +53,7 @@ function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof wi
                 data-state={shade}
                 role="img"
                 aria-label={`비행기 창밖 풍경. ${cur.month}월, ${cur.season} · ${cur.desc}`}
-                className="relative aspect-[3/4] w-full rounded-[6.5rem] bg-[#BFD3EA] ring-[5px] ring-[#EDF1F7] max-[760px]:rounded-[5.5rem]"
+                className={`relative aspect-[3/4] w-full rounded-[6.5rem] ring-[5px] max-[760px]:rounded-[5.5rem] ${WINDOW_ART.viewClass}`}
               >
                 {/* 사파리(WebKit)는 둥근 모서리 + overflow-hidden 만으로는 안쪽 합성 층(필터 · 섞기 · 움직이는 덮개)을 못 잘라 풍경이 네모로 보임 → 자르는 칸에 clip-path 로 둥근 모양을 직접 지정 (작업 0258) · 테두리 선(ring)은 바깥 칸에 둬 잘리지 않음 */}
                 <div className="absolute inset-0 overflow-hidden rounded-[inherit] [clip-path:inset(0_round_6.5rem)] [isolation:isolate] max-[760px]:[clip-path:inset(0_round_5.5rem)]">
@@ -60,12 +61,12 @@ function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof wi
                 <canvas ref={near} aria-hidden="true" className="absolute inset-0 block size-full transition-[filter] duration-[400ms] [&.moving]:blur-[0.9px]" />
                 <canvas ref={front} aria-hidden="true" className="absolute inset-0 block size-full" />
                 <div ref={grain} aria-hidden="true" className="pointer-events-none absolute inset-0 bg-[length:160px_160px] opacity-55 mix-blend-multiply" />
-                <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit]" style={{ background: "linear-gradient(125deg,rgba(255,255,255,.28),rgba(255,255,255,0) 32%,rgba(255,255,255,0) 70%,rgba(255,255,255,.12))", boxShadow: "inset 0 0 0 1px rgba(255,255,255,.5)" }} />
+                <div aria-hidden="true" className="pointer-events-none absolute inset-0 rounded-[inherit]" style={WINDOW_ART.glare} />
                 <div
                   data-testid="window-shade"
                   aria-hidden="true"
-                  className="absolute inset-x-0 top-0 z-[3] h-full after:absolute after:bottom-2.5 after:left-1/2 after:h-1.5 after:w-11 after:-translate-x-1/2 after:rounded-[0.25rem] after:bg-[#C3CCDA]"
-                  style={{ background: "linear-gradient(#F4F6FA,#E4E9F1)" }}
+                  className={`absolute inset-x-0 top-0 z-[3] h-full after:absolute after:bottom-2.5 after:left-1/2 after:h-1.5 after:w-11 after:-translate-x-1/2 after:rounded-[0.25rem] ${WINDOW_ART.handleClass}`}
+                  style={WINDOW_ART.shade}
                 />
                 </div>
               </div>

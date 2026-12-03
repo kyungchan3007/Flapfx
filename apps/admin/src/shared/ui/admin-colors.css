@@ -1,0 +1,38 @@
+/* 어드민 색 값 — 색을 값으로 적는 곳은 여기뿐 (작업 0452) · admin.css · how.css 는 var(--a-*) 를 씀 */
+.adm {
+  --a-bg: #f6f7f9;
+  --a-panel: var(--hav-card);
+  --a-sunk: #f1f3f6;
+  --a-ink: #161b26;
+  --a-sub: #4a5263;
+  --a-mute: #616979;
+  --a-line: rgba(22, 27, 38, 0.09);
+  --a-line2: rgba(22, 27, 38, 0.14);
+  --a-blue: #2438a8;
+  --a-blue-soft: #e8ebf8;
+  --a-good: #1f7a50;
+  --a-bad: #b42318;
+  --a-bar: #c9ceda;
+  --a-bar2: #9aa2b4;
+  --a-shade-24: rgba(22, 27, 38, 0.24);
+  --a-shade-04: rgba(22, 27, 38, 0.04);
+  --a-shim: #e7eaf0;
+  --a-hover: #fafbfc;
+  --a-hit: #f3f5fc;
+  --a-blue-deep: #1a2b8a;
+  --a-shade-06: rgba(22, 27, 38, 0.06);
+  --a-shade-28: rgba(22, 27, 38, 0.28);
+  --a-shade-08: rgba(22, 27, 38, 0.08);
+  --a-shade-18: rgba(22, 27, 38, 0.18);
+  --a-term: #161b26;
+  --a-term-text: #d7dce6;
+  --a-term-deep: #0f131b;
+  --a-term-sub: #c4cad6;
+  --a-term-mute: #8a93a6;
+  --a-term-dot: #3fb27f;
+  --a-term-strong: #e9ecf2;
+  --a-term-prompt: #7c8cf0;
+  --a-bad-soft: #fbedec;
+  --a-good-soft: #e7f3ec;
+  --a-shade-10: rgba(22, 27, 38, 0.1);
+}

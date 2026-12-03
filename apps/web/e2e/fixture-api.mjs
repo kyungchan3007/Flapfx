@@ -7,7 +7,8 @@ import { createServer } from "node:http";
 const PORT = Number(process.env.FIXTURE_API_PORT ?? 4398);
 const UPSTREAM = process.env.FIXTURE_UPSTREAM ?? "https://tripfx-api.developfff.workers.dev";
 const FAIL = new Set((process.env.FIXTURE_FAIL ?? "").split(",").filter(Boolean));
-const CAL = readFileSync(new URL("./fixtures/airfare-calendar.json", import.meta.url));
+// 작업 0437: FIXTURE_CAL=16 이면 동남아 도시까지 든 자료(flights-chips.spec.ts · 나트랑은 받은 적 없는 도시로 뺌)
+const CAL = readFileSync(new URL(`./fixtures/airfare-calendar${process.env.FIXTURE_CAL === "16" ? "-16" : ""}.json`, import.meta.url));
 
 createServer(async (req, res) => {
   const path = (req.url ?? "/").split("?")[0];

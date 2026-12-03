@@ -60,6 +60,14 @@ export function useAirfareCalendar(items: AirfareItem[]) {
     setSel(i);
     motion.current?.pick(i);
   }, []);
+  /** 가장 싼 날 칩 — 띠를 그 날짜로 옮기고 날짜를 누른 것과 같게 고름 */
+  const jumpDay = useCallback(
+    (i: number) => {
+      motion.current?.reveal(i);
+      chooseDay(i);
+    },
+    [chooseDay],
+  );
   /** ‹ › — 한 번에 최대 7칸 · 칸 경계에 맞춰 */
   const page = useCallback((dir: -1 | 1) => {
     const sc = rootRef.current?.querySelector<HTMLElement>('[data-testid="airfare-scroll"]');
@@ -72,5 +80,5 @@ export function useAirfareCalendar(items: AirfareItem[]) {
     sc.scrollTo({ left: x, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
   }, []);
 
-  return { airport, item, sel, grown, range, rootRef, chooseCity, chooseDay, page };
+  return { airport, item, sel, grown, range, rootRef, chooseCity, chooseDay, jumpDay, page };
 }

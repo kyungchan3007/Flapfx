@@ -100,7 +100,18 @@ export function useDestinationsPill<T extends HTMLElement>(count: number): { ref
       stopRealign = realignOnce(); // 펼쳐져 높이가 바뀐 뒤 한 번 다시 맞춤
     };
     window.addEventListener("hashchange", onHash);
-    const raf = requestAnimationFrame(() => {
+    // 키보드 초점이 카드 안에 오면 접기 · 펼치기를 건너뛰고 끝 상태로 (작업 0442 · 투명한 줄에 초점이 남지 않게)
+    let raf = 0;
+    const onFocus = () => {
+      cancelAnimationFrame(raf);
+      io?.disconnect();
+      clearTimeout(hold);
+      setState("final");
+      setBoot(false);
+    };
+    el.addEventListener("focusin", onFocus);
+    raf = requestAnimationFrame(() => {
+      if (el.contains(document.activeElement)) return onFocus(); // 접기 전에 이미 초점이 안에 있음
       // 접힌 채 그려졌을 수 있어 scrollHeight(내용 높이) + 테두리로 펼친 높이를 잼
       setFull(el.scrollHeight + (el.offsetHeight - el.clientHeight));
       setState("pill");
@@ -121,6 +132,7 @@ export function useDestinationsPill<T extends HTMLElement>(count: number): { ref
     });
     return () => {
       window.removeEventListener("hashchange", onHash);
+      el.removeEventListener("focusin", onFocus);
       stopRealign();
       cancelAnimationFrame(raf);
       io?.disconnect();
