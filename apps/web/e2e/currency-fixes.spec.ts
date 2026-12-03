@@ -53,13 +53,14 @@ test.describe("한 줄 답 문장 (작업 0366 · 1)", () => {
     }
   });
 
-  test("자주 묻는 질문 첫 답은 그대로 — 1년 평균(값) · 1년 최저(값)와는 … 차이 문장이 있음", async ({ page }) => {
+  test("자주 묻는 질문 첫 답은 그대로 — 1년 평균(값) · 1년 최저(값)와는 \"n% 차이\" 또는 \"같은 값\" 문장이 있음", async ({ page }) => {
     await page.goto("/currencies/JPY");
     const first = tid(page, "faq-item").first();
     await expect(first).toBeVisible();
     const text = (await first.innerText()).replace(/\s+/g, " ");
     expect(text).toMatch(/1년 평균\([\d,.]+원\)/);
-    expect(text).toMatch(/1년 최저\([\d,.]+원\)와는 [\d.]+% 차이/);
+    // 오늘 값이 1년 최저와 소수 첫째 자리까지 같으면 "차이" 대신 "같은 값입니다." (currency-faq.ts · 작업 0433: 12-03 JPY 오늘 값 = 1년 최저)
+    expect(text).toMatch(/1년 최저\([\d,.]+원\)와는 (?:[\d.]+% 차이|같은 값)입니다\./);
   });
 });
 

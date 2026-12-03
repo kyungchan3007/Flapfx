@@ -73,7 +73,7 @@ export function destinationRows(signals: SignalRow[], rates: RateRow[], destinat
       currencyLabel: rate && rate.unit > 1 ? `${name} ${rate.unit}` : name,
       rateText: rate ? wonText(rate.baseRate) : null,
       rateValue: rate ? rate.baseRate : null,
-      rateDigits: rate && rate.baseRate < 100 ? 1 : 0,
+      rateDigits: rate && wonText(rate.baseRate).includes(".") ? 1 : 0, // 끝자리 0 없는 글(39원)이면 카운트업도 정수로
       rateStart: rate && typeof s?.median === "number" && Number.isFinite(s.median) && s.median > 0 ? s.median * rate.unit : null,
       signal: hasSignal ? (s?.signal ?? null) : null,
       position: hasSignal ? (s?.percentile ?? null) : null,
