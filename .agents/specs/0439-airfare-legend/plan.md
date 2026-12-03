@@ -32,3 +32,8 @@
 
 ## 허점
 - spec:new 번호가 머지 안 된 작업과 또 겹침(0437 · 0438 에 이어 두 번째 → 0439 로 손으로 고침) · 같은 허점 두 번 → 하네스로 막아야 함(열린 PR · 원격 task 브랜치 번호까지 보게) · 하네스 작업은 사용자 승인 뒤 따로
+
+## 단위 테스트 이름 (test 제안 · lead 확정 12-03)
+- `airfare-view.ts`: `topDays(days, n = 3)` → `{ index, rank, date, price, name, depart }[]`(낮은 순 · 같으면 이른 날 · 있는 만큼) · `legendSamples(days)` → `{ best, low, high }`(만 원 한 자리 · 없으면 null)
+- testid: `airfare-top`(제목 "가장 싼 날 N일 · 앞으로 M일 중" · N = 칩 수) · `airfare-top-chip`(data-depart · aria-pressed · aria-label) · `airfare-legend` · `airfare-sample`(data-kind best | low | high · aria-hidden)
+- 칩 0개면 줄 자리만 남김(높이 유지)
