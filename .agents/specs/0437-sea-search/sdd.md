@@ -51,6 +51,9 @@
 - 미리보기(머지 뒤): axe · keys.mjs
 
 ## 계획과 달라진 점
+- 환율 없는 곳 숫자 칸 링크 글 '{나라} 물가 자세히 보기 ›' (확정 시안 air.mjs · 작업서 목록엔 없음 · builder 알림 · lead 승인)
+- 환율 있고 다른 값만 없으면 안내가 90일 설명 줄 자리를 대신함 (sdd 가정대로)
+- 새 파일 dec-sea/sea-detail.ts · .changeset/sea-search-fare.md (계획 안)
 
 ## 단위 테스트 이름 (test 제안 · lead 확정 12-03)
 - `sea-deck.ts`: `isSeaHit(hit)`(8개 나라 21곳) · `seaHits(query)`("동남아" → 21곳 · 그 밖은 searchDestinations 중 동남아만) · `SEA_DECK.idOf`(치앙마이 → "BKK" · 캄보디아 · 라오스 → "")
