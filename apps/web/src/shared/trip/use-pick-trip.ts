@@ -1,10 +1,10 @@
 "use client";
 
 // 여행지 고르기 시트 상태 — 열림 · 검색 · 활성 줄 · 키보드(WAI-ARIA 콤보박스) · 초점 가둠 · 닫으면 버튼으로 초점 (작업 0201)
-// 고르면 인트로와 같은 저장 값(PickedTrip · writePicked)을 쓰고 PICK_EVENT 를 보내 홈 · 여행 물가가 바로 바뀜
-import { PICK_EVENT, type PickedTrip, readPicked, writePicked } from "@hav/shared/travel";
+// 고르면 저장하고 알려(save-picked-trip.ts) 홈 · 여행 물가가 바로 바뀜
 import { type ChangeEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
 import { type DestinationHit, POPULAR_DESTINATIONS, searchDestinations } from "@hav/shared/destination-search";
+import { savePickedTrip } from "./save-picked-trip";
 import { usePickedTrip } from "./use-picked-trip";
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -34,16 +34,7 @@ export function usePickTrip() {
     window.setTimeout(() => back?.focus(), 0);
   };
   const choose = (hit: DestinationHit) => {
-    let storage: Storage | null = null;
-    try {
-      storage = window.localStorage;
-    } catch {
-      storage = null;
-    }
-    // 예산은 인트로에서 고른 값을 이어 씀 (시트에는 예산 입력이 없음 · 처음이면 0 = 탑승권에 예산 줄을 보이지 않음)
-    const trip: PickedTrip = { v: 1, country: hit.country, city: hit.city, budget: readPicked(storage)?.budget ?? 0 };
-    writePicked(storage, trip);
-    window.dispatchEvent(new CustomEvent<PickedTrip>(PICK_EVENT, { detail: trip }));
+    savePickedTrip(hit);
     close();
   };
 

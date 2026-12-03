@@ -1,11 +1,11 @@
 "use client";
 
 // 카드 안에서 바로 여행지 바꾸기 상태 — 자주 가는 곳 칩 · 검색 칸(WAI-ARIA 콤보박스) · 지금 고른 곳 (작업 0217 사용자 지적 · 시트 · 버튼 없음)
-// 고르면 시트와 같은 저장 값(PickedTrip · writePicked)을 쓰고 PICK_EVENT 를 보내 홈 안내판 · 숫자가 바로 바뀜 (새로고침해도 유지 · 예산은 인트로에서 고른 값을 이어 씀)
+// 고르면 시트와 같이 저장 · 알림(save-picked-trip.ts) — 홈 안내판 · 숫자가 바로 바뀜 (새로고침해도 유지)
 import { type DestinationHit, POPULAR_DESTINATIONS, searchDestinations } from "@hav/shared/destination-search";
-import { PICK_EVENT, type PickedTrip, readPicked, writePicked } from "@hav/shared/travel";
 import { type ChangeEvent, type KeyboardEvent, useId, useState } from "react";
 import { trackClick } from "@/shared/seo/track-click";
+import { savePickedTrip } from "./save-picked-trip";
 import { usePickedTrip } from "./use-picked-trip";
 
 /** find 를 주면 그 함수가 제안을 만듦(작업 0436 · 0437 · 12월 동남아) — 렌더마다 같은 결과여야 함 */
@@ -21,15 +21,7 @@ export function useTripSwitcher(find: (query: string) => DestinationHit[] = sear
 
   const choose = (hit: DestinationHit) => {
     if (query.trim() !== "") trackClick("home_search_pick", { country: hit.country }); // 검색 칸에서 고른 때만(칩은 제외 · 작업 0359)
-    let storage: Storage | null = null;
-    try {
-      storage = window.localStorage;
-    } catch {
-      storage = null;
-    }
-    const trip: PickedTrip = { v: 1, country: hit.country, city: hit.city, budget: readPicked(storage)?.budget ?? 0 };
-    writePicked(storage, trip);
-    window.dispatchEvent(new CustomEvent<PickedTrip>(PICK_EVENT, { detail: trip }));
+    savePickedTrip(hit);
     setQuery("");
     setActive(-1);
   };
