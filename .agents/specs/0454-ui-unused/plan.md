@@ -30,7 +30,10 @@
 - .agents/orchestration/TASKS.md
 
 ## 사용처 확인
-<!-- builder 가 채움 -->
+- block-tower · plane-route · scene/lazy · lazy-near · date-text: 앱 · 패키지의 import · 동적 import · 문자열 경로에서 쓰는 곳 없음(서로끼리와 테스트만) → 지움
+- **scene/stage.tsx 는 지우지 않음**: 남는 `objects/plane.tsx` 가 가져다 씀 (plane.tsx 자체는 lazy 를 지우면 쓰는 곳 없음 · 대상 목록 밖이라 그대로 · lead 판단)
+- 같이 지움: `three/lib/tower.ts` · `tower.test.ts`(블록 탑 전용) · `three/lib/plane-route.ts` · `plane-route.test.ts`(경로 비행기 전용)
+- exports · sideEffects 는 바꿀 항목 없음(무늬 경로) · three 의존성 그대로 · kept-parts 의 files 만 비움
 
 ## 확인 (test)
 - typecheck · lint · 단위 · 운영 · 어드민 빌드 · 번들에서 빠진 것 기록 · 화면 변화 없음 · gate
