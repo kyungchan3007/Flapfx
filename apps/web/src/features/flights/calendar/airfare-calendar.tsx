@@ -6,10 +6,10 @@
 //   받지 못한 도시는 칩을 뺌 · 자료가 하나도 없으면 "아직 받지 못했습니다" (숫자를 지어내지 않음 · AGENTS.md 7)
 import type { AirfareCalendar } from "@hav/shared/airfare";
 import { formatDay, receivedNote } from "@hav/shared/airfare-domain";
-import { Flag } from "@hav/ui/data/flag";
 import type { ReactNode } from "react";
+import { CityChips } from "./city-chips";
 import { useAirfareCalendar, type AirfareItem } from "./use-airfare-calendar";
-import { AIRPORT_FLAG, calendarItems, dotDay, headParts, manWon, noBreakParts, subline, won } from "./airfare-view";
+import { calendarItems, chipProps, dotDay, headParts, manWon, noBreakParts, subline, won } from "./airfare-view";
 import "./airfare-calendar.css";
 
 const PLANE = (
@@ -56,16 +56,7 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
   return (
     <div ref={rootRef}>
       <p data-testid="airfare-lede" className="af-lede">인천 출발 기준으로, 출발일마다 그날 떠나 1주 뒤 돌아오는 왕복 최저가입니다. 날짜를 고를 필요 없이 가장 저렴한 날을 바로 봅니다.</p>
-      <div className="af-chips" role="group" aria-label="도시 고르기">
-        {items.map(({ city: c }) => (
-          <button key={c.airport} type="button" data-testid="airfare-chip" data-airport={c.airport} aria-pressed={c.airport === airport} onClick={() => chooseCity(c.airport)}>
-            <span data-testid="airfare-chip-flag" className="fl">
-              <Flag country={AIRPORT_FLAG[c.airport] ?? null} label="" className="h-full w-full" />
-            </span>
-            {c.city}
-          </button>
-        ))}
-      </div>
+      <CityChips {...chipProps(items)} selected={airport} onChoose={chooseCity} />
       <div className="af-card">
         <div data-testid="airfare-pass" className="af-pass">
           <div className="main">

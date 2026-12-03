@@ -5,7 +5,7 @@ import { SourceError } from "../../../shared/collect/source-error";
 
 export const SERPAPI_URL = "https://serpapi.com/search.json";
 
-/** 도착지 8곳 (순서 고정) — 홈 도착지 4곳 + 4곳 · 홈 DESTINATIONS 와 따로 둠 */
+/** 도착지 16곳 (순서 고정) — 처음 8곳(홈 도착지 4곳 + 4곳) 뒤에 동남아 8곳(작업 0437) · 홈 DESTINATIONS 와 따로 둠 */
 export const AIRFARE_CITIES = [
   { id: "NRT", city: "도쿄", airport: "NRT" },
   { id: "KIX", city: "오사카", airport: "KIX" },
@@ -15,8 +15,15 @@ export const AIRFARE_CITIES = [
   { id: "SIN", city: "싱가포르", airport: "SIN" },
   { id: "JFK", city: "뉴욕", airport: "JFK" },
   { id: "LHR", city: "런던", airport: "LHR" },
+  { id: "CEB", city: "세부", airport: "CEB" },
+  { id: "DPS", city: "발리", airport: "DPS" },
+  { id: "KUL", city: "쿠알라룸푸르", airport: "KUL" },
+  { id: "HKT", city: "푸껫", airport: "HKT" },
+  { id: "CNX", city: "치앙마이", airport: "CNX" },
+  { id: "HAN", city: "하노이", airport: "HAN" },
+  { id: "SGN", city: "호찌민", airport: "SGN" },
+  { id: "CXR", city: "나트랑", airport: "CXR" },
 ] as const;
-
 
 /** 인천 출발 · 공항 하나 · 기본 왕복(1주) · 한국 · 한국어 · 원화 */
 export function calendarUrl(airport: string, key: string, today: string): URL {

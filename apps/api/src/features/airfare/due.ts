@@ -1,4 +1,4 @@
-// 이 회차에서 받을 도시 판단 (작업 0234) — 월 · 수 · 금만 · 그날 이미 받은 도시는 건너뜀 (재시도 회차가 다시 부르지 않게 → 한 달 약 104회)
+// 이 회차에서 받을 도시 판단 (작업 0234) — 월 · 수 · 금만 · 그날 이미 받은 도시는 건너뜀 (재시도 회차가 다시 부르지 않게 → 한 달 약 208회)
 import { weekdayOf } from "../../shared/plain/date";
 import { AIRFARE_CITIES } from "./sources/serpapi";
 

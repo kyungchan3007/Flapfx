@@ -1,0 +1,63 @@
+// 작업 0437 PR 2 — 도시 칩 한 줄 + 더보기 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
+import { describe, expect, it } from "vitest";
+import { chipLayout, fitCount, moreLabel } from "./airfare-chips";
+import { AIRPORT_FLAG } from "./airfare-view";
+
+const BASE = ["NRT", "KIX", "BKK", "CDG", "DAD", "SIN", "JFK", "LHR"];
+const SEA = ["CEB", "DPS", "KUL", "HKT", "CNX", "HAN", "SGN", "CXR"];
+const ALL = [...BASE, ...SEA];
+
+describe("fitCount — 온전히 들어가는 칩만 (반쯤 잘린 칩 없음)", () => {
+  const W = [100, 100, 100, 100];
+  it("새 도시가 없고 다 들어가면 전부 (단추 자리를 빼지 않음 · 경계 포함)", () => {
+    expect(fitCount(W, 424, 90, 8, 0)).toBe(4);
+  });
+  it("다 못 들어가면 단추와 틈을 뺀 자리에 온전한 칩만", () => {
+    expect(fitCount(W, 423, 90, 8, 0)).toBe(3);
+    // 칩 2개 208 + 틈 8 + 단추 90 = 306
+    expect(fitCount(W, 306, 90, 8, 0)).toBe(2);
+    expect(fitCount(W, 305, 90, 8, 0)).toBe(1);
+  });
+  it("판으로 갈 새 도시가 있으면 다 들어가도 단추 자리를 뺌", () => {
+    expect(fitCount(W, 424, 90, 8, 8)).toBe(3);
+    expect(fitCount(W, 522, 90, 8, 8)).toBe(4);
+  });
+  it("아무것도 안 들어가면 0", () => {
+    expect(fitCount(W, 50, 90, 8, 8)).toBe(0);
+  });
+});
+
+describe("chipLayout — 줄 · 판 두 묶음", () => {
+  it("줄은 원래 도시 앞에서부터 · 나머지는 '다른 도시' · 새 8곳은 '동남아'", () => {
+    expect(chipLayout(ALL, 3, "NRT")).toEqual({ row: ["NRT", "KIX", "BKK"], other: ["CDG", "DAD", "SIN", "JFK", "LHR"], sea: SEA });
+  });
+  it("자리가 남아도 새 도시는 줄에 오지 않음", () => {
+    expect(chipLayout(ALL, 12, "NRT")).toEqual({ row: BASE, other: [], sea: SEA });
+  });
+  it("받은 적 없는 도시는 어디에도 없음", () => {
+    const got = ["NRT", "KIX", "BKK", "CEB"];
+    expect(chipLayout(got, 2, "NRT")).toEqual({ row: ["NRT", "KIX"], other: ["BKK"], sea: ["CEB"] });
+    expect(chipLayout(BASE, 8, "NRT")).toEqual({ row: BASE, other: [], sea: [] });
+  });
+  it("고른 도시가 판 안(새 도시)이면 줄 마지막 칸을 대신 · 줄 칸 수 그대로 · 밀려난 칩은 '다른 도시' 맨 앞", () => {
+    expect(chipLayout(ALL, 3, "CNX")).toEqual({ row: ["NRT", "KIX", "CNX"], other: ["BKK", "CDG", "DAD", "SIN", "JFK", "LHR"], sea: SEA });
+  });
+  it("고른 도시가 잘린 원래 칩이어도 같음", () => {
+    const l = chipLayout(ALL, 3, "JFK");
+    expect(l.row).toEqual(["NRT", "KIX", "JFK"]);
+    expect(l.other).toEqual(["BKK", "CDG", "DAD", "SIN", "JFK", "LHR"]);
+  });
+});
+
+describe("더보기 단추 글", () => {
+  it("넓은 화면 · 좁은 화면 · 낭독기 이름", () => {
+    expect(moreLabel(8, false)).toEqual({ text: "도시 8곳 더 ▼", name: "도시 8곳 더 보기" });
+    expect(moreLabel(13, true)).toEqual({ text: "+13 ▼", name: "도시 13곳 더 보기" });
+  });
+});
+
+describe("국기", () => {
+  it("새 8곳", () => {
+    expect(SEA.map((a) => AIRPORT_FLAG[a])).toEqual(["PH", "ID", "MY", "TH", "TH", "VN", "VN", "VN"]);
+  });
+});
