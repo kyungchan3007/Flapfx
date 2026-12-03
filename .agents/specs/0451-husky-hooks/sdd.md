@@ -17,31 +17,32 @@
 - 푸시 전에 lint 전체: 커밋 전 lint-staged 로 이미 바꾼 파일을 봄 → 푸시 전은 typecheck · test 만
 
 ## 파일 계획
-package.json
-package-lock.json
-.husky/**
-.lintstagedrc.mjs
-.agents/scripts/precommit-scan.mjs
-.agents/scripts/precommit-scan.test.mjs
-.agents/scripts/commit-msg-check.mjs
-.agents/scripts/commit-msg-check.test.mjs
-.agents/scripts/hook-bypass-guard.mjs
-.agents/scripts/e2e-guard.mjs
-.agents/scripts/harness.test.mjs
-.agents/protected.txt
-.claude/settings.json
-.agents/orchestration/team.md
-rigs/hav/rig.template.yaml
-README.md
-apps/api/src/features/activity/activity.test.ts
-apps/api/src/features/geo/sync/ask.test.ts
-packages/shared/src/contracts/activity.ts
-.agents/specs/0451-husky-hooks/**
-.agents/orchestration/TASKS.md
+- package.json
+- package-lock.json
+- .husky/**
+- .lintstagedrc.mjs
+- .agents/scripts/precommit-scan.mjs
+- .agents/scripts/precommit-scan.test.mjs
+- .agents/scripts/commit-msg-check.mjs
+- .agents/scripts/commit-msg-check.test.mjs
+- .agents/scripts/hook-bypass-guard.mjs
+- .agents/scripts/e2e-guard.mjs
+- .agents/scripts/harness.test.mjs
+- .agents/protected.txt
+- .claude/settings.json
+- .agents/orchestration/team.md
+- rigs/hav/rig.template.yaml
+- README.md
+- apps/api/src/features/activity/activity.test.ts
+- apps/api/src/features/geo/sync/ask.test.ts
+- packages/shared/src/contracts/activity.ts
+- .agents/specs/0451-husky-hooks/**
+- .agents/orchestration/TASKS.md
 
 ## 계획 밖 변경 이유
 
 ## 위험
+- 남는 틈: `git config core.hooksPath` 를 직접 바꾸는 명령은 우회 차단에 걸리지 않음(-c 형태만 막음) · 저장소 공용 설정이라 바꾸면 모든 worktree 훅이 꺼짐 · 다음 작업 ②에서 막기 검토
 - 훅이 너무 느리면 사람이 `--no-verify` 로 습관 우회 → 목표 시간 넘으면 범위 줄임
 - 경로 · 비밀값 오탐으로 정상 커밋이 막힘 → 지금 저장소 전체에 scan 을 돌려 0건 확인 뒤 켬
 - 기존 커밋 메시지 형식 누락 → 최근 200개 메시지로 checkMessage 를 돌려 걸리는 것 확인
