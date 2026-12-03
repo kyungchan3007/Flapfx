@@ -156,7 +156,7 @@ if [ "$DESIGN" = "1" ]; then echo ""; echo "디자인 PR: 예 · 디자인 테�
 
 # 3) 하네스
 [ -f .agents/scripts/structure-rules.mjs ] && run "코드 구조 규칙 (작업 0452)" node .agents/scripts/structure-rules.mjs
-run "하네스 자체 테스트" env -u LOOP node --test .agents/scripts/harness.test.mjs
+run "하네스 자체 테스트" env -u LOOP node --test .agents/scripts/*.test.mjs
 run "작업 범위 (경고)" node .agents/scripts/scope-check.mjs
 run "변경 기록 (경고 · 작업 0313)" node .agents/scripts/changeset-check.mjs
 
