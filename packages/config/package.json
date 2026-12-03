@@ -5,7 +5,8 @@
   "exports": {
     "./tsconfig/base.json": "./tsconfig/base.json",
     "./tsconfig/nextjs.json": "./tsconfig/nextjs.json",
-    "./eslint": "./eslint.mjs"
+    "./eslint": "./eslint.mjs",
+    "./eslint-rules": "./eslint-rules.mjs"
   },
   "type": "module",
   "dependencies": {
