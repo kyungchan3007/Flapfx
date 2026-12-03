@@ -1,0 +1,5 @@
+#!/bin/sh
+# 커밋 메시지 (작업 0451) — 첫 줄 형식 · 서명 줄 금지
+msg=$(cd "$(dirname "$1")" && pwd)/$(basename "$1")
+cd "$(git rev-parse --show-toplevel)" || exit 1
+exec node .agents/scripts/commit-msg-check.mjs "$msg"
