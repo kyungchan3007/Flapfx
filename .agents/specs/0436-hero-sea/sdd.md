@@ -48,6 +48,7 @@
 
 ## 계획 밖 변경 이유
 <!-- 경고가 뜬 파일과 이유: - path/to/file — 이유 -->
+- apps/web/src/shared/facts/facts-card.tsx: C 장 숫자 칸 재사용 · testid prefix · aria-live 끄는 옵션 추가(기본값 그대로 · 기본 hero 변화 없음) · 접근성 7번(칸 전체 live 금지) 때문 (builder 알림 · lead 승인 12-03)
 
 ## 위험
 - hero 높이 변화: 새 장이 지금 장보다 길면 아래 요소가 밀림 → 폭별 높이 상한(prd) 기능 테스트로 막음
@@ -64,6 +65,7 @@
 
 ## 계획과 달라진 점
 <!-- 구현하며 바뀐 결정과 이유 (끝나고 채움) -->
+- C 엽서 묶음은 자동 넘김 없음(캐러셀 7초 넘김과 겹침 방지 · 시안대로) · 처음 방콕 · 고른 곳 배지 처음부터 · 검색 제안은 동남아 여섯 도시만 (builder 제안 · lead 확정 12-03)
 
 ## 단위 테스트 이름 (test 제안 · lead 확정 12-03)
 - `dec-sea/sea-period.ts`: `SEA_END` · `isSeaPeriod(now)` · `heroOf(now): "sea" | "default"` · `heroScript()` · `HERO_ATTR = "data-hero"`
