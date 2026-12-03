@@ -18,6 +18,14 @@ test("R12 층 표: 부품 폴더 → 그 층", () => {
   for (const layer of ALL) assert.deepEqual(selectLayers([`storybook/${layer}/stories/a/b.stories.tsx`]), [layer], layer);
 });
 
+test("R12 테마 · 글꼴 파일도 그 층을 검사 (lead 결정)", () => {
+  assert.deepEqual(selectLayers(["apps/web/src/app/globals.css"]), ["web"]);
+  assert.deepEqual(selectLayers(["apps/web/src/app/pretendard.css"]), ["ui", "web"]);
+  assert.deepEqual(selectLayers(["apps/web/public/fonts/a.woff2"]), ["ui", "web"]);
+  assert.deepEqual(selectLayers(["apps/admin/src/app/globals.css"]), ["admin"]);
+  assert.deepEqual(selectLayers(["apps/web/src/app/layout.tsx", "apps/admin/src/app/page.tsx", "apps/web/public/og.png"]), []);
+});
+
 test("R12 storybook/ 공통 설정 · 설치 → 셋 다", () => {
   for (const f of ["storybook/package.json", "storybook/package-lock.json", "storybook/vitest.config.ts", "storybook/tsconfig.json"]) assert.deepEqual(selectLayers([f]), ALL, f);
 });
