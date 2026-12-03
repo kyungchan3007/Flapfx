@@ -74,3 +74,39 @@ test("마우스로 보면 나타나기 모션이 그대로 — 홈 항공료 그
   await expect.poll(() => link.evaluate((e) => e.getAnimations().length), { intervals: [20] }).toBeGreaterThan(0);
   await expect.poll(() => link.evaluate((e) => Number(getComputedStyle(e).opacity))).toBe(1);
 });
+
+test("홈 첫 장 — 로드 직후 초점이 간 칸은 바로 보이고 · 초점이 옮겨 간 뒤에도 앞 칸이 다시 흐려지지 않음", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  // 로드 모션이 도는 중(0.7초 + 늦춤 안)에 차례로 초점 — 매번 지나온 칸까지 투명도를 잼
+  const log = await page.evaluate(async () => {
+    const rises = [...document.querySelectorAll<HTMLElement>('[data-testid="hero-slide"][data-active="true"] .hp-rise')].filter((el) => el.querySelector("a[href],button,input"));
+    const opacity = (el: Element) => {
+      let o = 1;
+      for (let a: Element | null = el; a; a = a.parentElement) o *= Number(getComputedStyle(a).opacity);
+      return o;
+    };
+    const frame = () => new Promise((r) => requestAnimationFrame(() => r(null)));
+    const bad: string[] = [];
+    const visited: HTMLElement[] = [];
+    for (const [i, rise] of rises.entries()) {
+      const target = rise.querySelector<HTMLElement>("a[href],button,input")!;
+      target.focus();
+      visited.push(target);
+      await frame();
+      for (const [j, v] of visited.entries()) if (opacity(v) < 0.99) bad.push(`${i}번째 초점 때 ${j}번째 칸 ${opacity(v).toFixed(2)}`);
+    }
+    // hero 밖으로 바로 나감 — 지나온 칸이 다시 흐려지지 않아야 함
+    document.querySelector<HTMLElement>("header a[href]")!.focus();
+    await frame();
+    for (const [j, v] of visited.entries()) if (opacity(v) < 0.99) bad.push(`hero 밖으로 나간 뒤 ${j}번째 칸 ${opacity(v).toFixed(2)}`);
+    return { count: rises.length, at: Math.round(performance.now()), bad };
+  });
+  expect(log.count).toBeGreaterThanOrEqual(2);
+  expect(log.bad).toEqual([]);
+});
+
+test("홈 첫 장 — 초점이 없으면 로드 모션은 그대로", async ({ page }) => {
+  await page.goto("/", { waitUntil: "domcontentloaded" });
+  const running = () => page.evaluate(() => document.getAnimations().filter((a) => (a as CSSAnimation).animationName === "hp-rise" && a.playState === "running").length);
+  await expect.poll(running, { intervals: [10] }).toBeGreaterThan(0);
+});
