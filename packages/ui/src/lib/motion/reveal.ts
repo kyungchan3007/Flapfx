@@ -5,7 +5,12 @@
 export function revealUnlessFocused(root: HTMLElement, start: () => Animation[]): () => void {
   if (root.contains(document.activeElement)) return () => undefined;
   const animations = start();
-  const finish = () => animations.forEach((a) => a.finish());
+  // 키보드로 온 초점(:focus-visible)만 바로 끝냄 — 마우스로 누를 때 생긴 초점에 끝내면 누르는 도중 링크가 움직여 다른 줄에서 떼어짐 (작업 0459)
+  const finish = (e: Event) => {
+    const target = e.target as Partial<Element> | null;
+    if (target?.matches && !target.matches(":focus-visible")) return;
+    animations.forEach((a) => a.finish());
+  };
   root.addEventListener("focusin", finish);
   return () => root.removeEventListener("focusin", finish);
 }
