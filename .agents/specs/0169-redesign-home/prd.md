@@ -1,6 +1,6 @@
 # PRD — 무엇을 · 왜 (0169 홈)
 
-> 요청 원문: [request.md](request.md) · 디자인 변경 전체 목표 · 공통 요구사항: [0168 prd](../0168-redesign-foundation/prd.md) · 기준 디자인: [design-plan.md](design-plan.md) · Figma 화면 설명: [figma-spec.md](figma-spec.md) "01. 홈 · 데스크톱" · "01-M. 홈 · 모바일" · 캡처 `/Users/chan/Documents/develop/harness-auto-web/.tmp/design-c/figma/01-home-desktop.png` · `01-home-mobile.png` · 시안 HTML `/Users/chan/Documents/develop/harness-auto-web/.tmp/design-c/poster.tpl.html`
+> 요청 원문: [request.md](request.md) · 디자인 변경 전체 목표 · 공통 요구사항: [0168 prd](../0168-redesign-foundation/prd.md) · 기준 디자인: [design-plan.md](design-plan.md) · Figma 화면 설명: [figma-spec.md](figma-spec.md) "01. 홈 · 데스크톱" · "01-M. 홈 · 모바일" · 캡처 `.tmp/design-c/figma/01-home-desktop.png` · `01-home-mobile.png` · 시안 HTML `.tmp/design-c/poster.tpl.html`
 
 ## 문제
 - 지금 홈은 "오늘 달러" 하나를 크게 보여 주고 아래로 여러 장면이 이어진다. 사용자는 "여행 타이밍이 가장 위로" · "그래프를 따라 나는 비행기" · "울트라마린 띠 위의 지구" 배치로 합의했다 (figma-spec.md 01 · SR-HOME-01).

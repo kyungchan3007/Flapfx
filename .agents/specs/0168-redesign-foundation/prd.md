@@ -1,6 +1,6 @@
 # PRD — 무엇을 · 왜 (디자인 변경 전체 + 이 작업의 범위)
 
-> 요청 원문: [request.md](request.md) · 기준 디자인: [design-plan.md](design-plan.md) · Figma https://www.figma.com/design/ssKUqcVolukUjz3paXjxg2 (화면별 설명 정리: `figma-spec.md`)
+> 요청 원문: [request.md](request.md) · 기준 디자인: [design-plan.md](design-plan.md) · 피그마 파일(키 생략) (화면별 설명 정리: `figma-spec.md`)
 
 ## 문제
 - 지금 사이트는 검정 바탕 · 회색 글자 · 오로라 포인트라 "ERP 디자인 같다"는 평을 받았다 (사용자). 사이트를 처음 보는 사람이 무엇을 하는 곳인지 바로 알 수 있어야 한다.

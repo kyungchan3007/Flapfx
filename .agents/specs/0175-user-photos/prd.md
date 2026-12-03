@@ -1,6 +1,6 @@
 # PRD — 무엇을 · 왜 (0175 화면별 사진)
 
-> 요청 원문: [request.md](request.md) · 사용자가 확인한 초안: `/Users/chan/Documents/develop/harness-auto-web/.tmp/user-photos/draft.html` (사진: 같은 폴더 `*.webp`)
+> 요청 원문: [request.md](request.md) · 사용자가 확인한 초안: `.tmp/user-photos/draft.html` (사진: 같은 폴더 `*.webp`)
 
 ## 문제
 - 사용자가 사이트에 쓸 사진 5장을 직접 만들어 왔고, 초안을 보고 "좋아"라고 확인했다. 지금 각 화면 맨 위는 글자뿐이라 여행 사이트의 느낌이 약하다.

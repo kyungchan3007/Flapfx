@@ -24,7 +24,7 @@
 - 지금 운영: `.tmp/0399-ticker/now-1440.png`
 - 고친 모습: `.tmp/0399-ticker/after-1440.png` · 모바일 `.tmp/0399-ticker/after-390.png`
 - 설명 패널: `.tmp/0399-ticker/spec-panel.png`
-- 피그마: Flapfx 포트폴리오 › 🚧 작업 중 › ✏️ 수정 "HOME-01 · 환율 띠 시안 (2026-11-27)" — https://www.figma.com/design/ssKUqcVolukUjz3paXjxg2/?node-id=194-2
+- 피그마: Flapfx 포트폴리오 › 🚧 작업 중 › ✏️ 수정 "HOME-01 · 환율 띠 시안 (2026-11-27)"
 
 ## 무엇을
 - 홈 hero 캐러셀 맨 아래(알약 · ‹ › 아래)에 높이 52px(모바일 44px) 띠를 **더한다**. 지금 화면에서 빼거나 옮기는 것은 없다(모션은 추가만).

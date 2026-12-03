@@ -1,3 +1,3 @@
 # 요청 원문
 
-- "https://www.figma.com/design/ssKUqcVolukUjz3paXjxg2/Flapfx?node-id=43-6&p=f&t=… 이건데" (공유 추적 값 t 는 적지 않음)
+- "피그마 파일(키 생략) · 포트폴리오 첫 프레임 주소 이건데" (공유 추적 값 t 는 적지 않음)

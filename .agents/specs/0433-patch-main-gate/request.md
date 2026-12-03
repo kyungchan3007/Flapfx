@@ -40,4 +40,4 @@ Quick · 버그 수정 · 계약 변경 없음 · 보호 파일 없음
 
 ## 함께 온 전달문 (12-02 17:36Z 그대로)
 
-새 작업서 큐에 넣음: 패치(버그) main gate e2e 실패 3가지 (#553 막힘). 작업서 /Users/chan/Documents/develop/harness-auto-web/.tmp/patch-main-gate-1203/task.md · develop PR gate 통과 뒤 알려 주세요.
+새 작업서 큐에 넣음: 패치(버그) main gate e2e 실패 3가지 (#553 막힘). 작업서 .tmp/patch-main-gate-1203/task.md · develop PR gate 통과 뒤 알려 주세요.

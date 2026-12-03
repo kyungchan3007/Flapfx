@@ -1,6 +1,6 @@
 # PRD — 무엇을 · 왜 (0170 나머지 화면)
 
-> 요청 원문: [request.md](request.md) · 디자인 변경 전체 목표 · 공통 요구사항: [0168 prd](../0168-redesign-foundation/prd.md) · 홈 결정: [0169 prd](../0169-redesign-home/prd.md) · Figma 화면 설명: [figma-spec.md](figma-spec.md) 02 ~ 08 · 캡처 `/Users/chan/Documents/develop/harness-auto-web/.tmp/design-c/figma/02-currency-desktop.png` ~ `08-about-desktop.png`
+> 요청 원문: [request.md](request.md) · 디자인 변경 전체 목표 · 공통 요구사항: [0168 prd](../0168-redesign-foundation/prd.md) · 홈 결정: [0169 prd](../0169-redesign-home/prd.md) · Figma 화면 설명: [figma-spec.md](figma-spec.md) 02 ~ 08 · 캡처 `.tmp/design-c/figma/02-currency-desktop.png` ~ `08-about-desktop.png`
 
 ## 문제
 0168 로 모든 화면이 새 색 · 글꼴을 입었지만 배치는 예전 그대로다 (일부 화면은 울트라마린 전면 · 테두리 카드 반복). Figma 02 ~ 08 의 배치로 바꾼다.

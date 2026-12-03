@@ -2,7 +2,7 @@
 
 ## 무엇을 · 왜
 - /geo 는 시안 B(막대 · 카드 2열), /log 는 시안 A(흰 카드 하나로)로 바꾼다 (#253 · 사용자 선택).
-- 시안: /Users/chan/Documents/develop/harness-auto-web/.tmp/drafts-0214/geo-B.html · log-A.html (+ 캡처) — 배치 · 크기 · 문구를 그대로 따름.
+- 시안: .tmp/drafts-0214/geo-B.html · log-A.html (+ 캡처) — 배치 · 크기 · 문구를 그대로 따름.
 - /geo
   - 맨 위 "이름 바꾼 날 전후 비교"(#245)와 수치 카드 4개는 그대로.
   - 그 아래 표 6~7개를 같은 크기 카드 5장(넓은 화면 2열 · 휴대폰 1열)으로 바꾼다.

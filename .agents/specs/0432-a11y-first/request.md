@@ -55,4 +55,4 @@ Quick · 화면 수정 (파일 4개 · 계약 변경 없음) · 보호 파일 �
 
 ## 함께 온 전달문 (12-02 15:06Z 그대로)
 
-작업 0432 큐에 넣었습니다: 접근성 1차 자동 점검 위반 수정(환율 띠 제외). 작업서 /Users/chan/Documents/develop/harness-auto-web/.tmp/a11y-1st/task.md · 시안 같은 폴더 board-1-card.png · board-4-route.png · 이슈 #551
+작업 0432 큐에 넣었습니다: 접근성 1차 자동 점검 위반 수정(환율 띠 제외). 작업서 .tmp/a11y-1st/task.md · 시안 같은 폴더 board-1-card.png · board-4-route.png · 이슈 #551
