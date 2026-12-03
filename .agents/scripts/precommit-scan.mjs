@@ -7,7 +7,7 @@ import { realpathSync } from "node:fs";
 import { basename } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findRawColors } from "./raw-color.mjs";
-import { structureProblems } from "./structure-rules.mjs";
+import { barrelWarnings, structureProblems } from "./structure-rules.mjs";
 
 export const ALLOW_MARK = "precommit-allow";
 
@@ -53,6 +53,7 @@ function main() {
     if (text.includes("\0")) continue; // 그림 · 글꼴 같은 이진 파일
     for (const f of scan(text, path)) problems.push(`${f.path}:${f.line}: ${f.kind}`);
     for (const why of structureProblems(path, text)) problems.push(`${path}: ${why}`);
+    for (const note of barrelWarnings(path, text)) console.warn(`(경고) ${path}: ${note}`);
     for (const f of findRawColors(text, path)) problems.push(`${f.path}:${f.line}: 색 값 ${f.value} — packages/ui/src/tokens.css 의 토큰을 쓰세요`);
   }
   if (problems.length === 0) return;
