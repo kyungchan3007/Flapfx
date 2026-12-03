@@ -1,0 +1,37 @@
+# 0450 공개 저장소 정리 (Quick · 문서만)
+
+요청: [request.md](request.md)
+
+## 할 일
+1. 지원 회사 이름: 0369 request `apply-whitecube-1125` → `apply-company-1125`
+2. 열람 추적 원문: 0326 request 13 · 38행 뒷부분 → "(공개 저장소라 일부 가림 · 12-03 사용자 결정)" · 앞부분 그대로
+3. 내 PC 경로: `/Users/chan/Documents/develop/harness-auto-web/` → 저장소 기준 상대 경로 · 이력서 폴더 경로 → "(로컬 이력서 폴더)/파일 이름" · 14개 파일
+
+## 파일 계획
+.agents/specs/0326-admin-token-gate/request.md
+.agents/specs/0369-welcome-per-token/request.md
+.agents/specs/0168-redesign-foundation/**
+.agents/specs/0169-redesign-home/**
+.agents/specs/0170-redesign-pages/**
+.agents/specs/0175-user-photos/**
+.agents/specs/0214-design-geo-log/**
+.agents/specs/0248-unslop-prices-currency/**
+.agents/specs/0249-unslop-others/**
+.agents/specs/0405-readme-renew/**
+.agents/specs/0407-error-screens/**
+.agents/specs/0432-a11y-first/**
+.agents/specs/0433-patch-main-gate/**
+.agents/specs/0450-public-cleanup/**
+.agents/orchestration/TASKS.md
+
+## 계획 밖 변경 이유
+- 공개 저장소 개인정보 · 오해 소지 가림 (사용자 결정 12-03) · AGENTS.md 규칙 2 "요청 원문 고정"의 예외
+
+## 그대로 둔 것
+- `/Users/me/notes.md`(harness.test.mjs): 밖 쓰기 차단 테스트용 가짜 경로
+- `~/.claude/projects/.../memory/` 류(0001 · 0069 · outside-guard.mjs · HANDOFF.md): 사용자 이름 없는 일반 경로
+- HANDOFF.md `~/Documents/develop/harness-lab`: 사용자 이름 없음 · lead 범위 밖 파일
+
+## 확인
+- `git grep -ni whitecube` · `git grep -nE "추적 하는거지|추적하는거지"` · `git grep -n "/Users/chan"` 모두 0 (lead 확인)
+- 새 테스트 없음(문서만) · gate
