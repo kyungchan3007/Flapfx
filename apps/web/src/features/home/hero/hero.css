@@ -235,6 +235,10 @@
 .hp-rise[data-i="3"] {
   animation-delay: 0.21s;
 }
+/* 초점이 오면 바로 보임 (작업 0442) — animation:none 은 초점이 나갈 때 처음부터 다시 돌아, 지연을 음수로 당겨 끝 상태로 */
+.hp-rise:focus-within {
+  animation-delay: -10s;
+}
 @keyframes hp-rise {
   from {
     opacity: 0;
