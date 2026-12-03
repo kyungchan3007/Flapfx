@@ -52,3 +52,4 @@
 - hero 로드 모션: CSS 규칙(첫 시도 · 초점이 나가면 되감김) 대신 home/hero/ask/use-finish-on-focus.ts 훅이 초점 오면 CSS 애니메이션 finish · ac06f4c6
 - 0441 과 같은 폴더(home/hero/ask) · hero-ask.tsx import 줄 겹침 → 0441 먼저 머지 뒤 0442 를 develop 위로 맞추며 해결(lead)
 - 남는 경우(lead 받음): 스크립트 붙기 전 0.15초 안에 두 번 Tab 하면 떠난 칸이 모션 중간으로 돌아감 · 지금 초점 받은 칸은 늘 투명도 1 · 요구(초점 받은 요소가 보임)는 충족 · 막으려면 입력칸 · 칩 모션 모양을 바꿔야 해 하지 않음
+- develop 위로 맞춤(0441 머지 뒤): 작업 보드 · e2e 연결표(focus-reveal · home-placeholder 둘 다) 충돌을 합쳐 풂 · 0441 훅이 지워져 hero-ask.tsx 코드 충돌 없음 · apps/web tsc --noEmit 통과(lead)
