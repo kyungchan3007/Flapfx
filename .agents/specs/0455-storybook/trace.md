@@ -13,8 +13,11 @@
 | 7 | test | PR 2 4fbaf937 확인 통과 | node 248 · turbo 18/18 · 스토리 91/91 · lockfile 0 · 테마 사이트와 같음 |
 | 8 | lead | PR 3 층 표에 스토리북 테마 파일 더함(test 지적) | 운영 globals.css · 글꼴만 바뀐 PR 에서 운영 스토리 검사가 빠지는 틈 |
 | 9 | test | PR 3 137bf230 로컬 통과 | scripts 256 · turbo 18/18 · 39초(ui 19 · web 15 · admin 5) · 폭 적용 · 일부러 위반 해당 폭만 FAIL |
+| 10 | lead | PR 4: 팀 틀 옛 문구(fast-forward)도 고침 · geo · data 같은 날 반영 예외 보충 | team.md 와 어긋남 · 반영 절차 문서 맞추기 범위 |
+| 11 | test | PR 4 ceff9320 확인 통과 | main 모의(storybook/ 없음): scripts 247 · 0455 9건 건너뜀 · 부품 검증 건너뜀 · no-raw-color 도 건너뛰게 고침 |
 
 ## 허점
+- PR 1 의 색 전체 검사 · 하네스 스토리북 항목이 storybook/ 없는 main 에서 실패하는 것을 PR 4 에서야 발견 · main 반영 전이라 영향 없음
 - 어드민 찾기 버튼 e2e 는 로컬 미실행 · admin push 에서 돎
 - 옆 패널 기존 e2e 는 바꾼 spec 이 아니라 로컬 미실행 · main PR CI 에서 돎
 
