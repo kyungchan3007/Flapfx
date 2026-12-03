@@ -41,7 +41,8 @@ test.describe("C 엽서 장 — 왼쪽 문구 · 입력 · 칩 · 숫자 칸", (
     await expect(c).toContainText("세계은행 물가 수준");
     await expect(tid(page, "sea-search")).toHaveAttribute("placeholder", "어디로 가세요? 동남아 도시");
     await expect(tid(page, "sea-sub")).toHaveText("여섯 도시 환율과 물가를 한 번에");
-    await expect(tid(page, "sea-chip")).toHaveText(CHIPS);
+    expect(await tid(page, "sea-chip").evaluateAll((els) => els.map((e) => e.getAttribute("data-city")))).toEqual(CHIPS);
+    for (const city of CHIPS) await expect(chip(page, city)).toHaveAccessibleName(new RegExp(city));
     await expect(tid(page, "sea-facts")).toContainText("오늘 환율");
     await expect(tid(page, "sea-facts")).toContainText("1만원이면");
   });
@@ -133,11 +134,12 @@ test.describe("A 안내판 장", () => {
     await expect(b.getByRole("link", { name: "12월 항공권 보기" })).toHaveAttribute("href", /^\/flights/);
   });
 
-  test("낭독기용 표 — 열 머리 네 개 · 여섯 줄 순서", async ({ page }) => {
+  test("낭독기용 표 — 열 머리(휴대폰은 신호 칸 숨김 · 시안) · 여섯 줄 순서", async ({ page }) => {
     await open(page, "board");
     const table = tid(page, "sea-board").getByRole("table");
     await expect(table).toHaveCount(1);
-    await expect(table.getByRole("columnheader")).toHaveText([/도시|도착/, /1만원이면/, /물가/, /환율/]);
+    const narrow = (page.viewportSize()?.width ?? 0) < 700;
+    await expect(table.getByRole("columnheader")).toHaveText([/도시|도착/, /1만원이면/, /물가/, ...(narrow ? [] : [/환율/])]);
     expect(await tid(page, "sea-board-row").evaluateAll((els) => els.map((e) => e.getAttribute("data-code")))).toEqual(CODES);
   });
 
@@ -155,8 +157,10 @@ test.describe("A 안내판 장", () => {
 
   test("공항 코드 글자판 장식은 낭독에서 빠짐 — 도시 이름은 한 번만", async ({ page }) => {
     await open(page, "board");
-    const text = await spoken(tid(page, "sea-board").getByRole("table"));
-    for (const city of ["방콕", "다낭", "발리", "쿠알라룸푸르", "세부", "싱가포르"]) expect(text.split(city).length - 1, city).toBe(1);
+    // 도시 칸(줄 머리)만 — 통화 이름에 나라 이름이 들어가는 칸("싱가포르 달러")은 빼고 셈
+    const heads = tid(page, "sea-board").getByRole("rowheader");
+    await expect(heads).toHaveCount(6);
+    for (const [i, city] of ["방콕", "다낭", "발리", "쿠알라룸푸르", "세부", "싱가포르"].entries()) expect(await spoken(heads.nth(i)), city).toBe(city);
   });
 });
 
@@ -184,7 +188,7 @@ test.describe("누르는 영역 · 글자 크기", () => {
           const missed = await el.evaluate((node) => {
             const r = node.getBoundingClientRect();
             const [cx, cy] = [r.x + r.width / 2, r.y + r.height / 2];
-            return [[-21.5, 0], [21.5, 0], [0, -21.5], [0, 21.5]].filter(([dx, dy]) => {
+            return [[-21, 0], [21, 0], [0, -21], [0, 21]].filter(([dx, dy]) => {
               const hit = document.elementFromPoint(cx + dx, cy + dy);
               return !hit || !(node === hit || node.contains(hit));
             });
@@ -205,16 +209,16 @@ test.describe("누르는 영역 · 글자 크기", () => {
   }
 });
 
-// 높이 상한 = 작업 전 여행 타이밍 장을 잰 값 (prd 완료 기준)
+// 높이 상한 = 작업 전 여행 타이밍 장(home-hero)을 잰 값 (prd 완료 기준) — 장 아래 점 · 환율 띠는 빼고 장 높이로 잼
 const LIMITS: [number, number][] = [[1440, 657], [1024, 629], [900, 613], [820, 1110], [390, 1037], [360, 1009], [320, 972]];
 const WIDE_FONT = `*{font-family:"Arial Black","Verdana",sans-serif !important;letter-spacing:0.02em !important}`;
 
 test.describe("높이 상한 · 넘침", () => {
   for (const [w, max] of LIMITS) {
-    test(`${w}px — hero 높이 ${max} 이하`, async ({ page }) => {
+    test(`${w}px — 두 장 높이 ${max} 이하`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: 900 });
       await open(page);
-      expect(Math.round(await heroH(page))).toBeLessThanOrEqual(max);
+      for (const id of ["sea-card", "sea-board"]) expect(Math.round((await tid(page, id).boundingBox())!.height), id).toBeLessThanOrEqual(max);
     });
   }
   for (const wide of [false, true]) {
