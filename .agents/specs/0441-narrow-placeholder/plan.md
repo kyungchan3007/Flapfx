@@ -23,6 +23,7 @@
 ## 계획 밖 변경 이유
 
 ## 계획과 달라진 점
+- 사용자 결정(10:05): 폭 따라 바꾸는 훅 없앰 · 모든 폭 고정 짧은 문구 · 동남아 장 "동남아 도시 검색" · 기본 hero "도시 · 나라 검색" · aria-label 도 같은 문구 · 깜빡임 없음 → home/hero/ask/use-fit-placeholder.ts 지움
 - CSS 로는 placeholder 글을 바꿀 수 없어 훅(home/hero/use-fit-placeholder.ts)이 글이 실제로 잘릴 때만 짧은 문구로 바꿈(container query 대신 · builder 알림 · lead 받음)
 - 훅 자리: apps/web/src/features/home/hero/ask/use-fit-placeholder.ts · 쓰는 곳은 두 hero 모두 같은 HeroAsk(use-hero-ask) 하나라 shared/ 대신 hero 하위 폴더 · role-boundary(폴더당 훅 4개) 때문에 옮김 · 첫 그림에서 긴 문구 → 짧은 문구로 바뀌는 깜빡임이 보이는지 test 확인
 
