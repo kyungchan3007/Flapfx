@@ -23,7 +23,10 @@
 - .agents/orchestration/TASKS.md
 
 ## 같은 패턴 목록
-<!-- builder 가 채움 -->
+`useReducedMotion` 값이 첫 그림(JSX)에 들어가는 곳 (lead 17곳 중 · 고치지 않음)
+- `apps/web/src/features/home/blackfriday/use-bf-receipt.ts`: 줄이기면 첫 그림부터 마지막 영수증을 돌려줌(내용이 서버와 다름) · 지금 `BfHero` 를 그리는 화면이 없어 드러나지 않음
+- `packages/ui/src/hooks/flap/use-flap-once.ts`(`useFlapPlay` → `FlapBoard`): `data-played` 속성만 서버와 다름(글자는 같음) · 쓰는 곳 항공권 화면 · /design
+- 확인했지만 해당 없음: `use-price-route`(`armed` 가 JSX 로 가지만 첫 그림의 글 · 클래스는 같음) · `use-rate-ticker` · `use-destinations-pill` · `use-chart-timeline`(서버 값과 같은 첫 그림) · `use-count-up`(직전 값 `from` 은 화면 안에서 옮겨 온 때만) · `use-tracked-count` · 나머지는 효과 · 이벤트 안에서만
 
 ## 확인 (test)
 - 새 e2e: 움직임 줄이기 컨텍스트로 홈 열기 → 콘솔 오류 0 · 자동 넘김 꺼짐 · 단추 이름 · 높이 변화 없음 · 움직임 켜짐 · 다른 페이지 그대로 · gate
