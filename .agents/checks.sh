@@ -151,6 +151,19 @@ if [ "$WITH_LONG" = "1" ]; then
   fi
 fi
 
+# 부품 검증 (작업 0455 · #550) — develop 대상 PR 에서 바뀐 층의 스토리북만: 렌더 · play · 접근성 · 폭별 (크롬 하나)
+#   고르기가 실패하면 안전하게 셋 다 · storybook/ 은 따로 설치(npm ci) · 크롬이 없으면 여기서만 받음
+if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ -d storybook ]; then
+  LAYERS=$(node .agents/scripts/storybook-select.mjs) || LAYERS="ui web admin"
+  if [ -z "$LAYERS" ]; then
+    echo ""; echo "▶ 부품 검증 없음 — 바뀐 층 없음 (대상 develop 만)"
+  elif [ "$pre_fail" -ne 0 ]; then
+    echo ""; echo "▶ 부품 검증 건너뜀 — 작업 기록 · 보호 파일 검사가 실패해 긴 단계를 돌리지 않음"
+  else
+    run "부품 검증 ($LAYERS)" bash -c '(cd storybook && npm ci && npx playwright install --with-deps chromium) && node scripts/storybook.mjs test "$@"' _ $LAYERS
+  fi
+fi
+
 # 디자인 PR 판정 한 줄 (작업 0246)
 if [ "$DESIGN" = "1" ]; then echo ""; echo "디자인 PR: 예 · 디자인 테스트 실패 ${DESIGN_FAILS}개(막지 않음) — 목록은 docs/design-tests-pending.md 에 쌓기"; fi
 

@@ -74,6 +74,8 @@
 - test: PR 마다 루트 lockfile 0 · 렌더 · a11y · play · 캡처 · (PR 3) 바뀐 층에서만 도는지 · gate
 
 ## 계획과 달라진 점
+- PR 3: 폭별은 층 · 폭마다 vitest 를 한 번씩(`VITE_STORY_WIDTH` → preview 의 처음 화면 폭) · ui 4 · web 4 · admin 2 번 · 설정은 한 곳 유지
+- PR 3: 실행은 `scripts/storybook.mjs test`(게이트 · `npm run storybook:test` 가 같이 씀) · workflow 는 npm 캐시에 storybook lockfile 만 더함
 - 바닥 고정 환율 띠 기본 스토리만 axe `color-contrast` 하나를 끔(다른 규칙은 계속 막음): 색 대비는 #551 에 있는 항목 · 색은 시안 먼저(사용자 결정) (lead 결정)
 - 설치 판: storybook 11.0.2 · vite 8 · vitest 5.0.5 · playwright 1.64.1 (크롬 헤드리스) · 부품이 쓰는 @base-ui/react · motion · country-flag-icons 도 storybook/ 에 설치(한 벌만 쓰게 dedupe)
 - 글꼴: IBM Plex Sans KR 은 @fontsource(사이트는 next/font) · Pretendard 는 apps/web 의 css · public/fonts 를 그대로 읽음
