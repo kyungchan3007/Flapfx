@@ -3,7 +3,7 @@ import { IBM_Plex_Sans_KR } from "next/font/google";
 import { NAVER_SITE_VERIFICATION, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/shared/site";
 import { AnalyticsScript } from "@/shared/seo/analytics-script";
 import { verificationOther } from "@/shared/seo/verification";
-import { heroScript } from "@/features/home/blackfriday/bf-period";
+import { heroScript } from "@/features/home/dec-sea/sea-period";
 import { outageActive } from "@/shared/outage/outage";
 import { OutageNotice } from "@/shared/outage/outage-notice";
 import { FixedTicker } from "@/shared/ticker/fixed-ticker";
@@ -39,7 +39,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
   const items = tickerItems(latest.ok ? latest.data.rates : [], signals.ok ? signals.data.signals : []);
   return (
     <html lang="ko" data-surface="light" className={sans.variable} suppressHydrationWarning>
-      {/* 블랙프라이데이 기간(작업 0381) — 첫 그림 전에 지금 시각으로 html 의 data-hero(bf | default)를 정함 · 홈의 두 hero 중 하나만 보이게 (깜빡임 없음) */}
+      {/* 12월 동남아 기간(작업 0436) — 첫 그림 전에 지금 시각으로 html 의 data-hero(sea | default)를 정함 · 기간 뒤에는 홈 캐러셀이 한 장만 (깜빡임 없음) */}
       <head>
         <script dangerouslySetInnerHTML={{ __html: heroScript() }} />
       </head>
