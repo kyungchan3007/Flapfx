@@ -1,5 +1,5 @@
 // PreToolUse 훅 — 에이전트가 git 훅을 건너뛰는 명령을 막는다 (exit 2 = 차단 · 작업 0451). 사람이 터미널에서 치는 것은 막지 않음
-//   막음: git commit --no-verify · -n · git push --no-verify · HUSKY=0
+//   막음: git commit --no-verify · -n · git push --no-verify · HUSKY=0 · core.hooksPath 설정 · 해제(작업 0452 · 읽기는 통과)
 //   훅 스스로 고장 나면 통과시킨다 — 훅 때문에 일이 멈추지 않게
 import { realpathSync } from "node:fs";
 import { basename } from "node:path";
@@ -28,6 +28,15 @@ function skips(sub, args) {
   return false;
 }
 
+/** git config 인자가 core.hooksPath 를 바꾸는지 — 읽기(--get · 값 없음)는 아님 */
+function changesHooksPath(args) {
+  const at = args.findIndex((a) => /^core\.hookspath$/i.test(a));
+  if (at < 0) return false;
+  if (args.some((a) => /^(?:--get(?:-all|-regexp)?|get|--list|-l)$/.test(a))) return false;
+  if (args.some((a) => /^(?:--unset(?:-all)?|unset|set|--add|--replace-all)$/.test(a))) return true;
+  return args.slice(at + 1).some((a) => !a.startsWith("-") && !/^\d?>/.test(a));
+}
+
 /** @returns {string|null} 막는 이유 · null 이면 통과 */
 export function decideBypass(event) {
   if (event.tool_name !== "Bash") return null;
@@ -47,6 +56,7 @@ export function decideBypass(event) {
       i += GLOBAL_WITH_VALUE.has(w[i]) ? 2 : 1;
     }
     const sub = w[i];
+    if (sub === "config" && changesHooksPath(w.slice(i + 1))) return "core.hooksPath 를 바꾸면 git 훅이 꺼집니다";
     if ((sub === "commit" || sub === "push") && skips(sub, w.slice(i + 1))) return `git ${sub} 에서 훅 건너뛰기(--no-verify${sub === "commit" ? " · -n" : ""})`;
   }
   return null;
