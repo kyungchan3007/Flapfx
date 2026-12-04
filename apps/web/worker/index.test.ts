@@ -21,7 +21,7 @@ describe("사이트 Worker (작업 0189)", () => {
     const res = await worker.fetch(new Request("https://flapfx.com/bff/fx/latest"), s.env, s.ctx);
     expect(res.status).toBe(200);
     expect(s.api).toHaveBeenCalledTimes(1);
-    expect(new URL(s.api.mock.calls[0]![0].url).pathname).toBe("/fx/latest");
+    expect(new URL(s.api.mock.calls[0]![0].url).pathname).toBe("/v1/fx/latest");
     expect(s.assets).not.toHaveBeenCalled();
   });
 

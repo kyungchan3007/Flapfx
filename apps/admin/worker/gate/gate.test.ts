@@ -24,7 +24,7 @@ async function setup(opts: { env?: Partial<Env>; apiFails?: boolean } = {}) {
   const calls: Request[] = [];
   const api = vi.fn(async (r: Request) => {
     calls.push(r.clone());
-    if (opts.apiFails && new URL(r.url).pathname === "/admin-visits") throw new Error("api down");
+    if (opts.apiFails && new URL(r.url).pathname.endsWith("/admin-visits")) throw new Error("api down");
     return Response.json({ ok: true });
   });
   const env = { ASSETS: { fetch: assets }, API: { fetch: api }, ...(await gateEnv()), ...opts.env } as Env;
@@ -37,7 +37,7 @@ async function setup(opts: { env?: Partial<Env>; apiFails?: boolean } = {}) {
   };
   const visits = async () => {
     const out: { method: string; key: string | null; body: unknown; cookie: string | null }[] = [];
-    for (const r of calls) if (new URL(r.url).pathname === "/admin-visits") out.push({ method: r.method, key: r.headers.get("x-admin-key"), body: r.method === "POST" ? await r.clone().json().catch(() => null) : null, cookie: r.headers.get("cookie") });
+    for (const r of calls) if (new URL(r.url).pathname.endsWith("/admin-visits")) out.push({ method: r.method, key: r.headers.get("x-admin-key"), body: r.method === "POST" ? await r.clone().json().catch(() => null) : null, cookie: r.headers.get("cookie") });
     return out.filter((v) => v.method === "POST");
   };
   return { env, assets, api, call, visits, calls };
@@ -233,7 +233,7 @@ describe("/bff/* — 쿠키 없으면 401 (작업 0326)", () => {
     expect(res.status).toBe(200);
     expect(s.api).toHaveBeenCalledTimes(1);
     const sent = s.calls[0]!;
-    expect(new URL(sent.url).pathname).toBe("/geo");
+    expect(new URL(sent.url).pathname).toBe("/v1/geo");
     expect(sent.headers.get("x-admin-key")).toBe(API_KEY);
     expect(sent.headers.get("cookie")).toBeNull();
   });

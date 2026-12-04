@@ -134,4 +134,4 @@ jobs:
       - name: 배포 확인
         if: steps.changed.outputs.go == 'true'
         run: |
-          curl -fsS --retry 5 --retry-delay 3 https://tripfx-api.developfff.workers.dev/health | tee -a "$GITHUB_STEP_SUMMARY"
+          curl -fsS --retry 5 --retry-delay 3 https://tripfx-api.developfff.workers.dev/v1/health | tee -a "$GITHUB_STEP_SUMMARY"
