@@ -95,6 +95,21 @@
 - 기술 이유("연결 실패" · "HTTP 500" · "응답 모양이 다름: …")는 화면에 쓰지 않고 빌드 로그(`logFetchFailure`)에만. 화면 오류(3번)의 이유는 브라우저 console 에만.
 - 안내판은 공통 부품 `@hav/ui/feedback/error-board` (`ErrorBoard`) (1 · 3 · 6번) · 글 · 링크는 `apps/web/src/shared/errors/` · 화면은 `apps/web/src/app/{not-found,error,global-error}.tsx` · `apps/admin/src/app/not-found.tsx`.
 
+## API 버전 · 문서 (2026-12-04 · 작업 0474 · #611)
+
+- 주소는 `/v1/*` · 버전 없는 옛 주소도 같은 처리로 답함 (부르는 쪽을 옮기고 배포가 끝난 뒤 따로 끔)
+- 문서는 `/v1/openapi.json` — 슬라이스의 `createRoute` 정의에서 자동 생성 · 입력 검사와 같은 zod 스키마 · 응답 스키마는 `packages/shared/src/contracts`
+- 버전(`@hav/api`)은 Changesets 로 · 응답 머리글 `x-api-version`
+
+| 변경 | 버전 | 왜 |
+| --- | --- | --- |
+| 응답에 필드 추가 | minor | 기존 앱은 새 필드 무시, 안 깨짐 |
+| 선택 파라미터 추가 | minor | 안 쓰면 그만 |
+| 필드 이름 변경 / 삭제 | major | 그 필드 쓰던 앱 깨짐 |
+| 필수 파라미터 추가 | major | 안 보내던 앱이 에러 남 |
+- patch: 요청 · 응답 모양 그대로 · 안에서만 고침
+- major 는 /v2 를 새로 열고 /v1 을 한동안 함께 둠
+
 ## 저장소 구조
 ```text
 apps/
@@ -144,7 +159,7 @@ turbo.json                       작업 그래프 (build · lint · typecheck ·
 | 규칙 | 이유 |
 | --- | --- |
 | Rails식 컨트롤러 파일을 따로 만들지 않음 — 경로 옆에 핸들러를 바로 씀 (필요하면 `hono/factory` 의 `createHandlers`) | 분리하면 경로 파라미터 타입 추론이 깨짐 |
-| 슬라이스마다 `Hono` 인스턴스 → `index.ts` 에서 `app.route('/경로', 슬라이스)` | 공식 권장 큰 앱 구조 |
+| 슬라이스마다 `documented(...)` 로 만든 Hono 앱(`OpenAPIHono`) → `index.ts` 에서 `/v1` 한 벌로 묶음 | 공식 권장 큰 앱 구조 |
 | 요청 · 응답 모양은 `@hav/shared` zod 스키마 한 곳 · API 는 `validate()` 로 요청 검사 · 실패는 `ApiError` 한 모양 400 | 사용자 확인: "api는 zod 사용하도록 지저분한거 싫으니까" (작업 0033) |
 | `apps/web` 은 빌드 때 fetch 로 부르고 **같은 zod 스키마로 응답을 검사** — 실패해도 빌드는 성공 · 화면은 "자료 없음" (Hono RPC `hc` 는 쓰지 않음: 타입만 주고 런타임 검사는 안 해서) | 작업 0035 · 실제 응답에서 원본 오류(짐바브웨 물가 0.0003)를 스키마가 잡음 |
 | HTTP 와 예약 실행을 한 Worker 에: `export default { fetch: app.fetch, scheduled }` | [Cloudflare Hono 가이드](https://developers.cloudflare.com/workers/framework-guides/web-apps/more-web-frameworks/hono/index.md) · [Cron 예제](https://developers.cloudflare.com/workers/examples/cron-trigger/) |

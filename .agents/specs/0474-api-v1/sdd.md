@@ -69,3 +69,6 @@
 
 ## 계획과 달라진 점
 - 12-04 정정: 부르는 쪽 /v1 변경을 이번 범위에서 뺌(위 이유) · 워크플로 · 훅 스크립트 · BFF · 공용 클라이언트 파일 계획에서 뺌
+- `.openapi()` 대신 `documented()`(문서 등록) + 기존 처리 체인: `.openapi()` 는 인증 · 캐시 미들웨어를 입력 검사보다 먼저 돌려 상태 코드(검사 400 → 인증)가 바뀜. 검사 스키마는 `createRoute` 정의의 request 를 그대로 씀
+- changeset 은 넣지 않음: 1.0.0 이 시작 버전
+- `apps/api/src/shared/http/openapi.ts` 새 파일 · 응답 계약이 없던 `/health` · `/fx/ensure-today` 의 문서 스키마는 API 안에 둠

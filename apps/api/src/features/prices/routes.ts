@@ -1,16 +1,18 @@
 // 물가 API — 읽기는 누구나 · 수집은 관리 토큰 · 요청 · 응답 모양은 @hav/shared/prices
-import { LevelsQuery, type PriceCollectResult, type PriceLevels } from "@hav/shared/prices";
-import { Hono } from "hono";
+import { LevelsQuery, PriceCollectResult, PriceLevels } from "@hav/shared/prices";
 import { adminToken } from "../../shared/http/auth";
 import { cached } from "../../db/cache";
-import type { Env } from "../../shared/env";
 import { validate } from "../../shared/http/validate";
 import { collectPriceLevels } from "./collect";
 import { relativeLevels } from "./levels";
 import { allLevels, d1PriceStore } from "./store";
+import { createRoute, documented, invalid, json, unauthorized } from "../../shared/http/openapi";
 
-export const priceRoutes = new Hono<{ Bindings: Env }>()
-  .get("/levels", validate("query", LevelsQuery), cached(), async (c) => {
+const levelsDoc = createRoute({ method: "get", path: "/levels", summary: "나라별 물가 수준", request: { query: LevelsQuery }, responses: { 200: json(PriceLevels), 400: invalid } });
+const collectDoc = createRoute({ method: "post", path: "/collect", summary: "물가 수집 (관리 토큰 · 토큰 설정이 없으면 404)", responses: { 200: json(PriceCollectResult), 401: unauthorized, 404: { description: "관리 토큰 미설정" } } });
+
+export const priceRoutes = documented(levelsDoc, collectDoc)
+  .get("/levels", validate("query", levelsDoc.request.query), cached(), async (c) => {
     const body: PriceLevels = relativeLevels(c.req.valid("query").base, await allLevels(c.env.DB));
     return c.json(body);
   })

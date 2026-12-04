@@ -5,6 +5,6 @@
   "access": "restricted",
   "privatePackages": { "version": true, "tag": false },
   "updateInternalDependencies": "patch",
-  "ignore": ["@hav/admin", "@hav/api"],
+  "ignore": ["@hav/admin"],
   "format": false
 }
