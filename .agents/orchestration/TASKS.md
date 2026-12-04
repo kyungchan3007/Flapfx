@@ -255,3 +255,4 @@
 | 0461 | 접근성 2차 PR 2: 계산기 오류 연결 · 결과 알림 요약 (Quick) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/src/features/import-calc/** | 머지됨 (#590) |
 | 0462 | 접근성 2차 PR 3: 홈 탑승권 빈 구역 · 통화 검색 연결 (Quick) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/src/features/home/hero/** · apps/web/src/features/currencies/search/** | 머지됨 (#591) |
 | 0463 | 패치(버그): 입력칸 걸러내기 · 자동 쉼표 · 검색칸 숫자 막기 (Quick) | builder · dev-builder@hav ∥ test · dev-test@hav | packages/ui/src/lib/input/** · 숫자 칸 · 검색칸 · import-calc | PR #592 (추가 포함) 올림 |
+| 0465 | 12-04 수집 점검 · 동남아 항공권 첫 수집 · 12-02 · 12-03 기록 누락 | data · dev-data@hav | docs/data-health.md | 진행 중 |
