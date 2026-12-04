@@ -50,6 +50,9 @@
 - .agents/orchestration/TASKS.md
 
 ## 계획 밖 변경 이유
+- .agents/scripts/changeset-check.mjs — 파일 계획 줄에 설명을 붙여 써서 검사가 못 알아봄 · 계획 그대로(@hav/api 허용 · 경고) · 보호 파일
+- .agents/scripts/changeset-check.test.mjs — 위 검사의 단위 테스트(test) · 보호 파일
+- package-lock.json — @hono/zod-openapi 새 의존성 · 계획 그대로 · 보호 파일(사용자 승인 · 라벨 필요)
 
 ## 위험
 - 보안: /v1 접두 때문에 어드민 전용 경로 검사가 빠지면 열쇠 없이 열림 → 접두 처리 한 곳 · 주소마다 401 단위 테스트

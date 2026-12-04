@@ -9,6 +9,7 @@
 | 4 | develop 합침 | #610 머지 뒤 develop 을 merge 로 합침 | builder 가 같은 브랜치에서 일해 rebase · 강제 푸시 대신 merge |
 | 3 | 순서 | #610(0473) 머지 뒤 PR | 한 번에 PR 하나(작업서) · 구현은 먼저 시작 |
 | 5 | 범위 정정 | 부르는 쪽 변경 뺌 · builder · test 에 전달 | API 는 main 배포만 · 미리보기가 운영 API 를 불러 먼저 바꾸면 깨짐(사용자 · claude-desktop) |
+| 6 | 확인 | test PASS(56eee1ab) · 옛 주소 = /v1 · 겹친 접두 404 · 로컬 wrangler dev 로 열쇠 · 버전 헤더 · 문서 확인 | 1.0.0 시작이라 @hav/api 변경 기록은 넣지 않음 · changeset-check 경고는 의도 |
 
 ## 허점
 - lead 가 develop 을 합칠 때 충돌 해결 스크립트가 실패했는데 그대로 커밋 · 푸시해 작업 보드에 충돌 표시가 한 커밋 남음(911ab2fa) · 바로 다음 커밋에서 지움. 충돌 해결 뒤 표시 검사를 먼저 하고 커밋

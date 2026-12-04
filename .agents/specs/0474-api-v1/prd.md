@@ -27,8 +27,8 @@
 
 ## 완료 기준
 - [ ] bash .agents/checks.sh PASS (PR 최신 커밋 CI gate)
-- [ ] /v1/* 가 옛 주소와 같은 응답 (주소마다 · 단위)
-- [ ] 어드민 열쇠가 /v1 주소에도 똑같이 걸림 (단위 · 보안)
-- [ ] /v1/openapi.json 이 모든 주소 · 응답 스키마를 담고 계약 스키마와 같음 (단위)
-- [ ] changeset-check 가 @hav/api 를 허용 · apps/api/src 가 바뀌고 @hav/api 줄이 없으면 경고 (단위)
-- [ ] 버전 기준표가 .changeset/README.md · docs/architecture.md 에 있음
+- [x] /v1/* 가 옛 주소와 같은 응답 (주소마다 · 단위)
+- [x] 어드민 열쇠가 /v1 주소에도 똑같이 걸림 (단위 · 보안)
+- [x] /v1/openapi.json 이 모든 주소 · 응답 스키마를 담고 계약 스키마와 같음 (단위)
+- [x] changeset-check 가 @hav/api 를 허용 · apps/api/src 가 바뀌고 @hav/api 줄이 없으면 경고 (단위)
+- [x] 버전 기준표가 .changeset/README.md · docs/architecture.md 에 있음
