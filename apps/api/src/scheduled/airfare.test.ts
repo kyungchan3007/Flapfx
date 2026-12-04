@@ -2,7 +2,7 @@
 //
 // builder 가 할 것 — apps/api/src/index.ts scheduled(): controller.cron === CRON.fxDaily 이고 한국 날짜가 월 · 수 · 금일 때
 //   collectAirfare(d1AirfareStore(env.DB), { key: env.SERPAPI_KEY, today: kstDate() }) 를 (월 · 수 · 금 판단은 index 가 하든 collectAirfare 안에서 하든 상관없음 — 화요일에 SerpApi 호출이 없으면 됨) 환율 · 과세환율 · 월간 지표와 따로 부름 (던져도 나머지는 그대로 · 각각 catch · 로그만)
-//   · 새 cron 문자열 없음(CRON 값 그대로 · wrangler.jsonc 안 바꿈) · 재시도 회차(fxRetry1 · fxRetry2)는 부르지 않음 · 매달 1일 회차도 부르지 않음
+//   · 새 cron 문자열 없음(CRON 값 그대로 · wrangler.jsonc 안 바꿈) · 재시도 회차(fxRetry1 · fxRetry2)는 그날 빠진 공항만(작업 0467 · airfare-retry.test.ts) · 매달 1일 회차도 부르지 않음
 //   · "월 · 수 · 금" 판단은 due.ts isAirfareDay 로 하고, 그날 이미 받은 도시는 collectAirfare 안에서 건너뜀
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -73,10 +73,8 @@ describe("평일 첫 회차(fxDaily) — 월 · 수 · 금에만", () => {
   });
 });
 
-describe("다른 회차에서는 부르지 않음 (한 달 104회 유지)", () => {
-  it("재시도 회차(fxRetry1 · fxRetry2) · 매달 1일 회차는 월요일이어도 안 부름", async () => {
-    await fire(CRON.fxRetry1, MON);
-    await fire(CRON.fxRetry2, MON);
+describe("다른 회차 (재시도 회차는 airfare-retry.test.ts)", () => {
+  it("매달 1일 회차는 월요일이어도 안 부름", async () => {
     await fire(CRON.pricesMonthly, MON);
     expect(collectAirfare).not.toHaveBeenCalled();
   });
