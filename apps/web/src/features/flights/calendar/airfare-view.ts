@@ -1,6 +1,7 @@
 // 항공권 출발일 달력 화면용 계산 (작업 0234) — 도시 한 곳의 날짜 칸 · 요일 막대 · 문장 (순수 함수)
 //   값은 모두 @hav/shared/airfare-domain 의 계산 · 여기서는 화면 모양으로만 바꿈 · 받지 못한 값은 만들지 않음
 import type { AirfareCity } from "@hav/shared/airfare";
+import { spokenName } from "@hav/ui/lib/text/spoken-name";
 import { type Day, WEEKDAYS, bestSubline, cheapestDay, formatDay, headline, pickedSubline, priceTier, priciestDay, summaryFacts, weekdayAverages, weekdayLabel } from "@hav/shared/airfare-domain";
 
 /** 도착 공항 → 국기 나라 코드 (ISO 3166) */
@@ -40,7 +41,11 @@ export function cityView(city: AirfareCity): CityView | null {
       best: day === best,
       sat: w === 6,
       sun: w === 0,
-      label: `${formatDay(day.depart)} 출발 ${won(day.price)}${day === best ? " · 가장 저렴한 날" : ""}`,
+      label: spokenName(
+        [index === 0 ? "오늘" : weekdayLabel(day.depart), String(Number(day.depart.slice(8, 10))), manWon(day.price)],
+        `${formatDay(day.depart)} 출발 ${won(day.price)}`,
+        day === best ? "가장 저렴한 날" : null,
+      ),
     };
   });
   const avg = weekdayAverages(city.days);
@@ -90,7 +95,7 @@ export function chipProps(items: { city: { airport: string; city: string } }[]) 
   return { cities, airports: cities.map((c) => c.airport), names: Object.fromEntries(cities.map((c) => [c.airport, c.city])) };
 }
 
-export type TopDay = { index: number; rank: number; /** "12/2(수)" */ date: string; /** "26.8만" */ price: string; /** "1위 12월 2일(수) 출발 267,600원" */ name: string; depart: string };
+export type TopDay = { index: number; rank: number; /** "12/2(수)" */ date: string; /** "26.8만" */ price: string; /** "1 12/2(수) 26.8만 · 1위 12월 2일 출발 267,600원" */ name: string; depart: string };
 
 /** 받은 날 중 가격이 낮은 순 n 일 (작업 0439) — 같은 가격은 이른 날짜 먼저 · 날이 모자라면 있는 만큼 · index 는 days 안 자리 */
 export function topDays(days: Day[], n = 3): TopDay[] {
@@ -98,14 +103,12 @@ export function topDays(days: Day[], n = 3): TopDay[] {
     .map((day, index) => ({ day, index }))
     .sort((a, b) => a.day.price - b.day.price || a.day.depart.localeCompare(b.day.depart))
     .slice(0, n)
-    .map(({ day, index }, i) => ({
-      index,
-      rank: i + 1,
-      date: `${Number(day.depart.slice(5, 7))}/${Number(day.depart.slice(8, 10))}(${weekdayLabel(day.depart)})`,
-      price: `${manWon(day.price)}만`,
-      name: `${i + 1}위 ${formatDay(day.depart)} 출발 ${won(day.price)}`,
-      depart: day.depart,
-    }));
+    .map(({ day, index }, i) => {
+      const date = `${Number(day.depart.slice(5, 7))}/${Number(day.depart.slice(8, 10))}(${weekdayLabel(day.depart)})`;
+      const price = `${manWon(day.price)}만`;
+      const name = spokenName([String(i + 1), date, price], `${i + 1}위 ${formatDay(day.depart).replace(/\(.\)$/, "")} 출발 ${won(day.price)}`);
+      return { index, rank: i + 1, date, price, name, depart: day.depart };
+    });
 }
 
 /** 범례 견본 셋의 숫자(만 원 한 자리) — best 최저가 · low 싼 편 칸 중 최저가보다 큰 첫 값 · high 비싼 편 칸의 최고가 · 그런 칸이 없으면 null (지어내지 않음) */

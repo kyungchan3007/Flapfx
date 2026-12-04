@@ -2,7 +2,7 @@
 
 // 통화 "둘러보기" 표 (작업 0260 · 시안 32번 B안) — 카드 22장 격자를 표로: 통화(국기 · 이름 굵게 · 코드 작게) · 오늘 환율 · 90일 최고보다(내린 폭 % · 넓은 화면은 앞에 막대)
 //   줄 순서 = 많이 내린 순(rateRows) · 넓은 화면(lg)은 두 단(앞 절반 · 뒤 절반 · 단마다 머리 줄) · 휴대폰은 한 단 · 줄 전체가 그 통화 상세로 가는 링크 · 지금 보는 통화는 aria-current + 줄 표시
-//   값은 /signal 이 준 오늘 값 · 90일 최고로만 계산(받지 못했으면 "—" · 지어내지 않음) · "최근 90일 중 하위 N%" 글은 쓰지 않음 · 낭독 이름에 이름 · 환율 · 내린 폭
+//   값은 /signal 이 준 오늘 값 · 90일 최고로만 계산(받지 못했으면 "—" · 지어내지 않음) · "최근 90일 중 하위 N%" 글은 쓰지 않음 · 낭독 이름은 보이는 글(이름 · 넓은 화면의 코드 · 환율 · 내린 폭) 그대로에 뜻을 뒤에 — aria-label 을 쓰지 않아 폭에 따라 숨는 코드도 어긋나지 않음 (작업 0471)
 import { currencyName } from "@hav/shared/currency";
 import { CurrencyFlag } from "@/shared/rate/currency-flag";
 import Link from "next/link";
@@ -45,24 +45,26 @@ export function CurrencyTable({ items }: { items: ListItem[] }) {
         <Link
           href={`/currencies/${r.currency}`}
           aria-current={on ? "page" : undefined}
-          aria-label={`${name} ${r.currency} ${rate} · 90일 최고보다 ${r.text}`}
           scroll={false}
           onClick={(e) => void pick(r.currency, e)}
           className={`${GRID} py-[0.6875rem] transition-colors hover:bg-surface-2 aria-[current=page]:bg-surface-2 aria-[current=page]:shadow-[inset_3px_0_0_var(--hav-pin-ink)] aria-[current=page]:[&>span:first-child]:pl-3`}
         >
           <span className="flex min-w-0 items-center gap-3">
-            <CurrencyFlag currency={r.currency} className="h-4 w-6 shrink-0" />
+            <span aria-hidden className="flex shrink-0">
+              <CurrencyFlag currency={r.currency} className="h-4 w-6 shrink-0" />
+            </span>
             <span className="flex min-w-0 items-baseline">
-              <span data-testid="currency-name" className="min-w-0 truncate font-bold text-fg">{name}</span>
+              <span data-testid="currency-name" className="min-w-0 truncate font-bold text-fg">{name}</span>{" "}
               <span data-testid="currency-code" className="ml-2 hidden shrink-0 text-small text-fg-2 lg:inline">{r.currency}</span>
             </span>
-          </span>
-          <span data-testid="currency-rate" className="text-right font-bold whitespace-nowrap text-fg tabular-nums">{rate}</span>
+          </span>{" "}
+          <span data-testid="currency-rate" className="text-right font-bold whitespace-nowrap text-fg tabular-nums">{rate}</span>{" "}
           <span className="flex items-center justify-end gap-3">
             <span aria-hidden className="hidden h-1.5 lg:block" style={{ width: BAR_PX }}>
               <span data-testid="currency-bar" className="block h-full rounded-pill bg-pin-cheap" style={{ width: barWidth(r.bar, BAR_PX) }} />
             </span>
             <span data-testid="currency-drop" className={`w-[4.25rem] text-right text-small font-semibold whitespace-nowrap tabular-nums ${r.drop === null ? "text-fg-2" : "text-fg"}`}>{r.text}</span>
+            <span className="sr-only"> · 90일 최고 대비</span>
           </span>
         </Link>
       </li>

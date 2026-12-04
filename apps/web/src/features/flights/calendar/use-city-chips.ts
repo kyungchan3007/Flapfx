@@ -61,6 +61,9 @@ export function useCityChips(airports: string[], selected: string, choose: (airp
     count,
     open: shown,
     text: shown ? "접기 ▲" : label.text,
+    /** 단추 글을 낭독할 앞부분과 장식 화살표로 나눔 (작업 0471) */
+    words: (shown ? "접기 ▲" : label.text).slice(0, -1),
+    arrow: (shown ? "접기 ▲" : label.text).slice(-1),
     /** 열렸을 때는 보이는 글이 이름 */
     name: shown ? undefined : label.name,
     /** 재기에 쓰는 가장 넓은 단추 글 */
