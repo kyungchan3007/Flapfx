@@ -20,3 +20,6 @@
 
 ## 확인 (test · #348 ① 새 테스트 없음)
 - 기존 기대값만: criteria.test · no-photos.test · pages-redesign.test (8 → 7) · pages.spec 작업실 링크 테스트 삭제
+
+## 확인 기록 (test · 5411c485)
+- web 단위 1188 · typecheck · lint · 빌드 통과 · 고친 e2e(pages · no-photos) 69 통과 · no-photos.spec 카드 수도 8 → 7
