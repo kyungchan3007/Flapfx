@@ -269,8 +269,7 @@ test.describe("접근성 — 오류 연결 · 결과 알림 한 줄 (작업 0461
     const base = await heights(page);
     const cases = [
       { id: "price", bad: "0", good: "350", reason: "물건 값은 0보다 커야 합니다" },
-      // 작업 0463: 배송비 칸은 숫자만 들어가 오류가 생길 입력이 없음
-      { id: "duty", bad: "500", good: "8", reason: "관세율은 100 이하" },
+      // 작업 0463: 배송비 · 관세율 칸은 숫자 · 최대값만 들어가 오류가 생길 입력이 없음
     ];
     for (const c of cases) {
       const input = page.locator(`#${c.id}`);

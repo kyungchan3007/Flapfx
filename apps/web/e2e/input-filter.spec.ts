@@ -44,8 +44,8 @@ test.describe("숫자 칸 — 숫자만 · 자동 쉼표 (작업 0463)", () => {
     const duty = page.locator("#duty");
     await typed(duty, "a1,2.5.3%");
     await expect(duty).toHaveValue("12.53");
-    await duty.fill("1234");
-    await expect(duty).toHaveValue("1234");
+    await duty.fill("23");
+    await expect(duty).toHaveValue("23");
 
     // 가운데 "4" 를 지우면 커서는 "123" 뒤에 남음
     await price.fill("1234567");
@@ -62,16 +62,16 @@ test.describe("숫자 칸 — 숫자만 · 자동 쉼표 (작업 0463)", () => {
     expect(Math.abs((await height()) - before)).toBeLessThanOrEqual(1);
   });
 
-  test("/calc — 0 은 '0보다 커야' · 관세율 150 은 100 이하 안내 · '0 이상의 숫자' 문구 없음", async ({ page }) => {
+  test("/calc — 0 은 '0보다 커야' · 관세율 150 은 안 들어감 · 옛 오류 문구 없음", async ({ page }) => {
     const price = page.locator("#price");
     await open(page, "/calc", price);
     await price.fill("0");
     await expect(page.getByTestId("calc-announce")).toHaveText("물건 값은 0보다 커야 합니다");
     await price.fill("350");
     await page.locator("#duty").fill("150");
-    await expect(page.getByTestId("calc-announce")).toHaveText(/^관세율은 100 이하/);
-    await expect(page.locator("#duty")).toHaveAttribute("aria-invalid", "true");
-    await expect(page.locator("main")).not.toContainText(/0 이상의 숫자|0 ~ 100 사이/);
+    await expect(page.locator("#duty")).toHaveValue("");
+    await expect(page.locator("#duty")).not.toHaveAttribute("aria-invalid", "true");
+    await expect(page.locator("main")).not.toContainText(/0 이상의 숫자|0 ~ 100 사이|100 이하/);
   });
 
   test("환산 금액 · 여행 예산 — 같은 규칙 (일수 · 예산은 정수)", async ({ page }) => {

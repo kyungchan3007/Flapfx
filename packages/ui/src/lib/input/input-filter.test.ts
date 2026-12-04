@@ -1,6 +1,6 @@
 // 작업 0463 — 입력칸 거르기 · 자동 쉼표 · 커서 · 검색칸 숫자 지우기
 import { describe, expect, it } from "vitest";
-import { DAYS, MONEY, NO_DIGITS, RATE, WON, filterInput, filterText } from "./input-filter";
+import { DAYS, MONEY, NO_DIGITS, RATE, WON, filterInput, filterText, limitNote, overLimit } from "./input-filter";
 
 describe("filterText — 숫자 칸", () => {
   it("글자 · 기호는 지우고 천 단위 쉼표", () => {
@@ -48,5 +48,37 @@ describe("filterInput — 커서 위치", () => {
   });
   it("맨 앞은 맨 앞", () => {
     expect(filterInput("a1234", 0, MONEY)).toEqual({ value: "1,234", caret: 0 });
+  });
+});
+
+describe("최대 입력값 — overLimit · limitNote (작업 0463 추가)", () => {
+  it("금액 — 정수 10자리 · 소수 2자리", () => {
+    expect(overLimit("9,999,999,999.99", MONEY)).toBeNull();
+    expect(overLimit("10,000,000,000", MONEY)).toBe("max");
+    expect(overLimit("9".repeat(20), MONEY)).toBe("max");
+    expect(overLimit("1.255", MONEY)).toBe("decimals");
+    expect(overLimit("12.", MONEY)).toBeNull();
+    expect(overLimit(".", MONEY)).toBeNull();
+    expect(overLimit("", MONEY)).toBeNull();
+  });
+  it("관세율 100 · 예산 999,999,999 · 일수 365", () => {
+    expect(overLimit("100", RATE)).toBeNull();
+    expect(overLimit("99.99", RATE)).toBeNull();
+    expect(overLimit("101", RATE)).toBe("max");
+    expect(overLimit("100.01", RATE)).toBe("max");
+    expect(overLimit("1.255", RATE)).toBe("decimals");
+    expect(overLimit("999,999,999", WON)).toBeNull();
+    expect(overLimit("1,000,000,000", WON)).toBe("max");
+    expect(overLimit("365", DAYS)).toBeNull();
+    expect(overLimit("366", DAYS)).toBe("max");
+  });
+  it("검색칸은 한도 없음", () => {
+    expect(overLimit("a".repeat(50), NO_DIGITS)).toBeNull();
+  });
+  it("안내 글", () => {
+    expect(limitNote(MONEY, "max")).toBe("최대 9,999,999,999까지");
+    expect(limitNote(RATE, "max")).toBe("최대 100까지");
+    expect(limitNote(DAYS, "max")).toBe("최대 365까지");
+    expect(limitNote(MONEY, "decimals")).toBe("소수점 아래 2자리까지");
   });
 });

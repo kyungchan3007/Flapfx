@@ -30,7 +30,8 @@ describe("여행 예산 계산 (작업 0088)", () => {
     expect(parseDaily("1.5")).toBeNull();
     expect(parseDays("4")).toBe(4);
     expect(parseDays("0")).toBeNull();
-    expect(parseDays("91")).toBeNull();
+    expect(parseDays("365")).toBe(365); // 작업 0463: 1 ~ 365
+    expect(parseDays("366")).toBeNull();
   });
 });
 
