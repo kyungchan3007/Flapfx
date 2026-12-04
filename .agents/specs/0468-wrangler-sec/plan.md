@@ -24,3 +24,7 @@
 
 ## 확인 (test · 새 테스트 없음)
 - API 타입 검사 · 단위 · 빌드(dry-run 또는 CI API 빌드 단계) · `wrangler dev` 한 번 · `npm audit`
+
+## 확인 기록 (test · e590df5d)
+- npm ci 뒤 audit 0 · ws 8.23.1 · wrangler 4.171.0 루트 .bin · typecheck · 단위 전부 · lint · api dry-run · wrangler dev /health 200
+- 안 본 것: web · admin 실제 배포 · linux CI 설치
