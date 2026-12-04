@@ -52,7 +52,7 @@ describe("chipLayout — 줄 · 판 두 묶음", () => {
 describe("더보기 단추 글", () => {
   it("넓은 화면 · 좁은 화면 · 낭독기 이름", () => {
     expect(moreLabel(8, false)).toEqual({ text: "도시 8곳 더 ▼", name: "도시 8곳 더 보기" });
-    expect(moreLabel(13, true)).toEqual({ text: "+13 ▼", name: "도시 13곳 더 보기" });
+    expect(moreLabel(13, true)).toEqual({ text: "+13 ▼", name: "+13 · 도시 13곳 더 보기" }); // 작업 0471: 보이는 글로 시작
   });
 });
 

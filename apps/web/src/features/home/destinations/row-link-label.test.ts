@@ -29,4 +29,7 @@ describe("rowLinkLabel", () => {
   it("모든 값이 비면 빈 문자열", () => {
     expect(rowLinkLabel({ flagLabel: "", city: "", currencyLabel: "", rateText: null, pinText: null, note: null })).toBe("");
   });
+  it("도시 이름이 나라 이름과 같으면 뒤에 한 번 더 붙이지 않는다 (작업 0471)", () => {
+    expect(rowLinkLabel({ ...full, flagLabel: "싱가포르 국기", city: "싱가포르" })).toBe("싱가포르 엔 100 824원 하위 0% · 낮음");
+  });
 });
