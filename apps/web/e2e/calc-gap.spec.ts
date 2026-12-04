@@ -32,14 +32,21 @@ test.describe("직구 입력 안내 아래 빈칸 (작업 0208 추가)", () => {
       const heights = async () => ({ form: Math.round((await box(tid(page, "calc-input"))).height), result: Math.round((await box(tid(page, "calc-result"))).height) });
       const same = (a: { form: number; result: number }, b: { form: number; result: number }) => a.form === b.form && a.result >= 407.5 && b.result >= 407.5;
       const base = await heights();
-      await fill(page, "price", "abc");
+      // 작업 0463 뒤 숫자 칸은 글자를 받지 않음 — 물건 값은 칠 수 있는 틀린 값(0), 나머지 칸은 한도를 넘는 값(받지 않고 안내)으로 같은 조건을 봄
+      const result = tid(page, "calc-result");
+      await fill(page, "price", "0");
+      await expect(result).toContainText("물건 값은 0보다 커야 합니다");
       expect(same(await heights(), base), "물건 값 오류").toBe(true);
       await fill(page, "price", "180");
-      await fill(page, "shipping", "xyz");
-      expect(same(await heights(), base), "배송비 오류").toBe(true);
-      await fill(page, "shipping", "");
-      await fill(page, "duty", "200");
-      expect(same(await heights(), base), "관세율 오류").toBe(true);
+      // 배송비 · 관세율은 칠 수 있는 틀린 값이 없음(소수점 하나는 빈칸처럼) — 넘는 값의 안내가 뜬 상태로 봄
+      await page.locator("#shipping").fill("12345678901");
+      await expect(page.locator("#shipping")).toHaveValue("");
+      await expect(tid(page, "calc-input")).toContainText("최대 9,999,999,999까지");
+      expect(same(await heights(), base), "배송비 한도 안내").toBe(true);
+      await page.locator("#duty").fill("200");
+      await expect(page.locator("#duty")).toHaveValue("");
+      await expect(tid(page, "calc-input")).toContainText("최대 100까지");
+      expect(same(await heights(), base), "관세율 한도 안내").toBe(true);
     });
   }
 
@@ -49,13 +56,15 @@ test.describe("직구 입력 안내 아래 빈칸 (작업 0208 추가)", () => {
     const wide = (page.viewportSize()?.width ?? 0) >= 1024;
     // 꼬리표(남색 결론 + 영수증 내역)가 나온 상태 높이 — 값이 바뀌어도 이 높이 아래로 줄지 않음 · 좁은 폭(427px 이하)은 내역 줄이 줄바꿈돼 폭 구간별 실측 높이(작업 0221 사용자 지적)
     const w = page.viewportSize()?.width ?? 0;
-    const min = wide ? 580.8 : w <= 427 ? (w >= 400 ? 596 : w >= 361 ? 616 : w >= 330 ? 660 : 680) : 576;
+    // 작업 0464(29e02f03 · 사용자 결정 A안): 금액에 따라 카드가 자라지 않게 폭 구간 최소 높이를 올림 — 아래 값은 calc-result.tsx 의 min-h 와 같음
+    const min = wide ? 580.8 : w < 336 ? 680 : w < 372 ? 660 : w < 409 ? 621 : w < 414 ? 616 : w < 428 ? 601 : w < 435 ? 596 : 576;
     const h = (await box(tid(page, "calc-result"))).height;
     expect(h).toBeGreaterThanOrEqual(min - 0.5);
     // 작업 0350: 입력 카드에 '같은 판매자에게 같은 날 산 물건' 구역이 더해져 입력 카드가 커졌고, 넓은 화면은 두 카드 아래 선이 같게(작업 0259) 결과 카드가 입력 카드 높이까지 늘어남 — 위 한도는 '글만큼'(min + 8)이거나 넓은 화면에서 입력 카드 높이(± 1)
     const inputH = wide ? (await box(tid(page, "calc-input"))).height : 0;
     expect(h).toBeLessThanOrEqual(Math.max(min + 8, inputH + 1));
-    await fill(page, "price", "abc");
+    await fill(page, "price", "0");
+    await expect(tid(page, "calc-result")).toContainText("물건 값은 0보다 커야 합니다");
     expect((await box(tid(page, "calc-result"))).height).toBeGreaterThanOrEqual(min - 0.5);
   });
 });

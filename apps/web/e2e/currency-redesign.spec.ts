@@ -219,7 +219,9 @@ test.describe("새 통화 상세 — 계산 결과 글자판 (작업 0219 사용
     await page.goto("/currencies/USD");
     const board = tid(page, "converter-board").getByTestId("flap-board");
     await expect(board).toHaveAttribute("role", "img");
-    await tid(page, "converter").getByRole("textbox").first().fill("abc");
+    const input = tid(page, "converter").getByRole("textbox").first();
+    await input.fill("abc"); // 작업 0463: 글자는 칸에 들어가지 않아 빈칸이 됨
+    await expect(input).toHaveValue("");
     await expect(board).toHaveAttribute("aria-label", "—");
     await tid(page, "converter").getByRole("textbox").first().fill("100");
     await expect(board).toHaveAttribute("aria-label", /^[\d,]+원$/);
