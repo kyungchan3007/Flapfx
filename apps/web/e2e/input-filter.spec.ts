@@ -109,11 +109,13 @@ test.describe("검색칸 — 숫자 막기 (작업 0463)", () => {
     await page.getByTestId("currency-more").click();
     await check(page.getByTestId("currency-sidebar").getByRole("combobox"));
 
-    const home = page.getByTestId("home-hero").getByRole("combobox");
+    const home = page.getByRole("combobox", { name: "동남아 도시 검색" }); // 홈 첫 장면 검색 (hero 와 같은 부품)
     await open(page, "/", home);
     await check(home);
 
     // 여행지 고르기 시트 (여행 물가 "다른 나라 보기")
+    // 단추는 고른 곳이 있을 때만 보임
+    await page.evaluate(() => localStorage.setItem("flapfx:picked", JSON.stringify({ v: 1, country: "JPN", city: "도쿄", budget: 0 })));
     await page.goto("/prices");
     const sheet = page.getByRole("dialog", { name: "어디로 떠나세요?" }).getByRole("combobox", { name: "여행지 검색" });
     await expect(async () => {
@@ -123,13 +125,15 @@ test.describe("검색칸 — 숫자 막기 (작업 0463)", () => {
     await check(sheet);
   });
 
-  test("인트로 검색", async ({ browser }) => {
+  test("인트로 검색", async ({ browser, isMobile }) => {
+    test.skip(isMobile, "인트로는 데스크톱에만 있음");
     const context = await browser.newContext({ storageState: { cookies: [], origins: [] }, reducedMotion: "reduce" });
     const page = await context.newPage();
     await page.goto("/");
     await expect(page.getByTestId("intro-loading")).toHaveCount(0, { timeout: 30_000 });
     const search = page.getByTestId("intro-search");
     await attached(search);
+    await expect(search).toBeFocused(); // 1단계가 열려 칸이 입력을 받는 때 (그 전에는 inert)
     await check(search);
     await context.close();
   });
