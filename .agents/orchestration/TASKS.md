@@ -258,4 +258,5 @@
 | 0464 | 패치(버그): 직구 세금 제목 줄임 · 제목 밀림 없앰 (Quick) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/src/features/import-calc/** | 머지됨 (#593) |
 | 0465 | 12-04 수집 점검 · 동남아 항공권 첫 수집 · 12-02 · 12-03 기록 누락 | data · dev-data@hav | docs/data-health.md | 머지됨 (#595) |
 | 0466 | /about "누가 만드나요" 카드 삭제 (Quick · 문구 수정) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/src/features/about/** | 머지됨 (#594) |
-| 0467 | 패치(버그): 항공권 빈 결과 공항 같은 날 재시도 회차에서 받기 (Quick · #596) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/api/src/scheduled/** · apps/api/src/features/airfare/** · docs/domain/airfare-calendar.md | PR 올림 |
+| 0467 | 패치(버그): 항공권 빈 결과 공항 같은 날 재시도 회차에서 받기 (Quick · #596) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/api/src/scheduled/** · apps/api/src/features/airfare/** · docs/domain/airfare-calendar.md | 머지됨 (#597) |
+| 0468 | 패치(보안): wrangler 올려 ws 취약점 수정 (Quick · #538) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/api/package.json · package-lock.json (보호 · 사용자 승인) | PR 올림 |
