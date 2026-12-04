@@ -2,7 +2,7 @@
 
 // 굴러가는 숫자 칸 · 판 상태 (작업 0227 · 0231 · 0312 에 rolling-number.tsx 에서 옮김) — 웹 애니메이션으로 띠를 굴림 · 움직임 줄이기면 바로 새 값
 import { type MutableRefObject, useCallback, useLayoutEffect, useRef, useState } from "react";
-import { ROLL_MID, ROLL_REPS, rollDelayMs, rollDurationMs, rollShift, rollSteps } from "../../lib/motion/rolling-number";
+import { ROLL_MID, ROLL_REPS, canRoll, rollDelayMs, rollDurationMs, rollShift, rollSteps } from "../../lib/motion/rolling-number";
 
 const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
@@ -31,6 +31,11 @@ function go(s: CellState, strip: HTMLElement, cell: HTMLElement, to: number, del
   }
   const over = end + Math.sign(end - cur) * H * 0.16;
   const dur = rollDurationMs(Math.abs(end - cur) / H);
+  // 어떤 값이 와도 화면 오류로 가지 않게 — animate 는 유한하지 않은 시간에 예외를 냄 (작업 0463)
+  if (!canRoll(to, cur, end, over, dur, delay)) {
+    stopMoving(s, cell, onMove);
+    return;
+  }
   if (!s.moving) {
     s.moving = true;
     cell.setAttribute("data-moving", "true");

@@ -1,6 +1,6 @@
 {
   "name": "@hav/api",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "scripts": {
@@ -22,10 +22,11 @@
     "eslint": "^9",
     "typescript": "^5.9.3",
     "vitest": "^5.0.5",
-    "wrangler": "^4.154.0"
+    "wrangler": "^4.171.0"
   },
   "dependencies": {
     "@hav/shared": "^0.0.0",
+    "@hono/zod-openapi": "^1.6.4",
     "@hono/zod-validator": "^0.9.1",
     "drizzle-orm": "^0.45.4",
     "hono": "^4.13.14",

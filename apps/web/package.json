@@ -1,6 +1,6 @@
 {
   "name": "@hav/web",
-  "version": "1.8.0",
+  "version": "1.8.2",
   "private": true,
   "type": "module",
   "scripts": {
@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@hav/shared": "^0.0.0",
-    "@hav/ui": "^0.0.0",
+    "@hav/ui": "*",
     "@tailwindcss/postcss": "^4.3.3",
     "motion": "^14.7.1",
     "next": "16.4.6",
@@ -26,6 +26,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@axe-core/playwright": "^4.14.1",
     "@hav/config": "*",
     "@playwright/test": "^1.64.1",
     "@types/node": "^22.20.5",

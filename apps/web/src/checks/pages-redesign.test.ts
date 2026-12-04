@@ -3,7 +3,7 @@
 //
 // builder · geo 가 할 것 (prd P1~P10 · figma-spec 02~08)
 //   공통: 울트라마린 전면 화면 없음 — 이 화면들(통화 · 여행 타이밍 · 여행 물가 · 직구 · 소개 · 404 (작업실 · GEO 는 apps/admin/src/screens.test.ts))에는 data-surface="dark" · "elevated" 가 없음 (Figma 02~08 은 하늘 종이 바탕 · 바다 띠는 홈에만) · 판정은 SignalPin · 고양이 없음(0168 검사)
-//   화면에 다는 표시 (e2e 가 찾음): 통화 data-testid="currency-list" · "currency-detail" / 여행 타이밍 "travel-graph" · "plane-route" · "travel-legend" · "yoy-cards" / 여행 물가 "price-bands" · "budget" / 직구 "calc-input" · "calc-result" · "customs-section" · "import-price-section" / 작업실 "status-board" · "team-desks" · "work-flow" / 소개 "criteria-card"(6개) / GEO "geo-cards" · "geo-reading"
+//   화면에 다는 표시 (e2e 가 찾음): 통화 data-testid="currency-list" · "currency-detail" / 여행 타이밍 "travel-graph" · "plane-route" · "travel-legend" · "yoy-cards" / 여행 물가 "price-bands" · "budget" / 직구 "calc-input" · "calc-result" · "customs-section" · "import-price-section" / 작업실 "status-board" · "team-desks" · "work-flow" / 소개 "criteria-card"(7개) / GEO "geo-cards" · "geo-reading"
 //   그 밖의 문구 · 부품 이름은 아래 검사 그대로
 import { existsSync, readFileSync, readdirSync } from "node:fs";
 import { join, resolve } from "node:path";
@@ -107,7 +107,7 @@ describe("직구 계산 /calc (P4 · SR-CALC-01)", () => {
 });
 
 describe("소개 /about (P7 · SR-ABT-01)", () => {
-  it("큰 제목 · 기준 카드 8개(ABOUT_CARDS) 표시", () => {
+  it("큰 제목 · 기준 카드 7개(ABOUT_CARDS) 표시", () => {
     expect(T.about).toContain("어떤 자료를, 어떤 기준으로 보여 주나요");
     expect(T.about).toMatch(/\bABOUT_CARDS\b/);
     expect(T.about).toMatch(/data-testid="criteria-card"/);

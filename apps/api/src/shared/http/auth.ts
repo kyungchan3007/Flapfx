@@ -45,9 +45,12 @@ export const requireAdminKey: Guard = async (c, next) => {
 const READ_ONLY_PATHS = /^\/(activity|geo|ga4|ig|status)(\/|$)/;
 const VISITS_PATH = /^\/admin-visits(\/|$)/;
 
+/** 버전 접두(/v1)를 뗀 경로 — 접두 처리는 여기 한 곳 (옛 주소와 /v1 에 같은 열쇠 · 작업 0474) */
+const unversioned = (path: string) => path.replace(/^\/v1(?=\/|$)/, "");
+
 /** 모든 경로 앞에 한 번 — 어드민 전용 경로만 열쇠를 요구 (POST /activity 는 ACTIVITY_TOKEN 그대로) */
 export const adminOnlyGuard: Guard = async (c, next) => {
-  const path = c.req.path;
+  const path = unversioned(c.req.path);
   const read = c.req.method === "GET" || c.req.method === "HEAD";
   if (VISITS_PATH.test(path) || (read && READ_ONLY_PATHS.test(path))) return requireAdminKey(c, next);
   await next();

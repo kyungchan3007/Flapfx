@@ -45,7 +45,7 @@ test("직구 — 파랑 면 위 '$180' 은 노란 글자(밑줄 형광펜 없음
   expect(a.color).toBe(SUN);
   expect(a.image).not.toContain("linear-gradient");
   await fillCalc(page, "250", "8");
-  await expect(h1).toContainText(/관세 · 부가세 약 [\d,]+원이 붙습니다/);
+  await expect(h1).toContainText(/세금 약 [\d,.]+((만|억|조) )?원이 붙습니다/);
   const money = h1.locator('[data-testid="emph"]').first();
   const b = await css(money);
   expect(b.color).toBe(SUN); // 주홍(#C13A22)은 파랑 면 위 대비 3 미만 — 노란 글자로 (contrast.test.ts)

@@ -32,6 +32,7 @@ import type { IntroStep, SceneApi, SceneState } from "../scene/scene-types";
 import { useIntroLoading } from "../loading/use-intro-loading";
 import { useIntroScene } from "../scene/use-intro-scene";
 import { INTRO_CLOSED_EVENT } from "./entry";
+import { useIntroModal } from "./use-intro-modal";
 
 /** 인트로가 쓰는 값 — 빌드 때 받은 환율 · 신호 · 물가 수준 · 국제항공료 지수 (없으면 빈 배열 · null) */
 export type IntroData = {
@@ -208,7 +209,10 @@ export function useIntro(data: IntroData) {
     }
     setStep(prevStep(s) as IntroStep);
   };
+  const skipping = useRef(false);
   const skip = async () => {
+    if (skipping.current) return; // Esc 를 거듭 눌러도 한 번만
+    skipping.current = true;
     run.current += 1; // 이어 하던 순서(탑승권 · 끝 장면)를 멈춤
     persist();
     setLifting(true);
@@ -366,6 +370,15 @@ export function useIntro(data: IntroData) {
     const t = window.setTimeout(() => part("bubble")?.querySelector<HTMLElement>("[data-autofocus]")?.focus({ preventScroll: true }), still ? 0 : 380);
     return () => window.clearTimeout(t);
   }, [revealed, step, still]);
+
+  // 끝 장면(phase 1~3) 중에는 건너뛰기 버튼이 숨으므로 Esc 도 받지 않음
+  useIntroModal({
+    root: () => part("root"),
+    closed,
+    onEscape: () => {
+      if (phase === 0) void skip();
+    },
+  });
 
   const passVisible = !!pick && (step === 4 || (step === 5 && phase === 0));
   const view = {

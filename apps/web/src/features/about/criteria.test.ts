@@ -1,9 +1,8 @@
-// 작업 0170 → 작업 0267 — 소개(/about) 기준 카드 8개 (사용자 결정: 41번 · "팀 추천 문구대로 해줘")
-// 글을 문장으로 다시 쓰고 칸을 여섯에서 여덟으로: 환율 · 낮음 · 보통 · 높음 판정 · 여행 물가 · 항공료 지수 · 항공권 출발일 달력 · 직구 계산 · 방문 통계 · 누가 만드나요
+// 작업 0170 → 작업 0267 → 작업 0466(누가 만드나요 삭제) — 소개(/about) 기준 카드 7개 (사용자 결정: 41번 · "팀 추천 문구대로 해줘")
+// 환율 · 낮음 · 보통 · 높음 판정 · 여행 물가 · 항공료 지수 · 항공권 출발일 달력 · 직구 계산 · 방문 통계
 // 글은 사용자가 본 문구(request.md · handoff 표 · 6번 · 7번은 사용자 답 문구)라 그대로 고정 — 판정 설명은 사이트 신호 규칙(최근 90일 백분위 · SIG-05)
 //
-//   export const ABOUT_CARDS: readonly { id: string; title: string; body: string; link?: { word: string; href: string } }[]  // 8개 · 이 순서
-//   link: 본문 안의 한 낱말(word)을 그 주소(href)로 잇는 링크 — 누가 만드나요의 "작업실" → 어드민 작업실(https://admin.flapfx.com/log · 작업 0302)
+//   export const ABOUT_CARDS: readonly { id: string; title: string; body: string }[]  // 7개 · 이 순서
 import { describe, expect, it } from "vitest";
 import { ABOUT_CARDS } from "./criteria";
 
@@ -17,21 +16,20 @@ const EXPECTED: [string, string][] = [
   ["항공권 출발일 달력", "인천에서 떠나 1주 뒤 돌아오는 왕복 최저가를 출발일마다 보여 줍니다. 자료를 받은 날의 가격이라 실제 결제 가격과 다를 수 있습니다."],
   ["직구 계산", "면세 한도는 미국에서 오는 목록통관 200달러, 그 밖은 150달러입니다. 원화로 바꿀 때는 관세청이 주마다 고시하는 과세환율을 씁니다(없으면 수출입은행 환율로 어림합니다)."],
   ["방문 통계", "쿠키를 쓰지 않습니다. AI · 검색 봇의 방문과 AI 서비스에서 넘어온 방문만 날짜별 횟수로 셉니다. 개인 정보는 저장하지 않습니다."],
-  ["누가 만드나요", "사람 한 명과 AI 에이전트 팀이 함께 만듭니다. 만드는 과정은 작업실에 공개합니다."],
 ];
 
-describe("기준 카드 8개 (작업 0267)", () => {
-  it("제목 · 순서 — 여섯에서 여덟으로(항공료 지수 · 항공권 출발일 달력이 판정 · 물가 뒤에 들어감)", () => {
+describe("기준 카드 7개 (작업 0267 · 0466)", () => {
+  it("제목 · 순서 — 항공료 지수 · 항공권 출발일 달력은 판정 · 물가 뒤", () => {
     expect(ABOUT_CARDS.map((c) => c.title)).toEqual(EXPECTED.map(([t]) => t));
-    expect(ABOUT_CARDS).toHaveLength(8);
+    expect(ABOUT_CARDS).toHaveLength(7);
   });
 
   it("id 는 서로 다르고 본문은 비지 않음", () => {
-    expect(new Set(ABOUT_CARDS.map((c) => c.id)).size).toBe(8);
+    expect(new Set(ABOUT_CARDS.map((c) => c.id)).size).toBe(7);
     for (const c of ABOUT_CARDS) expect(c.body.trim().length, c.title).toBeGreaterThan(0);
   });
 
-  it("본문은 사용자가 본 문구 그대로 — 여덟 칸 모두", () => {
+  it("본문은 사용자가 본 문구 그대로 — 일곱 칸 모두", () => {
     for (const [title, body] of EXPECTED) expect(card(title)?.body, title).toBe(body);
   });
 
@@ -51,12 +49,5 @@ describe("기준 카드 8개 (작업 0267)", () => {
   it("항공권 자료의 제공처 이름은 넣지 않음(화면에 적혀 있지 않음 · 사용자 결정 대기)", () => {
     const all = ABOUT_CARDS.map((c) => c.body).join("\n");
     for (const name of ["SerpApi", "구글 항공권", "Google", "serpapi"]) expect(all, name).not.toContain(name);
-  });
-
-  it("누가 만드나요 — '작업실' 낱말이 어드민 작업실로 가는 링크 · 본문에 그 낱말이 있음 · 다른 칸에는 링크 없음", () => {
-    const maker = card("누가 만드나요");
-    expect(maker?.link).toEqual({ word: "작업실", href: "https://admin.flapfx.com/log" });
-    expect(maker?.body).toContain(maker?.link?.word ?? "?");
-    for (const c of ABOUT_CARDS.filter((c) => c.title !== "누가 만드나요")) expect(c.link, c.title).toBeUndefined();
   });
 });

@@ -126,3 +126,23 @@ describe("RollingNumber 부품 소스", () => {
     for (const a of ["data-slot", "data-value", "data-final", "data-state", "data-moving", "data-digit", "data-kind"]) expect(s(), a).toContain(a);
   });
 });
+
+// 작업 0463 추가 — 숫자가 아닌 값 · 아주 큰 값이 와도 예외 · 화면 오류 없음
+import { canRoll, rollCells as cellsOf, rollText as textOf } from "./rolling-number";
+
+describe("굴림 방어 (작업 0463)", () => {
+  it("canRoll — 모두 유한한 숫자일 때만", () => {
+    expect(canRoll(0, 12, 520)).toBe(true);
+    for (const bad of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) expect(canRoll(1, bad)).toBe(false);
+  });
+  it("NaN · Infinity → 칸 없음 · 글은 '—'", () => {
+    for (const bad of [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY]) {
+      expect(cellsOf(bad)).toEqual([]);
+      expect(textOf(bad, "원")).toBe("—");
+    }
+  });
+  it("1e21 이상도 지수 표기 없이 자리마다 숫자", () => {
+    expect(textOf(1e21, "원")).toBe("1,000,000,000,000,000,000,000원");
+    for (const c of cellsOf(1.5e22)) if (c.kind === "digit") expect(Number.isInteger(c.digit)).toBe(true);
+  });
+});

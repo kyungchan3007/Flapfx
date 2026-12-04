@@ -20,7 +20,20 @@ export type DailyDeps = {
   sleep?: (ms: number) => Promise<void>;
 };
 
-export type DailyResult = { skipped: true } | (CollectResult & { skipped: false; rebuild: "requested" | "no-hook" | "failed" | "not-needed" });
+export type DailyResult = { skipped: true } | (CollectResult & { skipped: false; rebuild: RebuildResult | "not-needed" });
+
+export type RebuildResult = "requested" | "no-hook" | "failed";
+
+/** 사이트 다시 빌드 요청 (Pages 배포 훅) — 환율 · 항공권이 같이 씀 (작업 0467) · 던지지 않음 */
+export async function requestRebuild(deps: Pick<DailyDeps, "deployHook" | "fetcher">): Promise<RebuildResult> {
+  if (!deps.deployHook) return "no-hook";
+  try {
+    const res = await (deps.fetcher ?? fetch)(deps.deployHook, { method: "POST" });
+    return res.ok ? "requested" : "failed";
+  } catch {
+    return "failed";
+  }
+}
 
 /**
  * retry=true(다시 하는 예약)는 오늘 공식 값이 있으면 건너뜀 · 첫 예약은 항상 수집 (수출입은행 값이 예비 값을 덮게 FX-05)
@@ -32,11 +45,5 @@ export async function dailyFx(date: string, retry: boolean, deps: DailyDeps): Pr
   const had = retry && (await deps.hasRates(date));
   const r = await collectDay(deps.store, date, { koreaeximKey: deps.koreaeximKey, fetcher: deps.fetcher, now: deps.now, fallback: !had, retryDelays: retry ? [] : deps.retryDelays, sleep: deps.sleep });
   if (r.status !== "ok" || r.rows === 0) return { ...r, skipped: false, rebuild: "not-needed" };
-  if (!deps.deployHook) return { ...r, skipped: false, rebuild: "no-hook" };
-  try {
-    const res = await (deps.fetcher ?? fetch)(deps.deployHook, { method: "POST" });
-    return { ...r, skipped: false, rebuild: res.ok ? "requested" : "failed" };
-  } catch {
-    return { ...r, skipped: false, rebuild: "failed" };
-  }
+  return { ...r, skipped: false, rebuild: await requestRebuild(deps) };
 }

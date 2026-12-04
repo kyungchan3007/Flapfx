@@ -3,8 +3,8 @@
 //
 // builder 가 맞출 화면 약속 (WAI-ARIA combobox · listbox · aria-activedescendant)
 //   [data-testid="currency-search"]   검색창 전체 (입력 · 제안 목록 · 결과 없음 문구를 모두 안에 둠) · /currencies 와 /currencies/CODE 왼쪽 영역에 보임
-//   role=combobox  입력칸 — aria-autocomplete="list" · aria-expanded(닫힘 "false" · 제안이 열리면 "true") · aria-controls=열린 listbox 의 id · aria-activedescendant=활성 option 의 id(활성 줄이 없으면 속성 없음)
-//   role=listbox   제안 목록 (제안이 있을 때만) · 안의 role=option 은 최대 8줄 · 활성 줄은 aria-selected="true"
+//   role=combobox  입력칸 — aria-autocomplete="list" · aria-expanded(닫힘 "false" · 제안이 열리면 "true") · aria-controls=listbox 의 id(작업 0462: 닫혀도 같은 id · 닫힌 목록은 숨김) · aria-activedescendant=활성 option 의 id(활성 줄이 없으면 속성 없음)
+//   role=listbox   제안 목록 (작업 0462: 늘 있고 제안이 없으면 숨김) · 안의 role=option 은 최대 8줄 · 활성 줄은 aria-selected="true"
 //   option 글     "JPY 엔화 · 일본 도쿄" 처럼 코드 · 통화 이름 · 맞은 나라 · 도시가 보임
 //   화살표 아래 → 다음 제안 활성 · 엔터 → router.push(`/currencies/CODE`) · 마우스 클릭 · 휴대폰 터치로 고르면 같은 곳으로 · Esc → 제안 닫힘
 //   결과 없음     "찾는 통화가 없습니다" + 고를 수 있는 통화 수(왼쪽 통화 목록 링크 수와 같은 값) — [data-testid="currency-search"] 안 글에 숫자로
@@ -168,4 +168,34 @@ test("인트로는 꺼져 있음 — storageState 의 flapfx:intro-off=1 (e2e �
   await page.goto("/currencies");
   expect(await page.evaluate(() => localStorage.getItem("flapfx:intro-off"))).toBe("1");
   await expect(page.getByTestId("intro")).toHaveCount(0);
+});
+
+// 작업 0462(접근성 2차) — aria-controls 는 닫혀 있어도 실제 listbox 를 가리킴
+test("접근성 — aria-controls 는 처음 · 열림 · 결과 없음 · Esc 뒤 모두 같은 listbox · 닫힌 목록은 안 보임", async ({ page }) => {
+  await page.goto("/currencies");
+  const c = input(page);
+  await expect(c).toBeVisible();
+  const target = () =>
+    c.evaluate((el) => {
+      const id = el.getAttribute("aria-controls");
+      const list = id ? document.getElementById(id) : null;
+      return { id, role: list?.getAttribute("role") ?? null, shown: !!list && list.getClientRects().length > 0, options: list?.querySelectorAll('[role="option"]').length ?? 0 };
+    });
+  const first = await target();
+  expect(first, "처음").toMatchObject({ id: expect.stringMatching(/\S/), role: "listbox", shown: false, options: 0 });
+
+  await type(page, "도쿄");
+  await expect(c).toHaveAttribute("aria-expanded", "true");
+  const open = await target();
+  expect(open, "열림").toMatchObject({ id: first.id, role: "listbox", shown: true });
+  expect(open.options).toBeGreaterThan(0);
+
+  await c.fill("zzzz없는통화");
+  await expect(c).toHaveAttribute("aria-expanded", "false");
+  expect(await target(), "결과 없음").toEqual(first);
+
+  await type(page, "도쿄");
+  await c.press("Escape");
+  await expect(c).toHaveAttribute("aria-expanded", "false");
+  expect(await target(), "Esc 뒤").toEqual(first);
 });

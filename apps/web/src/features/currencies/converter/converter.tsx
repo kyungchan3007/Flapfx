@@ -8,6 +8,8 @@ import { UnitInput } from "@hav/ui/form/field";
 import { SectionTitle } from "@hav/ui/text/heading";
 import { SOURCE_NAME } from "@hav/shared/currency";
 import type { FxRate } from "@hav/shared/fx";
+import { MONEY } from "@hav/ui/lib/input/input-filter";
+import { useInputFilter } from "@hav/ui/hooks/input/use-input-filter";
 import { amountText, boardAmount, presets } from "./convert";
 import { useConverter } from "./use-converter";
 import { useSwitchFrom } from "../switch/use-switch-from";
@@ -15,9 +17,10 @@ import { ResultBoard } from "./result-board";
 
 export function Converter({ code, rate }: { code: string; rate: FxRate }) {
   const { side, amount, result, remit, invalid, value, edit, pick } = useConverter(rate);
+  const field = useInputFilter();
   const from = useSwitchFrom(code); // 통화를 바꿀 때 직전 글자판 값에서 굴러 시작 (작업 0231)
   const foreign = side === "foreign";
-  const shown = invalid || !foreign ? "—" : `${value("won")}원`;
+  const shown = invalid || !foreign || result == null ? "—" : `${value("won")}원`;
   return (
     <div data-testid="converter-card" className="rounded-[1.5rem] border border-line bg-card p-3 shadow-ticket lg:sticky lg:top-[calc(var(--hav-nav-h)+1rem)]">
       <section data-testid="converter" data-surface="elevated" aria-labelledby="converter-title" className="rounded-[1.5rem] bg-surface p-5 text-fg sm:p-6">
@@ -26,7 +29,7 @@ export function Converter({ code, rate }: { code: string; rate: FxRate }) {
         </SectionTitle>
         <label className="mt-5 block">
           <span className="sr-only">{code} 금액</span>
-          <UnitInput unit={code} inputMode="decimal" autoComplete="off" value={value("foreign")} onChange={edit("foreign")} onFocus={(e) => e.target.select()} className="h-14 text-xl font-semibold" aria-describedby="converter-note" />
+          <UnitInput unit={code} inputMode="decimal" autoComplete="off" {...field.bind(value("foreign"), edit("foreign"), MONEY)} onFocus={(e) => e.target.select()} className="h-14 text-xl font-semibold" aria-describedby={field.note() ? "converter-note converter-max" : "converter-note"} />
         </label>
         <div data-testid="converter-board" aria-live="polite" className="mt-4 flex max-lg:justify-center">
           <ResultBoard amount={boardAmount(invalid, foreign, result)} label={shown} from={from?.won ?? null} />
@@ -56,8 +59,18 @@ export function Converter({ code, rate }: { code: string; rate: FxRate }) {
           · 실제 환전은 은행 · 환전소 수수료(우대율)에 따라 달라집니다
         </p>
         {/* 오류 글은 따로 한 줄 — 늘 한 줄 높이를 잡아 오류가 떠도 아래가 밀리지 않음 */}
-        <p role="alert" className="m-0 mt-1 min-h-5 text-expensive">
-          {invalid ? "0 이상의 숫자만 넣어 주세요." : null}
+        <div className="mt-1 grid min-h-5 text-expensive">
+          <p role="alert" className="col-start-1 row-start-1 m-0">
+            {invalid ? "0 이상의 숫자만 넣어 주세요." : null}
+          </p>
+          {!invalid && field.note() && (
+            <p id="converter-max" className="col-start-1 row-start-1 m-0">
+              {field.note()}
+            </p>
+          )}
+        </div>
+        <p data-testid="input-max-announce" className="sr-only" aria-live="polite">
+          {field.announce}
         </p>
       </div>
     </div>

@@ -30,22 +30,22 @@ function Row({ row, f, motion }: { row: DestinationRowData; f: PillFrame; motion
   const body = (
     <div data-testid="dest-row" className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-4 py-5 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1.7fr)_minmax(0,0.8fr)] sm:gap-x-8 sm:gap-y-0">
       <div className="flex min-w-0 items-center gap-4">
-        <span data-testid="dest-flag" className="shrink-0">
+        <span data-testid="dest-flag" className="shrink-0" aria-hidden={row.href ? true : undefined}>
           <Flag country={row.flag} label={row.flagLabel} className="h-7 w-[2.625rem] sm:h-8 sm:w-12" />
         </span>
         <div className="min-w-0">
           <p data-testid="dest-city" className="text-[1.375rem] leading-tight font-bold tracking-display text-fg sm:text-[1.75rem]">
             {row.city}
-          </p>
+          </p>{" "}
           <p className="mt-0.5 text-small text-fg-2">{row.currencyLabel}</p>
         </div>
-      </div>
+      </div>{" "}
       <div className="text-right sm:col-start-3 sm:row-start-1">
         {shown && (
           <p data-testid="dest-rate" data-final={row.rateText} data-start={row.rateStart ?? undefined} className="text-[1.375rem] leading-tight font-bold tracking-display text-fg tabular-nums sm:text-[1.75rem]">
             {shown}
           </p>
-        )}
+        )}{" "}
         {row.signal && row.pinText ? (
           <p data-testid="dest-status" style={statusStyle} className="mt-1 inline-flex items-center gap-1.5 text-small font-semibold text-fg-2">
             <span aria-hidden className={`size-2 rounded-full ${DOT[row.signal]}`} />
@@ -68,9 +68,10 @@ function Row({ row, f, motion }: { row: DestinationRowData; f: PillFrame; motion
             />
           </div>
           <div className="mt-1 flex justify-between text-[0.75rem] text-fg-2" aria-hidden>
-            <span>낮음</span>
-            <span>중간</span>
-            <span>높음</span>
+            {/* 눈금 글은 장식 — 글자 노드로 두면 줄 링크의 "보이는 글" 로 잡혀 낭독 이름과 어긋남 (작업 0471) */}
+            <span data-label="낮음" className="before:content-[attr(data-label)]" />
+            <span data-label="중간" className="before:content-[attr(data-label)]" />
+            <span data-label="높음" className="before:content-[attr(data-label)]" />
           </div>
         </div>
       )}
