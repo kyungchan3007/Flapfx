@@ -4,6 +4,8 @@
 import type { DestinationHit } from "@hav/shared/destination-search";
 import { Flag } from "@hav/ui/data/flag";
 import { TRAVEL_COUNTRIES } from "@hav/shared/travel";
+import { NO_DIGITS } from "@/shared/input/input-filter";
+import { useInputFilter } from "@/shared/input/use-input-filter";
 import { HERO_GUIDE } from "../timing/hero-guide";
 import { HeroPickFacts, type PickFactsOptions } from "./hero-pick-facts";
 import { useFinishOnFocus } from "./ask/use-finish-on-focus";
@@ -31,6 +33,7 @@ const BASE: AskVariant = {
 export function HeroAsk({ variant: v = BASE }: { variant?: AskVariant }) {
   const { mountInput, ...a } = useHeroAsk({ chips: v.chips, find: v.find, codeOf: v.codeOf });
   const riseRef = useFinishOnFocus<HTMLDivElement>();
+  const field = useInputFilter();
   return (
     <div ref={riseRef} className="hp-ask-wrap">
       <div className="hp-ask-box hp-rise" data-i="2">
@@ -56,8 +59,7 @@ export function HeroAsk({ variant: v = BASE }: { variant?: AskVariant }) {
             aria-controls={a.expanded ? a.ids.list : undefined}
             aria-activedescendant={a.activeId}
             placeholder={v.placeholder}
-            value={a.query}
-            onChange={a.onChange}
+            {...field.bind(a.query, a.onChange, NO_DIGITS)}
             onKeyDown={a.onKey}
           />
           <button type="submit" data-testid={v.testid.go}>

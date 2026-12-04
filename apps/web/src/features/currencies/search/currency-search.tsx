@@ -4,11 +4,14 @@
 // 결과 없음 안내는 검색 칸 바로 아래에 겹쳐 띄움(absolute) — 아래 내용이 밀리지 않음 (작업 0248 · 12번)
 // 화면 약속: data-testid="currency-search" · role=combobox / listbox / option · 제안은 최대 8줄
 import { Input } from "@hav/ui/form/field";
+import { NO_DIGITS } from "@/shared/input/input-filter";
+import { useInputFilter } from "@/shared/input/use-input-filter";
 import { useCurrencySearch } from "./use-currency-search";
 import { emptyText, hitText } from "./search-view";
 
 export function CurrencySearch({ codes }: { codes: string[] }) {
   const s = useCurrencySearch(codes);
+  const field = useInputFilter();
   return (
     <div
       data-testid="currency-search"
@@ -28,8 +31,7 @@ export function CurrencySearch({ codes }: { codes: string[] }) {
         aria-controls={s.listId}
         aria-activedescendant={s.activeId}
         placeholder="통화 · 나라 · 도시 검색"
-        value={s.query}
-        onChange={s.onChange}
+        {...field.bind(s.query, s.onChange, NO_DIGITS)}
         onKeyDown={s.onKeyDown}
         onFocus={s.onFocus}
       />
