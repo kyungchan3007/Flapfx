@@ -195,19 +195,19 @@ test.describe("직구 계산 /calc (SR-CALC-01)", () => {
     await expect(tid(page, "calc-result")).toContainText("예상 금액");
   });
 
-  test("한도 넘음 + 관세율 — 큰 문장 '관세 · 부가세 약 ○원이 붙습니다' · 도장 없음", async ({ page }) => {
+  test("한도 넘음 + 관세율 — 큰 문장 '세금 약 ○원이 붙습니다' (작업 0464) · 도장 없음", async ({ page }) => {
     await page.goto("/calc");
     await fill(page, "250", { duty: "8" });
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/관세 · 부가세 약 [\d,]+원이 붙습니다/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/세금 약 [\d,.]+((만|억|조) )?원이 붙습니다/);
     await expect(tid(page, "calc-result").getByRole("status")).toHaveCount(0);
   });
 
-  test("입력 · 결과 · 과세환율 · 수입물가 구간이 모두 있음 · 숫자가 아닌 입력은 이유 (IMP-05)", async ({ page }) => {
+  test("입력 · 결과 · 과세환율 · 수입물가 구간이 모두 있음 · 0 입력은 이유 (IMP-05 · 작업 0463: 글자는 안 들어감)", async ({ page }) => {
     await page.goto("/calc");
     await expect(tid(page, "customs-section")).toContainText("이번 주 과세환율");
     await expect(tid(page, "import-price-section")).toContainText("수입물가와 환율");
-    await fill(page, "abc");
-    await expect(tid(page, "calc-result")).toContainText("숫자");
+    await fill(page, "0");
+    await expect(tid(page, "calc-result")).toContainText("물건 값은 0보다 커야 합니다");
   });
 
   test("배치 — 넓은 화면은 입력이 결과 왼쪽 · 수입물가(가로 전체) → 과세환율 · 휴대폰은 입력 → 결과 → 수입물가 → 과세환율 순서로 쌓임 (작업 0200)", async ({ page }) => {
@@ -289,15 +289,10 @@ test.describe("직구 계산 — 예시 값 · 고정 크기 (작업 0200)", () 
 });
 
 test.describe("소개 /about (SR-ABT-01)", () => {
-  test("기준 카드 8개 · 큰 제목 · '작업실' 링크 → 어드민 작업실 (작업 0267 · 0302)", async ({ page }) => {
+  test("기준 카드 7개 · 큰 제목 (작업 0267 · 0466)", async ({ page }) => {
     await page.goto("/about");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("어떤 자료를, 어떤 기준으로 보여 주나요");
-    await expect(tid(page, "criteria-card")).toHaveCount(8);
-    // 누가 만드나요 칸의 "작업실" 낱말은 어드민 작업실로 가는 링크 (작업 0302)
-    const maker = tid(page, "criteria-card").filter({ hasText: "누가 만드나요" });
-    await expect(maker).toHaveCount(1);
-    await expect(maker.getByRole("link", { name: "작업실" })).toHaveAttribute("href", "https://admin.flapfx.com/log");
-    await expect(maker.getByRole("link")).toHaveCount(1);
+    await expect(tid(page, "criteria-card")).toHaveCount(7);
   });
 });
 

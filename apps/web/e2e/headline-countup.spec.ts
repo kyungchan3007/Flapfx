@@ -119,8 +119,8 @@ for (const [label, reduced] of [["", false], [" · 움직임 줄이기", true]] 
       expect(b, "새 금액이 더 큼").toBeGreaterThan(a);
       const vals = frames.map((f) => num(f.emph[0] ?? ""));
       for (const f of frames) {
-        expect(f.emph[0], "쉼표 · 원 형식").toMatch(/^\d{1,3}(,\d{3})*원$/);
-        expect(f.text, "나머지 문장은 그대로").toMatch(/^관세 · 부가세 약 [\d,]+원이 붙습니다$/);
+        expect(f.emph[0], "쉼표 · 원 형식").toMatch(/^\d{1,3}(,\d{3})*만$/); // 작업 0464: 만 단위 줄임 · "원"은 강조 밖
+        expect(f.text, "나머지 문장은 그대로").toMatch(/^세금 약 [\d,]+만 원이 붙습니다$/);
       }
       expect(vals.at(-1), "끝은 새 금액").toBe(b);
       if (reduced) {

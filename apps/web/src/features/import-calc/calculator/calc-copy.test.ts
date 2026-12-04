@@ -6,11 +6,11 @@
 //     - result 가 null(입력 전) → "물건 값을 넣어 보세요"
 //     - result.ok 가 아니고 field 가 "rate" → "환율을 받지 못했습니다" · 다른 field 는 "입력한 값을 확인해 주세요" (작업 0463 · 이유는 칸 아래 · 결과 카드)
 //     - ok · 한도 안(over false) → `${금액} 물건, 세금 없이 받습니다` — 금액 = currencySymbol(통화) + 입력한 물건 값(쉼표) → "$180" · "¥20,000" · 기호가 없는 통화는 코드 + 공백 ("THB 5,000")
-//     - ok · 한도 넘음 · 관세율을 넣음(tax.duty · tax.vat 가 숫자) → `관세 · 부가세 약 ${duty + vat 쉼표}원이 붙습니다`
+//     - ok · 한도 넘음 · 관세율을 넣음(tax.duty · tax.vat 가 숫자) → `세금 약 ${shortWon(duty + vat)} 원이 붙습니다` · 1만 미만은 숫자에 '원'을 붙임 (작업 0464)
 //     - ok · 한도 넘음 · 관세율 비움(duty · vat null) → "관세율을 넣어 보세요" (작업 0296: "한도 초과" 뺌 · 금액을 지어내지 않음)
 import { describe, expect, it } from "vitest";
 import { calc } from "./calc";
-import { calcHeadline } from "./calc-copy";
+import { calcHeadline, shortWon } from "./calc-copy";
 
 const RATES = { USD: { baseRate: 1400, unit: 1 }, JPY: { baseRate: 900, unit: 100 }, THB: { baseRate: 40, unit: 1 }, EUR: { baseRate: 1500, unit: 1 } };
 const base = { currency: "USD", price: "", shipping: "", dutyRate: "", route: "us-list" as const };
@@ -34,14 +34,14 @@ describe("calcHeadline", () => {
     expect(calcHeadline(unknown, { currency: "XAF", price: "5000" })).toBe("XAF 5,000 물건, 세금 없이 받습니다");
   });
 
-  it("한도 넘음 + 관세율 → '관세 · 부가세 약 50,760원이 붙습니다' (유로 160 + 배송 20 · 8%: 관세 21,600 + 부가세 29,160)", () => {
+  it("한도 넘음 + 관세율 → '세금 약 5만 원이 붙습니다' (유로 160 + 배송 20 · 8%: 관세 21,600 + 부가세 29,160)", () => {
     const r = calc({ ...base, currency: "EUR", price: "160", shipping: "20", dutyRate: "8", route: "other" }, RATES);
-    expect(calcHeadline(r, { currency: "EUR", price: "160" })).toBe("관세 · 부가세 약 50,760원이 붙습니다");
+    expect(calcHeadline(r, { currency: "EUR", price: "160" })).toBe("세금 약 5만 원이 붙습니다");
   });
 
   it("관세율 0% 도 계산 (부가세만) — 250달러: 부가세 35,000", () => {
     const r = calc({ ...base, price: "250", dutyRate: "0" }, RATES);
-    expect(calcHeadline(r, { currency: "USD", price: "250" })).toBe("관세 · 부가세 약 35,000원이 붙습니다");
+    expect(calcHeadline(r, { currency: "USD", price: "250" })).toBe("세금 약 4만 원이 붙습니다");
   });
 
   it("한도 넘음 + 관세율 비움 → 금액을 지어내지 않음", () => {
@@ -115,5 +115,38 @@ describe("announceLine — 낭독기 알림 한 줄 (작업 0461)", () => {
 
   it("언제나 한 줄", () => {
     for (const r of [null, withRate, noDuty, calc(input, RATES), calc({ ...input, price: "-1" }, RATES)]) expect(announceLine(r)).not.toContain("\n");
+  });
+});
+
+describe("calcHeadline — 1만 원 미만 세금은 '원'을 붙여 씀 (작업 0464)", () => {
+  it("8,420원", () => {
+    const r = { ok: true, over: true, tax: { duty: 4_000, vat: 4_420 } } as unknown as Parameters<typeof calcHeadline>[0];
+    expect(calcHeadline(r, { currency: "USD", price: "250" })).toBe("세금 약 8,420원이 붙습니다");
+  });
+});
+
+describe("shortWon — 큰 제목의 줄인 금액 (작업 0464 · '원'은 붙이지 않음)", () => {
+  it.each([
+    [0, "0"],
+    [8_420, "8,420"],
+    [9_999, "9,999"],
+    [10_000, "1만"],
+    [1_262_251, "126만"],
+    [32_630_199, "3,263만"],
+    [99_994_999, "9,999만"],
+    [99_995_000, "1억"], // 만 반올림이 10,000만이 되면 억
+    [99_996_000, "1억"],
+    [100_000_000, "1억"],
+    [400_000_000, "4억"],
+    [449_999_999, "4억"],
+    [450_000_000, "5억"],
+    [999_900_000_000, "9,999억"],
+    [16_113_839_998_388, "16.1조"],
+  ])("%d → %s", (n, text) => {
+    expect(shortWon(n)).toBe(text);
+  });
+  it("1조 · 억 반올림이 1조가 되는 값은 조 단위", () => {
+    expect(shortWon(1_000_000_000_000)).toBe("1조");
+    expect(shortWon(999_950_000_000)).toBe("1조");
   });
 });
