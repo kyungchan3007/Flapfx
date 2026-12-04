@@ -72,3 +72,4 @@
 - `.openapi()` 대신 `documented()`(문서 등록) + 기존 처리 체인: `.openapi()` 는 인증 · 캐시 미들웨어를 입력 검사보다 먼저 돌려 상태 코드(검사 400 → 인증)가 바뀜. 검사 스키마는 `createRoute` 정의의 request 를 그대로 씀
 - changeset 은 넣지 않음: 1.0.0 이 시작 버전
 - `apps/api/src/shared/http/openapi.ts` 새 파일 · 응답 계약이 없던 `/health` · `/fx/ensure-today` 의 문서 스키마는 API 안에 둠
+- 응답 스키마는 계약을 `z.toJSONSchema(io: "output")` 로 바꿔 문서에 넣음: 라이브러리 기본 변환은 `.default()` 칸을 선택으로 적음 · `additionalProperties: false` 는 뺌

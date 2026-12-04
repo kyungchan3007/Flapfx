@@ -3,12 +3,27 @@
 //   응답 스키마는 @hav/shared 계약 그대로 (복사 금지)
 import { OpenAPIHono, type RouteConfig } from "@hono/zod-openapi";
 import { ApiError } from "@hav/shared/errors";
-import type { z } from "zod";
+import { z } from "zod";
 import type { Env } from "../env";
+
+/** OpenAPI 3.1 의 스키마는 JSON Schema 그대로 */
+type JsonSchema = Record<string, unknown>;
 
 export { createRoute } from "@hono/zod-openapi";
 
-export const json = (schema: z.ZodType, description = "성공") => ({ description, content: { "application/json": { schema } } });
+/** 응답 스키마는 계약에서 "내보내는 모양"으로 — 라이브러리 기본 변환은 .default() 칸을 선택으로 적지만 서버는 늘 보냄 · 모르는 칸 금지(additionalProperties: false)는 뺌(칸 추가는 minor) */
+const sent = (schema: z.ZodType) => {
+  const { $schema: _, ...body } = z.toJSONSchema(schema, {
+    io: "output",
+    unrepresentable: "any",
+    override: ({ jsonSchema }) => {
+      if (jsonSchema.additionalProperties === false) delete jsonSchema.additionalProperties;
+    },
+  });
+  return body as JsonSchema;
+};
+
+export const json = (schema: z.ZodType, description = "성공") => ({ description, content: { "application/json": { schema: sent(schema) } } });
 export const invalid = json(ApiError, "입력값이 올바르지 않음");
 export const unauthorized = json(ApiError, "인증 실패");
 
