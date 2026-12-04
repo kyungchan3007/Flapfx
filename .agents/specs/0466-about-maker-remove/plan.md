@@ -7,7 +7,11 @@
 - 이 카드에만 쓰인 링크 처리 · 주석 정리
 - 배치 · 다른 카드 문구 · 순서 그대로
 
+## 계획 밖 변경 이유
+- .changeset/about-maker-remove.md: 운영 화면 글이 바뀌어 변경 기록 필요(.changeset/README.md)
+
 ## 파일 계획
+- .changeset/*.md
 - apps/web/src/features/about/**
 - apps/web/src/checks/**
 - apps/web/e2e/**
