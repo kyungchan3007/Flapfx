@@ -19,3 +19,8 @@
 - hero-passes 접근성 트리에 빈 article 없음 · 고른 장 링크 읽힘(있다면)
 - combobox 의 aria-controls 가 열림 · 닫힘 모두 실제 listbox id 를 가리킴
 - 높이 · 위치 변화 없음
+
+## 확인 기록 (test · c654f37d)
+- 구현 전 새 e2e 4건 FAIL → 구현 뒤 currency-search · home-pick 56/56
+- 구현 전후 요소 위치 1280 · 768 · 390 차이 0
+- 범위 밖 spec(currency-redesign · currency-fixes · currency-chips · a11y-first)은 CI · e2e 의 통화 검색 조회는 role 방식이라 숨긴 목록 영향 없음(코드 확인)
