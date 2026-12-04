@@ -14,7 +14,7 @@
   "dependencies": {
     "@hav/edge": "^0.0.0",
     "@hav/shared": "^0.0.0",
-    "@hav/ui": "^0.0.0",
+    "@hav/ui": "*",
     "@tailwindcss/postcss": "^4.3.3",
     "next": "16.4.6",
     "react": "19.3.0",

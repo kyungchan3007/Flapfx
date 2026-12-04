@@ -1091,7 +1091,11 @@ test("게이트: CI(PR) 대상 develop 은 build 만 · test:e2e 없음 — 대�
 test("변경 기록 경고: 운영 화면 코드가 바뀌었는데 .changeset 이 없으면 알림 · 자료 · 문서 · 어드민 · 테스트만이면 조용함 (작업 0313)", async () => {
   const { checkChangesets } = await import("./changeset-check.mjs");
   assert.equal(checkChangesets(["apps/web/src/features/home/home.tsx"]).warn.length, 1);
-  assert.equal(checkChangesets(["packages/ui/src/components/form/button.tsx"]).warn.length, 1);
+  // 공통 UI 는 운영 화면 경고 + @hav/ui 줄 없음 경고 (작업 0475)
+  const ui = checkChangesets(["packages/ui/src/components/form/button.tsx"]).warn;
+  assert.equal(ui.length, 2);
+  assert.match(ui[0], /운영 화면/);
+  assert.match(ui[1], /@hav\/ui/);
   for (const quiet of [["apps/api/data/geo-answers/2026-11-23.json"], ["docs/marketing/2026-11-23/문구.md"], ["apps/admin/src/features/geo/geo-page.tsx"], ["apps/web/src/features/home/today/picked.test.ts"], ["apps/web/e2e/home.spec.ts"]]) {
     assert.deepEqual(checkChangesets(quiet).warn, [], quiet[0]);
   }

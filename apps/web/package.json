@@ -14,7 +14,7 @@
   },
   "dependencies": {
     "@hav/shared": "^0.0.0",
-    "@hav/ui": "^0.0.0",
+    "@hav/ui": "*",
     "@tailwindcss/postcss": "^4.3.3",
     "motion": "^14.7.1",
     "next": "16.4.6",
