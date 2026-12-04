@@ -14,8 +14,8 @@ function money(currency: string, price: string): string {
 /** 입력이 틀렸을 때의 큰 제목 — 오류 내용은 입력칸 아래 · 결과 카드에만 (작업 0463) */
 const INPUT_ERROR_HEADLINE = "입력한 값을 확인해 주세요";
 
-/** 큰 제목을 줄바꿈 자리에서 나눔 — 좁은 화면(767 이하)에서만 두 줄 */
-export const headlineLines = (text: string): string[] => (text === INPUT_ERROR_HEADLINE ? ["입력한 값을", "확인해 주세요"] : [text]);
+/** 입력 오류 제목이면 줄바꿈 자리에서 나눈 두 조각 · 아니면 null */
+export const errorHeadlineLines = (text: string): [string, string] | null => (text === INPUT_ERROR_HEADLINE ? ["입력한 값을", "확인해 주세요"] : null);
 
 export function calcHeadline(result: CalcResult | null, input: Pick<CalcInput, "currency" | "price">): string {
   if (!result) return "물건 값을 넣어 보세요";
