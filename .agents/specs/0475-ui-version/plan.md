@@ -30,6 +30,7 @@
 - package-lock.json (보호 · 의존 선언 맞춤)
 - scripts/changelog-ko.mjs
 - .agents/scripts/changelog-ko.test.mjs (보호 · checks.sh 가 .agents/scripts 테스트만 실행)
+- .agents/scripts/harness.test.mjs (보호 · ui 부품 변경 때 경고가 운영 화면 + @hav/ui 두 개가 되는 계획대로의 동작에 맞춘 기대값)
 - .agents/orchestration/TASKS.md
 
 ## 의존 선언 선택 (builder)
@@ -42,12 +43,19 @@
 - .changeset/config.json 은 바꿀 것 없음 (ignore 는 어드민만)
 
 ## 계획 밖 변경 이유
+- 파일 계획 줄에 설명을 붙여 검사가 못 알아본 보호 파일 · 모두 계획 그대로 · 사람 라벨 필요
+- .agents/scripts/changelog-ko.test.mjs — 변경 기록 제목 테스트(test) · checks.sh 가 이 폴더 테스트만 돌림
+- .agents/scripts/harness.test.mjs — ui 부품 변경 때 경고가 두 개(운영 화면 + @hav/ui)가 되는 계획대로의 동작에 맞춘 기대값
+- package-lock.json — web · admin 의 @hav/ui 선언을 "*" 로 맞춤
+
+## 파일 10개 넘는 이유
+- 버전 관리 설정 · 검사 · 테스트 · 두 앱 선언 · lock · 작업 기록이 함께 바뀜. 부품 · 화면 코드 변경은 없고 계약 변경도 없어 Quick 유지
 
 ## 완료 기준
 - [ ] bash .agents/checks.sh PASS (PR 최신 커밋 CI gate · 보호 파일은 사람 라벨)
-- [ ] changeset-check: packages/ui/src 바뀜 + @hav/ui 줄 없음 → 경고 · 있으면 조용 · @hav/ui 허용 (단위)
-- [ ] release:version 이 @hav/ui 버전 · CHANGELOG 를 씀 (임시 변경 기록으로 한 번 · 결과 되돌림)
-- [ ] 기준표가 .changeset/README.md 에 원문 그대로
+- [x] changeset-check: packages/ui/src 바뀜 + @hav/ui 줄 없음 → 경고 · 있으면 조용 · @hav/ui 허용 (단위)
+- [x] release:version 이 @hav/ui 버전 · CHANGELOG 를 씀 (임시 변경 기록으로 한 번 · 결과 되돌림)
+- [x] 기준표가 .changeset/README.md 에 원문 그대로
 
 ## 허점
 -
