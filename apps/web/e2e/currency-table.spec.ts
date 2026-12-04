@@ -166,13 +166,15 @@ test.describe("통화 둘러보기 표 (작업 0260)", () => {
     let numeric = 0;
     for (let i = 0; i < Math.min(n, 22); i++) {
       const row = rows(page).nth(i);
-      const label = (await row.locator("a").getAttribute("aria-label")) ?? "";
       const name = (await row.locator('[data-testid="currency-name"]').innerText()).trim();
       const rate = (await row.locator('[data-testid="currency-rate"]').innerText()).replace(/\s+/g, "");
       const drop = (await row.locator('[data-testid="currency-drop"]').innerText()).trim();
-      expect(label, `${i + 1}번째 줄 낭독 이름에 이름`).toContain(name.split(/\s/)[0]);
-      expect(label.replace(/\s+/g, ""), "환율").toContain(rate.replace("원", ""));
-      if (/^[−0]/.test(drop) || drop === "최고") { expect(label, "내린 폭").toContain(drop); numeric++; }
+      // 작업 0471: aria-label 없이 줄 안 글로 이름이 만들어짐 — 계산된 접근 이름으로 확인
+      const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+      const link = row.locator("a");
+      await expect(link, `${i + 1}번째 줄 낭독 이름에 이름`).toHaveAccessibleName(new RegExp(esc(name.split(/\s/)[0])));
+      await expect(link, "환율").toHaveAccessibleName(new RegExp(esc(rate.replace("원", ""))));
+      if (/^[−0]/.test(drop) || drop === "최고") { await expect(link, "내린 폭").toHaveAccessibleName(new RegExp(esc(drop))); numeric++; }
     }
     test.skip(numeric === 0, "내린 폭이 있는 줄이 없음(옛 응답)");
   });

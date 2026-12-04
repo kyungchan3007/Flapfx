@@ -263,5 +263,10 @@
 | 0469 | 12-04 GEO 측정 결과 (#157) | geo · dev-geo@hav | apps/api/data/geo-answers/** | 머지됨 (#602) |
 | 0470 | 매일 04:00 반응형 점검에 axe 접근성 점검 (Quick · #551) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/e2e-responsive/** · responsive-report.mjs (보호) · package-lock.json (보호) | 머지됨 (#603) |
 | 0471 | 접근성: 보이는 글과 낭독 이름 맞춤 (Quick · #604) | builder · dev-builder@hav ∥ test · dev-test@hav | 홈 · 통화 · 여행 물가 · 항공권 부품 | 머지됨 (#605) |
+<<<<<<< HEAD
 | 0472 | 패치(버그): 인트로 로딩 화면 가운데 가로선 제거 (Quick · #606) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/src/features/intro/loading/intro-loading.tsx | PR 올림 |
 | 0474 | API /v1 · 버전 번호 · OpenAPI 자동 문서 (Full · #611) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/api · packages/edge · packages/shared/client · .changeset · docs | 진행 |
+=======
+| 0472 | 패치(버그): 인트로 로딩 화면 가운데 가로선 제거 (Quick · #606) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/src/features/intro/loading/intro-loading.tsx | 머지됨 (#607) |
+| 0473 | 패치(버그): main 반영 e2e 옛 테스트 맞춤 (Quick · #609) | test · dev-test@hav ∥ builder · dev-builder@hav | apps/web/e2e 7개 · converter.tsx | PR 올림 |
+>>>>>>> origin/develop
