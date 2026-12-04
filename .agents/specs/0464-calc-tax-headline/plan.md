@@ -10,11 +10,17 @@
 ## 파일 계획
 - apps/web/src/features/import-calc/**
 - packages/shared/src/format/**
+- packages/ui/src/lib/text/emphasis.ts
 - apps/web/e2e/**
 - .agents/e2e-map.json
 - .changeset/*.md
 - .agents/specs/0464-calc-tax-headline/**
 - .agents/orchestration/TASKS.md
+
+## 계획 밖 변경 이유
+- packages/ui/src/lib/text/emphasis.ts: 강조 · 굴림이 "126만"처럼 만 · 억 · 조까지 한 덩어리가 되게
+
+- 만 · 억 · 조 뒤 "원"은 띄어 씀("126만 원"): 확정 시안 표기 · 붙여 쓰면 320 · $99,999 · 13% 에서 세 줄(48px 밀림) · 1만 미만은 "8,420원"
 
 ## 확인 (test)
 - 줄임 함수 경계값: 8,420 · 9,999 · 10,000 · 1,262,251 · 32,630,199 · 1억 근처 · 4억 근처 · 1조 근처 · 16,113,839,998,388 · 반올림이 단위를 넘는 경우(예: 9,999.6만)
