@@ -255,4 +255,5 @@
 | 0461 | 접근성 2차 PR 2: 계산기 오류 연결 · 결과 알림 요약 (Quick) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/src/features/import-calc/** | 머지됨 (#590) |
 | 0462 | 접근성 2차 PR 3: 홈 탑승권 빈 구역 · 통화 검색 연결 (Quick) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/src/features/home/hero/** · apps/web/src/features/currencies/search/** | 머지됨 (#591) |
 | 0463 | 패치(버그): 입력칸 걸러내기 · 자동 쉼표 · 검색칸 숫자 막기 (Quick) | builder · dev-builder@hav ∥ test · dev-test@hav | packages/ui/src/lib/input/** · 숫자 칸 · 검색칸 · import-calc | 머지됨 (#592) |
-| 0464 | 패치(버그): 직구 세금 제목 줄임 · 제목 밀림 없앰 (Quick) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/src/features/import-calc/** | PR 올림 |
+| 0464 | 패치(버그): 직구 세금 제목 줄임 · 제목 밀림 없앰 (Quick) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/src/features/import-calc/** | 머지됨 (#593) |
+| 0466 | /about "누가 만드나요" 카드 삭제 (Quick · 문구 수정) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/src/features/about/** | PR 올림 |
