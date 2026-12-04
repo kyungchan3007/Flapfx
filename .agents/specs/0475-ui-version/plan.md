@@ -29,7 +29,7 @@
 - apps/admin/package.json
 - package-lock.json (보호 · 의존 선언 맞춤)
 - scripts/changelog-ko.mjs
-- scripts/changelog-ko.test.mjs
+- .agents/scripts/changelog-ko.test.mjs (보호 · checks.sh 가 .agents/scripts 테스트만 실행)
 - .agents/orchestration/TASKS.md
 
 ## 의존 선언 선택 (builder)
