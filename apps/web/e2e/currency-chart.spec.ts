@@ -61,7 +61,9 @@ test.describe("통화 상세 1년 흐름 — 풍성한 2D (작업 0219 · 시안
     await page.waitForTimeout(5500);
     await expectInsideViewport(page, chart, "그래프");
     await expectTextsInside(chart);
-    const parts = chart.locator('[data-testid="chart-mark"], [data-testid="chart-end-bubble"]');
+    // 글 상자(꼬리표 · 말풍선의 바탕 사각형)끼리만 봄 — 오늘 값이 1년 최저 · 최고인 날은 그 점과 끝 점이 같은 자리라, 점과 말풍선 화살표까지 넣으면 자료에 따라 2px 겹침(작업 0473)
+    const parts = chart.locator('[data-testid="chart-mark"] > rect, [data-testid="chart-end-bubble"] > rect');
+    expect(await parts.count(), "꼬리표 · 말풍선 글 상자").toBeGreaterThanOrEqual(3);
     const boxes: { x: number; y: number; width: number; height: number }[] = [];
     for (let i = 0; i < (await parts.count()); i++) {
       const b = await parts.nth(i).boundingBox();
