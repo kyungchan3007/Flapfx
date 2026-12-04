@@ -28,7 +28,7 @@ for (const path of ["/", "/currencies/USD", "/prices", "/flights", "/calc", "/ab
 }
 
 // 실제로 바꿀 때 — 시안(작업 0170 · Figma 02): 외화 입력 하나 "=" 노란 원화 결과칸 · 빠른 금액 칩 (예전 원화 ↔ 외화 두 칸 계산기는 시안에 없어 바뀜 · 작업 0086)
-test("환율 계산기 — 외화를 넣으면 원화 결과가 바뀜 · 틀린 입력은 이유 (작업 0086 · 0170)", async ({ page }) => {
+test("환율 계산기 — 외화를 넣으면 원화 결과가 바뀜 · 글자는 안 들어감 (작업 0086 · 0170 · 0463)", async ({ page }) => {
   await page.goto("/currencies/USD");
   const box = page.getByTestId("converter");
   const input = box.locator("input");
@@ -41,9 +41,11 @@ test("환율 계산기 — 외화를 넣으면 원화 결과가 바뀜 · 틀린
   await input.fill("200");
   await expect(result).not.toHaveAttribute("aria-label", first ?? "");
   await expect(result).toHaveAttribute("aria-label", /^\d[\d,]*(\.\d+)?원$/);
-  await input.fill("abc");
-  await expect(page.locator("#converter-note")).toContainText("0 이상의 숫자");
-  await expect(result).toHaveAttribute("aria-label", "—");
+  const kept = await result.getAttribute("aria-label");
+  await input.press("End");
+  await input.pressSequentially("a-$");
+  await expect(input).toHaveValue("200");
+  await expect(result).toHaveAttribute("aria-label", kept ?? "");
 });
 
 test("환율 계산기 — 빠른 금액 칩을 누르면 입력과 결과가 채워짐 (작업 0170)", async ({ page }) => {

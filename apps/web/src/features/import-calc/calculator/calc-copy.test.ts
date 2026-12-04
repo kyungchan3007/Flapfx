@@ -65,7 +65,7 @@ describe("summaryLine — 휴대폰 결과 요약 (작업 0208)", () => {
   const input = { ...base, price: "180" };
   it("입력 전 · 오류는 안내 글 · 이유 그대로", () => {
     expect(summaryLine(null)).toBe("물건 값을 넣으면 여기에 결과가 보입니다");
-    expect(summaryLine(calc({ ...base, price: "abc" }, RATES))).toBe("물건 값은 0 이상의 숫자만 됩니다");
+    expect(summaryLine(calc({ ...base, price: "0" }, RATES))).toBe("물건 값은 0보다 커야 합니다");
   });
   it("한도 안 — 원화 금액 · 면세 한도 안", () => {
     expect(summaryLine(calc(input, RATES))).toBe("252,000원 · 면세 한도 안");
@@ -105,8 +105,8 @@ describe("announceLine — 낭독기 알림 한 줄 (작업 0461)", () => {
   });
 
   it("오류 — 오류 글 그대로", () => {
-    expect(announceLine(calc({ ...input, price: "abc" }, RATES))).toBe("물건 값은 0 이상의 숫자만 됩니다");
-    expect(announceLine(calc({ ...input, price: "350", dutyRate: "500" }, RATES))).toBe("관세율은 0 ~ 100 사이 숫자 (%) 입니다");
+    expect(announceLine(calc({ ...input, price: "0" }, RATES))).toBe("물건 값은 0보다 커야 합니다");
+    expect(announceLine(calc({ ...input, price: "350", dutyRate: "500" }, RATES))).toMatch(/^관세율은 100 이하/);
   });
 
   it("빈 값 — 숫자를 지어내지 않음", () => {
