@@ -260,5 +260,6 @@
 | 0466 | /about "누가 만드나요" 카드 삭제 (Quick · 문구 수정) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/src/features/about/** | 머지됨 (#594) |
 | 0467 | 패치(버그): 항공권 빈 결과 공항 같은 날 재시도 회차에서 받기 (Quick · #596) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/api/src/scheduled/** · apps/api/src/features/airfare/** · docs/domain/airfare-calendar.md | 머지됨 (#597) |
 | 0468 | 패치(보안): wrangler 올려 ws 취약점 수정 (Quick · #538) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/api/package.json · package-lock.json (보호 · 사용자 승인) | 머지됨 (#598) |
-| 0469 | 12-04 GEO 측정 결과 (#157) | geo · dev-geo@hav | apps/api/data/geo-answers/** | PR 올림 (#602) |
-| 0470 | 매일 04:00 반응형 점검에 axe 접근성 점검 (Quick · #551) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/e2e-responsive/** · responsive-report.mjs (보호) · package-lock.json (보호) | PR 올림 |
+| 0469 | 12-04 GEO 측정 결과 (#157) | geo · dev-geo@hav | apps/api/data/geo-answers/** | 머지됨 (#602) |
+| 0470 | 매일 04:00 반응형 점검에 axe 접근성 점검 (Quick · #551) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/e2e-responsive/** · responsive-report.mjs (보호) · package-lock.json (보호) | 머지됨 (#603) |
+| 0471 | 접근성: 보이는 글과 낭독 이름 맞춤 (Quick · #604) | builder · dev-builder@hav ∥ test · dev-test@hav | 홈 · 통화 · 여행 물가 · 항공권 부품 | 진행 중 |
