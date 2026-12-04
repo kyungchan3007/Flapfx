@@ -32,6 +32,15 @@
 - scripts/changelog-ko.test.mjs
 - .agents/orchestration/TASKS.md
 
+## 의존 선언 선택 (builder)
+- web · admin 의 "@hav/ui" 를 "*" 로
+  - ui 버전이 얼마가 되어도 작업 공간을 그대로 씀
+  - 어드민은 Changesets ignore 라 선언이 자동으로 안 고쳐짐 · "^1.0.0" 이면 ui 2.0.0 때 어긋남
+- 영향: ui 만 올라갈 때 web 버전은 자동으로 안 오름 → 화면이 바뀌면 "@hav/web" 줄을 직접 적음
+- 임시 변경 기록(ui major)으로 release:version 시험 (결과 되돌림)
+  - ui 2.0.0 · CHANGELOG 한국어 제목 · web · admin 선언과 lock 그대로
+- .changeset/config.json 은 바꿀 것 없음 (ignore 는 어드민만)
+
 ## 계획 밖 변경 이유
 
 ## 완료 기준
