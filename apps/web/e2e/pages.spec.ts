@@ -202,12 +202,12 @@ test.describe("직구 계산 /calc (SR-CALC-01)", () => {
     await expect(tid(page, "calc-result").getByRole("status")).toHaveCount(0);
   });
 
-  test("입력 · 결과 · 과세환율 · 수입물가 구간이 모두 있음 · 숫자가 아닌 입력은 이유 (IMP-05)", async ({ page }) => {
+  test("입력 · 결과 · 과세환율 · 수입물가 구간이 모두 있음 · 0 입력은 이유 (IMP-05 · 작업 0463: 글자는 안 들어감)", async ({ page }) => {
     await page.goto("/calc");
     await expect(tid(page, "customs-section")).toContainText("이번 주 과세환율");
     await expect(tid(page, "import-price-section")).toContainText("수입물가와 환율");
-    await fill(page, "abc");
-    await expect(tid(page, "calc-result")).toContainText("숫자");
+    await fill(page, "0");
+    await expect(tid(page, "calc-result")).toContainText("물건 값은 0보다 커야 합니다");
   });
 
   test("배치 — 넓은 화면은 입력이 결과 왼쪽 · 수입물가(가로 전체) → 과세환율 · 휴대폰은 입력 → 결과 → 수입물가 → 과세환율 순서로 쌓임 (작업 0200)", async ({ page }) => {
