@@ -25,7 +25,7 @@ async function setup() {
     worker.fetch(new Request(url, { ...init, redirect: "manual", headers: { cookie: who === "owner" ? owner : reviewer } }), env, ctx);
   const visitCalls = async () => {
     await Promise.all(waits);
-    return api.mock.calls.filter(([r]) => new URL(r.url).pathname === "/admin-visits" && r.method === "POST");
+    return api.mock.calls.filter(([r]) => new URL(r.url).pathname.endsWith("/admin-visits") && r.method === "POST");
   };
   return { env, assets, api, call, visitCalls };
 }
@@ -125,7 +125,7 @@ describe("회사 세션 — /geo · /how 와 그 BFF 는 그대로 통과", () =
     const res = await s.call("reviewer", `${ADMIN}/bff/geo`);
     expect(res.status).toBe(200);
     expect(s.api).toHaveBeenCalledTimes(1);
-    expect(new URL(s.api.mock.calls[0]![0].url).pathname).toBe("/geo");
+    expect(new URL(s.api.mock.calls[0]![0].url).pathname).toBe("/v1/geo");
     expect((await s.call("reviewer", `${ADMIN}/bff/geo`, { method: "POST" })).status).toBe(405);
   });
 
@@ -271,7 +271,7 @@ describe("접속 기록 — 어떤 세션도 남기지 않음 (작업 0403 추�
     expect((await s.call("reviewer", `${ADMIN}/bff/admin-visits`)).status).toBe(404);
     expect(s.api).not.toHaveBeenCalled();
     expect((await s.call("owner", `${ADMIN}/bff/admin-visits`)).status).toBe(200);
-    expect(new URL(s.api.mock.calls[0]![0].url).pathname).toBe("/admin-visits");
+    expect(new URL(s.api.mock.calls[0]![0].url).pathname).toBe("/v1/admin-visits");
     expect(s.api.mock.calls[0]![0].method).toBe("GET");
   });
 });

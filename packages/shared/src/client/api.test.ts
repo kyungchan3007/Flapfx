@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { api, mustHave } from "./api";
+import { api, DEFAULT_API, LIVE, mustHave } from "./api";
 
 const json = (body: unknown, status = 200) => async () => new Response(JSON.stringify(body), { status });
 const quick = { retryDelayMs: 0 };
@@ -63,7 +63,35 @@ describe("api (빌드 때 받기)", () => {
   it("주소: 끝 / 는 떼고 경로를 붙임", async () => {
     let url = "";
     await api.signal("USD", { base: "https://x.example/", fetcher: async (u) => { url = String(u); return new Response("{}"); } });
-    expect(url).toBe("https://x.example/signal/USD");
+    expect(url).toBe("https://x.example/v1/signal/USD");
+  });
+});
+
+// 작업 0476 (#611) — 부르는 쪽은 모두 /v1
+describe("API 주소 /v1 (작업 0476)", () => {
+  const calls = async (base?: string) => {
+    const seen: string[] = [];
+    const o = { base, ...quick, fetcher: (async (u: Parameters<typeof fetch>[0]) => (seen.push(String(u)), new Response("{}"))) as typeof fetch };
+    for (const run of [api.latest, api.signals, api.priceLevels, api.airfareCalendar, api.tasks, api.status, api.geo, api.ig, api.ga4, api.adminVisits]) await run(o);
+    await api.changes(7, o);
+    await api.history("USD", 30, o);
+    await api.signal("USD", o);
+    await api.indicator("kcs-import:USD", 26, o);
+    return seen;
+  };
+  const PATHS = ["/fx/latest", "/signal", "/prices/levels?base=KOR", "/airfare/calendar", "/tasks", "/status", "/geo", "/ig", "/ga4", "/admin-visits", "/fx/changes?days=7", "/fx/USD/history?days=30", "/signal/USD", "/indicators/kcs-import:USD?limit=26"];
+
+  it("API 호스트로 부를 때 모든 경로 앞에 /v1", async () => {
+    expect(await calls("https://x.example")).toEqual(PATHS.map((p) => `https://x.example/v1${p}`));
+  });
+
+  it("주소를 안 주면 환경 변수(호스트만) 또는 기본 주소 + /v1", async () => {
+    const host = (process.env.TRIPFX_API_URL ?? DEFAULT_API).replace(/\/$/, "");
+    expect(await calls()).toEqual(PATHS.map((p) => `${host}/v1${p}`));
+  });
+
+  it("브라우저 BFF(/bff)에는 /v1 을 붙이지 않음 — /v1 은 BFF 가 붙임", async () => {
+    expect(await calls(LIVE.base)).toEqual(PATHS.map((p) => `/bff${p}`));
   });
 });
 
