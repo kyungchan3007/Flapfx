@@ -100,7 +100,7 @@ test.describe("칩 줄", () => {
       test.skip(!(await more(page).isVisible()), "판에 넣을 도시가 없는 빌드");
       await expect(more(page)).toHaveText(re);
       const n = Number((await more(page).textContent())!.match(/\d+/)![0]);
-      await expect(more(page)).toHaveAccessibleName(`도시 ${n}곳 더 보기`);
+      await expect(more(page)).toHaveAccessibleName(new RegExp(`도시 ${n}곳 더 보기$`)); // 작업 0471: 앞에는 화면에 보이는 글
       await openPane(page);
       expect(await paneAirports(page)).toHaveLength(n);
     }

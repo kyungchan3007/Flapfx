@@ -42,7 +42,7 @@ test.describe("가장 저렴한 날 3일", () => {
       await expect(chips.nth(i)).toHaveAttribute("data-depart", t.depart);
       await expect(chips.nth(i)).toContainText(`${m}/${day}(${wd})`);
       await expect(chips.nth(i)).toContainText(`${(t.price / 10000).toFixed(1)}만`);
-      await expect(chips.nth(i)).toHaveAccessibleName(`${i + 1}위 ${m}월 ${day}일(${wd}) 출발 ${t.price.toLocaleString("ko-KR")}원`);
+      await expect(chips.nth(i)).toHaveAccessibleName(`${i + 1} ${m}/${day}(${wd}) ${(t.price / 10000).toFixed(1)}만 · ${i + 1}위 ${m}월 ${day}일 출발 ${t.price.toLocaleString("ko-KR")}원`); // 작업 0471: 보이는 글로 시작
     }
     const [row, strip] = await Promise.all([tid(page, "airfare-top").boundingBox(), tid(page, "airfare-scroll").boundingBox()]);
     expect(row!.y + row!.height).toBeLessThanOrEqual(strip!.y + 1);
