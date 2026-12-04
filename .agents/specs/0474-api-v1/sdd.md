@@ -20,11 +20,9 @@
   - 모든 응답에 `x-api-version` 헤더 (미들웨어 한 곳)
   - .agents/scripts/changeset-check.mjs: @hav/api 허용 · apps/api/src(테스트 제외)가 바뀌었는데 @hav/api 줄이 없으면 경고 · 막지 않음
   - 버전 기준표(원문 표 그대로 + patch · major → /v2)를 .changeset/README.md · docs/architecture.md 에
-- 부르는 쪽을 /v1 로
-  - packages/edge/src/bff.ts: API 로 넘길 때 `/v1` 붙임 (브라우저 /bff/* 주소는 그대로)
-  - packages/shared/src/client/api.ts: 기본 주소 뒤 `/v1`
-  - apps/web/scripts/check-build-data.mjs: `/v1/fx/latest`
-  - .agents/scripts/activity.mjs (에이전트 훅 기록) · .github/workflows ensure-fx · sync-tasks · deploy-api 점검 주소 → /v1 (보호 파일 · 사람 라벨 필요)
+- 부르는 쪽은 바꾸지 않음 (12-04 정정)
+  - API 는 main 에서만 배포 · develop 미리보기도 운영 API 를 부름 → 호출을 먼저 /v1 로 바꾸면 미리보기가 깨짐
+  - 호출 변경(BFF · 공용 클라이언트 · 빌드 점검 · 훅 스크립트 · 워크플로)은 main 반영 뒤 다음 작업
 
 ## 대안 · 트레이드오프
 - 옛 주소를 301 로 넘기기: POST 가 깨지고 서비스 바인딩이 한 번 더 돎 → 같은 앱을 두 곳에 붙이는 쪽
@@ -41,28 +39,21 @@
 - apps/api/src/openapi*.test.ts
 - apps/api/package.json
 - apps/api/CHANGELOG.md
-- packages/edge/src/bff.ts
-- packages/edge/src/bff.test.ts
-- packages/shared/src/client/api.ts
-- packages/shared/src/client/api.test.ts
 - packages/shared/src/contracts/** (openapi 메타가 꼭 필요할 때만 · 모양 변경 금지)
-- apps/web/scripts/check-build-data.mjs
-- apps/web/worker/*.test.ts · apps/admin/worker/*.test.ts (BFF 가 /v1 로 부르는지)
 - .changeset/config.json
 - .changeset/README.md
 - .changeset/*.md
 - docs/architecture.md
 - package-lock.json (보호 · 새 의존성 · 사용자 승인 필요)
 - .agents/dep-roles.json (보호 · 새 의존성 역할이 필요할 때)
-- .agents/scripts/changeset-check.mjs · .agents/scripts/changeset-check.test.mjs · .agents/scripts/activity.mjs (보호)
-- .github/workflows/ensure-fx.yml · sync-tasks.yml · deploy-api.yml (보호 · 주소만)
+- .agents/scripts/changeset-check.mjs · .agents/scripts/changeset-check.test.mjs (보호)
 - .agents/orchestration/TASKS.md
 
 ## 계획 밖 변경 이유
 
 ## 위험
 - 보안: /v1 접두 때문에 어드민 전용 경로 검사가 빠지면 열쇠 없이 열림 → 접두 처리 한 곳 · 주소마다 401 단위 테스트
-- 배포 순서: API · 운영 · 어드민은 따로 배포됨 → API 를 먼저(옛 주소 · /v1 둘 다 답함) · 그 뒤 운영 · 어드민. 옛 주소를 남겨 순서가 바뀌어도 깨지지 않음
+- 배포 순서: 이번엔 API 만 바뀜 · 옛 주소를 남겨 운영 · 어드민 · develop 미리보기는 그대로 동작. 호출 변경은 API 가 main 에 배포된 뒤
 - 옛 주소 끄기: 저장소 안 호출이 모두 /v1 · 운영 · 어드민 · API 배포 끝 · 따로 작업으로 사용자 결정 뒤. 그 전엔 끄지 않음
 - 응답 모양: OpenAPIHono 로 옮기며 상태 코드 · 오류 모양이 바뀌면 깨짐 → 주소마다 옛 주소 · /v1 같은 응답 테스트 + 기존 routes.test 통과
 - 새 의존성: package-lock 보호 · 사람 라벨 필요
@@ -73,8 +64,8 @@
   - 어드민 전용 경로: /v1 · 옛 주소 모두 열쇠 없으면 401 · 있으면 200
   - /v1/openapi.json: 모든 주소 포함 · 응답 스키마가 계약 스키마에서 만든 JSON 스키마와 같음 · info.version = package.json
   - x-api-version 헤더
-  - BFF 가 API 로 /v1 경로를 넘김 · 공용 클라이언트 주소에 /v1
   - changeset-check: @hav/api 허용 · apps/api/src 바뀜 + @hav/api 줄 없음 → 경고 · 있으면 조용
 - 로컬은 새로 쓰거나 고친 테스트 파일만 · CI gate
 
 ## 계획과 달라진 점
+- 12-04 정정: 부르는 쪽 /v1 변경을 이번 범위에서 뺌(위 이유) · 워크플로 · 훅 스크립트 · BFF · 공용 클라이언트 파일 계획에서 뺌
