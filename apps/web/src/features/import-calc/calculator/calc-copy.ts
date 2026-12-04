@@ -36,3 +36,9 @@ export const limitWidth = (ratio: number) => `${Math.min(1, ratio) * 100}%`;
 
 /** 글자판 달러 — 정수 */
 export const usdWhole = (usd: number) => Math.round(usd);
+
+/** 오류 글 id — 입력칸의 aria-describedby 와 보이는 오류 글이 같이 씀 (작업 0461) */
+export const errorId = (id: string) => `${id}-error`;
+
+/** 잘못된 값인 입력칸에 붙일 속성 — 오류가 없으면 아무것도 붙이지 않음 */
+export const errorProps = (id: string, error: string | null) => (error ? { "aria-invalid": true, "aria-describedby": errorId(id) } : {});
