@@ -7,7 +7,7 @@ import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { basename, join } from "node:path";
 import { decide } from "./outside-guard.mjs";
 
-const DEFAULT_URL = "https://tripfx-api.developfff.workers.dev/activity";
+const DEFAULT_URL = "https://tripfx-api.developfff.workers.dev/v1/activity";
 const TIMEOUT_MS = 3000;
 
 /** 비밀값처럼 생긴 글 — packages/shared/src/activity.ts 와 같은 규칙 */

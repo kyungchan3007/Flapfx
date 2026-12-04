@@ -14,5 +14,5 @@ jobs:
     steps:
       - name: 오늘 환율 메우기
         run: |
-          r=$(curl -fsS -X POST https://tripfx-api.developfff.workers.dev/fx/ensure-today)
+          r=$(curl -fsS -X POST https://tripfx-api.developfff.workers.dev/v1/fx/ensure-today)
           echo "$r" | tee -a "$GITHUB_STEP_SUMMARY"
