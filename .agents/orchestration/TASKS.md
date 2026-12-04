@@ -262,4 +262,5 @@
 | 0468 | 패치(보안): wrangler 올려 ws 취약점 수정 (Quick · #538) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/api/package.json · package-lock.json (보호 · 사용자 승인) | 머지됨 (#598) |
 | 0469 | 12-04 GEO 측정 결과 (#157) | geo · dev-geo@hav | apps/api/data/geo-answers/** | 머지됨 (#602) |
 | 0470 | 매일 04:00 반응형 점검에 axe 접근성 점검 (Quick · #551) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/e2e-responsive/** · responsive-report.mjs (보호) · package-lock.json (보호) | 머지됨 (#603) |
-| 0471 | 접근성: 보이는 글과 낭독 이름 맞춤 (Quick · #604) | builder · dev-builder@hav ∥ test · dev-test@hav | 홈 · 통화 · 여행 물가 · 항공권 부품 | PR 올림 |
+| 0471 | 접근성: 보이는 글과 낭독 이름 맞춤 (Quick · #604) | builder · dev-builder@hav ∥ test · dev-test@hav | 홈 · 통화 · 여행 물가 · 항공권 부품 | 머지됨 (#605) |
+| 0472 | 패치(버그): 인트로 로딩 화면 가운데 가로선 제거 (Quick · #606) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/src/features/intro/loading/intro-loading.tsx | 진행 중 |
