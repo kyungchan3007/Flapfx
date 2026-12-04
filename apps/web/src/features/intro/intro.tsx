@@ -23,6 +23,7 @@ export function Intro({ data }: { data: IntroData }) {
   return (
     <motion.div
       data-testid="intro"
+      data-intro-root
       role="dialog"
       aria-modal="true"
       aria-label="Flapfx 공항 인트로"
