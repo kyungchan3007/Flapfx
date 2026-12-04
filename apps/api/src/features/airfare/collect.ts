@@ -55,6 +55,7 @@ export async function collectAirfare(store: AirfareStore, opts: { key?: string; 
         const days = parseCalendar(await res.json());
         if (days.length === 0) {
           cities.push({ airport, status: "empty", rows: 0 });
+          messages.push(`${airport}: 빈 결과`); // 빠진 공항이 실행 기록에 남게 · 응답 안의 글은 넣지 않음 (AIR-05 · 작업 0467)
           continue;
         }
         const fetchedAt = now().toISOString();
@@ -66,7 +67,7 @@ export async function collectAirfare(store: AirfareStore, opts: { key?: string; 
       }
     }
     const rows = cities.reduce((n, c) => n + c.rows, 0);
-    const status: RunStatus = cities.some((c) => c.status === "ok") ? "ok" : cities.some((c) => c.status === "error") || messages.length > 0 ? "error" : "empty";
+    const status: RunStatus = cities.some((c) => c.status === "ok") ? "ok" : cities.some((c) => c.status === "error") ? "error" : "empty";
     return { status, rows, message: messages.length ? messages.join(" · ").slice(0, MAX_MESSAGE) : null, cities };
   }, fail);
 }

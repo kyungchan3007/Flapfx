@@ -1,11 +1,11 @@
 // 예약 실행 — 회차별로 할 일을 고르고 차례로 돌림 · 각 작업은 runJob 으로 감싸 서로 번지지 않음
 //   매달 1일 13:00 KST: 세계은행 물가 · KOSIS 소비자물가 · ECOS 수입물가지수 (동시에)
 //   평일 12:00 KST: 오늘 환율 → 과세환율 → 항공권 달력 → 월간 지표 채우기 (차례로)
-//   평일 13:30 · 15:00 KST: 오늘 공식 환율이 없을 때만 다시 (다른 작업 없음)
+//   평일 13:30 · 15:00 KST: 오늘 공식 환율이 없을 때만 다시 → 월 · 수 · 금은 그날 못 받은 항공권 공항만 다시 (작업 0467)
 import { kstDate } from "@hav/shared/date";
 import { collectAirfare } from "../features/airfare/collect";
 import { d1AirfareStore } from "../features/airfare/store";
-import { type DailyResult, dailyFx } from "../features/fx/collect/daily";
+import { type DailyResult, dailyFx, requestRebuild } from "../features/fx/collect/daily";
 import { fxDeps } from "../features/fx/deps";
 import { collectCustomsRates, collectEcos, collectKosis } from "../features/indicators/collect";
 import { ECOS_PUBLISH_DAY, KOSIS_PUBLISH_DAY, monthlyDue } from "../features/indicators/due";
@@ -25,6 +25,19 @@ const checkSite = (cron: string, env: Env, rebuildRequested: boolean) => runJob(
   if (!env.BROWSER || !env.TELEGRAM_BOT_TOKEN || !env.TELEGRAM_CHAT_ID) return { level: "warn", fields: { configured: false } };
   await runMonitor({ DB: env.DB, BROWSER: env.BROWSER, TELEGRAM_BOT_TOKEN: env.TELEGRAM_BOT_TOKEN, TELEGRAM_CHAT_ID: env.TELEGRAM_CHAT_ID }, rebuildRequested);
   return { level: "info" };
+});
+
+/**
+ * 항공권 출발일 달력 — 월 · 수 · 금에만 · 그날 받은 도시는 collectAirfare 안에서 건너뜀 (작업 0234 · 새 cron 없음)
+ *   받을 공항이 하나라도 빠지면 warn (작업 0467)
+ *   재시도 회차: 부를 것이 없으면 로그 없음 · 새로 저장하면 사이트 다시 빌드 — 화면은 빌드 때만 읽고(AIR-07) 12:30 예약 빌드는 이미 지남
+ */
+const airfare = (cron: string, env: Env, retry: boolean) => runJob(cron, { done: "airfare_scheduled", failed: "airfare_scheduled_failed" }, async () => {
+  const r = await collectAirfare(d1AirfareStore(env.DB), { key: env.SERPAPI_KEY, today: kstDate() });
+  if (retry && (r.status === "skipped" || r.status === "already")) return null;
+  const rebuild = retry && r.rows > 0 ? await requestRebuild(fxDeps(env)) : undefined;
+  const missing = r.status === "error" || r.cities.some((c) => c.status !== "ok");
+  return { level: missing ? "warn" : "info", fields: { status: r.status, rows: r.rows, cities: r.cities.length, message: r.message, ...(rebuild && { rebuild }) } };
 });
 
 /** 매달 1일 — 세계은행(연 단위 자료) · KOSIS · ECOS (월 단위 · 최근 24개월 다시 받기 · 작업 0164) · 서로 따로 */
@@ -68,18 +81,17 @@ export const scheduled: ExportedHandlerScheduledHandler<Env> = async (controller
     rebuildRequested = !r.skipped && r.rebuild === "requested";
     return { level: !r.skipped && r.status === "error" ? "warn" : "info", fields: fxFields(r) };
   });
-  if (retry) return checkSite(cron, env, rebuildRequested);
+  if (retry) {
+    await airfare(cron, env, true);
+    return checkSite(cron, env, rebuildRequested);
+  }
 
   // 과세환율(주간) — 첫 회차에서만 · 이미 받은 주는 건너뜀 (작업 0163)
   await runJob(cron, { done: "kcs_scheduled", failed: "kcs_scheduled_failed" }, async () => {
     const r = await collectCustomsRates(d1IndicatorStore(env.DB), { key: env.KCS_KEY, today: kstDate() });
     return { level: levelOf(r), fields: resultFields(r) };
   });
-  // 항공권 출발일 달력 — 같은 첫 회차에서 월 · 수 · 금에만 (새 cron 없음) · 그날 받은 도시는 collectAirfare 안에서 건너뜀 (작업 0234)
-  await runJob(cron, { done: "airfare_scheduled", failed: "airfare_scheduled_failed" }, async () => {
-    const r = await collectAirfare(d1AirfareStore(env.DB), { key: env.SERPAPI_KEY, today: kstDate() });
-    return { level: levelOf(r), fields: { status: r.status, rows: r.rows, cities: r.cities.length, message: r.message } };
-  });
+  await airfare(cron, env, false);
   await fillMonthly(cron, env, "kosis", "kosis-cpi:air-fare", KOSIS_PUBLISH_DAY, () => collectKosis(d1IndicatorStore(env.DB), { key: env.KOSIS_KEY }));
   await fillMonthly(cron, env, "ecos", "ecos-import-price:krw", ECOS_PUBLISH_DAY, () => collectEcos(d1IndicatorStore(env.DB), { key: env.ECOS_KEY }));
   await checkSite(cron, env, rebuildRequested);
