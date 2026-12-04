@@ -4,6 +4,8 @@
 import { currencyName } from "@hav/shared/currency";
 import { Input, Select, UnitInput } from "@hav/ui/form/field";
 import type { ReactNode } from "react";
+import { MONEY, RATE } from "@/shared/input/input-filter";
+import { useInputFilter } from "@/shared/input/use-input-filter";
 import { errorId, errorProps, summaryLine } from "./calc-copy";
 import { CalcResult } from "./calc-result";
 import { ADD_ITEM_LABEL, COMBINED_LABEL, COMBINED_NOTE } from "./combined";
@@ -13,6 +15,7 @@ import type { useCalcForm } from "./use-calc-form";
 // 입력 상태는 위(calc-page)에서 한 번 만들어 내려받음 — 맨 위 큰 문장(사진 위)이 같은 입력으로 바뀌어야 해서 (작업 0175)
 export function CalcForm({ form }: { form: ReturnType<typeof useCalcForm> }) {
   const { codes, input, result, announce, rate, source, set, err, example, extras, combined, extraError, canAdd, addItem, removeItem, setExtra } = form;
+  const field = useInputFilter();
   return (
     <>
       {/* 휴대폰 — 결과가 두 번째 화면이라 폼 위에 요약 한 줄 · 높이 고정(글만 바뀜) (작업 0208) */}
@@ -35,7 +38,7 @@ export function CalcForm({ form }: { form: ReturnType<typeof useCalcForm> }) {
           </Select>
         </Field>
         <Field label="물건 값" hint="현지 세금 · 현지 배송비까지 넣은 값" htmlFor="price" error={err("price")} badge={example}>
-          <UnitInput unit={input.currency} id="price" inputMode="decimal" autoComplete="off" value={input.price} onChange={set("price")} {...errorProps("price", err("price"))} placeholder="180" />
+          <UnitInput unit={input.currency} id="price" inputMode="decimal" autoComplete="off" {...field.bind(input.price, set("price"), MONEY, "price")} {...errorProps("price", err("price"))} placeholder="180" />
         </Field>
           </div>
           {/* 같은 판매자에게 같은 날 산 물건 (작업 0350 · 합산과세 · 고시 제68조) — 해당하는 물건만 더하면 합계로 면세 한도를 봄 */}
@@ -48,7 +51,7 @@ export function CalcForm({ form }: { form: ReturnType<typeof useCalcForm> }) {
               <div key={i} data-testid="combined-item" className="mt-3">
                 <div className="flex items-center gap-2">
                   <div className="min-w-0 flex-1">
-                    <UnitInput unit={input.currency} aria-label={`더한 물건 ${i + 1} 값`} inputMode="decimal" autoComplete="off" value={value} onChange={(e) => setExtra(i, e.target.value)} aria-invalid={extraError?.index === i} aria-describedby={extraError?.index === i ? errorId(`extra-${i}`) : undefined} />
+                    <UnitInput unit={input.currency} aria-label={`더한 물건 ${i + 1} 값`} inputMode="decimal" autoComplete="off" {...field.bind(value, (e) => setExtra(i, e.target.value), MONEY, `extra-${i}`)} aria-invalid={extraError?.index === i} aria-describedby={extraError?.index === i ? errorId(`extra-${i}`) : undefined} />
                   </div>
                   <button type="button" data-testid="combined-remove" aria-label="물건 지우기" onClick={() => removeItem(i)} className="tap-44 grid size-11 shrink-0 place-items-center rounded-[0.875rem] border-2 border-field-line text-fg-2 hover:border-cheap/60 hover:text-fg">
                     <span aria-hidden>✕</span>
@@ -90,10 +93,10 @@ export function CalcForm({ form }: { form: ReturnType<typeof useCalcForm> }) {
           <legend className="mb-3.5 block p-0 text-[0.9375rem] font-bold text-fg">더 정확하게 (선택)</legend>
           <div className="@container grid gap-4 lg:grid-cols-2">
         <Field label="국제 배송비" hint="한도를 넘을 때만 세금에 더합니다" htmlFor="shipping" error={err("shipping")} reserve>
-          <Input id="shipping" inputMode="decimal" autoComplete="off" value={input.shipping} onChange={set("shipping")} {...errorProps("shipping", err("shipping"))} placeholder="모르면 비워 두세요" />
+          <Input id="shipping" inputMode="decimal" autoComplete="off" {...field.bind(input.shipping, set("shipping"), MONEY, "shipping")} {...errorProps("shipping", err("shipping"))} placeholder="모르면 비워 두세요" />
         </Field>
         <Field label="관세율 (%)" hint="품목마다 다릅니다" htmlFor="duty" error={err("dutyRate")} reserve>
-          <Input id="duty" inputMode="decimal" autoComplete="off" value={input.dutyRate} onChange={set("dutyRate")} {...errorProps("duty", err("dutyRate"))} placeholder="모르면 비워 두세요" />
+          <Input id="duty" inputMode="decimal" autoComplete="off" {...field.bind(input.dutyRate, set("dutyRate"), RATE, "duty")} {...errorProps("duty", err("dutyRate"))} placeholder="모르면 비워 두세요" />
         </Field>
           </div>
         </fieldset>

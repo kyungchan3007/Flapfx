@@ -8,6 +8,8 @@ import { UnitInput } from "@hav/ui/form/field";
 import { SectionTitle } from "@hav/ui/text/heading";
 import { SOURCE_NAME } from "@hav/shared/currency";
 import type { FxRate } from "@hav/shared/fx";
+import { MONEY } from "@/shared/input/input-filter";
+import { useInputFilter } from "@/shared/input/use-input-filter";
 import { amountText, boardAmount, presets } from "./convert";
 import { useConverter } from "./use-converter";
 import { useSwitchFrom } from "../switch/use-switch-from";
@@ -15,6 +17,7 @@ import { ResultBoard } from "./result-board";
 
 export function Converter({ code, rate }: { code: string; rate: FxRate }) {
   const { side, amount, result, remit, invalid, value, edit, pick } = useConverter(rate);
+  const field = useInputFilter();
   const from = useSwitchFrom(code); // 통화를 바꿀 때 직전 글자판 값에서 굴러 시작 (작업 0231)
   const foreign = side === "foreign";
   const shown = invalid || !foreign ? "—" : `${value("won")}원`;
@@ -26,7 +29,7 @@ export function Converter({ code, rate }: { code: string; rate: FxRate }) {
         </SectionTitle>
         <label className="mt-5 block">
           <span className="sr-only">{code} 금액</span>
-          <UnitInput unit={code} inputMode="decimal" autoComplete="off" value={value("foreign")} onChange={edit("foreign")} onFocus={(e) => e.target.select()} className="h-14 text-xl font-semibold" aria-describedby="converter-note" />
+          <UnitInput unit={code} inputMode="decimal" autoComplete="off" {...field.bind(value("foreign"), edit("foreign"), MONEY)} onFocus={(e) => e.target.select()} className="h-14 text-xl font-semibold" aria-describedby="converter-note" />
         </label>
         <div data-testid="converter-board" aria-live="polite" className="mt-4 flex max-lg:justify-center">
           <ResultBoard amount={boardAmount(invalid, foreign, result)} label={shown} from={from?.won ?? null} />

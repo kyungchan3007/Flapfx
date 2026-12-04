@@ -8,6 +8,8 @@ import { FieldLabel, Input, Select } from "@hav/ui/form/field";
 import { DataEmpty } from "@hav/ui/feedback/data-empty";
 import { CountUp } from "@hav/ui/motion/count-up";
 import { SectionTitle } from "@hav/ui/text/heading";
+import { DAYS, WON } from "@/shared/input/input-filter";
+import { useInputFilter } from "@/shared/input/use-input-filter";
 import { localText, wonText } from "./budget";
 import { type Latest, useBudgetPlanner } from "./use-budget-planner";
 
@@ -32,10 +34,10 @@ export function BudgetPlanner({ rows, latestOf, className = "", initial = null }
           </FieldLabel>
         </div>
         <FieldLabel label="한국에서 하루 쓰는 돈 (원)">
-          <Input className="lg:h-16" inputMode="numeric" autoComplete="off" value={daily} onChange={(e) => setDaily(e.target.value)} aria-invalid={d == null} />
+          <Input className="lg:h-16" inputMode="numeric" autoComplete="off" {...field.bind(daily, (e) => setDaily(e.target.value), WON, "daily")} aria-invalid={d == null} />
         </FieldLabel>
         <FieldLabel label="일수">
-          <Input className="lg:h-16" inputMode="numeric" autoComplete="off" value={days} onChange={(e) => setDays(e.target.value)} aria-invalid={n == null} />
+          <Input className="lg:h-16" inputMode="numeric" autoComplete="off" {...field.bind(days, (e) => setDays(e.target.value), DAYS, "days")} aria-invalid={n == null} />
         </FieldLabel>
       </form>
 
