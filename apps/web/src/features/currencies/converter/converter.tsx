@@ -20,7 +20,7 @@ export function Converter({ code, rate }: { code: string; rate: FxRate }) {
   const field = useInputFilter();
   const from = useSwitchFrom(code); // 통화를 바꿀 때 직전 글자판 값에서 굴러 시작 (작업 0231)
   const foreign = side === "foreign";
-  const shown = invalid || !foreign ? "—" : `${value("won")}원`;
+  const shown = invalid || !foreign || result == null ? "—" : `${value("won")}원`;
   return (
     <div data-testid="converter-card" className="rounded-[1.5rem] border border-line bg-card p-3 shadow-ticket lg:sticky lg:top-[calc(var(--hav-nav-h)+1rem)]">
       <section data-testid="converter" data-surface="elevated" aria-labelledby="converter-title" className="rounded-[1.5rem] bg-surface p-5 text-fg sm:p-6">
