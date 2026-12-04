@@ -11,6 +11,16 @@ function money(currency: string, price: string): string {
   return symbol === currency ? `${currency} ${amount}` : `${symbol}${amount}`;
 }
 
+/** 큰 제목에 쓰는 줄인 금액("원" 앞까지) — 1만 미만 그대로 · 만 · 억 단위 반올림 · 1조 이상은 소수 첫째 (작업 0464) · 반올림이 단위를 넘으면 위 단위 · 정확한 값은 결과 카드 · 알림에 */
+export function shortWon(n: number): string {
+  if (n < 10_000) return numberText(n);
+  const man = Math.round(n / 1e4);
+  if (man < 10_000) return `${numberText(man)}만`;
+  const eok = Math.round(n / 1e8);
+  if (eok < 10_000) return `${numberText(eok)}억`;
+  return `${numberText(n / 1e12, { maximumFractionDigits: 1 })}조`;
+}
+
 /** 입력이 틀렸을 때의 큰 제목 — 오류 내용은 입력칸 아래 · 결과 카드에만 (작업 0463) */
 const INPUT_ERROR_HEADLINE = "입력한 값을 확인해 주세요";
 
@@ -22,7 +32,11 @@ export function calcHeadline(result: CalcResult | null, input: Pick<CalcInput, "
   if (!result.ok) return result.field === "rate" ? "환율을 받지 못했습니다" : INPUT_ERROR_HEADLINE;
   if (!result.over) return `${money(input.currency, input.price)} 물건, 세금 없이 받습니다`;
   const { duty, vat } = result.tax ?? { duty: null, vat: null };
-  if (duty !== null && vat !== null) return `관세 · 부가세 약 ${numberText(duty + vat)}원이 붙습니다`;
+  if (duty !== null && vat !== null) {
+    // 줄인 금액(만 · 억 · 조) 뒤의 "원"은 띄어 씀(확정 시안) — 붙이면 320 폭에서 한 덩어리가 넘어가 세 줄
+    const amount = shortWon(duty + vat);
+    return `세금 약 ${amount}${/[만억조]$/.test(amount) ? " " : ""}원이 붙습니다`;
+  }
   return "관세율을 넣어 보세요"; // 한도를 넘은 것은 결과 카드 머리 · 한도 막대에서 보임 (작업 0296)
 }
 
