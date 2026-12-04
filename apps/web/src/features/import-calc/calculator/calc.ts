@@ -40,15 +40,15 @@ const won = (amount: number, r: Rate) => (amount / r.unit) * r.baseRate;
 export function calc(input: CalcInput, rates: Record<string, Rate>): CalcResult {
   const price = parseAmount(input.price);
   if (price === "empty") return { ok: false, field: "price", reason: "물건 값을 넣어 주세요" };
-  if (Number.isNaN(price)) return { ok: false, field: "price", reason: "물건 값은 0 이상의 숫자만 됩니다" };
+  if (Number.isNaN(price)) return { ok: false, field: "price", reason: "물건 값을 넣어 주세요" }; // 입력칸은 숫자만 받음 (작업 0463)
   if (price <= 0) return { ok: false, field: "price", reason: "물건 값은 0보다 커야 합니다" };
 
   const ship = parseAmount(input.shipping);
-  if (ship !== "empty" && Number.isNaN(ship)) return { ok: false, field: "shipping", reason: "국제 배송비는 0 이상의 숫자만 됩니다" };
+  if (ship !== "empty" && Number.isNaN(ship)) return { ok: false, field: "shipping", reason: "국제 배송비를 다시 넣어 주세요" };
   const shipping = ship === "empty" ? 0 : ship;
 
   const duty = parseAmount(input.dutyRate);
-  if (duty !== "empty" && (Number.isNaN(duty) || duty > 100)) return { ok: false, field: "dutyRate", reason: "관세율은 0 ~ 100 사이 숫자 (%) 입니다" };
+  if (duty !== "empty" && (Number.isNaN(duty) || duty > 100)) return { ok: false, field: "dutyRate", reason: "관세율은 100 이하로 넣어 주세요" };
 
   const rate = rates[input.currency];
   const usd = rates.USD;

@@ -27,11 +27,11 @@ function money(currency: string, n: number): string {
   return symbol === currency ? `${currency} ${text}` : `${symbol}${text}`;
 }
 
-/** 더한 물건 값 글 → 숫자 · 빈 칸은 empty · 글자는 "숫자만" · 0 이하는 "0보다 커야" (첫 물건의 기존 이유와 같은 말) */
+/** 더한 물건 값 글 → 숫자 · 빈 칸(소수점 하나 포함)은 empty · 읽을 수 없으면 "넣어 주세요" · 0 이하는 "0보다 커야" (첫 물건의 이유와 같은 말) */
 function parseExtra(s: string): number | "empty" | { reason: string } {
   const t = s.replace(/[,\s]/g, "");
-  if (t === "") return "empty";
-  if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return { reason: "물건 값은 0 이상의 숫자만 됩니다" };
+  if (t === "" || t === ".") return "empty";
+  if (!/^-?(\d+\.?\d*|\.\d+)$/.test(t)) return { reason: "물건 값을 넣어 주세요" };
   const n = Number(t);
   return n > 0 ? n : { reason: "물건 값은 0보다 커야 합니다" };
 }
@@ -44,7 +44,7 @@ const asText = (n: number) => n.toFixed(6).replace(/\.?0+$/, "");
 
 export function calcCombined(input: CalcInput, extras: string[], rates: Record<string, Rate>): { result: CalcResult; combined: Combined | null; extraError: { index: number; reason: string } | null } {
   const single = calc(input, rates);
-  const given = extras.flatMap((s, index) => (s.trim() === "" ? [] : [{ index, value: parseExtra(s) }]));
+  const given = extras.map((s, index) => ({ index, value: parseExtra(s) })).filter((g) => g.value !== "empty");
   // 더한 물건이 없거나 첫 물건 · 배송비 · 관세율 · 환율이 이미 틀렸으면 지금 계산기 그대로
   if (given.length === 0 || !single.ok) return { result: single, combined: null, extraError: null };
   const bad = given.find((g) => typeof g.value === "object");
