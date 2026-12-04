@@ -34,13 +34,32 @@ export function BudgetPlanner({ rows, latestOf, className = "", initial = null }
             </Select>
           </FieldLabel>
         </div>
-        <FieldLabel label="한국에서 하루 쓰는 돈 (원)">
-          <Input className="lg:h-16" inputMode="numeric" autoComplete="off" {...field.bind(daily, (e) => setDaily(e.target.value), WON, "daily")} aria-invalid={d == null} />
-        </FieldLabel>
-        <FieldLabel label="일수">
-          <Input className="lg:h-16" inputMode="numeric" autoComplete="off" {...field.bind(days, (e) => setDays(e.target.value), DAYS, "days")} aria-invalid={n == null} />
-        </FieldLabel>
+        <div className="relative">
+          <FieldLabel label="한국에서 하루 쓰는 돈 (원)">
+            <Input className="lg:h-16" inputMode="numeric" autoComplete="off" {...field.bind(daily, (e) => setDaily(e.target.value), WON, "daily")} aria-invalid={d == null} aria-describedby={field.note("daily") ? "daily-max" : undefined} />
+          </FieldLabel>
+          {/* 칸 사이 빈틈에 겹쳐 띄움 — 아래가 밀리지 않음 · 이름(label) 밖 */}
+          {field.note("daily") && (
+            <p id="daily-max" className="absolute top-full left-0 text-[0.75rem] leading-4 whitespace-nowrap text-expensive">
+              {field.note("daily")}
+            </p>
+          )}
+        </div>
+        <div className="relative">
+          <FieldLabel label="일수">
+            <Input className="lg:h-16" inputMode="numeric" autoComplete="off" {...field.bind(days, (e) => setDays(e.target.value), DAYS, "days")} aria-invalid={n == null} aria-describedby={field.note("days") ? "days-max" : undefined} />
+          </FieldLabel>
+          {/* 칸 사이 빈틈에 겹쳐 띄움 — 아래가 밀리지 않음 · 이름(label) 밖 */}
+          {field.note("days") && (
+            <p id="days-max" className="absolute top-full left-0 text-[0.75rem] leading-4 whitespace-nowrap text-expensive">
+              {field.note("days")}
+            </p>
+          )}
+        </div>
       </form>
+      <p data-testid="input-max-announce" className="sr-only" aria-live="polite">
+        {field.announce}
+      </p>
 
       <div className="mt-5 flex flex-1 flex-col border-t-2 border-dashed border-line pt-5" aria-live="polite">
         {!row ? null : empty ? (
@@ -48,7 +67,7 @@ export function BudgetPlanner({ rows, latestOf, className = "", initial = null }
         ) : d == null ? (
           <p className="text-small text-expensive">하루 예산은 1원 이상의 정수로 넣어 주세요.</p>
         ) : n == null ? (
-          <p className="text-small text-expensive">일수는 1 ~ 90일로 넣어 주세요.</p>
+          <p className="text-small text-expensive">일수는 1 ~ 365일로 넣어 주세요.</p>
         ) : (
           b && (
             <>

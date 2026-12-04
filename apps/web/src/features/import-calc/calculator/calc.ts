@@ -48,7 +48,7 @@ export function calc(input: CalcInput, rates: Record<string, Rate>): CalcResult 
   const shipping = ship === "empty" ? 0 : ship;
 
   const duty = parseAmount(input.dutyRate);
-  if (duty !== "empty" && (Number.isNaN(duty) || duty > 100)) return { ok: false, field: "dutyRate", reason: "관세율은 100 이하로 넣어 주세요" };
+  if (duty !== "empty" && (Number.isNaN(duty) || duty > 100)) return { ok: false, field: "dutyRate", reason: "관세율을 다시 넣어 주세요" };
 
   const rate = rates[input.currency];
   const usd = rates.USD;
