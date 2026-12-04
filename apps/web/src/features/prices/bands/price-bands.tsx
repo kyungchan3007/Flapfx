@@ -4,6 +4,7 @@
 // 나머지 나라는 "나라 더 보기" 로 펼침 · 핀은 사이트 신호 규칙(최근 90일 백분위) · 신호 · 환율이 없으면 글자 ("신호 없음" · "환율 없음") — 지역 칩 · 막대 · 국기는 시안에 없어 뺌
 import { FadeUpGroup } from "@hav/ui/motion/fade-up";
 import { SectionTitle } from "@hav/ui/text/heading";
+import { spokenName } from "@hav/ui/lib/text/spoken-name";
 import type { Signal } from "@hav/shared/signal";
 import type { Band } from "@hav/shared/travel";
 import { Flag } from "@hav/ui/data/flag";
@@ -46,7 +47,7 @@ function CountryRow({ r, signalOf, percentileOf, latestYear, order }: { r: Row; 
         </span>
       </span>
       {r.currency && signal ? (
-        <Link href={`/currencies/${r.currency}`} aria-label={`${r.name} 통화 상세`} className="tap-44 shrink-0 hover:[&>span]:underline">
+        <Link href={`/currencies/${r.currency}`} aria-label={spokenName([rateBadgeText(signal, percentileOf[r.currency] ?? null)], `${r.name} 통화 상세`)} className="tap-44 shrink-0 hover:[&>span]:underline">
           <SignalPin signal={signal} text={rateBadgeText(signal, percentileOf[r.currency] ?? null)} />
         </Link>
       ) : (

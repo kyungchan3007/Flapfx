@@ -31,7 +31,11 @@ export function CityChips({ cities, airports, names, selected, onChoose }: { cit
       {c.count > 0 && (
         <>
           <button ref={moreRef} type="button" data-testid="airfare-more" className="af-more" aria-expanded={c.open} aria-controls={c.panelId} aria-label={c.name} onClick={c.toggle}>
-            {c.text}
+            {/* 화살표는 장식 — 낭독에서 숨김 (작업 0471) · 한 덩어리로 감싸 단추 안 간격은 그대로 */}
+            <span>
+              {c.words}
+              <span aria-hidden="true">{c.arrow}</span>
+            </span>
           </button>
           <div id={c.panelId} data-testid="airfare-pane" className="af-chips af-panel" hidden={!c.open}>
             {group("다른 도시", c.other)}

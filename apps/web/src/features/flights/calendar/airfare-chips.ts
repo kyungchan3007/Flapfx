@@ -31,7 +31,7 @@ export function chipLayout(airports: string[], fit: number, selected: string): C
   return { row: [...row.slice(0, -1), selected], other: [...pushed, ...other], sea };
 }
 
-export const moreLabel = (count: number, narrow: boolean): { text: string; name: string } => ({ text: narrow ? `+${count} ▼` : `도시 ${count}곳 더 ▼`, name: `도시 ${count}곳 더 보기` });
+export const moreLabel = (count: number, narrow: boolean): { text: string; name: string } => ({ text: narrow ? `+${count} ▼` : `도시 ${count}곳 더 ▼`, name: narrow ? `+${count} · 도시 ${count}곳 더 보기` : `도시 ${count}곳 더 보기` }); // 좁은 화면은 보이는 "+N" 이 이름 앞에 (작업 0471)
 
 export type ChipSizes = { /** airports 와 같은 순서의 칩 폭 */ chips: number[]; /** 줄 전체 폭 */ width: number; /** 더보기 단추 폭 */ more: number };
 
