@@ -31,3 +31,8 @@
 ## 확인 (test · #348 ③)
 - 리포트 스크립트 단위: axe 결과 있음 · 위반 0 · 위반 있음 · 결과 파일 없음 → 접근성 줄 문구
 - axe spec 을 develop 미리보기(RESP_BASE)로 한 번 · 위반 수를 여기에 기록
+
+## 확인 결과 (test · 12-04)
+- develop 미리보기(`https://develop-agents-auto-web.developfff.workers.dev`) axe 점검 14칸 모두 완료 (크롬 · 375 · 1280)
+- 리포트에 찍히는 줄: "접근성 위반 4 (label-content-name-mismatch 4) · 페이지 /, /currencies, /prices, /flights"
+- 위반 내용: 보이는 글과 접근 이름(aria-label)이 어긋난 링크 · 버튼 (WCAG 2.5.3 · axe 의 실험 규칙) · 색 대비 등 다른 위반은 없음 · 화면 고침은 이 작업 밖
