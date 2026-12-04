@@ -19,3 +19,7 @@
 ## 확인 (test)
 - 단위: 요약 한 줄 함수(정상 · 면세 · 오류 · 빈 값)
 - e2e 또는 단위: 잘못된 값 → aria-invalid · describedby 가 보이는 오류 글을 가리킴 · 알림 영역 한 줄 · 결과 카드에 aria-live 없음 · 높이 그대로
+
+## 확인 기록 (test · d6c35ed8)
+- 구현 전 단위 6 · e2e 6 FAIL → 구현 뒤 계산기 단위 86 · calc-redesign.spec 29 통과 1 skip
+- 안 본 것: 실제 낭독기 · 다른 calc spec (CI)
