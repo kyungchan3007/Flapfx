@@ -1,0 +1,44 @@
+# 계획
+
+## 무엇을 · 왜
+- 공통 UI(@hav/ui) 를 Changesets 버전 관리 대상으로 · 시작 1.0.0
+- 지금은 부품을 바꿔도 기록이 @hav/web 에만 남고 changeset-check 가 @hav/ui 줄을 빼라고 경고함
+- 부품 변경 PR 은 "@hav/ui" 등급을 적음 · 운영 화면이 바뀌면 "@hav/web" 줄도 함께
+- 사용자 버전 기준표(patch · minor · major · 버튼 예)를 .changeset/README.md 에
+
+## 애매한 곳
+- 시작 버전: packages/ui/package.json 1.0.0 으로 두고 이번 PR 엔 @hav/ui 변경 기록을 넣지 않음 (가정 · 0474 API 와 같은 방식)
+- CHANGELOG: packages/ui/CHANGELOG.md 는 첫 release:version 때 생기지만 시작 칸을 미리 둠 (가정)
+- 태그 · 릴리스 워크플로는 이번에 하지 않음 (확인됨: 작업서)
+- packages/ui/src 가 바뀌면 운영 화면 경고(@hav/web)도 그대로 둠 · @hav/ui 줄 없음 경고를 더함 (확인됨: 작업서 3)
+
+## 의존 선언 주의 (lead 조사)
+- apps/web · apps/admin 이 "@hav/ui": "^0.0.0" 으로 선언 · ui 가 1.0.0 이 되면 범위 밖 → npm 이 작업 공간 대신 저장소에서 찾으려 함
+- 어드민은 Changesets ignore 라 버전을 올릴 때 선언이 안 고쳐질 수 있음 → 두 앱 선언을 함께 맞춤(예: "*" 또는 "^1.0.0") · package-lock 도 바뀜(보호 · 사람 라벨)
+- release:version 시험으로 web · admin 선언과 lock 이 깨지지 않는지 확인
+- scripts/changelog-ko.mjs 가 apps/web/CHANGELOG.md 만 한국어 제목으로 바꿈 → packages/ui/CHANGELOG.md 도
+
+## 파일 계획
+- packages/ui/package.json
+- packages/ui/CHANGELOG.md
+- .changeset/README.md
+- .changeset/config.json
+- .agents/scripts/changeset-check.mjs
+- .agents/scripts/changeset-check.test.mjs
+- apps/web/package.json
+- apps/admin/package.json
+- package-lock.json (보호 · 의존 선언 맞춤)
+- scripts/changelog-ko.mjs
+- scripts/changelog-ko.test.mjs
+- .agents/orchestration/TASKS.md
+
+## 계획 밖 변경 이유
+
+## 완료 기준
+- [ ] bash .agents/checks.sh PASS (PR 최신 커밋 CI gate · 보호 파일은 사람 라벨)
+- [ ] changeset-check: packages/ui/src 바뀜 + @hav/ui 줄 없음 → 경고 · 있으면 조용 · @hav/ui 허용 (단위)
+- [ ] release:version 이 @hav/ui 버전 · CHANGELOG 를 씀 (임시 변경 기록으로 한 번 · 결과 되돌림)
+- [ ] 기준표가 .changeset/README.md 에 원문 그대로
+
+## 허점
+-
