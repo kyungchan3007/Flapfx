@@ -195,10 +195,10 @@ test.describe("직구 계산 /calc (SR-CALC-01)", () => {
     await expect(tid(page, "calc-result")).toContainText("예상 금액");
   });
 
-  test("한도 넘음 + 관세율 — 큰 문장 '관세 · 부가세 약 ○원이 붙습니다' · 도장 없음", async ({ page }) => {
+  test("한도 넘음 + 관세율 — 큰 문장 '세금 약 ○원이 붙습니다' (작업 0464) · 도장 없음", async ({ page }) => {
     await page.goto("/calc");
     await fill(page, "250", { duty: "8" });
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/관세 · 부가세 약 [\d,]+원이 붙습니다/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/세금 약 [\d,.]+((만|억|조) )?원이 붙습니다/);
     await expect(tid(page, "calc-result").getByRole("status")).toHaveCount(0);
   });
 
