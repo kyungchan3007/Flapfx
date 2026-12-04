@@ -8,8 +8,8 @@ import { FieldLabel, Input, Select } from "@hav/ui/form/field";
 import { DataEmpty } from "@hav/ui/feedback/data-empty";
 import { CountUp } from "@hav/ui/motion/count-up";
 import { SectionTitle } from "@hav/ui/text/heading";
-import { DAYS, WON } from "@/shared/input/input-filter";
-import { useInputFilter } from "@/shared/input/use-input-filter";
+import { DAYS, WON } from "@hav/ui/lib/input/input-filter";
+import { useInputFilter } from "@hav/ui/hooks/input/use-input-filter";
 import { localText, wonText } from "./budget";
 import { type Latest, useBudgetPlanner } from "./use-budget-planner";
 

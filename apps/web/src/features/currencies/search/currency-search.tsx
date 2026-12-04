@@ -4,8 +4,8 @@
 // 결과 없음 안내는 검색 칸 바로 아래에 겹쳐 띄움(absolute) — 아래 내용이 밀리지 않음 (작업 0248 · 12번)
 // 화면 약속: data-testid="currency-search" · role=combobox / listbox / option · 제안은 최대 8줄
 import { Input } from "@hav/ui/form/field";
-import { NO_DIGITS } from "@/shared/input/input-filter";
-import { useInputFilter } from "@/shared/input/use-input-filter";
+import { NO_DIGITS } from "@hav/ui/lib/input/input-filter";
+import { useInputFilter } from "@hav/ui/hooks/input/use-input-filter";
 import { useCurrencySearch } from "./use-currency-search";
 import { emptyText, hitText } from "./search-view";
 

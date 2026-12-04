@@ -1,6 +1,6 @@
 // 1단계 말풍선 — 안내 직원 "어디로 떠나세요?" · 출발 안내판(입력하면 칸이 넘어가며 "ICN → 도시" · 오늘 매매기준율) · 검색칸 · 칩 (그리기만 · 작업 0185)
-import { NO_DIGITS } from "@/shared/input/input-filter";
-import { useInputFilter } from "@/shared/input/use-input-filter";
+import { NO_DIGITS } from "@hav/ui/lib/input/input-filter";
+import { useInputFilter } from "@hav/ui/hooks/input/use-input-filter";
 import type { IntroView } from "../state/use-intro";
 import { BOARD_COLS } from "../state/flow";
 import { IntroCells } from "../pass/intro-cells";

@@ -4,8 +4,8 @@
 import { currencyName } from "@hav/shared/currency";
 import { Input, Select, UnitInput } from "@hav/ui/form/field";
 import type { ReactNode } from "react";
-import { MONEY, RATE } from "@/shared/input/input-filter";
-import { useInputFilter } from "@/shared/input/use-input-filter";
+import { MONEY, RATE } from "@hav/ui/lib/input/input-filter";
+import { useInputFilter } from "@hav/ui/hooks/input/use-input-filter";
 import { errorId, errorProps, summaryLine } from "./calc-copy";
 import { CalcResult } from "./calc-result";
 import { ADD_ITEM_LABEL, COMBINED_LABEL, COMBINED_NOTE } from "./combined";

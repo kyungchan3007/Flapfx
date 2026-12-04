@@ -3,7 +3,7 @@
 // 환율 계산기 상태 — 어느 쪽 칸에 썼는지 · 입력 글자 (계산은 convert.ts · 작업 0086)
 import type { FxRate } from "@hav/shared/fx";
 import { type ChangeEvent, useEffect, useState } from "react";
-import { MONEY, filterText } from "@/shared/input/input-filter";
+import { MONEY, filterText } from "@hav/ui/lib/input/input-filter";
 import { type Side, amountText, convert, convertRemit, parseInput, presets } from "./convert";
 import { rememberSwitch, withSwitch } from "../switch/switch-memory";
 

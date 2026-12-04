@@ -3,8 +3,8 @@
 // 여행지 고르기 — 버튼 + 아래에서 올라오는 시트 (작업 0201) · 휴대폰은 인트로가 없어 여기서 고름 · 홈 안내판 아래 · 여행 물가 "다른 나라 보기" 가 같이 씀
 // 시트는 늘 밝은 면(data-surface="light") — 어두운 머리(여행 물가 파랑 면) 안에서 열려도 흰 면 · 남색 글자 + 그림자로 뒤 화면과 나눔 (작업 0248 · 3번)
 // 화면 약속: data-testid="pick-trip-open"(버튼 · testId 로 바꿈) · role=dialog(이름 "어디로 떠나세요?") · combobox "여행지 검색" · "pick-chip"(자주 가는 곳)
-import { NO_DIGITS } from "@/shared/input/input-filter";
-import { useInputFilter } from "@/shared/input/use-input-filter";
+import { NO_DIGITS } from "@hav/ui/lib/input/input-filter";
+import { useInputFilter } from "@hav/ui/hooks/input/use-input-filter";
 import { usePickTrip, useSheetMounted } from "./use-pick-trip";
 import { Input } from "@hav/ui/form/field";
 

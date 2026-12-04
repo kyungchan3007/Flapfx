@@ -12,6 +12,7 @@
 ## 파일 계획
 - apps/web/src/shared/input/**
 - packages/ui/src/hooks/input/**
+- packages/ui/src/lib/input/**
 - apps/web/src/features/import-calc/**
 - apps/web/src/features/currencies/converter/**
 - apps/web/src/features/currencies/search/**
@@ -27,6 +28,9 @@
 - .changeset/*.md
 - .agents/specs/0463-input-validate/**
 - .agents/orchestration/TASKS.md
+
+## 판단 · 계획 밖 변경 이유
+- 공통 함수 · 훅 위치는 packages/ui (lib/input · hooks/input): apps/web/src/shared 는 검사의 허용 목록에 새 묶음을 둘 수 없음
 
 ## 파일 10개 넘는 이유
 - 공통 함수 · 훅 한 곳 + 숫자 칸 3파일 · 검색칸 4~5파일 연결 · 오류 문구 2파일 · 블프 정리 · 계약 변경 없음 (작업서 루프 지시)

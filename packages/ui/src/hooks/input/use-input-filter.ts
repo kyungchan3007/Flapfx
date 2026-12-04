@@ -1,9 +1,7 @@
-"use client";
-
 // 입력칸에 걸러내기를 붙임 (작업 0463) — 값이 바뀔 때마다(치기 · 붙여 넣기 · 자동 완성) 칸 글을 먼저 고친 뒤 원래 onChange 를 부름
 //   한글 조합 중에는 거르지 않고 끝난 뒤 한 번 정리 · 숫자 칸은 조합 중인 글을 상태에 올리지 않음(오류 · 알림이 늘지 않게) · 검색칸은 올림(조합 중에도 제안)
 import { type ChangeEvent, type CompositionEvent, useRef, useState } from "react";
-import { type InputRule, filterInput } from "./input-filter";
+import { type InputRule, filterInput } from "../../lib/input/input-filter";
 
 export function useInputFilter() {
   const composing = useRef(false);

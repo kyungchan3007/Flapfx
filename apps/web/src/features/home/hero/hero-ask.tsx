@@ -4,8 +4,8 @@
 import type { DestinationHit } from "@hav/shared/destination-search";
 import { Flag } from "@hav/ui/data/flag";
 import { TRAVEL_COUNTRIES } from "@hav/shared/travel";
-import { NO_DIGITS } from "@/shared/input/input-filter";
-import { useInputFilter } from "@/shared/input/use-input-filter";
+import { NO_DIGITS } from "@hav/ui/lib/input/input-filter";
+import { useInputFilter } from "@hav/ui/hooks/input/use-input-filter";
 import { HERO_GUIDE } from "../timing/hero-guide";
 import { HeroPickFacts, type PickFactsOptions } from "./hero-pick-facts";
 import { useFinishOnFocus } from "./ask/use-finish-on-focus";
