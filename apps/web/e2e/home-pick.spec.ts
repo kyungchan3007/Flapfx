@@ -395,3 +395,31 @@ test.describe("입력 · 목록 · 고르기로 hero 높이 · 위치 변화 0 (
     same(base, await layout(page), "덱 밖 도시를 고른 뒤(뉴델리)");
   });
 });
+
+// 작업 0462(접근성 2차) — 안이 모두 aria-hidden 인 탑승권은 낭독기에 빈 article 로 남지 않음 · 고른 장의 링크는 읽힘
+test.describe("접근성 — 탑승권에 빈 구역 없음 (작업 0462)", () => {
+  /** 탑승권 묶음 안 article · region · section 중 화면 읽기에 남는데(aria-hidden 밖) 읽을 글이 없는 것 */
+  const emptyRegions = (page: Page) =>
+    page.getByTestId("hero-passes").evaluate((root) =>
+      [...root.querySelectorAll('article, section, aside, [role="article"], [role="region"]')]
+        .filter((el) => !el.closest('[aria-hidden="true"]'))
+        .filter((el) => {
+          const copy = el.cloneNode(true) as Element;
+          copy.querySelectorAll('[aria-hidden="true"]').forEach((x) => x.remove());
+          return (copy.textContent ?? "").trim() === "";
+        })
+        .map((el) => `${el.tagName} ${el.getAttribute("data-city") ?? el.className}`),
+    );
+
+  test("처음 · 고른 뒤 모두 빈 article 없음 · 고른 장 링크는 aria-hidden 밖", async ({ page }) => {
+    await page.goto("/");
+    await settle(page);
+    expect(await emptyRegions(page), "처음").toEqual([]);
+    const target = (await frontCity(page)) === "도쿄" ? "방콕" : "도쿄";
+    await chip(page, target).click();
+    await expect(tid(page, "hero-pass-go")).toHaveText(`${target} 항공권 날짜 보기 ›`);
+    await settle(page);
+    expect(await emptyRegions(page), "고른 뒤").toEqual([]);
+    expect(await tid(page, "hero-pass-go").evaluate((el) => el.closest('[aria-hidden="true"]') === null), "링크가 읽힘").toBe(true);
+  });
+});

@@ -1,6 +1,6 @@
 "use client";
 
-// hero 오른쪽 탑승권 묶음 (작업 0380 · 0393) — 그리기만 · 장식은 화면 읽기에서 빠짐(aria-hidden) · 고른 장의 링크만 읽힘 · 글자 · 여백은 모두 em 이고 묶음 폭(cqw)이 글자 크기를 정함 · 값은 passCards · fxTags 가 정함
+// hero 오른쪽 탑승권 묶음 (작업 0380 · 0393) — 그리기만 · 카드 글은 화면 읽기에서 빠짐(aria-hidden) · 고른 장에 있는 링크만 읽힘 · 카드는 읽을 제목 · 내용이 없어 div (작업 0462) · 글자 · 여백은 모두 em 이고 묶음 폭(cqw)이 글자 크기를 정함 · 값은 passCards · fxTags 가 정함
 import { type FxTag, deckSlot } from "./hero-pass";
 import { useHeroDeckValue } from "./use-hero-deck-context";
 import { usePlaneLoop } from "./use-plane-loop";
@@ -26,7 +26,7 @@ export function HeroPasses({ tags, monthLabel }: { tags: FxTag[]; monthLabel: st
       ))}
       <div className="hp-float">
         {deck.cards.map((c) => (
-          <article key={c.id} data-testid="hero-pass" data-city={c.city} className="hp-pass" data-s={deckSlot(deck.order, deck.leaving, c.id, deck.to)}>
+          <div key={c.id} data-testid="hero-pass" data-city={c.city} className="hp-pass" data-s={deckSlot(deck.order, deck.leaving, c.id, deck.to)}>
             <div className="hp-m">
               <div className="hp-lbl" aria-hidden="true" data-mine={String(c.id === deck.pickedId)}>
                 <span>FLAPFX 탑승권</span>
@@ -76,7 +76,7 @@ export function HeroPasses({ tags, monthLabel }: { tags: FxTag[]; monthLabel: st
                 <i style={{ width: `${c.pct}%` }} />
               </div>
             </aside>
-          </article>
+          </div>
         ))}
       </div>
     </div>
