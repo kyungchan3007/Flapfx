@@ -13,6 +13,11 @@
 - `docs/domain/airfare-calendar.md` AIR-02 문구 · 호출 수 조건 · `due.ts` 주석 · `due.test.ts` 설명
 - 보호 파일(schema · 마이그레이션 · wrangler · workflows)을 건드려야 하면 멈추고 lead 에
 
+## 구현 판단
+- 다시 빌드 요청은 환율의 배포 훅 호출을 `requestRebuild` 로 빼서 같이 씀
+- 재시도 회차에서 부를 것이 없으면(화 · 목 · 다 받음) 로그 없음
+- 전부 빈 결과면 상태는 지금처럼 empty (메시지가 생겨도 error 로 바뀌지 않게 판정에서 메시지 조건 제거)
+
 ## 파일 계획
 - apps/api/src/scheduled/**
 - apps/api/src/features/airfare/**
