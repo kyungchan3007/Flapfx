@@ -12,7 +12,7 @@ import type { useCalcForm } from "./use-calc-form";
 
 // 입력 상태는 위(calc-page)에서 한 번 만들어 내려받음 — 맨 위 큰 문장(사진 위)이 같은 입력으로 바뀌어야 해서 (작업 0175)
 export function CalcForm({ form }: { form: ReturnType<typeof useCalcForm> }) {
-  const { codes, input, result, rate, source, set, err, example, extras, combined, extraError, canAdd, addItem, removeItem, setExtra } = form;
+  const { codes, input, result, announce, rate, source, set, err, example, extras, combined, extraError, canAdd, addItem, removeItem, setExtra } = form;
   return (
     <>
       {/* 휴대폰 — 결과가 두 번째 화면이라 폼 위에 요약 한 줄 · 높이 고정(글만 바뀜) (작업 0208) */}
@@ -100,6 +100,10 @@ export function CalcForm({ form }: { form: ReturnType<typeof useCalcForm> }) {
       </form>
 
       <CalcResult result={result} rate={rate} source={source} dutyRate={input.dutyRate} combinedSentence={combined?.sentence ?? null} />
+      {/* 낭독기 알림 — 결과 카드 전체가 아니라 요약 한 줄만 (작업 0461) */}
+      <p data-testid="calc-announce" className="sr-only" aria-live="polite" aria-atomic="true">
+        {announce}
+      </p>
       </div>
     </>
   );

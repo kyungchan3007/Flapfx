@@ -9,6 +9,7 @@ import { kstDate } from "@hav/shared/date";
 import type { CalcInput, Rate } from "./calc";
 import { addExtra, calcCombined, canAddExtra, removeExtra } from "./combined";
 import { type CustomsRate, pickRate } from "../common/customs-rate";
+import { announceLine } from "./calc-copy";
 import { EXAMPLE, exampleFor } from "./example";
 
 export function useCalcForm(rates: FxRate[], customs: Record<string, CustomsRate> = {}) {
@@ -34,6 +35,7 @@ export function useCalcForm(rates: FxRate[], customs: Record<string, CustomsRate
     codes: groupByRegion(rates).flatMap((g) => g.items.map((r) => r.currency)),
     input,
     result,
+    announce: announceLine(result),
     example: example !== null,
     extras,
     combined,
