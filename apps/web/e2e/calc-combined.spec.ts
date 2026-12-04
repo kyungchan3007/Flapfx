@@ -114,10 +114,10 @@ test.describe("물건 더하기 · 지우기 · 합계 문장 (작업 0350 · �
     await expect(rows(page)).toHaveCount(4);
   });
 
-  test("더한 물건 칸에 글자를 넣으면 그 줄에 이유 · 지어낸 합계 없음", async ({ page }) => {
+  test("더한 물건 칸에 0 을 넣으면 그 줄에 이유 · 지어낸 합계 없음", async ({ page }) => {
     await page.goto("/calc");
-    await addItem(page, "abc");
-    await expect(rows(page).last()).toContainText("물건 값은 0 이상의 숫자만 됩니다");
+    await addItem(page, "0");
+    await expect(rows(page).last()).toContainText("물건 값은 0보다 커야 합니다");
     await expect(tid(page, "combined-sentence")).toHaveCount(0);
   });
 

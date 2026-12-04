@@ -1,9 +1,12 @@
 // 1단계 말풍선 — 안내 직원 "어디로 떠나세요?" · 출발 안내판(입력하면 칸이 넘어가며 "ICN → 도시" · 오늘 매매기준율) · 검색칸 · 칩 (그리기만 · 작업 0185)
+import { NO_DIGITS } from "@hav/ui/lib/input/input-filter";
+import { useInputFilter } from "@hav/ui/hooks/input/use-input-filter";
 import type { IntroView } from "../state/use-intro";
 import { BOARD_COLS } from "../state/flow";
 import { IntroCells } from "../pass/intro-cells";
 
 export function BubbleSearch({ s }: { s: IntroView }) {
+  const field = useInputFilter();
   return (
     <div className="grid gap-3">
       <p className="m-0 text-[0.9375rem] font-bold text-accent">안녕하세요, Flapfx입니다!</p>
@@ -29,8 +32,7 @@ export function BubbleSearch({ s }: { s: IntroView }) {
           data-autofocus
           aria-label="나라나 도시"
           placeholder="나라나 도시를 입력하세요 (예: 다낭, 파리)"
-          value={s.query}
-          onChange={(e) => s.setQuery(e.target.value)}
+          {...field.bind(s.query, (e) => s.setQuery(e.target.value), NO_DIGITS)}
           className="min-w-0 flex-1 border-0 bg-transparent py-2 text-[18px] font-semibold text-fg placeholder:font-normal placeholder:text-fg-2"
         />
         <button type="submit" className="inline-flex items-center justify-center rounded-pill bg-cheap px-5 py-2 text-[0.9375rem] font-semibold text-on-accent hover:bg-pin-ink">

@@ -78,7 +78,7 @@ test.describe("새 /calc — 머리 · 꼬리표 (작업 0221)", () => {
     await setPrice(page, "201");
     expect(Number(await tid(page, "calc-limit-bar").getAttribute("data-ratio"))).toBeGreaterThanOrEqual(1);
     expect(Math.abs((await box(page, "calc-result")).height - h1)).toBeLessThan(1);
-    await setPrice(page, "abc");
+    await setPrice(page, "0");
     expect(Math.abs((await box(page, "calc-result")).height - h1)).toBeLessThan(1);
   });
 });
@@ -256,8 +256,8 @@ test.describe("접근성 — 오류 연결 · 결과 알림 한 줄 (작업 0461
     const total = ((await announce(page).textContent()) ?? "").replace("모두 합쳐 예상 ", "");
     await expect(page.getByTestId("calc-result").locator("dl > div").last()).toContainText(total.replace("원", ""));
 
-    await page.locator("#price").fill("abc");
-    await expect(announce(page)).toHaveText("물건 값은 0 이상의 숫자만 됩니다");
+    await page.locator("#price").fill("0");
+    await expect(announce(page)).toHaveText("물건 값은 0보다 커야 합니다");
     await page.locator("#price").fill("");
     await expect(announce(page)).not.toHaveText(/\d/);
   });
@@ -268,9 +268,8 @@ test.describe("접근성 — 오류 연결 · 결과 알림 한 줄 (작업 0461
     await page.locator("#duty").fill("8");
     const base = await heights(page);
     const cases = [
-      { id: "price", bad: "abc", good: "350", reason: "물건 값은 0 이상의 숫자만 됩니다" },
-      { id: "shipping", bad: "abc", good: "", reason: "국제 배송비는 0 이상의 숫자만 됩니다" },
-      { id: "duty", bad: "500", good: "8", reason: "관세율은 0 ~ 100 사이 숫자" },
+      { id: "price", bad: "0", good: "350", reason: "물건 값은 0보다 커야 합니다" },
+      // 작업 0463: 배송비 · 관세율 칸은 숫자 · 최대값만 들어가 오류가 생길 입력이 없음
     ];
     for (const c of cases) {
       const input = page.locator(`#${c.id}`);
@@ -290,10 +289,10 @@ test.describe("접근성 — 오류 연결 · 결과 알림 한 줄 (작업 0461
     await open(page);
     await page.getByTestId("combined-add").click();
     const input = page.getByTestId("combined-item").last().getByRole("textbox");
-    await input.fill("abc");
+    await input.fill("0");
     await expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(await described(input)).toContain("물건 값은 0 이상의 숫자만 됩니다");
+    expect(await described(input)).toContain("물건 값은 0보다 커야 합니다");
     await expect(page.locator("#price")).not.toHaveAttribute("aria-invalid", "true");
-    await expect(announce(page)).toHaveText("물건 값은 0 이상의 숫자만 됩니다");
+    await expect(announce(page)).toHaveText("물건 값은 0보다 커야 합니다");
   });
 });

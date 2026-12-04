@@ -141,11 +141,11 @@ describe("물건 여러 개 · 문장의 개수 말", () => {
 });
 
 describe("틀린 입력은 계산하지 않고 이유 (IMP-05)", () => {
-  it("더한 물건이 글자 · 음수 · 0 이면 어느 칸인지와 이유 — 결과는 가격 오류로 계산하지 않음", () => {
-    const text = run({}, ["60", "abc"]);
-    expect(text.extraError).toEqual({ index: 1, reason: "물건 값은 0 이상의 숫자만 됩니다" });
-    expect(text.result).toMatchObject({ ok: false, field: "price", reason: "물건 값은 0 이상의 숫자만 됩니다" });
-    expect(text.combined).toBeNull();
+  it("더한 물건이 음수 · 0 이면 어느 칸인지와 이유 — 결과는 가격 오류로 계산하지 않음", () => {
+    const zero = run({}, ["60", "0"]);
+    expect(zero.extraError).toEqual({ index: 1, reason: "물건 값은 0보다 커야 합니다" });
+    expect(zero.result).toMatchObject({ ok: false, field: "price", reason: "물건 값은 0보다 커야 합니다" });
+    expect(zero.combined).toBeNull();
     expect(run({}, ["-5"]).extraError).toEqual({ index: 0, reason: "물건 값은 0보다 커야 합니다" });
     expect(run({}, ["0"]).extraError).toEqual({ index: 0, reason: "물건 값은 0보다 커야 합니다" });
   });

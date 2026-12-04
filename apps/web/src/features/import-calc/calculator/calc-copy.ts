@@ -11,9 +11,15 @@ function money(currency: string, price: string): string {
   return symbol === currency ? `${currency} ${amount}` : `${symbol}${amount}`;
 }
 
+/** 입력이 틀렸을 때의 큰 제목 — 오류 내용은 입력칸 아래 · 결과 카드에만 (작업 0463) */
+const INPUT_ERROR_HEADLINE = "입력한 값을 확인해 주세요";
+
+/** 입력 오류 제목이면 줄바꿈 자리에서 나눈 두 조각 · 아니면 null */
+export const errorHeadlineLines = (text: string): [string, string] | null => (text === INPUT_ERROR_HEADLINE ? ["입력한 값을", "확인해 주세요"] : null);
+
 export function calcHeadline(result: CalcResult | null, input: Pick<CalcInput, "currency" | "price">): string {
   if (!result) return "물건 값을 넣어 보세요";
-  if (!result.ok) return result.field === "rate" ? "환율을 받지 못했습니다" : result.reason;
+  if (!result.ok) return result.field === "rate" ? "환율을 받지 못했습니다" : INPUT_ERROR_HEADLINE;
   if (!result.over) return `${money(input.currency, input.price)} 물건, 세금 없이 받습니다`;
   const { duty, vat } = result.tax ?? { duty: null, vat: null };
   if (duty !== null && vat !== null) return `관세 · 부가세 약 ${numberText(duty + vat)}원이 붙습니다`;
@@ -49,5 +55,8 @@ export const usdWhole = (usd: number) => Math.round(usd);
 /** 오류 글 id — 입력칸의 aria-describedby 와 보이는 오류 글이 같이 씀 (작업 0461) */
 export const errorId = (id: string) => `${id}-error`;
 
-/** 잘못된 값인 입력칸에 붙일 속성 — 오류가 없으면 아무것도 붙이지 않음 */
-export const errorProps = (id: string, error: string | null) => (error ? { "aria-invalid": true, "aria-describedby": errorId(id) } : {});
+/** 입력 한도 안내 글 id */
+export const noteId = (id: string) => `${id}-max`;
+
+/** 입력칸에 붙일 속성 — 오류가 있으면 오류 글, 없고 한도 안내가 있으면 안내 글을 연결 */
+export const errorProps = (id: string, error: string | null, note: string | null = null) => (error ? { "aria-invalid": true, "aria-describedby": errorId(id) } : note ? { "aria-describedby": noteId(id) } : {});

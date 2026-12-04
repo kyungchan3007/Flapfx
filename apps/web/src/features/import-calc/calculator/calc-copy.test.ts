@@ -4,7 +4,7 @@
 // builder 가 만들 것 — apps/web/src/features/import-calc/calculator/calc-copy.ts
 //   calcHeadline(result: CalcResult | null, input: Pick<CalcInput, "currency" | "price">): string
 //     - result 가 null(입력 전) → "물건 값을 넣어 보세요"
-//     - result.ok 가 아니고 field 가 "rate" → "환율을 받지 못했습니다" · 다른 field 는 result.reason 그대로 (IMP-05 이유를 보여 줌)
+//     - result.ok 가 아니고 field 가 "rate" → "환율을 받지 못했습니다" · 다른 field 는 "입력한 값을 확인해 주세요" (작업 0463 · 이유는 칸 아래 · 결과 카드)
 //     - ok · 한도 안(over false) → `${금액} 물건, 세금 없이 받습니다` — 금액 = currencySymbol(통화) + 입력한 물건 값(쉼표) → "$180" · "¥20,000" · 기호가 없는 통화는 코드 + 공백 ("THB 5,000")
 //     - ok · 한도 넘음 · 관세율을 넣음(tax.duty · tax.vat 가 숫자) → `관세 · 부가세 약 ${duty + vat 쉼표}원이 붙습니다`
 //     - ok · 한도 넘음 · 관세율 비움(duty · vat null) → "관세율을 넣어 보세요" (작업 0296: "한도 초과" 뺌 · 금액을 지어내지 않음)
@@ -49,12 +49,12 @@ describe("calcHeadline", () => {
     expect(calcHeadline(r, { currency: "USD", price: "250" })).toBe("관세율을 넣어 보세요"); // 작업 0296: 한도 넘은 것은 결과 카드 머리 · 한도 막대에서 보임
   });
 
-  it("환율을 받지 못함 → '환율을 받지 못했습니다' · 다른 입력 오류는 이유 그대로", () => {
+  it("환율을 받지 못함 → '환율을 받지 못했습니다' · 다른 입력 오류는 '입력한 값을 확인해 주세요' (작업 0463)", () => {
     const noRate = calc({ ...base, currency: "AED", price: "100" }, RATES);
     expect(calcHeadline(noRate, { currency: "AED", price: "100" })).toBe("환율을 받지 못했습니다");
     const bad = calc({ ...base, price: "-3" }, RATES);
     expect(bad.ok).toBe(false);
-    expect(calcHeadline(bad, { currency: "USD", price: "-3" })).toBe(bad.ok ? "" : bad.reason);
+    expect(calcHeadline(bad, { currency: "USD", price: "-3" })).toBe("입력한 값을 확인해 주세요");
   });
 });
 
@@ -65,7 +65,7 @@ describe("summaryLine — 휴대폰 결과 요약 (작업 0208)", () => {
   const input = { ...base, price: "180" };
   it("입력 전 · 오류는 안내 글 · 이유 그대로", () => {
     expect(summaryLine(null)).toBe("물건 값을 넣으면 여기에 결과가 보입니다");
-    expect(summaryLine(calc({ ...base, price: "abc" }, RATES))).toBe("물건 값은 0 이상의 숫자만 됩니다");
+    expect(summaryLine(calc({ ...base, price: "0" }, RATES))).toBe("물건 값은 0보다 커야 합니다");
   });
   it("한도 안 — 원화 금액 · 면세 한도 안", () => {
     expect(summaryLine(calc(input, RATES))).toBe("252,000원 · 면세 한도 안");
@@ -105,8 +105,8 @@ describe("announceLine — 낭독기 알림 한 줄 (작업 0461)", () => {
   });
 
   it("오류 — 오류 글 그대로", () => {
-    expect(announceLine(calc({ ...input, price: "abc" }, RATES))).toBe("물건 값은 0 이상의 숫자만 됩니다");
-    expect(announceLine(calc({ ...input, price: "350", dutyRate: "500" }, RATES))).toBe("관세율은 0 ~ 100 사이 숫자 (%) 입니다");
+    expect(announceLine(calc({ ...input, price: "0" }, RATES))).toBe("물건 값은 0보다 커야 합니다");
+    expect(announceLine(calc({ ...input, price: "350", dutyRate: "500" }, RATES))).toBe("관세율을 다시 넣어 주세요");
   });
 
   it("빈 값 — 숫자를 지어내지 않음", () => {

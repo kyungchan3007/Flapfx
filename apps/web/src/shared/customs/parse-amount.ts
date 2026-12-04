@@ -3,6 +3,6 @@ import { isNumberText, stripNumberText } from "@hav/shared/format";
 
 export function parseAmount(s: string): number | "empty" {
   const t = stripNumberText(s);
-  if (t === "") return "empty";
+  if (t === "" || t === ".") return "empty"; // 소수점 하나만 친 것은 빈칸처럼 (작업 0463)
   return isNumberText(t) ? Number(t) : Number.NaN;
 }
