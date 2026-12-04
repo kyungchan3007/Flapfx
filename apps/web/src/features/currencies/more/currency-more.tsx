@@ -9,6 +9,8 @@ import { Input } from "@hav/ui/form/field";
 import { SidePanel } from "@hav/ui/layout/side-panel";
 import Link from "next/link";
 import { CurrencyFlag } from "@/shared/rate/currency-flag";
+import { NO_DIGITS } from "@hav/ui/lib/input/input-filter";
+import { useInputFilter } from "@hav/ui/hooks/input/use-input-filter";
 import { SEARCH_EMPTY } from "../search/search-view";
 import { MORE_TITLE, SIDE_HINT, SIDE_TITLE } from "./more-view";
 import { useCurrencyMore } from "./use-currency-more";
@@ -19,6 +21,7 @@ const ROW_GRID = "grid grid-cols-[1.75rem_minmax(0,1fr)_auto_4.25rem] items-cent
 
 export function CurrencyMore() {
   const { hydrated, open, mounted, flags, sub, date, query, setQuery, shown, btnRef, panelRef, backdropRef, onOpen, onClose, onKeyDown, onRow } = useCurrencyMore();
+  const field = useInputFilter();
   const body = (
     <>
       <span className="min-w-0">
@@ -70,7 +73,7 @@ export function CurrencyMore() {
               {SIDE_HINT}
             </p>
             <div className="mt-3">
-              <Input role="combobox" type="search" autoComplete="off" spellCheck={false} aria-label="통화 검색" aria-autocomplete="list" aria-expanded aria-controls="currency-side-list" placeholder="통화 · 나라 · 도시 검색" value={query} onChange={(e) => setQuery(e.target.value)} className="h-11" />
+              <Input role="combobox" type="search" autoComplete="off" spellCheck={false} aria-label="통화 검색" aria-autocomplete="list" aria-expanded aria-controls="currency-side-list" placeholder="통화 · 나라 · 도시 검색" {...field.bind(query, (e) => setQuery(e.target.value), NO_DIGITS)} className="h-11" />
             </div>
             <div className={`${ROW_GRID} mt-3 border-b-2 border-fg px-2 pb-2 text-[0.8125rem] font-semibold text-fg-2`}>
               <span />

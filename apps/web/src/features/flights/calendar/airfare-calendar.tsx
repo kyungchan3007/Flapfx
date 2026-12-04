@@ -105,8 +105,8 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
                   <div className="af-cheap-row">
                     {top.map((d) => (
                       <button key={d.depart} type="button" data-testid="airfare-top-chip" data-depart={d.depart} data-rank={d.rank} aria-label={d.name} aria-pressed={d.index === sel} onClick={() => jumpDay(d.index)}>
-                        <small>{d.rank}</small>
-                        {d.date}
+                        <small>{d.rank}</small>{" "}
+                        {d.date}{" "}
                         <b>{d.price}</b>
                       </button>
                     ))}
@@ -132,8 +132,8 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
                       className={`af-d${c.sat ? " sat" : ""}${c.sun ? " sun" : ""}`}
                       onClick={() => chooseDay(c.index)}
                     >
-                      <span data-testid="airfare-day-wd" className="wd">{c.weekday}</span>
-                      <span data-testid="airfare-day-dt" className="dt">{c.dateNumber}</span>
+                      <span data-testid="airfare-day-wd" className="wd">{c.weekday}</span>{" "}
+                      <span data-testid="airfare-day-dt" className="dt">{c.dateNumber}</span>{" "}
                       <span data-testid="airfare-day-pr" className="pr">{manWon(c.day.price)}</span>
                     </button>
                   ))}

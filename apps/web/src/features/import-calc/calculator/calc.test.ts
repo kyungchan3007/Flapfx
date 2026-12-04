@@ -64,6 +64,11 @@ describe("틀린 입력은 계산하지 않고 이유 (IMP-05)", () => {
     expect(calc({ ...base, price: "10", dutyRate: "120" }, RATES)).toMatchObject({ ok: false, field: "dutyRate" });
   });
 
+  it("'.' 하나는 빈칸과 같음 (작업 0463)", () => {
+    expect(calc({ ...base, price: "." }, RATES)).toEqual(calc({ ...base, price: "" }, RATES));
+    expect(calc({ ...base, price: "350", shipping: ".", dutyRate: "." }, RATES)).toMatchObject({ ok: true, tax: { duty: null } });
+  });
+
   it("환율을 못 받았으면 계산하지 않음", () => {
     expect(calc({ ...base, currency: "GBP", price: "10" }, RATES)).toMatchObject({ ok: false, field: "rate" });
     expect(calc({ ...base, currency: "EUR", price: "10" }, { EUR: RATES.EUR })).toMatchObject({ ok: false, field: "rate", reason: /달러/ });

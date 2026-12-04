@@ -40,6 +40,34 @@ async function openIntro(page: import("@playwright/test").Page) {
   await expect(page.getByTestId("intro-loading")).toHaveCount(0, { timeout: 30_000 });
 }
 
+/** 작업 0460: 초점이 인트로 안인지 — 밖이면 어디로 갔는지, 안이면 어느 칸인지 */
+async function tabStops(page: import("@playwright/test").Page, key: "Tab" | "Shift+Tab") {
+  const stops: string[] = [];
+  for (let i = 0; i < 20; i++) {
+    await page.keyboard.press(key);
+    stops.push(await page.evaluate(() => {
+      const el = document.activeElement as HTMLElement;
+      const name = el.getAttribute("data-testid") ?? `${el.tagName} ${(el.textContent ?? "").trim().slice(0, 20)}`;
+      return el.closest('[data-testid="intro"]') ? name : `밖: ${name}`;
+    }));
+  }
+  return stops;
+}
+
+/** 작업 0460: 뒤 화면(머리 · 본문 · 바닥)과 인트로가 inert 안에 있는지 */
+const inertOf = (page: import("@playwright/test").Page) =>
+  page.evaluate(() => Object.fromEntries(["header", "main#main", "footer", '[data-testid="intro"]'].map((q) => {
+    const el = document.querySelector(q);
+    return [q, el ? el.closest("[inert]") !== null : "없음"];
+  })));
+
+/** 작업 0460: 닫힌 뒤 초점은 본문 시작(main#main) 또는 hero 검색 */
+const focusAtContent = (page: import("@playwright/test").Page) =>
+  expect.poll(() => page.evaluate(() => {
+    const el = document.activeElement as HTMLElement;
+    return el.matches('main#main, [data-testid="home-hero"] form.hp-ask input') ? "본문" : `${el.tagName} ${el.getAttribute("data-testid") ?? ""}`;
+  }), { message: "닫힌 뒤 초점", timeout: 5_000 }).toBe("본문");
+
 test.describe("데스크톱 인트로", () => {
   test.skip(({ isMobile }) => isMobile, "인트로는 폭 700 초과에서만 — 휴대폰 프로젝트에서는 아래 '인트로 없음' 테스트가 봄");
   test.use({ viewport: DESKTOP });
@@ -237,12 +265,43 @@ test.describe("데스크톱 인트로", () => {
     expect(Math.abs(after.rel - before.rel), "카드 안에서 입력칸 위치 그대로").toBeLessThanOrEqual(1);
   });
 
+  // 작업 0460(접근성 2차): aria-modal 대화상자 — 초점 가두기 · 뒤 화면 inert · Esc = 건너뛰기 · 닫힌 뒤 초점
+  for (const motion of ["no-preference", "reduce"] as const) {
+    test(`접근성 — 열린 동안 Tab · Shift+Tab 은 인트로 안 · 뒤 화면 inert · Esc 로 닫히고 초점은 본문 (움직임 ${motion === "reduce" ? "줄이기" : "기본"})`, async ({ page }) => {
+      test.setTimeout(90_000);
+      await page.emulateMedia({ reducedMotion: motion });
+      await openIntro(page);
+      await expect(page.getByTestId("intro-search")).toBeFocused();
+      expect(await inertOf(page), "열린 동안 inert").toEqual({ header: true, "main#main": true, footer: true, '[data-testid="intro"]': false });
+
+      for (const key of ["Tab", "Shift+Tab"] as const) {
+        const stops = await tabStops(page, key);
+        expect(stops.filter((x) => x.startsWith("밖:")), `1단계 ${key} 20번`).toEqual([]);
+        expect(stops, `1단계 ${key} 로 닿는 칸`).toEqual(expect.arrayContaining(["intro-skip", "intro-search", "intro-chip"]));
+      }
+
+      // 2단계에서도 안에서만 · Esc 는 건너뛰기처럼 고른 값을 저장하고 닫음
+      await page.getByTestId("intro-chip").first().click();
+      await expect(page.getByTestId("intro-budget")).toBeFocused({ timeout: 15_000 });
+      for (const key of ["Tab", "Shift+Tab"] as const) {
+        expect((await tabStops(page, key)).filter((x) => x.startsWith("밖:")), `2단계 ${key} 20번`).toEqual([]);
+      }
+      await page.keyboard.press("Escape");
+      await expect(intro(page), "Esc 로 닫힘").toHaveCount(0, { timeout: 10_000 });
+      expect(JSON.parse((await page.evaluate((k) => localStorage.getItem(k), PICKED)) ?? "null")).toMatchObject({ country: "JPN" });
+      await focusAtContent(page);
+      expect(await inertOf(page), "닫힌 뒤 inert 해제").toEqual({ header: false, "main#main": false, footer: false, '[data-testid="intro"]': "없음" });
+      await expectHomeScrolls(page);
+    });
+  }
+
   test("건너뛰기 — 1단계에서 누르면 바로 홈 · 고른 값 저장 없음", async ({ page }) => {
     await openIntro(page);
     await page.getByTestId("intro-skip").click();
     await expect(intro(page)).toHaveCount(0, { timeout: 10_000 });
     await expect(page.getByTestId("home-hero")).toBeVisible();
     expect(await page.evaluate((k) => localStorage.getItem(k), PICKED)).toBeNull();
+    await focusAtContent(page); // 작업 0460
   });
 
   test("건너뛰기 — 4단계(스크롤 중)에서도 누를 수 있음", async ({ page }) => {
@@ -478,6 +537,11 @@ test.describe("로딩 화면 (작업 0194)", () => {
   test("로딩 중 건너뛰기 — 바로 홈 · 로딩 부품도 사라지고 홈이 원래대로(스크롤 · 잠금 해제)", async ({ page }) => {
     await page.goto("/");
     await expect(loading(page)).toBeVisible({ timeout: 20_000 });
+    // 작업 0460: 로딩 중 Tab 은 건너뛰기에만 — 아직 안 보이는 말풍선(검색 · 칩)으로 가지 않음
+    for (let i = 0; i < 3; i++) {
+      await page.keyboard.press("Tab");
+      await expect(page.getByTestId("intro-skip")).toBeFocused({ timeout: 1_000 });
+    }
     await page.getByTestId("intro-skip").click();
     await expect(intro(page)).toHaveCount(0, { timeout: 10_000 });
     await expect(loading(page)).toHaveCount(0);

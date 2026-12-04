@@ -1,12 +1,12 @@
 // 작업 0437 PR 2 — /flights 도시 칩: 한 줄 + 더보기 판 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
 //   요청: "무조건 UI 가 넘어가서 줄바꿈된다? 그러면 … 더보기를 클릭해서 따로 보여준다거나" · 시안 .tmp/flights-chips-mock/proto/index.html "B 더보기"
-//   자료: 고정 자료 빌드 — FIXTURE_CAL=16 node e2e/fixture-api.mjs 뒤 TRIPFX_API_URL=http://127.0.0.1:4398 AIRFARE_FIXTURE=1 npm run build (8곳 + 동남아 7곳 · 나트랑은 받은 적 없음)
+//   자료: 고정 자료 빌드 — FIXTURE_CAL=16 node e2e/fixture-api.mjs 뒤 TRIPFX_API_URL=http://127.0.0.1:4398 AIRFARE_FIXTURE=1 npm run build (8곳 + 동남아 7곳 · 지금 빌드 자료에 어느 공항이 있는지는 정해 두지 않음 · 작업 0471)
 //     새 도시 자료가 없는 빌드(CI · 운영 API 첫 수집 전)에서는 "동남아" 묶음 검사를 건너뜀
 //   builder 표시: airfare-chip(줄) · airfare-more · airfare-pane · airfare-pane-chip
 import { type Page, expect, test } from "@playwright/test";
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
-const SEA = ["CEB", "DPS", "KUL", "HKT", "CNX", "HAN", "SGN"];
+const SEA = ["CEB", "DPS", "KUL", "HKT", "CNX", "HAN", "SGN", "CXR"]; // 동남아 추가 공항(화면 순서) — 받은 것만 화면에 나옴
 const more = (page: Page) => tid(page, "airfare-more");
 const pane = (page: Page) => tid(page, "airfare-pane");
 const paneChip = (page: Page, a: string) => page.locator(`[data-testid="airfare-pane-chip"][data-airport="${a}"]`);
@@ -100,7 +100,7 @@ test.describe("칩 줄", () => {
       test.skip(!(await more(page).isVisible()), "판에 넣을 도시가 없는 빌드");
       await expect(more(page)).toHaveText(re);
       const n = Number((await more(page).textContent())!.match(/\d+/)![0]);
-      await expect(more(page)).toHaveAccessibleName(`도시 ${n}곳 더 보기`);
+      await expect(more(page)).toHaveAccessibleName(new RegExp(`도시 ${n}곳 더 보기$`)); // 작업 0471: 앞에는 화면에 보이는 글
       await openPane(page);
       expect(await paneAirports(page)).toHaveLength(n);
     }
@@ -131,18 +131,22 @@ test.describe("더보기 판", () => {
     });
   }
 
-  test("묶음 이름 '다른 도시' · '동남아' — 새 도시는 동남아 · 받은 적 없는 도시(나트랑)는 없음", async ({ page }) => {
+  test("묶음 이름 '다른 도시' · '동남아' — 받은 새 도시는 모두 동남아 · 받지 않은 도시는 어디에도 없음", async ({ page }) => {
     await open(page, 390);
     test.skip(!(await hasSea(page)) && !(await more(page).isVisible()), "판에 넣을 도시가 없는 빌드");
     await openPane(page);
     const group = (name: string) => pane(page).getByRole("group", { name, exact: true });
     await expect(group("다른 도시")).toBeVisible();
     await expect(pane(page)).not.toContainText("동남아 도시 더");
-    expect(await group("다른 도시").locator('[data-testid="airfare-pane-chip"]').evaluateAll((els) => els.every((e, _, all) => all.length > 0 && !["CEB", "DPS", "KUL", "HKT", "CNX", "HAN", "SGN", "CXR"].includes(e.getAttribute("data-airport")!)))).toBe(true);
-    test.skip((await paneChip(page, "CEB").count()) === 0, "새 도시 자료가 없는 빌드");
-    expect(await group("동남아").locator('[data-testid="airfare-pane-chip"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-airport")))).toEqual(SEA);
-    await expect(paneChip(page, "CXR")).toHaveCount(0);
-    await expect(page.locator('[data-testid="airfare-chip"][data-airport="CXR"]')).toHaveCount(0);
+    // 받은 공항은 빌드 자료마다 다름 — 화면에 있는 칩을 기준으로: 새 도시는 전부 "동남아" 묶음에(화면 순서), "다른 도시" · 칩 줄에는 없음
+    const codes = (name: string) => group(name).locator('[data-testid="airfare-pane-chip"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-airport")!));
+    const other = await codes("다른 도시");
+    expect(other.length).toBeGreaterThan(0);
+    expect(other.filter((c) => SEA.includes(c))).toEqual([]);
+    expect((await rowAirports(page)).filter((c) => SEA.includes(c))).toEqual([]);
+    const received = (await paneAirports(page)).filter((c) => SEA.includes(c));
+    test.skip(received.length === 0, "새 도시 자료가 없는 빌드");
+    expect(await codes("동남아")).toEqual(SEA.filter((c) => received.includes(c)));
   });
 
   test("판에서 고름 → 닫힘 · 탑승권 도시 바뀜 · 줄에 눌린 칩으로 보임(칸 수 그대로) · 초점이 사라지지 않음", async ({ page }) => {

@@ -62,7 +62,7 @@ for (const width of [1280, 390]) {
       await expect(h1).toContainText("관세율을 넣어 보세요");
       expect(await h1.innerText(), "제목에 '한도 초과' 없음").not.toContain("한도 초과");
       await set(page, "400", "8");
-      await expect(h1).toContainText(/관세 · 부가세 약 [\d,]+원이 붙습니다/);
+      await expect(h1).toContainText(/세금 약 [\d,.]+((만|억|조) )?원이 붙습니다/);
       await set(page, "100", "");
       await expect(h1).toContainText("세금 없이 받습니다");
       await set(page, "", "");

@@ -3,6 +3,7 @@
 //   나라 전체 가계 소비 평균이라 숙소 · 도시에 따라 다름 — 화면에 같이 적음
 
 import { numberText, stripNumberText } from "@hav/shared/format";
+import { DAYS } from "@hav/ui/lib/input/input-filter";
 
 export type Budget = { dailyWon: number; totalWon: number; dailyLocal: number | null; totalLocal: number | null };
 
@@ -23,7 +24,7 @@ export const wonText = (v: number) => `${numberText(Math.round(v / 1000) * 1000)
 export const localText = (v: number, code: string) =>
   `${numberText(v, { maximumFractionDigits: v < 100 ? 2 : 0 })} ${code}`;
 
-/** 하루 예산 · 일수 입력 — 쉼표 허용 · 0 이하 · 숫자 아님은 null · 일수는 1 ~ 90 정수 */
+/** 하루 예산 · 일수 입력 — 쉼표 허용 · 0 이하 · 숫자 아님은 null · 일수는 1 ~ 365 정수 (입력 한도 DAYS 와 같음) */
 export function parseDaily(s: string): number | null {
   const t = stripNumberText(s);
   if (!/^\d+$/.test(t)) return null;
@@ -34,7 +35,7 @@ export function parseDays(s: string): number | null {
   const t = s.trim();
   if (!/^\d+$/.test(t)) return null;
   const n = Number(t);
-  return n >= 1 && n <= 90 ? n : null;
+  return n >= 1 && n <= (DAYS.max ?? 0) ? n : null;
 }
 
 /**

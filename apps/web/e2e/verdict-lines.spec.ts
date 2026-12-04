@@ -92,7 +92,7 @@ test.describe("통화 판정 줄 (작업 0298)", () => {
   }
 
   for (const width of WIDTHS) {
-    test(`${width}px — 금액이 틀려도 '매매기준율 · 날짜 · 출처' 줄이 늘 보이고 오류 글은 따로 한 줄 · 오류가 떠도 아래 칸이 밀리지 않음`, async ({ page }) => {
+    test(`${width}px — 글자 · 기호를 넣어도 '매매기준율 · 날짜 · 출처' 줄이 늘 보이고 오류 글 없음 · 아래 칸이 밀리지 않음`, async ({ page }) => {
       await open(page, "USD", width);
       const note = page.locator("#converter-note");
       const input = page.getByTestId("converter").locator("input").first();
@@ -107,12 +107,12 @@ test.describe("통화 판정 줄 (작업 0298)", () => {
       const ok = await measure();
       expect(ok.source, "정상 입력의 기준일 · 출처 줄").toMatch(/매매기준율 · \d{4}-\d{2}-\d{2} · (한국수출입은행|Frankfurter)/);
       expect(ok.alert, "정상 입력에는 오류 글 없음").toBe("");
-      // 빈 입력('')은 '송금으로 바꾸면' 글이 원래 없어 한 줄 짧아짐(이번 작업 전부터 · 오류 글 아님) — 틀린 입력(글자 · 음수)만 봄
-      for (const bad of ["abc", "-5"]) {
+      // 작업 0463: 글자 · 기호는 걸러져 오류가 생기지 않음 — 걸러진 뒤 숫자가 남는 입력으로 확인
+      for (const bad of ["abc100", "-5"]) {
         await input.fill(bad);
         const m = await measure();
         expect(m.source, `'${bad}' 입력에서도 기준일 · 출처 줄이 보임`).toMatch(/매매기준율 · \d{4}-\d{2}-\d{2} · (한국수출입은행|Frankfurter)/);
-        if (bad) expect(m.alert, `'${bad}' 오류 글(따로 한 줄)`).toBe("0 이상의 숫자만 넣어 주세요.");
+        expect(m.alert, `'${bad}' 오류 글 없음`).toBe("");
         expect(Math.abs(m.h - ok.h), `'${bad}' 안내 칸 높이 ${m.h} (정상 ${ok.h})`).toBeLessThanOrEqual(1);
         expect(Math.abs(m.top - ok.top), `'${bad}' 안내 칸 위치`).toBeLessThanOrEqual(1);
         expect(Math.abs(m.below - ok.below), `'${bad}' 아래 칸 위치`).toBeLessThanOrEqual(1);

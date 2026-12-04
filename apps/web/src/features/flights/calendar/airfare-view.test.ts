@@ -76,3 +76,13 @@ describe("cityView.weekBars — 가장 긴 막대는 정확히 100 (작업 0433)
     }
   });
 });
+
+describe("날짜 칸 접근 이름 (작업 0471)", () => {
+  const view = cityView({ airport: "NRT", city: "도쿄", fetchedOn: "2026-12-04", days: [{ depart: "2026-12-04", return: "2026-12-11", price: 411759 }, { depart: "2026-12-05", return: "2026-12-12", price: 300000 }] } as never)!;
+  it("보이는 글(요일 · 날짜 · 만 원)로 시작하고 자세한 뜻이 뒤에", () => {
+    expect(view.cells[0].label).toBe("오늘 4 41.2 · 12월 4일(금) 출발 411,759원");
+  });
+  it("가장 싼 날은 끝에 '가장 저렴한 날'", () => {
+    expect(view.cells[1].label).toBe("토 5 30.0 · 12월 5일(토) 출발 300,000원 · 가장 저렴한 날");
+  });
+});

@@ -6,9 +6,10 @@ import type { FxRate } from "@hav/shared/fx";
 import { type ChangeEvent, useState } from "react";
 import { useQueryParam } from "@hav/ui/hooks/browser/use-query-param";
 import { kstDate } from "@hav/shared/date";
-import type { CalcInput, Rate } from "./calc";
+import { type CalcInput, type Rate, parseAmount } from "./calc";
 import { addExtra, calcCombined, canAddExtra, removeExtra } from "./combined";
 import { type CustomsRate, pickRate } from "../common/customs-rate";
+import { announceLine } from "./calc-copy";
 import { EXAMPLE, exampleFor } from "./example";
 
 export function useCalcForm(rates: FxRate[], customs: Record<string, CustomsRate> = {}) {
@@ -28,12 +29,13 @@ export function useCalcForm(rates: FxRate[], customs: Record<string, CustomsRate
   const example = touched ? null : exampleFor(currency, !!used[currency]);
   const input: CalcInput = { price: example ? EXAMPLE.price : "", shipping: "", dutyRate: "", ...picked, currency, route: picked.route ?? (currency === "USD" ? "us-list" : "other") };
   const combinedCalc = calcCombined(input, extras, used);
-  const result = input.price.trim() !== "" ? combinedCalc.result : null;
+  const result = parseAmount(input.price) !== "empty" ? combinedCalc.result : null;
   const { combined, extraError } = combinedCalc;
   return {
     codes: groupByRegion(rates).flatMap((g) => g.items.map((r) => r.currency)),
     input,
     result,
+    announce: announceLine(result),
     example: example !== null,
     extras,
     combined,
