@@ -22,8 +22,8 @@ async function open(page: Page, path: string, width = 1280) {
     await Promise.race([Promise.all(document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().iterations !== Number.POSITIVE_INFINITY).map((a) => a.finished.catch(() => undefined))), new Promise((res) => setTimeout(res, 4000))]);
   });
 }
-/** 큰 숫자 칸(제목: 이름 줄 + 값 줄)의 값 글자 — 소수점이 든 맨 끝 글자 요소(엔은 단위 '원 / 100' 이 따로 있어도 숫자 쪽) */
-const bigValue = (page: Page) => page.getByTestId("big-rate").first().locator("xpath=.//*[not(*) and contains(., '.')]").last();
+/** 큰 숫자 칸(제목: 이름 줄 + 값 줄)의 값 글자 — 카운트업 부품. 끝자리 0 을 쓰지 않아 그날 값이 정수면 소수점이 없으므로 글 모양으로 찾지 않음 */
+const bigValue = (page: Page) => page.getByTestId("big-rate").first().getByTestId("count-up");
 /** 화면 글 + 그래프 읽기용 글(aria-label) + 그래프 안 SVG 글 + data-final 을 한데 모음 */
 const allText = (page: Page) =>
   page.evaluate(() => {

@@ -188,8 +188,11 @@ test.describe("새 /prices — 예산 · 자 · 표 (작업 0220)", () => {
     expect(num((await tid(page, "budget-total").getByTestId("count-up").getAttribute("data-final")) ?? "")).toBe(day * 4);
     await fields.nth(1).fill("2");
     await expect.poll(async () => num((await tid(page, "budget-total").getByTestId("count-up").getAttribute("data-final")) ?? "")).toBe(day * 2);
-    await fields.nth(1).fill("abc");
-    await expect(card).toContainText("일수는 1 ~ 90일");
+    await fields.nth(1).fill("366"); // 작업 0463: 한도(365) 넘는 입력은 받지 않고 안내
+    await expect(fields.nth(1)).toHaveValue("2");
+    await expect(card).toContainText("최대 365까지");
+    await fields.nth(1).fill("0");
+    await expect(card).toContainText("일수는 1 ~ 365일");
     await expect(card).toContainText("여행 하루 예산");
     await expect(page.locator("#budget")).toHaveCount(1);
   });
