@@ -10,7 +10,7 @@
 - #551 "막는 장치" 는 lead 가 [ ] 로 되돌림 · 첫 04:00 리포트에 접근성 줄이 찍히면 [x]
 
 ## 보호 파일 (사용자 승인 · harness-approved 는 사용자가)
-- package-lock.json · .agents/scripts/responsive-report.mjs · (필요하면) .github/workflows/responsive.yml
+- package-lock.json · .agents/scripts/responsive-report.mjs · .agents/scripts/responsive-report.test.mjs (테스트도 .agents/scripts/** 보호 경로 · test 발견) · (필요하면) .github/workflows/responsive.yml
 
 ## 파일 계획
 - apps/web/package.json
