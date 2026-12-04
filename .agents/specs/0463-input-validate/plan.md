@@ -21,6 +21,7 @@
 - apps/web/src/features/home/dec-sea/**
 - apps/web/src/features/home/blackfriday/**
 - apps/web/src/features/intro/bubbles/**
+- apps/web/src/shared/trip/**
 - apps/web/e2e/**
 - .agents/e2e-map.json
 - .changeset/*.md
@@ -34,3 +35,7 @@
 - 단위: 공통 함수(거르기 · 쉼표 · 붙여 넣기 예 3개 · `.` · `12.` · 커서 · 검색칸 숫자 지우기)
 - e2e 한두 개: 숫자 칸 글자 안 들어감 · `1234567` → `1,234,567` · 붙여 넣기 `$1,234.50` → `1,234.50` · 가운데 지울 때 커서 · 검색칸 숫자 막힘 · USD 들어감 · 0 → "0보다 커야" · 관세율 150 → 새 문구
 - 지운 문구가 코드 · 테스트에 남지 않음 · 칸 높이 그대로
+
+## 판단 기록
+- (lead · builder 질문) 여행지 검색 `shared/trip/pick-trip.tsx`(/prices "다른 나라 보기")도 숫자 막음: 요청 원문 "나라 입력하고 도시 입력하는곳에는 숫자가 들어가면 안되고" 에 해당 · 작업서 4곳 + 1
+- 블프 `bf-calc` "0 이상의 숫자만" (지금 안 쓰는 화면) · 환산 "0 이상의 숫자만 넣어 주세요." (이제 입력으로는 안 뜸) 는 작업서 지움 대상 밖이라 둠
