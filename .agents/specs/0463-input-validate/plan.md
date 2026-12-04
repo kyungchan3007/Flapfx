@@ -23,6 +23,10 @@
 - apps/web/src/features/home/blackfriday/**
 - apps/web/src/features/intro/bubbles/**
 - apps/web/src/shared/trip/**
+- packages/ui/src/hooks/motion/**
+- packages/ui/src/lib/motion/**
+- apps/web/src/app/calc/**
+- apps/web/src/shared/customs/**
 - apps/web/e2e/**
 - .agents/e2e-map.json
 - .changeset/*.md
@@ -50,3 +54,17 @@
 - e2e 바꾼 6파일 통과 · 새 input-filter.spec 9 통과 1 skip · 구현 전 글자 들어가 FAIL 확인
 - 연결표: input-filter.spec 을 packages/ui/src/ · features/import-calc/ · features/currencies/ 에
 - 안 본 것: 한글 조합 중 · 쉼표 위 Delete
+
+## 추가 (request.md "추가 요청 원문" · 같은 PR · #592)
+- 숫자 굴림 모션(`packages/ui/src/hooks/motion/use-rolling-number.ts`) 방어: 자리 값 · 시간이 유한한 숫자가 아니면 모션 없이 바로 새 값 · 어떤 값도 화면 오류로 안 감
+- 칸마다 최대 입력값 (상수 한 곳): 물건 값 · 더한 물건 · 배송비 · 환산 정수 10자리 소수 2 · 관세율 100 소수 2 · 하루 예산 999,999,999 · 일수 365 · 넘는 입력은 받지 않음(붙여 넣기도 자르지 않고 거부)
+- 관세율 100 이하 문구 지움 (넘게 넣을 수 없음)
+- 최대 안내: 칸 아래 보이는 글 + `aria-describedby` · 막힐 때 숨은 알림 한 번 · 자리 미리 잡아 아래 안 밀림
+- 직구 큰 제목: 오류면 "입력한 값을 확인해 주세요" (마침표 없음 · 767 이하 두 줄 · 강조 · 굴림 없음) · `calcHeadline` · 물건 값 칸 위치 1440 429 · 768 500 · 767 548 · 390 574 · 320 588
+- 접근성: /prices 예산 · 일수 칸 이름 확인 · 제목 줄바꿈이 있어도 한 문장으로 읽힘 · 키보드 · 움직임 줄이기 그대로
+
+## 추가 확인 (test)
+- 9 를 20번 눌러도 화면 오류 없음 · 최대에서 멈춤 (/calc 물건 값 · /currencies/USD)
+- 굴림 모션에 NaN · Infinity → 예외 없음 (단위)
+- 관세율 101 · 일수 366 안 들어감 · 최대 안내 연결
+- 큰 제목 문구 · 767 이하 두 줄 · 물건 값 칸 위치 측정값과 같음
