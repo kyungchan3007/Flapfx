@@ -78,3 +78,42 @@ describe("summaryLine — 휴대폰 결과 요약 (작업 0208)", () => {
     expect(summaryLine(calc({ ...input, price: "201" }, RATES)), "합계를 못 구함 — 물건 값 + 안내(합계를 지어내지 않음)").toBe("물건 값 281,400원 · 관세율을 넣으면 합계");
   });
 });
+
+// 작업 0461(접근성 2차) — 낭독기 알림 한 줄: 결과 표 전체가 아니라 이 한 줄만 읽힘
+//   builder 가 만들 것 — calc-copy.ts 의 announceLine(result: CalcResult | null): string
+import { announceLine } from "./calc-copy";
+
+describe("announceLine — 낭독기 알림 한 줄 (작업 0461)", () => {
+  const input = { ...base, price: "180" };
+  const withRate = calc({ ...input, price: "350", dutyRate: "8" }, RATES);
+  const noDuty = calc({ ...input, price: "350" }, RATES);
+
+  it("정상(한도 넘음 · 합계 있음) — '모두 합쳐 예상 n원'", () => {
+    const total = withRate.ok ? withRate.tax?.total : null;
+    expect(total).toBeTypeOf("number");
+    expect(announceLine(withRate)).toBe(`모두 합쳐 예상 ${total!.toLocaleString("en-US")}원`);
+  });
+
+  it("면세 — '면세 한도 안 · 세금 없음'", () => {
+    expect(announceLine(calc(input, RATES))).toBe("면세 한도 안 · 세금 없음");
+  });
+
+  it("한도 넘음 · 관세율 없음 — 합계를 지어내지 않고 관세율 안내", () => {
+    const line = announceLine(noDuty);
+    expect(line).toContain("관세율");
+    expect(line).not.toMatch(/모두 합쳐 (예상|약) [\d,]+원/);
+  });
+
+  it("오류 — 오류 글 그대로", () => {
+    expect(announceLine(calc({ ...input, price: "abc" }, RATES))).toBe("물건 값은 0 이상의 숫자만 됩니다");
+    expect(announceLine(calc({ ...input, price: "350", dutyRate: "500" }, RATES))).toBe("관세율은 0 ~ 100 사이 숫자 (%) 입니다");
+  });
+
+  it("빈 값 — 숫자를 지어내지 않음", () => {
+    expect(announceLine(null)).not.toMatch(/\d/);
+  });
+
+  it("언제나 한 줄", () => {
+    for (const r of [null, withRate, noDuty, calc(input, RATES), calc({ ...input, price: "-1" }, RATES)]) expect(announceLine(r)).not.toContain("\n");
+  });
+});

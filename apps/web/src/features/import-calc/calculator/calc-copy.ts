@@ -31,8 +31,23 @@ export function summaryLine(result: CalcResult | null): string {
   return total !== null ? `모두 합쳐 약 ${numberText(total)}원` : `물건 값 ${won} · 관세율을 넣으면 합계`;
 }
 
+/** 낭독기에 알릴 한 줄 (작업 0461) — 입력 전에는 빈 글 · 오류는 이유 · 숫자는 계산 결과만 */
+export function announceLine(result: CalcResult | null): string {
+  if (!result) return "";
+  if (!result.ok) return result.reason;
+  if (!result.over) return "면세 한도 안 · 세금 없음";
+  const total = result.tax?.total ?? null;
+  return total !== null ? `모두 합쳐 예상 ${numberText(total)}원` : "면세 한도 넘음 · 관세율을 넣으면 합계";
+}
+
 /** 한도 막대 너비 — 넘으면 끝까지 (작업 0312 에 calc-result.tsx 에서 옮김) */
 export const limitWidth = (ratio: number) => `${Math.min(1, ratio) * 100}%`;
 
 /** 글자판 달러 — 정수 */
 export const usdWhole = (usd: number) => Math.round(usd);
+
+/** 오류 글 id — 입력칸의 aria-describedby 와 보이는 오류 글이 같이 씀 (작업 0461) */
+export const errorId = (id: string) => `${id}-error`;
+
+/** 잘못된 값인 입력칸에 붙일 속성 — 오류가 없으면 아무것도 붙이지 않음 */
+export const errorProps = (id: string, error: string | null) => (error ? { "aria-invalid": true, "aria-describedby": errorId(id) } : {});
