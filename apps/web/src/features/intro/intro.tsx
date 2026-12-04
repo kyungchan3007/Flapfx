@@ -23,6 +23,7 @@ export function Intro({ data }: { data: IntroData }) {
   return (
     <motion.div
       data-testid="intro"
+      data-intro-root
       role="dialog"
       aria-modal="true"
       aria-label="Flapfx 공항 인트로"
@@ -56,6 +57,7 @@ export function Intro({ data }: { data: IntroData }) {
       <section
         data-intro-bubble
         aria-live="polite"
+        inert={!bubbleOn} // 보이기 전(로딩) · 숨은 뒤에는 초점 · 낭독 대상에서 뺌 (작업 0460)
         className={`absolute z-[4] w-[440px] rounded-[1.5rem] border border-line bg-card px-6 pt-[22px] pb-5 shadow-panel transition-[opacity,transform] duration-300 after:absolute after:-bottom-2.5 after:left-[var(--tail,50%)] after:size-[18px] after:-translate-x-1/2 after:rotate-45 after:border-r after:border-b after:border-line after:bg-card after:content-[''] ${bubbleOn ? "opacity-100" : "pointer-events-none translate-y-2.5 opacity-0"}`}
         style={s.lite ? { left: "50%", top: "16%", transform: "translateX(-50%)" } : { left: 16, top: 84 }}
       >
