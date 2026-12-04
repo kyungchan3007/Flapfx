@@ -22,7 +22,12 @@
 - apps/web/src/features/** (4 묶음이 화면 문제로 판단될 때만 · 그 경우 아래에 이유)
 
 ## 계획 밖 변경 이유
+- .agents/orchestration/TASKS.md — 작업 보드 갱신(lead)
+- .changeset/converter-empty-label.md — 환산기 낭독 이름 복구가 운영 화면 변경이라 patch 기록
 - apps/web/src/features/currencies/converter/converter.tsx — 빈칸 입력에서 글자판 낭독 이름이 '—' 대신 '원' 한 글자가 됨(0463 뒤 결과 없음을 안 봄). result 없음이면 '—' 로 옛 의도 복구 · 화면 글 · 레이아웃 그대로
+
+## 파일 10개 넘는 이유
+- e2e 7개 · 화면 1개 · changeset 1개 · 작업 기록 3개(request · plan · TASKS). 코드 변경은 한 줄 · 나머지는 옛 테스트를 새 동작에 맞춘 것이라 Quick 유지
 
 ## 4 묶음 판단 (12-04 · test 측정)
 - 직구 카드 높이 2건: 한도가 옛 값. 0464 가 높이 변화를 막으려 폭 구간 최소 높이를 일부러 올림(A안) → calc-gap 표는 지금 CSS 값 · calc-design 빈칸 한도 72→84. 빈칸이 눈에 보이는 점은 범위 밖
@@ -31,8 +36,8 @@
 
 ## 완료 기준
 - [ ] bash .agents/checks.sh PASS (PR 최신 커밋 CI gate)
-- [ ] 고친 spec 로컬 통과 (test 포트 4499)
-- [ ] 4 묶음 판단 근거 기록 (화면 · 한도 중 무엇이고 왜)
+- [x] 고친 spec 로컬 통과 (test 포트 4499)
+- [x] 4 묶음 판단 근거 기록 (화면 · 한도 중 무엇이고 왜)
 - [ ] #609 gate 에서 29건 통과는 claude-desktop 이 같은 파일 옮긴 뒤 확인
 
 ## 허점
