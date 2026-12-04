@@ -30,7 +30,7 @@ describe("어드민 Worker", () => {
     const s = await setup();
     const res = await s.call("https://admin.flapfx.com/bff/geo");
     expect(s.api).toHaveBeenCalledTimes(1);
-    expect(new URL(s.api.mock.calls[0]![0].url).pathname).toBe("/geo");
+    expect(new URL(s.api.mock.calls[0]![0].url).pathname).toBe("/v1/geo");
     expect(res.headers.get("x-robots-tag")).toBe("noindex, nofollow");
     expect(s.assets).not.toHaveBeenCalled();
   });
@@ -55,7 +55,7 @@ describe("어드민 Worker", () => {
     const res = await worker.fetch(new Request("https://admin.flapfx.com/bff/admin-visits", { headers: { cookie } }), s.env);
     expect(res.status).toBe(200);
     expect(s.api).toHaveBeenCalledTimes(1);
-    expect(new URL(s.api.mock.calls[0]![0].url).pathname).toBe("/admin-visits");
+    expect(new URL(s.api.mock.calls[0]![0].url).pathname).toBe("/v1/admin-visits");
   });
 
   it("쓰기 요청은 405", async () => {

@@ -24,10 +24,10 @@ describe("api.airfareCalendar (빌드 때 받기)", () => {
     const down: typeof fetch = async () => { throw new TypeError("fetch failed"); };
     expect(await api.airfareCalendar({ fetcher: down, ...quick })).toEqual({ ok: false, reason: "연결 실패" });
   });
-  it("경로는 /airfare/calendar", async () => {
+  it("경로는 /v1/airfare/calendar", async () => {
     const seen: string[] = [];
     const f: typeof fetch = async (u) => { seen.push(String(u)); return new Response(JSON.stringify({ fetchedOn: null, cities: [] }), { status: 200 }); };
     await api.airfareCalendar({ fetcher: f, base: "https://example.test" });
-    expect(seen[0]).toBe("https://example.test/airfare/calendar");
+    expect(seen[0]).toBe("https://example.test/v1/airfare/calendar");
   });
 });

@@ -28,7 +28,7 @@ describe("BFF 허용 경로", () => {
     const { api, seen } = fakeApi();
     const res = await bff(get("/bff/activity?after=3&limit=10"), api);
     expect(res.status).toBe(200);
-    expect(new URL(seen[0].url).pathname + new URL(seen[0].url).search).toBe("/activity?after=3&limit=10");
+    expect(new URL(seen[0].url).pathname + new URL(seen[0].url).search).toBe("/v1/activity?after=3&limit=10");
     for (const p of ["/bff/fx/latest", "/bff/fx/usd/history", "/bff/signal", "/bff/signal/JPY", "/bff/prices/levels", "/bff/tasks"]) {
       expect((await bff(get(p), api)).status, p).toBe(200);
     }
@@ -53,6 +53,21 @@ describe("BFF 허용 경로", () => {
     await bff(get("/bff/activity", { headers: { cookie: "a=b", authorization: "Bearer x" } }), api);
     expect(seen[0].headers.get("cookie")).toBeNull();
     expect(seen[0].headers.get("authorization")).toBeNull();
+  });
+});
+
+describe("BFF → API 는 /v1 (작업 0476)", () => {
+  it("허용 경로 전부 /v1 을 붙여 넘김", async () => {
+    const { api, seen } = fakeApi();
+    const paths = ["/fx/latest", "/fx/usd/history", "/signal", "/signal/JPY", "/prices/levels", "/tasks", "/geo", "/status"];
+    for (const p of paths) await bff(get(`/bff${p}`), api);
+    expect(seen.map((r) => new URL(r.url).pathname)).toEqual(paths.map((p) => `/v1${p}`));
+  });
+
+  it("브라우저가 /bff/v1/… 로 부르면 404 · API 를 부르지 않음 (겹친 접두 없음)", async () => {
+    const { api, seen } = fakeApi();
+    expect((await bff(get("/bff/v1/fx/latest"), api)).status).toBe(404);
+    expect(seen).toHaveLength(0);
   });
 });
 
@@ -82,7 +97,7 @@ describe("과세환율 시계열 경로 (작업 0163)", () => {
     const res = await bff(get("/bff/indicators/kcs-import:USD?limit=26"), api);
     expect(res.status).toBe(200);
     expect(res.headers.get("cache-control")).toBe("public, max-age=300");
-    expect(new URL(seen[0].url).pathname + new URL(seen[0].url).search).toBe("/indicators/kcs-import:USD?limit=26");
+    expect(new URL(seen[0].url).pathname + new URL(seen[0].url).search).toBe("/v1/indicators/kcs-import:USD?limit=26");
     expect((await bff(get("/bff/indicators/kosis-cpi:air-fare"), api)).status).toBe(200);
   });
 
@@ -114,7 +129,7 @@ describe("BFF 어드민 열쇠 (작업 0326)", () => {
     expect(sent.headers.get("x-admin-key")).toBe(KEY);
     expect(sent.headers.get("accept")).toBe("application/json");
     expect(sent.headers.get("cookie")).toBeNull();
-    expect(new URL(sent.url).pathname + new URL(sent.url).search).toBe("/activity?after=3");
+    expect(new URL(sent.url).pathname + new URL(sent.url).search).toBe("/v1/activity?after=3");
   });
 
   it("apiKey 를 안 주면(운영 사이트) 머리글이 없음 · 브라우저가 보낸 x-admin-key 도 넘기지 않음", async () => {
