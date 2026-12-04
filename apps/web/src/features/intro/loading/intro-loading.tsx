@@ -26,7 +26,7 @@ export function IntroLoading({ s }: { s: IntroView }) {
         Flapfx 인트로를 준비하는 중입니다
       </span>
       {/* 바탕 두 장 — 열리면 위는 위로 · 아래는 아래로 */}
-      <div aria-hidden className="absolute inset-x-0 top-0 h-1/2 border-b border-line/60 bg-surface" style={slide("translateY(-101%)")} />
+      <div aria-hidden className="absolute inset-x-0 top-0 h-1/2 bg-surface" style={slide("translateY(-101%)")} />
       <div aria-hidden className="absolute inset-x-0 bottom-0 h-1/2 bg-surface" style={slide("translateY(101%)")} />
       <div
         className="relative flex h-full flex-col items-center justify-center gap-4 pb-10"
