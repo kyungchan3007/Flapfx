@@ -249,4 +249,6 @@
 | 0454 | 안 쓰는 범용 UI 부품 6개 정리 (Quick · 지우기만 · kept-parts 바뀌면 harness-approved) | builder · dev-builder@hav ∥ test · dev-test@hav | packages/ui/src/{three,components/motion,components/text}/** · packages/ui/package.json · packages/config/kept-parts.json · docs | 머지됨 (#574) |
 | 0455 | 스토리북 도입 PR 1~4 (Full · PR 4개 차례 · 보호 파일: harness-approved 필요) | builder · dev-builder@hav ∥ test · dev-test@hav | storybook/** · package.json · scripts/storybook.mjs · .gitignore · .lintstagedrc.mjs · .husky/** · .agents/scripts/{raw-color,precommit-scan}* | 머지됨 (#575 · #576 · #577 · #578) |
 | 0456 | #572 중복 4건 공통으로 빼기 PR B: 여행지 고르기 훅 (Quick × 2) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/src/shared/trip/** | 머지됨 (#579 · #580) |
-| 0457 | 패치(버그): 홈 움직임 줄이기 화면 불일치 React #418 (Quick) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/src/features/home/carousel/** · packages/ui/src/hooks/motion/** · e2e | PR 올림 |
+| 0457 | 패치(버그): 홈 움직임 줄이기 화면 불일치 React #418 (Quick) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/src/features/home/carousel/** · packages/ui/src/hooks/motion/** · e2e | 머지됨 (#581) |
+| 0459 | 긴급: main 반영 #586 전체 e2e 실패 (Quick) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/** · packages/ui/src/lib/motion/** | 머지됨 (#587 · #588) · #586 main 반영 |
+| 0460 | 접근성 2차 PR 1: 홈 인트로 초점 가두기 (Quick · 0461 · 0462 차례로) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/web/src/features/intro/** | 진행 중 |
