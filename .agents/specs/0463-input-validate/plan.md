@@ -43,3 +43,9 @@
 ## 판단 기록
 - (lead · builder 질문) 여행지 검색 `shared/trip/pick-trip.tsx`(/prices "다른 나라 보기")도 숫자 막음: 요청 원문 "나라 입력하고 도시 입력하는곳에는 숫자가 들어가면 안되고" 에 해당 · 작업서 4곳 + 1
 - 블프 `bf-calc` "0 이상의 숫자만" (지금 안 쓰는 화면) · 환산 "0 이상의 숫자만 넣어 주세요." (이제 입력으로는 안 뜸) 는 작업서 지움 대상 밖이라 둠
+
+## 확인 기록 (test · e7f3cb9f)
+- web 단위 1172 · ui 289 · typecheck · lint 오류 0
+- e2e 바꾼 6파일 통과 · 새 input-filter.spec 9 통과 1 skip · 구현 전 글자 들어가 FAIL 확인
+- 연결표: input-filter.spec 을 packages/ui/src/ · features/import-calc/ · features/currencies/ 에
+- 안 본 것: 한글 조합 중 · 쉼표 위 Delete
