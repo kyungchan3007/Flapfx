@@ -11,9 +11,15 @@ function money(currency: string, price: string): string {
   return symbol === currency ? `${currency} ${amount}` : `${symbol}${amount}`;
 }
 
+/** 입력이 틀렸을 때의 큰 제목 — 오류 내용은 입력칸 아래 · 결과 카드에만 (작업 0463) */
+const INPUT_ERROR_HEADLINE = "입력한 값을 확인해 주세요";
+
+/** 큰 제목을 줄바꿈 자리에서 나눔 — 좁은 화면(767 이하)에서만 두 줄 */
+export const headlineLines = (text: string): string[] => (text === INPUT_ERROR_HEADLINE ? ["입력한 값을", "확인해 주세요"] : [text]);
+
 export function calcHeadline(result: CalcResult | null, input: Pick<CalcInput, "currency" | "price">): string {
   if (!result) return "물건 값을 넣어 보세요";
-  if (!result.ok) return result.field === "rate" ? "환율을 받지 못했습니다" : result.reason;
+  if (!result.ok) return result.field === "rate" ? "환율을 받지 못했습니다" : INPUT_ERROR_HEADLINE;
   if (!result.over) return `${money(input.currency, input.price)} 물건, 세금 없이 받습니다`;
   const { duty, vat } = result.tax ?? { duty: null, vat: null };
   if (duty !== null && vat !== null) return `관세 · 부가세 약 ${numberText(duty + vat)}원이 붙습니다`;
