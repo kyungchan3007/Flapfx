@@ -12,6 +12,11 @@
 ## 보호 파일 (사용자 승인 · harness-approved 는 사용자가)
 - package-lock.json · .agents/scripts/responsive-report.mjs · .agents/scripts/responsive-report.test.mjs (테스트도 .agents/scripts/** 보호 경로 · test 발견) · (필요하면) .github/workflows/responsive.yml
 
+## 구현 판단
+- axe 결과는 `test-results/axe/*.json` → 리포트 스크립트가 결과 JSON 옆 폴더를 읽음 (`responsive.yml` · playwright 설정 안 바꿈)
+- axe 점검 칸도 화면 크기 점검의 통과 · 실패 수에 같이 셈 (위반으로는 실패하지 않고, 페이지를 못 열면 실패 목록에 나옴)
+- lockfile: `@axe-core/playwright` 추가 · 그 패키지가 요구해 `axe-core` 4.14.0 → 4.14.1
+
 ## 파일 계획
 - apps/web/package.json
 - package-lock.json
