@@ -99,7 +99,7 @@ test.describe("검색칸 — 숫자 막기 (작업 0463)", () => {
     await expect(el).toHaveValue("도쿄  trip");
   };
 
-  test("통화 검색 · 통화 더보기 검색 · 홈 검색", async ({ page }) => {
+  test("통화 검색 · 통화 더보기 검색 · 홈 검색 · 여행지 시트", async ({ page }) => {
     const currency = page.getByTestId("currency-search").getByRole("combobox");
     await open(page, "/currencies", currency);
     await check(currency);
@@ -112,6 +112,15 @@ test.describe("검색칸 — 숫자 막기 (작업 0463)", () => {
     const home = page.getByTestId("home-hero").getByRole("combobox");
     await open(page, "/", home);
     await check(home);
+
+    // 여행지 고르기 시트 (여행 물가 "다른 나라 보기")
+    await page.goto("/prices");
+    const sheet = page.getByRole("dialog", { name: "어디로 떠나세요?" }).getByRole("combobox", { name: "여행지 검색" });
+    await expect(async () => {
+      await page.getByTestId("pick-trip-other").click();
+      await expect(sheet).toBeVisible({ timeout: 1000 });
+    }).toPass({ timeout: 10_000 });
+    await check(sheet);
   });
 
   test("인트로 검색", async ({ browser }) => {
