@@ -57,3 +57,4 @@
 - 디자인 PR 실패 수는 test · build-e2e 작업이 각자 냄 (합계 없음)
 - permissions 는 워크플로 전체로 올림
 - gate 로그 읽는 방법이 달라짐: 검사 결과는 작업별 로그 · gate 로그는 작업 결과 목록 → 규칙 문서(verdict.md · team.md)는 claude-desktop 에 알림
+  - 머지 뒤 verdict.md 반영: 작업별 로그 안내 한 줄 · 부품 검증은 storybook 작업에서 · team.md 는 verdict.md 를 가리켜 그대로
