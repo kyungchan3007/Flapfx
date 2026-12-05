@@ -117,7 +117,7 @@ apps/
 │   └── src/
 │       ├── app/                 라우트 조립만 (기능 로직 · 파일 읽기 없음 — 빌드 때 읽기는 *.server.ts)
 │       ├── features/<기능>/<하위 도메인>/   화면(.tsx) · 훅(use-*.ts) · 로직(*.ts) · 테스트를 한 폴더에 (종류별 components · hooks · lib 폴더 금지)
-│       ├── shared/<묶음>/       운영 앱 공통 — nav · seo · outage · signal · trip · rate
+│       ├── shared/<묶음>/       운영 앱 공통 — nav · seo · outage · signal · trip · rate · airfare · prices
 │       └── checks/              사이트 전체 소스 검사 테스트
 ├── admin/                       @hav/admin — 어드민 admin.flapfx.com (Next.js 정적 + worker/)
 │   └── src/ app/ · features/<기능>/<하위 도메인>/ · shared/<묶음>/(nav · ui · time · text · repo · clipboard · fold · live · search)
@@ -132,7 +132,7 @@ apps/
 packages/
 ├── ui/                          @hav/ui — 범용 디자인 시스템: components/{layout,text,form,data,feedback,motion} · hooks/<묶음>(browser · view · motion · flap · chart · nav) · lib/<묶음>(chart · motion · text · color) · tokens.css · three/(보관)
 ├── shared/                      @hav/shared — contracts/ 스키마 · domain/ 업무 규칙 · utils/ 공통 도구 · site/ 주소 · client/ API 받기 (공개 이름은 exports 로 유지)
-├── edge/                        @hav/edge — Worker 공용: bff(프록시 · 경로표는 앱이 넘김) · noindex(검색 막음)
+├── edge/                        @hav/edge — Worker 공용: bff(프록시 · 경로표는 앱이 넘김)
 └── config/                      @hav/config — tsconfig · eslint 공용 설정
 storybook/                       부품 스토리북 (워크스페이스 밖 · 아래 "스토리북" 절)
 turbo.json                       작업 그래프 (build · lint · typecheck · test)

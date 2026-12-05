@@ -90,7 +90,7 @@
 - 고칠 수 있는 곳:
   - apps/web/src/app/robots.ts · apps/web/src/app/sitemap.ts
   - apps/admin/src/app/geo/** · apps/admin/src/features/geo/** (작업 0312 에 어드민 앱으로)
-  - apps/web/src/bff/track-visit.ts · packages/shared/src/domain/geo-visit.ts
+  - apps/web/src/bff/track-visit.ts · apps/web/src/shared/seo/geo-visit.ts
   - apps/api/src/features/geo/** · apps/api/scripts/geo-ask.ts · apps/api/scripts/gsc-sync.ts
   - apps/api/data/geo-answers/** · docs/geo-measurement.md
   - docs/marketing/** (초안 · 후보 목록 · 날짜별 폴더)

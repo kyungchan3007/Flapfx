@@ -126,7 +126,7 @@ pods:
                 문구에 넣지 않는다. 공개 저장소이므로 계정 · 예산 · 내부 절차는 저장소에 적지 않는다.
                 고칠 수 있는 곳: apps/web/src/app/robots.ts, apps/web/src/app/sitemap.ts,
                 apps/web/src/app/geo/**, apps/web/src/features/geo/**, apps/web/src/bff/track-visit.ts,
-                packages/shared/src/domain/geo-visit.ts, apps/api/src/features/geo/**,
+                apps/web/src/shared/seo/geo-visit.ts, apps/api/src/features/geo/**,
                 apps/api/scripts/geo-ask.ts, apps/api/scripts/gsc-sync.ts, apps/api/data/geo-answers/**,
                 docs/geo-measurement.md, docs/marketing/** (초안 · 후보 목록 · 날짜별 폴더).
                 그 밖의 페이지 내용이나 코드 변경(예: layout.tsx 메타데이터)이 필요하면
