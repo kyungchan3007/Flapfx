@@ -78,3 +78,5 @@
 - 리뷰 수정: 같은 받침 판정이 통화 상세 질문(features/currencies/detail/currency-faq.ts) · 나라 페이지(country-view.ts) · packages/shared airfare.ts 에도 있어 함께 @hav/shared/josa 로 교체 (currency-faq.ts 는 파일 계획 밖 · "하나로 두고 모두 그것을 씀")
 - 리뷰 수정: 자료 불러오기 공통 함수는 features/prices/common/load-prices.ts · 실패 기록 이름을 인자로
 - 리뷰 수정: @hav/shared minor 기록 (exports "./josa" 추가 · 기존 사용법 그대로 · 화면 글 변화 없음 · 사용자 확인 대기)
+- @hav/shared 버전 기록: 쓰는 쪽 4곳의 선언 "*" 변경은 아직 안 함 · package-lock.json(보호 파일)이 함께 바뀌어 사용자 승인 대기 · 기준표 · sdd 를 먼저 반영
+- 승인 뒤 lock 에는 workspace version 2줄(api 1.0.0 → 1.0.1 · web 1.8.1 → 1.8.3)도 같이 맞춰짐: 커밋된 lock 이 package.json 번호보다 뒤처져 있어 npm 이 다시 씀
