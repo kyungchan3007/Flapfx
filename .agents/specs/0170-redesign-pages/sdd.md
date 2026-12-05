@@ -1,4 +1,4 @@
-# SDD — 어떻게 (0170 나머지 화면)
+# SDD: 어떻게 (0170 나머지 화면)
 
 > 요구사항: [prd.md](prd.md) · 공통 기반: [0168 sdd](../0168-redesign-foundation/sdd.md) · 홈: [0169 sdd](../0169-redesign-home/sdd.md) (비행기 경로 부품 · 여행 타이밍 계산 공용화)
 
