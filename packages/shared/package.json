@@ -6,6 +6,7 @@
   "sideEffects": false,
   "exports": {
     "./date": "./src/utils/date.ts",
+    "./josa": "./src/utils/josa.ts",
     "./fetched": "./src/utils/fetched.ts",
     "./format": "./src/utils/format.ts",
     "./fx": "./src/contracts/fx.ts",

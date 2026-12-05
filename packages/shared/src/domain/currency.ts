@@ -1,6 +1,7 @@
 // 통화 → 한국어 이름 · 국기 나라 · 지역 · 화면 문장 — 홈 · 통화 둘러보기 · 직구 계산기가 같이 씀 (순수 함수 · 테스트 있음)
 // 예측 문구를 쓰지 않는다 (SIG-01) · API 는 코드만 준다
 import { numberText } from "../utils/format";
+import { eunNeun } from "../utils/josa";
 import type { FxRate } from "../contracts/fx";
 import type { Signal } from "../contracts/signal";
 
@@ -73,7 +74,7 @@ export function groupByRegion<T extends { currency: string }>(items: T[]): { reg
 /** 첫 화면 큰 문장 */
 export function headline(code: string, signal: Signal | null): string {
   const name = currencyName(code);
-  const josa = /[가-힣]$/.test(name) && (name.charCodeAt(name.length - 1) - 0xac00) % 28 !== 0 ? "은" : "는";
+  const josa = eunNeun(name);
   if (signal === "cheap") return `오늘, ${name}${josa} 싼 편입니다.`;
   if (signal === "expensive") return `오늘, ${name}${josa} 비싼 편입니다.`;
   if (signal === "normal") return `오늘, ${name}${josa} 평소 수준입니다.`;
@@ -100,7 +101,7 @@ export const USD_PEGGED: ReadonlySet<string> = new Set(["SAR", "AED", "BHD"]);
 export function pegText(code: string): string | null {
   if (!USD_PEGGED.has(code)) return null;
   const name = currencyName(code);
-  const josa = /[가-힣]$/.test(name) && (name.charCodeAt(name.length - 1) - 0xac00) % 28 !== 0 ? "은" : "는";
+  const josa = eunNeun(name);
   return `${name}${josa} 미국 달러에 고정된 통화라 달러와 같이 움직입니다`;
 }
 

@@ -1,6 +1,7 @@
 // 항공권 출발일 달력 순수 계산 (작업 0234) — 화면 · API 가 같이 씀 · 규칙은 docs/domain/airfare-calendar.md
 // 요일은 날짜 글자(YYYY-MM-DD)를 UTC 로 읽어 구함 — 시간대 영향 없음 (0=월 … 6=일)
 import type { AirfareDay } from "../contracts/airfare";
+import { eunNeun } from "../utils/josa";
 
 export type Day = AirfareDay;
 export const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"] as const;
@@ -72,13 +73,8 @@ export function priceTier(price: number, days: readonly Day[]): "low" | "mid" | 
   return "mid";
 }
 
-const hasBatchim = (word: string) => {
-  const c = word.charCodeAt(word.length - 1);
-  return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 !== 0;
-};
-
 export function headline(city: string, day: Day): string {
-  return `${city}${hasBatchim(city) ? "은" : "는"} ${formatDay(day.depart)} 출발이 가장 저렴합니다`;
+  return `${city}${eunNeun(city)} ${formatDay(day.depart)} 출발이 가장 저렴합니다`;
 }
 export function bestSubline(best: Day, worst: Day): string {
   return `${dot(best.depart)} → ${dot(best.return)} 왕복 · 가장 비싼 ${formatDay(worst.depart)} 출발(${won(worst.price)})보다 ${won(worst.price - best.price)} 저렴합니다`;

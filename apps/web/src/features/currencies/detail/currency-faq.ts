@@ -1,5 +1,6 @@
 // 통화 상세 한 줄 답 · 자주 묻는 질문의 문장 (작업 0345 · 시안 5-new · 6-new) — 순수 함수 · tsx 는 그리기만
 // 페이지에 이미 있는 값(오늘 값 · 1년 평균 · 1년 최저 · 90일 신호 · 물가)으로만 · 받지 못한 값은 "자료 없음" (지어내지 않음 · AGENTS 규칙 7)
+import { eunNeun } from "@hav/shared/josa";
 import { currencyListName, rateMaxDigits } from "@hav/shared/currency";
 import { numberText } from "@hav/shared/format";
 import type { Signal } from "@hav/shared/signal";
@@ -10,12 +11,6 @@ type Stats = { min: number; avg: number };
 
 /** 단위 이름 — "엔" · "달러" · "유로" (통화 상세 목록 이름의 마지막 낱말 · 표에 없으면 통화 이름) */
 export const unitName = (code: string): string => currencyListName(code).split(" ").at(-1) ?? code;
-
-const hasBatchim = (s: string) => {
-  const c = s.charCodeAt(s.length - 1);
-  return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 !== 0;
-};
-const eunNeun = (s: string) => (hasBatchim(s) ? "은" : "는");
 
 /** 원 값 글 — 1,000원 이상은 소수 첫째 자리까지 · 미만은 둘째 자리까지 · 끝자리 0 은 생략 (통화 상세 전부가 쓰는 같은 규칙) */
 const won = (v: number) => `${numberText(v, { minimumFractionDigits: 0, maximumFractionDigits: rateMaxDigits(v) })}원`;
