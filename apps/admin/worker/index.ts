@@ -5,7 +5,7 @@
 //   0403: 접속 기록을 남기지 않음("열람 기록이 남지 않도록" 이 사실이 되게 · 읽기 /bff/admin-visits 는 그대로) · 회사 링크는 owner 전용 화면 · 자료를 못 엶(gate/owner-only.ts 한 표) · / → /geo
 //   0339: 접속 기록 읽기(/bff/admin-visits)는 owner 만 · 다른 토큰은 404(다른 회사 이름이 드러나지 않게)
 import { type ApiBinding, handleBff, isBff } from "@hav/edge/bff";
-import { robotsDisallowAll, withNoindex } from "@hav/edge/noindex";
+import { robotsDisallowAll, withNoindex } from "./noindex";
 import { ADMIN_BFF_ROUTES } from "./bff-routes";
 import { type GateEnv, runGate } from "./gate/gate";
 import { COMPANY_HOME, isOwnerOnlyBff, isOwnerOnlyPage } from "./gate/owner-only";
