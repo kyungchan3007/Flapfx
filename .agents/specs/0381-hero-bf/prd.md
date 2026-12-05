@@ -1,6 +1,6 @@
 # PRD: 무엇을 · 왜
 
-> 작업서 전문: [task.md](task.md) 2번 · 시안: [../0380-hero-pass/mockup/mockup.html](../0380-hero-pass/mockup/mockup.html) 위 막대 "블랙프라이데이"
+> 작업서 전문: [task.md](task.md) 2번 · 시안: 로컬 0380-hero-pass/mockup/mockup.html (git 제외) 위 막대 "블랙프라이데이"
 
 ## 문제
 - 블랙프라이데이 · 사이버먼데이 직구 철인데 첫 페이지에서 미국 직구 면세 한도를 바로 계산할 곳이 없음.
