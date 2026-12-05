@@ -110,7 +110,7 @@ test.describe("작업실 /log (SR-LOG-01)", () => {
     const desks = tid(page, "team-desks");
     for (const role of ["lead", "builder", "test", "geo"]) await expect(desks).toContainText(role);
     const flow = tid(page, "work-flow");
-    for (const step of ["요청 원문 보관", "계획", "테스트 먼저", "구현", "자동 검사 통과", "사람 머지"]) await expect(flow).toContainText(step);
+    for (const step of ["prd 작성", "sdd 작성", "테스트 먼저", "구현", "자동 검사 통과", "사람 머지"]) await expect(flow).toContainText(step);
   });
 
   test("요약 구간 — 이 사이트를 어떻게 만들었나 · 다섯 단계 (작업 0172) · 작업 흐름보다 아래", async ({ page }) => {
