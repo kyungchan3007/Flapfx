@@ -1,5 +1,5 @@
 // 지금 살 때인가 — 최근 90일 안에서 오늘 값의 위치 (예측 아님 · SIG-01)
-//   백분위 = 최근 90일 중 오늘보다 낮았던 날의 비율 · 아래 30% 싼 편 · 위 30% 비싼 편 (사용자 확인: "전부 추천대로")
+//   백분위 = 최근 90일 중 오늘보다 낮았던 날의 비율 · 아래 30% 싼 편 · 위 30% 비싼 편 (사용자 결정: 추천 값)
 
 import type { Point, Signal, SignalResult, SignalRule } from "@hav/shared/signal";
 import { isWeekendDay } from "../../shared/plain/date";
