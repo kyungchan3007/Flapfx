@@ -26,7 +26,7 @@ function readEntries() {
 /** @returns {Promise<string | null>} */
 async function liveDate() {
   try {
-    const res = await fetch(`${API}/fx/latest`, { signal: AbortSignal.timeout(10_000) });
+    const res = await fetch(`${API}/v1/fx/latest`, { signal: AbortSignal.timeout(10_000) });
     return res.ok ? liveDateOf(await res.json()) : null;
   } catch {
     return null;
@@ -37,9 +37,9 @@ const entries = readEntries();
 const production = isProductionBuild(process.env);
 const verdict = judgeBuildData(
   {
-    fx: fxSeen(pickCached(entries, "/fx/latest")),
-    signals: hasSignals(pickCached(entries, "/signal")),
-    airFare: hasPoints(pickCached(entries, "/indicators/kosis-cpi:air-fare")),
+    fx: fxSeen(pickCached(entries, "/v1/fx/latest")),
+    signals: hasSignals(pickCached(entries, "/v1/signal")),
+    airFare: hasPoints(pickCached(entries, "/v1/indicators/kosis-cpi:air-fare")),
     liveDate: await liveDate(),
     inspectable: entries.length > 0,
   },
