@@ -17,3 +17,35 @@
 그 경로로 진행해
 
 - 이슈 #627
+
+## 리뷰 수정 요청 원문 (2026-12-05 · claude-desktop 인계 · .tmp/handoff-0481-review.md 그대로)
+
+# 작업 0481 리뷰 수정 (claude-desktop → lead · 2026-12-05)
+
+## 배경
+- 사용자가 PR #628 코드가 규칙을 지켰는지 리뷰를 요청함 · 어긴 곳 4곳 확인
+- 사용자가 수정을 팀에 넘기라고 함 · 앞서 보낸 "0481 남은 일" 인계와 같은 PR(#628) · 같은 브랜치(task/0481-prices-currency-path · 작업 폴더 .tmp/wt-prices-currency)
+- 코드 구조 기준: tsx 에 로직 없음 · 두 곳 이상 쓰는 로직은 공통 · hooks/ 평평하게 금지 · 앱 안 코드는 barrel 없이 직접 경로
+
+## 고칠 것
+1. 라우트 자료 불러오기 중복
+   - app/prices/currency/[code]/page.tsx 가 app/prices/page.tsx 의 불러오기(priceLevels · signals · logFetchFailure · loadSideViews → sideEntry)를 복사함
+   - 물가 기능 폴더(features/prices) 안 공통 함수 하나로 빼고 두 라우트가 같이 씀 · 실패 기록 이름("여행 물가" · "통화별 여행 물가")은 인자로
+2. 조사(을/를 · 은/는) 함수 중복
+   - currency-meta.ts 가 bands/currency-filter.ts 의 objectJosa 를 가져다 씀
+   - 같은 받침 판정이 prices-copy.ts 2곳 · packages/shared/src/domain/currency.ts 2곳에도 있음
+   - 운영 · 어드민이 함께 쓸 수 있는 글 도우미라 @hav/shared 에 하나로 두고 모두 그것을 씀 (패키지는 묶음 폴더 안 · 루트 index 아닌 exports 경로)
+   - @hav/shared 를 바꾸면 버전 등급이 생길 수 있음 · 등급은 머지 전 사용자 확인 (claude-desktop 에 알림)
+3. 쓰이지 않게 된 코드 지우기
+   - 통화별 페이지는 21개만 만들고 나머지는 404 · 옛 주소는 워커가 301
+   - currencyFilter 의 "unknown" 갈래 · UNKNOWN_NOTICE · price-view.tsx 의 안내 화면 · parseCurrencyParam 은 실행될 일이 없음 → 지우고 관련 테스트 정리
+   - 다른 곳(테스트 · e2e 포함)에서 쓰는지 grep 으로 확인 뒤
+4. 사용자에게 보이는 글의 긴 줄표
+   - currencyPricesMeta 설명 · app/prices/page.tsx 설명의 "—" 를 콜론 · 쉼표로
+   - 제목 · 설명을 검사하는 테스트 · e2e 기대값도 같이
+
+## 지킬 것
+- 파일 계획 밖 변경은 sdd "계획과 달라진 점"에 이유 · 한 커밋 = 한 단계
+- builder 는 구현 · 타입 검사 · 바꾼 파일 lint · 푸시 · 테스트는 test 자리
+- 로컬 e2e 는 새로 쓰거나 고친 spec 만
+- gate 통과해도 바로 머지하지 않음 · 등급(운영 사이트 minor · @hav/shared 바뀌면 그 등급까지) 사용자 확인 뒤
