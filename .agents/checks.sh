@@ -4,8 +4,48 @@
 #   LOOP=full bash .agents/checks.sh          강제로 Full Loop
 #   ALLOW_PROTECTED=1 bash .agents/checks.sh  사람이 보호 파일 변경을 승인할 때만
 #   SCOPE_STRICT=1 bash .agents/checks.sh     계획 밖 변경을 경고 대신 실패로
+#
+# CI 는 같은 검사를 작업별로 나눠 부름 (작업 0487 · .github/workflows/checks.yml)
+#   --plan          작업 기록 · 보호 파일 검사 + 판정 값을 key=value 로 출력 (GITHUB_OUTPUT 이 있으면 거기에도)
+#   --step <이름>   typecheck · lint · test · build-e2e · storybook · harness 중 하나만
+#                   판정 값은 PLAN_* 환경 변수로 받음 · PLAN_MODE 가 없으면 스스로 계산
+#   --gate          작업별 결과를 모아 판정 — NEEDS 환경 변수로 워크플로의 needs JSON 을 받음
+#                   (워크플로에 직접 쓰면 스크립트 원문의 통과 · 실패 표시가 로그에 찍혀 판정을 흐림)
 set -u
 cd "$(dirname "$0")/.."
+
+STEPS="typecheck lint test build-e2e storybook harness"
+CMD=all
+STEP=""
+case "${1:-}" in
+  "") ;;
+  --plan) CMD=plan ;;
+  --gate) CMD=gate ;;
+  --step)
+    CMD=step; STEP="${2:-}"
+    # 이름은 정확히 일치 — 부분 문자열("typecheck lint")이면 아무것도 안 돌리고 통과했음
+    case "$STEP" in typecheck | lint | test | build-e2e | storybook | harness) ;; *) echo "--step 에 쓸 수 있는 이름: $STEPS" >&2; exit 2 ;; esac ;;
+  *) echo "알 수 없는 인자: $1 (없음 · --plan · --step <이름> · --gate)" >&2; exit 2 ;;
+esac
+
+# 작업별 결과 모으기 — success · skipped(일부러 건너뜀)만 통과 · 결과를 읽지 못하면 실패
+if [ "$CMD" = "gate" ]; then
+  if node -e '
+    const jobs = Object.entries(JSON.parse(process.env.NEEDS));
+    if (jobs.length === 0) process.exit(1);
+    let ok = true;
+    for (const [name, { result }] of jobs) {
+      const pass = result === "success" || result === "skipped";
+      ok &&= pass;
+      console.log(`  ${pass ? "✅" : "❌"} ${name}: ${result}`);
+    }
+    process.exit(ok ? 0 : 1);
+  '; then
+    echo " 결과: ✅ ALL PASS — 완료라고 말해도 됨"; exit 0
+  fi
+  echo " 결과: ❌ FAIL — 아직 완료 아님 (실패 · 취소된 작업이 있거나 결과를 읽지 못함)"; exit 1
+fi
+
 fail=0
 run() {
   local name="$1"; shift
@@ -43,23 +83,24 @@ blocking_run() {
 }
 has_script() { [ -f package.json ] && node -e "process.exit(require('./package.json').scripts?.['$1']?0:1)"; }
 
-MODE=$(node .agents/scripts/loop-mode.mjs)
-echo "🔁 루프: $MODE"
-
 # 1) 작업 기록 · 보호 파일 — 프로젝트 검사보다 먼저 (작업 0243)
 #    작업 기록이 실패하면 긴 단계(build · test:e2e)는 돌리지 않고 바로 FAIL — 문서가 비어 18분을 버린 일(0241)을 막음
 #    main 대상 PR(골라 올리기 · 작업 0425)은 develop 에만 있는 작업 기록(.agents/specs/NNNN)이 없는 반영용 브랜치라 이 검사를 건너뜀
-if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ "${GITHUB_BASE_REF:-}" = "main" ]; then
-  echo ""; echo "▶ 작업 기록 — 건너뜀 (main 대상 PR 은 작업 기록이 develop 에만 있음 · 작업 0425)"
-else
-  run "작업 기록 ($MODE)" env LOOP="$MODE" node .agents/scripts/spec-check.mjs
-fi
-spec_fail=$fail
-run "보호 파일" node .agents/scripts/protected-check.mjs
-# 보호 파일 실패(사람 승인 없음)도 긴 단계를 건너뜀 — 라벨 없는 Dependabot PR 이 실패가 정해진 채 전체 e2e 를 41분씩 돈 일(12-02 · 작업 0422)
-pre_fail=$fail
+spec_fail=0
+pre_fail=0
+check_pre() {
+  if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ "${GITHUB_BASE_REF:-}" = "main" ]; then
+    echo ""; echo "▶ 작업 기록 — 건너뜀 (main 대상 PR 은 작업 기록이 develop 에만 있음 · 작업 0425)"
+  else
+    run "작업 기록 ($MODE)" env LOOP="$MODE" node .agents/scripts/spec-check.mjs
+  fi
+  spec_fail=$fail
+  run "보호 파일" node .agents/scripts/protected-check.mjs
+  # 보호 파일 실패(사람 승인 없음)도 긴 단계를 건너뜀 — 라벨 없는 Dependabot PR 이 실패가 정해진 채 전체 e2e 를 41분씩 돈 일(12-02 · 작업 0422)
+  pre_fail=$fail
+}
 
-# 2) 프로젝트 검사 — package.json 에 있는 것만 (없으면 건너뜀). 다른 언어면 여기에 명령 추가
+# 2) 판정 — 디자인 PR · 긴 단계를 돌릴지 · e2e 범위
 #    Quick: typecheck · lint · test   /   Full: + build · test:e2e
 #    CI 의 PR 실행은 e2e 를 PR 의 대상 브랜치(GITHUB_BASE_REF)에 따라 고름 (e2e-select.mjs · 작업 0244)
 #      main → build + 운영 사이트 전체 e2e(넓은 화면 + 휴대폰 · E2E_APPS=web)   /   develop → build 만 · e2e 없음 (작업 0295 · 사용자 결정)
@@ -68,60 +109,74 @@ pre_fail=$fail
 #      조용한 파일뿐이면 none → 건너뜀 (Full 이어도)
 #      GITHUB_BASE_REF 가 없으면 예전 규칙(0243): Full 은 늘 · Quick 은 화면에 영향 있는 변경일 때 전체
 #    로컬 · push(main) 은 그대로(Quick 은 e2e 없음 · Full 은 전체). 바뀐 파일은 검사 전에 한 번만 구함 (빌드가 만드는 파일이 섞이지 않게)
-QUICK_SCRIPTS="typecheck lint test"
 WITH_LONG=0
 E2E_ARGS=()   # test:e2e 에 더 줄 인자 (고른 프로젝트 · spec) — 비면 전체
 SKIP_E2E=0    # 1 이면 build 만 돌리고 test:e2e 는 건너뜀 (대상 develop · 작업 0295)
-# main push(운영 반영 뒤) 검사도 운영 사이트 e2e 만 — 어드민은 admin 브랜치에서 (작업 0409)
-if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "push" ] && [ "${GITHUB_REF:-}" = "refs/heads/main" ]; then export E2E_APPS=web; fi
-if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ -n "${GITHUB_BASE_REF:-}" ]; then
-  # 디자인 PR 판정 (작업 0246) — design 라벨 그리고 바뀐 파일이 모두 화면 쪽일 때만. 판정을 못 하면 평소 PR(막는 쪽)
-  DJSON=$(node .agents/scripts/design-pr.mjs 2>/dev/null) || DJSON=""
-  if [ -n "$DJSON" ] && DESIGN=$(DJSON="$DJSON" node -e 'process.stdout.write(JSON.parse(process.env.DJSON).design ? "1" : "0")' 2>/dev/null); then
-    DREASON=$(DJSON="$DJSON" node -e 'process.stdout.write(JSON.parse(process.env.DJSON).reason)')
-    DJSON="$DJSON" node -e 'const r = JSON.parse(process.env.DJSON); if (r.warn) console.log("⚠️  " + r.warn);'
-  else
-    DESIGN=0; DREASON="판정 실패"
-  fi
-  if [ "$DESIGN" = "1" ]; then echo "🔁 디자인 PR: 예 · $DREASON"; else echo "🔁 디자인 PR: 아니오($DREASON)"; fi
-  SEL=$(node .agents/scripts/e2e-select.mjs) || SEL=""
-  if [ -z "$SEL" ]; then
-    # 고르기가 실패하면 안전하게 전체
-    if [ "$GITHUB_BASE_REF" = "main" ]; then
-      WITH_LONG=1; export E2E_APPS=web; echo "🔁 CI PR — e2e 고르기 실패, 운영 사이트 전체 e2e 로 돎 (어드민은 admin 브랜치 · 작업 0409)"
+decide() {
+  # main push(운영 반영 뒤) 검사도 운영 사이트 e2e 만 — 어드민은 admin 브랜치에서 (작업 0409)
+  if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "push" ] && [ "${GITHUB_REF:-}" = "refs/heads/main" ]; then export E2E_APPS=web; fi
+  if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ -n "${GITHUB_BASE_REF:-}" ]; then
+    # 디자인 PR 판정 (작업 0246) — design 라벨 그리고 바뀐 파일이 모두 화면 쪽일 때만. 판정을 못 하면 평소 PR(막는 쪽)
+    DJSON=$(node .agents/scripts/design-pr.mjs 2>/dev/null) || DJSON=""
+    if [ -n "$DJSON" ] && DESIGN=$(DJSON="$DJSON" node -e 'process.stdout.write(JSON.parse(process.env.DJSON).design ? "1" : "0")' 2>/dev/null); then
+      DREASON=$(DJSON="$DJSON" node -e 'process.stdout.write(JSON.parse(process.env.DJSON).reason)')
+      DJSON="$DJSON" node -e 'const r = JSON.parse(process.env.DJSON); if (r.warn) console.log("⚠️  " + r.warn);'
     else
-      WITH_LONG=1; SKIP_E2E=1; echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — e2e 고르기 실패 · 대상이 main 이 아니라 build 만 (작업 0295)"
+      DESIGN=0; DREASON="판정 실패"
     fi
-  else
-    E2E_MODE=$(SEL="$SEL" node -e 'process.stdout.write(JSON.parse(process.env.SEL).mode)')
-    SEL="$SEL" node -e 'const r = JSON.parse(process.env.SEL); if (r.reason) console.log("🔎 " + r.reason); if (r.warn) console.log("⚠️  " + r.warn);'
-    case "$E2E_MODE" in
-      none) echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — 운영 결과물에 영향 없는 변경이라 e2e 건너뜀 (판정: dep-roles.json · lockfile-impact.mjs · 작업 0425)" ;;
-      full)
-        WITH_LONG=1
-        if [ "$GITHUB_BASE_REF" = "main" ]; then
-          # main 은 운영(운영 사이트 · API)만 — 어드민 e2e 는 admin 브랜치에 올라갈 때 admin-e2e.yml 이 돎 (작업 0409)
-          export E2E_APPS=web
-          echo "🔁 CI PR(대상 main) — build + 운영 사이트 전체 e2e (넓은 화면 · 휴대폰) · 어드민 e2e 는 admin 브랜치에서"
-        else
-          echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — build + 전체 e2e (넓은 화면 · 휴대폰)"
-        fi ;;
-      *)
-        WITH_LONG=1; SKIP_E2E=1
-        echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — build 만 · e2e 없음(로컬은 바꾼 spec 만 · 전체 e2e 는 main 으로 가는 PR 에서) (작업 0295)" ;;
-    esac
+    if [ "$DESIGN" = "1" ]; then echo "🔁 디자인 PR: 예 · $DREASON"; else echo "🔁 디자인 PR: 아니오($DREASON)"; fi
+    SEL=$(node .agents/scripts/e2e-select.mjs) || SEL=""
+    if [ -z "$SEL" ]; then
+      # 고르기가 실패하면 안전하게 전체
+      if [ "$GITHUB_BASE_REF" = "main" ]; then
+        WITH_LONG=1; export E2E_APPS=web; echo "🔁 CI PR — e2e 고르기 실패, 운영 사이트 전체 e2e 로 돎 (어드민은 admin 브랜치 · 작업 0409)"
+      else
+        WITH_LONG=1; SKIP_E2E=1; echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — e2e 고르기 실패 · 대상이 main 이 아니라 build 만 (작업 0295)"
+      fi
+    else
+      E2E_MODE=$(SEL="$SEL" node -e 'process.stdout.write(JSON.parse(process.env.SEL).mode)')
+      SEL="$SEL" node -e 'const r = JSON.parse(process.env.SEL); if (r.reason) console.log("🔎 " + r.reason); if (r.warn) console.log("⚠️  " + r.warn);'
+      case "$E2E_MODE" in
+        none) echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — 운영 결과물에 영향 없는 변경이라 e2e 건너뜀 (판정: dep-roles.json · lockfile-impact.mjs · 작업 0425)" ;;
+        full)
+          WITH_LONG=1
+          if [ "$GITHUB_BASE_REF" = "main" ]; then
+            # main 은 운영(운영 사이트 · API)만 — 어드민 e2e 는 admin 브랜치에 올라갈 때 admin-e2e.yml 이 돎 (작업 0409)
+            export E2E_APPS=web
+            echo "🔁 CI PR(대상 main) — build + 운영 사이트 전체 e2e (넓은 화면 · 휴대폰) · 어드민 e2e 는 admin 브랜치에서"
+          else
+            echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — build + 전체 e2e (넓은 화면 · 휴대폰)"
+          fi ;;
+        *)
+          WITH_LONG=1; SKIP_E2E=1
+          echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — build 만 · e2e 없음(로컬은 바꾼 spec 만 · 전체 e2e 는 main 으로 가는 PR 에서) (작업 0295)" ;;
+      esac
+    fi
+  elif [ "$MODE" = "full" ]; then
+    WITH_LONG=1
+  elif [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ]; then
+    if node --input-type=module -e '
+      import { decideFromGit } from "./.agents/scripts/e2e-needed.mjs";
+      const d = decideFromGit();
+      console.log("🔎 " + d.reason);
+      process.exit(d.needed ? 0 : 1);
+    '; then WITH_LONG=1; echo "🔁 CI PR — 운영 결과물에 영향 있는 변경이라 build · test:e2e 도 돎"; else echo "🔁 CI PR — 운영 결과물에 영향 없는 변경이라 e2e 건너뜀"; fi
   fi
-elif [ "$MODE" = "full" ]; then
-  WITH_LONG=1
-elif [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ]; then
-  if node --input-type=module -e '
-    import { decideFromGit } from "./.agents/scripts/e2e-needed.mjs";
-    const d = decideFromGit();
-    console.log("🔎 " + d.reason);
-    process.exit(d.needed ? 0 : 1);
-  '; then WITH_LONG=1; echo "🔁 CI PR — 운영 결과물에 영향 있는 변경이라 build · test:e2e 도 돎"; else echo "🔁 CI PR — 운영 결과물에 영향 없는 변경이라 e2e 건너뜀"; fi
-fi
-for s in $QUICK_SCRIPTS; do
+}
+
+# 부품 검증 대상 — develop 대상 PR 에서 바뀐 층 (작업 0455 · #550) · 고르기가 실패하면 안전하게 셋 다
+STORY_APPLIES=0
+LAYERS=""
+pick_layers() {
+  if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ -d storybook ]; then
+    STORY_APPLIES=1
+    LAYERS=$(node .agents/scripts/storybook-select.mjs) || LAYERS="ui web admin"
+  fi
+}
+
+# 3) 프로젝트 검사 — package.json 에 있는 것만 (없으면 건너뜀). 다른 언어면 여기에 명령 추가
+step_script() {
+  local s="$1"
   if has_script "$s"; then
     if [ "$s" = "test" ] && [ "$DESIGN" = "1" ]; then
       # 디자인 PR: 기능(@design 제외 · 막음) + 디자인(@design 만 · 막지 않음) 두 번 — turbo 로 vitest 에 -t 를 넘김
@@ -131,30 +186,32 @@ for s in $QUICK_SCRIPTS; do
       run "프로젝트 $s" npm run -s "$s"
     fi
   fi
-done
-if [ "$WITH_LONG" = "1" ]; then
+}
+
+step_build_e2e() {
+  [ "$WITH_LONG" = "1" ] || return 0
   if [ "$pre_fail" -ne 0 ]; then
     if [ "$spec_fail" -ne 0 ]; then why="작업 기록"; else why="보호 파일(사람 승인 없음)"; fi
     echo ""; echo "▶ build · test:e2e 건너뜀 — ${why} 검사가 실패해 긴 단계를 돌리지 않음"
-  else
-    has_script build && run "프로젝트 build" npm run -s build
-    # 루트 test:e2e 는 npm -w 를 한 번 더 거쳐서 인자 앞에 -- 가 두 번 필요
-    if [ "$SKIP_E2E" = "1" ]; then
-      echo ""; echo "▶ test:e2e 건너뜀 — 대상 develop 은 build 만 (전체 e2e 는 main 으로 가는 PR 에서 · 작업 0295)"
-    elif has_script test:e2e; then
-      if [ "$DESIGN" = "1" ]; then
-        # 디자인 PR: 같은 spec 을 기능(--grep-invert · 막음) · 디자인(--grep · 막지 않음) 두 번
-        blocking_run "프로젝트 test:e2e (기능)" npm run -s test:e2e -- -- ${E2E_ARGS[@]+"${E2E_ARGS[@]}"} --grep-invert=@design
-        nonblocking_run "프로젝트 test:e2e" npm run -s test:e2e -- -- ${E2E_ARGS[@]+"${E2E_ARGS[@]}"} --grep=@design
-      elif [ "${#E2E_ARGS[@]}" -gt 0 ]; then run "프로젝트 test:e2e" npm run -s test:e2e -- -- "${E2E_ARGS[@]}"; else run "프로젝트 test:e2e" npm run -s test:e2e; fi
-    fi
+    return 0
   fi
-fi
+  has_script build && run "프로젝트 build" npm run -s build
+  # 루트 test:e2e 는 npm -w 를 한 번 더 거쳐서 인자 앞에 -- 가 두 번 필요
+  if [ "$SKIP_E2E" = "1" ]; then
+    echo ""; echo "▶ test:e2e 건너뜀 — 대상 develop 은 build 만 (전체 e2e 는 main 으로 가는 PR 에서 · 작업 0295)"
+  elif has_script test:e2e; then
+    if [ "$DESIGN" = "1" ]; then
+      # 디자인 PR: 같은 spec 을 기능(--grep-invert · 막음) · 디자인(--grep · 막지 않음) 두 번
+      blocking_run "프로젝트 test:e2e (기능)" npm run -s test:e2e -- -- ${E2E_ARGS[@]+"${E2E_ARGS[@]}"} --grep-invert=@design
+      nonblocking_run "프로젝트 test:e2e" npm run -s test:e2e -- -- ${E2E_ARGS[@]+"${E2E_ARGS[@]}"} --grep=@design
+    elif [ "${#E2E_ARGS[@]}" -gt 0 ]; then run "프로젝트 test:e2e" npm run -s test:e2e -- -- "${E2E_ARGS[@]}"; else run "프로젝트 test:e2e" npm run -s test:e2e; fi
+  fi
+}
 
-# 부품 검증 (작업 0455 · #550) — develop 대상 PR 에서 바뀐 층의 스토리북만: 렌더 · play · 접근성 · 폭별 (크롬 하나)
-#   고르기가 실패하면 안전하게 셋 다 · storybook/ 은 따로 설치(npm ci) · 크롬이 없으면 여기서만 받음
-if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ -d storybook ]; then
-  LAYERS=$(node .agents/scripts/storybook-select.mjs) || LAYERS="ui web admin"
+# 부품 검증 (작업 0455 · #550) — 바뀐 층의 스토리북만: 렌더 · play · 접근성 · 폭별 (크롬 하나)
+#   storybook/ 은 따로 설치(npm ci) · 크롬이 없으면 여기서만 받음
+step_storybook() {
+  [ "$STORY_APPLIES" = "1" ] || return 0
   if [ -z "$LAYERS" ]; then
     echo ""; echo "▶ 부품 검증 없음 — 바뀐 층 없음 (대상 develop 만)"
   elif [ "$pre_fail" -ne 0 ]; then
@@ -162,18 +219,95 @@ if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ 
   else
     run "부품 검증 ($LAYERS)" bash -c '(cd storybook && npm ci && npx playwright install --with-deps chromium) && node scripts/storybook.mjs test "$@"' _ $LAYERS
   fi
-fi
+}
 
 # 디자인 PR 판정 한 줄 (작업 0246)
-if [ "$DESIGN" = "1" ]; then echo ""; echo "디자인 PR: 예 · 디자인 테스트 실패 ${DESIGN_FAILS}개(막지 않음) — 목록은 docs/design-tests-pending.md 에 쌓기"; fi
+design_line() {
+  if [ "$DESIGN" = "1" ]; then echo ""; echo "디자인 PR: 예 · 디자인 테스트 실패 ${DESIGN_FAILS}개(막지 않음) — 목록은 docs/design-tests-pending.md 에 쌓기"; fi
+}
 
-# 3) 하네스
-[ -f .agents/scripts/structure-rules.mjs ] && run "코드 구조 규칙 (작업 0452)" node .agents/scripts/structure-rules.mjs
-run "하네스 자체 테스트" env -u LOOP node --test .agents/scripts/*.test.mjs
-run "작업 범위 (경고)" node .agents/scripts/scope-check.mjs
-run "변경 기록 (경고 · 작업 0313)" node .agents/scripts/changeset-check.mjs
+# 4) 하네스
+step_harness() {
+  [ -f .agents/scripts/structure-rules.mjs ] && run "코드 구조 규칙 (작업 0452)" node .agents/scripts/structure-rules.mjs
+  run "하네스 자체 테스트" env -u LOOP node --test .agents/scripts/*.test.mjs
+  run "작업 범위 (경고)" node .agents/scripts/scope-check.mjs
+  run "변경 기록 (경고 · 작업 0313)" node .agents/scripts/changeset-check.mjs
+}
 
-echo ""; echo "════════════════════════════════════════"
-if [ "$fail" -eq 0 ]; then echo " 결과: ✅ ALL PASS ($MODE) — 완료라고 말해도 됨"; else echo " 결과: ❌ FAIL ($MODE) — 아직 완료 아님"; fi
-echo "════════════════════════════════════════"
+# 마지막 결과 줄 — $1: 통과 때 · $2: 실패 때 덧붙이는 말
+result_line() {
+  echo ""; echo "════════════════════════════════════════"
+  if [ "$fail" -eq 0 ]; then echo " 결과: ✅ ALL PASS ($MODE) — $1"; else echo " 결과: ❌ FAIL ($MODE) — $2"; fi
+  echo "════════════════════════════════════════"
+}
+
+# --step 의 판정 값: PLAN_MODE 가 있으면 --plan 이 낸 값을 그대로 씀
+load_plan() {
+  DESIGN="${PLAN_DESIGN:-0}"
+  WITH_LONG="${PLAN_LONG:-0}"
+  SKIP_E2E="${PLAN_SKIP_E2E:-0}"
+  if [ -n "${PLAN_E2E_APPS:-}" ]; then export E2E_APPS="$PLAN_E2E_APPS"; fi
+  LAYERS="${PLAN_LAYERS:-}"
+  STORY_APPLIES="${PLAN_STORY:-0}"
+  if [ "${PLAN_SPEC_OK:-0}" != "1" ]; then spec_fail=1; fi
+  if [ "${PLAN_PRE_OK:-0}" != "1" ]; then pre_fail=1; fail=1; fi
+}
+
+MODE="${PLAN_MODE:-}"
+[ -n "$MODE" ] || MODE=$(node .agents/scripts/loop-mode.mjs)
+echo "🔁 루프: $MODE"
+
+case "$CMD" in
+  all)
+    check_pre
+    decide
+    for s in typecheck lint test; do step_script "$s"; done
+    step_build_e2e
+    pick_layers
+    step_storybook
+    design_line
+    step_harness
+    result_line "완료라고 말해도 됨" "아직 완료 아님"
+    ;;
+  plan)
+    check_pre
+    decide
+    pick_layers
+    PLAN_OUT="mode=$MODE
+design=$DESIGN
+long=$WITH_LONG
+skip_e2e=$SKIP_E2E
+e2e_apps=${E2E_APPS:-}
+story=$STORY_APPLIES
+layers=$LAYERS
+spec_ok=$((1 - spec_fail))
+pre_ok=$((1 - pre_fail))"
+    echo ""; echo "$PLAN_OUT"
+    if [ -n "${GITHUB_OUTPUT:-}" ]; then echo "$PLAN_OUT" >> "$GITHUB_OUTPUT"; fi
+    result_line "판정 단계만 (완료 판정은 gate)" "아직 완료 아님"
+    ;;
+  step)
+    # typecheck · lint · harness 는 판정 값을 쓰지 않음 — 보호 파일 승인(ALLOW_PROTECTED)은 --plan 에만 있어 여기서 다시 검사하지 않음
+    case "$STEP" in
+      test | build-e2e | storybook)
+        if [ -n "${PLAN_MODE:-}" ]; then
+          load_plan
+          # 작업 기록 · 보호 파일 실패는 --plan 작업이 이미 FAIL 로 냄 — test 결과에는 섞지 않음
+          [ "$STEP" = "test" ] && fail=0
+        else
+          [ "$STEP" = "test" ] || check_pre
+          decide
+          pick_layers
+        fi ;;
+    esac
+    case "$STEP" in
+      typecheck | lint | test) step_script "$STEP" ;;
+      build-e2e) step_build_e2e ;;
+      storybook) step_storybook ;;
+      harness) step_harness ;;
+    esac
+    design_line
+    result_line "단계 $STEP 만 (완료 판정은 gate)" "단계 $STEP · 아직 완료 아님"
+    ;;
+esac
 exit "$fail"
