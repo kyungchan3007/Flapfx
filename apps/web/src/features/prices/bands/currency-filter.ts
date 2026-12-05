@@ -1,5 +1,5 @@
 // 통화로 여행 물가 거르기 — 순수 함수 (작업 0193)
-// 통화 상세의 "이 통화 쓰는 나라 물가 보기" 가 /prices?currency=CODE 로 오면 그 통화를 쓰는 나라만 보임
+// 통화 상세의 "이 통화 쓰는 나라 물가 보기" 가 /prices/currency/CODE 로 오면 그 통화를 쓰는 나라만 보임 (작업 0481 · 예전 ?currency=)
 // 나라 판정은 공용 countriesOf · 물가 자료가 없는 나라는 noData 로 남김(지어내지 않음) · 모르는 코드는 거르지 않고 안내
 import { currencyName } from "@hav/shared/currency";
 import { countriesOf } from "@hav/shared/travel";
@@ -16,7 +16,7 @@ export function parseCurrencyParam(raw: string | null): string | null {
   return /^[A-Za-z]{3}$/.test(s) ? s.toUpperCase() : null;
 }
 
-const objectJosa = (word: string): string => {
+export const objectJosa = (word: string): string => {
   const last = word.charCodeAt(word.length - 1);
   return last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 !== 0 ? "을" : "를";
 };
