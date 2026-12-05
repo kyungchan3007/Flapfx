@@ -1,5 +1,5 @@
 // 작업 0437 PR 2 — /flights 도시 칩: 한 줄 + 더보기 판 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-//   요청: "무조건 UI 가 넘어가서 줄바꿈된다? 그러면 … 더보기를 클릭해서 따로 보여준다거나" · 시안 .tmp/flights-chips-mock/proto/index.html "B 더보기"
+//   사용자 결정: 칩이 넘쳐 줄바꿈되지 않게 더보기로 따로 보임 · 시안 .tmp/flights-chips-mock/proto/index.html "B 더보기"
 //   자료: 고정 자료 빌드 — FIXTURE_CAL=16 node e2e/fixture-api.mjs 뒤 TRIPFX_API_URL=http://127.0.0.1:4398 AIRFARE_FIXTURE=1 npm run build (8곳 + 동남아 7곳 · 지금 빌드 자료에 어느 공항이 있는지는 정해 두지 않음 · 작업 0471)
 //     새 도시 자료가 없는 빌드(CI · 운영 API 첫 수집 전)에서는 "동남아" 묶음 검사를 건너뜀
 //   builder 표시: airfare-chip(줄) · airfare-more · airfare-pane · airfare-pane-chip

@@ -1,5 +1,5 @@
 // 작업 0350 — 규칙 먼저: 합산과세 출처가 규칙 문서 · rules.ts 주석에 적혀 있음 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-//   요구(request.md): docs/domain/import-calc.md 에 출처 주소 · 확인한 날과 함께 적고, rules.ts 주석 형식 그대로 적는다 · 새 계산 규칙은 만들지 않음 (목록통관 배제 제69조 ① 1호는 안내 한 줄까지만)
+//   요구(작업서): docs/domain/import-calc.md 에 출처 주소 · 확인한 날과 함께 적고, rules.ts 주석 형식 그대로 적는다 · 새 계산 규칙은 만들지 않음 (목록통관 배제 제69조 ① 1호는 안내 한 줄까지만)
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";

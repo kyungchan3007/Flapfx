@@ -9,7 +9,7 @@
 //     - pct 가 null · undefined · NaN · Infinity 면 글자만 ("낮음") — 받지 못한 숫자를 지어내지 않음
 //   export const PIN_STYLE: Record<Signal, { filled: boolean; outlined: boolean }>
 //     - cheap · expensive: 바탕 채움(울트라마린 · 주홍 + 흰 글) · 테두리 없음 / normal: 흰 바탕 + 보조색 2px 테두리 (채움 없음 · 테두리 있음)
-//   (작업 0170 추가 요청 · 사용자 "시안이랑 다르다") export function pinBasis(signal: Signal, percentile?: number | null): string
+//   (작업 0170 추가 요청 · 사용자 결정: 시안과 같게) export function pinBasis(signal: Signal, percentile?: number | null): string
 //     - 판정 기준(최근 90일 백분위 · SIG-05)의 근거 숫자 + 판정 — pinLabel(퍼센트 변화 "-4.1% 낮음")과는 다른 글: 홈 · 도착지 줄이 쓰고, pinLabel 은 "작년 대비" 같은 퍼센트용으로 남김
 //     - percentile ≤ 0.5 → `하위 ${Math.round(percentile × 100)}% · ${label}` · percentile > 0.5 → `상위 ${Math.round((1 − percentile) × 100)}% · ${label}` (label 은 넘겨 준 signal 의 글자 — 백분위로 다시 판정하지 않음)
 //     - 백분위가 null · undefined · 유한하지 않거나 0~1 밖이면 판정 글자만 (숫자를 지어내지 않음)
