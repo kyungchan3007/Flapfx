@@ -112,10 +112,16 @@ test("오케스트레이션: 6요소 · 4패턴이 README에 연결됨", { skip:
 });
 
 import { requiredDocs } from "./spec-check.mjs";
-test("작업 기록: 작은 작업은 plan, 큰 작업은 prd + sdd", () => {
-  assert.deepEqual(requiredDocs((f) => f === "plan.md"), ["plan.md"]);
-  assert.deepEqual(requiredDocs((f) => f === "prd.md"), ["prd.md", "sdd.md", "trace.md"]);
+test("작업 기록: 작은 작업은 prd · sdd, 큰 작업은 trace 까지 (작업 0482)", () => {
+  assert.deepEqual(requiredDocs(() => false, "quick"), ["prd.md", "sdd.md"]);
+  assert.deepEqual(requiredDocs((f) => f === "prd.md"), ["prd.md", "sdd.md"]);
+  assert.deepEqual(requiredDocs((f) => f === "trace.md"), ["prd.md", "sdd.md", "trace.md"]);
   assert.deepEqual(requiredDocs(() => false, "full"), ["prd.md", "sdd.md", "trace.md"]);
+});
+
+test("작업 기록: 작은 작업 템플릿은 prd · sdd (plan · trace 없음) · 빈 것으로 판정 (작업 0482)", { skip: missingSpecTemplate() }, () => {
+  for (const f of ["prd.md", "sdd.md"]) assert.ok(emptyTemplate(read(new URL(`../specs/_template/${f}`, import.meta.url), "utf8")), `${f} 템플릿은 빈 것으로 판정`);
+  for (const f of ["plan.md", "trace.md"]) assert.equal(fsExists(new URL(`../specs/_template/${f}`, import.meta.url)), false, f);
 });
 
 test("작업 기록: 큰 작업 템플릿은 빈 것으로 판정 · 필수 칸", { skip: missingSpecTemplate() }, () => {
@@ -125,12 +131,14 @@ test("작업 기록: 큰 작업 템플릿은 빈 것으로 판정 · 필수 칸"
 });
 
 import { loopMode } from "./loop-mode.mjs";
-test("루프: LOOP 우선, 없으면 prd·sdd 있으면 full", () => {
+test("루프: LOOP 우선, 없으면 trace.md 있으면 full (작업 0482)", () => {
   assert.equal(loopMode({ env: "", has: () => false }), "quick");
-  assert.equal(loopMode({ env: "", has: (f) => f === "sdd.md" }), "full");
+  assert.equal(loopMode({ env: "", has: (f) => f === "sdd.md" || f === "prd.md" }), "quick");
+  assert.equal(loopMode({ env: "", has: (f) => f === "trace.md" }), "full");
   assert.equal(loopMode({ env: "full", has: () => false }), "full");
-  assert.equal(loopMode({ env: "quick", has: (f) => f === "sdd.md" }), "quick");
+  assert.equal(loopMode({ env: "quick", has: (f) => f === "trace.md" }), "quick");
 });
+
 
 // 실제 이 세션 대화 기록으로 잰 기준: 영어로 쓴 답 69개 모두 잡고 한국어 답 81개는 하나도 안 막음 (작업 0025)
 test("한국어 게이트: 영어 답은 막고, 기술 용어 섞인 한국어 답은 통과", () => {
@@ -1133,7 +1141,7 @@ test("작업 번호: 원격 · gh 가 안 되면 경고 한 줄씩 · 죽지 않
   const root = mkdtempSync(pathJoin(tmpdir(), "hav-spec-id-"));
   try {
     for (const d of ["0004-old", "_template"]) mkdirSync(pathJoin(root, ".agents/specs", d), { recursive: true });
-    writeFileSync(pathJoin(root, ".agents/specs/_template/request.md"), "x\n");
+    writeFileSync(pathJoin(root, ".agents/specs/_template/prd.md"), "x\n");
     const bin = pathJoin(root, "bin");
     mkdirSync(bin);
     writeFileSync(pathJoin(bin, "gh"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
@@ -1144,7 +1152,7 @@ test("작업 번호: 원격 · gh 가 안 되면 경고 한 줄씩 · 죽지 않
     sh("remote", "add", "origin", pathJoin(root, "no-such-remote"));
     const r = spawnSync(process.execPath, [fileURLToPath(new URL("./new-spec.mjs", import.meta.url)), "demo"], { cwd: root, encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: root, PATH: `${bin}:${process.env.PATH}` } });
     assert.equal(r.status, 0, r.stderr);
-    assert.ok(fsExists(pathJoin(root, ".agents/specs/0010-demo/request.md")), r.stdout);
+    assert.ok(fsExists(pathJoin(root, ".agents/specs/0010-demo/prd.md")), r.stdout);
     const warns = r.stderr.split("\n").filter((l) => l.startsWith("경고:"));
     assert.equal(warns.length, 2, r.stderr);
     assert.match(warns[0], /원격/);
@@ -1242,4 +1250,15 @@ sbTest("0455 R9 테마: 운영 스토리북 body 도 사이트(layout.tsx)처럼
   const cfg = sbWalk("storybook/web/.storybook").map(sbText).join("\n");
   assert.match(cfg, /text-fg|--hav-fg|--color-fg/);
   assert.match(cfg, /bg-surface|--hav-surface|--color-surface/);
+});
+
+test("0482 작업 번호: 먼저 만든 같은 이름의 작업 브랜치 번호를 다시 씀 · 아니면 null", async () => {
+  const { currentBranchId } = await import("./new-spec.mjs");
+  const dirs = ["0007-cart", "_template"];
+  assert.equal(currentBranchId({ branch: "task/0009-demo", name: "demo", dirs }), "0009");
+  assert.equal(currentBranchId({ branch: "admin-0009-demo", name: "demo", dirs }), "0009", "어드민 브랜치");
+  assert.equal(currentBranchId({ branch: "task/0009-other", name: "demo", dirs }), null, "이름이 다름");
+  assert.equal(currentBranchId({ branch: "task/0007-demo", name: "demo", dirs }), null, "그 번호 폴더가 이미 있음");
+  assert.equal(currentBranchId({ branch: "develop", name: "demo", dirs }), null);
+  assert.equal(currentBranchId({ name: "demo", dirs }), null, "떨어진 HEAD");
 });
