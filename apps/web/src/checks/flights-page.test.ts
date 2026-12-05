@@ -59,7 +59,7 @@ describe("/flights — 새 페이지", () => {
 });
 
 describe("/prices — 여행 품목 영역을 뺌", () => {
-  const prices = () => [read("app/prices/page.tsx"), read("features/prices/price-page.tsx"), read("features/prices/price-view.tsx")].join("\n"); // 작업 0481: 세 칸 목록(PriceBands)은 PriceView 안
+  const prices = () => [read("app/prices/page.tsx"), read("features/prices/price-page.tsx"), read("features/prices/price-view.tsx"), read("features/prices/common/load-prices.ts")].join("\n"); // 작업 0481: 세 칸 목록(PriceBands)은 PriceView 안 · 자료 불러오기는 load-prices
 
   it("TravelIndexSection · 여행 품목 지수 호출(kosis-cpi · fxMonthlyAverage)이 /prices 에 없음", () => {
     const text = prices();

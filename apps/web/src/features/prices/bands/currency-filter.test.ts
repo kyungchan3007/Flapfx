@@ -3,7 +3,7 @@
 import { type PriceLevels } from "@hav/shared/prices";
 import { travelBands } from "@hav/shared/travel";
 import { describe, expect, it } from "vitest";
-import { currencyFilter, parseCurrencyParam } from "./currency-filter";
+import { currencyFilter } from "./currency-filter";
 
 const rowOf = (country: string, relative: number) => ({ country, year: 2024, level: relative * 100, relative, source: "wb" });
 // 유로 나라 중 핀란드(FIN)만 자료 없음 · 일본 · 미국 · 괌(USD · 자료 없음) · 마카오(통화 없음)
@@ -12,24 +12,12 @@ const LEVELS: PriceLevels = {
   rows: ["JPN", "USA", "FRA", "DEU", "ITA", "ESP", "PRT", "NLD", "AUT", "GRC"].map((c, i) => rowOf(c, 0.6 + i * 0.1)),
 };
 const DATA = travelBands(LEVELS);
-const filter = (raw: string | null) => currencyFilter(DATA.bands, DATA.missing, raw);
+const filter = (code: string | null) => currencyFilter(DATA.bands, DATA.missing, code);
 const isosOf = (r: ReturnType<typeof filter>) => (r.kind === "filtered" ? r.bands.flatMap((b) => b.rows.map((x) => x.country)).sort() : []);
 
-describe("parseCurrencyParam", () => {
-  it("영문 3글자만 대문자로 · 그 밖은 null", () => {
-    expect(parseCurrencyParam("eur")).toBe("EUR");
-    expect(parseCurrencyParam(" JPY ")).toBe("JPY");
-    expect(parseCurrencyParam("")).toBeNull();
-    expect(parseCurrencyParam(null)).toBeNull();
-    expect(parseCurrencyParam("<b>")).toBeNull();
-    expect(parseCurrencyParam("EURO")).toBeNull();
-  });
-});
-
 describe("currencyFilter", () => {
-  it("주소에 통화가 없으면 거르지 않음 (all)", () => {
+  it("통화가 없으면(null) 거르지 않음 (all)", () => {
     expect(filter(null).kind).toBe("all");
-    expect(filter("").kind).toBe("all");
   });
 
   it("유로 — 유로 쓰는 나라만 (자료 있는 8곳) · 핀란드는 자료 없음으로 남음 · 일본 · 미국은 없음", () => {
@@ -44,7 +32,7 @@ describe("currencyFilter", () => {
   });
 
   it("엔화 — 나라 하나 (일본) · 안내 '엔화를 쓰는 나라 1곳'", () => {
-    const r = filter("jpy");
+    const r = filter("JPY");
     expect(isosOf(r)).toEqual(["JPN"]);
     if (r.kind === "filtered") {
       expect(r.noData).toEqual([]);
@@ -72,14 +60,6 @@ describe("currencyFilter", () => {
     if (empty.kind === "filtered") {
       expect(empty.bands).toEqual([]);
       expect(empty.noData).toContain("FIN");
-    }
-  });
-
-  it("모르는 코드 · 쓰는 나라가 없는 코드(KRW · ZZZ) · 이상한 글자는 거르지 않고 안내 (unknown)", () => {
-    for (const raw of ["ZZZ", "KRW", "<script>", "EURO"]) {
-      const r = filter(raw);
-      expect(r.kind, raw).toBe("unknown");
-      if (r.kind === "unknown") expect(r.notice).toContain("전체");
     }
   });
 });
