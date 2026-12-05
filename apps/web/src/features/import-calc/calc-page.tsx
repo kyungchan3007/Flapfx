@@ -6,7 +6,7 @@ import type { Fetched } from "@hav/shared/api";
 import { SiteNav } from "@/shared/nav/site-nav";
 import { RATE_SOURCE_LABEL } from "@hav/shared/currency";
 import type { FxLatest } from "@hav/shared/fx";
-import { emptyProps } from "@hav/shared/fx-schedule";
+import { emptyProps } from "@/shared/rate/fx-schedule";
 import { DataEmpty } from "@hav/ui/feedback/data-empty";
 import { FadeUpGroup } from "@hav/ui/motion/fade-up";
 import { PageFooter } from "@hav/ui/layout/page-footer";

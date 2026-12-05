@@ -9,7 +9,7 @@ import type { CurrencySignal } from "@hav/shared/signal";
 import { countriesOf } from "@hav/shared/travel";
 import { currencyPricesPath } from "@/shared/prices/currency-path";
 import { pinBasis } from "@/shared/signal/signal-pin-text";
-import { emptyProps, fxGiven } from "@hav/shared/fx-schedule";
+import { emptyProps, fxGiven } from "@/shared/rate/fx-schedule";
 import { DataEmpty } from "@hav/ui/feedback/data-empty";
 import { FreshnessNote } from "@/shared/rate/freshness-note";
 import { BigRateNumber } from "./header/big-rate-number";

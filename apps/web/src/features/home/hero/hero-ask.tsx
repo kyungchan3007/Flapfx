@@ -1,7 +1,7 @@
 "use client";
 
 // hero 왼쪽 입력창 · 칩 · 고른 곳 숫자 칸 (작업 0380 · 0393) — 그리기만 (상태는 use-hero-ask) · 기존 여행지 고르기와 같은 상태라 여기서 고르면 아래 탑승권 카드도 같은 나라로 바뀜
-import type { DestinationHit } from "@hav/shared/destination-search";
+import type { DestinationHit } from "@/shared/trip/destination-search";
 import { Flag } from "@hav/ui/data/flag";
 import { TRAVEL_COUNTRIES } from "@hav/shared/travel";
 import { NO_DIGITS } from "@hav/ui/lib/input/input-filter";

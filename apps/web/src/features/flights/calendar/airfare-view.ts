@@ -2,7 +2,7 @@
 //   값은 모두 @hav/shared/airfare-domain 의 계산 · 여기서는 화면 모양으로만 바꿈 · 받지 못한 값은 만들지 않음
 import type { AirfareCity } from "@hav/shared/airfare";
 import { spokenName } from "@hav/ui/lib/text/spoken-name";
-import { type Day, WEEKDAYS, bestSubline, cheapestDay, formatDay, headline, pickedSubline, priceTier, priciestDay, summaryFacts, weekdayAverages, weekdayLabel } from "@hav/shared/airfare-domain";
+import { type Day, WEEKDAYS, bestSubline, cheapestDay, formatDay, headline, pickedSubline, priceTier, priciestDay, summaryFacts, weekdayAverages, weekdayLabel } from "@/shared/airfare/airfare";
 
 /** 도착 공항 → 국기 나라 코드 (ISO 3166) */
 export const AIRPORT_FLAG: Record<string, string> = { NRT: "JP", KIX: "JP", BKK: "TH", CDG: "FR", DAD: "VN", SIN: "SG", JFK: "US", LHR: "GB", CEB: "PH", DPS: "ID", KUL: "MY", HKT: "TH", CNX: "TH", HAN: "VN", SGN: "VN", CXR: "VN" };

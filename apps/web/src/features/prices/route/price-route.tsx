@@ -14,7 +14,7 @@ import type { CSSProperties } from "react";
 import { useCountTween, usePlaneFlip, usePriceRoute, useRouteTiles } from "./use-price-route";
 import { type PriceBand, rateBadgeText } from "../bands/bands";
 import { OutlineLink } from "@hav/ui/action/outline-link";
-import { routeScale } from "@hav/shared/route-tabs";
+import { routeScale } from "@/shared/prices/route-tabs";
 import { type RouteBand, routeCardText } from "./price-route-view";
 import { RouteTabs } from "./route-tabs";
 import { TIER_REM, type UiStop, detailText, pinBackWidth, pinTiers, routeKeyOf, startOf, uiStops } from "./route-ui";

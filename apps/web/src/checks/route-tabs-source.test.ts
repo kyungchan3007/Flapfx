@@ -4,7 +4,7 @@
 import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
-import { POPULAR_RANKING } from "@hav/shared/route-tabs";
+import { POPULAR_RANKING } from "@/shared/prices/route-tabs";
 import { TRAVEL_COUNTRIES } from "@hav/shared/travel";
 import { describe, expect, it } from "vitest";
 

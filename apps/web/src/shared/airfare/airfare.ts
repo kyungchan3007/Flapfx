@@ -1,7 +1,7 @@
 // 항공권 출발일 달력 순수 계산 (작업 0234) — 화면 · API 가 같이 씀 · 규칙은 docs/domain/airfare-calendar.md
 // 요일은 날짜 글자(YYYY-MM-DD)를 UTC 로 읽어 구함 — 시간대 영향 없음 (0=월 … 6=일)
-import type { AirfareDay } from "../contracts/airfare";
-import { eunNeun } from "../utils/josa";
+import type { AirfareDay } from "@hav/shared/airfare";
+import { eunNeun } from "@hav/shared/josa";
 
 export type Day = AirfareDay;
 export const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"] as const;

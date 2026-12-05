@@ -1,7 +1,7 @@
 // 오늘 숫자 칸의 값 (작업 0393 · 0396) — 첫 페이지와 나라 물가 머리가 같이 씀 · 순수 함수 · React 없음
 //   값은 페이지가 이미 받은 환율 · 신호 · 물가 수준에서만 · 받지 못한 값은 null (화면은 "-" 또는 안내 · 지어내지 않음)
 import { currencyName } from "@hav/shared/currency";
-import { fxGiven } from "@hav/shared/fx-schedule";
+import { fxGiven } from "@/shared/rate/fx-schedule";
 import { numberText } from "@hav/shared/format";
 import type { PriceLevels } from "@hav/shared/prices";
 import { TRAVEL_COUNTRIES } from "@hav/shared/travel";

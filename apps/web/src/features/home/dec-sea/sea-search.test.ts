@@ -1,6 +1,6 @@
 // 작업 0437 — 동남아 도시 전부 검색 · 12월 항공권 칸 · 정보 없음 안내 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
 import type { AirfareCalendar } from "@hav/shared/airfare";
-import { type DestinationHit, searchDestinations } from "@hav/shared/destination-search";
+import { type DestinationHit, searchDestinations } from "@/shared/trip/destination-search";
 import { TRAVEL_CITIES, TRAVEL_COUNTRIES } from "@hav/shared/travel";
 import { describe, expect, it } from "vitest";
 import { SEA_COPY } from "./sea-copy";

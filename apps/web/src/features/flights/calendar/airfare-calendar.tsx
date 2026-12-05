@@ -5,7 +5,7 @@
 //   글 · 칸 · 속성은 React · 움직임은 lib/airfare-motion.ts (고른 날 표시 · 비행기 · 띠 흘러가기 · 글자판 굴러가기)
 //   받지 못한 도시는 칩을 뺌 · 자료가 하나도 없으면 "아직 받지 못했습니다" (숫자를 지어내지 않음 · AGENTS.md 7)
 import type { AirfareCalendar } from "@hav/shared/airfare";
-import { formatDay, receivedNote } from "@hav/shared/airfare-domain";
+import { formatDay, receivedNote } from "@/shared/airfare/airfare";
 import type { ReactNode } from "react";
 import { CityChips } from "./city-chips";
 import { useAirfareCalendar, type AirfareItem } from "./use-airfare-calendar";

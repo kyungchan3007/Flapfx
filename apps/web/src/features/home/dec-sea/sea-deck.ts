@@ -1,5 +1,5 @@
 // 12월 동남아 엽서 묶음의 덱 구성 (작업 0436) — 탑승권과 같은 넘김(use-hero-deck)에 여섯 도시를 넣음 · 자동 넘김 없음(칩 · 검색으로만)
-import { type DestinationHit, searchDestinations } from "@hav/shared/destination-search";
+import { type DestinationHit, searchDestinations } from "@/shared/trip/destination-search";
 import { TRAVEL_CITIES, TRAVEL_COUNTRIES } from "@hav/shared/travel";
 import type { DeckConfig } from "../hero/use-hero-deck";
 import { SEA_CHIPS, SEA_COUNTRIES, SEA_PLACES, type SeaPlace } from "./sea-places";

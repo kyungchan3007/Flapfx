@@ -25,7 +25,7 @@
 //   export function readTab(storage: Pick<Storage,"getItem"> | null | undefined, tabs: RouteTab[]): RouteTabId   // 저장소가 없거나 던지면 DEFAULT_TAB
 //   export function writeTab(storage: Pick<Storage,"setItem"> | null | undefined, id: RouteTabId): boolean       // 저장소가 없거나 던지면 false
 import { describe, expect, it } from "vitest";
-import { TRAVEL_COUNTRIES } from "./travel";
+import { TRAVEL_COUNTRIES } from "@hav/shared/travel";
 import { DEFAULT_TAB, EU_COUNTRIES, POPULAR_RANKING, ROUTE_SIZE, ROUTE_TAB_KEY, SEA_COUNTRIES, parseTab, readTab, routeOf, routeScale, routeTabs, writeTab } from "./route-tabs";
 
 const R = (country: string, relative: number) => ({ country, name: TRAVEL_COUNTRIES[country]?.name ?? country, relative });

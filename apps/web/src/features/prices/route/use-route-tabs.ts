@@ -3,7 +3,7 @@
 // 여행 물가 노선 탭 상태 (작업 0360) — 고른 탭(브라우저에만 기억) · 내 여행지(usePickedTrip) · ✕ 로 뺀 것
 //   서버 첫 그림 · 하이드레이션 첫 그림 = 기본 탭 · 저장된 탭은 하이드레이션 뒤에 읽음 · 저장소가 막혀도(예외) 탭은 바뀜(이번 화면 안에서만)
 //   내 여행지 = 예산 카드 · 홈 검색 칸 · 인트로에서 고른 나라 · 새로 고르면(PICK_EVENT) 뺐던 것이 돌아옴
-import { type RouteTabId, readTab, routeTabs, writeTab } from "@hav/shared/route-tabs";
+import { type RouteTabId, readTab, routeTabs, writeTab } from "@/shared/prices/route-tabs";
 import { PICK_EVENT } from "@hav/shared/travel";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePickedTrip } from "@/shared/trip/use-picked-trip";

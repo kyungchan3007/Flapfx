@@ -6,7 +6,7 @@
 //     - 도시 이름 · 나라 이름으로 찾음 (앞부분 일치 → 포함 순) · 나라 이름이 맞으면 그 나라 도시 모두(대표 도시 먼저)
 //     - 빈 칸 · 공백 · 못 찾음 → [] · 같은 (나라, 도시) 는 한 번만 · TRAVEL_COUNTRIES 에 없는 나라는 뺌 (저장할 수 없음)
 //   export const POPULAR_DESTINATIONS: DestinationHit[]   // 자주 가는 곳 칩 — 모두 저장할 수 있는 값
-import { TRAVEL_CITIES, TRAVEL_COUNTRIES, parsePicked, serializePicked } from "./travel";
+import { TRAVEL_CITIES, TRAVEL_COUNTRIES, parsePicked, serializePicked } from "@hav/shared/travel";
 import { describe, expect, it } from "vitest";
 import { POPULAR_DESTINATIONS, searchDestinations } from "./destination-search";
 
