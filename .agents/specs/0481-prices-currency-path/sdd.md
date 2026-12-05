@@ -39,6 +39,12 @@
 - apps/web/src/checks/** (구조 검사 맞춤 필요하면)
 - .changeset/*.md
 - .agents/specs/0481-prices-currency-path/**
+- 리뷰 수정 (2026-12-05 · 요청 원문은 request.md 아래)
+  - apps/web/src/features/prices/** (라우트 자료 불러오기 공통 함수 · currency-filter unknown 갈래 · UNKNOWN_NOTICE · parseCurrencyParam · price-view 안내 화면 삭제 · 조사 함수 교체 · 설명 긴 줄표)
+  - apps/web/src/app/prices/page.tsx · apps/web/src/app/prices/currency/[code]/page.tsx (공통 함수 사용 · 설명 긴 줄표)
+  - packages/shared/src/** (조사 도우미 하나 · exports 경로 · currency.ts 받침 판정 교체) · packages/shared/package.json (exports 줄 필요하면)
+  - 위 코드의 단위 테스트 · 제목 · 설명을 검사하는 e2e 기대값
+  - .changeset/*.md (@hav/shared 등급 필요하면 · 사용자 확인 대기)
 
 ## 계획 밖 변경 이유
 
