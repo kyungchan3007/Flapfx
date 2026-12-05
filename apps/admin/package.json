@@ -12,7 +12,7 @@
     "test:e2e": "playwright test"
   },
   "dependencies": {
-    "@hav/edge": "^0.0.0",
+    "@hav/edge": "*",
     "@hav/shared": "*",
     "@hav/ui": "*",
     "@tailwindcss/postcss": "^4.3.3",
