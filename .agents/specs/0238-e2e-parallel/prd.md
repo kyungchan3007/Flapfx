@@ -1,6 +1,6 @@
-# PRD — 작업 0238 · CI e2e 병렬 (Full · 게이트 시간 측정이 목적)
+# PRD: 작업 0238 · CI e2e 병렬 (Full · 게이트 시간 측정이 목적)
 
-> 원문(request.md)이 판정 기준. 이 문서는 A 절과 가리키는 작업서(.tmp/task-e2e-parallel-1120.md)를 옮긴 것.
+> 그날 작업서의 e2e 병렬 항목을 정리한 문서.
 
 ## 문제
 - Full 게이트가 16 ~ 22분 걸린다. 대부분 e2e(spec 43개 × 넓은 화면 · 휴대폰). playwright 설정에 `workers` · `fullyParallel` 이 없어 CI(4코어) 기본 workers 2 · 파일 단위로만 나뉜다.
@@ -14,7 +14,7 @@
 - retries 늘리기 금지(불안정을 숨기지 않음)
 
 ## 애매한 곳
-- workers 값 · fullyParallel 켤지: 둘 다 재 보고 정함 (원문). 후보 1) CI workers 4 2) + fullyParallel true
+- workers 값 · fullyParallel 켤지: 둘 다 측정해 보고 정함. 후보 1) CI workers 4 2) + fullyParallel true
 - 기준 시간: 직전 Full 게이트의 CI gate 실행 시간(예: #282 · 0231 약 22분)을 test 가 GitHub Actions 기록에서 읽음 (가정)
 
 ## 완료 기준

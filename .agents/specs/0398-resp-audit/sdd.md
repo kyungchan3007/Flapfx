@@ -1,5 +1,11 @@
 # SDD: 반응형 전수 점검 · 여백 · 정렬
 
+> 요구사항: [prd.md](prd.md)
+
+## 접근
+- 먼저 점검 spec 으로 페이지 · 폭 · 항목 목록을 만들고, builder 가 목록이 0 이 될 때까지 고침
+- 0 이 되면 점검 spec 을 실패 기준으로 굳혀 다음에도 돌게 함
+
 ## 점검 (test · e2e 로 남김)
 - 새 spec apps/web/e2e/resp-audit.spec.ts(+ .agents/e2e-map.json): 페이지 / (블프 장 · 기본 장 · 고르기 전후) · /currencies · /currencies/USD · /currencies/JPY · /prices · /prices/JPN · /prices/VNM · /prices/FRA · /prices/MAC · /flights · /calc · /about · 404 × 320~1600 20px + 넓은 글꼴.
 - 항목: a 가로 스크롤 · 화면 밖 · 글자 넘침 · 겹침 / b 같은 줄 두 칸 이상(높이 200 넘는 것) 아래 끝 차이 > 24 / c 899 이하 주요 덩어리 좌우 여백 차 > 2 / d 구역(section · hero · 카드) 안 마지막 내용 아래 ~ 구역 아래 끝 빈 공간 > 25% 또는 160px / e 동적 변화 전후 높이 · 아래 구역 위치.
@@ -18,3 +24,19 @@
 - builder: apps/web/src/features/prices/country/** · apps/web/src/features/home/{blackfriday,hero,carousel,destinations,today 관련}/** · 점검에서 나온 페이지의 css · tsx(이유는 trace 에)
 - test: apps/web/e2e/resp-audit.spec.ts(새로) · .agents/e2e-map.json · 기존 spec 중 배치 바뀌어 깨지는 것
 - .agents/specs/0398-resp-audit/** · .agents/orchestration/TASKS.md
+
+## 위험
+- 점검 기준이 넓어 검사 오류(움직이는 중 · 폭 바꾼 직후 · 숨김 글자)가 실제 문제처럼 잡힘
+- 공통 부품(OutlineLink) 변경이 쓰는 모든 화면에 퍼짐
+- 고치는 과정에서 기존 모션이 빠질 위험(모션은 추가만 원칙)
+
+## 검증 계획
+- resp-audit.spec.ts 를 실패 기준으로 전 페이지 · 320~1600px · 넓은 글꼴 통과
+- 문제 폭 캡처 비교 · 기존 spec 중 배치 변경으로 깨지는 것 갱신
+
+## 계획과 달라진 점
+- /prices 목록 첫 구역 80px 차이는 확정 디자인이라 점검 예외로 둠
+- builder 첫 커밋에서 빠진 0228 알약 → 카드 모션을 되살려 예약 자리 안에서 보이게 함
+- 점검 기준 조정: 글 왼쪽 정렬 허용 · aria-hidden 전광판 글자도 내용으로 봄 · 폭마다 새로 열고 글꼴 준비 뒤 비교
+- 추가로 고친 곳: 항공권 hero 두 칸 · 직구 입력 1024 미만 한 칸 · 칩 두 줄 · OutlineLink 640 미만 꽉 · 통화 목록 이름 truncate 등
+- 글꼴 도착 전 첫 그림에서 제목 줄 수가 바뀌어 높이가 한 번 변하는 문제는 고치지 않음(대안마다 부작용)

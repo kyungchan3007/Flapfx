@@ -4,7 +4,7 @@
 
 | 순서 | 단계 | 한 일 | 판단 · 이유 |
 | --- | --- | --- | --- |
-| 1 | 확인 | Cloudflare "Pages 만들기" 에서 저장소가 tripfx 에 "사용 중" 이라 고를 수 없음 · "Workers 만들기" 에서는 고를 수 있음 | 같은 저장소로 새로 시작하려면 Workers 뿐 → 사용자가 "Workers 로 새로" 선택 |
+| 1 | 확인 | Cloudflare "Pages 만들기" 에서 저장소가 tripfx 에 "사용 중" 이라 고를 수 없음 · "Workers 만들기" 에서는 고를 수 있음 | 같은 저장소로 새로 시작하려면 Workers 뿐 → 사용자 결정: Workers 로 새로 |
 | 2 | 조사 | 지금 사이트의 Pages 전용 부분: `functions/_middleware.ts`(방문 집계) · `functions/bff/[[path]].ts`(API 프록시) · `public/_routes.json` · 맨 위 `wrangler.jsonc`(pages_build_output_dir) · `mustHave`(CF_PAGES) | 이 넷만 Worker 로 옮기면 화면 코드는 그대로 |
 | 3 | 설계 | 진입점 `apps/web/worker/index.ts` 가 기존 `proxy.ts` · `track-visit.ts` 를 그대로 부름 · `run_worker_first` 는 `_routes.json` 목록 그대로 | 로직은 이미 테스트가 있음 → 진입점은 나눔만 · 이미지 · 스크립트는 Worker 를 안 지나게 해 요청 수 유지 (Cloudflare 문서: run_worker_first 는 배열 · glob 지원) |
 | 4 | 설계 | 설정은 `apps/web/wrangler.jsonc` · 배포 명령에 `--config` | 맨 위 `wrangler.jsonc` 는 Pages 설정이라 기본 `wrangler deploy` 가 읽으면 실패 · 전환 중 옛 Pages 를 멈추지 않으려고 남김 |

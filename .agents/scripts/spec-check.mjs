@@ -1,12 +1,12 @@
-// 작업 기록 검사 — 작업 브랜치면 request.md(원문) + Quick: plan.md / Full: prd · sdd · trace 가 채워져 있어야 한다
+// 작업 기록 검사 — 작업 브랜치면 Quick: prd · sdd / Full: prd · sdd · trace 가 채워져 있어야 한다
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { ROOT, currentSpec } from "./lib.mjs";
 import { loopMode } from "./loop-mode.mjs";
 
-/** Quick Loop 는 plan.md, Full Loop 는 prd · sdd · trace (trace 는 작업하며 채움) */
-export function requiredDocs(has, mode = has("prd.md") || has("sdd.md") ? "full" : "quick") {
-  return mode === "full" ? ["prd.md", "sdd.md", "trace.md"] : ["plan.md"];
+/** 모든 작업은 prd · sdd, Full Loop 는 trace 도 (trace 는 작업하며 채움) */
+export function requiredDocs(has, mode = loopMode({ env: "", has })) {
+  return mode === "full" ? ["prd.md", "sdd.md", "trace.md"] : ["prd.md", "sdd.md"];
 }
 
 /** 템플릿 그대로인가: 주석 · 제목 · 인용 안내 · 빈 불릿 · 표 머리줄(머리 + 구분선)을 빼고 남는 게 없으면 빈 것 */
@@ -27,8 +27,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (!spec.dir) problems.push(`.agents/specs/${spec.id}-*/ 폴더가 없습니다 (npm run spec:new -- 이름)`);
   else {
     const has = (f) => existsSync(join(ROOT, spec.dir, f));
-    const required = ["request.md", ...requiredDocs(has, loopMode({ has }))];
-    for (const f of required) {
+    for (const f of requiredDocs(has, loopMode({ has }))) {
       if (!has(f)) problems.push(`${spec.dir}/${f} 없음`);
       else if (emptyTemplate(readFileSync(join(ROOT, spec.dir, f), "utf8"))) problems.push(`${spec.dir}/${f} 가 비어 있습니다`);
     }

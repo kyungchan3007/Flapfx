@@ -1,16 +1,16 @@
-# SDD — 어떻게
+# SDD: 어떻게
 
 > 요구사항: [prd.md](prd.md)
 
 ## 접근
-- **API:** `apps/api/src/features/signal` 의 `signalsByCurrency` 가 이미 통화마다 90일 창의 `range{min,max}` 를 계산한다. 전체 응답(`SignalList.signals[]`)에 `max`(1 외화당 원 · 선택 · 옛 응답 호환)를 더한다 — 0228 의 `median` 과 같은 방식. D1 쿼리는 그대로(읽는 줄 수 변화 없음).
+- **API:** `apps/api/src/features/signal` 의 `signalsByCurrency` 가 이미 통화마다 90일 창의 `range{min,max}` 를 계산한다. 전체 응답(`SignalList.signals[]`)에 `max`(1 외화당 원 · 선택 · 옛 응답 호환)를 더한다: 0228 의 `median` 과 같은 방식. D1 쿼리는 그대로(읽는 줄 수 변화 없음).
 - **계약:** `packages/shared/src/contracts/signal.ts` 의 SignalList 항목에 `max: z.number().nullable().optional()`.
-- **웹:** `features/currencies/lib` 에 순수 함수 — `dropFromHigh(latest, max)` → 숫자 · "최고" · null, 표 줄 만들기 · 내린 순 정렬 · 두 단 나누기. `components/currency-list.tsx`(또는 browse-layout) 를 표로. 데이터는 지금처럼 browse-layout 이 받는 `signals` · `latest` 를 그대로 쓴다(상세 22장도 같은 응답 · 추가 요청 없음).
+- **웹:** `features/currencies/lib` 에 순수 함수: `dropFromHigh(latest, max)` → 숫자 · "최고" · null, 표 줄 만들기 · 내린 순 정렬 · 두 단 나누기. `components/currency-list.tsx`(또는 browse-layout) 를 표로. 데이터는 지금처럼 browse-layout 이 받는 `signals` · `latest` 를 그대로 쓴다(상세 22장도 같은 응답 · 추가 요청 없음).
 - **단위:** 오늘 환율은 `latest.rates` 의 고시 값(엔 100 등 단위 그대로 표기) · 내린 폭 계산은 1 외화당 원(latest.value 와 max 모두 같은 단위)이라 단위와 무관.
 
 ## 대안 · 트레이드오프
-- 통화마다 `/fx/{c}/history?days=90` 22번(시안 방식) — 목록 + 상세 23 페이지 × 22 = 빌드당 약 500 요청 · 수만 줄 추가 읽기. D1 한도 위험으로 고르지 않음.
-- 웹에서 상세용으로 받는 365일 기록에서 계산 — 목록 페이지에는 기록이 없어 불가.
+- 통화마다 `/fx/{c}/history?days=90` 22번(시안 방식): 목록 + 상세 23 페이지 × 22 = 빌드당 약 500 요청 · 수만 줄 추가 읽기. D1 한도 위험으로 고르지 않음.
+- 웹에서 상세용으로 받는 365일 기록에서 계산: 목록 페이지에는 기록이 없어 불가.
 
 ## 파일 계획
 - packages/shared/src/contracts/signal.ts
@@ -33,3 +33,6 @@
 - CI gate(평소 PR)
 
 ## 계획과 달라진 점
+- 쓰지 않게 된 currency-list.tsx 삭제(파일 계획의 features/currencies 범위 안)
+- 표에서만 판정 핀을 빼고 상세 본문의 판정 근거는 유지
+- 위치를 재는 e2e 두 곳이 페이드 업 도중 값을 읽어 흔들림: 한 번에 읽고 최종 배치를 기다리게 수정

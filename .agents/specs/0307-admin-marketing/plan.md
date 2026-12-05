@@ -1,6 +1,6 @@
 # 계획 (Quick)
 
-> 요청 원문: [request.md](request.md)
+> 작업 의도: [prd.md](prd.md) · [sdd.md](sdd.md)
 
 ## 목표
 - 어드민에 네 번째 화면 "알리기"(/marketing) 틀을 만든다. 알리기는 Meta(인스타그램 · 페이스북) 광고로 한다(사용자).

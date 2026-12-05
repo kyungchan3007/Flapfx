@@ -1,0 +1,11 @@
+[
+  {"file": "apps/web/src/app/opengraph-image.tsx", "reason": "공유 미리보기 이미지 생성기는 CSS 토큰을 못 읽음 (색을 값으로 적음)"},
+  {"file": "apps/web/src/app/manifest.ts", "reason": "웹 앱 매니페스트의 색은 값이어야 함 (CSS 토큰을 못 읽음)"},
+  {"file": "apps/web/src/app/layout.tsx", "reason": "휴대폰 주소창 색(viewport.themeColor)은 값이어야 함 (CSS 토큰을 못 읽음)"},
+  {"file": "apps/admin/src/app/layout.tsx", "reason": "휴대폰 주소창 색(viewport.themeColor)은 값이어야 함 (CSS 토큰을 못 읽음)"},
+  {"file": "apps/admin/src/shared/ui/admin-colors.css", "reason": "어드민 색 값을 정의하는 곳"},
+  {"file": "apps/web/src/features/flights/window/window-scene.ts", "reason": "일러스트 그림 색: 비행기 창밖 풍경을 canvas 에 그림 (CSS 토큰을 못 읽음)"},
+  {"file": "apps/web/src/features/flights/window/window-art-colors.ts", "reason": "일러스트 그림 색: 비행기 창틀 · 덧문 · 유리 반사 그림"},
+  {"file": "apps/web/src/features/home/dec-sea/sea.css", "selector": ".sc-art", "reason": "일러스트 그림 색: 도시 엽서의 바다 풍경 그림"},
+  {"file": "apps/web/src/features/home/blackfriday/bf-hero.css", "selector": ".bf-paper", "reason": "영수증 종이 음영 · 톱니 끝 가리개(mask 의 #000 은 보이는 색이 아님)"}
+]

@@ -6,12 +6,12 @@
 - 사이트(Pages)는 이미 GitHub 연결로 머지마다 자동 배포
 
 ## 애매한 곳
-- 자동 배포 (확인됨: "CI할때자동으로 배포될수 있게 해야지")
+- 자동 배포 (확인됨: 사용자 결정 · CI 때 자동 배포)
 - 외부 GitHub Action(cloudflare/wrangler-action) 대신 저장소의 wrangler 를 `npx` 로 — 버전이 lock 파일에 고정 · 남의 코드를 덜 씀 (가정)
 - 비밀값 3개는 사람이 GitHub 저장소 Secrets 에: `CLOUDFLARE_API_TOKEN` · `CLOUDFLARE_ACCOUNT_ID` · `PAGES_DEPLOY_HOOK` — 없으면 배포 단계는 "건너뜀"으로 끝남 (실패 아님) (가정)
 - API 배포는 main 의 게이트가 통과한 뒤 (`workflow_run`) (가정)
 - 재빌드 시각 평일 03:30 UTC — GitHub 예약 실행은 몇 분 늦을 수 있음 (가정)
-- 보호 파일(.github/workflows/**) 승인: 에이전트 (확인됨: "라벨도 네가 붙여")
+- 보호 파일(.github/workflows/**) 승인: 에이전트 (확인됨: 사용자 결정 · 라벨은 에이전트가 붙임)
 
 ## 파일 계획
 - .github/workflows/deploy-api.yml

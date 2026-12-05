@@ -13,7 +13,7 @@
 
 ## 파일 계획
 - scripts/e2e.mjs — `E2E_APPS` 환경 변수(쉼표로 나눈 앱 이름 · 없으면 web,admin 둘 다)로 돌릴 앱을 고름
-- .agents/checks.sh — CI PR 대상이 main 이면 `E2E_APPS=web` (보호 파일 · 사용자 원문 "지금 나눠")
+- .agents/checks.sh: CI PR 대상이 main 이면 `E2E_APPS=web` (보호 파일 · 사용자 결정 · 바로 나눔)
 - .github/workflows/admin-e2e.yml — 새 워크플로: admin push · 수동 실행 때 어드민 빌드 + 어드민 e2e (보호 파일 · 같은 원문)
 - .agents/scripts/harness.test.mjs — checks.sh 가 main 대상에서 운영 e2e 만 고르는지 확인 (보호 파일 · 같은 원문)
 - .agents/orchestration/team.md · .agents/orchestration/verdict.md — "전체 e2e 는 main PR" 문장에 "운영만 · 어드민은 admin push" 를 더함

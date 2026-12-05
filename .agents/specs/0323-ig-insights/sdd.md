@@ -1,4 +1,4 @@
-# SDD — 어떻게
+# SDD: 어떻게
 
 > 요구사항: [prd.md](prd.md)
 
@@ -14,7 +14,7 @@
 - C) (고름) GitHub 예약 워크플로: gsc-sync 와 같은 구조 · 토큰은 Secrets · 없으면 건너뜀.
 
 ## 파일 계획 (lead 확정 · 2026-11-23)
-- 보호 파일 — 사용자 승인("시작하면될거 같아" · PR 에 harness-approved 라벨은 사용자가 닮)
+- 보호 파일: 사용자 승인(PR 에 harness-approved 라벨은 사용자가 닮)
   - apps/api/src/db/schema.ts (ig_media · ig_media_insights · ig_account_insights 표 추가 · 기존 표 변경 없음) (builder)
   - .github/workflows/ig-insights.yml (새로 · gsc-sync.yml 과 같은 모양 · IG_ACCESS_TOKEN 없으면 건너뜀) (builder)
   - GitHub Secrets 등록 끝(11-23 사용자): IG_USER_ID · IG_ACCESS_TOKEN 두 개만 씀 (IG_APP_SECRET 은 성과 읽기에 필요 없음 · 쓰지 않음)
@@ -25,7 +25,7 @@
 - apps/admin/src/features/marketing/** (알리기 탭에 성과 표) (builder)
 - 위 옆 *.test.ts · apps/admin/e2e/** · .agents/e2e-map.json (test)
 - docs/geo-measurement.md 인스타 성과 절 (builder)
-- 운영 사이트(apps/web)는 바꾸지 않음 — 어드민에만 (사용자 원문)
+- 운영 사이트(apps/web)는 바꾸지 않음: 어드민에만 (사용자 결정)
 
 ## 어드민 표시 (lead 결정)
 - 알리기 탭 위쪽: 계정 지표 최근 하루 값(도달 · 조회 · 프로필 방문 · 웹사이트 클릭 · 반응한 계정)과 받은 날짜
@@ -33,11 +33,10 @@
 - 받지 못한 값은 빈 칸(0 으로 채우지 않음) · 그래프는 자료가 쌓인 뒤 따로
 
 ## 계획 밖 변경 이유
-- apps/api/drizzle/migrations/0012_ig_insights.sql · meta/0012_snapshot.json · meta/_journal.json — 보호 목록(apps/api/drizzle/migrations/**) 패턴. 새 파일 추가와 drizzle-kit 이 고치는 meta 만 · 기존 마이그레이션 수정 없음. 사용자가 승인한 스키마 변경("시작하면될거 같아")에 딸린 것으로 봄 · PR 라벨 때 함께 알림
-- packages/shared/package.json(exports ./ig) · packages/shared/src/client/api.ts(api.ig) — 계약을 앱에 노출하고 브라우저가 받는 함수 한 줄
-- apps/admin/worker/bff-routes.ts — 어드민 BFF 경로표에 /ig 한 줄(geo 와 같은 300초) · 없으면 /bff/ig 가 막힘
-- README.md — "자동으로 도는 일" 목록에 ig-insights.yml 한 줄 (워크플로 이름이 README 에 모두 나와야 함 · apps/web/src/checks/actions-names.test.ts)
-- (구현 때 채움)
+- apps/api/drizzle/migrations/0012_ig_insights.sql · meta/0012_snapshot.json · meta/_journal.json: 보호 목록(apps/api/drizzle/migrations/**) 패턴. 새 파일 추가와 drizzle-kit 이 고치는 meta 만 · 기존 마이그레이션 수정 없음. 사용자가 승인한 스키마 변경에 딸린 것으로 봄 · PR 라벨 때 함께 알림
+- packages/shared/package.json(exports ./ig) · packages/shared/src/client/api.ts(api.ig): 계약을 앱에 노출하고 브라우저가 받는 함수 한 줄
+- apps/admin/worker/bff-routes.ts: 어드민 BFF 경로표에 /ig 한 줄(geo 와 같은 300초) · 없으면 /bff/ig 가 막힘
+- README.md: "자동으로 도는 일" 목록에 ig-insights.yml 한 줄 (워크플로 이름이 README 에 모두 나와야 함 · apps/web/src/checks/actions-names.test.ts)
 
 ## 위험
 - 게시물 지표 정의가 바뀌거나 일부 지표가 계정 크기(팔로워 100 미만 등)에 따라 막힐 수 있음 → 오류는 빈 값으로 두고 요약에 남김.
@@ -50,4 +49,5 @@
 - 실제 호출: 읽기 전용 1회(값은 받은 대로 · 지금은 0).
 
 ## 계획과 달라진 점
-- (끝나고 채움)
+- 계획 밖 변경은 위 "계획 밖 변경 이유" 절
+- 이후 작업 0324 에서 인스타 성과를 알리기 탭에서 별도 화면(/instagram)으로 옮김

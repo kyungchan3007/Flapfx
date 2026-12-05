@@ -1,11 +1,10 @@
 # 작업서 — 스크롤할 때 제목 · 글 · 카드가 페이드 업으로 나타남 (2026-11-21 밤 · claude-desktop → lead)
 
-앞 작업서들(unslop-fix-four · two · pass)에 이은 한 건입니다. 디자인 PR. 파일 수를 보고 Quick 으로 될지 lead 가 판단합니다. 이 파일의 "사용자 원문"을 request.md 에 그대로 고정합니다.
+앞 작업서들(unslop-fix-four · two · pass)에 이은 한 건입니다. 디자인 PR. 파일 수를 보고 Quick 으로 될지 lead 가 판단합니다. 요청 원문은 request.md 에 고정합니다.
 
-## 사용자 원문 (2026-11-21)
-- "그리고 우리 스크롤 할때 생기는 데이터들이나 카드 디자인들있잖아"
-- "타이틀이나 텍스트들을 블러드인으로 할지 아니면 페이드 업으로 할지 고민이야 이거 시안좀 만들어줘"
-- (시안 27번을 본 뒤) "응 27번은 B안으로 해주고"
+## 사용자 결정 (2026-11-21)
+- 스크롤 때 나타나는 제목 · 글 · 카드의 블러 인과 페이드 업 중 고를 시안 요청
+- 시안 27번 B안
 
 ## 사용자가 본 시안
 https://claude.ai/artifact/GAnADK4dzB2xYAiJ5F7x6F 의 27번 B안(페이드 업). 값은 `.tmp/unslop-1121/mock/out3/index.html` 의 `@keyframes fade-up` 과 `run()` 에 있습니다.
@@ -27,4 +26,4 @@ https://claude.ai/artifact/GAnADK4dzB2xYAiJ5F7x6F 의 27번 B안(페이드 업).
 - 머리 제목 밑줄의 움직임(시안 28번) — 사용자가 아직 정하지 않았습니다. 이 작업에 넣지 않습니다.
 
 ## 끝나면
-- PR 은 develop 으로. gate 가 통과하면 claude-desktop 에게 PR 번호만 알려 주십시오. 머지는 사용자가 "머지해"라고 한 뒤에 합니다.
+- PR 은 develop 으로. gate 가 통과하면 claude-desktop 에게 PR 번호만 알려 주십시오. 머지는 사용자 승인 뒤에 합니다.

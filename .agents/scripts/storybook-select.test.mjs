@@ -1,0 +1,62 @@
+// 작업 0455 PR 3 — gate 부품 검증: 바뀐 파일로 스토리북 층 고르기 (R12 · R13)
+import { test } from "node:test";
+import assert from "node:assert/strict";
+import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
+import { fileURLToPath } from "node:url";
+import { needsStoryCheck, selectLayers } from "./storybook-select.mjs";
+import { isQuietPath } from "./quiet-paths.mjs";
+
+const REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
+const ALL = ["ui", "web", "admin"];
+
+test("R12 층 표: 부품 폴더 → 그 층", () => {
+  assert.deepEqual(selectLayers(["packages/ui/src/components/form/button.tsx"]), ["ui"]);
+  assert.deepEqual(selectLayers(["packages/ui/src/styles/tokens.css"]), ["ui"]);
+  assert.deepEqual(selectLayers(["apps/web/src/shared/nav/site-nav.tsx"]), ["web"]);
+  assert.deepEqual(selectLayers(["apps/admin/src/shared/ui/panel/panel.tsx"]), ["admin"]);
+  for (const layer of ALL) assert.deepEqual(selectLayers([`storybook/${layer}/stories/a/b.stories.tsx`]), [layer], layer);
+});
+
+test("R12 테마 · 글꼴 파일도 그 층을 검사 (lead 결정)", () => {
+  assert.deepEqual(selectLayers(["apps/web/src/app/globals.css"]), ["web"]);
+  assert.deepEqual(selectLayers(["apps/web/src/app/pretendard.css"]), ["ui", "web"]);
+  assert.deepEqual(selectLayers(["apps/web/public/fonts/a.woff2"]), ["ui", "web"]);
+  assert.deepEqual(selectLayers(["apps/admin/src/app/globals.css"]), ["admin"]);
+  assert.deepEqual(selectLayers(["apps/web/src/app/layout.tsx", "apps/admin/src/app/page.tsx", "apps/web/public/og.png"]), []);
+});
+
+test("R12 storybook/ 공통 설정 · 설치 → 셋 다", () => {
+  for (const f of ["storybook/package.json", "storybook/package-lock.json", "storybook/vitest.config.ts", "storybook/tsconfig.json"]) assert.deepEqual(selectLayers([f]), ALL, f);
+});
+
+test("R12 여러 층 → 겹침 없이 ui · web · admin 순서", () => {
+  assert.deepEqual(selectLayers(["apps/admin/src/shared/ui/bars/bars.tsx", "packages/ui/src/lib/a.ts", "packages/ui/src/lib/b.ts"]), ["ui", "admin"]);
+});
+
+test("R12 해당 없음 → 없음 (이름이 비슷한 폴더 · 앱의 다른 곳 포함)", () => {
+  assert.deepEqual(selectLayers([]), []);
+  assert.deepEqual(selectLayers(["apps/web/src/features/prices/a.tsx", "apps/web/src/shared-other/a.ts", "apps/admin/src/shared/search/match.ts", "packages/uix/a.ts", "storybooks/a.ts", ".agents/scripts/x.mjs", "docs/architecture.md"]), []);
+});
+
+test("R12 · R13 develop 대상 PR 에서만 — main 대상 · push · 로컬은 건너뜀", () => {
+  assert.equal(needsStoryCheck({ GITHUB_BASE_REF: "develop" }), true);
+  assert.equal(needsStoryCheck({ GITHUB_BASE_REF: "main" }), false);
+  assert.equal(needsStoryCheck({ GITHUB_BASE_REF: "" }), false);
+  assert.equal(needsStoryCheck({}), false);
+});
+
+test("R13 storybook/ 는 운영 e2e 불필요 경로 · 폴더 경계까지", () => {
+  assert.equal(isQuietPath("storybook/ui/stories/a.stories.tsx"), true);
+  assert.equal(isQuietPath("storybook/package-lock.json"), true);
+  assert.equal(isQuietPath("storybooks/a.ts"), false);
+  assert.equal(isQuietPath("apps/web/src/storybook/a.ts"), false);
+});
+
+test("R12 gate 에 부품 검증 단계 · 루트 storybook:test 명령 · 해당 없으면 한 줄", () => {
+  const checks = readFileSync(join(REPO, ".agents/checks.sh"), "utf8");
+  assert.match(checks, /storybook-select\.mjs/);
+  assert.match(checks, /부품 검증/);
+  assert.match(checks + readFileSync(join(REPO, ".agents/scripts/storybook-select.mjs"), "utf8"), /부품 검증 없음/);
+  assert.ok(JSON.parse(readFileSync(join(REPO, "package.json"), "utf8")).scripts["storybook:test"]);
+});

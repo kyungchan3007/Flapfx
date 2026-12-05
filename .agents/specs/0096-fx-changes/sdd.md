@@ -1,4 +1,4 @@
-# SDD — 어떻게
+# SDD: 어떻게
 
 > 요구사항: [prd.md](prd.md)
 
@@ -6,7 +6,7 @@
 - 계약: `@hav/shared/fx` FxChangesQuery(days 7 ~ 400 · 기본 30) · FxChanges
 - API: `features/fx/changes.ts` changesOf (순수) · store `ratesSince` (기본 키 앞부분 날짜로 그 기간만) · 라우트 `/fx/changes` + cached()
 - 화면: `api.changes(30)` · 홈 통화 칸에 변화율 · 칸 전체를 상세 링크로
-- PR 두 개: ① API (배포 먼저) ② 화면 — 한 번에 머지하면 Pages 빌드가 API 배포보다 먼저 돌아 새 경로가 없을 수 있음
+- PR 두 개: ① API (배포 먼저) ② 화면: 한 번에 머지하면 Pages 빌드가 API 배포보다 먼저 돌아 새 경로가 없을 수 있음
 
 ## 대안 · 트레이드오프
 - 홈 빌드에서 통화마다 history 22번 → 요청 · D1 읽기가 많아 뺌

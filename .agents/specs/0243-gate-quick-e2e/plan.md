@@ -1,7 +1,7 @@
 # 계획 — 작업 0243 · 게이트: Quick PR 도 CI e2e · 작업 기록 검사 먼저 · 라벨 이벤트는 harness-approved 만 (Quick · 보호 파일)
 
 ## 무엇을 · 왜
-1. **Quick PR 도 CI 에서 build + test:e2e** — 지금은 Full 일 때만. 사용자 "퀵에서도 PR 에서도 e2e 를 돌리는게 맞지".
+1. **Quick PR 도 CI 에서 build + test:e2e**: 지금은 Full 일 때만. 사용자 결정: Quick PR 에서도 e2e.
    - CI(PR) 에서만: 바뀐 파일(origin/main 기준)이 화면에 영향 없는 것 **뿐**이면 건너뜀 — `.agents/**` · `docs/**` · `*.md` · `apps/api/data/**`. 그 밖이 하나라도 있으면 Quick 이어도 돌림.
    - 로컬 실행은 지금 그대로(Quick 은 typecheck · lint · test) — B-1 로컬 규칙 유지.
    - 판정 함수는 순수 함수로 분리(`.agents/scripts/e2e-needed.mjs` · 바뀐 파일 목록 → 참/거짓)해 harness.test.mjs 로 고정.

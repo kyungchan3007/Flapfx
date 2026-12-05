@@ -5,7 +5,7 @@
 - 바뀌는 곳: lead(builder 큐 · test 큐로 나눠 넣고 순서 조율 · 단계별 커밋 원칙 유지) · builder(구현만 · 테스트 실행 안 함 · 끝나면 커밋 · 푸시 · 보고) · test(테스트 일 전부 — 테스트 먼저 커밋 · 단위 · e2e · 게이트 · 미리보기 1280 · 390 확인 · 시안 비교 캡처)
 
 ## 애매한 곳
-- 보호 파일(team.md) — 사용자 승인 받음(확인됨: '넣어'). PR 에 harness-approved 라벨은 사용자가 직접 담. ALLOW_PROTECTED 로 게이트를 넘기지 않음
+- 보호 파일(team.md): 사용자 승인 받음(확인됨). PR 에 harness-approved 라벨은 사용자가 직접 담. ALLOW_PROTECTED 로 게이트를 넘기지 않음
 - 작업 보드(TASKS.md)도 보호 파일이라 이번에는 줄을 더하지 않음(가정 · 승인 범위는 team.md 하나)
 
 ## 파일 계획

@@ -48,9 +48,16 @@ echo "🔁 루프: $MODE"
 
 # 1) 작업 기록 · 보호 파일 — 프로젝트 검사보다 먼저 (작업 0243)
 #    작업 기록이 실패하면 긴 단계(build · test:e2e)는 돌리지 않고 바로 FAIL — 문서가 비어 18분을 버린 일(0241)을 막음
-run "작업 기록 ($MODE)" env LOOP="$MODE" node .agents/scripts/spec-check.mjs
+#    main 대상 PR(골라 올리기 · 작업 0425)은 develop 에만 있는 작업 기록(.agents/specs/NNNN)이 없는 반영용 브랜치라 이 검사를 건너뜀
+if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ "${GITHUB_BASE_REF:-}" = "main" ]; then
+  echo ""; echo "▶ 작업 기록 — 건너뜀 (main 대상 PR 은 작업 기록이 develop 에만 있음 · 작업 0425)"
+else
+  run "작업 기록 ($MODE)" env LOOP="$MODE" node .agents/scripts/spec-check.mjs
+fi
 spec_fail=$fail
 run "보호 파일" node .agents/scripts/protected-check.mjs
+# 보호 파일 실패(사람 승인 없음)도 긴 단계를 건너뜀 — 라벨 없는 Dependabot PR 이 실패가 정해진 채 전체 e2e 를 41분씩 돈 일(12-02 · 작업 0422)
+pre_fail=$fail
 
 # 2) 프로젝트 검사 — package.json 에 있는 것만 (없으면 건너뜀). 다른 언어면 여기에 명령 추가
 #    Quick: typecheck · lint · test   /   Full: + build · test:e2e
@@ -87,9 +94,9 @@ if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ 
     fi
   else
     E2E_MODE=$(SEL="$SEL" node -e 'process.stdout.write(JSON.parse(process.env.SEL).mode)')
-    SEL="$SEL" node -e 'const r = JSON.parse(process.env.SEL); if (r.warn) console.log("⚠️  " + r.warn);'
+    SEL="$SEL" node -e 'const r = JSON.parse(process.env.SEL); if (r.reason) console.log("🔎 " + r.reason); if (r.warn) console.log("⚠️  " + r.warn);'
     case "$E2E_MODE" in
-      none) echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — 문서 · 하네스 · 자료만 바뀌어 e2e 건너뜀" ;;
+      none) echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — 운영 결과물에 영향 없는 변경이라 e2e 건너뜀 (판정: dep-roles.json · lockfile-impact.mjs · 작업 0425)" ;;
       full)
         WITH_LONG=1
         if [ "$GITHUB_BASE_REF" = "main" ]; then
@@ -108,10 +115,11 @@ elif [ "$MODE" = "full" ]; then
   WITH_LONG=1
 elif [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ]; then
   if node --input-type=module -e '
-    import { changedFiles } from "./.agents/scripts/lib.mjs";
-    import { e2eNeeded } from "./.agents/scripts/e2e-needed.mjs";
-    process.exit(e2eNeeded(changedFiles()) ? 0 : 1);
-  '; then WITH_LONG=1; echo "🔁 CI PR — 화면에 영향 있는 변경이라 build · test:e2e 도 돎"; else echo "🔁 CI PR — 문서 · 하네스 · 자료만 바뀌어 e2e 건너뜀"; fi
+    import { decideFromGit } from "./.agents/scripts/e2e-needed.mjs";
+    const d = decideFromGit();
+    console.log("🔎 " + d.reason);
+    process.exit(d.needed ? 0 : 1);
+  '; then WITH_LONG=1; echo "🔁 CI PR — 운영 결과물에 영향 있는 변경이라 build · test:e2e 도 돎"; else echo "🔁 CI PR — 운영 결과물에 영향 없는 변경이라 e2e 건너뜀"; fi
 fi
 for s in $QUICK_SCRIPTS; do
   if has_script "$s"; then
@@ -125,8 +133,9 @@ for s in $QUICK_SCRIPTS; do
   fi
 done
 if [ "$WITH_LONG" = "1" ]; then
-  if [ "$spec_fail" -ne 0 ]; then
-    echo ""; echo "▶ build · test:e2e 건너뜀 — 작업 기록이 실패해 긴 단계를 돌리지 않음"
+  if [ "$pre_fail" -ne 0 ]; then
+    if [ "$spec_fail" -ne 0 ]; then why="작업 기록"; else why="보호 파일(사람 승인 없음)"; fi
+    echo ""; echo "▶ build · test:e2e 건너뜀 — ${why} 검사가 실패해 긴 단계를 돌리지 않음"
   else
     has_script build && run "프로젝트 build" npm run -s build
     # 루트 test:e2e 는 npm -w 를 한 번 더 거쳐서 인자 앞에 -- 가 두 번 필요
@@ -142,11 +151,25 @@ if [ "$WITH_LONG" = "1" ]; then
   fi
 fi
 
+# 부품 검증 (작업 0455 · #550) — develop 대상 PR 에서 바뀐 층의 스토리북만: 렌더 · play · 접근성 · 폭별 (크롬 하나)
+#   고르기가 실패하면 안전하게 셋 다 · storybook/ 은 따로 설치(npm ci) · 크롬이 없으면 여기서만 받음
+if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ -d storybook ]; then
+  LAYERS=$(node .agents/scripts/storybook-select.mjs) || LAYERS="ui web admin"
+  if [ -z "$LAYERS" ]; then
+    echo ""; echo "▶ 부품 검증 없음 — 바뀐 층 없음 (대상 develop 만)"
+  elif [ "$pre_fail" -ne 0 ]; then
+    echo ""; echo "▶ 부품 검증 건너뜀 — 작업 기록 · 보호 파일 검사가 실패해 긴 단계를 돌리지 않음"
+  else
+    run "부품 검증 ($LAYERS)" bash -c '(cd storybook && npm ci && npx playwright install --with-deps chromium) && node scripts/storybook.mjs test "$@"' _ $LAYERS
+  fi
+fi
+
 # 디자인 PR 판정 한 줄 (작업 0246)
 if [ "$DESIGN" = "1" ]; then echo ""; echo "디자인 PR: 예 · 디자인 테스트 실패 ${DESIGN_FAILS}개(막지 않음) — 목록은 docs/design-tests-pending.md 에 쌓기"; fi
 
 # 3) 하네스
-run "하네스 자체 테스트" env -u LOOP node --test .agents/scripts/harness.test.mjs
+[ -f .agents/scripts/structure-rules.mjs ] && run "코드 구조 규칙 (작업 0452)" node .agents/scripts/structure-rules.mjs
+run "하네스 자체 테스트" env -u LOOP node --test .agents/scripts/*.test.mjs
 run "작업 범위 (경고)" node .agents/scripts/scope-check.mjs
 run "변경 기록 (경고 · 작업 0313)" node .agents/scripts/changeset-check.mjs
 

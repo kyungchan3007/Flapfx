@@ -44,3 +44,6 @@
 - CI gate.
 
 ## 계획과 달라진 점
+- 새 마이그레이션 0015 등록을 위해 drizzle-kit 이 만든 meta/_journal.json 항목 · 0015_snapshot.json 추가(승인 범위 '새 파일 하나' 밖이라 PR 에 따로 표시)
+- 실행 기록의 연결 PR 이 대부분 비어, 실패 줄은 브랜치 이름 + 실행 링크로 표시(PR 을 찾으면 PR 링크)
+- 실시간 기록 줄을 없애며 쓰는 곳이 없어진 records/{record.ts,use-record-lines.ts,use-now.ts} 삭제

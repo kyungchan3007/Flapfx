@@ -10,7 +10,7 @@
   2. 새 값을 저장하면 Worker 가 Pages 배포 훅을 바로 부름 — GitHub 예약(rebuild-site)은 어제 · 오늘 몇 시간씩 늦었음 → 예비로만
      - 훅 주소는 비밀값 — deploy-api 가 GitHub Secrets 의 PAGES_DEPLOY_HOOK 을 Worker 에 넣음 (없을 때만 · 값은 로그에 안 나옴)
   3. deploy-api: apps/api · packages/shared · package-lock.json 이 안 바뀐 머지는 배포 건너뜀 (손으로 실행하면 항상 배포)
-- 보호 파일: wrangler.jsonc(crons) · deploy-api.yml — 사용자 지시 "알아서 진행 · 라벨도 니가" (2026-10-29 · 10-30)
+- 보호 파일: wrangler.jsonc(crons) · deploy-api.yml : 사용자 결정 · 알아서 진행 · 라벨은 에이전트 (2026-10-29 · 10-30)
 
 ## 애매한 곳
 - 다시 하는 시각 13:30 · 15:00 KST (가정 · 수출입은행은 11시 전후 고시)

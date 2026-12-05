@@ -9,7 +9,7 @@
   - 200 만 저장 · 캐시가 고장 나도(표 없음 등) 원래대로 DB 를 읽어 응답
 - 대상: /fx/latest · /fx/:c/history · /signal · /signal/:c · /prices/levels
   - /tasks 는 뺌 — 작업 기록이 수시로 바뀌고(막힘 +1 · GitHub 동기화) 줄 수가 작음
-- 보호 파일 (schema.ts · migrations · wrangler.jsonc) — 사용자가 "지금 해버려" 로 요청 (위 원문)
+- 보호 파일 (schema.ts · migrations · wrangler.jsonc) : 사용자 요청 · 바로 진행 (위 원문)
 
 ## 애매한 곳
 - 캐시 위치: Workers Cache API 는 workers.dev 주소에서 동작하지 않아 D1 표로 (가정)

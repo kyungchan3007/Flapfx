@@ -1,6 +1,6 @@
 # 계획 (Quick)
 
-> 요청 원문: [request.md](request.md)
+> 작업 의도: [prd.md](prd.md) · [sdd.md](sdd.md)
 
 ## 목표 (시안 Version 10 그대로 · 만드는 방식 /how)
 - 숫자 아래 세 칸: 데이터 흐름 · 상태 관리 · 에이전트 최적화 (구조 세 줄 · 근거 링크)

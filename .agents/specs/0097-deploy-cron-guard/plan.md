@@ -6,7 +6,7 @@
   - 0096: 04:19 UTC 배포 → 04:30 다시 수집 11분 전 (같은 위험)
 - `apps/api/scripts/cron-window.mjs` — wrangler.jsonc 의 crons 를 읽어 16분 안에 도는 예약이 있으면 그 시각 + 2분까지 남은 초
 - deploy-api: 마이그레이션 · 배포 전에 그만큼 sleep (최대 18분 정도)
-- 보호 파일 deploy-api.yml — 사용자 지시 "알아서 진행 · 라벨도 니가"
+- 보호 파일 deploy-api.yml : 사용자 결정 · 알아서 진행 · 라벨은 에이전트
 
 ## 애매한 곳
 - 16분: Cloudflare 예약 바뀜이 퍼지는 데 걸리는 시간 (최대 15분 안팎이라고 봄 · 가정)
