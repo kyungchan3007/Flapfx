@@ -1,27 +1,37 @@
 # PRD: 무엇을 · 왜
 
-> 작업 0482 첫 PR: 규칙 반영 (prd · sdd 필수)
+> 작업 0482 는 두 PR: 첫 PR #631 규칙 반영(머지됨) · 둘째 PR #630 git 정리 · 문서 보충
 
 ## 문제
-- 계획 · 설계가 request.md 에 묶여 있고 prd · sdd 가 없거나 비어 있는 작업이 많음
-- Quick 작업은 plan.md 만 남겨 무엇 · 왜 · 어떻게가 흩어짐
-- request.md 는 git 에서 빠질 예정이라 git 에 남는 작업 의도가 prd · sdd 뿐
+- 공개 저장소에 request.md 의 사용자 원문이 그대로 보임
+- 계획 · 설계가 request.md 에 묶여 prd · sdd 가 없거나 비어 있는 작업이 많음
+- 코드 주석 · 테스트 주석 · 작업 문서에 사용자 말 따옴표 인용이 남아 있음
+- 개발할 때만 쓰는 파일(인수인계 문서 · 작업 보드 · 시안 파일 · 미리보기 설정)도 git 에 올라가 있음
 
 ## 목표
-- 모든 작업(Quick · Full)에 lead 가 prd · sdd 를 자기 말로 빠짐없이 씀
-- AGENTS.md 규칙 2 · 작업 루프 표 · team.md lead 칸이 그 규칙을 설명
-- 템플릿 · 새 작업 도구가 Quick 에도 prd · sdd 를 만듦
-- 작업 기록 검사가 prd · sdd 없거나 비면 실패 · request.md 는 보지 않음
+- 첫 PR (#631 · 머지됨)
+  - 모든 작업(Quick · Full)에 lead 가 prd · sdd 를 자기 말로 빠짐없이 씀
+  - 템플릿 · 새 작업 도구 · 작업 기록 검사가 그 규칙을 지킴 · request.md 는 보지 않음
+- 둘째 PR (#630)
+  - request.md 를 git 에서 뺌 · 로컬 파일은 원문 그대로 남김
+  - 과거 작업 폴더 모두에 prd · sdd: request.md 에 묶여 있던 요구 · 계획 · 설계를 옮겨 씀
+  - 추적 파일의 사용자 말 인용을 사실 서술("사용자 결정")로
+  - HANDOFF.md · 작업 보드 · 작업 폴더 시안 파일 · .claude/launch.json 도 git 에서 빼 로컬로
+- 어드민 설명 글은 따로 어드민 PR
 
 ## 비목표
-- request.md 를 git 에서 빼기 · 사용자 말 인용 정리 · 과거 폴더 prd · sdd 보충 (뒤 PR #630)
+- git 역사 다시 쓰기 (사용자 결정으로 취소 · 과거 커밋에는 남음)
 - 규칙 문서에 request.md 쓰는 법 적기 (사용자 결정: request.md 는 claude-desktop 이 로컬에 씀)
+- 사용자 말이 아닌 따옴표(화면 문구 · 기대값 · 시안 이름 · 메뉴 이름)
 
 ## 애매한 곳
-- 템플릿 request.md: 이 PR 에서는 남김 (가정 · 뒤 PR 에서 정리)
-- Full 판정 기준: trace.md 유무 (가정 · prd · sdd 유무로 두면 모든 작업이 Full)
+- 템플릿 request.md 두 개: 추적 유지 (가정 · 하네스 테스트가 읽음 · new-spec 은 복사하지 않음)
+- 작업 보드 위치: 저장소 메인 폴더 .tmp/TASKS.md (가정 · 모든 작업 폴더에서 같은 경로)
+- 옛 작업 기록의 request.md 과정 설명: 그 시점 사실이라 남김 (가정)
 
 ## 완료 기준
-- [ ] PR 최신 커밋 gate 통과 (harness-approved 라벨 뒤)
-- [ ] 새 Quick 작업 폴더에 prd · sdd 생성
-- [ ] prd · sdd 없거나 비면 작업 기록 검사 실패 · request.md 없어도 통과
+- [ ] PR #630 최신 커밋 gate 통과 (harness-approved 라벨 뒤)
+- [ ] git ls-files 에 작업 request.md 없음 (템플릿 둘만) · 로컬 request.md 유지
+- [ ] 모든 작업 폴더에 prd · sdd
+- [ ] 추적 파일에 사용자 말 인용 없음
+- [ ] HANDOFF.md · TASKS.md · 시안 파일 · launch.json 추적 해제 · 로컬 파일 유지
