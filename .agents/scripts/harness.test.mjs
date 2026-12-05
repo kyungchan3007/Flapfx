@@ -1405,3 +1405,40 @@ test("0487 모르는 인자 · 모르는 단계 · 이름 없는 --step 은 아�
     }
   });
 });
+
+const needsJson = (results) => JSON.stringify(Object.fromEntries(Object.entries(results).map(([name, result]) => [name, { result, outputs: {} }])));
+
+test("0487 --gate: 성공 · 건너뜀만 있으면 통과 · 아무 검사도 다시 돌리지 않고 실패 표시가 없음", () => {
+  inSandbox(SRC, (sb) => {
+    for (const results of [{ prep: "success", test: "success" }, { prep: "success", "build-e2e": "skipped", storybook: "skipped" }]) {
+      const r = sb.run({ NEEDS: needsJson(results) }, ["--gate"]);
+      assert.equal(r.status, 0, r.out);
+      assert.deepEqual(r.calls, []);
+      assert.match(r.out, /결과: ✅ ALL PASS/);
+      assert.doesNotMatch(r.out, /❌/);
+      for (const [name, result] of Object.entries(results)) assert.ok(r.out.includes(`${name}: ${result}`), `${name} ${r.out}`);
+    }
+  });
+});
+
+test("0487 --gate: failure · cancelled 가 하나라도 있으면 FAIL · 어느 작업인지 표시", () => {
+  inSandbox(SRC, (sb) => {
+    for (const bad of ["failure", "cancelled"]) {
+      const r = sb.run({ NEEDS: needsJson({ prep: "success", test: bad, storybook: "skipped" }) }, ["--gate"]);
+      assert.equal(r.status, 1, r.out);
+      assert.ok(r.out.includes(`❌ test: ${bad}`), r.out);
+      assert.match(r.out, /결과: ❌ FAIL/);
+      assert.doesNotMatch(r.out, /ALL PASS/);
+    }
+  });
+});
+
+test("0487 --gate: 결과를 읽지 못하면(없음 · 빈 값 · 깨진 JSON · 작업 0개) 통과시키지 않음", () => {
+  inSandbox(SRC, (sb) => {
+    for (const env of [{}, { NEEDS: "" }, { NEEDS: "{ 깨진" }, { NEEDS: "{}" }, { NEEDS: "null" }]) {
+      const r = sb.run(env, ["--gate"]);
+      assert.equal(r.status, 1, `${JSON.stringify(env)} ${r.out}`);
+      assert.doesNotMatch(r.out, /ALL PASS/);
+    }
+  });
+});
