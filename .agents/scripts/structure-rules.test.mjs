@@ -14,6 +14,8 @@ const read = (p) => readFileSync(join(ROOT, p), "utf8");
 // main 에는 팀 문서(.agents/orchestration) · .claude 가 없음 → 그 파일을 읽는 검사는 건너뜀 (main 반영 2026-12-04 · 0427 · 스토리북 PR 4 와 같은 방식)
 const missing = (p) => (existsSync(join(ROOT, p)) ? false : `${p} 없음 (main)`);
 const require = createRequire(join(ROOT, "package.json"));
+// 어드민 브랜치에는 apps/web 이 없음 — 웹 파일을 읽는 검사만 건너뜀 (작업 0485)
+const NO_WEB = existsSync(join(ROOT, "apps/web")) ? false : "apps/web 없음 (어드민 브랜치)";
 
 test("R2 hooks 바로 아래 use-* 는 막고 도메인 폴더는 통과", () => {
   for (const p of ["apps/web/src/hooks/use-a.ts", "apps/admin/src/features/x/hooks/use-a.tsx", "packages/ui/src/hooks/use-b.ts"]) assert.ok(flatHook(p), p);
@@ -116,7 +118,7 @@ async function messages(workspace, file, code) {
 const HOOKS = ["useState", "useEffect", "useLayoutEffect", "useReducer", "useMemo", "useCallback", "useRef", "useSyncExternalStore", "useTransition", "useDeferredValue"];
 const WORKSPACES = ["apps/web", "apps/admin", "packages/ui"];
 
-test("R1 tsx 에서 React 기본 훅 · fetch 직접 호출은 오류 (한국어 안내)", async () => {
+test("R1 tsx 에서 React 기본 훅 · fetch 직접 호출은 오류 (한국어 안내)", { skip: NO_WEB }, async () => {
   for (const ws of WORKSPACES) {
     for (const call of [...HOOKS.flatMap((h) => [`${h}()`, `React.${h}()`]), 'fetch("/a")']) {
       const found = await messages(ws, "src/zz.tsx", `export function A() { ${call}; return <div />; }\n`);
@@ -127,7 +129,7 @@ test("R1 tsx 에서 React 기본 훅 · fetch 직접 호출은 오류 (한국어
   }
 });
 
-test("R1 커스텀 훅 · ts 파일 · 테스트 · stories 는 통과", async () => {
+test("R1 커스텀 훅 · ts 파일 · 테스트 · stories 는 통과", { skip: NO_WEB }, async () => {
   const bad = 'export function A() { useState(); return <div />; }\n';
   for (const ws of WORKSPACES) {
     assert.deepEqual(await messages(ws, "src/zz.tsx", "export function A() { useStateful(); useHomeSearch(); api.fetch(); prefetch(); return <div />; }\n"), [], ws);
