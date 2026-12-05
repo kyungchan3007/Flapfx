@@ -1,10 +1,10 @@
-# SDD — 어떻게
+# SDD: 어떻게
 
 > 요구사항: [prd.md](prd.md)
 
 ## 접근
 - **같은 Worker · 같은 빌드에 주소(host)만 하나 더.** `apps/web/wrangler.jsonc` routes 에 `admin.flapfx.com`(custom_domain)을 더하고, Worker 가 요청의 host 로 나눈다.
-  - `worker/host.ts` 의 `hostRoute(url)` — 순수 함수 · 결과: 넘기기(주소 · 상태) | robots(글) | admin 으로 제공 | 손대지 않음
+  - `worker/host.ts` 의 `hostRoute(url)`: 순수 함수 · 결과: 넘기기(주소 · 상태) | robots(글) | admin 으로 제공 | 손대지 않음
     - flapfx.com · www.flapfx.com + /log · /geo(하위 포함) → 301 `https://admin.flapfx.com{경로}{쿼리}`
     - admin.flapfx.com
       - `/robots.txt` → `User-agent: *` · `Disallow: /`
@@ -19,8 +19,8 @@
 - **AGENTS.md:** "만드는 중 페이지에 공개" → "어드민(admin.flapfx.com)의 작업실에 공개"(보호 파일 · 라벨).
 
 ## 대안 · 트레이드오프
-- 어드민을 별도 앱(apps/admin) · 별도 Worker 로 — 화면 · 부품 · BFF 를 나눠야 해서 이번 범위(옮기기만)에 비해 큼. 나중에 어드민 기능이 커지면 다시 본다.
-- run_worker_first 를 모든 주소로 — admin 주소의 /flights 같은 비목록 주소까지 넘길 수 있지만 모든 자산 요청이 Worker 를 지나 요청 수가 늘어난다(작업 0189 가 피한 것). 비목록 주소는 admin 주소에서도 그대로 열리지만 정식 주소(metadataBase)가 flapfx.com 이라 검색 중복은 없다.
+- 어드민을 별도 앱(apps/admin) · 별도 Worker 로: 화면 · 부품 · BFF 를 나눠야 해서 이번 범위(옮기기만)에 비해 큼. 나중에 어드민 기능이 커지면 다시 본다.
+- run_worker_first 를 모든 주소로: admin 주소의 /flights 같은 비목록 주소까지 넘길 수 있지만 모든 자산 요청이 Worker 를 지나 요청 수가 늘어난다(작업 0189 가 피한 것). 비목록 주소는 admin 주소에서도 그대로 열리지만 정식 주소(metadataBase)가 flapfx.com 이라 검색 중복은 없다.
 
 ## 파일 계획
 - apps/web/worker/host.ts (새) · apps/web/worker/index.ts · apps/web/worker/index.test.ts · apps/web/worker/host.test.ts (새)
@@ -28,7 +28,7 @@
 - apps/web/src/shared/site.ts · apps/web/src/shared/site-nav.tsx
 - apps/web/src/app/log/page.tsx · apps/web/src/app/geo/page.tsx
 - apps/web/src/features/about/lib/criteria.ts
-- apps/web/src/**/*.test.ts · apps/web/e2e/*.spec.ts — 메뉴 · 공개 페이지 · 링크를 고정한 테스트를 새 모습에 맞춤
+- apps/web/src/**/*.test.ts · apps/web/e2e/*.spec.ts: 메뉴 · 공개 페이지 · 링크를 고정한 테스트를 새 모습에 맞춤
 - AGENTS.md
 - docs/architecture.md (주소 한 줄)
 - .agents/specs/0302-admin-subdomain/**
@@ -45,3 +45,4 @@
 - 배포 뒤 admin.flapfx.com/log · /geo · flapfx.com/log 넘기기를 사용자가 확인
 
 ## 계획과 달라진 점
+- 기록 없음

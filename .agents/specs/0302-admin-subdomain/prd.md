@@ -1,6 +1,4 @@
-# PRD — 무엇을 · 왜
-
-> 요청 원문: [request.md](request.md)
+# PRD: 무엇을 · 왜
 
 ## 문제
 - 작업실(/log) · GEO 측정(/geo)은 운영자가 보는 화면인데 방문자 메뉴에 같은 무게로 있다(검수 공-18 · 메뉴 7개).
@@ -25,7 +23,18 @@
 | ADM-09 | 미리보기(workers.dev) · 로컬은 지금처럼 /log · /geo 가 열린다(넘기기 없음) | worker 단위 테스트 |
 | ADM-10 | admin 주소의 방문은 GEO 방문 기록(geo_hits)에 넣지 않는다 | worker 단위 테스트 |
 
-## 범위 밖
+## 비목표
 - 로그인 · 접근 제한(사용자: 주소만 숨기고 공개)
 - 새 어드민 기능(자료 상태 등)
 - 두 화면의 디자인 변경(다음 작업 · 시안 먼저)
+
+## 애매한 곳
+- 주소: 처음 거론된 다른 도메인은 네임서버 기록이 없어 admin.flapfx.com 으로 결정(사용자 결정)
+- 공개 범위: 로그인 없이 주소만 숨김(사용자 결정)
+- 보호 파일(apps/web/wrangler.jsonc · AGENTS.md) 변경: 사용자 결정 · harness-approved 라벨은 사용자가 닮
+- 사용자 결정: 팀에 넘기지 않고 claude-desktop 이 직접 구현
+
+## 완료 기준
+- ADM-01 ~ 10 단위 · e2e 통과
+- `bash .agents/checks.sh` PASS
+- 배포 뒤 admin.flapfx.com/log · /geo 열림 · flapfx.com/log 넘기기 확인(사용자)
