@@ -1,5 +1,5 @@
 // 작업 0173 추가 요청 — 밝은 화면 하나만 (어두운 화면 모드 "밤 포스터" 삭제) (소스 검사) (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-// 사용자 "난 하나만 있으면 되는데 피그마 시안대로 하나만 있으면 돼 두개 다 필요 없어" · 기기가 다크 모드여도 항상 하늘 종이(#EAF4F2)
+// 사용자 결정: 화면은 피그마 시안대로 하나만 · 기기가 다크 모드여도 항상 하늘 종이(#EAF4F2)
 //
 // builder 가 할 것 (prd L1~L3 · sdd '밝은 화면 하나만')
 //   packages/ui/src/tokens.css: @media (prefers-color-scheme: dark) 블록 삭제 · :root 에 color-scheme: light (tokens.test.ts · contrast.test.ts 가 검사)

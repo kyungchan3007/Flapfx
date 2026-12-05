@@ -1,5 +1,5 @@
 // 작업 0192 — 통화 검색 · 자동완성 계산 (순수 함수 · 테스트 먼저 · 구현 전에는 FAIL 이 정상)
-// 사용자: "통화 쪽에 검색기능도 있으면 좋을거 같아 검색기능 넣을때 자동완성 기능도 있으면 좋고"
+// 사용자 결정: 통화 검색 기능 · 자동완성 추가
 //
 // builder 가 만들 것: packages/shared/src/domain/currency-search.ts
 //   export type CurrencyHit = { code: string; matches: { country: string; city?: string }[] }

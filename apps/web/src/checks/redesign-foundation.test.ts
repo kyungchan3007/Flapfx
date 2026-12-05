@@ -136,11 +136,11 @@ describe("장식을 걷어 냄 (R9) — 등장 효과 · 오로라 글자 · 그
 
   it("공통 컴포넌트(packages/ui/src/components)에 그림자(shadow) · 그라데이션이 없음", () => {
     // 숫자 강조 부품(emph.tsx)의 형광펜 띠는 글자를 읽히게 · 돋보이게 하는 기능이라 그라데이션을 허용 (작업 0175) · 그림자는 안내판(flap-board.tsx · 작업 0177 "벽에 걸린 물건처럼")만 허용
-    // 그래프 2D(시안 F · 사용자 확정 "시안 그대로"): 그래프 부품(선 그래프 · 12달 막대 · 여행 물가 자)은 그라데이션 면 · 그림자가 시안의 핵심이라 허용 — SVG 의 linearGradient · feDropShadow (아래 GRAPH_PARTS)
+    // 그래프 2D(시안 F · 사용자 결정: 시안 그대로): 그래프 부품(선 그래프 · 12달 막대 · 여행 물가 자)은 그라데이션 면 · 그림자가 시안의 핵심이라 허용 — SVG 의 linearGradient · feDropShadow (아래 GRAPH_PARTS)
     // 0227: rolling-number.tsx 는 mask-image 가리개만 허용(위 코드) — 아래 두 줄 테스트가 그 예외를 확인
     const GRAPH_PARTS = ["line-chart.tsx", "month-bars.tsx", "ruler-chart.tsx"];
-    // 작업 0250 — 그림자 예외(사용자 결정): 여행지 고르기 팝업(pick-trip.tsx) "팝업 그림자는 사용해야지 안그러면 구분이 안되니까" · 국기 옅은 테두리(flag.tsx · 0249 · 18번 · 흰 바탕에서 흰 부분이 사라지지 않게)
-    // 작업 0370 — 그림자 예외(사용자 요청): 사이드바 · 바텀 시트(side-panel.tsx)의 본문과 구분되는 경계 그림자 ("이거 경계 이거 구분해") · 요청 원문 .agents/specs/0370-side-morph/request.md
+    // 작업 0250 — 그림자 예외(사용자 결정): 여행지 고르기 팝업(pick-trip.tsx) 구분을 위한 그림자 · 국기 옅은 테두리(flag.tsx · 0249 · 18번 · 흰 바탕에서 흰 부분이 사라지지 않게)
+    // 작업 0370 — 그림자 예외(사용자 결정): 사이드바 · 바텀 시트(side-panel.tsx)의 본문과 구분되는 경계 그림자
     const SHADOW_OK = ["pick-trip.tsx", "flag.tsx", "side-panel.tsx"];
     const bad = sources(join(UI_SRC, "components"))
       .filter((f) => {

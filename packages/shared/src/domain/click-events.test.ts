@@ -1,5 +1,5 @@
 // 작업 0359 — 버튼 클릭 이벤트 표 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-// 요구(request.md · sdd): 이벤트 이름은 버튼마다 따로(eventName 만으로 셈 · 맞춤 측정기준 없음) · 한국어 이름 · 있는 페이지 표는 packages/shared 한 곳(운영 · 수집 · 어드민이 같이 씀)
+// 요구(작업서 · sdd): 이벤트 이름은 버튼마다 따로(eventName 만으로 셈 · 맞춤 측정기준 없음) · 한국어 이름 · 있는 페이지 표는 packages/shared 한 곳(운영 · 수집 · 어드민이 같이 씀)
 //
 // builder 가 만들 것 — packages/shared/src/domain/click-events.ts (+ package.json exports "./click-events")
 //   export type ClickEvent = { name: string; label: string; page: string }
@@ -9,7 +9,7 @@
 //   export const isClickEvent = (name: unknown) => name is ClickEventName
 //   export const clickLabel = (name: string) => string | null // 한국어 이름 · 목록 밖은 null
 //   export const CLICK_EVENTS_SINCE: string                   // 이벤트를 보내기 시작한 날(운영 반영 날) YYYY-MM-DD · 2026-11-25 이후의 달력에 있는 날
-//   요청 원문의 이름 열한 개 + 질문은 여행 물가 · 통화 상세 구분(sdd): faq_open_prices · faq_open_currency
+//   작업서의 이름 열한 개 + 질문은 여행 물가 · 통화 상세 구분(sdd): faq_open_prices · faq_open_currency
 import { describe, expect, it } from "vitest";
 import { CLICK_EVENTS, CLICK_EVENTS_SINCE, CLICK_EVENT_NAMES, clickLabel, isClickEvent } from "./click-events";
 

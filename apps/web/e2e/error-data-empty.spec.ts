@@ -1,5 +1,5 @@
 // 작업 0407 — 4번 자료를 받지 못함: 맞춘 화면마다 DataEmpty 하나 · 기술 이유("연결 실패" · "HTTP" · "응답 모양")가 화면에 없음 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-//   요청 원문: .agents/specs/0407-error-screens/request.md (4번) · 자료가 없는 화면은 빌드 때 정해져(정적) 값을 바꿀 수 없음 → 고정 자료 빌드에서만 돎
+//   작업 문서: .agents/specs/0407-error-screens/ (4번) · 자료가 없는 화면은 빌드 때 정해져(정적) 값을 바꿀 수 없음 → 고정 자료 빌드에서만 돎
 //   빌드 만들기(실패 종류마다 한 번씩 · 기술 이유가 종류마다 다르게 만들어지므로 셋 모두 확인):
 //     FIXTURE_FAIL=fx,history,prices,travel,customs FIXTURE_FAIL_KIND=503|shape|drop node e2e/fixture-api.mjs &
 //       →  TRIPFX_API_URL=http://127.0.0.1:4398 ERR_FIXTURE=fail npm run build  →  ERR_FIXTURE=fail npx playwright test -c e2e/empty.config.ts error-data-empty

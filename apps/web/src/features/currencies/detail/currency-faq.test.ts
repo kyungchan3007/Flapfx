@@ -1,5 +1,5 @@
 // 작업 0345 — 통화 상세 한 줄 답 · 자주 묻는 질문 (시안 5-new · 6-new) 의 문장 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-// 요구(request.md): 한 줄 답은 페이지에 이미 있는 값(오늘 값 · 1년 평균 · 1년 최저)으로만 · 질문 네 개: 지금 싼 편인가 · 큰 금액은 원화로 얼마 · 쓰는 나라 물가는 한국보다 비싼가(작업 1 페이지로 링크) · 환율은 언제 바뀌나(실제 수집 일정대로) · FAQPage
+// 요구(작업서): 한 줄 답은 페이지에 이미 있는 값(오늘 값 · 1년 평균 · 1년 최저)으로만 · 질문 네 개: 지금 싼 편인가 · 큰 금액은 원화로 얼마 · 쓰는 나라 물가는 한국보다 비싼가(작업 1 페이지로 링크) · 환율은 언제 바뀌나(실제 수집 일정대로) · FAQPage
 //
 // builder 가 만들 것 — apps/web/src/features/currencies/detail/currency-faq.ts (순수 함수 · tsx 는 그리기만)
 //   export function unitName(code: string): string                       // 단위 이름: JPY "엔" · USD "달러" · EUR "유로" · THB "바트" · VND "동" · CNY · CNH "위안" · 표에 없으면 currencyName(code)  (currencyListName 의 마지막 낱말)
@@ -166,7 +166,7 @@ describe("자주 묻는 질문 넷 (시안 6-new · 처음 두 개 펼침)", () 
   });
 });
 
-// 작업 0438 — 첫 답: 결론 한 줄 + 근거 짧은 줄 셋 (요청: "문장이 너무 길고 줄바꿈까지 되니까 핵심 내용이 한눈에 안 들어와")
+// 작업 0438 — 첫 답: 결론 한 줄 + 근거 짧은 줄 셋 (사용자 결정: 핵심이 한눈에 들어오게 짧은 줄로)
 describe("첫 답 — 결론 · 근거 줄 · 구조화 데이터용 짧은 문장 (작업 0438)", () => {
   type P = Parameters<typeof currencyFaq>[0];
   const USD: P = { code: "USD", name: "달러", rate: { baseRate: 1326.1, unit: 1, date: "2026-12-03" }, stats: { min: 1322.6, avg: 1441.3 }, signal: "cheap", country: null };

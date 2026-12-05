@@ -1,5 +1,5 @@
 // 작업 0234 — 여행 타이밍(/flights) "항공권 출발일 달력" 새 구역 e2e · 테스트 먼저 (R1 ~ R8)
-//   요청 원문: .agents/specs/0234-airfare-calendar/request.md · 요구 R1 ~ R12: prd.md · 구조: sdd.md
+//   작업 문서: .agents/specs/0234-airfare-calendar/ · 요구 R1 ~ R12: prd.md · 구조: sdd.md
 //   기준: 스크린샷 .tmp/handoff-1120/airfare-1280.png · airfare-390.png · airfare-flying.png · airfare-no-scroll.png · airfare-picked-old-layout.png (주 저장소)
 //   참고 구현: .tmp/motion-pages/m-airfare.src.js · m-airfare.css (시안)
 //

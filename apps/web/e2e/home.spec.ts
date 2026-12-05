@@ -58,7 +58,7 @@ test("바닥 띠 — 자료 출처 · 3D 비행기를 홈에서 뺐으므로 비
   await expect(footer.locator('a[href^="https://poly.pizza/"]')).toHaveCount(0);
 });
 
-// 도착지 줄 — 작업 0170 추가 요청 (사용자 "시안이랑 다르다"): 데스크톱은 한 줄 세 칸 · 줄 높이 시안(90)의 절반쯤 아니라 시안 그대로 · 모바일은 눈금 없이 핀 오른쪽
+// 도착지 줄 — 작업 0170 추가 요청 (사용자 결정: 시안과 같게): 데스크톱은 한 줄 세 칸 · 줄 높이 시안(90)의 절반쯤 아니라 시안 그대로 · 모바일은 눈금 없이 핀 오른쪽
 //   표시(작업 0217): data-testid="dest-row" · "dest-city" · "dest-rate" · "dest-scale" · "dest-status" · "dest-flag" · "dest-dot"
 test("도착지 줄 — 넓은 화면은 한 줄 세 칸(도시 · 눈금 · 금액)이 같은 줄 높이 안 · 줄 높이는 시안 정도 (작업 0217 · 시안 A 목록 순서)", async ({ page }) => {
   test.skip(test.info().project.name === "휴대폰", "넓은 화면 전용");

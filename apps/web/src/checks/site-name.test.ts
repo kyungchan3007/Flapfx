@@ -1,5 +1,5 @@
 // 작업 0197 — 사이트 이름 표기 Flapfx (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-// 사용자 "Flapfx 로 해줘" (#228) — 사이트 이름으로 쓰던 한글 "플랩" 을 Flapfx 로. 바꾸지 않는 것: "스플릿 플랩"(글자판 이름) · 지난 기록(.agents/specs · apps/api/data) · 보호 파일 apps/web/wrangler.jsonc 의 주석 · 로고 워드마크 소문자 flapfx
+// 사용자 결정 (#228): Flapfx — 사이트 이름으로 쓰던 한글 "플랩" 을 Flapfx 로. 바꾸지 않는 것: "스플릿 플랩"(글자판 이름) · 지난 기록(.agents/specs · apps/api/data) · 보호 파일 apps/web/wrangler.jsonc 의 주석 · 로고 워드마크 소문자 flapfx
 //   조사: Flapfx 는 받침 없는 발음이라 "Flapfx입니다 · Flapfx는"
 import { execFileSync } from "node:child_process";
 import { readFileSync } from "node:fs";

@@ -26,7 +26,7 @@ test("여행 물가 — 큰 문장의 퍼센트(63% 같은)는 파랑 면 위 �
   await expect(emph.first()).toHaveAttribute("data-bg", "sea");
   const s = await css(emph);
   expect(s.color).toBe(SUN); // 파랑 면 위 노란 글자 (대비 충분)
-  // 작업 0257: 사용자가 "노란 글자 + 가는 노란 밑줄"로 정함 — 띠(형광펜)가 아니라 글자 아래쪽 가는 줄이어야 함 · 줄이 시작하는 높이(%)는 글자 아래쪽(70% 이상)이기만 하면 되고 정확한 값은 고정하지 않음
+  // 작업 0257: 사용자 결정: 노란 글자 + 가는 노란 밑줄 — 띠(형광펜)가 아니라 글자 아래쪽 가는 줄이어야 함 · 줄이 시작하는 높이(%)는 글자 아래쪽(70% 이상)이기만 하면 되고 정확한 값은 고정하지 않음
   const starts = [...s.image.matchAll(/rgb\(247, 197, 72\) (\d+(?:\.\d+)?)%/g)].map((m) => Number(m[1]));
   if (s.image.includes("linear-gradient")) expect(Math.min(...starts), "노란 줄이 시작하는 높이(%) — 글자 아래쪽 가는 줄").toBeGreaterThanOrEqual(70);
 });
