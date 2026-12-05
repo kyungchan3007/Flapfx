@@ -8,6 +8,7 @@
 //   움직임(약 2.8초 · 한 번): 눈금 → 1월부터 차례로 자람 → 5월 · 11월이 튀며 색이 들어옴 → 말풍선 톡 · 움직임 줄이기는 처음부터 최종 모양
 import { type Page, expect, test } from "@playwright/test";
 import { expectInsideViewport, expectTextsInside, reveal, scrollJustBelow, scrollTo, tid } from "./chart-helpers";
+import { hydrated } from "./helpers";
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
 const bars = (page: Page) => tid(page, "year-bars");
@@ -134,6 +135,7 @@ test.describe("홈 12달 막대 — 풍성한 2D (작업 0217 · 시안 F)", () 
     await page.goto("/");
     test.skip(!(await ready(page)), "지수 자료 없음");
     const chart = bars(page);
+    await hydrated(chart); // 작업 0478 (#621): 서버 첫 그림은 data-state done · 이어받기 전에 읽으면 첫 재생을 "다시 자람" 으로 오판
     await scrollJustBelow(page, chart);
     await page.waitForTimeout(1500);
     await expect(chart).toHaveAttribute("data-state", "idle");
@@ -148,6 +150,7 @@ test.describe("홈 12달 막대 — 풍성한 2D (작업 0217 · 시안 F)", () 
     await page.goto("/");
     test.skip(!(await ready(page)), "지수 자료 없음");
     const chart = bars(page);
+    await hydrated(chart); // 작업 0478 (#621): 서버 첫 그림은 data-state done · 이어받기 전에 읽으면 첫 재생을 "다시 자람" 으로 오판
     await scrollJustBelow(page, chart);
     await page.waitForTimeout(500);
     await record(page);
@@ -182,6 +185,7 @@ test.describe("홈 12달 막대 — 풍성한 2D (작업 0217 · 시안 F)", () 
     await page.goto("/");
     test.skip(!(await ready(page)), "지수 자료 없음");
     const chart = bars(page);
+    await hydrated(chart); // 작업 0478 (#621): 서버 첫 그림은 data-state done · 이어받기 전에 읽으면 첫 재생을 "다시 자람" 으로 오판
     await scrollTo(page, chart);
     await expect(chart).toHaveAttribute("data-state", "done", { timeout: 8000 });
     await page.evaluate(() => window.scrollTo(0, 0));
