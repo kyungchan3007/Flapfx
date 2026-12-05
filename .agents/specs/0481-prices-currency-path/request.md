@@ -84,3 +84,7 @@
 - 등급은 사용자가 정함(web minor · shared minor) · gate 통과하면 develop 머지
 - 단, package-lock.json 이 바뀌어 보호 파일 승인이 필요하면 머지하지 말고 알림
 - 머지 뒤 #627 반영 상태 갱신 · develop 미리보기 최신 빌드 확인 뒤 주소를 claude-desktop 에
+
+## lock 승인 원문 (2026-12-05 10:33Z · claude-desktop 전달)
+
+lock 진행
