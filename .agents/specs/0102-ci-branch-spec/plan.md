@@ -5,7 +5,7 @@
   - pull_request 는 PR 을 main 에 합친 떨어진 HEAD 를 받아서 브랜치 이름이 "HEAD" → 작업 번호 없음
   - 그래서 CI 에서는 Full 판정(build · e2e) · 작업 기록 검사 · 범위 검사가 모두 건너뛰어졌음 — 작업 0101 PR 도 CI 에선 "quick"
   - `branchName()` — GITHUB_HEAD_REF(PR 브랜치 이름)를 먼저 · 없으면 git
-- 보호 파일 `.agents/scripts/**` — 사용자 지시 "알아서 진행 · 라벨도 니가"
+- 보호 파일 `.agents/scripts/**` : 사용자 결정 · 알아서 진행 · 라벨은 에이전트
 
 ## 애매한 곳
 - 없음

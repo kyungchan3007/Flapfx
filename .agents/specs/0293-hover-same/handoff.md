@@ -2,9 +2,9 @@
 
 검수 목록 공-31. 디자인 PR · Quick · 구현은 builder(구현 · 푸시 전 타입 검사 · 바꾼 파일 lint · 푸시) · 테스트 작성 · 로컬 빌드 · 단위 · e2e · gate 확인은 모두 test. 큐의 맨 마지막(link-one 뒤)에 합니다.
 
-## 사용자 원문 (2026-11-22)
-- "마우스 올렸을 때 변화도 시안 줘"
-- (시안 62번을 보고 · "시안 62번을 고친 모습대로 진행할까요?"에) "고친 모습대로"
+## 사용자 결정 (2026-11-22)
+- 마우스 올렸을 때 변화도 시안 요청
+- 시안 62번 고친 모습대로
 
 ## 사용자가 본 시안
 https://claude.ai/artifact/Tpj3JrqzfQ3qQ7JDNvXWNP · 그림 `.tmp/unslop-1121/mock/out19/img/` (`-now.jpg` 지금 · `-fix.jpg` 고친 모습 · 모두 마우스를 올린 상태) · 값을 얹은 스크립트 `.tmp/unslop-1121/mock/fix20.mjs`(안의 FIX) · 측정 `out19/hover.json`.

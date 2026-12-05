@@ -14,7 +14,7 @@
 - 끝나면 test 가 builder 변경까지 합친 상태로 다시 한 번 임시 삭제 확인.
 
 ## 애매한 곳
-- 머지: 작업서에는 "gate 통과 즉시 develop 머지"로 되어 있으나, 이번 세션의 사용자 지시에 따라 사람이 "머지해" 한 뒤에만 머지한다. (확인됨: 사용자 세션 지시)
+- 머지: 작업서에는 "gate 통과 즉시 develop 머지"로 되어 있으나, 이번 세션의 사용자 지시에 따라 사람이 승인한 뒤에만 머지한다. (확인됨: 사용자 세션 지시)
 - 보호 파일이라 PR 에 사용자가 `harness-approved` 라벨을 단다. (확인됨: 작업서)
 - main 에서 실제로 지우는 일은 claude-desktop 이 main 반영 PR 로 한다. 이 작업 범위 밖. (확인됨: 작업서)
 
@@ -31,7 +31,7 @@
 
 ## 완료 기준
 - [ ] bash .agents/checks.sh PASS (PR 최신 커밋 CI gate · harness-approved 라벨 뒤 새로 돈 gate)
-- [ ] 사람이 "머지해" 한 뒤 develop 머지
+- [ ] 사람 승인 뒤 develop 머지
 
 ## 허점
 -

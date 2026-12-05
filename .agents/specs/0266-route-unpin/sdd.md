@@ -13,7 +13,7 @@
 - 확인: 카드 네 변 테두리가 모서리까지 이어지는지(사용자가 특히 신경 씀). 그림: `.tmp/unslop-1121/mock/out13/img/bb2-w-now.jpg` · `bb2-w-fix.jpg` · `bb2-m-now.jpg` · `bb2-m-fix.jpg`
 
 ## 대안 · 트레이드오프
-- 스크롤 고정을 유지하고 길이만 줄이기 — 사용자가 시안 40 "고정을 푼 모습"을 골라 제외.
+- 스크롤 고정을 유지하고 길이만 줄이기: 사용자가 시안 40(고정을 푼 모습)을 골라 제외.
 
 ## 파일 계획
 - apps/web/src/features/travel-price/components/price-route.tsx

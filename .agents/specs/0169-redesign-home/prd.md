@@ -3,7 +3,7 @@
 > 요청 원문: [request.md](request.md) · 디자인 변경 전체 목표 · 공통 요구사항: [0168 prd](../0168-redesign-foundation/prd.md) · 기준 디자인: [design-plan.md](design-plan.md) · Figma 화면 설명: [figma-spec.md](figma-spec.md) "01. 홈 · 데스크톱" · "01-M. 홈 · 모바일" · 캡처 `.tmp/design-c/figma/01-home-desktop.png` · `01-home-mobile.png` · 시안 HTML `.tmp/design-c/poster.tpl.html`
 
 ## 문제
-- 지금 홈은 "오늘 달러" 하나를 크게 보여 주고 아래로 여러 장면이 이어진다. 사용자는 "여행 타이밍이 가장 위로" · "그래프를 따라 나는 비행기" · "울트라마린 띠 위의 지구" 배치로 합의했다 (figma-spec.md 01 · SR-HOME-01).
+- 지금 홈은 "오늘 달러" 하나를 크게 보여 주고 아래로 여러 장면이 이어진다. 사용자와 여행 타이밍 맨 위 · 그래프를 따라 나는 비행기 · 울트라마린 띠 위의 지구 배치로 합의했다 (figma-spec.md 01 · SR-HOME-01).
 
 ## 요구사항
 - H1 **여행 타이밍 (맨 위)**: 라벨 "여행 타이밍" · 큰 포스터 제목 "N월에 떠나세요" · 설명 한 줄 — 통계청 국제항공료 지수(`kosis-cpi:air-fare`)로 만든다. 가장 싼 달 · 가장 비싼 달 = 최근 3년 같은 달 평균 (0164 `travel-index.ts` 의 계산을 다시 씀). **지수가 없으면 큰 제목 대신 "국제항공료 지수를 아직 받지 못했습니다" · 그래프 · 비행기 없음** (숫자 · 달을 지어내지 않음).

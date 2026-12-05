@@ -6,7 +6,7 @@
 - 두 Dependabot 커밋(dc222bc4 · a617e42f)을 그대로 가져온다. 바뀌는 것은 package-lock.json 뿐이다.
 
 ## 애매한 곳
-- 없음 (확인됨: 사용자 "응 진행하고")
+- 없음 (확인됨: 사용자 승인)
 
 ## 파일 계획
 - package-lock.json

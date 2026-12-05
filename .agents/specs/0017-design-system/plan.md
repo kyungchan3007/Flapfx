@@ -6,7 +6,7 @@
 - `apps/web/design` 확인용 화면 · 3D(three.js)는 범위 밖 (별도 이슈)
 
 ## 애매한 곳
-- 헤드리스 Base UI · Tailwind v4 (확인됨: "Base UI + Tailwind v4로 가도 될까요?" → "오케이 시작")
+- 헤드리스 Base UI · Tailwind v4 (확인됨: Base UI + Tailwind v4 제안에 사용자 승인)
 - 배경 3종 `data-surface="dark | elevated | light"` 로 섹션마다 색이 함께 바뀜 (가정)
 - 밝은 배경 포인트 `#0B9C8E` → `#08756B` · 오로라 끝 `#D0479E` → `#B8327F` — 실측 대비 3.13 · 3.80 로 기준 미달이라 교체 (가정 — docs/design.md "토큰 때 대비 측정" 에 따름)
 - 신호 밝은 배경 값 `#1F63D6` · `#6E6E73` · `#D7263D` (가정)

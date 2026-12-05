@@ -13,7 +13,7 @@
   - 브랜드 8 · 일반 16 비율은 그대로.
 
 ## 애매한 곳
-- 질문 문구는 claude-desktop 이 정함 (사용자: "니가 결정해") (확인됨).
+- 질문 문구는 claude-desktop 이 정함 (사용자 결정: claude-desktop 이 정함) (확인됨).
 
 ## 파일 계획
 - .agents/specs/0183-geo-questions-v2/**

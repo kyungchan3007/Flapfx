@@ -14,7 +14,7 @@
 - C) (고름) GitHub 예약 워크플로: gsc-sync 와 같은 구조 · 토큰은 Secrets · 없으면 건너뜀.
 
 ## 파일 계획 (lead 확정 · 2026-11-23)
-- 보호 파일 — 사용자 승인("시작하면될거 같아" · PR 에 harness-approved 라벨은 사용자가 닮)
+- 보호 파일: 사용자 승인(PR 에 harness-approved 라벨은 사용자가 닮)
   - apps/api/src/db/schema.ts (ig_media · ig_media_insights · ig_account_insights 표 추가 · 기존 표 변경 없음) (builder)
   - .github/workflows/ig-insights.yml (새로 · gsc-sync.yml 과 같은 모양 · IG_ACCESS_TOKEN 없으면 건너뜀) (builder)
   - GitHub Secrets 등록 끝(11-23 사용자): IG_USER_ID · IG_ACCESS_TOKEN 두 개만 씀 (IG_APP_SECRET 은 성과 읽기에 필요 없음 · 쓰지 않음)
@@ -33,7 +33,7 @@
 - 받지 못한 값은 빈 칸(0 으로 채우지 않음) · 그래프는 자료가 쌓인 뒤 따로
 
 ## 계획 밖 변경 이유
-- apps/api/drizzle/migrations/0012_ig_insights.sql · meta/0012_snapshot.json · meta/_journal.json — 보호 목록(apps/api/drizzle/migrations/**) 패턴. 새 파일 추가와 drizzle-kit 이 고치는 meta 만 · 기존 마이그레이션 수정 없음. 사용자가 승인한 스키마 변경("시작하면될거 같아")에 딸린 것으로 봄 · PR 라벨 때 함께 알림
+- apps/api/drizzle/migrations/0012_ig_insights.sql · meta/0012_snapshot.json · meta/_journal.json: 보호 목록(apps/api/drizzle/migrations/**) 패턴. 새 파일 추가와 drizzle-kit 이 고치는 meta 만 · 기존 마이그레이션 수정 없음. 사용자가 승인한 스키마 변경에 딸린 것으로 봄 · PR 라벨 때 함께 알림
 - packages/shared/package.json(exports ./ig) · packages/shared/src/client/api.ts(api.ig) — 계약을 앱에 노출하고 브라우저가 받는 함수 한 줄
 - apps/admin/worker/bff-routes.ts — 어드민 BFF 경로표에 /ig 한 줄(geo 와 같은 300초) · 없으면 /bff/ig 가 막힘
 - README.md — "자동으로 도는 일" 목록에 ig-insights.yml 한 줄 (워크플로 이름이 README 에 모두 나와야 함 · apps/web/src/checks/actions-names.test.ts)

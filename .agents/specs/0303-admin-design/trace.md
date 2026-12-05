@@ -12,5 +12,5 @@
 | ADD-09 | worker/host.ts · routes.ts · wrangler.jsonc | host.test.ts · routes.test.ts |
 
 ## 작업 기록
-- 2026-11-22 · claude-desktop 이 직접 구현(어드민 작업 · 사용자 "이대로 진행")
+- 2026-11-22 · claude-desktop 이 직접 구현(어드민 작업 · 사용자 승인)
 - 로컬: 단위(웹 953 · ui 309) · typecheck · 바꾼 파일 lint · 하네스 80 · 바꾼 spec 6개(admin · rename-compare · common-design · pages · features · a11y) 통과 · admin.spec 세 번 흔들림 없음

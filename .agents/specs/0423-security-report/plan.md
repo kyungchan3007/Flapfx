@@ -23,7 +23,7 @@
 3. test: 단위 테스트 · 하네스 테스트 · typecheck · lint 를 로컬에서 돌리고 lead 에게 보고 · 워크플로 문법은 actionlint 가 있으면 돌림
 
 ## 애매한 곳
-- 머지: 작업서에는 "gate 통과 즉시 develop 머지"로 되어 있으나, 이번 세션의 사용자 지시에 따라 사람이 "머지해" 한 뒤에만 머지한다. (확인됨: 사용자 세션 지시)
+- 머지: 작업서에는 "gate 통과 즉시 develop 머지"로 되어 있으나, 이번 세션의 사용자 지시에 따라 사람이 승인한 뒤에만 머지한다. (확인됨: 사용자 세션 지시)
 - 보호 파일(`.github/workflows/**` · `.agents/scripts/**`)을 바꾸므로 PR 에 사용자가 `harness-approved` 라벨을 달아야 gate 가 통과한다. lead 는 라벨을 달지 않는다. (확인됨: 작업서 · team.md)
 - 예약 · 손 실행은 기본 브랜치(main)에 있어야 돈다. develop 머지만으로는 동작하지 않고, main 반영은 사용자가 말할 때 한다. (확인됨: 작업서)
 - 옛 점검 이슈(라벨 `security-audit` · #143 ~ #515)는 그대로 둔다. (확인됨: 작업서)
@@ -41,7 +41,7 @@
 
 ## 완료 기준
 - [ ] bash .agents/checks.sh PASS (PR 최신 커밋 CI gate · harness-approved 라벨 뒤 새로 돈 gate)
-- [ ] 사람이 "머지해" 한 뒤 develop 머지
+- [ ] 사람 승인 뒤 develop 머지
 - [ ] main 반영 뒤 claude-desktop 이 workflow_dispatch 로 한 번 돌려 댓글 · 텔레그램 도착 확인 (이 PR 범위 밖)
 
 ## 허점

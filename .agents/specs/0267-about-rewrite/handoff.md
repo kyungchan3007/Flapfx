@@ -1,9 +1,9 @@
 # 작업서 — 소개 본문을 문장으로 다시 쓰고 두 칸 더하기 (2026-11-21 밤 · claude-desktop → lead)
 
-2차의 소-1(소개 본문) 항목입니다. 글과 칸 수만 바뀝니다. 디자인 PR 로 갈 수 있는지(바뀌는 파일이 화면 쪽인지)는 lead 가 판단합니다. Quick. 이 파일의 "사용자 원문"을 request.md 에 그대로 고정합니다.
+2차의 소-1(소개 본문) 항목입니다. 글과 칸 수만 바뀝니다. 디자인 PR 로 갈 수 있는지(바뀌는 파일이 화면 쪽인지)는 lead 가 판단합니다. Quick. 요청 원문은 request.md 에 고정합니다.
 
-## 사용자 원문 (2026-11-21)
-- (시안 40 · 41번을 보고) "확인했어 41번은 진행해줘 40번도 진행하고"
+## 사용자 결정 (2026-11-21)
+- 시안 40 · 41번 모두 진행
 
 ## 사용자가 본 시안
 https://claude.ai/artifact/Q8DUtrppreoqTJi8RaXyrh 의 41번(지금 글 · 고친 글 표 포함). 그림: `.tmp/unslop-1121/mock/out13/img/about-w-now.jpg`(지금) · `about-w-a.jpg`(만들 모습).
@@ -37,4 +37,4 @@ https://claude.ai/artifact/Q8DUtrppreoqTJi8RaXyrh 의 41번(지금 글 · 고친
 - 휴대폰도 같은 글로 한 줄에 한 칸.
 
 ## 끝나면
-- PR 은 develop 으로. gate 가 통과하면 claude-desktop 에게 PR 번호만 알려 주십시오. 머지는 사용자가 "머지해"라고 한 뒤에 합니다.
+- PR 은 develop 으로. gate 가 통과하면 claude-desktop 에게 PR 번호만 알려 주십시오. 머지는 사용자 승인 뒤에 합니다.

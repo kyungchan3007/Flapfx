@@ -6,7 +6,7 @@
 - 어드민 Worker(apps/admin/worker/index.ts · run_worker_first)가 모든 요청 앞에서 판정. 판정은 순수 함수(apps/admin/worker/gate/**), index.ts 는 결과대로 응답만
 - 쿠키 `__Host-admin` · `Path=/; HttpOnly; Secure; SameSite=Lax` · 리뷰어 Max-Age 604800(7일) · owner 2592000(30일) · 값 `토큰이름.만료시각.서명`(Web Crypto HMAC-SHA256 · 열쇠 ADMIN_SESSION_SECRET) · 매 요청 서명 · 만료 · 토큰 이름이 목록에 아직 있는지(해시까지 같은지) 확인
 - **토큰 목록은 원문이 아니라 해시로 (lead 결정 · 작업서와 다른 점)**: Worker 비밀값 ADMIN_TOKENS = `{"apply-acme-1124": {"hash": "<SHA-256 hex>", "exp": "2027-02-28"}, "owner": {"hash": "…"}}`. Worker 는 들어온 토큰의 SHA-256 을 길이 일정 비교. 이유: wrangler secret 은 다시 읽을 수 없어 관리 명령이 목록을 어딘가 가져야 하는데, 원문 대신 해시만 로컬(.tmp/admin-tokens.json · git 무시)에 두면 "토큰 값을 파일로 남기지 않음"을 지키면서 add · remove · list 가 됨
-- 본인용 owner(사용자 "응 그렇게 넘겨"): exp 없음 · init 이 서명 열쇠 · API 키와 함께 만들고 본인 링크 출력 · 안내 창 · 접속 기록 없음 · `remove owner` 거절 · `add owner`/`init` 으로 다시 만들면 해시가 바뀌어 예전 링크 · 쿠키 무효
+- 본인용 owner(사용자 승인): exp 없음 · init 이 서명 열쇠 · API 키와 함께 만들고 본인 링크 출력 · 안내 창 · 접속 기록 없음 · `remove owner` 거절 · `add owner`/`init` 으로 다시 만들면 해시가 바뀌어 예전 링크 · 쿠키 무효
 - 막는 화면(①) · 사용할 수 없는 링크(③)는 Worker 가 HTML 을 직접 돌려줌(정적 파일도 막혀 있으므로) · noindex
 - 안내 창(②)은 어드민 앱 쪽 부품. 토큰 이름은 Worker 의 `GET /session`(쿠키 확인 뒤 {name}) 로 받음 · owner 면 띄우지 않음 · 닫으면 localStorage 로 다시 안 보임
 - 접속 기록: 어드민 Worker 가 토큰을 받아 쿠키를 심을 때와 페이지(HTML) 요청 때 API 서비스 바인딩으로 `POST /admin-visits {name}`(어드민 키 머리글 · owner 는 보내지 않음) → API 가 D1 admin_visits(name, first_at, last_at) upsert. 어드민 "만드는 방식" 탭 아래 작은 표(GET /admin-visits)
@@ -27,7 +27,7 @@
 - 토큰 원문을 비밀값에: 관리 명령이 목록을 다시 읽을 수 없어 add/remove 때 다른 토큰을 잃음
 
 ## 파일 계획
-- 보호 파일 — 사용자 승인("승인, 진행해")
+- 보호 파일: 사용자 승인
   - apps/api/src/db/schema.ts (admin_visits 표 하나) · apps/api/drizzle/migrations/0014_* · meta (builder)
 - apps/admin/worker/index.ts · apps/admin/worker/gate/** (판정 · 쿠키 서명 · 화면 HTML) (builder)
 - packages/edge/src/** (어드민 BFF 가 x-admin-key 를 붙이는 선택) (builder)

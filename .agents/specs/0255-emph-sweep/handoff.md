@@ -1,11 +1,11 @@
 # 작업서 — 머리 제목의 밑줄 강조가 그어지는 움직임 (2026-11-21 밤 · claude-desktop → lead)
 
-앞 작업서들에 이은 한 건입니다. 디자인 PR · Quick. 스크롤 등장(motion-fade-up.md)과 묶을지는 lead 가 정합니다(한 커밋 = 한 항목). 이 파일의 "사용자 원문"을 request.md 에 그대로 고정합니다.
+앞 작업서들에 이은 한 건입니다. 디자인 PR · Quick. 스크롤 등장(motion-fade-up.md)과 묶을지는 lead 가 정합니다(한 커밋 = 한 항목). 요청 원문은 request.md 에 고정합니다.
 
-## 사용자 원문 (2026-11-21)
-- "그리고 hero섹션에서 텍스트들 보면 강조한다고 및줄 그어 놓은거 있잖아 효과를 하이라이트를 해야할거 같아 이거도 시안을 좀 보여줘"
-- "28번은 지금 이미 밑줄 그은 디자인을 수정하는게 아니라 모션만 주고 싶다고 이해했어?"
-- (움직임만 더한 시안 28번을 본 뒤) "이대로 진행"
+## 사용자 결정 (2026-11-21)
+- hero 강조 밑줄에 하이라이트 효과 · 시안 요청
+- 밑줄 디자인은 그대로 두고 모션만 더함
+- 시안 28번 진행 승인
 
 ## 사용자가 본 시안
 https://claude.ai/artifact/GAnADK4dzB2xYAiJ5F7x6F 의 28번. 값은 `.tmp/unslop-1121/mock/out3/index.html` 의 `@keyframes sweep` · `.hero.go mark`.
@@ -20,4 +20,4 @@ https://claude.ai/artifact/GAnADK4dzB2xYAiJ5F7x6F 의 28번. 값은 `.tmp/unslop
 - 테스트: 띠의 모양을 보는 테스트가 움직임 도중의 값을 읽어 깨지면, 움직임이 끝난 뒤의 값을 보게 고칩니다.
 
 ## 끝나면
-- PR 은 develop 으로. gate 가 통과하면 claude-desktop 에게 PR 번호만 알려 주십시오. 머지는 사용자가 "머지해"라고 한 뒤에 합니다.
+- PR 은 develop 으로. gate 가 통과하면 claude-desktop 에게 PR 번호만 알려 주십시오. 머지는 사용자 승인 뒤에 합니다.

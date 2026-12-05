@@ -11,7 +11,7 @@
 3. test: 단위 · 하네스 · typecheck · lint 로컬 확인 + main lockfile 과 오늘 경고 모양으로 한 번 돌려 minimatch · cross-spawn 이 닫힘 대기로 나오는지.
 
 ## 애매한 곳
-- 머지: 작업서에는 "gate 통과 즉시 develop 머지"로 되어 있으나, 이번 세션의 사용자 지시에 따라 사람이 "머지해" 한 뒤에만 머지한다. (확인됨: 사용자 세션 지시)
+- 머지: 작업서에는 "gate 통과 즉시 develop 머지"로 되어 있으나, 이번 세션의 사용자 지시에 따라 사람이 승인한 뒤에만 머지한다. (확인됨: 사용자 세션 지시)
 - 보호 파일이라 PR 에 사용자가 `harness-approved` 라벨을 단다. lead 는 달지 않는다. (확인됨: 작업서)
 - 범위 해석은 semver 라이브러리를 새로 넣지 않고 스크립트 안에서 한다(의존성 · lockfile 변경을 피함). (가정)
 
@@ -25,7 +25,7 @@
 
 ## 완료 기준
 - [ ] bash .agents/checks.sh PASS (PR 최신 커밋 CI gate · harness-approved 라벨 뒤 새로 돈 gate)
-- [ ] 사람이 "머지해" 한 뒤 develop 머지 · main 반영은 사용자가 말할 때
+- [ ] 사람 승인 뒤 develop 머지 · main 반영은 사용자가 말할 때
 
 ## 허점
 -

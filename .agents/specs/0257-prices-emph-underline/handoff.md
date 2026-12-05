@@ -1,10 +1,10 @@
 # 작업서 — 여행 물가 머리 숫자에 가는 밑줄 강조 + 그어지는 움직임 (2026-11-21 밤 · claude-desktop → lead)
 
-디자인 PR · Quick. 이 파일의 "사용자 원문"을 request.md 에 그대로 고정합니다.
+디자인 PR · Quick. 요청 원문은 request.md 에 고정합니다.
 
-## 사용자 원문 (2026-11-21)
-- "여행물가쪽에더 여행 타이밍 처럼 하는게 좋을거 같은데 텍스트 하이라이트 말이야 이거도 시안 보여줘보ㅓㅏ"
-- (시안 30번) "B안 노란 글자"
+## 사용자 결정 (2026-11-21)
+- 여행 물가의 텍스트 강조를 여행 타이밍처럼 · 시안 요청
+- 시안 30번 B안 노란 글자
 
 ## 사용자가 본 시안
 https://claude.ai/artifact/RRzHJPenjd7FVEzDhZM83q 의 B안. 그림: `.tmp/unslop-1121/mock/out5/img/hero-now.jpg`(지금) · `hero-b.jpg`(만들 모습). 값은 `.tmp/unslop-1121/mock/out5/index.html` 의 `.hero[data-kind="b"] mark` · `@keyframes sweep`.
@@ -22,4 +22,4 @@ https://claude.ai/artifact/RRzHJPenjd7FVEzDhZM83q 의 B안. 그림: `.tmp/unslop
 - 여행 타이밍 머리(흰 바탕 · 굵은 띠)는 바꾸지 않습니다.
 
 ## 끝나면
-- PR 은 develop 으로. gate 가 통과하면 claude-desktop 에게 PR 번호만 알려 주십시오. 머지는 사용자가 "머지해"라고 한 뒤에 합니다.
+- PR 은 develop 으로. gate 가 통과하면 claude-desktop 에게 PR 번호만 알려 주십시오. 머지는 사용자 승인 뒤에 합니다.
