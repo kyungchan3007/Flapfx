@@ -49,3 +49,38 @@
 - builder 는 구현 · 타입 검사 · 바꾼 파일 lint · 푸시 · 테스트는 test 자리
 - 로컬 e2e 는 새로 쓰거나 고친 spec 만
 - gate 통과해도 바로 머지하지 않음 · 등급(운영 사이트 minor · @hav/shared 바뀌면 그 등급까지) 사용자 확인 뒤
+
+## @hav/shared 버전 기록 요청 원문 (2026-12-05 · claude-desktop 인계 · .tmp/handoff-0481-shared-version.md 그대로)
+
+# 작업 0481 이어서: @hav/shared 버전 기록 시작 (claude-desktop → lead · 2026-12-05)
+
+## 배경
+- lead 의견("이번 PR 은 shared 기록 빼고 기준은 따로")에 사용자 답: "안되는데 이러면 계속 빠지잖아"
+- 사용자와 정리한 관리 구조
+  - 범용 패키지(packages/: shared · ui · edge): 각자 번호
+  - 앱(apps/: web · api): 각자 번호 · 어드민은 보류("일단 어드민은 생각좀 해보자")
+  - 앱 안 공통 폴더(apps/*/src/shared): 번호 없음 · 그 앱 번호를 따라감
+- shared 를 올리면 api · edge 가 patch 로 따라 오르는 원인: 쓰는 쪽 선언 "^0.0.0"(0.0.0 만 받음) · ui 는 "*" 라 안 따라 오름
+- 사용자 승인: "오케이 알았어 작업 시작해줘"
+
+## 할 일 (PR #628 · 브랜치 task/0481-prices-currency-path)
+1. 쓰는 쪽 선언을 ui 처럼 "*" 로
+   - apps/web · apps/api · apps/admin · packages/edge 의 package.json 에서 "@hav/shared": "^0.0.0" → "*"
+   - package-lock.json 은 보호 파일 · npm install 로 lock 이 바뀌면 커밋하지 말고 멈춰서 claude-desktop 에 알림(사용자 승인 라벨 필요)
+2. 변경 기록
+   - .changeset 에 "@hav/shared": minor (조사 도우미 내보내기 경로 추가) · 기존 "@hav/web": minor 그대로
+   - npx changeset status 로 shared 0.1.0 · web 1.9.0 만 오르고 api · edge 는 그대로인지 확인 · 결과를 PR 본문 근거에
+3. 기준표
+   - .changeset/README.md 에 "범용 패키지(@hav/shared) 버전 기준" 칸: 기준은 "쓰는 쪽 코드가 깨지나"
+     - patch: 안에서만 고침 · minor: 함수 · 타입 · 내보내기 경로 추가 · major: 이름 바꿈 · 삭제 · 계약 모양 바뀜
+     - 계약(contracts) 변경은 API 등급과 함께 봄
+   - "언제 쓰나"에 packages/shared 줄 · 쓰는 쪽 선언은 "*" 로 적는다는 한 줄
+   - edge 는 이번에 넣지 않음(사용자 미정)
+4. 문서
+   - sdd "계획과 달라진 점"에 이유 · 한 커밋 = 한 단계
+   - PR 본문 "## 버전 등급": 운영 사이트 minor · @hav/shared minor(사용자 결정) · 근거 한 줄씩
+
+## 머지
+- 등급은 사용자가 정함(web minor · shared minor) · gate 통과하면 develop 머지
+- 단, package-lock.json 이 바뀌어 보호 파일 승인이 필요하면 머지하지 말고 알림
+- 머지 뒤 #627 반영 상태 갱신 · develop 미리보기 최신 빌드 확인 뒤 주소를 claude-desktop 에
