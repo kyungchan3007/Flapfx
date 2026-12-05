@@ -503,6 +503,8 @@ test("CI(PR) Full 은 문서만 바뀌어도 늘 build · test:e2e (Full 은 줄
 // ─────────────────────────────────────────────────────────────────────────────
 const WIDE = "넓은 화면";
 const PHONE = "휴대폰";
+// 어드민 브랜치에는 apps/web 이 없음 — 웹 파일을 읽는 검사만 건너뜀 (작업 0485)
+const NO_WEB = fsExists(pathJoin(REPO, "apps", "web")) ? false : "apps/web 없음 (어드민 브랜치)";
 const E2E_DIR = pathJoin(REPO, "apps", "web", "e2e");
 const ADMIN_E2E_DIR = pathJoin(REPO, "apps", "admin", "e2e"); // 작업 0312 — 어드민 e2e 는 어드민 앱에
 const ALL_SPECS = () => [...list(E2E_DIR), ...list(ADMIN_E2E_DIR)];
@@ -515,7 +517,7 @@ const FAKE_MAP = {
   "packages/ui/src/": ["common-design.spec.ts"],
 };
 
-test("연결표: e2e/*.spec.ts 가 모두 연결표에 있고, 표의 spec · smoke 는 모두 실제 파일 (작업 0244)", () => {
+test("연결표: e2e/*.spec.ts 가 모두 연결표에 있고, 표의 spec · smoke 는 모두 실제 파일 (작업 0244)", { skip: NO_WEB }, () => {
   const map = REAL_MAP();
   const specs = ALL_SPECS().filter((f) => f.endsWith(".spec.ts"));
   assert.ok(specs.length >= 45, `spec 파일이 ${specs.length}개뿐 — 위치가 바뀐 건 아닌지`);
@@ -524,7 +526,7 @@ test("연결표: e2e/*.spec.ts 가 모두 연결표에 있고, 표의 spec · sm
   assert.deepEqual([...listed].filter((f) => !specs.includes(f)), [], "연결표에 있는데 파일이 없는 spec 이름");
 });
 
-test("연결표: smoke 는 주요 확인 몇 개(3 ~ 8개) · 경로 접두어는 실제 있는 경로 · spec 목록은 비어 있지 않음 (작업 0244)", () => {
+test("연결표: smoke 는 주요 확인 몇 개(3 ~ 8개) · 경로 접두어는 실제 있는 경로 · spec 목록은 비어 있지 않음 (작업 0244)", { skip: NO_WEB }, () => {
   const map = REAL_MAP();
   assert.ok(Array.isArray(map.smoke) && map.smoke.length >= 3 && map.smoke.length <= 8, `smoke ${map.smoke?.length}개`);
   assert.equal(new Set(map.smoke).size, map.smoke.length, "smoke 에 같은 spec 이 두 번");
@@ -624,7 +626,7 @@ test("고르기: 접두어는 문자열 앞부분이라 비슷한 이름에 속�
   assert.equal(selectE2e(["xapps/web/src/features/home/a.tsx"], { target: "develop", map: FAKE_MAP }).mode, "smoke");
 });
 
-test("고르기: 진짜 연결표로 — 홈 · 타이밍 파일은 맞는 spec 만, 대상 develop 이면 휴대폰 없음 (작업 0244)", async () => {
+test("고르기: 진짜 연결표로 — 홈 · 타이밍 파일은 맞는 spec 만, 대상 develop 이면 휴대폰 없음 (작업 0244)", { skip: NO_WEB }, async () => {
   const { selectE2e } = await import("./e2e-select.mjs");
   const map = REAL_MAP();
   const home = selectE2e(["apps/web/src/features/home/components/flap-board.tsx"], { target: "develop", map });
