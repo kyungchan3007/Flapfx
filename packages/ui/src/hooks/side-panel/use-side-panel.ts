@@ -35,7 +35,7 @@ export function useSidePanel({ lock = true, backdrop: withBackdrop = true, origi
   const reduce = !!useReducedMotion();
   const [open, setOpen] = useState(false); // 열림(닫는 움직임이 시작되면 false)
   const [mounted, setMounted] = useState(false); // 패널이 화면에 있음(닫는 움직임이 끝날 때까지 true)
-  const panel = useRef<HTMLElement | null>(null);
+  const panel = useRef<HTMLDivElement | null>(null);
   const backdrop = useRef<HTMLDivElement | null>(null);
   const opening = useRef(false); // 열기를 막 눌러 다시 열리지 않게
   const closing = useRef(false); // 닫는 중에 또 닫지 않게

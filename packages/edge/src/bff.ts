@@ -32,7 +32,7 @@ export async function handleBff(request: Request, api: ApiBinding, routes: reado
     // 브라우저의 쿠키 · 머리글은 넘기지 않음 — 어드민 열쇠는 Worker 가 가진 값만(빈 값은 붙이지 않음)
     const headers: Record<string, string> = { accept: "application/json" };
     if (options.apiKey) headers["x-admin-key"] = options.apiKey;
-    res = await api.fetch(new Request(`https://api${path}${url.search}`, { method: request.method, headers }));
+    res = await api.fetch(new Request(`https://api/v1${path}${url.search}`, { method: request.method, headers }));
   } catch {
     return error(502, "API 에 닿지 못했습니다");
   }

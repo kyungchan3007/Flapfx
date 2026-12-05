@@ -1,6 +1,6 @@
 // 어드민 입구 화면 — ① 막는 화면 · ③ 사용할 수 없는 링크 (작업 0326 · 시안 .tmp/mock-admin-gate/index.html)
 //   Worker 가 HTML 을 직접 돌려줌(정적 파일도 막혀 있으므로) · 받은 값을 화면에 되비치지 않음 · 검색 막음 메타
-import { NOINDEX } from "@hav/edge/noindex";
+import { NOINDEX } from "../noindex";
 import { PUBLIC_HOSTS } from "@hav/shared/site";
 
 const PUBLIC_URL = `https://${PUBLIC_HOSTS[0]}`;

@@ -4,9 +4,15 @@ export type RollCell = { kind: "digit" | "comma"; digit?: number; place?: number
 
 const group = (s: string) => s.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
 
+/** 반올림한 자리 글 — 아주 큰 수(1e21 이상)도 지수 표기 없이 (지수 표기가 되면 자리 값이 NaN · 작업 0463) · 유한한 수가 아니면 null */
+const digitText = (n: number): string | null => (Number.isFinite(n) ? BigInt(Math.max(0, Math.round(n))).toString() : null);
+
+/** 굴림에 쓰는 값이 모두 유한한 수인가 — 아니면 모션 없이 바로 새 값 */
+export const canRoll = (...nums: number[]) => nums.every(Number.isFinite);
+
 /** 왼쪽 → 오른쪽 칸 — 반올림한 정수의 자리 · 세 자리마다 쉼표 · place 0 = 일의 자리 */
 export function rollCells(n: number): RollCell[] {
-  const s = String(Math.max(0, Math.round(n)));
+  const s = digitText(n) ?? "";
   const out: RollCell[] = [];
   for (let i = 0; i < s.length; i++) {
     const place = s.length - 1 - i;
@@ -18,8 +24,8 @@ export function rollCells(n: number): RollCell[] {
 
 /** 화면 읽기용 최종 글 — 242136,"원" → "242,136원" · 값이 없으면 "—" 하나 */
 export function rollText(n: number | null, suffix = "", prefix = ""): string {
-  if (n === null) return "—";
-  return `${prefix}${group(String(Math.max(0, Math.round(n))))}${suffix}`;
+  const s = n === null ? null : digitText(n);
+  return s === null ? "—" : `${prefix}${group(s)}${suffix}`;
 }
 
 /** 자리마다 55ms 씩 늦게 출발 (일의 자리 0) */
