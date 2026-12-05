@@ -9,6 +9,8 @@
 #   --plan          작업 기록 · 보호 파일 검사 + 판정 값을 key=value 로 출력 (GITHUB_OUTPUT 이 있으면 거기에도)
 #   --step <이름>   typecheck · lint · test · build-e2e · storybook · harness 중 하나만
 #                   판정 값은 PLAN_* 환경 변수로 받음 · PLAN_MODE 가 없으면 스스로 계산
+#   --gate          작업별 결과를 모아 판정 — NEEDS 환경 변수로 워크플로의 needs JSON 을 받음
+#                   (워크플로에 직접 쓰면 스크립트 원문의 통과 · 실패 표시가 로그에 찍혀 판정을 흐림)
 set -u
 cd "$(dirname "$0")/.."
 
@@ -18,12 +20,31 @@ STEP=""
 case "${1:-}" in
   "") ;;
   --plan) CMD=plan ;;
+  --gate) CMD=gate ;;
   --step)
     CMD=step; STEP="${2:-}"
     # 이름은 정확히 일치 — 부분 문자열("typecheck lint")이면 아무것도 안 돌리고 통과했음
     case "$STEP" in typecheck | lint | test | build-e2e | storybook | harness) ;; *) echo "--step 에 쓸 수 있는 이름: $STEPS" >&2; exit 2 ;; esac ;;
-  *) echo "알 수 없는 인자: $1 (없음 · --plan · --step <이름>)" >&2; exit 2 ;;
+  *) echo "알 수 없는 인자: $1 (없음 · --plan · --step <이름> · --gate)" >&2; exit 2 ;;
 esac
+
+# 작업별 결과 모으기 — success · skipped(일부러 건너뜀)만 통과 · 결과를 읽지 못하면 실패
+if [ "$CMD" = "gate" ]; then
+  if node -e '
+    const jobs = Object.entries(JSON.parse(process.env.NEEDS));
+    if (jobs.length === 0) process.exit(1);
+    let ok = true;
+    for (const [name, { result }] of jobs) {
+      const pass = result === "success" || result === "skipped";
+      ok &&= pass;
+      console.log(`  ${pass ? "✅" : "❌"} ${name}: ${result}`);
+    }
+    process.exit(ok ? 0 : 1);
+  '; then
+    echo " 결과: ✅ ALL PASS — 완료라고 말해도 됨"; exit 0
+  fi
+  echo " 결과: ❌ FAIL — 아직 완료 아님 (실패 · 취소된 작업이 있거나 결과를 읽지 못함)"; exit 1
+fi
 
 fail=0
 run() {
