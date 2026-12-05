@@ -20,6 +20,7 @@
 - packages/edge/src/noindex.ts (와 테스트) → apps/admin/worker/**
 - packages/shared/src/contracts/activity.ts (와 테스트) → apps/api/src/features/activity/**
 - packages/shared/package.json · packages/edge/package.json (exports)
+- apps/web/package.json · apps/admin/package.json (@hav/edge 선언) · package-lock.json (보호 · 사용자 승인)
 - apps/web/src/** · apps/web/e2e/** · apps/web/scripts/** (가져오는 경로)
 - apps/web/src/role-boundary.test.ts · apps/web/src/checks/** (허용 목록 · 경로 검사)
 - apps/admin/worker/** · apps/api/src/** (가져오는 경로)
@@ -48,4 +49,4 @@
 - 웹 안 자리: airfare → shared/airfare · destination-search → shared/trip · freshness · fx-schedule → shared/rate · geo-visit → shared/seo · route-tabs → shared/prices
 - noindex → apps/admin/worker/noindex.ts · activity → apps/api/src/features/activity/contract.ts
 - geo-visit 은 geo 담당 파일: team.md · rig 템플릿 경로도 고침 · geo 에 알림
-- 웹 · 어드민의 @hav/edge 선언이 "^0.0.0" 이라 edge major 뒤 changesets 가 웹을 patch 대상으로 삼음 · "*" 로 바꾸면 package-lock(보호) 변경 · 사용자 결정 대기
+- 웹 · 어드민의 @hav/edge 선언이 "^0.0.0" 이라 edge major 뒤 changesets 가 웹을 patch 대상으로 삼음 → "*" 로 바꿈 · package-lock(보호) 변경은 사용자 승인
