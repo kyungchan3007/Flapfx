@@ -4,8 +4,7 @@
   "private": true,
   "type": "module",
   "exports": {
-    "./bff": "./src/bff.ts",
-    "./noindex": "./src/noindex.ts"
+    "./bff": "./src/bff.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
