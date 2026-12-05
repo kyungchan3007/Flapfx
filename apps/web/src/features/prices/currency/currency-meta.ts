@@ -7,7 +7,7 @@ export function currencyPricesMeta(code: string): { title: string; description: 
   const name = currencyName(code);
   return {
     title: `${name}(${code}) 쓰는 나라 물가 · Flapfx`,
-    description: `${name}${eulReul(name)} 쓰는 여행지의 물가를 한국과 비교합니다 — 세계은행 물가 자료 · 오늘 ${name} 환율 신호`,
+    description: `${name}${eulReul(name)} 쓰는 여행지의 물가를 한국과 비교합니다: 세계은행 물가 자료 · 오늘 ${name} 환율 신호`,
     crumb: `${name} 쓰는 나라`,
   };
 }
