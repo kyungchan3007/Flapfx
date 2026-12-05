@@ -51,3 +51,9 @@
 - 실패 경우: 보호 파일 라벨 전 prep 실패 → gate 실패 · build-e2e 건너뜀 확인
 
 ## 계획과 달라진 점
+- 판정 값에 story(부품 검증 해당 여부 · PLAN_STORY) 추가
+- typecheck · lint · harness 단계는 작업 기록 · 보호 파일을 다시 검사하지 않음 (prep 이 FAIL 을 냄)
+- 단계 결과 줄은 "단계 X 만 (완료 판정은 gate)" · gate 작업 끝 줄이 "ALL PASS — 완료라고 말해도 됨"
+- 디자인 PR 실패 수는 test · build-e2e 작업이 각자 냄 (합계 없음)
+- permissions 는 워크플로 전체로 올림
+- gate 로그 읽는 방법이 달라짐: 검사 결과는 작업별 로그 · gate 로그는 작업 결과 목록 → 규칙 문서(verdict.md · team.md)는 claude-desktop 에 알림
