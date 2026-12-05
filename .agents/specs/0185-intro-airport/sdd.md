@@ -1,4 +1,4 @@
-# SDD — 어떻게
+# SDD: 어떻게
 
 > 요구사항: [prd.md](prd.md) · 확정 시안 원본: `.tmp/intro/intro3.src.html` (로컬 · 커밋하지 않음)
 

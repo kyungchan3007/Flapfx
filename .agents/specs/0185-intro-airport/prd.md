@@ -1,6 +1,5 @@
-# PRD — 무엇을 · 왜
+# PRD: 무엇을 · 왜
 
-> 원문(request.md)을 옮긴 파생 문서. 요구 충족 판정 기준은 언제나 원문이다
 > 확정 시안: https://claude.ai/artifact/XSWSBYJZiKwAsUNKq7u7m7 (도시 시안 5판 · 원본 .tmp/intro/intro3.src.html)
 
 ## 문제
