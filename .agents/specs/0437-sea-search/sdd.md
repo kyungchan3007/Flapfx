@@ -1,6 +1,12 @@
 # SDD: 어떻게
 
-> 요구사항: [prd.md](prd.md) · 원문: [request.md](request.md) · 시안 `.tmp/sea-search-mock/` (board.png · air-board.png · 장별 now/fix 캡처 · air.mjs · shot.mjs 값 참고)
+> 요구사항: [prd.md](prd.md) · 시안 `.tmp/sea-search-mock/` (board.png · air-board.png · 장별 now/fix 캡처 · air.mjs · shot.mjs 값 참고)
+
+## 접근
+- PR 별 접근은 아래 "PR 1 접근" · "PR 2 접근" 절
+
+## 파일 계획
+- PR 별 파일 계획은 아래 "PR 1 파일 계획" · "PR 2 파일 계획" 절
 
 ## 나눔 (PR 두 개 · 차례로)
 - PR 1 (지금): 홈 hero 엽서 장 · 안내판 문구 · 넷째 칸 · 안내 (화면 · 웹만)

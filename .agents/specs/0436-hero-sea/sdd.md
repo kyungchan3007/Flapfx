@@ -1,6 +1,6 @@
 # SDD: 어떻게
 
-> 요구사항: [prd.md](prd.md) · 원문: [request.md](request.md) (작업서 원문의 "바꿀 것" · "지킬 것" · "접근성" 이 세부 기준)
+> 요구사항: [prd.md](prd.md)
 
 ## 접근
 - 시안 값(CSS · 마크업)은 `.tmp/hero-sea/handoff/C-postcard.dc.html` · `A-board.dc.html` 에서 가져옴 (`<!--hero-->` 넓은 화면 · `<!--hero-n-->` 휴대폰) · 캡처 같은 폴더 png
