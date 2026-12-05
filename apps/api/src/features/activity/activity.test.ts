@@ -1,4 +1,4 @@
-import { ActivityIn, looksSecret, snagOf } from "@hav/shared/activity";
+import { ActivityIn, looksSecret, snagOf } from "./contract";
 import { describe, expect, it } from "vitest";
 import type { Env } from "../../shared/env";
 import { app } from "../../index";

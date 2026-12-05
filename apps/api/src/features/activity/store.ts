@@ -1,5 +1,5 @@
 // D1 저장 · 읽기 — 실시간 작업 기록
-import { ACTIVITY_KEEP, type ActivityEvent, type ActivityIn, snagOf } from "@hav/shared/activity";
+import { ACTIVITY_KEEP, type ActivityEvent, type ActivityIn, snagOf } from "./contract";
 import { desc, gt, lte, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
 import { activityEvents, taskSnags } from "../../db/schema";

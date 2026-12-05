@@ -1,7 +1,7 @@
 // 실시간 작업 기록 API 계약 — 훅이 보내고 "만드는 중" 페이지가 읽는다
 // 공개되는 글이라 서버에서도 한 번 더 거른다: 명령 · 경로 · 내용이 들어갈 자리는 아예 없고, 글에 비밀 모양이 있으면 거절
 import { z } from "zod";
-import { IsoDateTime } from "../utils/date";
+import { IsoDateTime } from "@hav/shared/date";
 
 export const ACTIVITY_KINDS = ["edit", "read", "search", "run", "test", "gate", "build", "commit", "pr", "install", "browser", "blocked", "other"] as const;
 export const ActivityKind = z.enum(ACTIVITY_KINDS);

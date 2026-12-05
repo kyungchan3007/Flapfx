@@ -2,7 +2,7 @@
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import { AdminVisits } from "@hav/shared/admin-visits";
-import { ActivityEvent, ActivityList } from "@hav/shared/activity";
+import { ActivityEvent, ActivityList } from "./features/activity/contract";
 import { AirfareCalendar } from "@hav/shared/airfare";
 import { CollectResult, FxChanges, FxHistory, FxLatest } from "@hav/shared/fx";
 import { Ga4Report } from "@hav/shared/ga4";
