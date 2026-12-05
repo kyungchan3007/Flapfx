@@ -40,3 +40,8 @@ CLAUDE.local.md
 .mcp.json
 .openrig/
 .claude/plugins/
+
+# 작업 요청 기록 (작업 0482) — 로컬 개발용 · git 에 올리지 않음 (빈 틀 둘만 예외)
+.agents/specs/*/request.md
+!.agents/specs/_template/request.md
+!.agents/specs/_template-full/request.md
