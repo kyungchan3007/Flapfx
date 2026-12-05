@@ -73,4 +73,4 @@ jobs:
           CI: "1"
       - name: 확인
         if: steps.secrets.outputs.ok == 'true'
-        run: curl -fsS https://tripfx-api.developfff.workers.dev/tasks | head -c 300 | tee -a "$GITHUB_STEP_SUMMARY"
+        run: curl -fsS https://tripfx-api.developfff.workers.dev/v1/tasks | head -c 300 | tee -a "$GITHUB_STEP_SUMMARY"
