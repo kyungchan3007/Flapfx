@@ -61,7 +61,7 @@ describe("비밀값을 코드 · 문서에 쓰지 않음 (R11 · AGENTS 6)", () 
     }
   });
   it("고정 자료가 있음 — SerpApi 를 반복 호출하지 않고 테스트 (R11)", () => {
-    for (const f of ["calendar.json", "serpapi-nrt.json"]) expect(existsSync(join(ROOT, "apps/api/src/features/airfare/fixtures", f)), f).toBe(true);
+    for (const f of ["packages/shared/src/contracts/fixtures/airfare-calendar.json", "apps/api/src/features/airfare/fixtures/serpapi-nrt.json"]) expect(existsSync(join(ROOT, f)), f).toBe(true);
     expect(read("apps/api/src/features/airfare/fixtures/serpapi-nrt.json")).not.toMatch(/api_key|serpapi_link|search_url/i);
   });
 });

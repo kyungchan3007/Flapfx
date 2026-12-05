@@ -17,7 +17,7 @@
 //   receivedNote(fetchedOn): "11월 19일에 받은 가격이며, 실제 결제 가격과 다를 수 있습니다."
 import { describe, expect, it } from "vitest";
 import { bestSubline, cheapestDay, cheapestWeekday, formatDay, headline, pickedSubline, priceSpread, priceTier, priciestDay, receivedNote, summaryFacts, weekdayAverages, weekdayLabel } from "./airfare";
-import fixture from "../../../../api/src/features/airfare/fixtures/calendar.json";
+import fixture from "../../../../../packages/shared/src/contracts/fixtures/airfare-calendar.json";
 
 const NRT = fixture.cities.find((c) => c.airport === "NRT")!.days;
 const KIX = fixture.cities.find((c) => c.airport === "KIX")!.days;
