@@ -1,0 +1,61 @@
+# SDD — 어떻게
+
+> 요구사항: [prd.md](prd.md)
+
+## 접근
+- 통화 코드를 주소 경로로 받아 빌드 때 페이지를 만듦
+  - app/prices/currency/[code]/page.tsx · dynamicParams=false · generateStaticParams = 여행 나라 표 통화 21개
+  - 데이터 · 화면은 /prices 와 같은 PricePage · currency 값만 넘김
+- PriceView 는 주소를 읽지 않고 props 로 currency 를 받음
+  - useCurrencyParam(useSearchParams) 삭제 · Suspense 경계 · 대체 그림 삭제
+  - /prices: currency 없음 → 전체 목록 · 서버 그림 그대로 이어받음
+- 경로 함수 currencyPricesPath(code) 와 통화 목록 travelCurrencies() 를 한 곳에
+  - 통화 상세 링크 · 새 라우트 · 사이트맵 · 워커가 같이 씀
+- 옛 주소: 워커가 /prices?currency=<코드> 를 301
+  - 여행 나라가 있는 통화 → /prices/currency/<코드> (대문자)
+  - 그 밖 → /prices
+  - currency 외의 쿼리(country 등)는 그대로 붙임
+  - /prices 는 이미 run_worker_first 라 워커를 지남 · 설정 변경 없음
+- 사이트맵에 통화 페이지 추가 (환율 기준일 있으면 그 날)
+
+## 대안 · 트레이드오프
+- 주소는 그대로 두고 페이지 준비 뒤 읽기: 걸러진 링크로 오면 여전히 한 번 교체 · 걸러진 화면이 HTML 에 없음 → 사용자 결정으로 정석 선택
+- 옛 주소를 /prices 화면 안에서 넘기기: 화면이 한 번 그려진 뒤 이동 · 검색엔진에 301 이 아님 → 워커 301
+- Cloudflare _redirects: 쿼리 값으로 나누기 어려움 · 정적 자산 앞이라 워커 판정과 겹침 → 쓰지 않음
+
+## 파일 계획
+- apps/web/src/app/prices/currency/[code]/page.tsx (새)
+- apps/web/src/features/prices/currency/** (새: 경로 · 통화 목록 · 단위 테스트)
+- apps/web/src/features/prices/price-page.tsx
+- apps/web/src/features/prices/price-view.tsx
+- apps/web/src/features/prices/bands/use-currency-param.ts (삭제)
+- apps/web/src/features/prices/bands/currency-filter.ts (주석)
+- apps/web/src/features/currencies/detail/currency-detail.tsx
+- apps/web/src/app/sitemap.ts · apps/web/src/shared/seo/sitemap-entries.ts · 그 테스트
+- apps/web/worker/** (옛 주소 301 · 테스트)
+- apps/web/e2e/country-more-button.spec.ts · currency-switch.spec.ts · link-one.spec.ts · pages.spec.ts · prices-route.spec.ts
+- apps/web/e2e/prices-currency-path.spec.ts (새)
+- apps/web/src/checks/** (구조 검사 맞춤 필요하면)
+- .changeset/*.md
+- .agents/specs/0481-prices-currency-path/**
+
+## 계획 밖 변경 이유
+
+## 위험
+- 옛 링크 깨짐: 워커 301 로 막음 · 워커 단위 테스트
+- e2e 서버(serve.mjs)는 워커를 안 거침 → 옛 주소 이동은 e2e 가 아닌 워커 테스트로 검사
+- 나라 경로 /prices/[code] 와 겹침: 고정 구간 currency 가 동적 구간보다 우선 · 나라 코드에 CURRENCY 없음
+- 빌드 페이지 21개 증가: 빌드 시간 · API 읽기 (같은 응답 캐시)
+
+## 검증 계획
+- 단위: 경로 함수 · 통화 목록 · 워커 301 · 사이트맵 항목
+- e2e 새 spec (넓은 화면 · 휴대폰)
+  - /prices 준비 전 잡은 노선 · 세 칸 목록 요소가 준비 뒤에도 문서에 붙어 있음
+  - /prices/currency/EUR: 안내 · 전체 보기 · 그 통화 나라만 · 자바스크립트 꺼도 같음
+  - 없는 통화 /prices/currency/ZZZ → 404
+  - 나라 페이지 /prices/JPN 그대로
+- 기존 e2e 14곳 새 경로로
+- 로컬: 바꾼 spec 만 · 부하(동시 12) 반복 · CPU 느리게
+- main PR 전체 e2e
+
+## 계획과 달라진 점
