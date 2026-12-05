@@ -20,7 +20,8 @@ case "${1:-}" in
   --plan) CMD=plan ;;
   --step)
     CMD=step; STEP="${2:-}"
-    case " $STEPS " in *" ${STEP:-?} "*) ;; *) echo "--step 에 쓸 수 있는 이름: $STEPS" >&2; exit 2 ;; esac ;;
+    # 이름은 정확히 일치 — 부분 문자열("typecheck lint")이면 아무것도 안 돌리고 통과했음
+    case "$STEP" in typecheck | lint | test | build-e2e | storybook | harness) ;; *) echo "--step 에 쓸 수 있는 이름: $STEPS" >&2; exit 2 ;; esac ;;
   *) echo "알 수 없는 인자: $1 (없음 · --plan · --step <이름>)" >&2; exit 2 ;;
 esac
 
