@@ -9,6 +9,9 @@ jobs:
     # 라벨을 붙이거나 뗄 때는 harness-approved 일 때만 돎 (다른 라벨로 게이트가 또 도는 낭비 방지 · 작업 0243) — 그 밖 이벤트는 그대로
     if: ${{ !contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved' }}
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v4
         with:
@@ -16,8 +19,23 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            storybook/package-lock.json
       - run: if [ -f package-lock.json ]; then npm ci; fi
+      # main 푸시: 이 커밋을 머지한 PR 에 사람이 harness-approved 를 붙였으면 승인 (작업 0435)
+      #   PR 에서 승인받은 보호 파일이 main 에 들어갈 때 푸시 검사가 승인을 몰라 실패 → API 배포가 건너뛰어지던 것
+      #   PR 없이 main 에 바로 푸시한 커밋은 승인 없음(그대로 실패)
+      - name: main 푸시 승인 확인
+        id: push_ok
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          labels=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/pulls" --jq '[.[] | select(.merged_at != null) | .labels[].name] | join(",")' || echo "")
+          case ",$labels," in *,harness-approved,*) echo "ok=1" >> "$GITHUB_OUTPUT"; echo "머지한 PR 에 harness-approved 있음" ;; *) echo "ok=0" >> "$GITHUB_OUTPUT"; echo "머지한 PR 승인 라벨 없음 ($labels)" ;; esac
       - run: bash .agents/checks.sh
         env:
-          # 보호 파일 변경은 PR에 harness-approved 라벨을 사람이 붙였을 때만 통과
-          ALLOW_PROTECTED: ${{ contains(github.event.pull_request.labels.*.name, 'harness-approved') && '1' || '0' }}
+          # 보호 파일 변경은 PR에 harness-approved 라벨을 사람이 붙였을 때만 통과 (main 푸시는 머지한 PR 의 라벨)
+          ALLOW_PROTECTED: ${{ (contains(github.event.pull_request.labels.*.name, 'harness-approved') || steps.push_ok.outputs.ok == '1') && '1' || '0' }}
