@@ -1,5 +1,5 @@
 // 노선 고르기 탭 줄 + 설명 한 줄 (작업 0360 · 시안 11번) — 그리기만 · 탭 상태는 use-route-tabs · 기본 탭 글에 "기본" · 누르는 자리 44px
-import { DEFAULT_TAB, type RouteTab, type RouteTabId } from "@hav/shared/route-tabs";
+import { DEFAULT_TAB, type RouteTab, type RouteTabId } from "@/shared/prices/route-tabs";
 
 export function RouteTabs({ tabs, tab, note, onChoose }: { tabs: RouteTab[]; tab: RouteTabId; note: string; onChoose: (id: RouteTabId) => void }) {
   return (

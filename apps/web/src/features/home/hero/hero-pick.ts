@@ -1,6 +1,6 @@
 // 기본 hero 에서 고른 곳의 값 (작업 0393) — 순수 함수 · React 없음 · 값은 홈이 이미 받는 환율 · 신호 · 물가 수준에서만 · 받지 못한 값은 null (화면은 "-" · 지어내지 않음)
 //   탑승권 한 장(passFor) · 칩 아래 숫자 칸(pickFacts) · 고른 장을 앞에 세운 덱 순서(frontWith)
-import { type DestinationHit, POPULAR_DESTINATIONS } from "@hav/shared/destination-search";
+import { type DestinationHit, POPULAR_DESTINATIONS } from "@/shared/trip/destination-search";
 import type { PriceLevels } from "@hav/shared/prices";
 import { TRAVEL_COUNTRIES, countryPath } from "@hav/shared/travel";
 import type { RateRow, SignalRow } from "../common/destinations";

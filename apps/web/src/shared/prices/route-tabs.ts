@@ -2,7 +2,7 @@
 //   탭: 물가 차이 큰 곳(기본 · 지금 정책 그대로: 싼 · 비슷 · 비싼 구간마다 물가 낮은 두 나라 + 한국) · 많이 가는 곳 · 동남아 · 유럽 · 한국은 늘 기준역
 //   많이 가는 곳은 공식 출국 통계 순위(docs/domain/travel-price.md 한국관광공사 데이터랩 2025년 1~12월 · 확인한 날 2026-11-25) 순서대로 물가 자료가 있는 나라만 앞 6곳 · 순위를 확인하지 못하면 이 탭을 뺌
 //   물가 자료가 없는 나라는 정거장으로 만들지 않음(지어내지 않음)
-import { BAND_EDGE } from "./travel";
+import { BAND_EDGE } from "@hav/shared/travel";
 
 export type RouteTabId = "spread" | "popular" | "sea" | "eu";
 

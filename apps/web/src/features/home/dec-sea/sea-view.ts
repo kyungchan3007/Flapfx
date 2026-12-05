@@ -1,6 +1,6 @@
 // 12월 동남아 엽서 · 안내판 값 (작업 0436) — 순수 함수 · 값은 홈이 빌드 때 받은 환율 · 신호 · 물가 수준에서만 · 계산 규칙은 shared/facts · 받지 못한 값은 null
 import type { AirfareCalendar } from "@hav/shared/airfare";
-import { fxGiven } from "@hav/shared/fx-schedule";
+import { fxGiven } from "@/shared/rate/fx-schedule";
 import type { PriceLevels } from "@hav/shared/prices";
 import { TRAVEL_COUNTRIES } from "@hav/shared/travel";
 import { type FactRate, type FactSignal, belowOf, factsOf } from "@/shared/facts/facts";

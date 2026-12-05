@@ -6,7 +6,7 @@ import { PICK_EVENT, type PickedTrip, type TravelRow, TRAVEL_CITIES, TRAVEL_COUN
 import { useState } from "react";
 import { usePickedTrip } from "@/shared/trip/use-picked-trip";
 import { useQueryParam } from "@hav/ui/hooks/browser/use-query-param";
-import { emptyProps, fxGiven } from "@hav/shared/fx-schedule";
+import { emptyProps, fxGiven } from "@/shared/rate/fx-schedule";
 import { budgetCountry, budgetOf, parseDaily, parseDays } from "./budget";
 
 export type Latest = SignalList["signals"][number]["latest"];

@@ -3,7 +3,7 @@
 // 여행지 고르기 시트 상태 — 열림 · 검색 · 활성 줄 · 키보드(WAI-ARIA 콤보박스) · 초점 가둠 · 닫으면 버튼으로 초점 (작업 0201)
 // 고르면 저장하고 알려(save-picked-trip.ts) 홈 · 여행 물가가 바로 바뀜
 import { type ChangeEvent, type KeyboardEvent, useEffect, useId, useRef, useState } from "react";
-import { type DestinationHit, POPULAR_DESTINATIONS, searchDestinations } from "@hav/shared/destination-search";
+import { type DestinationHit, POPULAR_DESTINATIONS, searchDestinations } from "@/shared/trip/destination-search";
 import { savePickedTrip } from "./save-picked-trip";
 import { useListKeys } from "./use-list-keys";
 import { usePickedTrip } from "./use-picked-trip";
