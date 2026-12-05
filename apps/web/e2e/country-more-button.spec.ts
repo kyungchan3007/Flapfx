@@ -57,10 +57,10 @@ test.describe("나라 페이지 아래 테두리 버튼 (작업 0355 · 시안 1
 });
 
 test.describe("통화 상세 위쪽 링크는 그대로 (작업 0355 · 시안 10-B 는 정렬만)", () => {
-  test("'이 통화 쓰는 나라 물가 보기' 링크가 그대로 있고 /prices?currency=USD · 테두리 버튼으로 바뀌지 않음", async ({ page }) => {
+  test("'이 통화 쓰는 나라 물가 보기' 링크가 그대로 있고 /prices/currency/USD(작업 0481) · 테두리 버튼으로 바뀌지 않음", async ({ page }) => {
     await page.goto("/currencies/USD");
     const link = tid(page, "currency-detail").getByRole("link", { name: /이 통화 쓰는 나라 물가 보기/ }).first();
-    await expect(link).toHaveAttribute("href", "/prices?currency=USD");
+    await expect(link).toHaveAttribute("href", "/prices/currency/USD");
     await expect(tid(page, "more-countries")).toHaveCount(0);
     expect(await link.evaluate((el) => parseFloat(getComputedStyle(el).borderTopWidth))).toBe(0);
   });

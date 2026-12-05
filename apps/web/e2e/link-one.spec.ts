@@ -19,7 +19,7 @@ async function goto(page: Page, path: string, width = 1280) {
   await page.waitForLoadState("networkidle");
 }
 const homeLink = (page: Page) => page.locator('[data-testid="more-currencies"]');
-const detailLink = (page: Page) => page.locator('a[href^="/prices?currency="]', { hasText: "이 통화 쓰는 나라 물가 보기" });
+const detailLink = (page: Page) => page.locator('a[href^="/prices/currency/"]', { hasText: "이 통화 쓰는 나라 물가 보기" });
 const pricesLink = (page: Page) => page.locator('a[href="/prices"]', { hasText: "전체 보기" });
 
 test.describe("링크 모양 하나 (작업 0292)", () => {
@@ -30,7 +30,7 @@ test.describe("링크 모양 하나 (작업 0292)", () => {
     await goto(page, "/currencies/USD");
     test.skip((await detailLink(page).count()) === 0, "통화 상세 링크 없음");
     const detail = await detailLink(page).evaluate(SIGN);
-    await goto(page, "/prices?currency=EUR");
+    await goto(page, "/prices/currency/EUR");
     test.skip((await pricesLink(page).count()) === 0, "여행 물가 거른 화면 링크 없음");
     const prices = await pricesLink(page).first().evaluate(SIGN);
     expect(Number(home.weight), "굵기").toBeGreaterThanOrEqual(700);
@@ -45,7 +45,7 @@ test.describe("링크 모양 하나 (작업 0292)", () => {
 
   test("휴대폰 390 — 세 링크 모양이 같고 가로로 넘치지 않음", async ({ page }) => {
     const sigs: ReturnType<typeof SIGN>[] = [];
-    for (const [path, loc] of [["/", homeLink], ["/currencies/USD", detailLink], ["/prices?currency=EUR", (p: Page) => pricesLink(p).first()]] as const) {
+    for (const [path, loc] of [["/", homeLink], ["/currencies/USD", detailLink], ["/prices/currency/EUR", (p: Page) => pricesLink(p).first()]] as const) {
       await goto(page, path, 390);
       test.skip((await loc(page).count()) === 0, `${path} 링크 없음`);
       sigs.push(await loc(page).evaluate(SIGN));
@@ -61,7 +61,7 @@ test.describe("링크 모양 하나 (작업 0292)", () => {
       for (const code of ["USD", "JPY", "EUR", "SAR", "BHD", "KWD", "HKD"]) {
         await goto(page, `/currencies/${code}`, width);
         rows[code] = await page.evaluate(() => {
-          const el = (document.querySelector('a[href^="/prices?currency="]') ?? Array.from(document.querySelectorAll("span[aria-hidden].invisible")).find((s) => (s.textContent ?? "").includes("물가 보기"))) as HTMLElement | undefined;
+          const el = (document.querySelector('a[href^="/prices/currency/"]') ?? Array.from(document.querySelectorAll("span[aria-hidden].invisible")).find((s) => (s.textContent ?? "").includes("물가 보기"))) as HTMLElement | undefined;
           const p = el?.parentElement as HTMLElement;
           const b = p.getBoundingClientRect(), prev = p.previousElementSibling?.getBoundingClientRect(), next = p.nextElementSibling?.getBoundingClientRect();
           return { h: Math.round(b.height * 10) / 10, above: prev ? Math.round((b.top - prev.bottom) * 10) / 10 : 0, below: next ? Math.round((next.top - b.bottom) * 10) / 10 : 0 };
@@ -92,11 +92,11 @@ test.describe("링크 모양 하나 (작업 0292)", () => {
     expect(reached.filter((t) => t.includes("물가 보기")), "Tab 으로 닿은 숨은 링크").toEqual([]);
   });
 
-  test("링크가 있는 통화(USD)는 /prices?currency=USD 로 가는 진짜 링크 · 키보드로 닿음", async ({ page }) => {
+  test("링크가 있는 통화(USD)는 /prices/currency/USD(작업 0481) 로 가는 진짜 링크 · 키보드로 닿음", async ({ page }) => {
     await goto(page, "/currencies/USD");
     test.skip((await detailLink(page).count()) === 0, "USD 에 링크 없음");
-    await expect(detailLink(page)).toHaveAttribute("href", "/prices?currency=USD");
+    await expect(detailLink(page)).toHaveAttribute("href", "/prices/currency/USD");
     await detailLink(page).focus();
-    expect(await page.evaluate(() => (document.activeElement as HTMLElement).getAttribute("href"))).toBe("/prices?currency=USD");
+    expect(await page.evaluate(() => (document.activeElement as HTMLElement).getAttribute("href"))).toBe("/prices/currency/USD");
   });
 });
