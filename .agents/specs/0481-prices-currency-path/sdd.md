@@ -64,3 +64,4 @@
 - 제목 · 설명은 물가 기능(currency-meta) · 조사 함수 objectJosa 를 currency-filter 에서 내보내 함께 씀
 - 모르는 통화 e2e("거르지 않고 전체 + 안내")는 404 확인으로 바꿈 · 옛 주소 이동은 워커 테스트
 - 버전 기록 @hav/web minor (새 페이지 추가 · 사용자 확인 대기)
+- e2e 연결표(.agents/e2e-map.json)에 새 spec 한 줄 추가: 연결표에 없는 spec 은 하네스 테스트 실패
