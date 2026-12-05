@@ -268,4 +268,4 @@
 | 0474 | API /v1 · 버전 번호 · OpenAPI 자동 문서 (Full · #611) | builder · dev-builder@hav ∥ test · dev-test@hav | apps/api · .changeset · changeset-check · docs (부르는 쪽은 다음 작업) | 머지됨 (#614) |
 | 0475 | 공통 UI 버전 관리 (Quick · #612) | builder · dev-builder@hav ∥ test · dev-test@hav | packages/ui · .changeset · changeset-check (보호) · 앱 의존 선언 · package-lock (보호) | 머지됨 (#615) |
 | 0476 | API 호출 주소를 /v1 로 (Quick · #611) | builder · dev-builder@hav ∥ test · dev-test@hav | 공용 클라이언트 · BFF · 빌드 점검 · e2e 고정 자료 · 훅 스크립트 (보호) · 워크플로 3개 (보호) | PR 올림 |
-| 0481 | 여행 물가 통화별 정적 페이지 · 리뷰 수정 4건 (Full · #627 · PR #628) | builder · dev-builder@hav → test · dev-test@hav | features/prices · app/prices 두 라우트 · packages/shared 조사 도우미 · currency.ts · 관련 단위 테스트 · e2e 기대값 · .changeset | 리뷰 수정 중 |
+| 0481 | 여행 물가 통화별 정적 페이지 · 리뷰 수정 4건 · @hav/shared 버전 기록 (Full · #627 · PR #628) | builder · dev-builder@hav → test · dev-test@hav | features/prices · app/prices 두 라우트 · packages/shared 조사 도우미 · currency.ts · 관련 단위 테스트 · 앱 · edge package.json 의 shared 선언 · .changeset (README 포함) | shared 버전 기록 중 |

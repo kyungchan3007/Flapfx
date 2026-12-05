@@ -45,6 +45,10 @@
   - packages/shared/src/** (조사 도우미 하나 · exports 경로 · currency.ts 받침 판정 교체) · packages/shared/package.json (exports 줄 필요하면)
   - 위 코드의 단위 테스트 · 제목 · 설명을 검사하는 e2e 기대값
   - .changeset/*.md (@hav/shared 등급 필요하면 · 사용자 확인 대기)
+- @hav/shared 버전 기록 (2026-12-05 · 사용자 승인 · 요청 원문은 request.md 아래)
+  - apps/web · apps/api · apps/admin · packages/edge 의 package.json ("@hav/shared" 선언을 "*" 로)
+  - .changeset/shared-josa.md (@hav/shared minor) · .changeset/README.md (범용 패키지 기준 칸 · 언제 쓰나)
+  - package-lock.json 은 보호 파일 · 바뀌면 커밋하지 않고 멈춤
 
 ## 계획 밖 변경 이유
 
