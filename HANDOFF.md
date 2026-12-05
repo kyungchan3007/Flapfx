@@ -39,7 +39,7 @@
 - 보호 파일 `.agents/protected.txt` (사람 승인 `ALLOW_PROTECTED=1`)
 - 작업 범위 경고 (파일 계획 ↔ `git diff`) · 기존 테스트 단언 삭제 경고
 - 작업 폴더 밖 쓰기 차단 PreToolUse 훅
-- Quick Loop(request · plan) / Full Loop(request · prd · sdd · trace) — `npm run spec:new -- 이름 [--full]`
+- Quick Loop(prd · sdd) / Full Loop(prd · sdd · trace) — `npm run spec:new -- 이름 [--full]`
 - 오케스트레이션 뼈대 `.agents/orchestration/` (6요소 · 4패턴 · 역할 지침서, 기본 꺼짐)
 - 브랜치 이름에 작업 번호: `task/0001-이름`
 
@@ -49,7 +49,7 @@
 | 0 | 무엇을 만들지 정하기 (아래 "0단계 질문") | 👤 사용자 답 → 문서화 |
 | 1 | 템플릿으로 저장소 만들기 (`Use this template` 또는 템플릿 파일 복사 + `git init`) | 🤖 (공개 여부 확인 후) |
 | 2 | 하네스를 프로젝트에 맞추기: AGENTS.md 소개 · `checks.sh`에 typecheck · lint · test · build · e2e 연결 · `protected.txt`에 배포 설정 · lock 파일 · `docs/domain/`에 페이지별 요구 | 🤖 |
-| 3 | 요구사항을 이슈로 쪼개기 (페이지 · 기능 1개 = 이슈 1개, 이슈 본문 = request.md 원문) | 🤖 초안 → 👤 승인 |
+| 3 | 요구사항을 이슈로 쪼개기 (페이지 · 기능 1개 = 이슈 1개, 이슈 본문 = 무엇 · 왜 · 완료 기준) | 🤖 초안 → 👤 승인 |
 | 4 | 자동화 범위 확정 (아래 표) | 👤 |
 | 5 | 오케스트레이션 켜기 — 역할 분리: 구현 Claude · 검증 Codex (`roles/` · `patterns/role-split.md` 처음 채우기) | 🤖 |
 | 5-1 | **전용 서브에이전트 만들기** — `roles/*.md` 내용을 `.claude/agents/`로 옮겨 builder · verifier 생성 (아래 "전용 서브에이전트") | 🤖 초안 → 👤 승인 |
@@ -61,7 +61,7 @@
 | 단계 | 누가 |
 | --- | --- |
 | 이슈 → 작업 폴더 → 구현 → 게이트 → PR | 🤖 에이전트 |
-| 검증 (request.md 원문 기준 판정) | 🤖 다른 모델 (Codex) |
+| 검증 (prd 완료 기준으로 판정) | 🤖 다른 모델 (Codex) |
 | 머지 · 배포 승인 · 비밀값 | 👤 사람 |
 
 ## 전용 서브에이전트 (5-1단계)
@@ -69,14 +69,14 @@
 
 | 파일 | 역할 | 모델 (제안) | 도구 |
 | --- | --- | --- | --- |
-| `.claude/agents/builder.md` | 구현: request.md 원문 → plan/sdd 파일 계획대로 구현 → 게이트 통과 | sonnet (가정) | Read · Edit · Write · Bash · Grep · Glob |
-| `.claude/agents/verifier.md` | 검증: request.md 원문 기준 판정 · 판정서(`verdict.md` 형식) 작성 · **코드 수정 금지** | opus 또는 Codex (가정) | Read · Grep · Glob · Bash(테스트 실행만) |
+| `.claude/agents/builder.md` | 구현: prd → sdd 파일 계획대로 구현 → 게이트 통과 | sonnet (가정) | Read · Edit · Write · Bash · Grep · Glob |
+| `.claude/agents/verifier.md` | 검증: prd 완료 기준으로 판정 · 판정서(`verdict.md` 형식) 작성 · **코드 수정 금지** | opus 또는 Codex (가정) | Read · Grep · Glob · Bash(테스트 실행만) |
 
 - 파일 형식: 맨 위 YAML(`name` · `description` · `tools` · `model`) + 본문에 지침
 - 본문은 템플릿 `.agents/orchestration/roles/*.md` 필수 칸을 그대로: 목적 · 먼저 읽을 것 · 할 일 · 하지 않을 것 · 받는 것 · 넘기는 것 · 완료 기준
 - 원본은 `roles/*.md` 한 곳, `.claude/agents/*.md` 는 그걸 따르는 실행용 (두 원본 만들지 않기 — 본문에 roles 경로를 가리키게)
 - 강제는 지침이 아니라 훅으로: verifier 의 코드 수정 금지는 PreToolUse 훅으로 막기 (harness-lab 0013 방식)
-- 넘길 때 요약 금지: builder → verifier 는 request.md 원문 경로 · 변경 파일 목록 · 게이트 결과만 (요약 전달 46% vs 원문 100%)
+- 넘길 때 요약 금지: builder → verifier 는 prd · sdd 경로 · 변경 파일 목록 · 게이트 결과만 (요약 전달 46% vs 원문 100%)
 - 확인할 것: 모델 · 도구 목록은 사용자에게 확인 `(가정)` → `(확인됨: 답)`
 
 ### 이후 (선택) — 이슈 → PR 자동 실행

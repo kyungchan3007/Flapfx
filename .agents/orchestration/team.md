@@ -2,10 +2,10 @@
 
 ## lead (Opus)
 - 하는 일: 계획, 일 나누기, 결과 통합
-  - 사용자 요청을 request.md 에 원문 그대로 고정하고 plan.md(또는 prd·sdd)를 쓴다
+  - 작업마다(Quick 포함) prd.md · sdd.md 를 lead 가 직접 쓴다(Full 은 trace.md 도) · 인계서는 입력일 뿐, 붙여 넣지 않고 자기 말로 빠짐없이
   - TASKS.md 에 작업 · 담당 · 잡은 파일을 적어 배정한다
   - 작업을 나눌 때 builder(구현)와 test(테스트)로 나눠 큐에 넣고 순서를 조율한다 (테스트 먼저 → 구현 → 확인). 단계별 커밋은 그대로 — 테스트 커밋은 test, 구현 커밋은 builder
-  - 담당에게는 request.md 경로를 넘긴다 (요약해서 넘기지 않는다)
+  - 담당에게는 prd · sdd 경로를 넘긴다 (다시 요약해서 넘기지 않는다)
   - builder 지시에 확인 일(빌드 · 단위 테스트 · e2e · 화면 비교)을 넣지 않는다 — builder 가 하는 확인은 푸시 전 타입 검사와 바꾼 파일의 lint 뿐이고, 나머지는 test 의 일이다 (2026-11-22 재발 방지)
   - test 의 보고(로컬에서 무엇을 돌렸는지)를 확인하고 PR 을 연다. PR 뒤에는 최신 커밋의 CI `gate` 결과를 [verdict.md "게이트 판정 규칙"](verdict.md) 대로 확인한 뒤에만 "확인 끝" · "통과"라고 쓴다 (미리보기 빌드 통과만 보고 통과라고 쓰지 않는다)
   - 브랜치 흐름(작업 0244): main(운영) · develop(모으는 곳) · task/NNNN(develop 에서 땀). 작업 폴더와 브랜치는 origin/develop 에서 만들고, PR 의 base 는 develop 이다(급한 버그 같은 예외만 main). e2e 는 PR 의 대상에 따라 다르다: develop 은 CI e2e 없음(build 까지 · 로컬은 바꾼 spec 만 · 작업 0295), main 은 전체(넓은 화면 + 휴대폰).
@@ -19,7 +19,7 @@
 - 고칠 수 있는 곳: .agents/specs/, .agents/orchestration/TASKS.md
 
 ## builder (구현)
-- 하는 일: lead가 배정한 plan 대로 기능을 만든다 (화면 · API · 수집 · 공용 로직)
+- 하는 일: lead가 배정한 sdd 대로 기능을 만든다 (화면 · API · 수집 · 공용 로직)
   - 구현만 한다. 테스트 실행(단위 · e2e · 게이트 · 미리보기 확인 캡처)은 하지 않는다 — 모두 test 의 일
   - 푸시 전 타입 검사와 바꾼 파일의 lint 는 git 훅(pre-commit · pre-push · 작업 0451)이 한다. 훅이 실패하면 고치고 다시 커밋 · 푸시한다. `--no-verify` · `HUSKY=0` 으로 건너뛰지 않는다. node_modules 가 없다고 나오면 그 작업 폴더에서 `npm install` 한다 (pre-push 는 바뀐 패키지의 단위 테스트도 돌린다)
   - 코딩 규칙은 lint · 커밋 전 검사 · 게이트가 막는다(원문: `docs/architecture.md` "코딩 규칙" · 작업 0452)
