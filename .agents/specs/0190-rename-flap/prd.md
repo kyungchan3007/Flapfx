@@ -10,7 +10,7 @@
 ## 목표
 - 방문자에게 보이는 이름: 페이지 제목 · 설명 · 공유 미리보기 · 아이콘 · 메뉴 로고 · 인트로 · 404 → **플랩** (로고 글자는 주소와 같은 `flapfx`)
 - 기준 주소 `SITE_URL` = `https://flapfx.com` → canonical · sitemap · robots · og · IndexNow 가 새 주소
-- 브라우저 저장 키 · 이벤트 `tripfx:*` → `flapfx:*` (확인됨: "같이 바꿔서") · 운영 확인 머리글 `Tripfx-Verify` → `Flapfx-Verify`
+- 브라우저 저장 키 · 이벤트 `tripfx:*` → `flapfx:*` (확인됨: 사용자 결정 · 같이 바꿈) · 운영 확인 머리글 `Tripfx-Verify` → `Flapfx-Verify`
 - AI 답변 측정에서 "우리 사이트" 판정 주소 → flapfx.com (+ www · Worker 미리보기 주소)
 - 옛 Pages 설정 삭제 · Worker 설정 이름을 `agents-auto-web` 으로 · 사용자 지정 도메인을 설정에 명시
 - 문서 · README · 워크플로 주석 · 반응형 점검 기본 주소를 새 이름 · 주소로

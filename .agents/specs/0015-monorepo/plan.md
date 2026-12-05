@@ -6,14 +6,14 @@
 - `packages/config`: 공용 tsconfig (Turborepo 권장: 루트 tsconfig 두지 않음)
 
 ## 애매한 곳
-- 모노레포 · Turborepo · apps/web (확인됨: "1번으로 가야지" · "터보레포 형식으로")
-- 작업 순서 디자인 문서 → 모노레포 → 디자인 시스템 (확인됨: "오케이 시작")
+- 모노레포 · Turborepo · apps/web (확인됨: 사용자 결정 · 1번 안 · Turborepo)
+- 작업 순서 디자인 문서 → 모노레포 → 디자인 시스템 (확인됨: 사용자 승인)
 - 패키지 매니저 npm workspaces · 이름 `@hav/…` (가정 — architecture.md)
 - turbo 2.11.10 (npm 최신 확인) (가정)
 - `apps/api` · `packages/ui` · `packages/shared` 는 이번에 안 만듦 — 각자 이슈 (가정)
 - eslint 공용 설정은 아직 `apps/web` 안에 — 두 번째 앱이 생길 때 `@hav/config` 로 (가정)
 - Next.js `agentRules: false` — 모노레포에서 `next dev` 가 `apps/web/AGENTS.md` 를 새로 만듦(직접 실험) → 끄고 안내 블록은 루트 AGENTS.md 에서 손으로 관리 (가정)
-- 보호 파일 승인: 에이전트 (확인됨: "라벨도 네가 붙여")
+- 보호 파일 승인: 에이전트 (확인됨: 사용자 결정 · 라벨은 에이전트가 붙임)
 
 ## 파일 계획
 - package.json

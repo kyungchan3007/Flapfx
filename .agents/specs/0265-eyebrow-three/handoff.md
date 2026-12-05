@@ -1,10 +1,10 @@
 # 작업서 — 머리 라벨 세 개 지우기 (2026-11-21 밤 · claude-desktop → lead)
 
-2차의 공-1(제목 위 라벨) 항목입니다. 디자인 PR · Quick. 이 파일의 "사용자 원문"을 request.md 에 그대로 고정합니다.
+2차의 공-1(제목 위 라벨) 항목입니다. 디자인 PR · Quick. 요청 원문은 request.md 에 고정합니다.
 
-## 사용자 원문 (2026-11-21)
-- (시안 38 · 39번을 보고) "39번은 그대로두고 38번은 진행해줘"
-- (시안 38번의 추천) "메뉴 이름을 그대로 다시 적은 머리 라벨 세 개만 지웁니다 … 라벨이 구간 이름 노릇을 하는 다섯 곳은 둡니다."
+## 사용자 결정 (2026-11-21)
+- 시안 39번은 그대로 · 38번 진행
+- 38번 내용: 메뉴 이름을 다시 적은 머리 라벨 세 개만 지우고, 구간 이름 노릇을 하는 다섯 곳은 둠
 
 ## 사용자가 본 시안
 https://claude.ai/artifact/1J8qboJVyX7YpCivQkwvz1 의 38번. 그림: `.tmp/unslop-1121/mock/out12/img/eb-flights-now/a.jpg` · `eb-prices-now/a.jpg` · `eb-about-now/a.jpg` (now = 지금 · a = 만들 모습).
@@ -25,4 +25,4 @@ https://claude.ai/artifact/1J8qboJVyX7YpCivQkwvz1 의 38번. 그림: `.tmp/unslo
 - 가운뎃점으로 이은 문구(시안 39번) — 사용자가 그대로 두기로 했습니다.
 
 ## 끝나면
-- PR 은 develop 으로. gate 가 통과하면 claude-desktop 에게 PR 번호만 알려 주십시오. 머지는 사용자가 "머지해"라고 한 뒤에 합니다.
+- PR 은 develop 으로. gate 가 통과하면 claude-desktop 에게 PR 번호만 알려 주십시오. 머지는 사용자 승인 뒤에 합니다.

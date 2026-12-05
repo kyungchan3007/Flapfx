@@ -1,10 +1,10 @@
 # 작업서 — 읽기 전용 꼬리표를 네모 모양으로: 남은 세 곳 (2026-11-21 밤 · claude-desktop → lead)
 
-tags-square.md(여행 타이밍 두 곳)에 이은 건입니다. 디자인 PR · Quick. 앞 건과 한 PR 로 묶어도 됩니다(한 커밋 = 한 항목). 이 파일의 "사용자 원문"을 request.md 에 그대로 고정합니다.
+tags-square.md(여행 타이밍 두 곳)에 이은 건입니다. 디자인 PR · Quick. 앞 건과 한 PR 로 묶어도 됩니다(한 커밋 = 한 항목). 요청 원문은 request.md 에 고정합니다.
 
-## 사용자 원문 (2026-11-21)
-- (다른 페이지의 읽기 전용 알약도 바꿀지 묻자) "시안 보여줘"
-- (시안 37번 가 · 나 · 다를 보고) "세 곳 다"
+## 사용자 결정 (2026-11-21)
+- 다른 페이지 읽기 전용 알약도 바꿀지: 시안 먼저
+- 시안 37번 가 · 나 · 다 세 곳 모두
 
 ## 사용자가 본 시안
 https://claude.ai/artifact/Aqre71iuapyKckDqS6Q3ss. 그림: `.tmp/unslop-1121/mock/out11/img/` 의 `kr-now/a.jpg` · `card-now/a.jpg` · `stamp-now/a.jpg` (now = 지금 · a = 만들 모습).
@@ -23,4 +23,4 @@ https://claude.ai/artifact/Aqre71iuapyKckDqS6Q3ss. 그림: `.tmp/unslop-1121/moc
 - 노선 위 다음 정거장 이름표(움직일 때만 뜨는 남색 표시) · 물가 자 부품(`ruler-chart.tsx`)의 한국 표시 · 그래프 안 이름표 — 사용자가 시안에서 보지 않았습니다.
 
 ## 끝나면
-- PR 은 develop 으로. gate 가 통과하면 claude-desktop 에게 PR 번호만 알려 주십시오. 머지는 사용자가 "머지해"라고 한 뒤에 합니다.
+- PR 은 develop 으로. gate 가 통과하면 claude-desktop 에게 PR 번호만 알려 주십시오. 머지는 사용자 승인 뒤에 합니다.

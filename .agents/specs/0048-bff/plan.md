@@ -10,11 +10,11 @@
 - 홈 성능 측정 (지구본 포함) — 기준값을 문서에
 
 ## 애매한 곳
-- SSR 없이 BFF 만 · 주소 유지 (확인됨: "Pages 유지 · BFF만")
+- SSR 없이 BFF 만 · 주소 유지 (확인됨: 사용자 결정 · Pages 유지 · BFF 만)
 - Pages 루트 디렉터리가 저장소 맨 위라 `functions/` · `wrangler.jsonc` 를 맨 위에 둠 (가정 — 대시보드 설정을 안 바꾸려고)
 - `wrangler.jsonc` 가 생기면 Pages 바인딩은 이 파일이 원본 (대시보드에서 못 바꿈) (가정)
 - 성능 측정은 Lighthouse 모바일 · 로컬 정적 빌드 기준 (가정)
-- 보호 파일(wrangler.jsonc · 잠금 파일) 승인: 에이전트 (확인됨: "라벨도 네가 붙여")
+- 보호 파일(wrangler.jsonc · 잠금 파일) 승인: 에이전트 (확인됨: 사용자 결정 · 라벨은 에이전트가 붙임)
 
 ## 파일 계획
 - wrangler.jsonc

@@ -6,7 +6,7 @@
 - 배포 시각 확인 스크립트(`cron-window.mjs`)가 일반 cron 규칙(1=월요일)으로 계산해서 테스트가 이를 잡지 못했다. 스크립트를 Cloudflare 규칙(이름 SUN-SAT · 숫자 1=일요일)으로 맞추고, 예약 요일에 숫자를 쓰지 못하게 테스트로 막는다.
 
 ## 애매한 곳
-- 보호 파일 `apps/api/wrangler.jsonc` 수정 (확인됨: 사용자 승인 "승인, 고쳐줘")
+- 보호 파일 `apps/api/wrangler.jsonc` 수정 (확인됨: 사용자 승인)
 - 예약 실행 때 `controller.cron` 이 설정한 글자 그대로 들어온다 (가정 · 배포 뒤 대시보드와 다음 예약 기록으로 확인)
 - GitHub Actions 예약의 `1-5` 는 일반 cron 규칙(1=월요일)이라 그대로 둔다
 
