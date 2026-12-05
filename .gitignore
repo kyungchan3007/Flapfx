@@ -56,3 +56,4 @@ CLAUDE.local.md
 .agents/specs/**/mockup/**
 !.agents/specs/**/mockup/**/
 !.agents/specs/**/mockup/**/*.md
+.claude/launch.json
