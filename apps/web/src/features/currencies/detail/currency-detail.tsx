@@ -7,6 +7,7 @@ import type { FxHistory, FxRate } from "@hav/shared/fx";
 import type { PriceLevels } from "@hav/shared/prices";
 import type { CurrencySignal } from "@hav/shared/signal";
 import { countriesOf } from "@hav/shared/travel";
+import { currencyPricesPath } from "@/shared/prices/currency-path";
 import { pinBasis } from "@/shared/signal/signal-pin-text";
 import { emptyProps, fxGiven } from "@hav/shared/fx-schedule";
 import { DataEmpty } from "@hav/ui/feedback/data-empty";
@@ -109,7 +110,7 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null }: D
       {/* 링크가 없는 통화도 안 보이는 같은 링크로 자리를 잡아 아래 구간 간격이 같음 (작업 0292) */}
       <p className="mt-8">
         {countriesOf(code).length > 0 ? (
-          <a href={`/prices?currency=${code}`} className={MORE_LINK}>
+          <a href={currencyPricesPath(code)} className={MORE_LINK}>
             이 통화 쓰는 나라 물가 보기 ›
           </a>
         ) : (
