@@ -1,6 +1,6 @@
 # 0464 패치(버그): 직구 세금 제목 줄임 · 제목 밀림 없앰 (Quick)
 
-요청: [request.md](request.md) · 시안 `.tmp/calc-long-mock/mock-w390.png` · w320 · w768
+작업 의도: [prd.md](prd.md) · [sdd.md](sdd.md) · 시안 `.tmp/calc-long-mock/mock-w390.png` · w320 · w768
 
 ## 고칠 것
 - `calcHeadline` 세금 제목: "세금 약 N원이 붙습니다" (예시대로 숫자와 "원" 붙여 씀)

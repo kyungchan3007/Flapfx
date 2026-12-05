@@ -1,6 +1,6 @@
 # 0470 매일 04:00 반응형 점검에 axe 접근성 점검 (Quick · #551)
 
-요청: [request.md](request.md)
+작업 의도: [prd.md](prd.md) · [sdd.md](sdd.md)
 
 ## 고칠 것
 - `@axe-core/playwright` 를 apps/web devDependencies 에 (다른 패키지 버전 올리지 않음)

@@ -1,6 +1,6 @@
 # Plan — 작업 0413 (Quick)
 
-> 원문: [request.md](request.md)
+> 작업 의도: [prd.md](prd.md) · [sdd.md](sdd.md)
 
 ## 무엇을
 11-30 AI 답변 측정 결과를 남긴다. 11-28 · 11-29 는 지나간 날이라 만들지 않는다.

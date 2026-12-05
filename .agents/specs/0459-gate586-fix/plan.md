@@ -1,6 +1,6 @@
 # 0459 긴급: #586 전체 e2e 23건 (Quick · 기록 최소)
 
-요청: [request.md](request.md)
+작업 의도: [prd.md](prd.md) · [sdd.md](sdd.md)
 
 ## 나눔 (동시에 · 브랜치 둘 · PR 둘)
 - builder · `task/0459-gate586-code`: 3(/flights 문구 "가장 저렴한 날") · 4(한 번만 그리기 회귀) · 5(계산된 스타일 빈 값) · 6(둘러보기 표 줄 이동) · 8(홈 링크 떨어짐) · 원인 찾고 코드 고침

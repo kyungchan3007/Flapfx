@@ -1,6 +1,6 @@
 # 0468 패치(보안): wrangler 올려 ws 취약점 수정 (Quick · #538)
 
-요청: [request.md](request.md)
+작업 의도: [prd.md](prd.md) · [sdd.md](sdd.md)
 
 ## 고칠 것
 - `apps/api/package.json` wrangler `^4.154.0` → `^4.171.0` · `npm install` 로 lockfile 갱신

@@ -1,6 +1,6 @@
 # 0450 공개 저장소 정리 (Quick · 문서만)
 
-요청: [request.md](request.md)
+작업 의도: [prd.md](prd.md) · [sdd.md](sdd.md)
 
 ## 할 일
 1. 지원 회사 이름: 0369 request 토큰 이름 속 회사 이름 → `apply-company-1125`

@@ -1,6 +1,6 @@
 # 0454 안 쓰는 범용 UI 부품 정리 (Quick · 지우기만)
 
-요청: [request.md](request.md) · Refs #570 #550
+작업 의도: [prd.md](prd.md) · [sdd.md](sdd.md) · Refs #570 #550
 
 ## 할 일
 1. 사용처 다시 확인(builder): 6개 부품마다 `@hav/ui/...` · 상대 경로 · 동적 `import()` · `next/dynamic` · 문자열 경로 · 테스트 · e2e · 어드민 · 결과를 이 문서 "사용처 확인"에 · 쓰는 곳이 있으면 지우지 않고 lead 에 알림

@@ -1,6 +1,6 @@
 # 0472 패치(버그): 인트로 로딩 화면 가운데 가로선 제거 (Quick · #606)
 
-요청: [request.md](request.md)
+작업 의도: [prd.md](prd.md) · [sdd.md](sdd.md)
 
 ## 고칠 것
 - `intro-loading.tsx` 위쪽 바탕 장의 `border-b border-line/60` 만 지움

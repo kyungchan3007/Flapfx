@@ -1,6 +1,6 @@
 # 0460 접근성 2차 PR 1: 홈 인트로 초점 가두기 (Quick)
 
-요청: [request.md](request.md) "PR 1" · Refs #551 · 이어서 0461(계산기 알림) · 0462(빈 구역 · 검색 연결)
+작업 의도: [prd.md](prd.md) · [sdd.md](sdd.md) "PR 1" · Refs #551 · 이어서 0461(계산기 알림) · 0462(빈 구역 · 검색 연결)
 
 ## 고칠 것
 - 인트로(`role=dialog` · `aria-modal`)가 열린 동안 Tab · Shift+Tab 이 안에서만 돎 (건너뛰기 ↔ 검색 ↔ 출발 ↔ 칩)
