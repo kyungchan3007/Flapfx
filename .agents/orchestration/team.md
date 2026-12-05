@@ -130,7 +130,7 @@
     2. `origin/main` 에서 반영용 브랜치(`release/YYYY-MM-DD`, 같은 날 두 번째면 `-2`)를 따고, 고른 PR 의 커밋만 `git cherry-pick` 한다
     3. `git diff origin/main...HEAD --stat` 로 올라갈 파일만 있는지 확인한다. 고른 변경이 develop 에만 있는 다른 커밋에 기대면(충돌 · 빠진 파일) 멈추고 claude-desktop 에 알린다
     4. main 대상 PR 을 연다(제목: 운영 반영 날짜 (n): 내용 · 본문에 고른 PR 번호와 뺀 PR 번호). gate(전체 e2e)가 통과하면 사용자가 확인하고 머지한다. 반영용 브랜치는 머지할 때 지운다
-    - main 에는 작업 기록(`.agents/specs/`) · 팀 지침(`.agents/orchestration/`) · `docs/` · 안내 문서(`AGENTS.md` · `CLAUDE.md` · `HANDOFF.md`) · `storybook/` 이 없다(작업 0427 · 0455). 게이트(spec-check · currentSpec · 하네스 테스트 · 부품 검증)는 그 경로가 없으면 건너뛴다. 지우는 main 반영 PR 은 보호 파일(`AGENTS.md` · `CLAUDE.md`) 삭제가 들어 있어 사용자 `harness-approved` 라벨이 필요하다
+    - main 에는 작업 기록(`.agents/specs/`) · 팀 지침(`.agents/orchestration/`) · `docs/` · 안내 문서(`AGENTS.md` · `CLAUDE.md`) · `storybook/` 이 없다(작업 0427 · 0455). 게이트(spec-check · currentSpec · 하네스 테스트 · 부품 검증)는 그 경로가 없으면 건너뛴다. 지우는 main 반영 PR 은 보호 파일(`AGENTS.md` · `CLAUDE.md`) 삭제가 들어 있어 사용자 `harness-approved` 라벨이 필요하다
     - main 은 develop 과 달라도 된다(작업은 develop 에서 따고 main 을 받아서 작업하지 않음). 무엇이 나갔는지는 `git log origin/main..origin/develop` 이 아니라 main 대상 PR 기록으로 본다(cherry-pick 은 커밋 번호가 바뀜)
   - 어드민 반영(작업 0368 · 0424): 어드민(`flapfx-admin`)의 운영 브랜치는 `admin` 이다(main 아님 · 다른 브랜치 빌드는 꺼 둠). 어드민은 main 과 따로 하고, gate 통과 뒤 사람 확인 없이 바로 올린다 · fast-forward 를 써도 된다(사용자 결정: 어드민은 바로 머지 · fast-forward 허용)
   - 완료는 PR 최신 커밋의 CI gate 가 COMPLETED + SUCCESS 일 때만 말한다. "통과"의 기준은 [verdict.md "게이트 판정 규칙"](verdict.md) 하나다. 로컬 전체 게이트 PASS 는 PR 전 조건이 아니고, 로컬에서 돌린 것(바뀐 spec · 실패한 spec 등)은 보고에 무엇을 돌렸는지 적는다. 비밀값은 코드 · 로그 · 커밋에 쓰지 않는다
