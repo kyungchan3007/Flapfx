@@ -28,6 +28,7 @@
 - .agents/specs/0483-pkg-split/** · .agents/specs/0482-request-local/prd.md (어드민 PR 범위 보충)
 
 ## 계획 밖 변경 이유
+- docs/domain/airfare-calendar.md: 옮긴 airfare 도메인 파일 경로 설명
 
 ## 위험
 - 경로를 놓쳐 빌드 · 테스트 실패: typecheck · 전체 단위 · 세 앱 빌드로 잡음
@@ -44,3 +45,7 @@
 - 로컬 e2e 는 고친 spec 만 · gate (develop 대상은 build 까지)
 
 ## 계획과 달라진 점
+- 웹 안 자리: airfare → shared/airfare · destination-search → shared/trip · freshness · fx-schedule → shared/rate · geo-visit → shared/seo · route-tabs → shared/prices
+- noindex → apps/admin/worker/noindex.ts · activity → apps/api/src/features/activity/contract.ts
+- geo-visit 은 geo 담당 파일: team.md · rig 템플릿 경로도 고침 · geo 에 알림
+- 웹 · 어드민의 @hav/edge 선언이 "^0.0.0" 이라 edge major 뒤 changesets 가 웹을 patch 대상으로 삼음 · "*" 로 바꾸면 package-lock(보호) 변경 · 사용자 결정 대기
