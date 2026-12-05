@@ -5,6 +5,7 @@
 //   배치는 그대로: 왼쪽 숫자 카드 두 장 · 오른쪽 그래프(import-chart) · 그 아래 과세환율
 import { type Page, expect, test } from "@playwright/test";
 import { expectInsideViewport, expectLineChartFinal, expectTextsInside, firstAbove, firstDone, reveal, scrollJustBelow, scrollTo, startRecording, stopRecording, tid } from "./chart-helpers";
+import { hydrated } from "./helpers";
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
 const chartOf = (page: Page) => tid(page, "import-chart").locator('[data-testid="line-chart"]');
@@ -61,6 +62,7 @@ test.describe("직구 수입물가 그래프 — 풍성한 2D (작업 0221 · �
     await page.goto("/calc");
     test.skip(!(await ready(page)), "수입물가 자료 없음");
     const chart = chartOf(page);
+    await hydrated(chart); // 작업 0480 (#624): 서버 첫 그림은 data-state done · 이어받기 전에 읽으면 첫 그리기를 "다시 그림" 으로 오판
     await scrollJustBelow(page, chart);
     await page.waitForTimeout(1500);
     await expect(chart).toHaveAttribute("data-state", "idle");
@@ -74,6 +76,7 @@ test.describe("직구 수입물가 그래프 — 풍성한 2D (작업 0221 · �
     await page.goto("/calc");
     test.skip(!(await ready(page)), "수입물가 자료 없음");
     const chart = chartOf(page);
+    await hydrated(chart); // 작업 0480 (#624): 서버 첫 그림은 data-state done · 이어받기 전에 읽으면 첫 그리기를 "다시 그림" 으로 오판
     await scrollJustBelow(page, chart);
     await page.waitForTimeout(500);
     const sel = {
@@ -137,6 +140,7 @@ test.describe("직구 수입물가 그래프 — 풍성한 2D (작업 0221 · �
     await page.goto("/calc");
     test.skip(!(await ready(page)), "수입물가 자료 없음");
     const chart = chartOf(page);
+    await hydrated(chart); // 작업 0480 (#624): 서버 첫 그림은 data-state done · 이어받기 전에 읽으면 첫 그리기를 "다시 그림" 으로 오판
     await scrollTo(page, chart);
     await expect(chart).toHaveAttribute("data-state", "done", { timeout: 8000 });
     await page.evaluate(() => window.scrollTo(0, 0));
