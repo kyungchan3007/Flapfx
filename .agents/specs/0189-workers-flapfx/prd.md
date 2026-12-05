@@ -1,6 +1,4 @@
-# PRD — 무엇을 · 왜
-
-> 원문(request.md)을 옮긴 파생 문서. 요구 충족 판정 기준은 언제나 원문이다
+# PRD: 무엇을 · 왜
 
 ## 문제
 - 사이트는 Cloudflare Pages 프로젝트 `tripfx` 에서 나가고, `flapfx.com` 도 그 프로젝트에 붙어 있다.

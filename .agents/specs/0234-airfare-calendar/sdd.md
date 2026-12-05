@@ -1,6 +1,6 @@
-# SDD — 작업 0234 · 항공권 출발일 달력
+# SDD: 작업 0234 · 항공권 출발일 달력
 
-> 요구사항: [prd.md](prd.md) · 원문: [request.md](request.md)
+> 요구사항: [prd.md](prd.md)
 
 ## 접근
 기존 지표 수집(indicators 슬라이스)과 같은 모양으로 새 API 슬라이스 하나 · 계약 하나 · 화면 구역 하나를 더한다.
