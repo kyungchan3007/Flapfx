@@ -1,6 +1,6 @@
 # 계획
 
-> 원문: [request.md](request.md) · Quick · 패치(버그) · 테스트만 고침
+> 작업 의도: [prd.md](prd.md) · [sdd.md](sdd.md) · Quick · 패치(버그) · 테스트만 고침
 
 ## 무엇을 · 왜
 - #499 gate(run 46351945258)에서 `footer-same.spec.ts:110` 이 넓은 화면에서 두 번 모두 Test timeout 30000ms(30.4s · 재시도 30.6s)로 실패. 휴대폰 프로젝트는 29.5s 로 한계 직전에 통과.

@@ -1,6 +1,6 @@
 # 계획 (Quick)
 
-> 요청 원문: [request.md](request.md)
+> 작업 의도: [prd.md](prd.md) · [sdd.md](sdd.md)
 
 ## 원인 · 고침 (CI 로그 run 45032152627 · 45028362375 로 확인)
 - admin.spec "메뉴로 다른 화면에 감": 화면을 옮긴 직후 스타일이 붙기 전 휴대폰 · 넓은 화면 메뉴가 둘 다 보여 링크가 2개로 잡힘(strict mode) → 화면 폭에 맞는 메뉴(aside · header) 하나로 찾음

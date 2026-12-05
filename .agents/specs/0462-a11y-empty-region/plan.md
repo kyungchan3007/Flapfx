@@ -1,6 +1,6 @@
 # 0462 접근성 2차 PR 3: 홈 탑승권 빈 구역 · 통화 검색 연결 (Quick)
 
-요청: [request.md](request.md) · Refs #551 · 앞: 0460(#589) · 0461(#590) · 접근성 2차 마지막
+작업 의도: [prd.md](prd.md) · [sdd.md](sdd.md) · Refs #551 · 앞: 0460(#589) · 0461(#590) · 접근성 2차 마지막
 
 ## 고칠 것
 - `apps/web/src/features/home/hero/hero-passes.tsx`: 탑승권 4장이 `article` 인데 안이 모두 `aria-hidden` → 빈 article 4개 · 읽을 내용 없는 장은 `div` (또는 aria-hidden) · 고른 장 링크가 있으면 그것만 읽힘 · 클래스 · testid · 화면 그대로 · 3줄 주석을 실제 동작에 맞춤

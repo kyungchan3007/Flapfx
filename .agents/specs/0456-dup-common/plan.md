@@ -1,6 +1,6 @@
 # 0456 #572 중복 4건 공통으로 빼기 (Quick × 2 · 옮기기만)
 
-요청: [request.md](request.md) · Refs #572 #570
+작업 의도: [prd.md](prd.md) · [sdd.md](sdd.md) · Refs #572 #570
 
 ## PR A: 기본 스타일 공통 (브랜치 task/0456-dup-common-css)
 - `packages/ui/src/styles/base.css` 새 파일: 두 앱 globals.css 의 겹친 html · body 기본 규칙(바탕 토큰 · 가로 넘침 clip · color-scheme · keep-all · 글꼴 매끄럽게 · 바닥 띠 flex · main:focus · 움직임 줄이기)

@@ -1,6 +1,6 @@
 # 0471 접근성: 보이는 글과 낭독 이름 맞춤 (Quick · #604)
 
-요청: [request.md](request.md) · 시안 `.tmp/a11y-name-mock/mock.png`
+작업 의도: [prd.md](prd.md) · [sdd.md](sdd.md) · 시안 `.tmp/a11y-name-mock/mock.png`
 
 ## 원칙
 - 접근 이름은 화면에 보이는 글로 시작 · 자세한 뜻은 뒤에 " · " 로

@@ -1,6 +1,6 @@
 # 0466 /about "누가 만드나요" 카드 삭제 (Quick · 문구 수정)
 
-요청: [request.md](request.md) · 시안 `.tmp/about-maker-mock/mock-w1440.png` · w390
+작업 의도: [prd.md](prd.md) · [sdd.md](sdd.md) · 시안 `.tmp/about-maker-mock/mock-w1440.png` · w390
 
 ## 고칠 것
 - `ABOUT_CARDS` 에서 `id: "maker"` 삭제 (8 → 7)

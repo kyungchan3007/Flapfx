@@ -1,6 +1,6 @@
 # Plan — 작업 0410 (Quick)
 
-> 원문: [request.md](request.md)
+> 작업 의도: [prd.md](prd.md) · [sdd.md](sdd.md)
 
 ## 무엇을
 #487 run 46295151834 에서 1차 시도에 실패한 운영 e2e 두 곳의 테스트 경합을 고친다. 화면은 바꾸지 않는다.

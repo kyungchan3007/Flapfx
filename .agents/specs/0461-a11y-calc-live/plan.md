@@ -1,6 +1,6 @@
 # 0461 접근성 2차 PR 2: 계산기 오류 연결 · 결과 알림 요약 (Quick)
 
-요청: [request.md](request.md) · Refs #551 · 앞: 0460(#589) · 뒤: 0462(빈 구역 · 검색 연결)
+작업 의도: [prd.md](prd.md) · [sdd.md](sdd.md) · Refs #551 · 앞: 0460(#589) · 뒤: 0462(빈 구역 · 검색 연결)
 
 ## 고칠 것
 - 잘못된 값이면 그 입력칸(`#price` · `#shipping` · `#duty`)에 `aria-invalid="true"` + 오류 글 id 를 `aria-describedby` 로 (더한 물건 칸은 이미 aria-invalid 있음 · 설명 연결 확인)

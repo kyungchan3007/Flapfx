@@ -1,6 +1,6 @@
 # 0457 패치(버그): 홈 움직임 줄이기 화면 불일치 (Quick · React #418)
 
-요청: [request.md](request.md)
+작업 의도: [prd.md](prd.md) · [sdd.md](sdd.md)
 
 ## 원인
 - `apps/web/src/features/home/carousel/use-hero-carousel.ts:31` auto 계산이 `useReducedMotion()`(서버 null · 브라우저 첫 그림 true)을 첫 그림에 바로 씀 → `data-auto` · 진행 줄 · 멈춤/재생 이름이 서버와 다름
