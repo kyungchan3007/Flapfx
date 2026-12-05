@@ -1,6 +1,6 @@
 // 작업 0234 R4 · R5 · R6 · R7 — 항공권 출발일 달력 순수 계산 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
 //
-// builder 가 만들 것 — packages/shared/src/domain/airfare.ts (+ package.json exports "./airfare-domain")  ※ 함수 이름 · 반환 모양은 이 테스트의 가정 — 다르게 하려면 lead 에게 알리고 테스트를 맞춰 달라고 요청
+// builder 가 만들 것 — apps/web/src/shared/airfare/airfare.ts  ※ 함수 이름 · 반환 모양은 이 테스트의 가정 — 다르게 하려면 lead 에게 알리고 테스트를 맞춰 달라고 요청
 //   type Day = { depart: string; return: string; price: number }
 //   cheapestDay(days): Day | null                      가장 저렴한 날(작업 0277: '싼' → '저렴한') (같은 값이면 먼저 오는 날) · 빈 배열이면 null
 //   priciestDay(days): Day | null

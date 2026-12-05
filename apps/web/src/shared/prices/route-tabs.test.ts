@@ -3,7 +3,7 @@
 //   "많이 가는 곳" 은 공식 출국 통계 순위(docs/domain/travel-price.md · 한국관광공사 데이터랩 2025년 1~12월): 순위 순서대로 물가 자료가 있는 나라만 6곳(대만처럼 자료가 없으면 건너뛰고 다음 순위) ·
 //   내 여행지는 그 노선에 없으면 정거장으로 더함 · 자 눈금 범위가 노선에 맞게 · 고른 탭은 브라우저에만 기억 · 지어내지 않음(자료 없는 나라는 정거장으로 만들지 않음)
 //
-// builder 가 만들 것 — packages/shared/src/domain/route-tabs.ts (+ package.json exports "./route-tabs") · 순수 함수
+// builder 가 만들 것 — apps/web/src/shared/prices/route-tabs.ts · 순수 함수
 //   export type RouteTabId = "spread" | "popular" | "sea" | "eu"
 //   export const DEFAULT_TAB: RouteTabId = "spread"
 //   export const ROUTE_TAB_KEY = "flapfx:route-tab"

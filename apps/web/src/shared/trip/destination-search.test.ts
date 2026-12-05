@@ -1,6 +1,6 @@
 // 작업 0201 — 여행지 검색 · 자주 가는 곳 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
 //
-// builder 가 만들 것 — packages/shared/src/domain/destination-search.ts (@hav/shared/destination-search) (순수 함수 · 홈 시트와 여행 물가 시트가 같이 씀)
+// builder 가 만들 것 — apps/web/src/shared/trip/destination-search.ts (순수 함수 · 홈 시트와 여행 물가 시트가 같이 씀)
 //   export type DestinationHit = { country: string /* ISO alpha-3 · TRAVEL_COUNTRIES 키 */; city: string; label: string /* "일본 도쿄" */ }
 //   export function searchDestinations(query: string, limit?: number /* 기본 8 */): DestinationHit[]
 //     - 도시 이름 · 나라 이름으로 찾음 (앞부분 일치 → 포함 순) · 나라 이름이 맞으면 그 나라 도시 모두(대표 도시 먼저)
