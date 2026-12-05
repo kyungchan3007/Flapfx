@@ -317,7 +317,7 @@ function sandbox({ changed = [], base = ["apps/web/src/seed.ts"] } = {}) {
   const stub = (name, body) => writeFileSync(pathJoin(root, ".agents", "scripts", name), `import { appendFileSync } from "node:fs";\n${body}\n`);
   // 가짜: 부르면 기록만 남김 · 실패는 환경변수로 (진짜 검사는 이 모래판에 없음)
   stub("spec-check.mjs", `appendFileSync(process.env.GATE_LOG, "spec-check\\n"); process.exit(process.env.SPEC_FAIL === "1" ? 1 : 0);`);
-  stub("protected-check.mjs", `appendFileSync(process.env.GATE_LOG, "protected\\n"); process.exit(0);`);
+  stub("protected-check.mjs", `appendFileSync(process.env.GATE_LOG, "protected\\n"); process.exit(process.env.PROTECTED_FAIL === "1" && process.env.ALLOW_PROTECTED !== "1" ? 1 : 0);`);
   stub("scope-check.mjs", `appendFileSync(process.env.GATE_LOG, "scope\\n"); process.exit(0);`);
   stub("loop-mode.mjs", `console.log(process.env.LOOP || "quick");`);
   stub("harness.test.mjs", `appendFileSync(process.env.GATE_LOG, "harness-test\\n");`);
@@ -361,9 +361,9 @@ function sandbox({ changed = [], base = ["apps/web/src/seed.ts"] } = {}) {
   writeFileSync(log, "");
   return {
     root,
-    run(env = {}) {
+    run(env = {}, args = []) {
       writeFileSync(log, ""); // 같은 모래판에서 여러 번 돌려도 기록이 섞이지 않게
-      const r = spawnSync("bash", [".agents/checks.sh"], {
+      const r = spawnSync("bash", [".agents/checks.sh", ...args], {
         cwd: root,
         encoding: "utf8",
         env: { PATH: `${pathJoin(root, "bin")}:${process.env.PATH}`, HOME: process.env.HOME ?? root, GATE_LOG: log, CLAUDE_PROJECT_DIR: root, ...env },
@@ -1263,4 +1263,145 @@ test("0482 작업 번호: 먼저 만든 같은 이름의 작업 브랜치 번호
   assert.equal(currentBranchId({ branch: "task/0007-demo", name: "demo", dirs }), null, "그 번호 폴더가 이미 있음");
   assert.equal(currentBranchId({ branch: "develop", name: "demo", dirs }), null);
   assert.equal(currentBranchId({ name: "demo", dirs }), null, "떨어진 HEAD");
+});
+
+// 작업 0487 — CI 가 검사를 작업별로 나눠 부름: --plan(판정) · --step <이름>(하나만) · 인자 없음은 전부 차례로
+const inSandbox = (changed, fn) => {
+  const sb = sandbox({ changed });
+  try {
+    return fn(sb);
+  } finally {
+    sb.done();
+  }
+};
+const planOf = (out) => Object.fromEntries([...out.matchAll(/^(mode|design|long|skip_e2e|e2e_apps|story|layers|spec_ok|pre_ok)=(.*)$/gm)].map((m) => [m[1], m[2]]));
+const SRC = ["apps/web/src/a.tsx"];
+const PRE = ["spec-check", "protected"];
+
+test("0487 인자 없음: 작업 기록 → 보호 파일 → typecheck · lint · test · build · e2e → 하네스 순서 그대로", () => {
+  inSandbox(SRC, (sb) => {
+    const r = sb.run({ LOOP: "full" });
+    assert.equal(r.status, 0, r.out);
+    assert.deepEqual(r.calls, [...PRE, "npm:typecheck", "npm:lint", "npm:test", "npm:build", "npm:test:e2e", "harness-test", "scope"]);
+    assert.match(r.out, /결과: ✅ ALL PASS \(full\) — 완료라고 말해도 됨/);
+  });
+});
+
+test("0487 --plan: 작업 기록 · 보호 파일만 검사하고 값 아홉 개를 출력 · GITHUB_OUTPUT 에도 · 프로젝트 검사 없음", () => {
+  inSandbox(SRC, (sb) => {
+    const dir = mkdtempSync(pathJoin(tmpdir(), "hav-out-"));
+    try {
+      const file = pathJoin(dir, "out");
+      writeFileSync(file, "");
+      const r = sb.run({ ...CI_PR, GITHUB_BASE_REF: "develop", GITHUB_OUTPUT: file }, ["--plan"]);
+      assert.equal(r.status, 0, r.out);
+      assert.deepEqual(r.calls, PRE);
+      const v = planOf(r.out);
+      assert.deepEqual(Object.keys(v), ["mode", "design", "long", "skip_e2e", "e2e_apps", "story", "layers", "spec_ok", "pre_ok"]);
+      assert.deepEqual([v.mode, v.design, v.long, v.skip_e2e, v.story, v.spec_ok, v.pre_ok], ["quick", "0", "1", "1", "0", "1", "1"], "develop 은 build 만");
+      assert.deepEqual(planOf(fsRead(file, "utf8")), v);
+      assert.doesNotMatch(r.out, /완료라고 말해도 됨/);
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+});
+
+test("0487 --plan: main 대상은 build + 운영 사이트 e2e · 작업 기록 건너뜀", () => {
+  inSandbox(SRC, (sb) => {
+    const r = sb.run({ ...CI_PR, GITHUB_BASE_REF: "main" }, ["--plan"]);
+    assert.equal(r.status, 0, r.out);
+    assert.deepEqual(r.calls, ["protected"]);
+    const v = planOf(r.out);
+    assert.deepEqual([v.long, v.skip_e2e, v.e2e_apps], ["1", "0", "web"]);
+  });
+});
+
+test("0487 --plan: 보호 파일 승인 없으면 FAIL · pre_ok=0 · 승인(ALLOW_PROTECTED)이면 통과 · 작업 기록 실패는 spec_ok=0", () => {
+  inSandbox(SRC, (sb) => {
+    const env = { ...CI_PR, GITHUB_BASE_REF: "develop", PROTECTED_FAIL: "1" };
+    const no = sb.run(env, ["--plan"]);
+    assert.equal(no.status, 1, no.out);
+    assert.deepEqual([planOf(no.out).spec_ok, planOf(no.out).pre_ok], ["1", "0"]);
+    const yes = sb.run({ ...env, ALLOW_PROTECTED: "1" }, ["--plan"]);
+    assert.equal(yes.status, 0, yes.out);
+    assert.equal(planOf(yes.out).pre_ok, "1");
+    const spec = sb.run({ ...CI_PR, GITHUB_BASE_REF: "develop", SPEC_FAIL: "1" }, ["--plan"]);
+    assert.equal(spec.status, 1, spec.out);
+    assert.deepEqual([planOf(spec.out).spec_ok, planOf(spec.out).pre_ok], ["0", "0"]);
+  });
+});
+
+test("0487 --step typecheck · lint · harness: 그것만 돎 · 작업 기록 · 보호 파일을 다시 검사하지 않음", () => {
+  inSandbox(SRC, (sb) => {
+    for (const [step, calls] of [["typecheck", ["npm:typecheck"]], ["lint", ["npm:lint"]], ["harness", ["harness-test", "scope"]]]) {
+      const r = sb.run({ PROTECTED_FAIL: "1", SPEC_FAIL: "1" }, ["--step", step]);
+      assert.equal(r.status, 0, r.out);
+      assert.deepEqual(r.calls, calls, step);
+      assert.doesNotMatch(r.out, /완료라고 말해도 됨/, step);
+    }
+  });
+});
+
+test("0487 --step test: 판정 값을 받아 test 만 · 앞 검사 실패를 섞지 않음 · 디자인 PR 은 기능 · 디자인 두 번 · 기능 실패는 FAIL", () => {
+  inSandbox(SRC, (sb) => {
+    const plan = { PLAN_MODE: "quick", PLAN_DESIGN: "0" }; // checks.yml 이 test 작업에 주는 값
+    const r = sb.run(plan, ["--step", "test"]);
+    assert.equal(r.status, 0, r.out);
+    assert.deepEqual(r.calls, ["npm:test"]);
+    const design = sb.run({ ...plan, PLAN_DESIGN: "1", DESIGN_FAIL: "1" }, ["--step", "test"]);
+    assert.equal(design.status, 0, design.out);
+    assert.equal(design.npm.filter((c) => c === "test").length, 2, JSON.stringify(design.npm));
+    assert.equal(designCalls(design.npm).length, 2, "기능(제외) · 디자인 두 호출");
+    assert.match(design.out, /디자인 PR: 예/);
+    assert.equal(sb.run({ ...plan, FUNC_FAIL: "1" }, ["--step", "test"]).status, 1);
+  });
+});
+
+test("0487 --step build-e2e: 판정 값대로 — build + e2e · develop 은 build 만 · 긴 단계 아니면 없음 · 앞 검사 실패면 돌리지 않고 FAIL", () => {
+  inSandbox(SRC, (sb) => {
+    const plan = { PLAN_MODE: "full", PLAN_LONG: "1", PLAN_SKIP_E2E: "0", PLAN_SPEC_OK: "1", PLAN_PRE_OK: "1" };
+    for (const [env, npm] of [[{}, ["build", "test:e2e"]], [{ PLAN_SKIP_E2E: "1" }, ["build"]], [{ PLAN_LONG: "0" }, []]]) {
+      const r = sb.run({ ...plan, ...env }, ["--step", "build-e2e"]);
+      assert.equal(r.status, 0, r.out);
+      assert.deepEqual(r.calls, npm.map((c) => `npm:${c}`), JSON.stringify(env));
+    }
+    const blocked = sb.run({ ...plan, PLAN_PRE_OK: "0" }, ["--step", "build-e2e"]);
+    assert.equal(blocked.status, 1, blocked.out);
+    assert.deepEqual(blocked.calls, []);
+    assert.match(blocked.out, /build · test:e2e 건너뜀/);
+  });
+});
+
+test("0487 --step: 판정 값(PLAN_MODE)이 없으면 스스로 검사하고 계산", () => {
+  inSandbox(SRC, (sb) => {
+    const r = sb.run({ LOOP: "full" }, ["--step", "build-e2e"]);
+    assert.equal(r.status, 0, r.out);
+    assert.deepEqual(r.calls, [...PRE, "npm:build", "npm:test:e2e"]);
+  });
+});
+
+test("0487 --step storybook: 바뀐 층 없으면 한 줄 · 앞 검사 실패면 건너뜀 · 대상이 아니면 아무것도 안 함", () => {
+  inSandbox(SRC, (sb) => {
+    const plan = { PLAN_MODE: "full", PLAN_STORY: "1", PLAN_SPEC_OK: "1", PLAN_PRE_OK: "1" };
+    const none = sb.run(plan, ["--step", "storybook"]);
+    assert.equal(none.status, 0, none.out);
+    assert.match(none.out, /부품 검증 없음/);
+    const blocked = sb.run({ ...plan, PLAN_LAYERS: "ui", PLAN_PRE_OK: "0" }, ["--step", "storybook"]);
+    assert.equal(blocked.status, 1, blocked.out);
+    assert.match(blocked.out, /부품 검증 건너뜀/);
+    const off = sb.run({ ...plan, PLAN_STORY: "0", PLAN_LAYERS: "ui" }, ["--step", "storybook"]);
+    assert.equal(off.status, 0, off.out);
+    for (const r of [none, blocked, off]) assert.deepEqual(r.calls, []);
+  });
+});
+
+test("0487 모르는 인자 · 모르는 단계 · 이름 없는 --step 은 아무것도 돌리지 않고 종료 2", () => {
+  inSandbox(SRC, (sb) => {
+    for (const args of [["--step", "deploy"], ["--step"], ["--step", ""], ["--step", "typecheck lint"], ["--fast"]]) {
+      const r = sb.run({}, args);
+      assert.equal(r.status, 2, `${JSON.stringify(args)} ${r.out}`);
+      assert.deepEqual(r.calls, [], JSON.stringify(args));
+    }
+  });
 });
