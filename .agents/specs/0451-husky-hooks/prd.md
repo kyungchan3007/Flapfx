@@ -1,6 +1,10 @@
-# PRD — husky git 훅 (작업 0451 · Full)
+# PRD: husky git 훅 (작업 0451 · Full)
 
-> 요청 원문: [request.md](request.md) · 순서 ① (② 코딩 규칙 · ③ 중복 경고 · ④ 스토리북은 다음 작업)
+> 순서 ① (② 코딩 규칙 · ③ 중복 경고 · ④ 스토리북은 다음 작업)
+
+## 문제
+- git 훅 도구 없음(husky · lint-staged · lefthook 없음 · .git/hooks 비어 있음)
+- 검사는 CI gate 와 Claude Code 훅뿐 · 푸시 전 확인은 에이전트 기억에 기댐
 
 ## 목표
 - 에이전트가 기억으로 지키던 검사를 git 훅이 기계적으로 대신 · 사람 커밋에도 같이 돎
@@ -18,8 +22,17 @@
 - R5 우회 막기: Claude Code PreToolUse Bash 훅에서 `git commit --no-verify` · `-n` · `git push --no-verify` · `HUSKY=0` 막음 · `.agents/protected.txt` 에 `.husky/**`
 - R6 팀 규칙: team.md · rigs/hav/rig.template.yaml 의 builder · test 푸시 전 확인 줄을 "pre-commit · pre-push 훅이 함 · 실패하면 고치고 다시"로 · README 개발 명령에 한 줄
 
-## 범위 밖
+## 비목표
 - ESLint 코딩 규칙 추가 · 중복 코드 경고 · 스토리북 · main 반영
 
-## 완료
-- test 확인 항목(request.md "확인") 모두 · gate 통과(보호 파일이라 harness-approved 는 사용자)
+## 애매한 곳
+- 루프 Full 은 lead 판단
+- 보호 파일(`package-lock.json` · `.agents/protected.txt` · `.agents/scripts/**` · `.claude/settings.json`) 변경이라 사람 harness-approved 필요
+- 사용자 결정: main 반영 없음 · develop 머지까지
+
+## 완료 기준
+- 가짜 비밀값 · 내 PC 경로 · `.env` 스테이징 시 커밋 막힘
+- 틀린 형식 · 서명 줄 있는 메시지 막힘 · 허용 형식 통과
+- 정상 커밋 · 푸시 통과 · 커밋 전 · 푸시 전 걸린 시간 기록
+- Claude Code 훅에서 `--no-verify` 막힘
+- gate 통과(harness-approved 는 사용자)

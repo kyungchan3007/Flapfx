@@ -1,6 +1,10 @@
-# PRD — 스토리북 도입 (작업 0455 · Full · PR 4개)
+# PRD: 스토리북 도입 (작업 0455 · Full · PR 4개)
 
-> 요청 원문: [request.md](request.md) · 원본 설계 #550 (본문 · 댓글 2개) · 묶음 #570 ④ · main 반영 없음
+> 원본 설계 #550 (본문 · 댓글 2개) · 묶음 #570 ④ · main 반영 없음
+
+## 문제
+- MVP 때 부품을 화면에 붙인 뒤에야 확인 · 부품 단위로 상태별 확인할 수단 없음
+- CI 는 바뀐 파일 기준 검사인데 부품 검증 단계가 없음
 
 ## 목표
 - 부품을 화면에 붙이기 전에 상태별로 확인 · develop PR 에서 바뀐 층만 자동 검증
@@ -28,8 +32,14 @@
 ## PR 4: 문서 · 반영 절차
 - R14 main 반영 절차에 `storybook/` 제외 · `docs/architecture.md` 구조 · 브랜치 전략 · 부품 검증 · README `storybook:*` · 승격 규칙
 
-## 범위 밖
+## 비목표
 - 화면 비교(스크린샷 기준) · 스토리북 배포 주소 · `features/*` 부품
 
-## 완료 (PR 마다)
+## 애매한 곳
+- #550 과 다르게 해야 하면 먼저 알림
+- Next 의존 부품 처리 방식(lead 결정: Vite 별칭 가짜)
+- 보호 파일(`.agents/scripts/**` · `.agents/checks.sh` · `.github/workflows/**`) 변경이라 PR 마다 사람 harness-approved 필요
+- 사용자 결정: main 에 `storybook/` 올리지 않음 · develop 머지까지
+
+## 완료 기준 (PR 마다)
 - 루트 lockfile 변경 0 · 렌더 · a11y · play · 로컬 실행 캡처 한 장 · gate

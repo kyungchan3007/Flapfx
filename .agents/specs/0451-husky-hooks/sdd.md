@@ -1,4 +1,4 @@
-# SDD — 어떻게
+# SDD: 어떻게
 
 > 요구사항: [prd.md](prd.md)
 
@@ -48,7 +48,7 @@
 - 기존 커밋 메시지 형식 누락 → 최근 200개 메시지로 checkMessage 를 돌려 걸리는 것 확인
 
 ## 검증 계획
-- test: request.md "확인" 항목 · 단위(precommit-scan · commit-msg-check) · 저장소 전체 scan 0건 · 최근 메시지 통과 · 걸린 시간 · gate
+- test: prd 완료 기준 항목 · 단위(precommit-scan · commit-msg-check) · 저장소 전체 scan 0건 · 최근 메시지 통과 · 걸린 시간 · gate
 
 ## 계획과 달라진 점
 - `prepare` 는 `husky && git config core.hooksPath .husky` · husky 기본값(`.husky/_`)은 npm install 때 만들어져, 설치하지 않은 worktree 에서는 훅이 조용히 빠짐(R1 위반) → 커밋된 `.husky/` 를 git 이 바로 실행
