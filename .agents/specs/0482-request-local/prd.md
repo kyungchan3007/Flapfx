@@ -17,7 +17,9 @@
   - 과거 작업 폴더 모두에 prd · sdd: request.md 에 묶여 있던 요구 · 계획 · 설계를 옮겨 씀
   - 추적 파일의 사용자 말 인용을 사실 서술("사용자 결정")로
   - HANDOFF.md · 작업 보드 · 작업 폴더 시안 파일 · .claude/launch.json 도 git 에서 빼 로컬로
-- 어드민 설명 글은 따로 어드민 PR
+- 셋째 PR (#632 · 어드민 · 머지됨)
+  - 어드민 만드는 방식 글 · 작업실 이야기 · 숫자 칸 · 작업 흐름을 prd · sdd 방식으로
+  - 작업 보드 경로를 메인 폴더 .tmp/TASKS.md 로
 
 ## 비목표
 - git 역사 다시 쓰기 (사용자 결정으로 취소 · 과거 커밋에는 남음)
@@ -30,8 +32,9 @@
 - 옛 작업 기록의 request.md 과정 설명: 그 시점 사실이라 남김 (가정)
 
 ## 완료 기준
-- [ ] PR #630 최신 커밋 gate 통과 (harness-approved 라벨 뒤)
+- [x] PR #630 최신 커밋 gate 통과 · 머지 (보호 파일은 #631 로 들어가 라벨 필요 없었음)
 - [ ] git ls-files 에 작업 request.md 없음 (템플릿 둘만) · 로컬 request.md 유지
 - [ ] 모든 작업 폴더에 prd · sdd
 - [ ] 추적 파일에 사용자 말 인용 없음
-- [ ] HANDOFF.md · TASKS.md · 시안 파일 · launch.json 추적 해제 · 로컬 파일 유지
+- [x] HANDOFF.md · TASKS.md · 시안 파일 · launch.json 추적 해제
+- [x] 어드민 글에 request.md · 요청 원문 보관 표현 없음 (PR #632)
