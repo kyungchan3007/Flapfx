@@ -27,6 +27,8 @@
 - 보호 파일 다수(.agents/** · 워크플로 · lock · .husky · packages/config 등) → harness-approved 라벨
 
 ## 계획 밖 변경 이유
+- 워크플로 통째 · docs 통째 · rigs · scripts · AGENTS.md · CLAUDE.md · README.md: 하네스 자체 테스트가 이 파일들의 develop 판을 검사함 (API 주소 /v1 · 중복 보고 · 변경 기록 한국어 · 팀 규칙) · admin push 로 도는 워크플로는 admin-e2e 하나뿐 (나머지는 main · develop push · 예약 · 수동)
+- .claude/launch.json 삭제: develop 은 git 에서 뺀 로컬 파일
 - .agents 전체 · 워크플로 · 루트 설정: 작업서는 specs · protected.txt · settings.json 만 적었으나, 옛 admin 검사가 request.md 를 요구해 새 작업 문서로는 gate 가 실패함 · 어드민 e2e 워크플로도 develop 판이어야 E2E_APPS=admin 으로 어드민만 돎
 
 ## 위험
@@ -45,3 +47,7 @@
 - gate (admin 대상 PR)
 
 ## 계획과 달라진 점
+- 1단계 설치 때 옛 apps/web 의 @hav/ui 선언이 맞지 않아 설치 동안만 apps/web · api 를 작업 폴더에서 뺌 (커밋 순서 그대로)
+- 1단계 커밋은 .husky 를 가져오기 전이라 git 훅 없이 들어감 · 수동 검사(npm ci · 타입 검사 · lint · 단위 · 빌드)가 근거
+- lock: npm 이 지운 apps/web · api 를 빈 항목으로 남겨 두 항목 직접 삭제 · 763 → 622 항목 · 버전 변화 0
+- 하네스 자체 테스트 7건이 apps/web 을 전제해 실패 (e2e 연결표 3 · 웹 @hav/ui 선언 1 · 색 예외 목록 1 · 구조 규칙 R1 2) · 처리 방법 결정 대기
