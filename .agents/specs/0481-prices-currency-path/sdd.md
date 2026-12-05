@@ -71,3 +71,6 @@
 - 모르는 통화 e2e("거르지 않고 전체 + 안내")는 404 확인으로 바꿈 · 옛 주소 이동은 워커 테스트
 - 버전 기록 @hav/web minor (새 페이지 추가 · 사용자 확인 대기)
 - e2e 연결표(.agents/e2e-map.json)에 새 spec 한 줄 추가: 연결표에 없는 spec 은 하네스 테스트 실패
+- 리뷰 수정: 같은 받침 판정이 통화 상세 질문(features/currencies/detail/currency-faq.ts) · 나라 페이지(country-view.ts) · packages/shared airfare.ts 에도 있어 함께 @hav/shared/josa 로 교체 (currency-faq.ts 는 파일 계획 밖 · "하나로 두고 모두 그것을 씀")
+- 리뷰 수정: 자료 불러오기 공통 함수는 features/prices/common/load-prices.ts · 실패 기록 이름을 인자로
+- 리뷰 수정: @hav/shared minor 기록 (exports "./josa" 추가 · 기존 사용법 그대로 · 화면 글 변화 없음 · 사용자 확인 대기)
