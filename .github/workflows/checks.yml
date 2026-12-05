@@ -176,11 +176,8 @@ jobs:
     if: ${{ always() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') }}
     runs-on: ubuntu-latest
     steps:
+      - uses: actions/checkout@v4
       - name: 결과 모으기
+        run: bash .agents/checks.sh --gate
         env:
-          RESULTS: ${{ toJSON(needs) }}
-          FAILED: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
-        run: |
-          echo "$RESULTS" | jq -r 'to_entries[] | "\(.key): \(.value.result)"'
-          if [ "$FAILED" = "true" ]; then echo "❌ FAIL — 실패하거나 취소된 작업이 있음"; exit 1; fi
-          echo "✅ ALL PASS — 완료라고 말해도 됨"
+          NEEDS: ${{ toJSON(needs) }}
