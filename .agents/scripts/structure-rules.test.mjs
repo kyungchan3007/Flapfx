@@ -114,9 +114,11 @@ async function messages(workspace, file, code) {
   return new Linter().verify(code, [{ files: ["**/*.{ts,tsx}"], languageOptions: { parser: tseslint.parser, parserOptions: { ecmaFeatures: { jsx: true } } }, rules: { "no-restricted-syntax": rule } }], { filename: file });
 }
 const HOOKS = ["useState", "useEffect", "useLayoutEffect", "useReducer", "useMemo", "useCallback", "useRef", "useSyncExternalStore", "useTransition", "useDeferredValue"];
-const WORKSPACES = ["apps/web", "apps/admin", "packages/ui"];
+// 어드민 브랜치에는 apps/web 이 없음 — 있는 작업 공간만 확인 · 하나도 없을 때만 건너뜀 (작업 0485)
+const WORKSPACES = ["apps/web", "apps/admin", "packages/ui"].filter((w) => existsSync(join(ROOT, w)));
+const NO_WORKSPACE = WORKSPACES.length ? false : "R1 을 확인할 작업 공간 없음";
 
-test("R1 tsx 에서 React 기본 훅 · fetch 직접 호출은 오류 (한국어 안내)", async () => {
+test("R1 tsx 에서 React 기본 훅 · fetch 직접 호출은 오류 (한국어 안내)", { skip: NO_WORKSPACE }, async () => {
   for (const ws of WORKSPACES) {
     for (const call of [...HOOKS.flatMap((h) => [`${h}()`, `React.${h}()`]), 'fetch("/a")']) {
       const found = await messages(ws, "src/zz.tsx", `export function A() { ${call}; return <div />; }\n`);
@@ -127,7 +129,7 @@ test("R1 tsx 에서 React 기본 훅 · fetch 직접 호출은 오류 (한국어
   }
 });
 
-test("R1 커스텀 훅 · ts 파일 · 테스트 · stories 는 통과", async () => {
+test("R1 커스텀 훅 · ts 파일 · 테스트 · stories 는 통과", { skip: NO_WORKSPACE }, async () => {
   const bad = 'export function A() { useState(); return <div />; }\n';
   for (const ws of WORKSPACES) {
     assert.deepEqual(await messages(ws, "src/zz.tsx", "export function A() { useStateful(); useHomeSearch(); api.fetch(); prefetch(); return <div />; }\n"), [], ws);
