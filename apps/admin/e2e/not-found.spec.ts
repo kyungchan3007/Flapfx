@@ -1,5 +1,5 @@
 // 작업 0407 — 6번 어드민 없는 주소: 한국어 404 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-//   요청 원문: .agents/specs/0407-error-screens/request.md (6번) — 1번과 같은 안내판 · 제목 · 설명 · 링크는 "어드민 처음으로 ›" 하나 · noindex
+//   작업 문서: .agents/specs/0407-error-screens/ (6번) — 1번과 같은 안내판 · 제목 · 설명 · 링크는 "어드민 처음으로 ›" 하나 · noindex
 //   DOM 계약: 안내판 [data-testid="error-board"](aria-hidden="true") 칸 [data-testid="error-board-cell"] "4" "0" "4" · h1 "찾는 페이지가 없습니다" · 설명 문단 · 링크 하나 href="/"
 //   정적 서버(e2e/serve.mjs)는 없는 주소에 404.html 을 404 상태로 냄 — 어드민 Worker 의 보호 경로는 이 화면과 상관없음
 import { type Page, expect, test } from "@playwright/test";
