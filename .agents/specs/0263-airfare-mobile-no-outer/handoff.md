@@ -1,10 +1,10 @@
 # 작업서 — 출발일 달력: 휴대폰에서만 바깥 테두리 카드 없앰 (2026-11-21 밤 · claude-desktop → lead)
 
-2차의 타-2(출발일 달력 다섯 겹) 항목입니다. 디자인 PR · Quick. 이 파일의 "사용자 원문"을 request.md 에 그대로 고정합니다.
+2차의 타-2(출발일 달력 다섯 겹) 항목입니다. 디자인 PR · Quick. 요청 원문은 request.md 에 고정합니다.
 
-## 사용자 원문 (2026-11-21)
-- (시안 34번 세 안을 보고) "이건 그대로 두자"
-- (바로 이어서) "휴대폰만 A안으로 가자"
+## 사용자 결정 (2026-11-21)
+- 시안 34번: 넓은 화면은 그대로
+- 휴대폰만 A안
 
 ## 사용자가 본 시안
 https://claude.ai/artifact/7SKN8hGJwZpB2gVmeukccr 의 A안 · 휴대폰. 그림: `.tmp/unslop-1121/mock/out9/img/af-m-now.jpg`(지금 · 휴대폰 390) · `af-m-a.jpg`(만들 모습).
@@ -20,4 +20,4 @@ https://claude.ai/artifact/7SKN8hGJwZpB2gVmeukccr 의 A안 · 휴대폰. 그림:
 - 회색 판 · 날짜 띠 모양(B안 · C안은 고르지 않음).
 
 ## 끝나면
-- PR 은 develop 으로. gate 가 통과하면 claude-desktop 에게 PR 번호만 알려 주십시오. 머지는 사용자가 "머지해"라고 한 뒤에 합니다.
+- PR 은 develop 으로. gate 가 통과하면 claude-desktop 에게 PR 번호만 알려 주십시오. 머지는 사용자 승인 뒤에 합니다.

@@ -1,4 +1,4 @@
-# SDD — 어떻게
+# SDD: 어떻게
 
 > 요구사항: [prd.md](prd.md)
 
@@ -21,9 +21,9 @@
 - .agents/specs/0303-admin-design/**
 
 ## 계획 밖 변경 이유
-- 공용 어드민 부품(틀 · 판 · 안내판 숫자 · 막대 · 찾기 · 이벤트 · 다시 받기 훅)을 `features/admin` 대신 `packages/ui`(@hav/ui/admin · lib · hooks)에 둠 — 코드 역할 규칙(role-boundary.test: 기능 폴더끼리 가져오기 금지 · 공용 폴더 목록)을 지키려고. `packages/ui/package.json` 에 `./lib/*` 내보내기 한 줄
+- 공용 어드민 부품(틀 · 판 · 안내판 숫자 · 막대 · 찾기 · 이벤트 · 다시 받기 훅)을 `features/admin` 대신 `packages/ui`(@hav/ui/admin · lib · hooks)에 둠: 코드 역할 규칙(role-boundary.test: 기능 폴더끼리 가져오기 금지 · 공용 폴더 목록)을 지키려고. `packages/ui/package.json` 에 `./lib/*` 내보내기 한 줄
 - 만드는 방식은 새 기능 폴더 `features/how` · 사이트의 어드민 화면 목록은 `shared/admin-nav.tsx`(site-nav.tsx 의 짝 · role-boundary 허용 목록에 더함)
-- 고정폭 글꼴(IBM Plex Mono)은 `app/layout.tsx` 에서 next/font 로 넣음(preload: false — 방문자 화면은 받지 않음)
+- 고정폭 글꼴(IBM Plex Mono)은 `app/layout.tsx` 에서 next/font 로 넣음(preload: false: 방문자 화면은 받지 않음)
 - 옛 화면을 고정한 소스 검사 · e2e(flights-page · font-readability · pages-redesign · site-story · common-design · pages · features · rename-compare · a11y)를 새 배치에 맞춤 · log-design · geo-design spec 은 지우고 admin.spec 으로 기능 검사를 옮김(어드민은 디자인 점검 대상에서 제외)
 
 ## 위험
@@ -31,3 +31,8 @@
 
 ## 검증 계획
 - 단위 · typecheck · lint · 새로 쓰거나 고친 spec 로컬 → main PR 전체 e2e
+
+## 계획과 달라진 점
+- 공용 어드민 부품을 features/admin 대신 packages/ui 에 둠(위 "계획 밖 변경 이유")
+- 만드는 방식은 features/how 새 기능 폴더 · 어드민 메뉴는 shared/admin-nav.tsx
+- log-design · geo-design spec 은 지우고 admin.spec 으로 옮김

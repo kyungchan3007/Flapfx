@@ -1,11 +1,17 @@
 # SDD: 나라 물가 요약 칸 · 환율 없음 안내
 
+> 요구사항: [prd.md](prd.md)
+
+## 접근
+- 0393 첫 페이지 숫자 칸을 shared 공통 부품으로 옮겨 홈과 나라 물가가 함께 사용
+- 주는 통화 목록 한 곳으로 '제공 안 함' · '늦음' 두 갈래 판정, 공통 안내 문구(fx-schedule.ts)만 바꿔 세 화면에 반영
+
 ## 공통 부품으로 빼기(코드 구조: 2곳 이상은 공통 · 기능 폴더끼리 가져오지 않음)
 - 0393 첫 페이지 숫자 칸(home/hero/hero-pick-facts.tsx · hero-pick.ts 의 pickFacts · 글래스 CSS)을 apps/web/src/shared/ 아래 공통 부품으로 옮긴다(예 shared/facts/: facts-card.tsx 그리기만 · facts.ts 순수 계산 · facts.css 글래스). 홈과 나라 물가가 둘 다 이걸 씀. 홈 쪽은 옮긴 것을 가져다 쓰고 모양 · 동작 · testid 는 그대로(기존 테스트 그대로 통과).
 - role-boundary 허용 목록에 새 shared 경로가 필요하면 test 가 맞춤.
 
 ## 주는 통화인가 (지어내지 않음)
-- 수출입은행에서 받는 통화 목록이 저장소에 이미 한 곳(API 수집 · shared 통화 목록 등)에 있으면 그걸 씀. 없으면 packages/shared 에 상수 한 곳(오늘 /fx/latest 22개 통화 · 기준과 출처를 주석에) — builder 가 먼저 찾고 plan 에 어느 쪽인지 적음.
+- 수출입은행에서 받는 통화 목록이 저장소에 이미 한 곳(API 수집 · shared 통화 목록 등)에 있으면 그걸 씀. 없으면 packages/shared 에 상수 한 곳(오늘 /fx/latest 22개 통화 · 기준과 출처를 주석에): builder 가 먼저 찾고 plan 에 어느 쪽인지 적음.
 - 판정: 그 나라 통화가 목록에 없으면 '제공 안 함' · 있는데 오늘 값이 없으면 '늦음'.
 
 ## 문구 (packages/shared/src/domain/fx-schedule.ts)
@@ -28,3 +34,18 @@
 
 ## 순서
 - test(단위 · e2e 먼저 · 이름 · testid 를 builder 에) ∥ builder → test(900 · 1124 · 1280 · 1440 빈자리 · 320~1600 · 넓은 글꼴 · 높이 고정 · 세 화면 안내 문구)
+
+## 위험
+- 공통 부품으로 옮기며 홈 숫자 칸 모양 · testid 가 달라질 가능성
+- 주는 통화 상수가 수출입은행 목록 변경을 따라가지 못함
+- 안내 문구를 보던 기존 spec(통화 상세 · 직구 계산 · 여행 물가)이 함께 깨짐
+
+## 검증 계획
+- 단위: shared/facts · fx-schedule 두 갈래
+- e2e: 베트남 · 일본 요약 칸 · 네 폭 빈자리 · 320~1600px · 넓은 글꼴 · 입력 전후 높이 고정 · 세 화면 안내 문구
+
+## 계획과 달라진 점
+- 주는 통화는 packages/shared 상수 FX_GIVEN(22개, /fx/latest 와 대조)
+- 첫 페이지 hero 는 높이 고정 때문에 값 없는 칸을 '-' 로 유지
+- 일본 카드 빈자리를 stretch 로 메웠다가 카드 안 흰 빈칸이 생겨 되돌림
+- 두 칸 배치는 1024px 부터라 900~1023px 는 설명 아래 흐름

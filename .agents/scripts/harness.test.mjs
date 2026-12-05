@@ -9,9 +9,10 @@ import { decide, isOutside, writeTargets } from "./outside-guard.mjs";
 import { englishReason, lastTurnTexts } from "./korean-gate.mjs";
 import { classifyBash, resultOf, safeFile, stripText, taskFor, toActivity } from "./activity.mjs";
 import { summarize as auditSummary } from "./audit-report.mjs";
-import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readdirSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join as pathJoin } from "node:path";
+import { execFileSync } from "node:child_process";
 
 test("glob: ** · * · 폴더", () => {
   assert.ok(globToRegExp("src/cart/**").test("src/cart/a/b.ts"));
@@ -81,48 +82,63 @@ test("밖 쓰기: 프로젝트 안 · /dev 는 허용, 밖은 차단", () => {
 });
 
 // 오케스트레이션 뼈대 — 지침서마다 필수 칸이 있는지 (내용은 비어도 됨)
-import { readFileSync as read, readdirSync as list } from "node:fs";
+import { existsSync as exists, readFileSync as read, readdirSync as list } from "node:fs";
 const ORCH = new URL("../orchestration/", import.meta.url);
+// main 에는 팀 지침 · 작업 틀이 없다(작업 0427) — 읽을 폴더 · 파일이 없으면 건너뜀, 있으면(develop) 지금처럼 검사
+const SKIP_NO_ORCH = "main 에는 팀 지침 · 작업 틀 없음";
+const missingOrch = (...paths) => (paths.every((p) => exists(new URL(p, ORCH))) ? false : SKIP_NO_ORCH);
+const missingSpecTemplate = () => (exists(new URL("../specs/_template-full/", import.meta.url)) ? false : SKIP_NO_ORCH);
 const headings = (file) => read(new URL(file, ORCH), "utf8").split("\n").filter((l) => l.startsWith("## ")).map((l) => l.slice(3).trim());
 const ROLE_SECTIONS = ["목적", "먼저 읽을 것", "할 일", "하지 않을 것", "받는 것", "넘기는 것", "완료 기준"];
 const PATTERN_SECTIONS = ["언제 쓰나", "참여 역할", "흐름", "단계", "전달물", "합류 · 판정", "충돌 방지", "주의"];
 
-test("오케스트레이션: 역할 지침서 필수 칸", () => {
+test("오케스트레이션: 역할 지침서 필수 칸", { skip: missingOrch("roles/") }, () => {
   for (const f of list(new URL("roles/", ORCH)).filter((f) => f.endsWith(".md"))) {
     const missing = ROLE_SECTIONS.filter((s) => !headings(`roles/${f}`).includes(s));
     assert.deepEqual(missing, [], `roles/${f} 에 빠진 칸`);
   }
 });
 
-test("오케스트레이션: 패턴 지침서 필수 칸", () => {
+test("오케스트레이션: 패턴 지침서 필수 칸", { skip: missingOrch("patterns/") }, () => {
   for (const f of list(new URL("patterns/", ORCH)).filter((f) => f.endsWith(".md"))) {
     const missing = PATTERN_SECTIONS.filter((s) => !headings(`patterns/${f}`).includes(s));
     assert.deepEqual(missing, [], `patterns/${f} 에 빠진 칸`);
   }
 });
 
-test("오케스트레이션: 6요소 · 4패턴이 README에 연결됨", () => {
+test("오케스트레이션: 6요소 · 4패턴이 README에 연결됨", { skip: missingOrch("README.md") }, () => {
   const readme = read(new URL("README.md", ORCH), "utf8");
   for (const s of ["분해·배정", "흐름", "전달물", "상태 공유", "합류·판정", "충돌 방지", "역할 분리", "병렬 분산", "감독자-작업자", "토론"]) assert.ok(readme.includes(s), s);
 });
 
 import { requiredDocs } from "./spec-check.mjs";
-test("작업 기록: 작은 작업은 plan, 큰 작업은 prd + sdd", () => {
-  assert.deepEqual(requiredDocs((f) => f === "plan.md"), ["plan.md"]);
-  assert.deepEqual(requiredDocs((f) => f === "prd.md"), ["prd.md", "sdd.md", "trace.md"]);
+test("작업 기록: 작은 작업은 prd · sdd, 큰 작업은 trace 까지 (작업 0482)", () => {
+  assert.deepEqual(requiredDocs(() => false, "quick"), ["prd.md", "sdd.md"]);
+  assert.deepEqual(requiredDocs((f) => f === "prd.md"), ["prd.md", "sdd.md"]);
+  assert.deepEqual(requiredDocs((f) => f === "trace.md"), ["prd.md", "sdd.md", "trace.md"]);
   assert.deepEqual(requiredDocs(() => false, "full"), ["prd.md", "sdd.md", "trace.md"]);
+});
+
+test("작업 기록: 작은 작업 템플릿은 prd · sdd (plan · trace 없음) · 빈 것으로 판정 (작업 0482)", { skip: missingSpecTemplate() }, () => {
+  for (const f of ["prd.md", "sdd.md"]) assert.ok(emptyTemplate(read(new URL(`../specs/_template/${f}`, import.meta.url), "utf8")), `${f} 템플릿은 빈 것으로 판정`);
+  for (const f of ["plan.md", "trace.md"]) assert.equal(fsExists(new URL(`../specs/_template/${f}`, import.meta.url)), false, f);
+});
+
+test("작업 기록: 큰 작업 템플릿은 빈 것으로 판정 · 필수 칸", { skip: missingSpecTemplate() }, () => {
   for (const f of ["request.md", "prd.md", "sdd.md", "trace.md"]) assert.ok(emptyTemplate(read(new URL(`../specs/_template-full/${f}`, import.meta.url), "utf8")), `${f} 템플릿은 빈 것으로 판정`);
   const sdd = read(new URL("../specs/_template-full/sdd.md", import.meta.url), "utf8");
   for (const s of ["접근", "대안 · 트레이드오프", "파일 계획", "계획 밖 변경 이유", "위험", "검증 계획", "계획과 달라진 점"]) assert.ok(sdd.includes(`## ${s}`), s);
 });
 
 import { loopMode } from "./loop-mode.mjs";
-test("루프: LOOP 우선, 없으면 prd·sdd 있으면 full", () => {
+test("루프: LOOP 우선, 없으면 trace.md 있으면 full (작업 0482)", () => {
   assert.equal(loopMode({ env: "", has: () => false }), "quick");
-  assert.equal(loopMode({ env: "", has: (f) => f === "sdd.md" }), "full");
+  assert.equal(loopMode({ env: "", has: (f) => f === "sdd.md" || f === "prd.md" }), "quick");
+  assert.equal(loopMode({ env: "", has: (f) => f === "trace.md" }), "full");
   assert.equal(loopMode({ env: "full", has: () => false }), "full");
-  assert.equal(loopMode({ env: "quick", has: (f) => f === "sdd.md" }), "quick");
+  assert.equal(loopMode({ env: "quick", has: (f) => f === "trace.md" }), "quick");
 });
+
 
 // 실제 이 세션 대화 기록으로 잰 기준: 영어로 쓴 답 69개 모두 잡고 한국어 답 81개는 하나도 안 막음 (작업 0025)
 test("한국어 게이트: 영어 답은 막고, 기술 용어 섞인 한국어 답은 통과", () => {
@@ -296,7 +312,8 @@ function sandbox({ changed = [], base = ["apps/web/src/seed.ts"] } = {}) {
   mkdirSync(pathJoin(root, ".agents", "scripts"), { recursive: true });
   mkdirSync(pathJoin(root, "bin"), { recursive: true });
   copyFileSync(pathJoin(REPO, ".agents", "checks.sh"), pathJoin(root, ".agents", "checks.sh"));
-  cpSync(pathJoin(REPO, ".agents", "scripts"), pathJoin(root, ".agents", "scripts"), { recursive: true });
+  // 게이트가 *.test.mjs 전부를 돌리므로(0452) 모래판에는 가짜 harness.test 만 둠 — 다른 테스트는 진짜 저장소가 필요
+  cpSync(pathJoin(REPO, ".agents", "scripts"), pathJoin(root, ".agents", "scripts"), { recursive: true, filter: (f) => !f.endsWith(".test.mjs") });
   const stub = (name, body) => writeFileSync(pathJoin(root, ".agents", "scripts", name), `import { appendFileSync } from "node:fs";\n${body}\n`);
   // 가짜: 부르면 기록만 남김 · 실패는 환경변수로 (진짜 검사는 이 모래판에 없음)
   stub("spec-check.mjs", `appendFileSync(process.env.GATE_LOG, "spec-check\\n"); process.exit(process.env.SPEC_FAIL === "1" ? 1 : 0);`);
@@ -683,6 +700,30 @@ test("changedFiles: 대상 main 이면 develop 에만 있던 변경도 바뀐 �
   } finally { r.done(); }
 });
 
+test("baseRef: CI(push)는 푸시 직전 커밋(before)과 비교 — main 이 develop 과 갈라져도 예전 보호 파일이 잡히지 않음 (작업 0434)", async () => {
+  const { baseRef, changedFiles } = await import("./lib.mjs");
+  const r = gitRepo();
+  try {
+    // main 을 골라 반영: main 에 develop 과 다른 커밋 m1(보호 파일 반영) → 이번 푸시 m2
+    r.g("checkout", "-q", "main");
+    writeFileSync(pathJoin(r.root, "m1"), "m1"); r.g("add", "-A"); r.g("commit", "-q", "-m", "m1");
+    const m1 = r.g("rev-parse", "HEAD");
+    writeFileSync(pathJoin(r.root, "m2"), "m2"); r.g("add", "-A"); r.g("commit", "-q", "-m", "m2");
+    r.g("checkout", "-q", "--detach", "HEAD"); // CI 는 브랜치 이름 없이 받음
+    const ev = pathJoin(r.root, ".git", "event.json");
+    writeFileSync(ev, JSON.stringify({ before: m1 }));
+    const env = { GITHUB_EVENT_NAME: "push", GITHUB_EVENT_PATH: ev };
+    assert.equal(baseRef(r.root, env), m1);
+    assert.deepEqual(changedFiles(r.root, env), ["m2"], "이번 푸시 파일만");
+    assert.deepEqual(changedFiles(r.root, {}), ["m1", "m2"], "before 없으면 예전 규칙(develop 갈림점) — 고치기 전 실패 재현");
+    writeFileSync(ev, JSON.stringify({ before: "0".repeat(40) }));
+    assert.equal(baseRef(r.root, env), r.m0, "새 브랜치(0000)는 예전 규칙");
+    writeFileSync(ev, JSON.stringify({ before: "a".repeat(40) }));
+    assert.equal(baseRef(r.root, env), r.m0, "저장소에 없는 커밋은 예전 규칙");
+    assert.equal(baseRef(r.root, { ...env, GITHUB_EVENT_NAME: "pull_request" }), r.m0, "PR 은 그대로");
+  } finally { r.done(); }
+});
+
 test("e2e 필요 판정: rigs/ 는 조용한 파일 — 폴더 경계까지 맞아야 함 (작업 0244)", async () => {
   const { e2eNeeded } = await import("./e2e-needed.mjs");
   assert.equal(e2eNeeded(["rigs/hav/rig.template.yaml"]), false);
@@ -1027,16 +1068,19 @@ test("e2e 훅: 실행 위치는 첫 cd 를 따름 · heredoc 본문은 명령이
   assert.deepEqual(playwrightArgs(["--project", "휴대폰", "-g", "제목"]).filters, []);
 });
 
-test("e2e 훅: 로컬로 돌릴 수 있는 spec = 이 작업에서 바꾼 apps/web/e2e/*.spec.ts 만 (화면 파일 · 도우미 · e2e-responsive 는 아님) (작업 0295)", () => {
+test("e2e 훅: 로컬로 돌릴 수 있는 spec = 이 작업에서 바꾼 apps/web/e2e/*.spec.ts · e2e-responsive/*.spec.ts 만 (화면 파일 · 도우미는 아님) (작업 0295 · 0429)", () => {
   assert.deepEqual(changedSpecs([
     "apps/web/src/features/travel-price/lib/airfare-view.ts",
     "apps/web/e2e/flights-axis.spec.ts",
     "apps/web/e2e/airfare-calendar.spec.ts",
     "apps/web/e2e/helpers.ts",
     "apps/web/e2e-responsive/prod.spec.ts",
+    "apps/web/e2e-responsive/helpers.ts",
     ".agents/e2e-map.json",
-  ]), ["airfare-calendar.spec.ts", "flights-axis.spec.ts"]);
+  ]), ["airfare-calendar.spec.ts", "flights-axis.spec.ts", "prod.spec.ts"]);
   assert.deepEqual(changedSpecs(["apps/web/src/a.tsx"]), []);
+  assert.deepEqual(changedSpecs(["apps/web/e2e-responsive/responsive.spec.ts"]), ["responsive.spec.ts"], "0429: 반응형 spec 만 바꿔도 로컬로 돌릴 수 있음");
+  assert.deepEqual(changedSpecs(["apps/web/e2e-responsive/sub/x.spec.ts", "apps/web/e2e-responsivex/y.spec.ts", "apps/web/e2e-responsive/z.ts"]), [], "하위 폴더 · 이름만 비슷한 폴더 · spec 이 아닌 파일은 아님");
 });
 
 test("게이트: CI(PR) 대상 develop 은 build 만 · test:e2e 없음 — 대상 main 은 그대로 전체 (작업 0295)", () => {
@@ -1055,7 +1099,11 @@ test("게이트: CI(PR) 대상 develop 은 build 만 · test:e2e 없음 — 대�
 test("변경 기록 경고: 운영 화면 코드가 바뀌었는데 .changeset 이 없으면 알림 · 자료 · 문서 · 어드민 · 테스트만이면 조용함 (작업 0313)", async () => {
   const { checkChangesets } = await import("./changeset-check.mjs");
   assert.equal(checkChangesets(["apps/web/src/features/home/home.tsx"]).warn.length, 1);
-  assert.equal(checkChangesets(["packages/ui/src/components/form/button.tsx"]).warn.length, 1);
+  // 공통 UI 는 운영 화면 경고 + @hav/ui 줄 없음 경고 (작업 0475)
+  const ui = checkChangesets(["packages/ui/src/components/form/button.tsx"]).warn;
+  assert.equal(ui.length, 2);
+  assert.match(ui[0], /운영 화면/);
+  assert.match(ui[1], /@hav\/ui/);
   for (const quiet of [["apps/api/data/geo-answers/2026-11-23.json"], ["docs/marketing/2026-11-23/문구.md"], ["apps/admin/src/features/geo/geo-page.tsx"], ["apps/web/src/features/home/today/picked.test.ts"], ["apps/web/e2e/home.spec.ts"]]) {
     assert.deepEqual(checkChangesets(quiet).warn, [], quiet[0]);
   }
@@ -1075,4 +1123,142 @@ test("릴리스 글: CHANGELOG 의 그 버전 칸만 · 없으면 null (작업 0
   assert.equal(notesFor(log, "1.1.0"), "### 기능\n\n- 새 단추");
   assert.equal(notesFor(log, "1.0.0"), "첫 버전");
   assert.equal(notesFor(log, "2.0.0"), null);
+});
+
+test("작업 번호: 폴더 · 브랜치 · 열린 PR 중 가장 큰 번호 + 1 · 번호 없는 이름 무시 · 비면 0001 (작업 0440)", async () => {
+  const { nextSpecId } = await import("./new-spec.mjs");
+  const dirs = ["0007-cart", "_template", "_template-full", "memo-9999"];
+  assert.equal(nextSpecId({ dirs, branches: [], titles: [] }), "0008");
+  assert.equal(nextSpecId({ dirs, branches: ["main", "origin/task/0012-sea", "origin/release-9999", "origin/task/no-number"], titles: [] }), "0013", "원격 작업 브랜치");
+  assert.equal(nextSpecId({ dirs, branches: ["task/0015-local"], titles: [] }), "0016", "푸시 전 로컬 브랜치");
+  assert.equal(nextSpecId({ dirs, branches: ["origin/admin-0020-board", "admin-0018-x"], titles: [] }), "0021", "어드민 브랜치");
+  assert.equal(nextSpecId({ dirs, branches: ["origin/task/0012-a"], titles: ["작업 0030: 패치(버그): 번호", "문구 수정", "Bump lib from 1000 to 2000", "되돌림: 작업 9000: x"] }), "0031", "열린 PR 제목");
+  assert.equal(nextSpecId({ dirs: [], branches: [], titles: [] }), "0001");
+  assert.equal(nextSpecId({}), "0001");
+});
+
+test("작업 번호: 원격 · gh 가 안 되면 경고 한 줄씩 · 죽지 않고 아는 것으로 정함 (작업 0440)", () => {
+  const root = mkdtempSync(pathJoin(tmpdir(), "hav-spec-id-"));
+  try {
+    for (const d of ["0004-old", "_template"]) mkdirSync(pathJoin(root, ".agents/specs", d), { recursive: true });
+    writeFileSync(pathJoin(root, ".agents/specs/_template/prd.md"), "x\n");
+    const bin = pathJoin(root, "bin");
+    mkdirSync(bin);
+    writeFileSync(pathJoin(bin, "gh"), "#!/bin/sh\nexit 1\n", { mode: 0o755 });
+    const sh = (...a) => execFileSync("git", ["-c", "user.name=t", "-c", "user.email=t@example.com", ...a], { cwd: root, stdio: "ignore" });
+    sh("init", "-q");
+    sh("commit", "-q", "--allow-empty", "-m", "init");
+    sh("branch", "task/0009-x");
+    sh("remote", "add", "origin", pathJoin(root, "no-such-remote"));
+    const r = spawnSync(process.execPath, [fileURLToPath(new URL("./new-spec.mjs", import.meta.url)), "demo"], { cwd: root, encoding: "utf8", env: { ...process.env, CLAUDE_PROJECT_DIR: root, PATH: `${bin}:${process.env.PATH}` } });
+    assert.equal(r.status, 0, r.stderr);
+    assert.ok(fsExists(pathJoin(root, ".agents/specs/0010-demo/prd.md")), r.stdout);
+    const warns = r.stderr.split("\n").filter((l) => l.startsWith("경고:"));
+    assert.equal(warns.length, 2, r.stderr);
+    assert.match(warns[0], /원격/);
+    assert.match(warns[1], /gh/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// 작업 0455 PR 1 — 스토리북 설치 구조 (파일만 읽음 · 설치 없이 돎)
+// main 에는 storybook/ 을 보내지 않음 — 폴더가 통째로 없을 때만 건너뜀 (작업 0427 방식)
+const sbTest = (name, fn) => test(name, { skip: !fsExists(pathJoin(REPO, "storybook")) && "storybook/ 없음 (main)" }, fn);
+const sbText = (p) => fsRead(pathJoin(REPO, p), "utf8");
+const sbJson = (p) => JSON.parse(sbText(p));
+const sbWalk = (dir) => (fsExists(pathJoin(REPO, dir)) ? readdirSync(pathJoin(REPO, dir), { withFileTypes: true }) : []).flatMap((d) => (d.name === "node_modules" ? [] : d.isDirectory() ? sbWalk(`${dir}/${d.name}`) : [`${dir}/${d.name}`]));
+
+sbTest("0455 R1 · R4 스토리북은 워크스페이스 밖 한 벌 · 루트 lockfile 에 없음 · a11y · vitest 애드온 · 유료 없음", () => {
+  assert.ok(fsExists(pathJoin(REPO, "storybook/package-lock.json")));
+  const pkg = sbJson("storybook/package.json");
+  const deps = { ...pkg.dependencies, ...pkg.devDependencies };
+  for (const d of ["storybook", "@storybook/react-vite", "@storybook/addon-a11y", "@storybook/addon-vitest", "vitest"]) assert.ok(deps[d], d);
+  assert.ok(!Object.keys(deps).some((d) => /chromatic/i.test(d)));
+  assert.ok(!JSON.stringify(sbJson("package.json").workspaces).includes("storybook"));
+  assert.ok(!/node_modules\/(@storybook|storybook)[\/"]/.test(sbText("package-lock.json")), "루트 lockfile 에 storybook");
+  const major = (v) => v.replace(/^\D*/, "").split(".")[0];
+  assert.equal(major(deps.vitest), major(sbJson("packages/ui/package.json").devDependencies.vitest), "vitest 큰 판이 다름");
+});
+
+sbTest("0455 R2 설정: 토큰 CSS · React 한 벌(dedupe)", () => {
+  const all = sbWalk("storybook/ui/.storybook").map(sbText).join("\n");
+  assert.match(all, /tokens\.css/);
+  assert.match(all, /dedupe[\s\S]{0,80}react/);
+});
+
+sbTest("0455 R3 범용 부품마다 스토리 하나 (storybook/ui/stories/<폴더>/<이름>.stories.tsx)", () => {
+  const parts = sbWalk("packages/ui/src/components").filter((f) => f.endsWith(".tsx") && !/\.(test|stories)\.tsx$/.test(f)).map((f) => f.slice("packages/ui/src/components/".length, -".tsx".length));
+  assert.equal(parts.length, 31);
+  const missing = parts.filter((p) => !fsExists(pathJoin(REPO, `storybook/ui/stories/${p}.stories.tsx`)));
+  assert.deepEqual(missing, []);
+});
+
+sbTest("0455 R5 · R8 npm run storybook:ui · 설치 전 안내 · 빌드 결과물 ignore", () => {
+  assert.ok(sbJson("package.json").scripts["storybook:ui"]);
+  assert.match(sbText(".gitignore"), /storybook-static/);
+  mkdirSync(pathJoin(REPO, ".tmp"), { recursive: true });
+  const root = mkdtempSync(pathJoin(REPO, ".tmp", "sb-"));
+  try {
+    mkdirSync(pathJoin(root, "scripts"), { recursive: true });
+    mkdirSync(pathJoin(root, "storybook"), { recursive: true });
+    copyFileSync(pathJoin(REPO, "scripts/storybook.mjs"), pathJoin(root, "scripts/storybook.mjs"));
+    copyFileSync(pathJoin(REPO, "storybook/package.json"), pathJoin(root, "storybook/package.json"));
+    const r = spawnSync(process.execPath, [pathJoin(root, "scripts/storybook.mjs"), "ui"], { cwd: root, encoding: "utf8", timeout: 20_000 });
+    assert.notEqual(r.status, 0);
+    assert.match(r.stdout + r.stderr, /npm (install|ci)/);
+  } finally {
+    rmSync(root, { recursive: true, force: true });
+  }
+});
+
+// 작업 0455 PR 2 — 운영 · 어드민 스토리북 구조 (파일만 읽음)
+const sbParts = (base, skip = () => false) => sbWalk(base).filter((f) => f.endsWith(".tsx") && !/\.(test|stories)\.tsx$/.test(f)).map((f) => f.slice(base.length + 1, -".tsx".length)).filter((p) => !skip(p));
+
+for (const [layer, base, count, skip] of [["web", "apps/web/src/shared", 13, (p) => p.startsWith("seo/")], ["admin", "apps/admin/src/shared/ui", 7, undefined]]) {
+  sbTest(`0455 R9~R11 ${layer}: 부품마다 스토리 하나 · npm run storybook:${layer} · 검사 프로젝트`, () => {
+    const parts = sbParts(base, skip);
+    assert.equal(parts.length, count);
+    assert.deepEqual(parts.filter((p) => !fsExists(pathJoin(REPO, `storybook/${layer}/stories/${p}.stories.tsx`))), []);
+    assert.ok(sbJson("package.json").scripts[`storybook:${layer}`]);
+    assert.ok(sbJson("storybook/package.json").scripts[layer]);
+    assert.match(sbText("storybook/vitest.config.ts"), new RegExp(`layer\\(["']${layer}["']\\)`));
+  });
+}
+
+sbTest("0455 R9 · R10 테마: 운영은 전역 스타일 · Pretendard · 어드민은 .adm 틀 · admin.css · 색 변수 · IBM Plex", () => {
+  const cfg = (layer) => sbWalk(`storybook/${layer}/.storybook`).map(sbText).join("\n");
+  for (const re of [/globals\.css/, /pretendard/i]) assert.match(cfg("web"), re);
+  for (const re of [/admin\.css/, /admin-colors\.css/, /\badm\b/, /ibm-plex/i]) assert.match(cfg("admin"), re);
+});
+
+sbTest("0455 Next 의존은 별칭 가짜 · 스토리는 실제 API 를 부르지 않음 · 접근성 규칙 끄기 없음", () => {
+  assert.ok(sbWalk("storybook/web/mocks").length > 0);
+  assert.ok(!Object.keys({ ...sbJson("storybook/package.json").devDependencies }).includes("@storybook/nextjs-vite"));
+  const files = sbWalk("storybook").filter((f) => /\.tsx?$/.test(f) && !f.includes("storybook-static"));
+  for (const f of files) {
+    assert.doesNotMatch(sbText(f), /api\.flapfx\.com|workers\.dev/, f);
+    // 하나뿐인 예외 (lead 결정 · sdd): 바닥 환율 띠 기본 스토리의 color-contrast — #551 시안 대기. 그 밖의 끄기는 모두 실패
+    const text = f === "storybook/web/stories/ticker/fixed-ticker.stories.tsx" ? sbText(f).replace('{ id: "color-contrast", enabled: false }', "") : sbText(f);
+    assert.doesNotMatch(text, /enabled:\s*false|a11y:\s*\{[^}]*(disable|test:\s*["'](off|todo))/, f);
+  }
+  for (const layer of ["web", "admin"]) assert.match(sbWalk(`storybook/${layer}/.storybook`).map(sbText).join("\n"), /test:\s*["']error["']|preview-shared|\.\.\/\.\.\//, layer);
+});
+
+sbTest("0455 R9 테마: 운영 스토리북 body 도 사이트(layout.tsx)처럼 바탕 bg-surface · 글자 text-fg", () => {
+  assert.match(sbText("apps/web/src/app/layout.tsx"), /<body className="bg-surface text-fg"/);
+  const cfg = sbWalk("storybook/web/.storybook").map(sbText).join("\n");
+  assert.match(cfg, /text-fg|--hav-fg|--color-fg/);
+  assert.match(cfg, /bg-surface|--hav-surface|--color-surface/);
+});
+
+test("0482 작업 번호: 먼저 만든 같은 이름의 작업 브랜치 번호를 다시 씀 · 아니면 null", async () => {
+  const { currentBranchId } = await import("./new-spec.mjs");
+  const dirs = ["0007-cart", "_template"];
+  assert.equal(currentBranchId({ branch: "task/0009-demo", name: "demo", dirs }), "0009");
+  assert.equal(currentBranchId({ branch: "admin-0009-demo", name: "demo", dirs }), "0009", "어드민 브랜치");
+  assert.equal(currentBranchId({ branch: "task/0009-other", name: "demo", dirs }), null, "이름이 다름");
+  assert.equal(currentBranchId({ branch: "task/0007-demo", name: "demo", dirs }), null, "그 번호 폴더가 이미 있음");
+  assert.equal(currentBranchId({ branch: "develop", name: "demo", dirs }), null);
+  assert.equal(currentBranchId({ name: "demo", dirs }), null, "떨어진 HEAD");
 });

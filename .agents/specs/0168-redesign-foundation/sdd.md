@@ -1,6 +1,6 @@
-# SDD — 어떻게 (0168 공통 기반)
+# SDD: 어떻게 (0168 공통 기반)
 
-> 요구사항: [prd.md](prd.md) · 기준 디자인: [design-plan.md](design-plan.md) · Figma 화면별 설명: [figma-spec.md](figma-spec.md) · Figma 캡처: `/Users/chan/Documents/develop/harness-auto-web/.tmp/design-c/figma/` · 홈 시안 HTML: `/Users/chan/Documents/develop/harness-auto-web/.tmp/design-c/poster.tpl.html`
+> 요구사항: [prd.md](prd.md) · 기준 디자인: [design-plan.md](design-plan.md) · Figma 화면별 설명: [figma-spec.md](figma-spec.md) · Figma 캡처: `.tmp/design-c/figma/` · 홈 시안 HTML: `.tmp/design-c/poster.tpl.html`
 
 ## 접근
 ### 0. 크기 단계 (figma-spec.md "디자인 토큰")

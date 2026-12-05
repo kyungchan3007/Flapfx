@@ -1,4 +1,4 @@
-# SDD — 어떻게
+# SDD: 어떻게
 
 > 요구사항: [prd.md](prd.md)
 
@@ -9,19 +9,19 @@
 - 공통 컴포넌트 판단 표(rule-examples-2): 항상 같음 → 공통 컴포넌트 안 · 정해진 종류 중 고름 → 옵션 · 여러 화면이 쓰되 쓸지는 화면마다 다름 → 작은 컴포넌트 + children · 한 화면만 씀 → 그 화면.
 - 앱이 하나만 쓰는 공통은 앱 안(`src/ui` · `src/shared`)에서 시작하고, 다른 앱과 함께 쓸 일이 생기면 패키지로 옮긴다. 패키지로 옮길 때는 토큰도 함께 옮긴다(2026-11-03-pkg).
 - 로직 · 훅 · 화면을 나누면 React 없이 로직만 테스트할 수 있다(2026-11-03-role 구조 A).
-- 사용자 추가 기준(request.md): `.tsx` 에 비즈니스 로직을 넣지 않고 커스텀 훅으로 뺀다. 두 곳 이상 쓰는 로직은 공통으로 둔다. `hooks/` · `lib/` · `components/` 에 파일을 평평하게 늘어놓지 않고 도메인 · 관련 로직 폴더로 묶는다.
+- 사용자 결정(추가 기준): `.tsx` 에 비즈니스 로직을 넣지 않고 커스텀 훅으로 뺀다. 두 곳 이상 쓰는 로직은 공통으로 둔다. `hooks/` · `lib/` · `components/` 에 파일을 평평하게 늘어놓지 않고 도메인 · 관련 로직 폴더로 묶는다.
 
 ## 접근
 
 ### 목표 구조
 ```
 apps/
-  web/     운영 flapfx.com — Worker: 방문 기록 · /bff(운영 경로) · 옛 어드민 주소 301
+  web/     운영 flapfx.com: Worker: 방문 기록 · /bff(운영 경로) · 옛 어드민 주소 301
     src/app/                 라우트 · 조립만
     src/features/<기능>/<하위 도메인>/   화면(.tsx) · 훅(use-*.ts) · 로직(*.ts) · 테스트를 한 폴더에
     src/shared/              운영 앱 공통 (nav · seo · outage …)
     src/shared/ui/<도메인>/   운영만 쓰는 도메인 UI (여행지 고르기 · 통화 국기 · 신호 핀 …)
-  admin/   어드민 admin.flapfx.com — Worker: /bff(어드민 경로) · 검색 막음 · / → /log
+  admin/   어드민 admin.flapfx.com: Worker: /bff(어드민 경로) · 검색 막음 · / → /log
     src/app/                 log · geo · how · marketing
     src/features/<기능>/<하위 도메인>/
     src/shared/              어드민 공통 (nav · 시각 문구 · 숫자 쪼개기 · 저장소 읽기(server) · 복사)
@@ -29,8 +29,8 @@ apps/
   api/     (그대로)
 packages/
   shared/  계약(contracts) · 도메인 계산(domain) · 유틸(utils) + site(주소 상수) + client(API 받기)
-  edge/    새 패키지 @hav/edge — Worker 공용: BFF 프록시(경로표는 앱이 넘김) · 검색 막음 머리글
-  ui/      범용 디자인 시스템 — tokens · 범용 부품 · 범용 훅(묶음 폴더) · 찾기(match)
+  edge/    새 패키지 @hav/edge: Worker 공용: BFF 프록시(경로표는 앱이 넘김) · 검색 막음 머리글
+  ui/      범용 디자인 시스템: tokens · 범용 부품 · 범용 훅(묶음 폴더) · 찾기(match)
   config/  (그대로)
 ```
 
@@ -77,16 +77,16 @@ packages/
 - apps/admin/** (새 앱)
 - apps/web/** (어드민 제거 · 하위 도메인 폴더 · 역할 분담 · 테스트 경로)
 - packages/shared/** · packages/ui/** · packages/edge/** (새 패키지)
-- package.json (루트 scripts) · package-lock.json (보호 — 새 워크스페이스)
+- package.json (루트 scripts) · package-lock.json (보호: 새 워크스페이스)
 - scripts/e2e.mjs (두 앱 e2e 나눠 돌리기)
-- apps/web/wrangler.jsonc · apps/admin/wrangler.jsonc · apps/admin/next.config.ts (보호 — 앱 분리에 필요)
-- .agents/e2e-map.json · .agents/scripts/e2e-select.mjs · .agents/scripts/e2e-needed.mjs · .agents/scripts/harness.test.mjs (보호 — 어드민 e2e 경로)
-- .github/workflows/rebuild-site.yml · .github/workflows/responsive.yml (보호 — 어드민 다시 빌드 · 경로)
+- apps/web/wrangler.jsonc · apps/admin/wrangler.jsonc · apps/admin/next.config.ts (보호: 앱 분리에 필요)
+- .agents/e2e-map.json · .agents/scripts/e2e-select.mjs · .agents/scripts/e2e-needed.mjs · .agents/scripts/harness.test.mjs (보호: 어드민 e2e 경로)
+- .github/workflows/rebuild-site.yml · .github/workflows/responsive.yml (보호: 어드민 다시 빌드 · 경로)
 - docs/architecture.md · .agents/orchestration/team.md · .agents/orchestration/TASKS.md
-- turbo.json (보호 — 필요할 때만)
+- turbo.json (보호: 필요할 때만)
 
 ## 계획 밖 변경 이유
-<!-- 경고가 뜬 파일과 이유 -->
+- 기록 없음
 
 ## 점검 결과 (2026-11-23 · 옮길 위반 목록)
 ### 어드민
@@ -128,6 +128,6 @@ packages/
 - 하네스(e2e 선택 · 가드 · 디자인 PR 판정 · 연결표)와 API 테스트 한 곳(BFF 경로표 위치)을 두 앱 구조로 고쳤다.
 
 ## 남은 일
-- 선 그래프 · 월 막대(SVG) 부품의 그리기 안 좌표 계산(말풍선 · 꼬리표 비킴 · 막대 튐) — 배치 묶음은 `lib/chart/line-chart-layout.ts` 로 옮겼고, 나머지는 디자인 시스템 검사의 예외 목록에 적어 둠
+- 선 그래프 · 월 막대(SVG) 부품의 그리기 안 좌표 계산(말풍선 · 꼬리표 비킴 · 막대 튐): 배치 묶음은 `lib/chart/line-chart-layout.ts` 로 옮겼고, 나머지는 디자인 시스템 검사의 예외 목록에 적어 둠
 - Cloudflare 설정(사람): Worker `flapfx-admin` Workers Builds 연결 · `ADMIN_DEPLOY_HOOK` 비밀값 · main 반영 순서는 위 "배포 전환"
-- 로컬 어드민 e2e: 메인 폴더의 e2e 가드(이 작업 전 판)가 `apps/admin/e2e` 를 몰라 막음 — 빌드 결과를 띄워 네 화면 응답 · 글 · 검색 막음 · 찾기 창 동작을 확인했고, 전체 어드민 e2e 는 main 으로 가는 PR 의 CI 가 돎
+- 로컬 어드민 e2e: 메인 폴더의 e2e 가드(이 작업 전 판)가 `apps/admin/e2e` 를 몰라 막음: 빌드 결과를 띄워 네 화면 응답 · 글 · 검색 막음 · 찾기 창 동작을 확인했고, 전체 어드민 e2e 는 main 으로 가는 PR 의 CI 가 돎

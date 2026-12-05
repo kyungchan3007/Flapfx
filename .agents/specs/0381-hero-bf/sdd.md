@@ -27,3 +27,18 @@
 - apps/web/src/app/page.tsx: 블프 계산기가 직구 계산과 같은 관세청 과세환율(달러)을 써야 해서 첫 페이지가 kcs-import:USD 한 주를 더 받음(IMP-06).
 - apps/web/src/shared/customs/{rules,customs-rate,parse-amount}.ts: 블프 계산기와 직구 계산이 같은 면세 한도 · 과세환율 규칙을 써야 하는데 기능 폴더끼리 직접 가져오기가 금지(role-boundary)라 src/shared 로 옮김. import-calc 옛 경로는 재수출 한 줄 · 값 · 동작 그대로. src/checks/combined-source.test.ts 는 새 경로를 읽게 고침.
 - apps/web/e2e/default-hero.ts · 기존 홈 spec 29개: 기간 안에는 기본 hero 가 숨겨져 기존 spec 이 실패하므로 html data-hero 를 default 로 고정하는 도우미를 beforeEach 에 붙임(시계 고정은 날짜 계산이 밀려 쓰지 않음). 기간이 끝나 블프 코드를 지울 때 함께 지움.
+
+## 위험
+- head 인라인 스크립트가 CSP 와 충돌할 수 있음.
+- 기간 안에는 기본 hero 가 숨겨져 기존 홈 e2e 가 한꺼번에 실패할 수 있음.
+- 계산기가 직구 계산과 다른 한도 · 환율을 쓰면 두 화면 숫자가 어긋남.
+
+## 검증 계획
+- 단위: 기간 경계(끝 1초 전 블프 · 끝 시각부터 기본) · 계산기(한도 안/밖 · 틀린 입력) · 새 문구.
+- 전 폭 반응형 검사(기본 hero 와 같은 기준) · 화면 확인으로 영수증이 실제로 그려지는지.
+- bash .agents/checks.sh PASS · main PR 전체 e2e.
+
+## 계획과 달라진 점
+- 면세 한도 · 과세환율 규칙을 src/shared/customs 로 옮김(기능 폴더끼리 가져오기 금지 규칙 때문).
+- gate 규칙 검사 3개 실패(tsx 계산 · 기능 폴더 가져오기 · color-scheme) 뒤 lib · 공통 폴더 · 삭제로 고침.
+- test 확인에서 영수증 앞 장 mask 로 안 그려짐 · 도장 위치 · 320px 글자 8.3px 를 찾아 고침.

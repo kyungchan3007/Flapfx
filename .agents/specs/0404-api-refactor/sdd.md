@@ -1,4 +1,4 @@
-# SDD — 어떻게
+# SDD: 어떻게
 
 > 요구사항: [prd.md](prd.md)
 
@@ -52,7 +52,7 @@ apps/api/src/
 │  ├─ env.ts · log.ts
 │  ├─ http/              validate.ts · auth.ts(sameToken · bearer 미들웨어 · 어드민 열쇠)
 │  ├─ collect/           source-error.ts(오류 하나 · 출처 메시지 쓰기/읽기) · run.ts(withRun: 실행 기록 + 안 던짐) · scrub.ts(키 가리기)
-│  └─ plain/             의존 없는 도구 — Worker · node 스크립트 둘 다 씀 (상대 경로 · .ts 확장자만)
+│  └─ plain/             의존 없는 도구: Worker · node 스크립트 둘 다 씀 (상대 경로 · .ts 확장자만)
 │                        sql.ts · guards.ts · date.ts · stats.ts · google-auth.ts
 └─ features/<도메인>/
    ├─ routes.ts · store.ts · <계산>.ts
@@ -117,7 +117,7 @@ apps/api/src/
 - .agents/specs/0404-api-refactor/**
 
 ## 계획 밖 변경 이유
-<!-- 경고가 뜬 파일과 이유: - path/to/file — 이유 -->
+<!-- 경고가 뜬 파일과 이유: - path/to/file: 이유 -->
 - apps/web/src/checks/old-name.test.ts: 옛 이름 검사의 "빼는 파일" 목록이 옮긴 geo 파일(`ask.test` · `gsc` · `gsc.test`)의 옛 경로를 적고 있어 CI gate 가 실패했습니다. 새 경로(`geo/sync/`)로 고쳤습니다.
 - apps/admin/src/features/log/story/story.ts: 작업실 이야기의 출처 표기가 `prices/worldbank.ts` 옛 경로였습니다. `prices/sources/worldbank.ts` 로 고쳤습니다(화면 글 한 줄).
 - apps/admin/e2e/traffic.spec.ts · apps/web/src/features/flights/graph/flights-graph-view.ts: 주석 안의 옛 경로만 고쳤습니다.

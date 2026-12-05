@@ -1,9 +1,9 @@
 # 작업서 — 읽기 전용 꼬리표를 네모 모양으로 (여행 타이밍 두 곳) (2026-11-21 밤 · claude-desktop → lead)
 
-2차의 공-4(알약 모양 남용) 항목입니다. 디자인 PR · Quick. 이 파일의 "사용자 원문"을 request.md 에 그대로 고정합니다.
+2차의 공-4(알약 모양 남용) 항목입니다. 디자인 PR · Quick. 요청 원문은 request.md 에 고정합니다.
 
-## 사용자 원문 (2026-11-21)
-- (시안 35 · 36번을 보고) "35번은 그대로 두고 36번은 A안으로"
+## 사용자 결정 (2026-11-21)
+- 시안 35번은 그대로 · 36번은 A안
 
 ## 사용자가 본 시안
 https://claude.ai/artifact/WcTnixQGpd3WyBw2GsXJw1 의 36번 A안. 그림: `.tmp/unslop-1121/mock/out10/img/pill-win2-now.jpg` · `pill-af2-now.jpg`(지금) · `pill-win2-a.jpg` · `pill-af2-a.jpg`(만들 모습).
@@ -21,4 +21,4 @@ https://claude.ai/artifact/WcTnixQGpd3WyBw2GsXJw1 의 36번 A안. 그림: `.tmp/
 - 그래프 꾸밈(시안 35번)은 사용자가 그대로 두기로 했습니다.
 
 ## 끝나면
-- PR 은 develop 으로. gate 가 통과하면 claude-desktop 에게 PR 번호만 알려 주십시오. 머지는 사용자가 "머지해"라고 한 뒤에 합니다.
+- PR 은 develop 으로. gate 가 통과하면 claude-desktop 에게 PR 번호만 알려 주십시오. 머지는 사용자 승인 뒤에 합니다.

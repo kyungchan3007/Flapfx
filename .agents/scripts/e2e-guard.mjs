@@ -52,7 +52,7 @@ export function words(segment) {
 }
 
 /** 명령을 조각으로 — && · || · ; · | · 줄바꿈 (따옴표 안은 자르지 않음) */
-function segments(command) {
+export function segments(command) {
   const out = [];
   let cur = "";
   let quote = null;
@@ -137,7 +137,7 @@ export function cdOf(command, base) {
 
 const topOf = (cwd) => git(["rev-parse", "--show-toplevel"], cwd) || cwd;
 
-const OWN_SPEC = /^apps\/(?:web|admin)\/e2e\/[^/]+\.spec\.ts$/; // 운영 · 어드민 두 앱 (작업 0312)
+const OWN_SPEC = /^apps\/(?:web|admin)\/e2e(?:-responsive)?\/[^/]+\.spec\.ts$/; // 운영 · 어드민 두 앱 (작업 0312) · e2e-responsive 폴더의 spec 도 바꾼 spec 으로 인정 (작업 0429)
 
 /** 바뀐 파일 목록 → 로컬로 돌릴 수 있는 spec(바꾼 spec 파일 이름 · 이름순) */
 export function changedSpecs(files) {

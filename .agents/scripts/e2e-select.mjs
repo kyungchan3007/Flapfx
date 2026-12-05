@@ -4,11 +4,16 @@
 //   대상 develop(그 밖)                → selected (연결표로 고른 spec · 넓은 화면만)
 //     연결표 밖 화면 파일이 있으면      → smoke    (smoke ∪ 고른 spec + 경고 줄 — 전체는 하루 마무리 PR 에서)
 //   파일마다 "가장 긴 접두어" 하나가 이김 · apps/(web|admin)/e2e/<이름>.spec.ts 가 바뀌면 그 spec 자신
+//   내용 판정(opts.decision · 작업 0425): { needed:false } → none · { full:true }(full-e2e 라벨) → 대상 상관없이 full · 결과에 reason 한 줄
+//   decision 이 없으면 예전처럼 파일 종류(e2eNeeded)로 판정
+//   main 대상 · 의존성과 e2e 불필요 파일뿐 · 판정이 "필요"면 결과물 비교(build-compare.mjs · 작업 0425 추가): 같으면 none · 다르거나 실패하면 full
 //   CLI: node .agents/scripts/e2e-select.mjs → 결과를 JSON 한 줄로 (대상은 GITHUB_BASE_REF · 없으면 develop)
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { pathToFileURL } from "node:url";
-import { e2eNeeded } from "./e2e-needed.mjs";
+import { compareFromGit, shouldCompareBuilds } from "./build-compare.mjs";
+import { readLabels } from "./design-pr.mjs";
+import { decideFromGit, e2eNeeded } from "./e2e-needed.mjs";
 import { ROOT, changedFiles } from "./lib.mjs";
 
 const WIDE = "넓은 화면";
@@ -28,12 +33,14 @@ function specsFor(file, map) {
 
 /**
  * @param {string[]} files 저장소 루트 기준 바뀐 파일
- * @param {{ target: string, map: Record<string, string[]> }} opts
- * @returns {{ mode: "none"|"full"|"selected"|"smoke", specs: string[], projects: string[], warn?: string }}
+ * @param {{ target: string, map: Record<string, string[]>, decision?: { needed: boolean, full: boolean, reason: string } }} opts
+ * @returns {{ mode: "none"|"full"|"selected"|"smoke", specs: string[], projects: string[], warn?: string, reason?: string }}
  */
-export function selectE2e(files, { target, map }) {
-  if (!e2eNeeded(files)) return { mode: "none", specs: [], projects: [] };
-  if (target === "main") return { mode: "full", specs: [], projects: [WIDE, PHONE] };
+export function selectE2e(files, { target, map, decision }) {
+  const extra = decision ? { reason: decision.reason } : {};
+  const needed = decision ? decision.needed : e2eNeeded(files);
+  if (!needed) return { mode: "none", specs: [], projects: [], ...extra };
+  if (target === "main" || decision?.full) return { mode: "full", specs: [], projects: [WIDE, PHONE], ...extra };
   const picked = new Set();
   const outside = [];
   for (const file of files) {
@@ -42,12 +49,13 @@ export function selectE2e(files, { target, map }) {
     if (specs === null) outside.push(file);
     else specs.forEach((s) => picked.add(s));
   }
-  if (outside.length === 0) return { mode: "selected", specs: [...picked].sort(), projects: [WIDE] };
+  if (outside.length === 0) return { mode: "selected", specs: [...picked].sort(), projects: [WIDE], ...extra };
   (map.smoke ?? []).forEach((s) => picked.add(s));
   return {
     mode: "smoke",
     specs: [...picked].sort(),
     projects: [WIDE],
+    ...extra,
     warn: `연결표(.agents/e2e-map.json) 밖 파일이 있어 주요 spec(smoke)을 더해 돌림 — 전체는 하루 마무리 PR 에서: ${outside.join(", ")}`,
   };
 }
@@ -55,5 +63,15 @@ export function selectE2e(files, { target, map }) {
 if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
   const map = JSON.parse(readFileSync(join(ROOT, ".agents", "e2e-map.json"), "utf8"));
   const target = process.env.GITHUB_BASE_REF || "develop";
-  console.log(JSON.stringify(selectE2e(changedFiles(), { target, map })));
+  const files = changedFiles();
+  const decision = decideFromGit();
+  let result = selectE2e(files, { target, map, decision });
+  if (result.mode === "full") {
+    const check = shouldCompareBuilds({ files, decision, labels: readLabels(process.env.GITHUB_EVENT_PATH), target });
+    if (check.compare) {
+      const c = compareFromGit(); // 빌드 로그는 stderr · 실패는 needed true
+      result = c.needed ? { ...result, reason: c.reason } : { mode: "none", specs: [], projects: [], reason: c.reason };
+    } else if (target === "main") result = { ...result, reason: `${result.reason} · ${check.reason}` };
+  }
+  console.log(JSON.stringify(result));
 }

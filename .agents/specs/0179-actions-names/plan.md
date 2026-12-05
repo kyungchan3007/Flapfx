@@ -7,7 +7,7 @@
 - 3. README 세부 내용에 "자동으로 도는 일" 접기 블록 하나 (기존 양식 유지 · 표 없이 불릿).
 
 ## 애매한 곳
-- `.github/workflows/**` 는 보호 파일 — 사용자가 "세 가지 다 해" 로 승인 (확인됨). 게이트는 ALLOW_PROTECTED=1 로 돌림.
+- `.github/workflows/**` 는 보호 파일: 사용자 승인 · 세 가지 모두 (확인됨). 게이트는 ALLOW_PROTECTED=1 로 돌림.
 
 ## 파일 계획
 - .agents/specs/0179-actions-names/**

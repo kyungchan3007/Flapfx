@@ -7,7 +7,7 @@
 | 1 | 조사 | 옛 이름 · 주소 66개 파일 168곳을 묶음별로 나눔 | 화면 · 검색 / 저장 키 · 머리글 · 측정 / 옛 Pages 설정 / 문서 · 워크플로 — 커밋도 이 단위 |
 | 2 | 범위 | API Worker 이름(tripfx-api) · `TRIPFX_API_URL` · GSC 속성 · 측정 질문 문구 · 지난 기록은 그대로 | 사이트 밖이거나(#214 · #215), 지금 바꾸면 매일 작업이 실패하거나, 기록이라서 |
 | 3 | 화면 | `SITE_URL` = https://flapfx.com · `SITE_NAME` = 플랩 · 페이지 제목 "· 플랩" · 로고 글자 `flapfx` · 인트로 말풍선 "안녕하세요, 플랩입니다!" · 탑승권 · 3D 간판 FLAPFX | 로고는 지금처럼 주소와 같은 소문자 (가정) |
-| 4 | 키 | `tripfx:*` → `flapfx:*` (즐겨찾기 · 고른 여행지 · 인트로 이벤트 · 끄기 스위치) · `Flapfx-Verify` | 사용자: "같이 바꿔서" — 기존 방문자 저장값은 한 번 사라짐 |
+| 4 | 키 | `tripfx:*` → `flapfx:*` (즐겨찾기 · 고른 여행지 · 인트로 이벤트 · 끄기 스위치) · `Flapfx-Verify` | 사용자 결정: 같이 바꿈, 기존 방문자 저장값은 한 번 사라짐 |
 | 5 | 측정 | `isTripfx` → `isOurSite`: flapfx.com · www · Worker · Worker 미리보기 | 옛 주소는 이제 없음 → 판정에서 뺌 (테스트로 고정) |
 | 6 | 설정 | 맨 위 `wrangler.jsonc` · `functions/` · `_routes.json` 삭제 · Worker 이름 `agents-auto-web` · `routes` custom_domain 2개 | Pages 프로젝트를 지웠으므로 필요 없음 · 이름이 달라 배포마다 경고가 났음 · 도메인을 설정이 원본으로 |
 | 7 | 커밋 | 삭제 파일이 미리 스테이지돼 첫 커밋에 섞임 → 푸시 전 `reset --mixed` 로 단계별 다시 나눔 | 한 커밋 = 한 단계 |

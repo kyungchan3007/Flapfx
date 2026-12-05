@@ -1,13 +1,13 @@
 # tripfx 디자인 구현 기준 (Figma 추출)
 
-- 원본: Figma 파일 `ssKUqcVolukUjz3paXjxg2` (https://www.figma.com/design/ssKUqcVolukUjz3paXjxg2)
+- 원본: 피그마 파일(키 생략)
 - 추출일: 2026-11-15 · 읽기만 함 (get_metadata · get_design_context · get_variable_defs · get_screenshot)
 - 표기
   - 글은 Figma 텍스트 노드의 글을 그대로 옮겼다. 따옴표 안이 원문.
   - **(예시)** = 화면 속 예시 숫자 (표지: "숫자 화면 속 숫자는 모두 예시. 실제 화면은 받은 자료만 보여 주고 없으면 비워 둠").
   - `[인스턴스]` = 컴포넌트 인스턴스. 인스턴스 안의 덮어쓴 글은 get_design_context 로 읽었다.
   - 화면 위 빨간 "설명 번호" 동그라미(인스턴스)의 숫자 글은 **읽지 못함** (메타데이터에 컴포넌트 기본값 "1"만 나옴). 위치는 각 화면에 적었고 실제 숫자는 캡처로 확인.
-- 캡처 폴더: `/Users/chan/Documents/develop/harness-auto-web/.tmp/design-c/figma/`
+- 캡처 폴더: `.tmp/design-c/figma/`
 
 ---
 
@@ -45,7 +45,7 @@
 - 섹션 제목: "① 홈 · 여행 타이밍 · 오늘 환율"
 - 섹션 부제: "첫 화면에서 "언제 떠나면 싼지(항공료)" → "오늘 어디 환전이 유리한지(환율)" 순서로 답한다 · 데스크톱 1440"
 - 주소: `/` · 크기: 데스크톱 1440×2004
-- 캡처: `/Users/chan/Documents/develop/harness-auto-web/.tmp/design-c/figma/01-home-desktop.png` (1150×1600으로 축소)
+- 캡처: `.tmp/design-c/figma/01-home-desktop.png` (1150×1600으로 축소)
 
 ### 구간 (위 → 아래)
 
@@ -100,7 +100,7 @@
 ## 01-M. 홈 · 모바일 (페이지 2:2, 프레임 8:122)
 
 - 주소: `/` · 크기: 모바일 390×1480
-- 캡처: `/Users/chan/Documents/develop/harness-auto-web/.tmp/design-c/figma/01-home-mobile.png`
+- 캡처: `.tmp/design-c/figma/01-home-mobile.png`
 - 📝 설명 프레임 없음 (데스크톱 설명의 "모바일(760px 이하): 같은 순서로 한 줄씩 쌓인다 (01-M)" 적용)
 
 ### 구간 (위 → 아래)
@@ -135,7 +135,7 @@
 - 섹션 부제: "왼쪽 목록에서 통화를 고르면 오른쪽에 오늘 환율 · 1년 흐름 · 실제로 바꿀 때 금액 · 데스크톱 1440"
 - 프레임 이름: "02 통화 상세 · 데스크톱 (/currencies/usd)"
 - 주소: `/currencies/{통화}` (예시 `/currencies/usd`) · 크기: 데스크톱 1440×1119
-- 캡처: `/Users/chan/Documents/develop/harness-auto-web/.tmp/design-c/figma/02-currency-desktop.png`
+- 캡처: `.tmp/design-c/figma/02-currency-desktop.png`
 
 ### 구간 (위 → 아래)
 
@@ -189,7 +189,7 @@
 - 섹션 제목: "③ 여행 타이밍 · 여행 물가"
 - 섹션 부제: "언제 떠나면 싼지(항공료 · 단체여행비) → 어디가 한국보다 싼지(나라별 물가) · 데스크톱 1440"
 - 주소: `/flights` · 크기: 데스크톱 1440×954
-- 캡처: `/Users/chan/Documents/develop/harness-auto-web/.tmp/design-c/figma/03-flights-desktop.png`
+- 캡처: `.tmp/design-c/figma/03-flights-desktop.png`
 
 ### 구간 (위 → 아래)
 
@@ -224,7 +224,7 @@
 ## 04. 여행 물가 · 데스크톱 (페이지 3:4, 프레임 12:83)
 
 - 주소: `/prices` · 크기: 데스크톱 1440×956
-- 캡처: `/Users/chan/Documents/develop/harness-auto-web/.tmp/design-c/figma/04-prices-desktop.png`
+- 캡처: `.tmp/design-c/figma/04-prices-desktop.png`
 
 ### 구간 (위 → 아래)
 
@@ -269,7 +269,7 @@
 - 섹션 제목: "④ 직구 계산 · 면세 한도 · 관세 · 부가세"
 - 섹션 부제: "해외 물건 값을 넣으면 원화 · 면세 한도 안인지 · 넘으면 관세와 부가세 예상 · 데스크톱 1440"
 - 주소: `/calc` · 크기: 데스크톱 1440×1317
-- 캡처: `/Users/chan/Documents/develop/harness-auto-web/.tmp/design-c/figma/05-calc-desktop.png`
+- 캡처: `.tmp/design-c/figma/05-calc-desktop.png`
 
 ### 구간 (위 → 아래)
 
@@ -326,7 +326,7 @@
 - 섹션 제목: "⑤ 작업실 · GEO 측정 · 소개"
 - 섹션 부제: "이 사이트를 AI 에이전트 팀이 어떻게 만들고 운영하는지 · 검색 노출을 어떻게 재는지 · 어떤 기준으로 보여 주는지"
 - 주소: `/log` · 크기: 데스크톱 1440×942
-- 캡처: `/Users/chan/Documents/develop/harness-auto-web/.tmp/design-c/figma/06-log-desktop.png`
+- 캡처: `.tmp/design-c/figma/06-log-desktop.png`
 
 ### 구간 (위 → 아래)
 
@@ -371,7 +371,7 @@
 ## 07. GEO 측정 · 데스크톱 (페이지 3:6, 프레임 14:113)
 
 - 주소: `/geo` · 크기: 데스크톱 1440×743
-- 캡처: `/Users/chan/Documents/develop/harness-auto-web/.tmp/design-c/figma/07-geo-desktop.png`
+- 캡처: `.tmp/design-c/figma/07-geo-desktop.png`
 
 ### 구간 (위 → 아래)
 
@@ -406,7 +406,7 @@
 ## 08. 소개 · 판단 기준 · 데스크톱 (페이지 3:6, 프레임 14:172)
 
 - 주소: `/about` · 크기: 데스크톱 1440×780
-- 캡처: `/Users/chan/Documents/develop/harness-auto-web/.tmp/design-c/figma/08-about-desktop.png`
+- 캡처: `.tmp/design-c/figma/08-about-desktop.png`
 
 ### 구간 (위 → 아래)
 
@@ -438,7 +438,7 @@
 
 ## 디자인 토큰 (페이지 0:1, 프레임 2:21 "디자인 토큰 · 빈티지 항공 포스터")
 
-- 캡처: `/Users/chan/Documents/develop/harness-auto-web/.tmp/design-c/figma/tokens.png` (1600×1124로 축소)
+- 캡처: `.tmp/design-c/figma/tokens.png` (1600×1124로 축소)
 - 부제: "빈티지 항공 포스터 색 · 쌈은 파랑, 비쌈은 빨강 계열 (한국 금융 관례)"
 - 값은 get_variable_defs(노드 2:21, 7:5)로 받은 Figma 변수 값. 두 노드 결과가 같다.
 
@@ -474,7 +474,7 @@
 
 ## 컴포넌트 (페이지 3:8)
 
-- 캡처: `/Users/chan/Documents/develop/harness-auto-web/.tmp/design-c/figma/components.png`
+- 캡처: `.tmp/design-c/figma/components.png`
 
 | 컴포넌트 | 변형(상태) | 내용 · 설명 |
 | --- | --- | --- |

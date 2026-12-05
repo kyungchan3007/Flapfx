@@ -9,5 +9,5 @@
 | (설정) | apps/web/wrangler.jsonc | worker/routes.test.ts |
 
 ## 작업 기록
-- 2026-11-22 · claude-desktop 이 직접 구현(사용자: "굳이 팀에게 넘길 필요 없을 거 같고")
+- 2026-11-22 · claude-desktop 이 직접 구현(사용자 결정: 팀에 넘기지 않음)
 - 로컬: 단위 956 통과 · typecheck · 바꾼 파일 lint 통과 · e2e 는 main PR 의 전체 e2e 에서
