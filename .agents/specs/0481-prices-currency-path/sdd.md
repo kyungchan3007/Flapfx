@@ -17,6 +17,14 @@
   - currency 외의 쿼리(country 등)는 그대로 붙임
   - /prices 는 이미 run_worker_first 라 워커를 지남 · 설정 변경 없음
 - 사이트맵에 통화 페이지 추가 (환율 기준일 있으면 그 날)
+- 리뷰 수정
+  - 자료 불러오기: features/prices/common/load-prices.ts · 실패 기록 이름을 인자로 받아 두 라우트가 씀
+  - 조사: packages/shared/src/utils/josa.ts · exports "./josa" 경로 · 운영 쓰는 곳과 shared 안 쓰는 곳 모두 교체
+  - currencyFilter 는 null = 전체 · 값은 대문자 통화 코드 · unknown 갈래 · UNKNOWN_NOTICE · parseCurrencyParam 삭제
+- 버전 기록
+  - .changeset 에 @hav/web minor · @hav/shared minor
+  - 쓰는 쪽(web · api · admin · edge) 선언 "^0.0.0" → "*": "^0.0.0" 은 0.1.0 을 받지 못해 changesets 가 쓰는 쪽 번호까지 patch 로 올림
+  - package-lock.json(보호) 함께 갱신 · 사용자 승인 · harness-approved 라벨 뒤
 
 ## 대안 · 트레이드오프
 - 주소는 그대로 두고 페이지 준비 뒤 읽기: 걸러진 링크로 오면 여전히 한 번 교체 · 걸러진 화면이 HTML 에 없음 → 사용자 결정으로 정석 선택
@@ -39,16 +47,16 @@
 - apps/web/src/checks/** (구조 검사 맞춤 필요하면)
 - .changeset/*.md
 - .agents/specs/0481-prices-currency-path/**
-- 리뷰 수정 (2026-12-05 · 요청 원문은 request.md 아래)
+- 리뷰 수정
   - apps/web/src/features/prices/** (라우트 자료 불러오기 공통 함수 · currency-filter unknown 갈래 · UNKNOWN_NOTICE · parseCurrencyParam · price-view 안내 화면 삭제 · 조사 함수 교체 · 설명 긴 줄표)
   - apps/web/src/app/prices/page.tsx · apps/web/src/app/prices/currency/[code]/page.tsx (공통 함수 사용 · 설명 긴 줄표)
   - packages/shared/src/** (조사 도우미 하나 · exports 경로 · currency.ts 받침 판정 교체) · packages/shared/package.json (exports 줄 필요하면)
   - 위 코드의 단위 테스트 · 제목 · 설명을 검사하는 e2e 기대값
   - .changeset/*.md (@hav/shared 등급 필요하면 · 사용자 확인 대기)
-- @hav/shared 버전 기록 (2026-12-05 · 사용자 승인 · 요청 원문은 request.md 아래)
+- @hav/shared 버전 기록 (사용자 결정)
   - apps/web · apps/api · apps/admin · packages/edge 의 package.json ("@hav/shared" 선언을 "*" 로)
   - .changeset/shared-josa.md (@hav/shared minor) · .changeset/README.md (범용 패키지 기준 칸 · 언제 쓰나)
-  - package-lock.json 은 보호 파일 · 바뀌면 커밋하지 않고 멈춤
+  - package-lock.json (보호 파일 · 사용자 승인 뒤)
 
 ## 계획 밖 변경 이유
 
@@ -68,6 +76,7 @@
 - 기존 e2e 14곳 새 경로로
 - 로컬: 바꾼 spec 만 · 부하(동시 12) 반복 · CPU 느리게
 - main PR 전체 e2e
+- 리뷰 수정 · 버전 기록: 단위 테스트 기대값 정리 · npx changeset status 로 shared 0.1.0 · web 1.9.0 만 오르는지
 
 ## 계획과 달라진 점
 - 경로 함수를 features/prices 대신 src/shared/prices 에: 통화 상세 · 워커 · 사이트맵이 함께 써서 공통 (2곳 이상은 공통 규칙)
@@ -75,7 +84,7 @@
 - 모르는 통화 e2e("거르지 않고 전체 + 안내")는 404 확인으로 바꿈 · 옛 주소 이동은 워커 테스트
 - 버전 기록 @hav/web minor (새 페이지 추가 · 사용자 확인 대기)
 - e2e 연결표(.agents/e2e-map.json)에 새 spec 한 줄 추가: 연결표에 없는 spec 은 하네스 테스트 실패
-- 리뷰 수정: 같은 받침 판정이 통화 상세 질문(features/currencies/detail/currency-faq.ts) · 나라 페이지(country-view.ts) · packages/shared airfare.ts 에도 있어 함께 @hav/shared/josa 로 교체 (currency-faq.ts 는 파일 계획 밖 · "하나로 두고 모두 그것을 씀")
+- 리뷰 수정: 같은 받침 판정이 통화 상세 질문(features/currencies/detail/currency-faq.ts) · 나라 페이지(country-view.ts) · packages/shared airfare.ts 에도 있어 함께 @hav/shared/josa 로 교체 (currency-faq.ts 는 파일 계획 밖 · 판정을 한 곳에 모으는 목표에 따라 함께 교체)
 - 리뷰 수정: 자료 불러오기 공통 함수는 features/prices/common/load-prices.ts · 실패 기록 이름을 인자로
 - 리뷰 수정: @hav/shared minor 기록 (exports "./josa" 추가 · 기존 사용법 그대로 · 화면 글 변화 없음 · 사용자 확인 대기)
 - @hav/shared 버전 기록: 쓰는 쪽 4곳의 선언 "*" 변경은 아직 안 함 · package-lock.json(보호 파일)이 함께 바뀌어 사용자 승인 대기 · 기준표 · sdd 를 먼저 반영
