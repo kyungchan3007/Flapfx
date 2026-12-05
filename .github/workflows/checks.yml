@@ -1,17 +1,55 @@
 name: "검사 · 자동 검사 (PR · main)"
+# 검사를 작업별로 나눠 돌리고 마지막 gate 가 모음 (작업 0487) · 검사 내용은 .agents/checks.sh 한 곳 · 필수 검사 이름은 gate
 on:
   pull_request:
     types: [opened, synchronize, reopened, labeled, unlabeled]
   push:
     branches: [main]
+permissions:
+  contents: read
+  pull-requests: read
+# 모든 작업의 if: 라벨을 붙이거나 뗄 때는 harness-approved 일 때만 돎 (다른 라벨로 게이트가 또 도는 낭비 방지 · 작업 0243) — 그 밖 이벤트는 그대로
 jobs:
-  gate:
-    # 라벨을 붙이거나 뗄 때는 harness-approved 일 때만 돎 (다른 라벨로 게이트가 또 도는 낭비 방지 · 작업 0243) — 그 밖 이벤트는 그대로
-    if: ${{ !contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved' }}
+  # 작업 기록 · 보호 파일 · main 푸시 승인 · 판정 값 (npm 설치 없음)
+  prep:
+    if: ${{ (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') }}
+    outputs:
+      mode: ${{ steps.plan.outputs.mode }}
+      design: ${{ steps.plan.outputs.design }}
+      long: ${{ steps.plan.outputs.long }}
+      skip_e2e: ${{ steps.plan.outputs.skip_e2e }}
+      e2e_apps: ${{ steps.plan.outputs.e2e_apps }}
+      story: ${{ steps.plan.outputs.story }}
+      layers: ${{ steps.plan.outputs.layers }}
+      spec_ok: ${{ steps.plan.outputs.spec_ok }}
+      pre_ok: ${{ steps.plan.outputs.pre_ok }}
     runs-on: ubuntu-latest
-    permissions:
-      contents: read
-      pull-requests: read
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # main 푸시: 이 커밋을 머지한 PR 에 사람이 harness-approved 를 붙였으면 승인 (작업 0435)
+      #   PR 에서 승인받은 보호 파일이 main 에 들어갈 때 푸시 검사가 승인을 몰라 실패 → API 배포가 건너뛰어지던 것
+      #   PR 없이 main 에 바로 푸시한 커밋은 승인 없음(그대로 실패)
+      - name: main 푸시 승인 확인
+        id: push_ok
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          labels=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/pulls" --jq '[.[] | select(.merged_at != null) | .labels[].name] | join(",")' || echo "")
+          case ",$labels," in *,harness-approved,*) echo "ok=1" >> "$GITHUB_OUTPUT"; echo "머지한 PR 에 harness-approved 있음" ;; *) echo "ok=0" >> "$GITHUB_OUTPUT"; echo "머지한 PR 승인 라벨 없음 ($labels)" ;; esac
+      - id: plan
+        run: bash .agents/checks.sh --plan
+        env:
+          # 보호 파일 변경은 PR에 harness-approved 라벨을 사람이 붙였을 때만 통과 (main 푸시는 머지한 PR 의 라벨)
+          ALLOW_PROTECTED: ${{ (contains(github.event.pull_request.labels.*.name, 'harness-approved') || steps.push_ok.outputs.ok == '1') && '1' || '0' }}
+  typecheck:
+    if: ${{ (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') }}
+    runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
@@ -24,18 +62,122 @@ jobs:
             package-lock.json
             storybook/package-lock.json
       - run: if [ -f package-lock.json ]; then npm ci; fi
-      # main 푸시: 이 커밋을 머지한 PR 에 사람이 harness-approved 를 붙였으면 승인 (작업 0435)
-      #   PR 에서 승인받은 보호 파일이 main 에 들어갈 때 푸시 검사가 승인을 몰라 실패 → API 배포가 건너뛰어지던 것
-      #   PR 없이 main 에 바로 푸시한 커밋은 승인 없음(그대로 실패)
-      - name: main 푸시 승인 확인
-        id: push_ok
-        if: github.event_name == 'push'
+      - run: bash .agents/checks.sh --step typecheck
+  lint:
+    if: ${{ (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            storybook/package-lock.json
+      - run: if [ -f package-lock.json ]; then npm ci; fi
+      - run: bash .agents/checks.sh --step lint
+  harness:
+    if: ${{ (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            storybook/package-lock.json
+      - run: if [ -f package-lock.json ]; then npm ci; fi
+      - run: bash .agents/checks.sh --step harness
+  # 작업 기록 · 보호 파일이 실패해도 test 는 돎
+  test:
+    needs: prep
+    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            storybook/package-lock.json
+      - run: if [ -f package-lock.json ]; then npm ci; fi
+      - run: bash .agents/checks.sh --step test
         env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          labels=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/pulls" --jq '[.[] | select(.merged_at != null) | .labels[].name] | join(",")' || echo "")
-          case ",$labels," in *,harness-approved,*) echo "ok=1" >> "$GITHUB_OUTPUT"; echo "머지한 PR 에 harness-approved 있음" ;; *) echo "ok=0" >> "$GITHUB_OUTPUT"; echo "머지한 PR 승인 라벨 없음 ($labels)" ;; esac
-      - run: bash .agents/checks.sh
+          PLAN_MODE: ${{ needs.prep.outputs.mode }}
+          PLAN_DESIGN: ${{ needs.prep.outputs.design }}
+  build-e2e:
+    needs: prep
+    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && needs.prep.outputs.pre_ok == '1' && needs.prep.outputs.long == '1' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            storybook/package-lock.json
+      - run: if [ -f package-lock.json ]; then npm ci; fi
+      - run: bash .agents/checks.sh --step build-e2e
         env:
-          # 보호 파일 변경은 PR에 harness-approved 라벨을 사람이 붙였을 때만 통과 (main 푸시는 머지한 PR 의 라벨)
-          ALLOW_PROTECTED: ${{ (contains(github.event.pull_request.labels.*.name, 'harness-approved') || steps.push_ok.outputs.ok == '1') && '1' || '0' }}
+          PLAN_MODE: ${{ needs.prep.outputs.mode }}
+          PLAN_DESIGN: ${{ needs.prep.outputs.design }}
+          PLAN_LONG: ${{ needs.prep.outputs.long }}
+          PLAN_SKIP_E2E: ${{ needs.prep.outputs.skip_e2e }}
+          PLAN_E2E_APPS: ${{ needs.prep.outputs.e2e_apps }}
+          PLAN_STORY: ${{ needs.prep.outputs.story }}
+          PLAN_LAYERS: ${{ needs.prep.outputs.layers }}
+          PLAN_SPEC_OK: ${{ needs.prep.outputs.spec_ok }}
+          PLAN_PRE_OK: ${{ needs.prep.outputs.pre_ok }}
+  storybook:
+    needs: prep
+    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && needs.prep.outputs.pre_ok == '1' && needs.prep.outputs.layers != '' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            storybook/package-lock.json
+      - run: if [ -f package-lock.json ]; then npm ci; fi
+      - run: bash .agents/checks.sh --step storybook
+        env:
+          PLAN_MODE: ${{ needs.prep.outputs.mode }}
+          PLAN_DESIGN: ${{ needs.prep.outputs.design }}
+          PLAN_LONG: ${{ needs.prep.outputs.long }}
+          PLAN_SKIP_E2E: ${{ needs.prep.outputs.skip_e2e }}
+          PLAN_E2E_APPS: ${{ needs.prep.outputs.e2e_apps }}
+          PLAN_STORY: ${{ needs.prep.outputs.story }}
+          PLAN_LAYERS: ${{ needs.prep.outputs.layers }}
+          PLAN_SPEC_OK: ${{ needs.prep.outputs.spec_ok }}
+          PLAN_PRE_OK: ${{ needs.prep.outputs.pre_ok }}
+  # 모두 모음 — 하나라도 실패 · 취소면 실패 · 일부러 건너뛴 작업은 통과
+  gate:
+    needs: [prep, typecheck, lint, harness, test, build-e2e, storybook]
+    if: ${{ always() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: 결과 모으기
+        run: bash .agents/checks.sh --gate
+        env:
+          NEEDS: ${{ toJSON(needs) }}
