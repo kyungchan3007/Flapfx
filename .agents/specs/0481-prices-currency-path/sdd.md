@@ -25,7 +25,8 @@
 
 ## 파일 계획
 - apps/web/src/app/prices/currency/[code]/page.tsx (새)
-- apps/web/src/features/prices/currency/** (새: 경로 · 통화 목록 · 단위 테스트)
+- apps/web/src/shared/prices/** (새: 경로 · 통화 목록 · 옛 주소 새 위치 · 단위 테스트)
+- apps/web/src/features/prices/currency/** (새: 페이지 제목 · 설명 · 단위 테스트)
 - apps/web/src/features/prices/price-page.tsx
 - apps/web/src/features/prices/price-view.tsx
 - apps/web/src/features/prices/bands/use-currency-param.ts (삭제)
@@ -59,3 +60,7 @@
 - main PR 전체 e2e
 
 ## 계획과 달라진 점
+- 경로 함수를 features/prices 대신 src/shared/prices 에: 통화 상세 · 워커 · 사이트맵이 함께 써서 공통 (2곳 이상은 공통 규칙)
+- 제목 · 설명은 물가 기능(currency-meta) · 조사 함수 objectJosa 를 currency-filter 에서 내보내 함께 씀
+- 모르는 통화 e2e("거르지 않고 전체 + 안내")는 404 확인으로 바꿈 · 옛 주소 이동은 워커 테스트
+- 버전 기록 @hav/web minor (새 페이지 추가 · 사용자 확인 대기)
