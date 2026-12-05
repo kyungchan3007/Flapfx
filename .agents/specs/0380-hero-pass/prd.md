@@ -1,6 +1,6 @@
 # PRD: 무엇을 · 왜
 
-> 작업서 전문: [task.md](task.md) 1번 · 시안: [mockup/mockup.html](mockup/mockup.html) 위 막대 "기본 · 울트라마린 탑승권" (화면 png 는 .tmp/hero-1127/)
+> 작업서 전문: [task.md](task.md) 1번 · 시안: 로컬 mockup/mockup.html (git 제외) 위 막대 "기본 · 울트라마린 탑승권" (화면 png 는 .tmp/hero-1127/)
 
 ## 문제
 - 첫 페이지 hero 글이 휴대폰에서 너무 많음.
