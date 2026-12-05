@@ -5,7 +5,7 @@
 // 작업 0346 — 빈 화면(막다른 화면) 없애기: 빈 상태 문장 · 링크 목록 (시안 3-new) (테스트 먼저 · 구현 전에는 FAIL 이 정상)
 // 요구: 값을 못 받은 날 세 화면(/calc · 여행 물가 환율 없는 나라 · 통화 상세)이 같은 빈 상태를 씀 — '자료 없음 · 날짜 시각 확인' · 제목 · 이유와 다시 받는 시각(실제 수집 일정) · '그동안 볼 수 있는 것' 링크
 //
-// builder 가 만들 것 — packages/shared/src/domain/fx-schedule.ts (순수 함수 · @hav/shared/fx-schedule 로 내보냄 — package.json exports)
+// builder 가 만들 것 — apps/web/src/shared/rate/fx-schedule.ts (순수 함수)
 //   export const FX_SCHEDULE_TEXT: string                       // 실제 수집 일정 한 문단(아래 규칙)
 //   export function checkedAtText(iso: string | null): string   // "자료 없음 · 2026-11-25 10:00 확인" (한국 시간) · 시각을 모르거나 날짜가 아니면 "자료 없음" 만 (지어내지 않음)
 //   export type EmptyScreen = "calc" | "prices" | "currency"

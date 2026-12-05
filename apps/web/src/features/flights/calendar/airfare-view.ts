@@ -1,5 +1,5 @@
 // 항공권 출발일 달력 화면용 계산 (작업 0234) — 도시 한 곳의 날짜 칸 · 요일 막대 · 문장 (순수 함수)
-//   값은 모두 @hav/shared/airfare-domain 의 계산 · 여기서는 화면 모양으로만 바꿈 · 받지 못한 값은 만들지 않음
+//   값은 모두 @/shared/airfare/airfare 의 계산 · 여기서는 화면 모양으로만 바꿈 · 받지 못한 값은 만들지 않음
 import type { AirfareCity } from "@hav/shared/airfare";
 import { spokenName } from "@hav/ui/lib/text/spoken-name";
 import { type Day, WEEKDAYS, bestSubline, cheapestDay, formatDay, headline, pickedSubline, priceTier, priciestDay, summaryFacts, weekdayAverages, weekdayLabel } from "@/shared/airfare/airfare";
