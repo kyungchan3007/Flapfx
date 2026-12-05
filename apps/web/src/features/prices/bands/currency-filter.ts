@@ -2,6 +2,7 @@
 // 통화 상세의 "이 통화 쓰는 나라 물가 보기" 가 /prices/currency/CODE 로 오면 그 통화를 쓰는 나라만 보임 (작업 0481 · 예전 ?currency=)
 // 나라 판정은 공용 countriesOf · 물가 자료가 없는 나라는 noData 로 남김(지어내지 않음) · 모르는 코드는 거르지 않고 안내
 import { currencyName } from "@hav/shared/currency";
+import { eulReul } from "@hav/shared/josa";
 import { countriesOf } from "@hav/shared/travel";
 import type { PriceBand } from "./bands";
 
@@ -16,11 +17,6 @@ export function parseCurrencyParam(raw: string | null): string | null {
   return /^[A-Za-z]{3}$/.test(s) ? s.toUpperCase() : null;
 }
 
-export const objectJosa = (word: string): string => {
-  const last = word.charCodeAt(word.length - 1);
-  return last >= 0xac00 && last <= 0xd7a3 && (last - 0xac00) % 28 !== 0 ? "을" : "를";
-};
-
 export const UNKNOWN_NOTICE = "여행지 나라를 찾지 못한 통화라 전체를 보여 줍니다";
 
 export function currencyFilter(bands: PriceBand[], missing: string[], raw: string | null): CurrencyFilter {
@@ -34,6 +30,6 @@ export function currencyFilter(bands: PriceBand[], missing: string[], raw: strin
     code,
     bands: bands.map((b) => ({ ...b, rows: b.rows.filter((r) => isos.includes(r.country)) })).filter((b) => b.rows.length > 0),
     noData: isos.filter((iso) => missing.includes(iso)),
-    notice: `${name}${objectJosa(name)} 쓰는 나라 ${isos.length}곳`,
+    notice: `${name}${eulReul(name)} 쓰는 나라 ${isos.length}곳`,
   };
 }

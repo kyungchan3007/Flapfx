@@ -2,6 +2,7 @@
 // 받은 값으로만 문장을 만들고, 값이 없으면 상자 · 문항을 통째로 뺌 (가격을 지어내지 않음 · AGENTS 규칙 7)
 import type { AirfareCalendar } from "@hav/shared/airfare";
 import { numberText } from "@hav/shared/format";
+import { eunNeun, gwaWa } from "@hav/shared/josa";
 import type { PriceLevels } from "@hav/shared/prices";
 import { TRAVEL_CITIES, TRAVEL_COUNTRIES, countryPath, priceGapSentence } from "@hav/shared/travel";
 
@@ -15,14 +16,6 @@ export function countryTargets(levels: PriceLevels | null): string[] {
   const codes = Object.keys(TRAVEL_COUNTRIES).filter((c) => c !== levels?.base && has.has(c));
   return codes.length > 0 ? codes : [DEFAULT_COUNTRY];
 }
-
-const hasBatchim = (s: string) => {
-  const c = s.charCodeAt(s.length - 1);
-  return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 !== 0;
-};
-/** 은 · 는 */
-export const eunNeun = (s: string) => (hasBatchim(s) ? "은" : "는");
-export const gwaWa = (s: string) => (hasBatchim(s) ? "과" : "와");
 
 const money = (v: number) => numberText(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
