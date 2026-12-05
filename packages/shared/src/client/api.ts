@@ -21,8 +21,11 @@ export type ApiOptions = FetchOptions & { base?: string };
 
 const apiBase = (base?: string) => (base ?? process.env.TRIPFX_API_URL ?? DEFAULT_API).replace(/\/$/, "");
 
+/** API 주소에만 버전을 붙임 — 같은 주소의 BFF("/bff")는 그대로 두고 BFF 가 붙임 (작업 0476) */
+const versioned = (base: string) => (base.startsWith("/") ? base : `${base}/v1`);
+
 /** 한 경로를 받아 스키마로 검사 — 받는 규칙은 @hav/shared/fetched · 주소만 이 사이트 설정 */
-export const getJson = <T extends z.ZodType>(path: string, schema: T, opts: ApiOptions = {}) => fetchJson(`${apiBase(opts.base)}${path}`, schema, opts);
+export const getJson = <T extends z.ZodType>(path: string, schema: T, opts: ApiOptions = {}) => fetchJson(`${versioned(apiBase(opts.base))}${path}`, schema, opts);
 
 /** 브라우저에서 같은 주소의 BFF 로 받을 때 */
 export const LIVE: ApiOptions = { base: "/bff", timeoutMs: 8_000 };

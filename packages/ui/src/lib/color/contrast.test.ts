@@ -1,5 +1,5 @@
 // 작업 0168 · 0173 — 새 테마 "하늘 종이 · 바다 띠" 대비 — 밝은 화면 하나 (어두운 화면 모드 "밤 포스터" 는 없앰 · 작업 0173)
-// 사용자 "피그마 시안대로 하나만 있으면 돼 두개 다 필요 없어" → tokens.css 에 @media (prefers-color-scheme: dark) 블록이 없고, 읽은 값이 곧 화면의 값
+// 사용자 결정: 화면은 피그마 시안대로 하나만 → tokens.css 에 @media (prefers-color-scheme: dark) 블록이 없고, 읽은 값이 곧 화면의 값
 //   (예전에는 밤 블록을 떼어 내고 읽었음 — 이제 떼어 낼 블록이 없어야 하므로 tokens.css 전체를 그대로 읽음 · 블록이 남아 있으면 light 값이 덮여 아래 검사가 실패)
 // 토큰 이름은 그대로 · 값만 새 테마 (sdd.md 1) — 정해진 값(R1 · R2)은 고정, 나머지 보조 값은 대비로만 판정
 import { readFileSync } from "node:fs";
@@ -200,4 +200,41 @@ describe("입력 칸 선 — 옅은 선(--hav-field-line) · 포커스 파랑", 
     expect(contrastRatio(light.cheap, light.card)).toBeGreaterThanOrEqual(3);
     expect(contrastRatio(light.cheap, line)).toBeGreaterThanOrEqual(1.5);
   });
+});
+
+// 작업 0432 (#551 접근성 1차) — 홈 탑승권 카드 작은 글씨 · 고른 곳 라벨은 흰 바탕에서 4.5 이상 (axe color-contrast)
+//   --hav-pass-muted #8a92b3 → #646d93 (3.07 → 5.06) · --hav-pass-mine #c48a00 → #946700 (3.01 → 5.00)
+describe("tokens.css — 탑승권 카드 작은 글씨 (작업 0432)", () => {
+  const token = (name: string) => {
+    const m = new RegExp(`${name}:\\s*(#[0-9a-fA-F]{6})\\s*;`).exec(CSS);
+    if (!m) throw new Error(`${name} 값을 tokens.css 에서 못 찾음`);
+    return m[1];
+  };
+  for (const name of ["--hav-pass-muted", "--hav-pass-mine"]) {
+    it(`${name} — 흰 바탕(#ffffff) 대비 4.5 이상`, () => {
+      expect(contrastRatio(token(name), "#ffffff")).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+});
+
+// 작업 0436 — 12월 동남아 두 장(울트라마린 바탕 = data-surface="dark" · 판 = elevated) 위 글자 · 노랑 강조가 4.5 이상
+describe("울트라마린 hero 위 글자 대비 (작업 0436)", () => {
+  for (const surface of ["dark", "elevated"] as const) {
+    it(`${surface} — 글자 · 보조 글자 · 노랑 · 비쌈 글자가 4.5 이상`, () => {
+      for (const key of ["fg", "fg-2", "accent", "expensive"] as const) expect(contrastRatio(base[surface][key], base[surface].surface), key).toBeGreaterThanOrEqual(4.5);
+    });
+  }
+  it("노랑 단추 · 라벨 위 짙은 글자(on-accent)도 4.5 이상", () => {
+    expect(contrastRatio(base.dark["on-accent"], base.dark.accent)).toBeGreaterThanOrEqual(4.5);
+  });
+});
+
+// 작업 0436 — 엽서 종이(--hav-postcard-paper) 위 글자 토큰 셋 모두 본문 기준 4.5 이상 (pin-line 도 글자에 씀)
+describe("엽서 종이 위 글자 대비 (작업 0436)", () => {
+  const token = (name: string) => new RegExp(`--hav-${name}\\s*:\\s*(#[0-9a-f]{6})`, "i").exec(CSS)?.[1] ?? "";
+  for (const name of ["pin-ink", "pin-line", "pin-cheap"]) {
+    it(`${name} on postcard-paper ≥ 4.5`, () => {
+      expect(contrastRatio(token(name), token("postcard-paper"))).toBeGreaterThanOrEqual(4.5);
+    });
+  }
 });
