@@ -46,7 +46,7 @@ export function CurrencyChips({ codes }: { codes: string[] }) {
     );
   };
   return (
-    <nav data-testid="currency-chips" data-ready={ready ? "" : undefined} aria-label="자주 보는 통화" className="relative min-w-0">
+    <nav data-testid="currency-chips" data-ready={ready ? "" : undefined} aria-label="자주 보는 통화" className="relative w-full min-w-0 grow">
       <ul ref={listRef} className="flex gap-2 pb-1 max-sm:-mt-1 max-sm:overflow-hidden max-sm:pt-1 sm:overflow-x-auto">
         {shown.map((code) => chip(code, false))}
         {leaving.map((code) => chip(code, true))}
