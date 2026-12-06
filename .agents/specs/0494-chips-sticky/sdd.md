@@ -29,7 +29,9 @@
   - `apps/web/e2e/currency-chips-mobile.spec.ts` (새로 · 칩 수 · 시트 · 접근성)
   - `apps/web/e2e/currency-search-sticky.spec.ts` (새로 · 검색창 고정 · 결과 목록 · 높이 바뀜)
   - `.agents/e2e-map.json` 줄
-  - 휴대폰 분기: `apps/web/e2e/currency-chips.spec.ts` · 깨지면 `apps/web/src/checks/currency-switch.test.ts` · `apps/web/src/features/currencies/chips/recent-chips.test.ts`
+  - 휴대폰 분기: `apps/web/e2e/currency-chips.spec.ts`
+  - 검색 · 칩 틀 바뀜(currency-jump 이 칩 줄로)으로 깨지면: `apps/web/e2e/currency-redesign.spec.ts` · `a11y-first.spec.ts` · `pages.spec.ts`
+  - 단위 테스트가 깨지면: `apps/web/src/checks/currency-switch.test.ts` · `apps/web/src/features/currencies/chips/recent-chips.test.ts`
 - builder (구현)
   - `apps/web/src/features/currencies/chips/chip-fit.ts` (새로)
   - `apps/web/src/features/currencies/chips/use-chip-fit.ts` (새로)
@@ -41,6 +43,7 @@
   - `.changeset/chips-sticky.md` (`@hav/web` patch)
 
 ## 계획 밖 변경 이유
+- 넓은 화면 칩 줄 끌어올림(-mt-16): 검색칸을 전폭 붙는 칸으로 빼면서 칩 줄을 지금처럼 같은 줄에 두려고 · 높이 · 겹침은 test 가 확인
 
 ## 위험
 - 폭을 재서 칩 수가 바뀜 → 줄 높이 고정 · 서버 첫 그림에서 넘치는 칩은 잘라 숨김 · 바뀌는 것은 칩 수뿐
