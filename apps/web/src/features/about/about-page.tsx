@@ -29,14 +29,18 @@ export function AboutPage(_props: { signals: Fetched<SignalList>; duty: DutyRule
             {ABOUT_CARDS.map((c, i) => (
               <li key={c.id} data-testid="criteria-card" data-fu={fadeRow(i)} className="rounded-[0.625rem] bg-card px-5 py-5">
                 <SectionTitle className="text-[1.375rem] leading-tight text-cheap">{c.title}</SectionTitle>
-                <p className="mt-3 text-body text-fg-2">{c.body}</p>
+                <ul className="mt-3 list-disc space-y-1.5 pl-5 text-body text-fg-2">
+                  {c.points.map((p) => (
+                    <li key={p}>{p}</li>
+                  ))}
+                </ul>
               </li>
             ))}
           </ul>
         </FadeUpGroup>
         </div>
       </main>
-      <PageFooter width="max-w-page">모든 숫자의 출처는 각 화면 아래에 적습니다</PageFooter>
+      <PageFooter width="max-w-page">숫자의 출처는 화면 아래에</PageFooter>
     </>
   );
 }
