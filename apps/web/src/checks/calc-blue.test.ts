@@ -25,7 +25,8 @@ describe("직구 계산 — 파랑 첫 면", () => {
     expect(c).toMatch(/data-surface="dark"/);
     expect(c).not.toMatch(/<Title[^>]*text-cheap/);
     expect(c).toMatch(/<EmphText[^>]*bg="sea"/);
-    expect(c).toMatch(/<p[^>]*text-fg-2[^>]*>물건 값을 넣으면/);
+    // 작업 0496: 머리 설명 문장("물건 값을 넣으면 면세 한도 안인지 바로 알려 드립니다.")은 뺌 — 결과 칸이 같은 안내를 함
+    expect(c).not.toContain("면세 한도 안인지 바로 알려 드립니다");
   });
 
   it("카드 줄은 파랑 띠 아래 둘째 줄에서 위로 끌어올려 경계에 걸침(-mt-) · 위에 보이게(relative z-10) @design", () => {
