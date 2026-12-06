@@ -92,7 +92,11 @@ test.describe("여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · �
     const { low, high } = extremes(ms);
     await page.goto("/");
     test.skip((await tid(page, "year-bar").count()) === 0, "홈 12달 막대 없음");
-    const home = await tid(page, "year-bar").evaluateAll((els) => els.map((e) => ({ m: Number(e.getAttribute("data-month")), tone: e.getAttribute("data-tone"), h: (e.querySelector("rect") ?? e).getBoundingClientRect().height })));
+    // 작업 0493: 휴대폰은 가로 막대 — 높이 대신 채움 폭(h)으로 높낮이를 비교
+    const phone = (page.viewportSize()?.width ?? 0) < 640;
+    const home = phone
+      ? await tid(page, "year-hrow").evaluateAll((els) => els.map((e) => ({ m: Number(e.getAttribute("data-month")), tone: e.getAttribute("data-tone"), h: e.querySelector('[data-testid="year-hfill"]')!.getBoundingClientRect().width })))
+      : await tid(page, "year-bar").evaluateAll((els) => els.map((e) => ({ m: Number(e.getAttribute("data-month")), tone: e.getAttribute("data-tone"), h: (e.querySelector("rect") ?? e).getBoundingClientRect().height })));
     const withData = home.filter((b) => b.tone !== "none");
     expect(ms.map((x) => x.m), "값이 있는 달이 홈과 같음").toEqual(withData.map((b) => b.m));
     expect(home.find((b) => b.tone === "low")?.m, "가장 싼 달 = 홈 노랑 막대").toBe(low);

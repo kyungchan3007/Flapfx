@@ -27,7 +27,9 @@ test.describe('"쌈 · 비쌈" 문구 바꾸기 (작업 0276 · A)', () => {
     await expect(section).not.toContainText(/가장 싼 달|가장 쌈|가장 비쌈/);
     // 말풍선은 달 이름 없이 글만(달 이름은 바로 아래 눈금)
     for (const [kind, text] of [["low", "가장 저렴한 달"], ["high", "가장 비싼 달"]] as const) {
-      const tag = page.locator(`[data-testid="year-tag"][data-kind="${kind}"]`);
+      // 작업 0493: 휴대폰은 가로 막대의 꼬리표(year-htag) · 넓은 화면은 svg 말풍선(year-tag)
+      const phone = (page.viewportSize()?.width ?? 0) < 640;
+      const tag = page.locator(`[data-testid="${phone ? "year-htag" : "year-tag"}"][data-kind="${kind}"]`);
       if ((await tag.count()) > 0) await expect(tag).toHaveText(text);
     }
     // 판정 글 · 강조 색: 제목의 숫자(달)에 강조가 남음 — '저렴'이 싼 쪽 낱말로 잡혀 사라지지 않음

@@ -26,7 +26,9 @@ test("여행 타이밍 — 지수가 없으면 '아직 받지 못했습니다' �
   if (await none.isVisible()) {
     await expect(page.locator('[data-testid="year-bars"]')).toHaveCount(0);
   } else {
-    await expect(page.locator('[data-testid="year-bars"]')).toBeVisible();
+    // 작업 0493: 휴대폰(폭 < 640)은 가로 막대(year-hbars) · 넓은 화면은 세로 막대 svg 가 보임
+    const phone = (page.viewportSize()?.width ?? 0) < 640;
+    await expect(page.locator(phone ? '[data-testid="year-hbars"]' : '[data-testid="year-bars"]')).toBeVisible();
   }
   await expect(page.locator('[data-testid="plane-route"]')).toHaveCount(0);
 });

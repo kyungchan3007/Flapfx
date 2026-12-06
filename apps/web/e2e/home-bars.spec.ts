@@ -42,6 +42,9 @@ const stop = (page: Page) =>
   });
 
 test.describe("홈 12달 막대 — 풍성한 2D (작업 0217 · 시안 F)", () => {
+  // 작업 0493: 휴대폰(폭 < 640)은 세로 막대 svg 가 숨고 가로 막대가 보임 — svg 그림 · 움직임 검사는 넓은 화면만 · 휴대폰 가로 막대는 airfare-bars.spec.ts
+  test.skip(({ viewport }) => (viewport?.width ?? 0) < 640, "휴대폰은 가로 막대(airfare-bars.spec.ts)");
+
   test("끝나면 최종 모양 — 막대 12개 · 5월(높음) 빨강 · 11월(낮음) 노랑 톤 · 그라데이션 · 말풍선 둘 · 달 이름 12개", async ({ page }) => {
     await page.goto("/");
     test.skip(!(await ready(page)), "지수 자료 없음");
