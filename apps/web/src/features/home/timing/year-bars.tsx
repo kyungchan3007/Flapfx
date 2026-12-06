@@ -12,7 +12,7 @@ import { yearTicks, yearView } from "./year-bars-view";
 
 export function YearBars({ timing, calendar = null }: { timing: TravelTiming; calendar?: AirfareCalendar | null }) {
   if (timing.kind !== "ready") return null;
-  const { bars, label, nowMonth, rank } = yearView(timing, calendar, new Date());
+  const { bars, label, nowMonth, rank } = yearView(timing, calendar);
   return (
     <section data-testid="year-section" aria-labelledby="year-title" className="px-4 pt-[4.5rem] text-fg sm:px-8 sm:pt-24">
       <FadeUpGroup className="mx-auto max-w-page">
