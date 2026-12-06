@@ -55,7 +55,7 @@ test("바닥 띠 — 자료 출처 · 3D 비행기를 홈에서 뺐으므로 비
   await page.goto("/");
   const footer = page.getByRole("contentinfo");
   await expect(footer).toContainText("수출입은행");
-  await expect(footer).toContainText("Kenney");
+  // 작업 0496: 바닥 띠는 "자료: 수출입은행 외 · 출처 전체 · 판단 기준" 한 줄 — 모델 출처(Kenney)는 /about 자료 출처 카드로 옮김
   await expect(footer).not.toContainText("Poly by Google");
   await expect(footer.locator('a[href^="https://poly.pizza/"]')).toHaveCount(0);
 });
@@ -137,7 +137,7 @@ test("홈 — 도착지 설명 줄은 '왼쪽일수록 유리 · 예측 · 투�
   await page.goto("/");
   await expect(page.locator("#today")).toContainText("왼쪽일수록 유리 · 예측 · 투자 조언 아님");
   await expect(page.locator("#today")).not.toContainText("가운데 선이 최근");
-  await expect(page.getByRole("contentinfo")).toContainText("자료: 수출입은행 · 통계청 외");
+  await expect(page.getByRole("contentinfo")).toContainText("자료: 수출입은행 외");
   await expect(page.getByRole("contentinfo").getByRole("link", { name: "출처 전체 · 판단 기준" })).toHaveAttribute("href", "/about");
 });
 
