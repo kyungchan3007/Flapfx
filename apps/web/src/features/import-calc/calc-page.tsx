@@ -69,7 +69,7 @@ export function CalcPage({ latest, customs, trend, usdDays, importPrice }: { lat
         </div>
         </div>
       </main>
-      <PageFooter width="max-w-page">자료: 관세청 · 한국은행 · 수출입은행 · <TextLink href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</TextLink></PageFooter>
+      <PageFooter width="max-w-page">자료: 관세청 외 · <TextLink href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</TextLink></PageFooter>
     </>
   );
 }

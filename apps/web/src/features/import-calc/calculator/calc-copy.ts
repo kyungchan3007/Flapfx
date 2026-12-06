@@ -48,7 +48,7 @@ export function summaryLine(result: CalcResult | null): string {
   if (!result.over) return `${won} · 면세 한도 안`;
   // 한도 넘음 — 합계가 있으면 합계 · 관세율이 없어 합계를 못 구하면 물건 값 + 안내 (작업 0296 · 숫자는 계산 결과에서만)
   const total = result.tax?.total ?? null;
-  return total !== null ? `모두 합쳐 약 ${numberText(total)}원` : `물건 값 ${won} · 관세율 입력 시 합계`;
+  return total !== null ? `모두 합쳐 약 ${numberText(total)}원` : `물건 값 ${won} · 관세율 필요`;
 }
 
 /** 낭독기에 알릴 한 줄 (작업 0461) — 입력 전에는 빈 글 · 오류는 이유 · 숫자는 계산 결과만 */

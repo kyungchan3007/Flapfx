@@ -126,7 +126,7 @@ export function FactsCard({ id, prefix, live = true, facts, label = "오늘 숫�
                 <span />
               )
             ) : (
-              <span data-testid={t("fact-position")}>{facts.positionText ?? none}</span>
+              <span data-testid={t("fact-position")} className="whitespace-nowrap">{facts.positionText ?? none}</span>
             )}
             {id === "hero" && (
               <div>

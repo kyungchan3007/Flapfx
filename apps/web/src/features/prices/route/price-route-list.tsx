@@ -61,7 +61,7 @@ function Detail({ stop, on, extra, latestYear, signalOf, percentileOf }: { stop:
               ))}
           </div>
         </div>
-        <p data-testid="route-row-pct" className="m-0 text-right text-[0.9375rem] font-semibold">
+        <p data-testid="route-row-pct" className="m-0 whitespace-nowrap text-right text-[0.9375rem] font-semibold">
           {v === 100 ? (
             "기준이 되는 나라입니다"
           ) : (
