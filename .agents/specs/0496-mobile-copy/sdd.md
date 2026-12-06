@@ -8,6 +8,7 @@
 - 꼬리 자료 출처: 한 줄 + "출처 전체" 링크(/about) · /about 에는 지금 목록 그대로
 - 물가 노선(시안 ②): 탭 줄은 휴대폰 2 × 2 칸 · "기본" 표시 뺌 · 탭 메모 한 줄 · 카드는 퍼센트 문구에서 "한국보다" 뺌 · 하루 예산 라벨 하나
 - 항공 창밖 계절: 휴대폰만 가로 막대(0493 홈 `year-bars` 의 휴대폰 모양 · 간격 · 최저 · 최고 표시) · 넓은 화면은 지금 세로 · 다시 보기 · 모션 줄이기 동작 그대로 · 막대 이름 "N월 지수 값"
+- 항공 출발일 달력(추가 2 · 시안 메인 폴더 `.tmp/mockup-calendar-v1.png` · 덧씌운 코드 `.tmp/cal-mock/`): 640 미만만 CSS 로 7일 세로 목록 · 막대 길이 = 그 주 가장 비싼 날 대비(view 계산) · 색은 지금 tier 토큰 · 최저 노란 테두리 한 겹 · 고른 날 파란 테두리 같은 굵기 · 늘 7줄이라 높이 같음 · 비행기 표시 휴대폰 숨김 · 위 제목은 휴대폰 두 줄(작은 줄 + 큰 날짜) · 넓은 화면 한 줄 문장 그대로(작업서 '추가 2' 가 앞의 '도시 빼기'를 대신함)
 - /about 기준 카드: 문단 → 카드마다 불릿 2~4개 · 지표 코드 · 제외 나라 같은 사실 유지
 
 ## 대안 · 트레이드오프
@@ -21,13 +22,14 @@
   - 홈: `apps/web/src/features/home/timing/year-bars.tsx` · `features/home/destinations/**` · 홈 동남아 엽서 파일(`features/home/dec-sea/**`)
   - 통화: `apps/web/src/features/currencies/detail/{currency-detail.tsx,detail-faq.ts}` · `converter/converter.tsx` · `more/currency-more.tsx`
   - 물가: `apps/web/src/features/prices/{prices-copy.ts,common/price-text.ts,budget/**,route/**,bands/**,country/{next-cards.tsx,compare-list.tsx,country-page.tsx},side/**}`
-  - 항공: `apps/web/src/features/flights/{flights-page.tsx,window/**,calendar/airfare-calendar.tsx}`
+  - 항공: `apps/web/src/features/flights/{flights-page.tsx,window/**,calendar/**}` (추가 2: airfare-calendar.tsx · airfare-calendar.css · airfare-view.ts)
   - 직구: `apps/web/src/app/calc/page.tsx` · `apps/web/src/features/import-calc/**` · `apps/web/src/shared/customs/rules.ts`
   - 소개: `apps/web/src/features/about/**`
   - `.changeset/mobile-copy.md` (`@hav/web` patch)
 - test (기대 고침 · 새 테스트)
   - 문구 기대가 걸린 단위 · e2e (`prices-route.test.ts` · `word-cheap` spec · `flights-window.spec.ts` · `flights-window.test.ts` 등 실패하는 곳)
   - 항공 휴대폰 가로 막대 기대(막대 방향 · 이름 · 넓은 화면 세로)
+  - 항공 달력 휴대폰 기대(세로 7줄 · 칩 숨김 · 한 줄 문장 · 제목 두 줄 · 높이 같음 · 넓은 화면 그대로)
   - `.agents/e2e-map.json` 줄(새 spec 이 있으면)
 
 ## 계획 밖 변경 이유
@@ -52,3 +54,4 @@
 - 로컬 e2e 는 고친 spec 만 · 전체 e2e 는 CI
 
 ## 계획과 달라진 점
+- 항공 출발일 달력 휴대폰 정리(작업서 '추가 2')를 구현 중에 더함 · 사용자가 정한 안
