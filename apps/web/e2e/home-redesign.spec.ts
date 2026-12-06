@@ -83,7 +83,7 @@ test.describe("새 홈 — 12달 막대 (작업 0217)", () => {
       const phoneLink = tid(page, "year-link");
       await expect(phoneLink).toHaveAttribute("href", "/flights");
       await expect(phoneLink).toContainText("항공료 그래프 자세히");
-      await expect(page.locator("main")).toContainText("지수는 값이 클수록 항공료가 비싸다는 뜻이며");
+      await expect(page.locator("main")).toContainText("실제 요금이 아닌 지수");
       await expect(tid(page, "plane-route")).toHaveCount(0);
       return;
     }
@@ -107,7 +107,7 @@ test.describe("새 홈 — 12달 막대 (작업 0217)", () => {
     const link = tid(page, "year-link");
     await expect(link).toHaveAttribute("href", "/flights");
     await expect(link).toContainText("항공료 그래프 자세히");
-    await expect(page.locator("main")).toContainText("지수는 값이 클수록 항공료가 비싸다는 뜻이며");
+    await expect(page.locator("main")).toContainText("실제 요금이 아닌 지수");
     // 3D 비행 경로는 홈에서 뺌
     await expect(tid(page, "plane-route")).toHaveCount(0);
   });

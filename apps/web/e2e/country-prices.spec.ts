@@ -67,7 +67,7 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
     await expect(tid(page, "country-crumb")).toContainText("여행 물가");
     await expect(tid(page, "country-crumb")).toContainText("일본");
     await expect(tid(page, "country-crumb").getByRole("link", { name: "여행 물가" })).toHaveAttribute("href", "/prices");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/일본은 한국(보다 물가가 \d+% (높습니다|낮습니다)|과 물가가 비슷합니다)/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/일본은 한국(보다 \d+% (저렴합|비쌉)니다|과 물가가 비슷합니다)/);
     await expect(tid(page, "budget").getByLabel("나라")).toHaveValue("JPN");
   });
 
@@ -109,7 +109,7 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
     const href = await first.getAttribute("href");
     await first.click();
     await expect(page).toHaveURL(new RegExp(`${href}/?$`));
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("물가");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국(보다 \d+% (저렴합|비쌉)니다|과 물가가 비슷합니다)/);
   });
 
   test("자주 묻는 질문 — 처음 두 개만 펼침", async ({ page }) => {
@@ -145,6 +145,6 @@ test.describe("/prices 에서 나라 페이지로 (작업 0344 · /prices 는 �
     await expect(tid(page, "country-side-detail")).toHaveAttribute("href", new RegExp(`${href}/?$`));
     await tid(page, "country-side-detail").click();
     await expect(page).toHaveURL(new RegExp(`${href}/?$`));
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("물가");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국(보다 \d+% (저렴합|비쌉)니다|과 물가가 비슷합니다)/);
   });
 });

@@ -42,7 +42,7 @@ test.describe("새 /prices — 첫 화면 (작업 0220)", () => {
     await expect(h1).toHaveText(/한국보다 \d+% (저렴합|비쌉)니다$|한국과 물가가 비슷합니다|물가 자료를 받지 못했습니다/);
     if (/\d+%/.test((await h1.textContent()) ?? "")) expect(await h1.locator('[data-testid="emph"]').first().evaluate((el) => getComputedStyle(el).color)).toBe(SUN);
     await expect(h1.locator("xpath=..").getByText("여행 물가", { exact: true }), "제목 위 라벨 없음(작업 0265 · 메뉴 이름을 다시 적은 라벨 삭제)").toHaveCount(0);
-    await expect(h1.locator("xpath=..")).toContainText(/세계은행 \d{4}년 · 한국 = 100/);
+    await expect(h1.locator("xpath=..")).toContainText("세계은행 물가 · 한국 = 100");
     for (const en of ["PRICE LEVEL", "DAILY BUDGET", "SCALE"]) await expect(page.locator("main")).not.toContainText(en);
   });
 
@@ -141,7 +141,7 @@ test.describe("새 /prices — 머리 제목 세 줄 (작업 0220 사용자 지�
     const h1 = page.getByRole("heading", { level: 1 });
     const text = ((await h1.textContent()) ?? "").trim();
     const n = await lines(page);
-    expect(n, `제목 줄 수 · ${text}`).toBeGreaterThanOrEqual(3);
+    expect(n, `제목 줄 수 · ${text}`).toBeGreaterThanOrEqual(2); // 작업 0496: 문장이 "한국보다 N% 저렴합니다"로 짧아져 두~세 줄
     expect(n).toBeLessThanOrEqual(4);
     const hb = await h1.boundingBox();
     const card = await box(page, "budget");
@@ -160,7 +160,7 @@ test.describe("새 /prices — 머리 제목 세 줄 (작업 0220 사용자 지�
     test.skip(!(await ready(page)), "자료 없음");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("일본은 한국보다");
     await page.waitForTimeout(400);
-    expect(await lines(page), "고른 나라 문장 줄 수").toBe(3);
+    expect(await lines(page), "고른 나라 문장 줄 수").toBeGreaterThanOrEqual(2); // 작업 0496: 짧아진 문장
   });
 
   test("휴대폰 — 지금처럼 제목 아래에 예산 카드(위아래) · 가로 넘침 없음", async ({ page }) => {
@@ -216,7 +216,7 @@ test.describe("새 /prices — 예산 · 자 · 표 (작업 0220)", () => {
     test.skip(!(await ready(page)), "자료 없음");
     const bands = tid(page, "price-bands");
     for (const label of ["한국보다 싼 곳", "비슷한 곳", "한국보다 비싼 곳"]) await expect(bands).toContainText(label);
-    await expect(bands).toContainText(/물가 \d+ \(한국 100\)/);
+    await expect(bands).toContainText(/물가 \d+/);
     await expect(bands.getByRole("button", { name: /나라 더 보기/ })).toBeVisible();
     // 카드가 아니라 선으로 나눈 표 — 구간에 둥근 테두리 카드 바탕이 없음
     const secBg = await bands.locator("section").first().evaluate((el) => getComputedStyle(el).backgroundColor);
