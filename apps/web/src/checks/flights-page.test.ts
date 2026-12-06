@@ -7,7 +7,7 @@
 //   app/flights/page.tsx 새로 만듦: metadata 제목에 "여행 타이밍" · alternates.canonical "/flights" · 여행 품목 영역(TravelIndexSection)을 씀 · SiteNav page="flights"
 //     (app/flights/ 안이나 features/travel-price/components/ 의 새 화면 컴포넌트 어디에 두든 됨 — 둘을 합쳐서 검사)
 //   /prices (app/prices/page.tsx · price-page.tsx): TravelIndexSection · 여행 품목 API(kosis-cpi) 호출을 뺌 (시안 04 에 없는 "/flights 로 가는 링크 한 줄"은 요구하지 않음 — 있어도 되고 없어도 됨 · 작업 0170 시안 맞춤)
-//   geo 소유 파일(packages/shared/src/domain/geo-visit.ts 방문 집계 경로 목록)에 /flights 추가는 geo 가 함 — 여기서 검사하지 않음
+//   geo 소유 파일(apps/web/src/shared/seo/geo-visit.ts 방문 집계 경로 목록)에 /flights 추가는 geo 가 함 — 여기서 검사하지 않음
 import { readFileSync, readdirSync, existsSync } from "node:fs";
 import { join, resolve } from "node:path";
 import { describe, expect, it } from "vitest";
@@ -59,7 +59,7 @@ describe("/flights — 새 페이지", () => {
 });
 
 describe("/prices — 여행 품목 영역을 뺌", () => {
-  const prices = () => [read("app/prices/page.tsx"), read("features/prices/price-page.tsx")].join("\n");
+  const prices = () => [read("app/prices/page.tsx"), read("features/prices/price-page.tsx"), read("features/prices/price-view.tsx"), read("features/prices/common/load-prices.ts")].join("\n"); // 작업 0481: 세 칸 목록(PriceBands)은 PriceView 안 · 자료 불러오기는 load-prices
 
   it("TravelIndexSection · 여행 품목 지수 호출(kosis-cpi · fxMonthlyAverage)이 /prices 에 없음", () => {
     const text = prices();

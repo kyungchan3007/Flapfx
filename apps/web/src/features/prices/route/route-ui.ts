@@ -1,6 +1,6 @@
 // 여행 물가 노선 탭 화면 계산 (작업 0360) — 탭 · ✕ · 새로 고름의 상태와 정거장 모양 · 순수 함수 (훅은 부르기만 · tsx 는 그리기만)
 //   정거장 모양은 지금 노선(price-route-view 의 RouteStop)과 같은 틀 + mine(내 여행지) · 물가 차이 큰 곳(기본)은 내 여행지가 없을 때 기존 routeStops 와 똑같음(지금 정책 · 서버 첫 그림이 안 바뀜)
-import { POPULAR_RANKING, type RouteTabId, routeOf } from "@hav/shared/route-tabs";
+import { POPULAR_RANKING, type RouteTabId, routeOf } from "@/shared/prices/route-tabs";
 import { type RouteStop, bandOf } from "./price-route-view";
 import { rulerMaxTier, rulerTiers, rulerX } from "./ruler";
 

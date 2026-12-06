@@ -2,7 +2,7 @@
 
 // 카드 안에서 바로 여행지 바꾸기 상태 — 자주 가는 곳 칩 · 검색 칸(WAI-ARIA 콤보박스) · 지금 고른 곳 (작업 0217 사용자 지적 · 시트 · 버튼 없음)
 // 고르면 시트와 같이 저장 · 알림(save-picked-trip.ts) — 홈 안내판 · 숫자가 바로 바뀜 (새로고침해도 유지)
-import { type DestinationHit, POPULAR_DESTINATIONS, searchDestinations } from "@hav/shared/destination-search";
+import { type DestinationHit, POPULAR_DESTINATIONS, searchDestinations } from "@/shared/trip/destination-search";
 import { type ChangeEvent, type KeyboardEvent, useId, useState } from "react";
 import { trackClick } from "@/shared/seo/track-click";
 import { savePickedTrip } from "./save-picked-trip";

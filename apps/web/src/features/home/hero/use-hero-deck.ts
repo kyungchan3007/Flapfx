@@ -4,7 +4,7 @@
 //   덱에 넣을 도시 · 자동 넘김은 config 로 받음 (작업 0436 · 12월 동남아 엽서 묶음이 같은 넘김을 씀 · 기본은 탑승권 네 도시)
 //   넘김 한 번에 맨 앞 장만 out(0.65초) · 넘기는 중에 또 고르면 마지막 것만 한 칸 대기 · 이미 맨 앞인 곳을 고르면 움직임 없음 · 고르면 자동 넘김은 다시 켜지 않음 · 움직임 줄이기면 자동 넘김 없음
 //   (예전: 칩이 맨 앞 도시여도 한 바퀴를 돌려 두 번 겹쳐 움직였고, 6초 뒤 자동 넘김이 다시 켜져 반복됐음)
-import type { DestinationHit } from "@hav/shared/destination-search";
+import type { DestinationHit } from "@/shared/trip/destination-search";
 import type { PriceLevels } from "@hav/shared/prices";
 import { useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";

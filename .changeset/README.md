@@ -1,6 +1,6 @@
 # 변경 기록 (Changesets · 작업 0313)
 
-운영 사이트(`@hav/web`) · API(`@hav/api` · 작업 0474) · 공통 UI(`@hav/ui` · 작업 0475)의 버전을 이 폴더로 관리한다. 어드민(`@hav/admin`)은 버전 관리 대상이 아니다(`config.json` 의 `ignore`).
+운영 사이트(`@hav/web`) · API(`@hav/api` · 작업 0474) · 공통 UI(`@hav/ui` · 작업 0475) · 범용 패키지(`@hav/shared` · 작업 0481 · `@hav/edge` · 작업 0483)의 버전을 이 폴더로 관리한다. 어드민(`@hav/admin`)은 버전 관리 대상이 아니다(`config.json` 의 `ignore`).
 
 ## API 버전 기준
 - 지금 버전은 응답 머리글 `x-api-version` 과 `/v1/openapi.json` 의 `info.version`
@@ -31,10 +31,23 @@
 | color prop 이름을 variant로 바꿈 | major | 기존 color= 쓰던 앱이 다 깨짐 |
 | 버튼 기본 padding을 키움 | 애매 → 보통 major | 레이아웃이 틀어질 수 있으면 깨지는 변경 취급 |
 
+## 범용 패키지(@hav/shared · @hav/edge) 버전 기준
+기준은 "쓰는 쪽 코드가 깨지나"
+
+| 버전 | 기준 |
+| --- | --- |
+| patch (0.0.X) | 안에서만 고침 |
+| minor (0.X.0) | 함수 · 타입 · 내보내기 경로 추가 |
+| major (X.0.0) | 이름 바꿈 · 삭제 · 계약 모양 바뀜 |
+
+- 계약(`src/contracts`) 변경은 위 "API 버전 기준"과 함께 봄
+
 ## 언제 쓰나
 - 운영 화면의 기능이나 디자인이 바뀌는 PR — `apps/web/src` · `packages/ui` · `packages/shared` 를 바꿔 운영 화면이 달라질 때
 - 공통 UI 부품(`packages/ui/src`)이 바뀌는 PR — `"@hav/ui"` 로 (등급은 위 "공통 UI 버전 기준")
   - 운영 화면도 달라지면 `"@hav/web"` 줄을 함께
+- 범용 패키지(`packages/shared/src` · `packages/edge/src`)의 코드가 바뀌는 PR — `"@hav/shared"` · `"@hav/edge"` 로 (등급은 위 "범용 패키지(@hav/shared · @hav/edge) 버전 기준")
+  - 쓰는 쪽 `package.json` 의 선언은 `"@hav/shared": "*"` 로 적음 (번호가 올라도 쓰는 쪽이 따라 오르지 않게)
 - API 의 요청 · 응답 · 동작이 바뀌는 PR — `"@hav/api"` 로 (등급은 위 "API 버전 기준")
 - 쓰지 않는 PR: 자료(geo 측정 · 알리기 초안) · 문서 · 어드민 · 테스트만 바뀌는 PR · 평일 다시 빌드
 
