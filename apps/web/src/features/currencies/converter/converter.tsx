@@ -16,7 +16,7 @@ import { useSwitchFrom } from "../switch/use-switch-from";
 import { ResultBoard } from "./result-board";
 
 export function Converter({ code, rate }: { code: string; rate: FxRate }) {
-  const { side, amount, result, invalid, value, edit, pick } = useConverter(rate);
+  const { side, amount, result, remit, invalid, value, edit, pick } = useConverter(rate);
   const field = useInputFilter();
   const from = useSwitchFrom(code); // 통화를 바꿀 때 직전 글자판 값에서 굴러 시작 (작업 0231)
   const foreign = side === "foreign";
@@ -51,6 +51,14 @@ export function Converter({ code, rate }: { code: string; rate: FxRate }) {
         {/* 기준일 · 출처 줄은 금액이 틀려도 늘 남김(FX-01 · 작업 0298) — 틀린 입력에서는 송금 글만 안 보이게(자리는 그대로) */}
         <p className="m-0">
           매매기준율 · {rate.date} · {SOURCE_NAME[rate.source]}
+        </p>
+        {/* 송금 금액 줄 — 늘 한 줄 높이(틀린 입력 · 원 → 외화에서는 비워 자리만) · 수수료 안내 문장은 없음 */}
+        <p data-testid="converter-remit" className="m-0 min-h-5 whitespace-nowrap">
+          {invalid ? (
+            <span aria-hidden className="invisible">송금으로 바꾸면 약 000,000원</span>
+          ) : (
+            remit != null && result != null && foreign && <>송금으로 바꾸면 약 {amountText(remit, "won", rate)}원</>
+          )}
         </p>
         {/* 오류 글은 따로 한 줄 — 늘 한 줄 높이를 잡아 오류가 떠도 아래가 밀리지 않음 */}
         <div className="mt-1 grid min-h-5 text-expensive">
