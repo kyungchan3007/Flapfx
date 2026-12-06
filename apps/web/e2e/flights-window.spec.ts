@@ -2,7 +2,7 @@
 //   기준: 스크린샷 .tmp/lead-motion-1119/02-flights-1.png · 참고 구현 .tmp/motion-pages/m-flights.js · 원본 시안 .tmp/motion-1119/window2/index.html
 //   위치: hero(flights-hero) 바로 아래 새 구역 — hero.nextElementSibling = [data-testid="window-section"] · 그 다음이 작업 0234 의 항공권 출발일 달력(airfare-section) · 그 아래가 기존 flights-back · 날개 그림 없음
 //   DOM 계약
-//     window-section 안: 작은 제목 "창밖으로 보는 12달" · h2 "계절이 바뀌는 동안 항공료 지수도 오르내립니다" · 글 "1월부터 12월까지 같은 달의 국제항공료 지수를 창밖 계절과 함께 봅니다."
+//     window-section 안: 작은 제목 "창밖으로 보는 12달" · h2 "달마다 항공료 지수"(작업 0496 · 설명 글은 뺌)
 //     창 [data-testid="window-view"] role="img" aria-label="비행기 창밖 풍경. N월, 계절 · 한마디" · data-state="closed|opening|open" (서버 그림 · JS 꺼짐 · 움직임 줄이기는 처음부터 open 이어도 됨)
 //       덮개 [data-testid="window-shade"] — 창 안을 덮는 층 · 열릴 때 transform 으로 위로 올라감 (덮은 비율 = 덮개 상자와 창 상자가 겹친 세로 길이 ÷ 창 높이 · 닫힘 1 → 열림 0 · 투명도로 가리는 방식 아님)
 //         서버가 그린 첫 그림부터 닫힘(CSS @media (scripting: enabled) and (prefers-reduced-motion: no-preference) 안에서만 · JS 꺼짐 · 움직임 줄이기는 열린 모양)
@@ -70,12 +70,12 @@ test.describe("여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · �
     const back = await page.evaluate(() => { const a = document.querySelector('[data-testid="airfare-section"]'); return a?.nextElementSibling?.getAttribute("data-testid") ?? null; });
     expect(back, "달력 바로 아래는 기존 표 뒤 구간(flights-back)").toBe("flights-back");
     const sec = tid(page, "window-section");
-    for (const t of ["창밖으로 보는 12달", "계절이 바뀌는 동안 항공료 지수도 오르내립니다", "1월부터 12월까지 같은 달의 국제항공료 지수를 창밖 계절과 함께 봅니다.", "이 달의 국제항공료 지수", "국제항공료 지수 · 같은 달 평균", "2020년 = 100", "↻ 다시 보기"]) await expect(sec, t).toContainText(t);
-    await expect(sec.getByRole("heading", { level: 2 })).toHaveText("계절이 바뀌는 동안 항공료 지수도 오르내립니다");
+    for (const t of ["창밖으로 보는 12달", "달마다 항공료 지수", "이 달의 국제항공료 지수", "국제항공료 지수 · 같은 달 평균", "2020년 = 100", "↻ 다시 보기"]) await expect(sec, t).toContainText(t);
+    await expect(sec.getByRole("heading", { level: 2 })).toHaveText("달마다 항공료 지수");
     await expect(tid(page, "window-band")).toHaveAttribute("role", "group");
     await expect(tid(page, "window-band")).toHaveAttribute("aria-label", "달 고르기");
-    await expect(tid(page, "window-note")).toContainText("통계청 국제항공료 지수 같은 달 평균");
-    await expect(tid(page, "window-note")).toContainText("실제 요금이 아니며");
+    await expect(tid(page, "window-note")).toContainText("실제 요금이 아닌 지수");
+    await expect(tid(page, "window-note")).toContainText("같은 달 평균"); // 작업 0496: 한 줄 · 설명 문단은 뺌
     await expect(tid(page, "window-replay")).toHaveText("↻ 다시 보기");
     // 날개 그림 없음 (사용자가 뺌)
     expect(await sec.evaluate((el) => ({ txt: /날개|wing/i.test(el.textContent ?? ""), el: el.querySelectorAll('[data-testid*="wing"], [aria-label*="날개"], [alt*="날개"], [class*="wing"]').length }))).toEqual({ txt: false, el: 0 });

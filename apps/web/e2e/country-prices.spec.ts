@@ -24,7 +24,7 @@ const ldTypes = (h: string) => [...h.matchAll(/<script type="application\/ld\+js
 test.describe("나라 페이지 정적 HTML — 서버 첫 그림 (작업 0344)", () => {
   test("/prices/JPN — 제목 문장 · 메타 · FAQPage 가 자바스크립트 없이 들어 있음", async ({ page }) => {
     const h = await html(page, "/prices/JPN");
-    expect(h).toMatch(/<h1[^>]*>[\s\S]*?일본은 한국보다 물가가 \d+% (높습니다|낮습니다)|<h1[^>]*>[\s\S]*?일본은 한국과 물가가 비슷합니다/);
+    expect(h).toMatch(/<h1[^>]*>[\s\S]*?일본은 한국보다 \d+% (비쌉니다|저렴합니다)|<h1[^>]*>[\s\S]*?일본은 한국과 물가가 비슷합니다/);
     expect(h.includes("오늘 기준 한 줄 답"), "HTML(RSC 자료 포함)에 한 줄 답 글이 남음: CountryView.oneLine 을 클라이언트 부품에 넘기지 않기").toBe(false); // 작업 0397: 상자를 지움
     expect(h.includes('data-testid="country-oneline"')).toBe(false);
     expect(h).toMatch(/<title>[^<]*일본[^<]*<\/title>/);
@@ -128,7 +128,7 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
 test.describe("/prices 에서 나라 페이지로 (작업 0344 · /prices 는 그대로)", () => {
   test("/prices 는 그대로 — 큰 제목 문장은 지금과 같음", async ({ page }) => {
     await page.goto("/prices");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국보다 물가가 \d+% 낮습니다/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국보다 \d+% 저렴합니다/);
   });
 
   // 작업 0361: 목록의 나라 이름을 누르면 나라 페이지로 가지 않고 사이드바(좁은 폭은 시트)가 열림 — HTML 에는 /prices/XXX 링크가 그대로 남음(검색엔진용 · 자바스크립트 꺼짐) · 나라 페이지는 사이드바 맨 아래 링크로

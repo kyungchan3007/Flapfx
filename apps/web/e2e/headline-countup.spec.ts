@@ -298,7 +298,7 @@ test.describe("여행 물가 큰 제목 — 서버 첫 그림 · 처음 모션 �
     await p.goto(new URL("/prices", page.url()).toString());
     const off = (await p.locator(PRICES_H1).innerText()).replace(/\s+/g, " ").trim();
     await ctx.close();
-    expect(off).toMatch(/한국보다 물가가 \d+% (낮|높)습니다/);
+    expect(off).toMatch(/한국보다 \d+% (저렴합|비쌉)니다/);
     expect(off).toBe(on);
   });
 

@@ -17,12 +17,12 @@ const STANDALONE = /(^|[^가-힣])(비)?쌈([^가-힣]|$)/;
 const OLD_WORDS = /(^|[^가-힣비])쌉니다|가장 싼 (달|날|요일|출발)/;
 
 test.describe('"쌈 · 비쌈" 문구 바꾸기 (작업 0276 · A)', () => {
-  test("홈 — 12달 구간 제목은 '가장 저렴한 달은 N월, 가장 비싼 달은 M월' · 말풍선 · 범례도 새 글 · 강조 색이 그대로 있음", async ({ page }) => {
+  test("홈 — 12달 구간 제목은 'N월이 가장 저렴합니다'(작업 0496) · 말풍선 · 범례도 새 글 · 강조 색이 그대로 있음", async ({ page }) => {
     await page.goto("/");
     await page.waitForLoadState("networkidle");
     const section = tid(page, "year-section");
     test.skip((await section.count()) === 0, "홈 12달 구역 없음(자료 없음)");
-    await expect(page.locator("#year-title")).toHaveText(/^가장 저렴한 달은 \d{1,2}월, 가장 비싼 달은 \d{1,2}월$/);
+    await expect(page.locator("#year-title")).toHaveText(/^\d{1,2}월이 가장 저렴합니다$/);
     await expect(section).toContainText("가장 저렴한 달");
     await expect(section).not.toContainText(/가장 싼 달|가장 쌈|가장 비쌈/);
     // 말풍선은 달 이름 없이 글만(달 이름은 바로 아래 눈금)

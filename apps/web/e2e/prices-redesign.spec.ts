@@ -39,10 +39,10 @@ test.describe("새 /prices — 첫 화면 (작업 0220)", () => {
     expect(await tid(page, "prices-band").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(BLUE);
     expect(Math.abs(band.y - ((header?.y ?? 0) + (header?.height ?? 0)))).toBeLessThanOrEqual(1);
     const h1 = page.getByRole("heading", { level: 1 });
-    await expect(h1).toHaveText(/는? 한국보다 물가가 \d+% (낮|높)습니다$|^.+은 한국보다 물가가 \d+% (낮|높)습니다$|한국과 물가가 비슷합니다|물가 자료를 받지 못했습니다/);
+    await expect(h1).toHaveText(/한국보다 \d+% (저렴합|비쌉)니다$|한국과 물가가 비슷합니다|물가 자료를 받지 못했습니다/);
     if (/\d+%/.test((await h1.textContent()) ?? "")) expect(await h1.locator('[data-testid="emph"]').first().evaluate((el) => getComputedStyle(el).color)).toBe(SUN);
     await expect(h1.locator("xpath=..").getByText("여행 물가", { exact: true }), "제목 위 라벨 없음(작업 0265 · 메뉴 이름을 다시 적은 라벨 삭제)").toHaveCount(0);
-    await expect(h1.locator("xpath=..")).toContainText("세계은행 나라별 물가 수준(한국 = 100)");
+    await expect(h1.locator("xpath=..")).toContainText(/세계은행 \d{4}년 · 한국 = 100/);
     for (const en of ["PRICE LEVEL", "DAILY BUDGET", "SCALE"]) await expect(page.locator("main")).not.toContainText(en);
   });
 

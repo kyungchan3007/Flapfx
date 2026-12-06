@@ -43,7 +43,7 @@ test.describe("새 /calc — 머리 · 꼬리표 (작업 0221)", () => {
     await expect(emph).toHaveAttribute("data-bg", "sea"); // 작업 0221 사용자 결정: 파랑 면 머리
     await setPrice(page, "250");
     await expect(h1).not.toContainText("세금 없이 받습니다");
-    await expect(page.locator("main")).toContainText("물건 값을 넣으면 면세 한도 안인지 바로 알려 드립니다");
+    await expect(page.locator("main")).not.toContainText("물건 값을 넣으면 면세 한도 안인지 바로 알려 드립니다"); // 작업 0496: 머리 설명 뺌(결과 칸 안내 '바로 보여 드립니다'는 그대로)
     for (const en of ["CUSTOMS", "CUSTOMS TAG", "IMPORT PRICES", "ITEM"]) await expect(page.locator("main")).not.toContainText(en);
   });
 
@@ -59,7 +59,7 @@ test.describe("새 /calc — 머리 · 꼬리표 (작업 0221)", () => {
     const [tb, bb] = [await box(page, "calc-tag-top"), await box(page, "calc-tag-bottom")];
     expect(bb.y).toBeGreaterThanOrEqual(tb.y + tb.height - 1);
     await expect(bottom).toContainText("모두 합쳐 예상");
-    await expect(bottom).toContainText("예상 금액입니다. 실제 세금은 통관 때 정해집니다.");
+    await expect(bottom).toContainText("실제 세금은 통관 때 정해집니다"); // 작업 0496: '예상 금액입니다.' 뺌 · '예상'은 위 '모두 합쳐 예상'
     expect(await tid(page, "calc-result").locator("dl > div").count()).toBe(6);
     // 도장은 기울기 그대로
     expect(await top.getByRole("status").first().evaluate((el) => getComputedStyle(el).rotate)).not.toBe("none"); // Tailwind 의 -rotate-3 은 rotate 속성

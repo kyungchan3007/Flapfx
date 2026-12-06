@@ -212,7 +212,7 @@ test.describe("/flights 그래프 — 풍성한 2D (작업 0218 · 시안 F)", (
     expect(chips.length, "범례 칩").toBeGreaterThanOrEqual(2);
     for (const t of chips) expect(t, "범례 칩 글").not.toMatch(/\d/);
     expect(chips.some((t) => t.includes("국제항공료")) && chips.some((t) => t.includes("원/달러 월평균"))).toBe(true);
-    await expect(page.getByText("지수 · 2020년 = 100", { exact: false }).first()).toBeVisible();
+    await expect(page.getByText("실제 요금이 아닌 지수 · 모양만 비교", { exact: false }).first()).toBeVisible();
     // 숫자는 그래프 끝 말풍선에 그대로
     const air = chartOf(page).locator('[data-testid="chart-end"][data-series="air"] [data-testid="chart-end-value"]');
     await expect(air).toContainText(/\d/);

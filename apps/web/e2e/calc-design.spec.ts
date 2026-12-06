@@ -28,7 +28,7 @@ test.describe("직구 계산 디자인 (작업 0208)", () => {
     const form = await box(tid(page, "calc-input"));
     expect(a.y + a.height).toBeLessThanOrEqual(form.y + 1); // 폼 위
     await setPrice(page, "201");
-    await expect(line).toContainText("관세율을 넣으면 합계"); // 작업 0296: 한도 넘음 · 관세율 없음 = '물건 값 N원 · 관세율을 넣으면 합계'
+    await expect(line).toContainText("관세율 입력 시 합계"); // 작업 0296 · 0496: 한도 넘음 · 관세율 없음 = '물건 값 N원 · 관세율 입력 시 합계'
     const b = await box(line);
     expect(Math.abs(b.height - a.height)).toBeLessThan(1);
     expect(Math.abs(b.y - a.y)).toBeLessThan(1);
@@ -64,7 +64,7 @@ test.describe("직구 계산 디자인 (작업 0208)", () => {
     test.skip(!isPhone(page), "휴대폰 전용");
     await page.goto("/calc");
     const card = await box(tid(page, "calc-result"));
-    const note = await box(tid(page, "calc-result").getByText("예상 금액입니다. 실제 세금은 통관 때 정해집니다."));
+    const note = await box(tid(page, "calc-result").getByText("실제 세금은 통관 때 정해집니다"));
     // 작업 0464(29e02f03 · 사용자 결정 A안): 높이가 금액에 따라 변하지 않게 최소 높이를 올려(409~414폭 596 → 616px) 기본 상태 빈칸이 늘어남 · 412폭 실측 81px → 한도 84
     expect(card.y + card.height - (note.y + note.height)).toBeLessThanOrEqual(84); // 카드 최소 높이가 글보다 클 수 있어 안쪽 여백(24px) + 여분 한 줄(48px)까지 — 크기 안정(0208)으로 최소 높이는 '적용 환율' 글이 두 줄인 때 기준이라 실제 자료(한 줄)에서는 64px (운영 /calc 412폭 실측 64.2 · 작업 0226 gate 실패 확인)
   });

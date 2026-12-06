@@ -4,7 +4,7 @@
 //     country-facts           요약 칸(글래스) 루트 · 나라 페이지 머리 구역 왼쪽 설명 아래(900 이상 왼쪽 칸 · 899 이하 설명 아래 흐름)
 //     country-facts-title     "{나라}" (예 "일본") · 옆에 "오늘 기준"
 //     country-fact-rate / country-fact-tenk / country-fact-price   오늘 환율 · 1만원이면 · 물가 — 환율 없는 나라는 rate · tenk 칸이 아예 없음(빈 칸 · "-" 로 남기지 않음)
-//     country-fact-bar(role=img) · country-fact-position   90일 막대 + "오늘은 90일 중 … (n%의 날보다 낮음)" — 환율 없는 나라는 둘 다 없음
+//     country-fact-bar(role=img) · country-fact-position   90일 막대 + "90일 중 …" — 환율 없는 나라는 둘 다 없음
 //     country-facts-note      환율 없는 나라의 한 줄 "{나라} 환율은 아직 제공되지 않습니다" (환율이 있으면 없음)
 //   예산 카드: [data-testid="budget"] · 환율 없는 나라의 안내 [data-testid="data-empty"] — 제목만 + 링크("그동안 볼 수 있는 것") · 이름표 · 이유 문단 없음
 import { type Locator, type Page, expect, test } from "@playwright/test";
@@ -50,7 +50,7 @@ test.describe("일본(환율 있음) — 숫자 셋 + 90일 막대", () => {
     await expect(tid(page, "country-fact-tenk")).toContainText("엔");
     await expect(tid(page, "country-fact-price")).toHaveText(/\d+% (높음|낮음)|비슷/);
     await expect(tid(page, "country-fact-bar")).toBeVisible();
-    await expect(tid(page, "country-fact-position")).toHaveText(/^오늘은 90일 중 (낮은 편|보통|높은 편) \(\d+%의 날보다 낮음\)$/);
+    await expect(tid(page, "country-fact-position")).toHaveText(/^90일 중 (낮은 편|보통|높은 편)$/);
     await expect(tid(page, "country-facts-note")).toHaveCount(0);
     await expect(c).not.toContainText("쌈");
   });
@@ -59,7 +59,7 @@ test.describe("일본(환율 있음) — 숫자 셋 + 90일 막대", () => {
     for (const id of ["country-fact-rate", "country-fact-tenk", "country-fact-price", "country-fact-position"]) expect(((await tid(page, id).textContent()) ?? "").trim(), id).not.toBe("-");
     const h = await (await page.request.get("/prices/JPN")).text();
     expect(h).toContain('data-testid="country-facts"');
-    expect(h).toMatch(/오늘은 90일 중 (낮은 편|보통|높은 편) \(\d+%의 날보다 낮음\)/);
+    expect(h).toMatch(/90일 중 (낮은 편|보통|높은 편)/);
   });
 
   test("예산 카드는 그대로 — 금액이 나오고 안내 카드 없음", async ({ page }) => {
