@@ -52,7 +52,7 @@
   margin: 14px 0 0;
   color: var(--hav-fg-2);
   font-size: 1.125rem;
-  line-height: 1.55;
+  line-height: 1.5; /* 기본 hero 설명(.hp-one)과 같게 (작업 0490) */
 }
 .sb-src {
   padding: 3px 9px;
