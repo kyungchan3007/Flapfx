@@ -139,6 +139,23 @@ test.describe("누름 — 맨 위로 · 움직임 줄이기 · 초점", () => {
     await hidden(page); // 맨 위에 오면 다시 숨음
   });
 
+  test("올라가는 도중 사용자가 스크롤로 끊으면(도착 없음) 반 화면 위에서 버튼이 남지 않음", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await open(page, "/currencies/USD");
+    await scrollDown(page);
+    await visible(page);
+    await btn(page).click();
+    // 올라가는 중에 직접 스크롤(휠 · 터치와 같이 진행 중인 부드러운 이동을 끊음) — 반 화면 위 150px 로 멈춤
+    await setY(page, 150);
+    expect(await scrollYNow(page), "끊긴 자리에 그대로").toBe(150);
+    await hidden(page);
+    await page.evaluate(FRAMES);
+    await hidden(page); // 시간이 지나도 다시 나타나지 않음
+    // 끊은 뒤 다시 내려가면 정상으로 보임
+    await scrollDown(page);
+    await visible(page);
+  });
+
   test("움직임 줄이기면 smooth 없이 바로 맨 위 · 초점은 같음", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await open(page, "/currencies/USD");
