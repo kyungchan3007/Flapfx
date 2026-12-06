@@ -21,6 +21,7 @@
 - test (테스트 먼저)
   - `apps/web/src/shared/back-to-top/back-to-top-view.test.ts` (새로)
   - `apps/web/e2e/back-to-top.spec.ts` (새로) · `.agents/e2e-map.json` 줄
+  - `apps/web/src/checks/role-boundary.test.ts` (앱 공통 src/shared 허용 목록에 back-to-top/ 더함)
 - builder (구현)
   - `apps/web/src/shared/back-to-top/back-to-top-view.ts` (새로 · 보임 판정 · 아래 여백 계산)
   - `apps/web/src/shared/back-to-top/use-back-to-top.ts` (새로)
