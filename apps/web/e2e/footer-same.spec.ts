@@ -18,9 +18,8 @@ const PAGES: [string, string][] = [
   ["직구 계산", "/calc"],
   ["없는 주소", "/no-such-page-0286"],
 ];
-// 작업 0496: 링크 글을 줄임 — 자료 줄이 있는 다섯 곳은 "출처 전체 · 판단 기준" · 자료 줄이 없는 없는 주소 화면은 "판단 기준"(둘 다 /about)
+// 작업 0496: 링크 글을 줄임 — 여섯 곳 모두 "출처 전체 · 판단 기준"(주소 /about)
 const NAME_FULL = "출처 전체 · 판단 기준";
-const NAME_SHORT = "판단 기준";
 const NAME = NAME_FULL;
 const RATE_PAGES: [string, string][] = [["홈", "/"], ["통화 상세", "/currencies/USD"], ["직구 계산", "/calc"], ["여행 물가", "/prices"], ["여행 타이밍", "/flights"]];
 
@@ -28,7 +27,7 @@ const RATE_PAGES: [string, string][] = [["홈", "/"], ["통화 상세", "/curren
 async function footerLink(page: Page, path: string) {
   await page.goto(path);
   await page.waitForLoadState("networkidle");
-  const links = page.getByRole("link", { name: path.startsWith("/no-such") ? NAME_SHORT : NAME_FULL, exact: true });
+  const links = page.getByRole("link", { name: NAME_FULL, exact: true });
   const n = await links.count();
   if (n === 0) return null;
   const link = links.last();
@@ -46,7 +45,7 @@ test.describe("바닥 띠 같은 형식 (작업 0286)", () => {
       const f = await footerLink(page, path);
       if (!f) { test.info().annotations.push({ type: "링크 없음", description: label }); expect(f, `${label} 바닥 띠 끝에 '${NAME}' 링크`).not.toBeNull(); continue; }
       expect(f.href, `${label} 링크 주소`).toBe("/about");
-      expect(f.text).toBe(label === "없는 주소" ? NAME_SHORT : NAME_FULL);
+      expect(f.text).toBe(NAME_FULL);
       expect(f.atBottom, `${label}: 링크가 페이지 맨 아래 쪽(바닥 띠)에 있음`).toBe(true);
       found[label] = f;
     }
