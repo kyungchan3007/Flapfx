@@ -6,7 +6,7 @@
 //   지수는 페이지가 이미 받는 air-fare 로 계산(추가 API 없음) · 값이 없는 달은 없는 채로(지어내지 않음) · 숫자 · 달은 화면 읽기에도 같은 글 (글자판은 aria-hidden)
 import { useFlapChar, useWindowMonths } from "./use-window-months";
 import { WINDOW_ART } from "./window-art-colors";
-import { type IndexPoint, barHeightPx, barWidthPct, flapChars, monthLabel, monthValues, oneDecimal, periodRange, windowMonths, windowNote, windowPick } from "./window-months-view";
+import { type IndexPoint, barHeightPx, barWidthPct, flapChars, monthValues, oneDecimal, periodRange, windowMonths, windowNote, windowPick } from "./window-months-view";
 import "./window-months.css";
 
 function FlapCell({ char }: { char: string }) {
@@ -114,16 +114,17 @@ function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof wi
                     data-value={m.text}
                     data-tone={m.tone ?? "mid"}
                     aria-pressed={m.month === cur.month}
-                    aria-label={monthLabel(m.month, m.text)}
                     onClick={() => pick(m.month)}
                     className="wm-btn"
                   >
                     <span className="wm-track" aria-hidden="true">
                       <span className="wm-bar" style={{ ["--vh" as string]: `${barHeightPx(m.text, vmin, vmax)}px`, ["--vw" as string]: `${barWidthPct(m.text, vmin, vmax)}%` }} />
                     </span>
-                    <span className="wm-month">{m.month}월</span>
-                    <span className="wm-tag" aria-hidden="true">{m.tag ?? ""}</span>
-                    <span className="wm-val" aria-hidden="true">{m.text}</span>
+                    <span className="wm-month">{m.month}월</span>{" "}
+                    <span className="wm-tag">{m.tag ?? ""}</span>{" "}
+                    <span className="wm-val">{m.text}</span>
+                    <span className="wm-srv">{m.text}</span>
+                    <span className="wm-sr"> 지수</span>
                   </button>
                 ))}
                 <span aria-hidden="true" className="wm-line" />
