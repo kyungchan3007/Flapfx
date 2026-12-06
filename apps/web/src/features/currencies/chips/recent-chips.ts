@@ -43,6 +43,15 @@ export function visibleChips(list: string[], max = CHIP_MAX): { shown: string[];
   return { shown, hidden, more: hidden.length };
 }
 
+/** 휴대폰 칩 줄 순서 — 지금 통화가 늘 첫 칸 · 나머지는 그대로 (작업 0494) */
+export function phoneRow(row: string[], current: string, available: string[]): string[] {
+  if (!available.includes(current)) return row;
+  return [current, ...row.filter((c) => c !== current)];
+}
+
+/** 더보기 접근 이름 — 보이는 글로 시작 (작업 0471) */
+export const moreName = (n: number): string => `${moreLabel(n)} · 통화 ${n}개 더 보기`;
+
 export const moreLabel = (n: number): string => `더보기 +${n}`;
 
 /** 상자 한 쪽 — page 는 0부터 · 범위 밖은 자름 */

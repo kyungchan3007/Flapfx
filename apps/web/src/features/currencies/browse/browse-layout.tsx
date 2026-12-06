@@ -23,13 +23,12 @@ export function BrowseLayout({ latest, signals, changes, children }: { latest: F
   return (
     <>
       <SiteNav page="currencies" />
-      <section data-surface="light" className="bg-surface px-4 pt-8 pb-24 text-fg sm:px-8 sm:pt-10">
-        <div className="mx-auto max-w-page">
-          {/* 위쪽 — 통화 검색(자동완성) + 국기 칩 줄 (작업 0219) */}
-          <nav aria-label="통화 고르기" data-testid="currency-jump" className="flex flex-col gap-4 lg:flex-row lg:items-center lg:gap-6">
-            <div className="lg:w-80 lg:shrink-0">
-              <CurrencySearch codes={items.map((i) => i.currency)} />
-            </div>
+      <section data-surface="light" className="bg-surface pt-6 pb-24 text-fg sm:pt-8">
+        {/* 위쪽 — 통화 검색(자동완성)은 메뉴 띠 바로 아래에 붙는 칸(작업 0494 · 부모가 본문까지 감싸야 붙음) · 국기 칩 줄은 붙지 않음 (작업 0219) */}
+        <CurrencySearch codes={items.map((i) => i.currency)} />
+        <div className="mx-auto max-w-page px-4 sm:px-8">
+          {/* 넓은 화면(lg)은 검색칸과 같은 줄 오른쪽 — 붙는 칸 높이(4.5rem) 안에서 검색칸 자리만큼 끌어올림 */}
+          <nav aria-label="통화 고르기" data-testid="currency-jump" className="mt-2 min-w-0 lg:-mt-16 lg:ml-[21.5rem] lg:flex lg:h-14 lg:items-center">
             <CurrencyChips codes={items.map((i) => i.currency)} />
           </nav>
           {/* 본문 표시 — 위쪽 검색 · 칩 다음에 두어 키보드 이동 순서가 화면과 같음 (작업 0114 · 0219) */}

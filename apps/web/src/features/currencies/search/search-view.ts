@@ -20,3 +20,13 @@ export function hitText(hit: CurrencyHit): string {
 
 /** 결과 없음 — 고를 수 있는 통화 수를 같이 보여 줌 */
 export const emptyText = (count: number): string => `${SEARCH_EMPTY} · 고를 수 있는 통화 ${count}개`;
+
+const LIST_CAP = 320; // max-h-80
+const LIST_MIN = 96;
+const LIST_GAP = 8;
+
+/** 결과 목록 최대 높이(px) — 보이는 화면(자판이 올라오면 줄어듦) 아래 · 아래 "오늘 환율" 띠 위까지 · 길면 목록 안에서 스크롤 (작업 0494) */
+export function listMaxHeight(a: { listTop: number; visibleBottom: number; tickerTop: number | null }): number {
+  const bottom = Math.min(a.visibleBottom, a.tickerTop ?? Number.POSITIVE_INFINITY) - LIST_GAP;
+  return Math.round(Math.min(LIST_CAP, Math.max(LIST_MIN, bottom - a.listTop)));
+}
