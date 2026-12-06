@@ -2,7 +2,6 @@
 // 검색 · 칩은 레이아웃이라 통화를 바꿔도 남고, 상세(children)만 바뀜 (작업 0168: 동전을 뺌)
 import type { Fetched } from "@hav/shared/api";
 import { SiteNav } from "@/shared/nav/site-nav";
-import { SOURCE_NOTE } from "@hav/shared/currency";
 import type { FxChanges, FxLatest } from "@hav/shared/fx";
 import type { SignalList } from "@hav/shared/signal";
 import type { ReactNode } from "react";
@@ -40,9 +39,9 @@ export function BrowseLayout({ latest, signals, changes, children }: { latest: F
           </MoreProvider>
         </div>
       </section>
-      <PageFooter width="max-w-page">신호는 최근 {windowDays}일 중 오늘 값의 위치입니다. 앞으로를 예측하지 않으며, 투자 · 금융 조언이 아닙니다 · {SOURCE_NOTE} ·{" "}
-          <TextLink href="/about">
-            소개 · 판단 기준
+      <PageFooter width="max-w-page">최근 {windowDays}일 중 오늘 값의 위치 · 예측 · 투자 조언 아님 · 수출입은행 ·{" "}
+          <TextLink href="/about" className="whitespace-nowrap">
+            출처 전체 · 판단 기준
           </TextLink>
       </PageFooter>
     </>
