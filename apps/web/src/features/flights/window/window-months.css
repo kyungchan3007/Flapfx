@@ -60,16 +60,7 @@
 .wm-val {
   display: none;
 }
-/* 화면 읽기용 글 — 이름이 보이는 글 순서("1월 · 태그 · 127.3 · 지수")와 같도록 내용으로 이름을 만듦 (label-content-name-mismatch) · 휴대폰은 보이는 값(.wm-val)이 이름에 들어가므로 .wm-srv 를 뺌 */
-.wm-srv,
-.wm-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
+/* 화면 읽기용 글(.sr-only)로 이름이 보이는 글 순서("1월 · 태그 · 127.3 · 지수")가 되게 함 · 휴대폰은 보이는 값(.wm-val)이 이름에 들어가므로 .wm-srv 를 뺌 (아래 휴대폰 규칙) */
 .wm-line {
   position: absolute;
   inset-inline: 0;

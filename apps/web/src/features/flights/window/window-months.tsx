@@ -123,8 +123,8 @@ function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof wi
                     <span className="wm-month">{m.month}월</span>{" "}
                     <span className="wm-tag">{m.tag ?? ""}</span>{" "}
                     <span className="wm-val">{m.text}</span>
-                    <span className="wm-srv">{m.text}</span>
-                    <span className="wm-sr"> 지수</span>
+                    <span className="wm-srv sr-only">{m.text}</span>
+                    <span className="sr-only"> 지수</span>
                   </button>
                 ))}
                 <span aria-hidden="true" className="wm-line" />
