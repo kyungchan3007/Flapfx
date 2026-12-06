@@ -1,0 +1,353 @@
+// 작업 0497 — 데이터 검증 코드 검사 규칙 단위 테스트 (테스트 먼저 · 구현은 data-check-rules.ts)
+// 요구(prd 목표): 가장 최근 평일 환율 빠짐 · 값 0 · 빈 값 · 전날 대비 큰 변동(통화별 기준값 상수 · 기본 3%) · 예비 출처(Frankfurter)로 채운 날 표시 ·
+//   항공권 가격이 며칠째 같음(3일 연속 같은 노선 · 같은 출발일) · 월 자료 최근 달 빠짐 · 주말 · 오늘 기준은 한국 시각
+// 행 모양은 apps/api/src/db/schema.ts 의 열을 그대로: fx_rates(date · currency · unit · baseRate · source "koreaexim" | "frankfurter") ·
+//   airfare_calendar(airport · fetchedOn · depart · returnDate · price) · indicator_points(series · period · value · source)
+//   D1 을 JSON 으로 읽으면 빈 값은 null 로 옴 → baseRate · value 는 number | null
+//
+// 정하는 모양 (builder 는 이 그대로 구현 — apps/api/scripts/data-check-rules.ts · 순수 함수 · 입출력만):
+//   export type Severity = "error" | "warn" | "info";
+//   export type RuleId = "fx-missing" | "fx-zero" | "fx-empty" | "fx-jump" | "fx-fallback" | "airfare-stuck" | "monthly-missing";
+//   export type Issue = { rule: RuleId; severity: Severity; subject: string; date: string | null; message: string; count?: number; detail?: Record<string, string | number> };
+//     subject = 통화 코드(USD) · 공항 코드(NRT) · 시리즈(kosis-cpi:air-fare) / date = 문제가 난 날(YYYY-MM-DD · 월 자료는 기대한 달 YYYY-MM · 없으면 null)
+//     message = 한국어 한 문장(사람이 읽는 글 · 이 파일은 비어 있지 않은 한국어 글자가 들어 있는지만 확인)
+//   export function kstToday(now: Date): string                        // 한국 시각(UTC+9) 날짜 YYYY-MM-DD
+//   export function latestWeekday(today: string): string               // 오늘이 평일이면 오늘 · 토 · 일이면 직전 금요일 (공휴일은 모름)
+//   export const DEFAULT_JUMP_THRESHOLD = 0.03                          // 3%
+//   export const JUMP_THRESHOLDS: Record<string, number>                // 통화별 기준값 상수(없으면 기본) — 값은 구현이 정함 · 테스트는 opts.thresholds 로 넘겨 확인
+//   export function checkFx(rows: FxRow[], opts: { today: string; thresholds?: Record<string, number> }): Issue[]
+//   export function checkAirfare(rows: AirfareRow[], opts?: { stuckDays?: number }): Issue[]   // 기본 3
+//   export function checkMonthly(rows: IndicatorRow[], opts: { today: string; lagMonths?: number }): Issue[]   // 기본 2달 늦게 나옴
+//   export function summarize(issues: Issue[]): { hasProblem: boolean; counts: Record<Severity, number> }   // error · warn 이 있으면 문제(info 는 표시만 → 텔레그램 안 보냄)
+import { describe, expect, it } from "vitest";
+import {
+  DEFAULT_JUMP_THRESHOLD,
+  type AirfareRow,
+  type FxRow,
+  type IndicatorRow,
+  type Issue,
+  checkAirfare,
+  checkFx,
+  checkMonthly,
+  kstToday,
+  latestWeekday,
+  summarize,
+} from "./data-check-rules.ts";
+
+const HANGUL = /[가-힣]/;
+const fx = (date: string, currency: string, baseRate: number | null, extra: Partial<FxRow> = {}): FxRow => ({ date, currency, unit: 1, baseRate, source: "koreaexim", ...extra });
+const rules = (issues: Issue[]) => issues.map((i) => i.rule);
+const by = (issues: Issue[], rule: string) => issues.filter((i) => i.rule === rule);
+/** 2026-12-07(월) 한국 날짜 기준 — 직전 영업일 2026-12-04(금) · 12-05 토 · 12-06 일 */
+const TODAY_MON = "2026-12-07";
+/** USD 가 11-30(월) ~ 12-04(금) 평일마다 1,400 → 12-07 에도 있는 정상 한 주 */
+const normalUsd = (): FxRow[] => ["2026-11-30", "2026-12-01", "2026-12-02", "2026-12-03", "2026-12-04", "2026-12-07"].map((d) => fx(d, "USD", 1400));
+
+describe("kstToday — 오늘 기준은 한국 시각", () => {
+  it("UTC 15시 이후는 한국에서 다음 날", () => {
+    expect(kstToday(new Date("2026-12-06T14:59:59Z"))).toBe("2026-12-06");
+    expect(kstToday(new Date("2026-12-06T15:00:00Z"))).toBe("2026-12-07");
+    expect(kstToday(new Date("2026-12-06T16:00:00Z"))).toBe("2026-12-07");
+  });
+  it("UTC 로는 어제여도 한국은 월요일이면 평일", () => {
+    expect(kstToday(new Date("2026-12-06T23:30:00Z"))).toBe("2026-12-07"); // UTC 일요일 밤 = 한국 월요일 아침
+  });
+});
+
+describe("latestWeekday — 가장 최근 평일 (공휴일은 코드가 모름)", () => {
+  it("평일이면 오늘 그대로", () => {
+    expect(latestWeekday("2026-12-07")).toBe("2026-12-07"); // 월
+    expect(latestWeekday("2026-12-04")).toBe("2026-12-04"); // 금
+  });
+  it("토요일 · 일요일이면 직전 금요일", () => {
+    expect(latestWeekday("2026-12-05")).toBe("2026-12-04"); // 토
+    expect(latestWeekday("2026-12-06")).toBe("2026-12-04"); // 일
+  });
+  it("달 · 해가 바뀌어도 직전 금요일", () => {
+    expect(latestWeekday("2027-01-03")).toBe("2027-01-01"); // 일 → 금(2027-01-01 은 금요일)
+    expect(latestWeekday("2027-01-02")).toBe("2027-01-01"); // 토 → 금
+  });
+});
+
+describe("checkFx — 정상", () => {
+  it("빠짐 · 0 · 빈 값 · 큰 변동 · 예비 출처가 없으면 문제 없음", () => {
+    expect(checkFx(normalUsd(), { today: TODAY_MON })).toEqual([]);
+  });
+  it("작은 변동(3% 이하)은 문제 아님", () => {
+    const rows = [fx("2026-12-03", "USD", 1400), fx("2026-12-04", "USD", 1441), fx("2026-12-07", "USD", 1441)]; // +2.93%
+    expect(checkFx(rows, { today: TODAY_MON })).toEqual([]);
+  });
+});
+
+describe("checkFx — 가장 최근 평일 환율 빠짐", () => {
+  it("오늘이 평일인데 오늘 행이 없으면 fx-missing(통화 · 빠진 날)", () => {
+    const rows = normalUsd().filter((r) => r.date !== "2026-12-07");
+    const got = by(checkFx(rows, { today: TODAY_MON }), "fx-missing");
+    expect(got).toHaveLength(1);
+    expect(got[0]).toMatchObject({ rule: "fx-missing", severity: "error", subject: "USD", date: "2026-12-07" });
+    expect(got[0].message).toMatch(HANGUL);
+  });
+  it("통화마다 따로 — 한 통화만 빠지면 그 통화만", () => {
+    const rows = [...normalUsd(), fx("2026-12-04", "JPY", 900), fx("2026-12-07", "JPY", 900, { unit: 100 })].filter((r) => !(r.currency === "USD" && r.date === "2026-12-07"));
+    const got = by(checkFx(rows, { today: TODAY_MON }), "fx-missing");
+    expect(got.map((i) => i.subject)).toEqual(["USD"]);
+  });
+  it("주말에는 직전 금요일 행이 있으면 빠짐이 아님 (토 · 일 행은 없어도 됨)", () => {
+    const rows = normalUsd().filter((r) => r.date !== "2026-12-07");
+    expect(checkFx(rows, { today: "2026-12-05" })).toEqual([]); // 토
+    expect(checkFx(rows, { today: "2026-12-06" })).toEqual([]); // 일
+  });
+  it("주말에 금요일 행이 없으면 금요일이 빠짐", () => {
+    const rows = normalUsd().filter((r) => r.date !== "2026-12-07" && r.date !== "2026-12-04");
+    const got = by(checkFx(rows, { today: "2026-12-06" }), "fx-missing");
+    expect(got).toHaveLength(1);
+    expect(got[0].date).toBe("2026-12-04");
+  });
+  it("공휴일처럼 평일인데 행이 없으면 코드는 빠짐으로 잡음(공휴일 판단은 LLM 몫)", () => {
+    const rows = normalUsd().filter((r) => r.date !== "2026-12-03" && r.date !== "2026-12-07");
+    // 오늘(월) 행이 없음 → 빠짐 · 12-03 이 비어 있는 것은 가장 최근 평일이 아니므로 잡지 않음
+    expect(by(checkFx(rows, { today: TODAY_MON }), "fx-missing").map((i) => i.date)).toEqual(["2026-12-07"]);
+  });
+  it("행이 하나도 없으면(빈 입력) 문제 없음 — 어떤 통화를 기대하는지 모름", () => {
+    expect(checkFx([], { today: TODAY_MON })).toEqual([]);
+  });
+});
+
+describe("checkFx — 값 0 · 빈 값", () => {
+  it("baseRate 0 → fx-zero(통화 · 날짜)", () => {
+    const rows = normalUsd().map((r) => (r.date === "2026-12-02" ? { ...r, baseRate: 0 } : r));
+    const got = by(checkFx(rows, { today: TODAY_MON }), "fx-zero");
+    expect(got).toHaveLength(1);
+    expect(got[0]).toMatchObject({ severity: "error", subject: "USD", date: "2026-12-02" });
+    expect(got[0].message).toMatch(HANGUL);
+  });
+  it("baseRate null · NaN → fx-empty", () => {
+    const rows = normalUsd().map((r) => (r.date === "2026-12-01" ? { ...r, baseRate: null } : r.date === "2026-12-03" ? { ...r, baseRate: Number.NaN } : r));
+    const got = by(checkFx(rows, { today: TODAY_MON }), "fx-empty");
+    expect(got.map((i) => i.date)).toEqual(["2026-12-01", "2026-12-03"]);
+    expect(got.every((i) => i.severity === "error" && i.subject === "USD")).toBe(true);
+  });
+  it("0 · 빈 값 행은 '큰 변동' 계산에서 빼 — 0 으로 나누지 않음 · 지어낸 변동 없음", () => {
+    const rows = normalUsd().map((r) => (r.date === "2026-12-02" ? { ...r, baseRate: 0 } : r.date === "2026-12-03" ? { ...r, baseRate: null } : r));
+    expect(by(checkFx(rows, { today: TODAY_MON }), "fx-jump")).toEqual([]);
+  });
+  it("최근 평일 행이 있어도 값이 0 이면 fx-zero 이고 fx-missing 은 아님", () => {
+    const rows = normalUsd().map((r) => (r.date === "2026-12-07" ? { ...r, baseRate: 0 } : r));
+    const got = checkFx(rows, { today: TODAY_MON });
+    expect(rules(got)).toContain("fx-zero");
+    expect(rules(got)).not.toContain("fx-missing");
+  });
+});
+
+describe("checkFx — 전날 대비 큰 변동 (기본 3% · 통화별 기준값)", () => {
+  it("기본 기준 3% 를 넘으면 fx-jump(변동 날짜 = 나중 날 · 변동률 detail.pct)", () => {
+    const rows = [fx("2026-12-03", "USD", 1400), fx("2026-12-04", "USD", 1443), fx("2026-12-07", "USD", 1443)]; // +3.07%
+    const got = by(checkFx(rows, { today: TODAY_MON }), "fx-jump");
+    expect(got).toHaveLength(1);
+    expect(got[0]).toMatchObject({ severity: "warn", subject: "USD", date: "2026-12-04" });
+    expect(got[0].detail?.pct).toBeCloseTo(3.07, 1);
+    expect(got[0].message).toMatch(HANGUL);
+  });
+  it("내려도 같음(절댓값)", () => {
+    const rows = [fx("2026-12-03", "USD", 1400), fx("2026-12-04", "USD", 1355), fx("2026-12-07", "USD", 1355)]; // -3.2%
+    expect(by(checkFx(rows, { today: TODAY_MON }), "fx-jump")).toHaveLength(1);
+  });
+  it("기본 기준값은 3%", () => {
+    expect(DEFAULT_JUMP_THRESHOLD).toBe(0.03);
+  });
+  it("통화별 기준값이 있으면 그 통화는 그 값으로 — 5% 기준이면 4.4% 는 괜찮음 · 다른 통화는 기본", () => {
+    const rows = [
+      fx("2026-12-04", "JPY", 900, { unit: 100 }), fx("2026-12-07", "JPY", 940, { unit: 100 }), // +4.4%
+      fx("2026-12-04", "USD", 1400), fx("2026-12-07", "USD", 1443), // +3.07%
+    ];
+    const withJpy5 = checkFx(rows, { today: TODAY_MON, thresholds: { JPY: 0.05 } });
+    expect(by(withJpy5, "fx-jump").map((i) => i.subject)).toEqual(["USD"]);
+    const defaults = checkFx(rows, { today: TODAY_MON });
+    expect(by(defaults, "fx-jump").map((i) => i.subject).sort()).toEqual(["JPY", "USD"]);
+  });
+  it("통화별 기준값이 더 작으면(1%) 작은 변동도 잡음", () => {
+    const rows = [fx("2026-12-04", "USD", 1400), fx("2026-12-07", "USD", 1420)]; // +1.43%
+    expect(by(checkFx(rows, { today: TODAY_MON, thresholds: { USD: 0.01 } }), "fx-jump")).toHaveLength(1);
+    expect(by(checkFx(rows, { today: TODAY_MON }), "fx-jump")).toEqual([]);
+  });
+  it("고시 단위(unit)로 나눠 비교 — 단위가 100 → 1 로 바뀌어도 지어낸 변동 없음", () => {
+    const rows = [fx("2026-12-04", "JPY", 900, { unit: 100 }), fx("2026-12-07", "JPY", 9.2, { unit: 1 })]; // 9.00 → 9.20 = +2.2%
+    expect(by(checkFx(rows, { today: TODAY_MON }), "fx-jump")).toEqual([]);
+  });
+  it("주말을 건너뛴 금 → 월 변동도 비교 (직전 행과)", () => {
+    const rows = [fx("2026-12-04", "USD", 1400), fx("2026-12-07", "USD", 1450)]; // +3.57%
+    const got = by(checkFx(rows, { today: TODAY_MON }), "fx-jump");
+    expect(got).toHaveLength(1);
+    expect(got[0].date).toBe("2026-12-07");
+  });
+  it("정확히 기준값만큼이면(3% 이하) 잡지 않음 — 넘을 때만", () => {
+    const rows = [fx("2026-12-04", "USD", 1000), fx("2026-12-07", "USD", 1030)]; // 3.0%
+    expect(by(checkFx(rows, { today: TODAY_MON }), "fx-jump")).toEqual([]);
+  });
+  it("통화는 섞이지 않음 — 다른 통화 값과 비교하지 않음", () => {
+    const rows = [fx("2026-12-04", "USD", 1400), fx("2026-12-04", "EUR", 1500), fx("2026-12-07", "USD", 1400), fx("2026-12-07", "EUR", 1500)];
+    expect(checkFx(rows, { today: TODAY_MON })).toEqual([]);
+  });
+  it("행 순서가 섞여 들어와도 날짜순으로 비교", () => {
+    const rows = [fx("2026-12-07", "USD", 1443), fx("2026-12-04", "USD", 1400)];
+    expect(by(checkFx(rows, { today: TODAY_MON }), "fx-jump")).toHaveLength(1);
+  });
+});
+
+describe("checkFx — 예비 출처(Frankfurter)로 채운 날 표시", () => {
+  it("source 가 frankfurter 인 날마다 fx-fallback(info · 통화 · 날짜)", () => {
+    const rows = normalUsd().map((r) => (r.date === "2026-12-07" || r.date === "2026-12-03" ? { ...r, source: "frankfurter" as const } : r));
+    const got = by(checkFx(rows, { today: TODAY_MON }), "fx-fallback");
+    expect(got.map((i) => i.date)).toEqual(["2026-12-03", "2026-12-07"]);
+    expect(got.every((i) => i.severity === "info" && i.subject === "USD")).toBe(true);
+    expect(got[0].message).toMatch(HANGUL);
+  });
+  it("예비 출처라는 것만으로 문제로 치지 않음 — summarize 가 문제 없음", () => {
+    const rows = normalUsd().map((r) => ({ ...r, source: "frankfurter" as const }));
+    const issues = checkFx(rows, { today: TODAY_MON });
+    expect(issues.length).toBeGreaterThan(0);
+    expect(summarize(issues).hasProblem).toBe(false);
+  });
+  it("koreaexim 이면 표시 없음", () => {
+    expect(by(checkFx(normalUsd(), { today: TODAY_MON }), "fx-fallback")).toEqual([]);
+  });
+});
+
+const air = (airport: string, fetchedOn: string, depart: string, price: number): AirfareRow => ({ airport, fetchedOn, depart, returnDate: depart, price });
+/** 같은 노선 · 같은 출발일에 받은 날마다 가격 배열을 넣어 줌 */
+const series = (airport: string, depart: string, firstFetched: string, prices: number[]): AirfareRow[] =>
+  prices.map((p, i) => {
+    const d = new Date(`${firstFetched}T00:00:00Z`);
+    d.setUTCDate(d.getUTCDate() + i);
+    return air(airport, d.toISOString().slice(0, 10), depart, p);
+  });
+
+describe("checkAirfare — 가격이 며칠째 같음 (받아 오기 멈춤 의심)", () => {
+  it("같은 노선 · 같은 출발일 가격이 3일 연속 같으면 airfare-stuck(공항 · 가장 최근 받은 날 · 출발일 수)", () => {
+    const rows = series("NRT", "2026-12-29", "2026-12-02", [281745, 281745, 281745]);
+    const got = checkAirfare(rows);
+    expect(got).toHaveLength(1);
+    expect(got[0]).toMatchObject({ rule: "airfare-stuck", severity: "warn", subject: "NRT", date: "2026-12-04", count: 1 });
+    expect(got[0].message).toMatch(HANGUL);
+  });
+  it("가격이 하루라도 바뀌면 아님", () => {
+    expect(checkAirfare(series("NRT", "2026-12-29", "2026-12-02", [281745, 281745, 290000]))).toEqual([]);
+    expect(checkAirfare(series("NRT", "2026-12-29", "2026-12-02", [281745, 290000, 281745]))).toEqual([]);
+  });
+  it("2일 연속은 아직 아님 (기본 3일)", () => {
+    expect(checkAirfare(series("NRT", "2026-12-29", "2026-12-03", [281745, 281745]))).toEqual([]);
+  });
+  it("가장 최근 3일만 봄 — 옛날에 같았어도 지금 바뀌었으면 아님", () => {
+    const rows = series("NRT", "2026-12-29", "2026-11-28", [300000, 300000, 300000, 300000, 310000, 320000]);
+    expect(checkAirfare(rows)).toEqual([]);
+  });
+  it("3일 연속이 아니라 받은 날이 건너뛰면(12-02 · 12-04 · 12-05) 연속이 아님", () => {
+    const rows = [air("NRT", "2026-12-02", "2026-12-29", 281745), air("NRT", "2026-12-04", "2026-12-29", 281745), air("NRT", "2026-12-05", "2026-12-29", 281745)];
+    expect(checkAirfare(rows)).toEqual([]);
+  });
+  it("출발일마다 따로 — 같은 노선에서 멈춘 출발일 수를 count 로 한 줄에 모음", () => {
+    const rows = [
+      ...series("NRT", "2026-12-29", "2026-12-02", [281745, 281745, 281745]),
+      ...series("NRT", "2026-12-30", "2026-12-02", [300000, 300000, 300000]),
+      ...series("NRT", "2026-12-31", "2026-12-02", [310000, 311000, 312000]),
+    ];
+    const got = checkAirfare(rows);
+    expect(got).toHaveLength(1);
+    expect(got[0].count).toBe(2);
+  });
+  it("노선마다 따로 — 멈춘 노선만", () => {
+    const rows = [
+      ...series("NRT", "2026-12-29", "2026-12-02", [281745, 281745, 281745]),
+      ...series("BKK", "2026-12-29", "2026-12-02", [446200, 450000, 460000]),
+    ];
+    expect(checkAirfare(rows).map((i) => i.subject)).toEqual(["NRT"]);
+  });
+  it("노선이 달라도 같은 출발일 · 같은 가격이면 섞지 않음", () => {
+    const rows = [
+      air("NRT", "2026-12-02", "2026-12-29", 300000), air("BKK", "2026-12-03", "2026-12-29", 300000), air("NRT", "2026-12-04", "2026-12-29", 300000),
+    ];
+    expect(checkAirfare(rows)).toEqual([]);
+  });
+  it("기준 일수를 바꿀 수 있음(4일) — 3일 연속이면 잡지 않음", () => {
+    const rows = series("NRT", "2026-12-29", "2026-12-02", [281745, 281745, 281745]);
+    expect(checkAirfare(rows, { stuckDays: 4 })).toEqual([]);
+    expect(checkAirfare(series("NRT", "2026-12-29", "2026-12-01", [1, 1, 1, 1]), { stuckDays: 4 })).toHaveLength(1);
+  });
+  it("행이 없으면 문제 없음", () => {
+    expect(checkAirfare([])).toEqual([]);
+  });
+});
+
+const ind = (series: string, period: string, value: number | null = 1): IndicatorRow => ({ series, period, value, source: "kosis" });
+
+describe("checkMonthly — 월 자료 최근 달 빠짐 (물가 · 항공료 지수 · 수입물가 등)", () => {
+  it("오늘 기준 기대하는 최근 달(기본 2달 전)까지 있으면 문제 없음", () => {
+    // 2026-12-07 → 기대 2026-10 (통계청 항공료 지수 '2024-12 ~ 2026-10' 처럼 두 달 늦게 나옴)
+    const rows = [ind("kosis-cpi:air-fare", "2026-09"), ind("kosis-cpi:air-fare", "2026-10")];
+    expect(checkMonthly(rows, { today: TODAY_MON })).toEqual([]);
+  });
+  it("최근 달이 기대보다 이르면 monthly-missing(시리즈 · 기대한 달 · 마지막으로 있는 달)", () => {
+    const rows = [ind("kosis-cpi:air-fare", "2026-08"), ind("kosis-cpi:air-fare", "2026-09")];
+    const got = checkMonthly(rows, { today: TODAY_MON });
+    expect(got).toHaveLength(1);
+    expect(got[0]).toMatchObject({ rule: "monthly-missing", severity: "warn", subject: "kosis-cpi:air-fare", date: "2026-10" });
+    expect(got[0].detail?.latest).toBe("2026-09");
+    expect(got[0].message).toMatch(HANGUL);
+  });
+  it("lagMonths 를 바꾸면 기대하는 달이 바뀜 (1달 늦게 → 2026-11)", () => {
+    const rows = [ind("ecos-import-price:krw", "2026-10")];
+    expect(checkMonthly(rows, { today: TODAY_MON, lagMonths: 1 })[0]?.date).toBe("2026-11");
+    expect(checkMonthly(rows, { today: TODAY_MON, lagMonths: 2 })).toEqual([]);
+  });
+  it("시리즈마다 따로", () => {
+    const rows = [ind("kosis-cpi:air-fare", "2026-10"), ind("ecos-import-price:krw", "2026-07")];
+    expect(checkMonthly(rows, { today: TODAY_MON }).map((i) => i.subject)).toEqual(["ecos-import-price:krw"]);
+  });
+  it("주간 자료(period 가 YYYY-MM-DD)는 월 자료 검사에서 제외", () => {
+    const rows = [ind("kcs-import:USD", "2026-11-23"), ind("kcs-import:USD", "2026-11-30")];
+    expect(checkMonthly(rows, { today: TODAY_MON })).toEqual([]);
+  });
+  it("달이 바뀌는 날짜 · 오늘 기준 한국 날짜 — 1월 초에는 기대하는 달이 전해 11월", () => {
+    const rows = [ind("kosis-cpi:air-fare", "2026-10")];
+    const got = checkMonthly(rows, { today: "2027-01-05" }); // 기대 2026-11
+    expect(got).toHaveLength(1);
+    expect(got[0].date).toBe("2026-11");
+  });
+  it("값이 비어 있는 달(value null)은 그 달이 있는 것으로 치지 않음", () => {
+    const rows = [ind("kosis-cpi:air-fare", "2026-09"), ind("kosis-cpi:air-fare", "2026-10", null)];
+    const got = checkMonthly(rows, { today: TODAY_MON });
+    expect(got).toHaveLength(1);
+    expect(got[0].detail?.latest).toBe("2026-09");
+  });
+  it("행이 없으면 문제 없음", () => {
+    expect(checkMonthly([], { today: TODAY_MON })).toEqual([]);
+  });
+});
+
+describe("summarize — 문제가 있을 때만 텔레그램", () => {
+  const issue = (severity: Issue["severity"]): Issue => ({ rule: "fx-zero", severity, subject: "USD", date: "2026-12-07", message: "예시" });
+  it("문제 없음", () => {
+    expect(summarize([])).toEqual({ hasProblem: false, counts: { error: 0, warn: 0, info: 0 } });
+  });
+  it("info 만 있으면 문제 아님", () => {
+    expect(summarize([issue("info"), issue("info")])).toEqual({ hasProblem: false, counts: { error: 0, warn: 0, info: 2 } });
+  });
+  it("warn · error 가 있으면 문제 + 개수", () => {
+    expect(summarize([issue("warn"), issue("error"), issue("info")])).toEqual({ hasProblem: true, counts: { error: 1, warn: 1, info: 1 } });
+    expect(summarize([issue("warn")]).hasProblem).toBe(true);
+  });
+});
+
+describe("비밀값 · 지어내기 금지", () => {
+  it("결과 문장에 키 · 토큰처럼 보이는 글이 없음 (입력에 없는 값을 쓰지 않음)", () => {
+    const rows = [fx("2026-12-04", "USD", 1400), fx("2026-12-07", "USD", 0)];
+    const text = JSON.stringify(checkFx(rows, { today: TODAY_MON }));
+    expect(text).not.toMatch(/sk-|ANTHROPIC|Bearer|token/i);
+  });
+  it("입력 행을 바꾸지 않음(순수 함수)", () => {
+    const rows = [fx("2026-12-07", "USD", 1443), fx("2026-12-04", "USD", 1400)];
+    const copy = structuredClone(rows);
+    checkFx(rows, { today: TODAY_MON });
+    expect(rows).toEqual(copy);
+  });
+});
