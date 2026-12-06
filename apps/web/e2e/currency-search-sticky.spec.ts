@@ -235,6 +235,15 @@ test.describe("접근성 · 움직임", () => {
     await expect(page).toHaveURL(/\/currencies\/[A-Z]{3}\/?$/, { timeout: 8000 });
   });
 
+  test("검색 영역은 role=search · 이름 있음 · 안에 입력칸(통화 검색) (작업 0494)", async ({ page }) => {
+    await open(page, "/currencies/JPY");
+    const region = page.getByRole("search");
+    await expect(region).toHaveCount(1);
+    await expect(region).toHaveAccessibleName(/검색/);
+    await expect(region.getByRole("combobox", { name: "통화 검색" })).toHaveCount(1);
+    await expect(tid(page, "currency-search")).toHaveAttribute("role", "search");
+  });
+
   test("움직임 줄이기 — 붙을 때 전환 움직임 없음", async ({ page }) => {
     await open(page, "/currencies/JPY", true);
     const d = await bar(page).evaluate((e) => parseFloat(getComputedStyle(e).transitionDuration) || 0);
