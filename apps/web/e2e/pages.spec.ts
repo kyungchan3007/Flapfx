@@ -288,10 +288,10 @@ test.describe("직구 계산 — 예시 값 · 고정 크기 (작업 0200)", () 
 });
 
 test.describe("소개 /about (SR-ABT-01)", () => {
-  test("기준 카드 7개 · 큰 제목 (작업 0267 · 0466)", async ({ page }) => {
+  test("기준 카드 8개 · 큰 제목 (작업 0267 · 0466 · 0496)", async ({ page }) => {
     await page.goto("/about");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("어떤 자료를, 어떤 기준으로 보여 주나요");
-    await expect(tid(page, "criteria-card")).toHaveCount(7);
+    await expect(tid(page, "criteria-card")).toHaveCount(8);
   });
 });
 

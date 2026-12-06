@@ -48,7 +48,7 @@ test.describe("가장 저렴한 날 3일", () => {
     expect(row!.y + row!.height).toBeLessThanOrEqual(strip!.y + 1);
   });
 
-  for (const width of [1440, 390]) {
+  for (const width of [1440]) { // 작업 0496: 390 은 이 줄이 숨겨짐(아래 별도 확인) — 휴대폰은 순위 칩 한 줄
     test(`${width}px — 누르면(Enter) 그 날이 골라지고 띠에서 보임 · 탑승권 바뀜 · 눌림 하나 · 초점 유지 · 높이 같음`, async ({ page }) => {
       await open(page, width);
       await needData(page);
@@ -135,21 +135,15 @@ test.describe("가장 저렴한 날 3일", () => {
     expect(bad).toEqual([]);
   });
 
-  test("390px — 칩 누르는 영역 44px · 초점 표시", async ({ page }) => {
+  test("390px — 가장 싼 날 3일 줄은 숨김(작업 0496: 휴대폰은 세로 7줄 + 순위 칩 한 줄) · 날짜 줄을 눌러 고름", async ({ page }) => {
     await open(page, 390);
     await needData(page);
-    const chip = tid(page, "airfare-top-chip").first();
-    await chip.scrollIntoViewIfNeeded();
-    const missed = await chip.evaluate((e) => {
-      e.scrollIntoView({ block: "center" });
-      const r = e.getBoundingClientRect();
-      return [[0, -21], [0, 21], [-21, 0], [21, 0]].filter(([dx, dy]) => { const hit = document.elementFromPoint(r.x + r.width / 2 + dx, r.y + r.height / 2 + dy); return !hit || !(e === hit || e.contains(hit)); });
-    });
-    expect(missed).toEqual([]);
-    await chip.focus();
-    await page.keyboard.press("Shift+Tab");
-    await page.keyboard.press("Tab");
-    expect(await chip.evaluate((e) => getComputedStyle(e).outlineStyle !== "none" && parseFloat(getComputedStyle(e).outlineWidth) > 0)).toBe(true);
+    await expect(tid(page, "airfare-top")).toBeHidden();
+    await expect(tid(page, "airfare-top-chip").first()).toBeHidden();
+    const cell = tid(page, "airfare-day").first();
+    await cell.scrollIntoViewIfNeeded();
+    await cell.click();
+    await expect(cell).toHaveAttribute("aria-pressed", "true");
   });
 });
 
