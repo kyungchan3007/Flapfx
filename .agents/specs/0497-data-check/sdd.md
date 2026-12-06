@@ -7,7 +7,7 @@
   1. checkout · node 22 · npm ci
   2. D1 읽기: `wrangler d1 execute hav-db --remote --json --command` 로 최근 기간 · 필요한 열만 (기존 gsc-sync.yml 방식 · CLOUDFLARE_API_TOKEN · CLOUDFLARE_ACCOUNT_ID)
   3. 스크립트 실행 → 리포트를 GITHUB_STEP_SUMMARY 에 · 문제 있음 표시를 출력
-  4. 문제 있을 때만 텔레그램 (responsive.yml 방식 · 설정 없으면 건너뜀)
+  4. 텔레그램은 실행마다 (문제 없으면 '이상 없음' · 있으면 항목 요약 · responsive.yml 방식 · 설정 없으면 건너뜀)
 - 스크립트 `apps/api/scripts/data-check.ts` (기존 수집 스크립트 자리): 읽은 JSON → 코드 검사 → (키 있으면) LLM → 마크다운 리포트
 - 코드 검사 규칙은 순수 함수 `apps/api/scripts/data-check-rules.ts` (입력: 행 배열 · 오늘 · 기준값 → 결과 목록) · 단위 테스트는 이 규칙만
 - LLM: Anthropic Messages API 를 fetch 로 한 번 · 작은 모델(claude-haiku-5-5) · 결과 + 최근 값 요약만 · 응답은 리포트에 글로만 붙임(지시로 쓰지 않음) · 실패 · 키 없음이면 건너뜀
