@@ -9,6 +9,9 @@ import { revealUnlessFocused } from "@hav/ui/lib/motion/reveal";
 
 const SEL = "airfare-sel";
 const q = (root: ParentNode, id: string) => root.querySelector<HTMLElement>(`[data-testid="${id}"]`);
+/** 휴대폰(640 미만)은 날짜 7개가 세로 한 쪽 · 쪽 넘김이 가로 스크롤 (CSS 가로 격자 열 = 한 쪽) */
+const ROWS = 7;
+const vertical = () => typeof matchMedia === "function" && matchMedia("(max-width: 639.98px)").matches;
 const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export type ShowOpts = { animate: boolean; first: boolean; prev: number | null };
@@ -74,7 +77,7 @@ export function createAirfareMotion(root: HTMLElement, cb: { onRange(text: strin
   const cellW = () => cells()[0]?.getBoundingClientRect().width || 1;
   const perView = () => Math.max(1, Math.round(scroller.clientWidth / cellW()));
   const maxScroll = () => scroller.scrollWidth - scroller.clientWidth;
-  const centerOf = (i: number) => Math.max(0, Math.min(maxScroll(), (i + 0.5) * cellW() - scroller.clientWidth / 2));
+  const centerOf = (i: number) => (vertical() ? Math.max(0, Math.min(maxScroll(), Math.floor(i / ROWS) * cellW())) : Math.max(0, Math.min(maxScroll(), (i + 0.5) * cellW() - scroller.clientWidth / 2)));
   const snapTo = (x: number) => Math.max(0, Math.min(maxScroll(), Math.round(x / cellW()) * cellW()));
   const bestIndex = () => Math.max(0, cells().findIndex((c) => c.dataset.best === "true"));
 
@@ -93,8 +96,9 @@ export function createAirfareMotion(root: HTMLElement, cb: { onRange(text: strin
   function range() {
     const cs = cells();
     if (cs.length === 0) return;
-    const a = Math.max(0, Math.min(cs.length - 1, Math.round(scroller.scrollLeft / cellW())));
-    const b = Math.min(cs.length - 1, a + perView() - 1);
+    const v = vertical();
+    const a = v ? Math.min(cs.length - 1, Math.round(scroller.scrollLeft / cellW()) * ROWS) : Math.max(0, Math.min(cs.length - 1, Math.round(scroller.scrollLeft / cellW())));
+    const b = Math.min(cs.length - 1, a + (v ? ROWS : perView()) - 1);
     cb.onRange(cb.formatRange(cs[a].dataset.depart ?? "", cs[b].dataset.depart ?? ""), scroller.scrollLeft < 2, scroller.scrollLeft > maxScroll() - 2);
   }
   const onScroll = () => range();
@@ -139,7 +143,7 @@ export function createAirfareMotion(root: HTMLElement, cb: { onRange(text: strin
     else el.removeAttribute("data-hide");
     place(i, !!o.smooth);
     const tk = ++markTick;
-    if (o.smooth && !reduced()) {
+    if (o.smooth && !reduced() && !vertical()) {
       mark(-1); // 파랑이 그 칸에 닿는 순간에 흰 글자 (먼저 바뀌면 흰 바탕에 흰 글자가 보임 · 늦으면 파랑 위에 짙은 글자가 보임)
       const t0 = performance.now();
       const watch = () => {
@@ -226,7 +230,7 @@ export function createAirfareMotion(root: HTMLElement, cb: { onRange(text: strin
     flying++;
     plane.style.opacity = "0";
     scroller.style.scrollSnapType = "";
-    if (!animate || reduced()) {
+    if (!animate || reduced() || vertical()) {
       select(bi, o);
       scroller.scrollLeft = snapTo(centerOf(bi));
     } else {
@@ -298,8 +302,12 @@ export function createAirfareMotion(root: HTMLElement, cb: { onRange(text: strin
       if (i !== sel || mid) select(i, { smooth: !mid, roll: i !== sel, fly: i !== sel });
     },
     reveal(i) {
-      const first = i * cellW() - scroller.scrollLeft;
-      if (first >= -1 && first + cellW() <= scroller.clientWidth + 1) return;
+      if (vertical()) {
+        if (Math.abs(centerOf(i) - scroller.scrollLeft) < 2) return;
+      } else {
+        const first = i * cellW() - scroller.scrollLeft;
+        if (first >= -1 && first + cellW() <= scroller.clientWidth + 1) return;
+      }
       flying++; // 흘러가던 비행은 멈춤
       plane.style.opacity = "0";
       scroller.style.scrollSnapType = "";
