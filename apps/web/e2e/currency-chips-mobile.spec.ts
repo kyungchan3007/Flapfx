@@ -298,15 +298,28 @@ test.describe("넓은 화면 — 칩 줄 · 더보기 상자 지금 그대로", 
     await expect(tid(page, "chip-box")).toBeVisible();
     await expect(tid(page, "chip-sheet")).toHaveCount(0);
   });
-  test("넓은 화면 폭 1024 · 640 에서도 칩 5개 + 상자 그대로 · 시트 없음", async ({ page }) => {
-    const c = await pickCodes(page, 6);
-    test.skip(!c, "목록에 통화가 모자람");
-    for (const w of [640, 1024]) {
+  // 작업 0494: 넓은 화면도 칩 수 = min(5, 재서 들어가는 수) — 1024 이상은 5개 · 640 근처는 들어가는 만큼 · 넘침 없음 · 상자(시트 아님)
+  for (const [w, font] of [[640, false], [768, false], [1024, false], [640, true], [768, true]] as const) {
+    test(`넓은 화면 폭 ${w}${font ? " · 넓은 글꼴" : ""} — 칩 수 = min(5, 들어가는 만큼) · 넘침 없음 · 더보기 N = 숨은 수 · 상자 · 시트 없음`, async ({ page }) => {
+      const c = await pickCodes(page, 7);
+      test.skip(!c, "목록에 통화가 모자람");
       await openWith(page, c!, w);
-      expect((await shownChips(page)).length, `폭 ${w}`).toBe(5);
+      if (font) {
+        await page.addStyleTag({ content: WIDE_FONT });
+        await page.waitForTimeout(500);
+      }
+      const r = await row(page);
+      const shown = r.items.filter((i) => i.id === "chip").length;
+      expect(shown, "칩 1개 이상 · 5개 이하").toBeGreaterThanOrEqual(1);
+      expect(shown).toBeLessThanOrEqual(5);
+      if (w >= 1024 && !font) expect(shown, "1024 이상은 5개").toBe(5);
+      expect(r.scrollW, "칩 줄 가로 스크롤").toBeLessThanOrEqual(r.clientW + 1);
+      expect(r.doc, "화면 가로 넘침").toBeLessThanOrEqual(0);
+      for (const i of r.items) expect(i.r.right, `${i.id} ${i.code ?? ""} 오른쪽`).toBeLessThanOrEqual(r.navR + 0.5);
+      await expect(tid(page, "chip-more")).toHaveText(`더보기 +${7 - shown}`);
       await tid(page, "chip-more").click();
       await expect(tid(page, "chip-box")).toBeVisible();
       await expect(tid(page, "chip-sheet")).toHaveCount(0);
-    }
-  });
+    });
+  }
 });
