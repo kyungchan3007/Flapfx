@@ -126,6 +126,12 @@ html:not([data-hero="sea"]) .hc-slide[data-slide="sea"] {
 
 /* 899 이하: 점 · 멈춤은 그림 아래 흐름 안 · ‹ › 없음 */
 @media (max-width: 899px) {
+  /* 모바일은 장마다 글을 같은 높이(기본 hero 위 여백)에서 시작 · 세로 가운데 두지 않음 (작업 0492 · 데스크톱은 0398 그대로) */
+  .hc-slide,
+  .hc .hp-hero,
+  .hc .sb {
+    justify-content: flex-start;
+  }
   .hc-nav {
     position: relative;
     bottom: auto;
