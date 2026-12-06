@@ -20,7 +20,7 @@ export function YearBars({ timing, calendar = null }: { timing: TravelTiming; ca
           <div>
             <Eyebrow data-fu={0}>국제항공료 지수</Eyebrow>
             <Title as="h2" id="year-title" className="mt-3 text-fg" data-fu={1}>
-              가장 저렴한 달은 {timing.cheapest}월, 가장 비싼 달은 {timing.priciest}월
+              {timing.cheapest}월이 가장 저렴합니다
             </Title>
           </div>
           <Link data-fu={3} data-testid="year-link" href="/flights" prefetch={false} className="tap-44 max-sm:after:h-[52px]! inline-flex items-center gap-1.5 border-b-2 border-cheap pb-0.5 font-bold text-cheap hover:text-fg">
@@ -43,7 +43,7 @@ export function YearBars({ timing, calendar = null }: { timing: TravelTiming; ca
           {nowMonth !== null && <li data-testid="year-legend-now" className="inline-flex items-center gap-2"><i aria-hidden className="inline-block h-1.5 w-[1.125rem] rounded-pill bg-pin-cheap" />이번 달({nowMonth}월)</li>}
         </ul>
         {rank && <FareRankPlate rank={rank} />}
-        <p data-fu={4} data-testid="year-note" className="mt-4 text-small text-fg-2">지수는 값이 클수록 항공료가 비싸다는 뜻이며 실제 요금이 아닙니다 · 통계청 소비자물가지수(2020년 = 100)</p>
+        <p data-fu={4} data-testid="year-note" className="mt-4 text-small text-fg-2">실제 요금이 아닌 지수 · 통계청 (2020 = 100)</p>
       </FadeUpGroup>
     </section>
   );
