@@ -4,7 +4,7 @@ import { SEA_COPY } from "./sea-copy";
 
 export function SeaValue({ value, testid, children }: { value: string | number | null; testid?: string; /** 값 뒤에 붙는 단위 */ children?: ReactNode }) {
   return (
-    <span data-testid={testid}>
+    <span data-testid={testid} className="whitespace-nowrap">
       {value === null ? (
         <>
           <span aria-hidden="true">—</span>
