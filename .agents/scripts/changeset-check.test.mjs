@@ -1,6 +1,6 @@
 // 작업 0474 (#611) — @hav/api 도 버전 관리 대상 · apps/api/src 가 바뀌고 @hav/api 줄이 없으면 경고(막지 않음)
 import assert from "node:assert/strict";
-import { readFileSync, rmSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import test from "node:test";
 import { checkChangesets } from "./changeset-check.mjs";
@@ -8,6 +8,8 @@ import { ROOT } from "./lib.mjs";
 
 const API = "apps/api/src/features/fx/routes.ts";
 const WEB = "apps/web/src/features/home/home.tsx";
+// 어드민 브랜치에는 apps/web 이 없음 — 웹 파일을 읽는 검사만 건너뜀 (작업 0485)
+const NO_WEB = existsSync(join(ROOT, "apps/web")) ? false : "apps/web 없음 (어드민 브랜치)";
 /** 있는 파일만 세므로 잠깐 만들어 둠 */
 const withSet = (names, run) => {
   const file = `.changeset/zz-test-0474-${process.pid}.md`;
@@ -74,7 +76,7 @@ test("@hav/ui 는 1.0.0 부터 · 버전 관리에서 빼지 않음", () => {
   assert.ok(!json(".changeset/config.json").ignore.includes("@hav/ui"));
 });
 
-test("웹 · 어드민의 @hav/ui 선언이 지금 ui 버전을 받음 (작업 공간 연결 유지)", () => {
+test("웹 · 어드민의 @hav/ui 선언이 지금 ui 버전을 받음 (작업 공간 연결 유지)", { skip: NO_WEB }, () => {
   const major = json("packages/ui/package.json").version.split(".")[0];
   for (const app of ["web", "admin"]) {
     const range = json(`apps/${app}/package.json`).dependencies["@hav/ui"];

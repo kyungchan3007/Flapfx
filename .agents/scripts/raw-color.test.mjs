@@ -11,6 +11,8 @@ import { findRawColors } from "./raw-color.mjs";
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const TSX = "apps/web/src/zz.tsx";
 const CSS = "apps/web/src/zz.css";
+// 어드민 브랜치에는 apps/web 이 없음 — 웹 파일을 읽는 검사만 건너뜀 (작업 0485)
+const NO_WEB = existsSync(join(ROOT, "apps/web")) ? false : "apps/web 없음 (어드민 브랜치)";
 
 test("모든 hex · rgb(a) · hsl(a) 는 걸림", () => {
   for (const v of ["#fff", "#FFF8", "#f7c548", "#16246eCC", "rgb(1,2,3)", "rgba(22, 36, 110, .2)", "rgb(1 2 3 / 50%)", "hsl(10 20% 30%)", "hsla(10,20%,30%,.5)"]) {
@@ -40,7 +42,7 @@ test("대상 밖 · 테스트 파일 · tokens.css 는 통과", () => {
   for (const p of ["docs/a.md", "apps/api/src/a.ts", "apps/web/e2e/a.spec.ts", "apps/web/src/a.test.ts", "packages/ui/src/tokens.css"]) assert.deepEqual(findRawColors("#123456", p), [], p);
 });
 
-test("예외 목록: 이유 필수 · 있는 파일 · 보호 파일 · 기존 위반 목록(baseline) 없음", () => {
+test("예외 목록: 이유 필수 · 있는 파일 · 보호 파일 · 기존 위반 목록(baseline) 없음", { skip: NO_WEB }, () => {
   const list = JSON.parse(readFileSync(join(ROOT, ".agents/raw-color-allow.json"), "utf8"));
   assert.ok(Array.isArray(list));
   for (const e of list) {
