@@ -6,7 +6,10 @@
 import type { AirfareCalendar } from "@hav/shared/airfare";
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type AirfareMotion, createAirfareMotion } from "./airfare-motion";
-import { type CityView, rangeText } from "./airfare-view";
+import { type CityView, rangeShort, rangeText } from "./airfare-view";
+
+/** 휴대폰(640 미만 · 세로 달력)은 짧은 범위 글 */
+const formatRange = (a: string, b: string) => (matchMedia("(max-width: 639.98px)").matches ? rangeShort(a, b) : rangeText(a, b));
 
 export type AirfareItem = { city: AirfareCalendar["cities"][number]; view: CityView };
 
@@ -27,7 +30,7 @@ export function useAirfareCalendar(items: AirfareItem[]) {
     const m = createAirfareMotion(root, {
       onRange: (text, atStart, atEnd) => setRange({ text, atStart, atEnd }),
       onGrow: () => setGrown(true),
-      formatRange: rangeText,
+      formatRange,
     });
     motion.current = m;
     m.show({ animate: false, first: true, prev: null });

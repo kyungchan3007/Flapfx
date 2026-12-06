@@ -9,7 +9,7 @@ import { formatDay, receivedNote } from "@/shared/airfare/airfare";
 import type { ReactNode } from "react";
 import { CityChips } from "./city-chips";
 import { useAirfareCalendar, type AirfareItem } from "./use-airfare-calendar";
-import { LEGEND, calendarItems, chipProps, dotDay, headParts, legendSamples, manWon, noBreakParts, subline, topDays, won } from "./airfare-view";
+import { LEGEND, calendarItems, chipProps, dotDay, headParts, headSmall, legendSamples, manWon, noBreakParts, subline, sublineShort, topDays, won } from "./airfare-view";
 import "./airfare-calendar.css";
 
 const PLANE = (
@@ -83,10 +83,14 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
           </div>
         </div>
         <div className="af-top">
-          <p data-testid="airfare-head" className="af-head">
+          <p data-testid="airfare-head" className="af-head af-w">
             {headStart}
             <em>{headDate}</em>
             {headEnd}
+          </p>
+          <p data-testid="airfare-head-m" className="af-head af-m">
+            <small>{headSmall(city.city)}</small>
+            <em>{headDate}</em>
           </p>
           <div className="af-stage">
             <div className="af-bar">
@@ -135,6 +139,7 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
                       <span data-testid="airfare-day-wd" className="wd">{c.weekday}</span>{" "}
                       <span data-testid="airfare-day-dt" className="dt">{c.dateNumber}</span>{" "}
                       <span data-testid="airfare-day-pr" className="pr">{manWon(c.day.price)}</span>
+                      <span className="bar" aria-hidden="true"><i style={{ width: `${c.bar}%` }} /></span>
                     </button>
                   ))}
                 </div>
@@ -148,13 +153,15 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
                     <span data-testid="airfare-sample" data-kind={l.kind} className="af-sample" aria-hidden="true">
                       {samples[l.kind]}
                     </span>
-                    {l.name}
+                    <span className="af-w">{l.name}</span>
+                    <span className="af-m">{l.short}</span>
                   </li>
                 ))}
               </ul>
-              <p>가격은 만 원 단위 · 날짜를 누르면 탑승권이 바뀝니다</p>
+              <p className="af-w">가격은 만 원 단위 · 날짜를 누르면 탑승권이 바뀝니다</p>
             </div>
-            <p data-testid="airfare-sub" className="af-sub">{noBreak(subline(view, sel))}</p>
+            <p data-testid="airfare-sub" className="af-sub af-w">{noBreak(subline(view, sel))}</p>
+            <p data-testid="airfare-sub-m" className="af-sub af-m">{sublineShort(view, sel)}</p>
           </div>
         </div>
         <div className="af-side">
