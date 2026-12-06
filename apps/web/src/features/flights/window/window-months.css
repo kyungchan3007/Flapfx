@@ -20,6 +20,7 @@
   color: inherit;
   cursor: pointer;
   transition: background-color 0.2s;
+  container-type: inline-size; /* 열 폭에 맞춰 달 글자를 줄임(.wm-month) — 두 자리 달이 이웃과 겹치지 않게 · 휴대폰 가로 막대는 아래에서 해제 */
 }
 .wm-btn:hover {
   background: var(--color-surface-2);
@@ -47,7 +48,7 @@
   box-shadow: 0 0 0 2px var(--color-fg);
 }
 .wm-month {
-  font-size: var(--lbl);
+  font-size: clamp(0.5625rem, 56cqw, var(--lbl)); /* 열 16.8px · 넓은 글꼴 780px 에서 "10월" 25px 가 이웃과 겹치던 것 (작업 0498) */
   line-height: 1;
   white-space: nowrap;
   color: var(--color-fg-2);
@@ -95,6 +96,7 @@
     padding-bottom: 0;
   }
   .wm-btn {
+    container-type: normal;
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
