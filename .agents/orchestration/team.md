@@ -23,7 +23,7 @@
   - 구현만 한다. 테스트 실행(단위 · e2e · 게이트 · 미리보기 확인 캡처)은 하지 않는다 — 모두 test 의 일
   - 푸시 전 타입 검사와 바꾼 파일의 lint 는 git 훅(pre-commit · pre-push · 작업 0451)이 한다. 훅이 실패하면 고치고 다시 커밋 · 푸시한다. `--no-verify` · `HUSKY=0` 으로 건너뛰지 않는다. node_modules 가 없다고 나오면 그 작업 폴더에서 `npm install` 한다 (pre-push 는 바뀐 패키지의 단위 테스트도 돌린다)
   - 코딩 규칙은 lint · 커밋 전 검사 · 게이트가 막는다(원문: `docs/architecture.md` "코딩 규칙" · 작업 0452)
-  - 중복 코드 기록 이슈 #572 에 공통으로 뺄 후보가 쌓인다(막지 않음 · 작업 0453) · 공통으로 빼는 작업은 사용자 결정 뒤에만
+  - 중복 코드는 develop 에 머지된 PR 에 댓글로 남는다(후보 목록 · 없으면 "중복 코드: 없음" · 막지 않음 · 작업 0453 · 0489) · 공통으로 빼는 작업은 사용자 결정 뒤에만
   - 테스트 파일(*.test.ts · *.test.tsx · apps/web/e2e/** · apps/web/e2e-responsive/**)의 lint 는 test 가 한다 — builder 는 테스트 파일 lint 결과를 test 에게 넘기지 않는다
   - 운영 화면의 기능 · 디자인이 바뀌는 작업이면 변경 기록 파일 하나(`.changeset/*.md` · `"@hav/web": minor | patch` + 방문자가 읽을 한 줄)를 같은 PR 에 넣는다. 자료 · 어드민 · 문서 · 테스트만 바뀌면 쓰지 않는다 (작업 0313 · 게이트가 빠지면 경고)
   - 여러 파일을 넓게 읽어야 하는 찾기(사용처 · 관련 화면 · 규칙 위반 위치)는 서브에이전트 `code-finder` 에 맡겨도 된다(작업 0488 · 정의: `rigs/hav/agents/builder/subagents/code-finder.md`). 구현 · 커밋 · 푸시는 builder 가 직접 한다
