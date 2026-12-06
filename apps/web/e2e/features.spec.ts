@@ -76,7 +76,8 @@ test("흐름 기간 — 칩을 누르면 그 기간이 눌림 표시되고 그�
 test("여행 예산 — 주소의 나라가 골라지고 결과가 나옴 (작업 0088 · 0100)", async ({ page }) => {
   await page.goto("/prices?country=THA#budget");
   await expect(page.locator("#budget select")).toHaveValue("THA");
-  await expect(page.locator("#budget")).toContainText("태국 물가는 한국보다");
+  // 작업 0496: 카드를 줄임 — "OO 물가는 한국보다 …" 문장 대신 하루 예산 · 현지 통화 금액 · 환율 날짜만(물가 비교는 노선 · 목록이 보여 줌)
+  await expect(page.locator("#budget")).toContainText(/하루 ≈ [\d,]+ THB · \d\d-\d\d 환율/);
 });
 
 // 여행 품목 영역(국제항공료 · 해외단체여행비 · 3D 비행기)은 /prices 에서 /flights 로 옮김 (작업 0164 · 사용자 결정 2026-11-15)

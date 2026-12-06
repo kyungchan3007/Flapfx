@@ -71,26 +71,25 @@ for (const w of [1280, 1024, 768, 640, 428, 412, 390, 389, 375, 360, 320]) { // 
     const fs = await page.getByRole("heading", { level: 1 }).evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
     await fill(page, "180");
     const h1 = await page.getByRole("heading", { level: 1 }).boundingBox();
-    const desc = await page.getByText("물건 값을 넣으면 면세 한도 안인지").boundingBox();
     const card = await tid(page, "calc-input").boundingBox();
     expect(max, "가장 긴 문장 줄 수").toBeGreaterThanOrEqual(1);
     if (w >= 768) expect(max, `${w}px 가장 긴 문장 줄 수`).toBe(1);
     if (w >= 640) expect(max).toBeLessThanOrEqual(2);
-    // 제목(한 줄 문장) 아래 빈칸 = 제목이 쓰는 줄 수와 자리 줄 수의 차이 — 한 줄 문장일 때 (max − 1) 줄보다 크지 않음
-    const extra = (desc?.y ?? 0) - ((h1?.y ?? 0) + (h1?.height ?? 0));
-    expect(extra, `제목 ~ 설명 사이 ${Math.round(extra)}px`).toBeLessThanOrEqual(16 + (max - 1) * fs * 1.4 + 2);
-    expect(card?.y ?? 0).toBeGreaterThan((desc?.y ?? 0));
+    // 작업 0496: 머리 설명 문장을 뺌 — 제목 ~ 카드 사이(제목 아래 빈칸) = 기본 여백(약 56px) + 제목이 쓰는 줄 수와 자리 줄 수의 차이 — 한 줄 문장일 때 (max − 1) 줄보다 크지 않음
+    const extra = (card?.y ?? 0) - ((h1?.y ?? 0) + (h1?.height ?? 0));
+    expect(extra, `제목 ~ 카드 사이 ${Math.round(extra)}px`).toBeLessThanOrEqual((w < 640 ? 116 : 60) + (max - 1) * fs * 1.4 + 2); // 휴대폰은 제목 칸 + 카드 줄 끌어올림 때문에 기본 간격이 약 114px
+    expect(card?.y ?? 0).toBeGreaterThan((h1?.y ?? 0) + (h1?.height ?? 0));
   });
 }
 
-test("넓은 화면 — 설명 아래 ~ 카드 위 끝 여백이 약 46px(시안 C/calc-blue · A/calc 의 적당한 여백) @design", async ({ page }) => {
+test("넓은 화면 — 제목 아래 ~ 카드 위 끝 여백이 약 56px(작업 0496: 머리 설명을 뺀 뒤 제목과 카드 사이) @design", async ({ page }) => {
   test.skip((page.viewportSize()?.width ?? 0) < 640, "넓은 화면 프로젝트에서만");
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/calc");
   await page.waitForTimeout(300);
-  const desc = await page.getByText("물건 값을 넣으면 면세 한도 안인지").boundingBox();
+  const h1 = await page.getByRole("heading", { level: 1 }).boundingBox();
   const card = await tid(page, "calc-input").boundingBox();
-  const gap = (card?.y ?? 0) - ((desc?.y ?? 0) + (desc?.height ?? 0));
-  expect(Math.abs(gap - 46), `설명 ~ 카드 ${Math.round(gap)}px`).toBeLessThanOrEqual(14);
+  const gap = (card?.y ?? 0) - ((h1?.y ?? 0) + (h1?.height ?? 0));
+  expect(Math.abs(gap - 56), `제목 ~ 카드 ${Math.round(gap)}px`).toBeLessThanOrEqual(14);
 });
