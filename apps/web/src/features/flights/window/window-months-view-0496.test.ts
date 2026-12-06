@@ -29,10 +29,10 @@ describe("barWidthPct — 휴대폰 가로 막대 폭(%) · 홈 12달 가로 막
   });
 });
 
-describe("monthLabel — 막대마다 \"N월 지수 값\" 이름", () => {
+describe("monthLabel — 막대마다 \"N월 값 · 지수\" 이름(보이는 글 \"N월 값\"으로 시작)", () => {
   it("달 · 값 그대로", () => {
-    expect(monthLabel(10, "119.2")).toBe("10월 지수 119.2");
-    expect(monthLabel(1, "98.0")).toBe("1월 지수 98.0");
+    expect(monthLabel(10, "119.2")).toBe("10월 119.2 · 지수");
+    expect(monthLabel(1, "98.0")).toBe("1월 98.0 · 지수");
   });
 });
 
