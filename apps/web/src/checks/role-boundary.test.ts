@@ -23,6 +23,7 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
     // ticker: 흐르는 환율 띠(홈 hero 아래 · 홈 밖 바닥 고정 — 두 곳 이상이 씀 · 작업 0399)
     // customs: 직구 면세 한도 · 과세환율 고르기 · 금액 읽기 (홈 블프 hero 와 /calc 가 함께 씀 · 기능 폴더끼리 가져오기 금지라 shared 로 · 작업 0381)
     const allowed = [
+      "airfare/airfare.ts", // 작업 0483: 웹만 쓰는 파일을 @hav/shared 에서 옮김 (아래 rate · trip · seo · prices 의 같은 표시 포함)
       "customs/customs-rate.ts",
       "customs/parse-amount.ts",
       "customs/rules.ts",
@@ -48,10 +49,16 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
       "seo/use-click-tracking.ts",
       "seo/verification.ts",
       "rate/currency-flag.tsx",
+      "rate/freshness.ts",
+      "rate/fx-schedule.ts",
       "rate/freshness-note.tsx",
       "rate/use-freshness.ts",
       "rate/use-year-chart.ts",
       "rate/year-chart-scale.ts",
+      "prices/route-tabs.ts",
+      "seo/geo-visit.ts",
+      "trip/destination-search.ts",
+      "prices/currency-path.ts", // 작업 0481: 통화별 물가 경로 · 통화 상세 · 워커 · 사이트맵이 함께 씀
       "rate/year-chart.tsx",
       "signal/scale-position.ts",
       "signal/signal-maps.ts",
