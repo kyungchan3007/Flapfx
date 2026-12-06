@@ -19,14 +19,14 @@
 ## 파일 계획
 - lead: `.agents/specs/0495-back-to-top/**`
 - test (테스트 먼저)
-  - `apps/web/src/shared/back-to-top/back-to-top-view.test.ts` (새로)
+  - `apps/web/src/features/back-to-top/back-to-top-view.test.ts` (새로)
   - `apps/web/e2e/back-to-top.spec.ts` (새로) · `.agents/e2e-map.json` 줄
-  - `apps/web/src/checks/role-boundary.test.ts` (앱 공통 src/shared 허용 목록에 back-to-top/ 더함)
+  - `apps/web/src/checks/role-boundary.test.ts` (앱 공통 src/shared 허용 목록에 더했던 back-to-top/ 줄 되돌림 · 결과적으로 변경 없음)
 - builder (구현)
-  - `apps/web/src/shared/back-to-top/back-to-top-view.ts` (새로 · 보임 판정 · 아래 여백 계산)
-  - `apps/web/src/shared/back-to-top/use-back-to-top.ts` (새로)
-  - `apps/web/src/shared/back-to-top/back-to-top.tsx` (새로)
-  - `apps/web/src/shared/back-to-top/back-to-top.css` (새로)
+  - `apps/web/src/features/back-to-top/back-to-top-view.ts` (새로 · 보임 판정 · 아래 여백 계산)
+  - `apps/web/src/features/back-to-top/use-back-to-top.ts` (새로)
+  - `apps/web/src/features/back-to-top/back-to-top.tsx` (새로)
+  - `apps/web/src/features/back-to-top/back-to-top.css` (새로)
   - `apps/web/src/app/layout.tsx`
   - `.changeset/back-to-top.md` (`@hav/web` patch)
 
@@ -46,3 +46,4 @@
 - 로컬 e2e 는 새로 쓴 spec 만 · 미리보기 320 ~ 1600 (test)
 
 ## 계획과 달라진 점
+- 위치를 `apps/web/src/shared/back-to-top/` → `apps/web/src/features/back-to-top/` 로 옮김: 공통(shared) 화면 부품은 하네스 검사(`.agents/scripts/harness.test.mjs` · 보호 파일)가 개수 13개와 부품마다 스토리를 요구함 · 개수를 바꾸려면 사람 승인이 필요해, 레이아웃이 한 번 쓰는 기능 부품으로 둠 (첫 PR gate 에서 발견)
