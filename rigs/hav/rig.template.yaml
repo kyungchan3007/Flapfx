@@ -43,7 +43,7 @@ pods:
               phase: after_ready
               idempotent: true
       - id: builder
-        agent_ref: "path:NPM_ROOT/@openrig/cli/daemon/specs/agents/development/implementer"
+        agent_ref: "local:agents/builder"
         runtime: claude-code
         model: sonnet
         profile: default
