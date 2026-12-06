@@ -20,6 +20,7 @@
   color: inherit;
   cursor: pointer;
   transition: background-color 0.2s;
+  container-type: inline-size; /* 열 폭에 맞춰 달 글자를 줄임(.wm-month) — 두 자리 달이 이웃과 겹치지 않게 · 휴대폰 가로 막대는 아래에서 해제 */
 }
 .wm-btn:hover {
   background: var(--color-surface-2);
@@ -47,7 +48,7 @@
   box-shadow: 0 0 0 2px var(--color-fg);
 }
 .wm-month {
-  font-size: var(--lbl);
+  font-size: clamp(0.5625rem, 56cqw, var(--lbl)); /* 열 16.8px · 넓은 글꼴 780px 에서 "10월" 25px 가 이웃과 겹치던 것 (작업 0498) */
   line-height: 1;
   white-space: nowrap;
   color: var(--color-fg-2);
@@ -60,16 +61,7 @@
 .wm-val {
   display: none;
 }
-/* 화면 읽기용 글 — 이름이 보이는 글 순서("1월 · 태그 · 127.3 · 지수")와 같도록 내용으로 이름을 만듦 (label-content-name-mismatch) · 휴대폰은 보이는 값(.wm-val)이 이름에 들어가므로 .wm-srv 를 뺌 */
-.wm-srv,
-.wm-sr {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0 0 0 0);
-  white-space: nowrap;
-}
+/* 화면 읽기용 글(.sr-only)로 이름이 보이는 글 순서("1월 · 태그 · 127.3 · 지수")가 되게 함 · 휴대폰은 보이는 값(.wm-val)이 이름에 들어가므로 .wm-srv 를 뺌 (아래 휴대폰 규칙) */
 .wm-line {
   position: absolute;
   inset-inline: 0;
@@ -104,6 +96,7 @@
     padding-bottom: 0;
   }
   .wm-btn {
+    container-type: normal;
     display: grid;
     grid-column: 1 / -1;
     grid-template-columns: subgrid;
