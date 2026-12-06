@@ -37,10 +37,10 @@ describe("monthLabel — 막대마다 \"N월 지수 값\" 이름", () => {
 });
 
 describe("windowNote — 설명 한 줄", () => {
-  it("실제 요금이 아닌 지수 · 받은 기간 · 같은 달 평균", () => {
-    expect(windowNote("2024-12 ~ 2026-10")).toBe("실제 요금이 아닌 지수 · 2024-12 ~ 2026-10 같은 달 평균");
+  it("지수 · 받은 기간 · 평균", () => {
+    expect(windowNote("2024-12 ~ 2026-10")).toBe("지수 · 2024-12 ~ 2026-10 평균");
   });
   it("기간을 모르면 기간 없이(지어내지 않음)", () => {
-    expect(windowNote(null)).toBe("실제 요금이 아닌 지수 · 같은 달 평균");
+    expect(windowNote(null)).toBe("지수 · 같은 달 평균");
   });
 });

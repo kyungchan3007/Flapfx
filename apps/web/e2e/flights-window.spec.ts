@@ -74,8 +74,7 @@ test.describe("여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · �
     await expect(sec.getByRole("heading", { level: 2 })).toHaveText("달마다 항공료 지수");
     await expect(tid(page, "window-band")).toHaveAttribute("role", "group");
     await expect(tid(page, "window-band")).toHaveAttribute("aria-label", "달 고르기");
-    await expect(tid(page, "window-note")).toContainText("실제 요금이 아닌 지수");
-    await expect(tid(page, "window-note")).toContainText("같은 달 평균"); // 작업 0496: 한 줄 · 설명 문단은 뺌
+    await expect(tid(page, "window-note")).toContainText(/^지수 · .*평균$/); // 작업 0496: 한 줄 "지수 · 2024-12 ~ 2026-10 평균"
     await expect(tid(page, "window-replay")).toHaveText("↻ 다시 보기");
     // 날개 그림 없음 (사용자가 뺌)
     expect(await sec.evaluate((el) => ({ txt: /날개|wing/i.test(el.textContent ?? ""), el: el.querySelectorAll('[data-testid*="wing"], [aria-label*="날개"], [alt*="날개"], [class*="wing"]').length }))).toEqual({ txt: false, el: 0 });
