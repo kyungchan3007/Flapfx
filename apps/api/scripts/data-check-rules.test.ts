@@ -64,8 +64,8 @@ describe("latestWeekday — 가장 최근 평일 (공휴일은 코드가 모름)
     expect(latestWeekday("2026-12-06")).toBe("2026-12-04"); // 일
   });
   it("달 · 해가 바뀌어도 직전 금요일", () => {
-    expect(latestWeekday("2027-01-03")).toBe("2026-12-31"); // 일 → 금
-    expect(latestWeekday("2027-01-02")).toBe("2026-12-31"); // 토 → 금
+    expect(latestWeekday("2027-01-03")).toBe("2027-01-01"); // 일 → 금(2027-01-01 은 금요일)
+    expect(latestWeekday("2027-01-02")).toBe("2027-01-01"); // 토 → 금
   });
 });
 
