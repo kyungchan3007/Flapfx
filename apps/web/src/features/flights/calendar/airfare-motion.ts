@@ -62,7 +62,7 @@ function makeRoll() {
   };
 }
 
-export function createAirfareMotion(root: HTMLElement, cb: { onRange(text: string, atStart: boolean, atEnd: boolean): void; onGrow(): void; formatRange(a: string, b: string): string }): AirfareMotion {
+export function createAirfareMotion(root: HTMLElement, cb: { onRange(text: string, short: string, atStart: boolean, atEnd: boolean): void; onGrow(): void; formatRange(a: string, b: string): string; formatShort(a: string, b: string): string }): AirfareMotion {
   const scroller = q(root, "airfare-scroll") as HTMLElement;
   const track = scroller.firstElementChild as HTMLElement;
   const strip = scroller.parentElement as HTMLElement;
@@ -99,7 +99,7 @@ export function createAirfareMotion(root: HTMLElement, cb: { onRange(text: strin
     const v = vertical();
     const a = v ? Math.min(cs.length - 1, Math.round(scroller.scrollLeft / cellW()) * ROWS) : Math.max(0, Math.min(cs.length - 1, Math.round(scroller.scrollLeft / cellW())));
     const b = Math.min(cs.length - 1, a + (v ? ROWS : perView()) - 1);
-    cb.onRange(cb.formatRange(cs[a].dataset.depart ?? "", cs[b].dataset.depart ?? ""), scroller.scrollLeft < 2, scroller.scrollLeft > maxScroll() - 2);
+    cb.onRange(cb.formatRange(cs[a].dataset.depart ?? "", cs[b].dataset.depart ?? ""), cb.formatShort(cs[a].dataset.depart ?? "", cs[b].dataset.depart ?? ""), scroller.scrollLeft < 2, scroller.scrollLeft > maxScroll() - 2);
   }
   const onScroll = () => range();
   scroller.addEventListener("scroll", onScroll, { passive: true });
