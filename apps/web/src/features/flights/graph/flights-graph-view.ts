@@ -6,8 +6,8 @@ import type { IndexPoint } from "../travel-index";
 export type SeriesId = "air" | "tour" | "fx";
 
 /** 지수 기준 — 통계청 KOSIS 지출목적별 소비자물가지수(품목포함, 2020=100) 에서 옴 (apps/api/src/features/indicators/sources/kosis.ts · 수집 코드로 확인한 값) */
-export const INDEX_BASE_NOTE = "지수 · 2020년 = 100 · 실제 요금이 아닙니다";
-export const UNIT_NOTE = "선마다 단위가 달라 모양만 비교합니다";
+export const INDEX_BASE_NOTE = "실제 요금이 아닌 지수";
+export const UNIT_NOTE = "모양만 비교";
 
 export type SeriesStats = { min: IndexPoint; max: IndexPoint; last: IndexPoint };
 

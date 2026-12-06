@@ -58,7 +58,7 @@ export function cityView(city: AirfareCity): CityView | null {
     percent: v === null ? 0 : hi === lo ? 60 : Math.round((10000 * v) / hi) / 100, // 소수 둘째 자리로 맞춤(작업 0433: 가장 긴 막대가 부동소수 오차로 99.99999999999999 → translateX(-1.4e-14%) 가 되어 style 글에 지수 표기가 섞였음) · 막대 길이 = 그 요일 평균 ÷ 가장 비싼 요일 평균 (작업 0290 · 값이 없으면 0 · 하나뿐이거나 모두 같으면 60 은 그대로)
     min: v !== null && v === lo,
   }));
-  return { cells, bestIndex: cells.findIndex((c) => c.best), best, worst, weekBars, facts, head: headline(city.city, best) };
+  return { cells, bestIndex: cells.findIndex((c) => c.best), best, worst, weekBars, facts, head: headline(best) };
 }
 
 /** 탑승권 아래 풀이 한 줄 — 가장 싼 날이면 가장 비싼 날과 비교 · 고른 날이면 가장 싼 날과 비교 */

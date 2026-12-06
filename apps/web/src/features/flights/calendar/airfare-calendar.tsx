@@ -58,12 +58,12 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
 
   return (
     <div ref={rootRef}>
-      <p data-testid="airfare-lede" className="af-lede">인천 출발 기준으로, 출발일마다 그날 떠나 1주 뒤 돌아오는 왕복 최저가입니다. 날짜를 고를 필요 없이 가장 저렴한 날을 바로 봅니다.</p>
+      <p data-testid="airfare-lede" className="af-lede">인천 출발 · 1주 왕복 최저가</p>
       <CityChips {...chipProps(items)} selected={airport} onChoose={chooseCity} />
       <div className="af-card">
         <div data-testid="airfare-pass" className="af-pass">
           <div className="main">
-            <span data-testid="airfare-tag" className="tag">{isBest ? "가장 저렴한 출발" : "고른 출발"}</span>
+            <span data-testid="airfare-tag" className="tag whitespace-nowrap">{isBest ? "가장 저렴한 출발" : "고른 출발"}</span>
             <div className="route">
               <span className="code">ICN<small>인천</small></span>
               <span className="fly" aria-hidden="true">{PLANE}</span>
@@ -77,7 +77,7 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
             </div>
           </div>
           <div className="stub">
-            <span className="lab">1주 왕복 최저가</span>
+            <span className="lab">1주 왕복</span>
             <div data-testid="airfare-board" className="af-board" aria-hidden="true" data-final={picked.day.price} />
             <span data-testid="airfare-price-sr" className="sr-only" aria-live="polite">{`${won(picked.day.price)} · ${formatDay(picked.day.depart)} 출발 1주 왕복`}</span>
           </div>
