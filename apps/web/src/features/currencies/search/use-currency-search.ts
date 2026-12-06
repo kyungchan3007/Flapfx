@@ -20,9 +20,8 @@ export function useCurrencySearch(codes: string[]) {
   const optionId = (i: number) => `${uid}-opt-${i}`;
 
   const bar = useRef<HTMLDivElement>(null);
-  const listRef = useRef<HTMLUListElement>(null);
   const stuck = useSearchStuck(bar);
-  const listMax = useListMax(listRef, expanded);
+  const listRef = useListMax(expanded);
 
   const close = () => {
     setOpen(false);
@@ -62,7 +61,6 @@ export function useCurrencySearch(codes: string[]) {
     bar,
     listRef,
     stuck,
-    listMax,
     query,
     hits,
     expanded,
