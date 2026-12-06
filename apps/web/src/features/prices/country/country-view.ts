@@ -76,7 +76,7 @@ const won = (v: number) => `${numberText(v)}원`;
 /** 자주 묻는 질문 — 답은 페이지에 있는 값으로만 · 값이 없는 문항은 통째로 뺌 · 처음 두 개 펼침 */
 export function countryFaq(p: { name: string; relative: number; year: number; budget: { dailyWon: number; days: number; totalWon: number } | null; exchange: { text: string } | null; flight: FlightCard }): FaqItem[] {
   const items: { q: string; a: string }[] = [{ q: `${p.name} 물가는 한국보다 비싼가요?`, a: priceGapSentence(p.name, p.relative, p.year) }];
-  if (p.budget) items.push({ q: `${p.name} 여행 하루 예산은 얼마인가요?`, a: `한국에서 쓰던 만큼 ${p.name}에서 쓰려면 물가 차이를 반영해 하루 약 ${won(p.budget.dailyWon)}, ${p.budget.days}일이면 약 ${won(p.budget.totalWon)}입니다.` });
+  if (p.budget) items.push({ q: `${p.name} 여행 하루 예산은 얼마인가요?`, a: `하루 약 ${won(p.budget.dailyWon)}, ${p.budget.days}일이면 약 ${won(p.budget.totalWon)}입니다.` });
   if (p.exchange) items.push({ q: "환전은 지금 해도 되나요?", a: p.exchange.text });
   if (p.flight.kind === "fare") items.push({ q: "언제 떠나면 항공권이 싼가요?", a: `${p.flight.city} 1주 왕복 최저가는 ${p.flight.big}입니다 (${p.flight.say}).` });
   else if (p.flight.kind === "timing") items.push({ q: "언제 떠나면 항공권이 싼가요?", a: `${p.flight.say}은 ${p.flight.big}입니다.` });
