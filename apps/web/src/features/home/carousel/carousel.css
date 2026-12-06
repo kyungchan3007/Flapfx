@@ -8,12 +8,7 @@
 /* 장의 바탕은 캐러셀이 그림 — 글 · 그림만 0.35초 흐려짐 */
 .hc .hp-hero,
 .hc .sb {
-  justify-content: flex-start; /* 장마다 글 시작 높이를 같게 — 세로 가운데 두지 않음 (작업 0491) */
   background: transparent;
-}
-/* 글 칸은 위에 붙임 — 옆 그림(탑승권 · 엽서) 높이에 따라 글이 내려가지 않게 (작업 0491) */
-.hc .hp-copy {
-  align-self: start;
 }
 
 .hc-stack {
@@ -23,7 +18,7 @@
   grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
-  justify-content: flex-start; /* 모든 장의 글을 기본 hero 와 같은 높이에서 시작 · 짧은 장의 빈 곳은 아래로 (작업 0491 · 0398 의 가운데 정렬 대체) */
+  justify-content: center; /* 짧은 장은 내용을 세로 가운데로 — 긴 장에 높이를 맞춘 빈 공간이 아래에만 몰리지 않게 (작업 0398) */
   min-width: 0;
   opacity: 0;
   visibility: hidden;
