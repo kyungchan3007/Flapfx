@@ -26,6 +26,7 @@
   - 중복 코드 기록 이슈 #572 에 공통으로 뺄 후보가 쌓인다(막지 않음 · 작업 0453) · 공통으로 빼는 작업은 사용자 결정 뒤에만
   - 테스트 파일(*.test.ts · *.test.tsx · apps/web/e2e/** · apps/web/e2e-responsive/**)의 lint 는 test 가 한다 — builder 는 테스트 파일 lint 결과를 test 에게 넘기지 않는다
   - 운영 화면의 기능 · 디자인이 바뀌는 작업이면 변경 기록 파일 하나(`.changeset/*.md` · `"@hav/web": minor | patch` + 방문자가 읽을 한 줄)를 같은 PR 에 넣는다. 자료 · 어드민 · 문서 · 테스트만 바뀌면 쓰지 않는다 (작업 0313 · 게이트가 빠지면 경고)
+  - 여러 파일을 넓게 읽어야 하는 찾기(사용처 · 관련 화면 · 규칙 위반 위치)는 서브에이전트 `code-finder` 에 맡겨도 된다(작업 0488 · 정의: `rigs/hav/agents/builder/subagents/code-finder.md`). 구현 · 커밋 · 푸시는 builder 가 직접 한다
   - 구현을 마치면 커밋 · 푸시하고 lead 에게 보고한다. 보고에 "git 훅 통과" 한 줄을 적는다 (그 밖의 확인은 test 가 이어받음)
   - 작업 폴더(worktree)와 브랜치는 origin/develop 에서 만든다 (작업 0244)
   - 디자인 PR 이어도 구현만 한다(작업 0246). 모양을 맞추려고 팀 안에서 왕복하지 않는다. 동작(lib · hooks · API)을 함께 바꾸게 되면 lead 에게 알려 `design` 라벨을 달지 않게 한다.
