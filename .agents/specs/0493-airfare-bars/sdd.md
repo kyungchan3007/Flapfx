@@ -46,6 +46,7 @@
   - `.changeset/airfare-bars.md` (`@hav/web` minor · `@hav/ui` minor 제안 · 등급은 사용자 확인)
 
 ## 계획 밖 변경 이유
+- `apps/web/src/features/home/timing/use-fare-motion.ts` (새로 · builder): 요금 판 모션(줄 떠오름 · 카운트업 시작)을 tsx 밖 훅으로 · tsx 에 로직을 두지 않는 규칙
 
 ## 위험
 - 휴대폰 e2e 가 svg 막대를 보던 테스트 7개: 휴대폰 프로젝트(Pixel 7 · 412)는 가로 막대 기준으로 고침 · 넓은 화면은 그대로
