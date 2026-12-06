@@ -29,7 +29,7 @@ export default function NotFound() {
         </div>
       </main>
       <PageFooter width="max-w-page">
-        숫자의 출처는 화면 아래에 · <Link href="/about" className="whitespace-nowrap">판단 기준</Link>
+        숫자의 출처는 화면 아래에 · <Link href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</Link>
       </PageFooter>
     </>
   );

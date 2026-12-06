@@ -69,7 +69,7 @@ export function CalcResult({ result: r, rate, source, dutyRate, combinedSentence
               <Row k="모두 합쳐 예상" v={r.tax ? (r.tax.total === null ? "— 관세율을 넣으면 계산" : won(r.tax.total, "total")) : won(r.priceKrw, "total")} total soft={r.tax?.total === null} />
             </dl>
           )}
-          <p className="mt-4 text-small text-fg-2">실제 세금은 통관 때 정해집니다</p>
+          <p className="mt-4 text-small text-fg-2">예상 금액입니다 · 세금은 통관 때 확정</p>
         </div>
       </div>
     </div>

@@ -14,7 +14,7 @@ import { OutlineLink } from "@hav/ui/action/outline-link";
 import { countryPath } from "../country/country-view";
 import { type UiStop, detailText } from "./route-ui";
 import { useSideContext } from "../side/use-side-context";
-import { barPct, budgetWon, cheaperText, digitCells, gapPct, signalChipTone, wonDigits, yearNote } from "../common/price-text";
+import { barPct, budgetWon, cheaperText, digitCells, gapPct, signalChipTone, wonDigits, yearOnly } from "../common/price-text";
 
 type Extra = { currency: string | null; year: number | null };
 type Props = { stops: UiStop[]; /** 처음 펼쳐질 줄 번호 */ start?: number; /** 내 여행지 ✕ */ onRemove?: () => void; extras: Record<string, Extra>; signalOf: Record<string, Signal | null>; percentileOf: Record<string, number | null>; latestYear?: number };
@@ -46,7 +46,7 @@ function Detail({ stop, on, extra, latestYear, signalOf, percentileOf }: { stop:
   const side = useSideContext(); // 자세히 보기 — 나라 사이드바 · 시트로 열림 (작업 0361)
   const v = stop.value;
   const s = extra.currency ? signalOf[extra.currency] : null;
-  const note = yearNote(extra.year, latestYear);
+  const note = yearOnly(extra.year, latestYear);
   const tone = s ? signalChipTone(s) : signalChipTone("cheap");
   return (
     <div className="mt-1 mb-4 rounded-[0.875rem] bg-surface-2 p-5 [animation:route-rise_.3s_cubic-bezier(.3,.9,.3,1)] motion-reduce:animate-none">
@@ -78,7 +78,7 @@ function Detail({ stop, on, extra, latestYear, signalOf, percentileOf }: { stop:
           <small className="ml-0.5 text-[0.9375rem]">원</small>
         </p>
       </div>
-      {note && <p className="mt-2 mb-0 text-[0.8125rem] text-fg-2">{note.replace(/^ · /, "")}</p>}
+      {note && <p className="mt-2 mb-0 text-[0.8125rem] text-fg-2">{note}</p>}
       {on && stop.country !== "KR" && (
         <div className="mt-4">
           <OutlineLink href={countryPath(stop.country)} testId="route-card-detail" onClick={(e) => side?.onLink(stop.country, e)}>

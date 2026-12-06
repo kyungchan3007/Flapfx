@@ -15,7 +15,7 @@ export function DestinationsSection({ rows, windowDays, moreCount }: { rows: Des
         <Eyebrow data-fu={0}>오늘 환율</Eyebrow>
         <SectionTitle id="destinations-title" className="mt-3 text-title text-fg" data-fu={1}>도착지별 환전 타이밍</SectionTitle>
         <p data-fu={2} className="mt-3 max-w-3xl text-small text-fg-2">
-          왼쪽일수록 지금 환전이 유리합니다
+          왼쪽일수록 유리 · 예측 · 투자 조언 아님
         </p>
         <DestinationTable rows={rows} windowDays={windowDays} />
         <Link data-fu={4} href={MORE_CURRENCIES_HREF} data-testid="more-currencies" className={`${MORE_LINK} mt-6`}>
