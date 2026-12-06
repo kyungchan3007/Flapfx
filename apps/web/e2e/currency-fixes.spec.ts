@@ -164,24 +164,28 @@ test.describe("버튼 국기는 마지막으로 고른 통화 하나 (작업 036
     }
   });
 
+  // 작업 0496: 휴대폰은 칩 줄에 세 개(USD · JPY · EUR)만 보이고 네 번째(THB)는 "더보기"로 가므로(develop 도 같음) 두 폭 모두 보이는 JPY 칩으로 확인
   test("칩으로 바꿔도 같은 규칙 — 국기 하나 · 아래 줄 · 이어서 사이드바 · 다시 칩이어도 마지막 하나", async ({ page }) => {
     await page.goto("/currencies/USD");
     await quiet(page);
-    await tid(page, "chip").and(page.locator('[data-code="THB"]')).click();
-    await urlIs(page, "THB");
+    await tid(page, "chip").and(page.locator('[data-code="JPY"]')).click();
+    await urlIs(page, "JPY");
     await quiet(page);
-    expect(await flags(page), "칩으로 THB").toEqual(["THB"]);
+    expect(await flags(page), "칩으로 JPY").toEqual(["JPY"]);
     await expect(tid(page, "currency-more-sub")).toContainText("고른 통화 · ");
-    const x = (await listCodes(page)).find((c) => !["THB", "USD", "JPY", "EUR"].includes(c))!;
+    const x = (await listCodes(page)).find((c) => !["USD", "JPY", "EUR"].includes(c))!;
     await openSide(page);
     await listLink(page, x).click();
     await urlIs(page, x);
     await quiet(page);
     expect(await flags(page), "사이드바로 이어서").toEqual([x]);
-    await tid(page, "chip").and(page.locator('[data-code="EUR"]')).click();
-    await urlIs(page, "EUR");
+    // 줄에 남은 칩 중 지금 통화가 아닌 첫 칩(휴대폰은 폭에 따라 칩 수가 달라 EUR 이 줄에 없을 수 있음)
+    const other = tid(page, "chip").and(page.locator(':not([aria-current="page"])')).first();
+    const code = (await other.getAttribute("data-code"))!;
+    await other.click();
+    await urlIs(page, code);
     await quiet(page);
-    expect(await flags(page), "다시 칩으로 EUR").toEqual(["EUR"]);
+    expect(await flags(page), `다시 칩으로 ${code}`).toEqual([code]);
   });
 
   test("검색으로 바꿔도 같은 규칙 — '도쿄' → JPY 하나 · 이어서 '방콕' → THB 하나", async ({ page }) => {
@@ -206,10 +210,10 @@ test.describe("버튼 국기는 마지막으로 고른 통화 하나 (작업 036
     await quiet(page);
     const first = await flags(page);
     expect(first).toHaveLength(4);
-    await tid(page, "chip").and(page.locator('[data-code="THB"]')).click();
-    await urlIs(page, "THB");
+    await tid(page, "chip").and(page.locator('[data-code="JPY"]')).click();
+    await urlIs(page, "JPY");
     await quiet(page);
-    expect(await flags(page)).toEqual(["THB"]);
+    expect(await flags(page)).toEqual(["JPY"]);
     await page.reload();
     await quiet(page);
     expect(await flags(page), "새로 고침 뒤").toEqual(first);
