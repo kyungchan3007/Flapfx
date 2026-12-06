@@ -25,7 +25,7 @@
     "wrangler": "^4.171.0"
   },
   "dependencies": {
-    "@hav/shared": "^0.0.0",
+    "@hav/shared": "*",
     "@hono/zod-openapi": "^1.6.4",
     "@hono/zod-validator": "^0.9.1",
     "drizzle-orm": "^0.45.4",

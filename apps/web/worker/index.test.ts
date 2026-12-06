@@ -57,6 +57,14 @@ describe("사이트 Worker (작업 0189)", () => {
     expect(s.assets).not.toHaveBeenCalled();
   });
 
+  it("옛 /prices?currency=EUR 는 /prices/currency/EUR 로 301 · 자산 없음 (작업 0481)", async () => {
+    const s = setup();
+    const res = await worker.fetch(new Request("https://flapfx.com/prices?currency=EUR"), s.env, s.ctx);
+    expect(res.status).toBe(301);
+    expect(res.headers.get("location")).toBe("https://flapfx.com/prices/currency/EUR");
+    expect(s.assets).not.toHaveBeenCalled();
+  });
+
   it("미리보기 주소의 /log 는 지금처럼 자산 (작업 0302)", async () => {
     const s = setup();
     const res = await worker.fetch(new Request("https://develop-agents-auto-web.developfff.workers.dev/log"), s.env, s.ctx);

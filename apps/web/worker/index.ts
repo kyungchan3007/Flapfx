@@ -1,5 +1,6 @@
 // 운영 사이트 Worker 진입점 (작업 0189 · 0312) — Cloudflare Workers(agents-auto-web · flapfx.com)로 배포 · 예전 Pages Functions 자리
 //   옛 어드민 경로 → admin.flapfx.com 301 (host.ts · 어드민은 apps/admin 이 따로 배포)
+//   옛 /prices?currency=<코드> → /prices/currency/<코드> 301 (prices-route.ts · 작업 0481)
 //   /bff · /bff/* → API Worker 프록시 (@hav/edge/bff · 경로표 bff-routes.ts · 서비스 바인딩 API)
 //   그 밖(페이지) → 정적 자산을 그대로 돌려주고, GEO 방문 기록은 뒤에서 (src/bff/track-visit.ts · D1 DB)
 //   어떤 요청이 여기를 지나는지는 routes.ts → wrangler.jsonc assets.run_worker_first
@@ -8,6 +9,7 @@ import { type ApiBinding, handleBff, isBff } from "@hav/edge/bff";
 import { type TrackDb, trackVisit } from "../src/bff/track-visit";
 import { WEB_BFF_ROUTES } from "./bff-routes";
 import { hostRoute } from "./host";
+import { pricesRoute } from "./prices-route";
 
 export type AssetsBinding = { fetch(request: Request): Promise<Response> };
 
@@ -20,6 +22,8 @@ export default {
     const url = new URL(request.url);
     const route = hostRoute(url);
     if (route.kind === "redirect") return Response.redirect(route.location, route.status);
+    const prices = pricesRoute(url);
+    if (prices.kind === "redirect") return Response.redirect(prices.location, prices.status);
     if (isBff(url.pathname)) return handleBff(request, env.API, WEB_BFF_ROUTES);
     return trackVisit({
       request,
