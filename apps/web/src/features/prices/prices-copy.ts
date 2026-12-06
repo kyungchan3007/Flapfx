@@ -6,7 +6,7 @@ export function pricesHeadline(rows: { name: string; relative: number; year: num
   const low = rows.reduce((a, b) => (b.relative < a.relative ? b : a));
   const note = `세계은행 ${low.year}년 자료`;
   if (!(low.relative < 1)) return { title: "한국보다 물가가 낮은 나라가 없습니다", note };
-  return { title: `${low.name}${eunNeun(low.name)} 한국보다 물가가 ${Math.round((1 - low.relative) * 100)}% 낮습니다`, note };
+  return { title: `${low.name}${eunNeun(low.name)} 한국보다 ${Math.round((1 - low.relative) * 100)}% 저렴합니다`, note };
 }
 
 /** 고른 나라 기준 큰 문장 (작업 0201) — 그 나라 줄이 없으면 null (쓰는 쪽이 위의 가장 싼 나라 문장을 씀) · 구간 3칸과 같은 기준(BAND_EDGE) */
@@ -16,8 +16,8 @@ export function pickedHeadline(country: string | null | undefined, rows: { count
   if (!row) return null;
   const note = `세계은행 ${row.year}년 자료`;
   const who = `${row.name}${eunNeun(row.name)}`;
-  if (row.relative < BAND_EDGE.cheap) return { title: `${who} 한국보다 물가가 ${Math.round((1 - row.relative) * 100)}% 낮습니다`, note };
-  if (row.relative > BAND_EDGE.pricey) return { title: `${who} 한국보다 물가가 ${Math.round((row.relative - 1) * 100)}% 높습니다`, note };
+  if (row.relative < BAND_EDGE.cheap) return { title: `${who} 한국보다 ${Math.round((1 - row.relative) * 100)}% 저렴합니다`, note };
+  if (row.relative > BAND_EDGE.pricey) return { title: `${who} 한국보다 ${Math.round((row.relative - 1) * 100)}% 비쌉니다`, note };
   return { title: `${who} 한국과 물가가 비슷합니다`, note };
 }
 

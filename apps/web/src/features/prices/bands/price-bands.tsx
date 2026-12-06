@@ -42,7 +42,7 @@ function CountryRow({ r, signalOf, percentileOf, latestYear, order }: { r: Row; 
             {r.name}
           </Link>
           <span className="block text-small text-fg-2">
-            물가 <CountUp value={relativePct(r.relative)} /> (한국 100){yearNote(r.year, latestYear)}
+            물가 <CountUp value={relativePct(r.relative)} />{yearNote(r.year, latestYear)}
           </span>
         </span>
       </span>

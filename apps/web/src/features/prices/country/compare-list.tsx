@@ -11,7 +11,7 @@ export function CompareList({ v }: { v: CountryView }) {
         {v.compareTitle}
       </h2>
       <p className="mt-1 text-small text-fg-2">
-        {v.name} 물가({v.index})를 기준으로 비교합니다 · 누르면 그 나라 페이지로 갑니다
+        {v.name} {v.index} 기준
       </p>
       <ul className="mt-4 grid gap-3 sm:grid-cols-2 sm:max-lg:[&>li:last-child:nth-child(odd)]:col-span-2 lg:grid-cols-4">
         {v.compare.map((c) => (

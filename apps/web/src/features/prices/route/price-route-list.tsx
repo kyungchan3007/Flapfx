@@ -66,21 +66,19 @@ function Detail({ stop, on, extra, latestYear, signalOf, percentileOf }: { stop:
             "기준이 되는 나라입니다"
           ) : (
             <>
-              한국보다 <b className="text-[1.75rem] leading-none font-bold tabular-nums text-(--c)">{gapPct(v)}%</b> {cheaperText(v)}
+              <b className="text-[1.75rem] leading-none font-bold tabular-nums text-(--c)">{gapPct(v)}%</b> {cheaperText(v)}
             </>
           )}
         </p>
       </div>
       <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-line pt-4">
-        <p className="m-0 text-[0.8125rem] text-fg-2">하루 예산 예시</p>
-        <p data-testid="route-row-budget" className="m-0 text-[1.75rem] leading-none font-bold tabular-nums text-(--c)">
+        <p className="m-0 text-[0.8125rem] whitespace-nowrap text-fg-2">하루 예산 · 한국 10만 원 기준</p>
+        <p data-testid="route-row-budget" className="m-0 text-[1.75rem] whitespace-nowrap leading-none font-bold tabular-nums text-(--c)">
           약 {wonDigits(budgetWon(v))}
           <small className="ml-0.5 text-[0.9375rem]">원</small>
         </p>
       </div>
-      <p className="mt-2 mb-0 text-[0.8125rem] text-fg-2">
-        한국에서 하루 100,000원 쓰는 만큼{note}
-      </p>
+      {note && <p className="mt-2 mb-0 text-[0.8125rem] text-fg-2">{note.replace(/^ · /, "")}</p>}
       {on && stop.country !== "KR" && (
         <div className="mt-4">
           <OutlineLink href={countryPath(stop.country)} testId="route-card-detail" onClick={(e) => side?.onLink(stop.country, e)}>

@@ -18,10 +18,10 @@ export const POPULAR_RANKING: readonly string[] = ["JPN", "VNM", "USA", "THA", "
 export type RouteTab = { id: RouteTabId; label: string; note: string };
 
 const TABS: Record<RouteTabId, RouteTab> = {
-  spread: { id: "spread", label: "물가 차이 큰 곳", note: "지금 정책 그대로: 싼 곳 · 비슷한 곳 · 비싼 곳 구간마다 물가 낮은 순으로 맨 위 두 나라 + 한국" },
-  popular: { id: "popular", label: "많이 가는 곳", note: "한국인이 많이 가는 나라 · 한국관광공사 2025년 입국 통계 순위 앞 여섯 곳 + 한국" },
-  sea: { id: "sea", label: "동남아", note: "동남아 여섯 나라 · 나라별 물가 + 한국" },
-  eu: { id: "eu", label: "유럽", note: "유럽 여섯 나라 · 유럽 평균 대신 나라별 물가 + 한국" },
+  spread: { id: "spread", label: "물가 차이 큰 곳", note: "구간마다 물가 낮은 두 나라 + 한국" },
+  popular: { id: "popular", label: "많이 가는 곳", note: "한국인이 많이 가는 여섯 나라 (2025)" },
+  sea: { id: "sea", label: "동남아", note: "동남아 여섯 나라" },
+  eu: { id: "eu", label: "유럽", note: "유럽 여섯 나라" },
 };
 
 /** 탭 목록 — 순서 spread · popular · sea · eu · 순위가 비면(출처를 확인하지 못함) popular 탭 없음 */
