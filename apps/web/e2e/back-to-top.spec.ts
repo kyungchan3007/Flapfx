@@ -265,25 +265,39 @@ test.describe("바텀 시트 · 패널 · 메뉴가 열려 있으면 숨음", ()
 
 test.describe("나타나고 사라져도 다른 요소 위치 변화 없음", () => {
   for (const path of ["/", "/currencies/USD"]) {
-    test(`${path} — 반 화면 경계 위·아래에서 요소 문서 위치 · 문서 높이 같음`, async ({ page }) => {
+    test(`${path} — 경계 위·아래 문서 높이 · 폭 같음 · 같은 스크롤 자리에서 버튼을 빼도 다른 요소 위치 · 크기 같음`, async ({ page }) => {
       await open(page, path);
       const h = await vh(page);
       const th = h * 0.5;
-      const snap = () =>
-        page.evaluate(() =>
-          [...document.querySelectorAll("header, main, h1, footer, [data-testid='rate-ticker']")].map((el) => {
-            const r = el.getBoundingClientRect();
-            return [el.tagName, Math.round((r.top + scrollY) * 10) / 10, Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10].join("|");
-          }).concat(String(document.documentElement.scrollHeight), String(document.documentElement.scrollWidth)),
-        );
+      // 스크롤에 따라 움직이는 요소(고정 머리글 · 붙는 검색칸 · 시차)가 있어 경계 위·아래는 문서 높이 · 폭만 견줌
+      const dims = () => page.evaluate(() => [document.documentElement.scrollHeight, document.documentElement.scrollWidth].join("|"));
       await setY(page, Math.floor(th) - 2);
       await hidden(page);
-      const before = await snap();
+      const dimBefore = await dims();
       await setY(page, Math.ceil(th) + 2);
       await visible(page);
       await expect.poll(async () => (await btn(page).evaluate((el) => getComputedStyle(el).opacity))).toBe("1");
-      const after = await snap();
-      expect(after, "나타난 뒤에도 위치 · 크기 · 문서 높이 같음").toEqual(before);
+      expect(await dims(), "나타난 뒤에도 문서 높이 · 폭 같음").toBe(dimBefore);
+      // 같은 스크롤 자리에서 버튼만 빼 보면 다른 요소는 그대로(버튼이 자리를 차지하지 않음)
+      const snap = () =>
+        page.evaluate(() =>
+          [...document.querySelectorAll("header, main, h1, footer, section, [data-testid='rate-ticker']")].map((el) => {
+            const r = el.getBoundingClientRect();
+            return [el.tagName, Math.round(r.top * 10) / 10, Math.round(r.left * 10) / 10, Math.round(r.width * 10) / 10, Math.round(r.height * 10) / 10].join("|");
+          }).concat(String(document.documentElement.scrollHeight), String(document.documentElement.scrollWidth)),
+        );
+      const withBtn = await snap();
+      await btn(page).evaluate((el) => ((el as HTMLElement).style.display = "none"));
+      await page.evaluate(FRAMES);
+      const without = await snap();
+      expect(without.length).toBe(withBtn.length);
+      // 홈 hero 는 움직이는 그림이라 0.1px 흔들림이 있음 — 1px 이내면 같은 자리
+      without.forEach((row, i) => {
+        const a = row.split("|");
+        const b = (withBtn[i] ?? "").split("|");
+        expect(a[0], `요소 ${i}`).toBe(b[0]);
+        a.slice(1).forEach((v, j) => expect(Math.abs(Number(v) - Number(b[j + 1])), `요소 ${i}(${a[0]}) 값 ${j}`).toBeLessThanOrEqual(1));
+      });
     });
   }
 });
