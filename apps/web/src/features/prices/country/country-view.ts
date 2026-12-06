@@ -62,7 +62,7 @@ export function flightCard(p: { code: string; calendar: AirfareCalendar | null; 
     const c = p.calendar?.cities.find((x) => x.city === name && x.days.length > 0);
     if (!c) continue;
     const best = c.days.reduce((a, b) => (b.price < a.price ? b : a));
-    return { kind: "fare", city: c.city, big: `${numberText(best.price)}원부터`, say: `${md(best.depart)} 출발 1주 왕복 · ${md(c.fetchedOn)} 받은 가격`, depart: best.depart, fetchedOn: c.fetchedOn };
+    return { kind: "fare", city: c.city, big: `${numberText(best.price)}원부터`, say: `${md(best.depart)} · 1주 왕복 · ${md(c.fetchedOn)} 가격`, depart: best.depart, fetchedOn: c.fetchedOn };
   }
   if (!p.timing) return { kind: "none", say: "자료 없음" };
   const span = p.timing.complete ? "1년 중" : "받은 달 중";

@@ -21,16 +21,16 @@ export function CustomsSection({ points, bank }: { points: Point[] | null; bank:
       ) : (
         <>
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 text-[1.125rem] font-semibold text-fg">
-            <span className="flex items-center gap-3 whitespace-nowrap">
+            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
               관세청
-              <span data-testid="customs-board">
+              <span data-testid="customs-board" className="whitespace-nowrap">
                 <CustomsBoard text={numberText(v.latest.value, { maximumFractionDigits: 2 })} label={`관세청 과세환율 ${won(v.latest.value)}`} />
               </span>
             </span>
             {v.gap && (
               <>
                 <span>은행 {won(v.gap.bank)}</span>
-                <span className="flex items-center gap-2 text-small text-fg-2">
+                <span className="flex items-center gap-2 text-small whitespace-nowrap text-fg-2">
                   <span aria-hidden className="size-2 rounded-full bg-pin-line" />
                   차이 {v.gap.gapKrw > 0 ? "+" : ""}
                   {numberText(v.gap.gapKrw, { maximumFractionDigits: 0 })}원
