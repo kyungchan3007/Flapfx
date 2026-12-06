@@ -393,7 +393,8 @@ test.describe("요금 판 — N월 출발 실제 항공료", () => {
     await openPlate(page);
     const chip = tid(page, "fare-rank-chip");
     test.skip((await chip.count()) === 0, "기준 날짜 없음 · 칩을 그리지 않음");
-    const t = ((await chip.first().textContent()) ?? "").replace(/\s+/g, " ").trim();
+    // 휴대폰의 앞 글("인천 출발 왕복 최저가 · ")은 CSS 가 붙여도 됨 — 글 + ::before 를 함께 읽음
+    const t = (await chip.first().evaluate((e) => (getComputedStyle(e, "::before").content.replace(/^["']|["']$/g, "").replace(/^none$|^normal$/, "")) + (e.textContent ?? ""))).replace(/\s+/g, " ").trim();
     expect(t).toMatch(isPhone(page) ? /^인천 출발 왕복 최저가 · \d{2}\.\d{2} 기준$/ : /^\d{2}\.\d{2} 기준$/);
     const sub = tid(page, "fare-rank-sub");
     if (isPhone(page)) await expect(sub).toBeHidden();
