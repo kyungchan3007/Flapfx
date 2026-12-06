@@ -26,4 +26,5 @@
 - PR #669 전체 e2e
 
 ## 허점
+- 작업 폴더의 npm install 이 package-lock 버전 줄을 바꿔 커밋에 섞임(보호 파일 실패) → develop 그대로 되돌림
 - 작업 PR 마다 바꾼 화면의 spec 만 돌려, 같은 문구를 보는 다른 spec 의 실패가 main 반영 때 한꺼번에 드러남
