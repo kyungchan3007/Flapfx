@@ -32,6 +32,8 @@ async function ticks(page: Page, chart: string) {
 test.describe("그래프 눈금 글자 투명도 없음 (작업 0288)", () => {
   for (const c of CASES) {
     test(`${c.name} — 눈금 글자의 실제 투명도가 모두 1`, async ({ page }) => {
+      // 작업 0493: 휴대폰의 홈 12달은 가로 막대(눈금 글자 없음) — 세로 막대 svg 는 숨겨져 끝까지 그려지지 않음
+      test.skip(c.chart === "year-bars" && (page.viewportSize()?.width ?? 0) < 640, "휴대폰은 가로 막대 · 눈금 없음");
       await page.goto(c.path);
       await page.waitForLoadState("networkidle");
       test.skip((await page.locator(`svg[data-testid="${c.chart}"]`).count()) === 0, "그래프 자료 없음");
