@@ -1,13 +1,11 @@
 // 항공권 출발일 달력 순수 계산 (작업 0234) — 화면 · API 가 같이 씀 · 규칙은 docs/domain/airfare-calendar.md
 // 요일은 날짜 글자(YYYY-MM-DD)를 UTC 로 읽어 구함 — 시간대 영향 없음 (0=월 … 6=일)
 import type { AirfareDay } from "@hav/shared/airfare";
-import { eunNeun } from "@hav/shared/josa";
 
 export type Day = AirfareDay;
 export const WEEKDAYS = ["월", "화", "수", "목", "금", "토", "일"] as const;
 
 const weekdayIndex = (iso: string) => (new Date(`${iso}T00:00:00Z`).getUTCDay() + 6) % 7;
-const won = (n: number) => `${Math.round(n).toLocaleString("en-US")}원`;
 const man = (v: number) => (v / 10000).toFixed(1);
 const md = (iso: string) => `${Number(iso.slice(5, 7))}월 ${Number(iso.slice(8, 10))}일`;
 const dot = (iso: string) => `${iso.slice(5, 7)}.${iso.slice(8, 10)}`;
@@ -73,14 +71,14 @@ export function priceTier(price: number, days: readonly Day[]): "low" | "mid" | 
   return "mid";
 }
 
-export function headline(city: string, day: Day): string {
-  return `${city}${eunNeun(city)} ${formatDay(day.depart)} 출발이 가장 저렴합니다`;
+export function headline(day: Day): string {
+  return `${formatDay(day.depart)} 출발이 가장 저렴합니다`;
 }
 export function bestSubline(best: Day, worst: Day): string {
-  return `${dot(best.depart)} → ${dot(best.return)} 왕복 · 가장 비싼 ${formatDay(worst.depart)} 출발(${won(worst.price)})보다 ${won(worst.price - best.price)} 저렴합니다`;
+  return `${dot(best.depart)} → ${dot(best.return)} 왕복 · 가장 비싼 날보다 ${man(worst.price - best.price)}만 원 저렴`;
 }
 export function pickedSubline(picked: Day, best: Day): string {
-  return `고른 날 ${formatDay(picked.depart)} 출발 ${won(picked.price)} · 가장 저렴한 날보다 ${won(picked.price - best.price)} 비쌉니다`;
+  return `${formatDay(picked.depart)} 출발 · 가장 저렴한 날보다 ${man(picked.price - best.price)}만 원 비쌉니다`;
 }
 
 export type SummaryFact = { label: string; big: string; say: string };
@@ -93,16 +91,16 @@ export function summaryFacts(days: readonly Day[]): { weekday: SummaryFact; spre
     weekday: {
       label: "가장 저렴한 요일",
       big: `${WEEKDAYS[w.weekday]}요일`,
-      say: `출발 평균 ${man(w.average)}만 원으로, 가장 비싼 ${WEEKDAYS[w.priciest.weekday]}요일보다 ${man(w.priciest.average - w.average)}만 원 저렴합니다.`,
+      say: `평균 ${man(w.average)}만 원 · ${WEEKDAYS[w.priciest.weekday]}요일보다 ${man(w.priciest.average - w.average)}만 원 저렴`,
     },
     spread: {
       label: "출발일에 따른 차이",
       big: `최대 ${s.ratio.toFixed(1)}배`,
-      say: `가장 저렴한 날 ${man(s.lo)}만 원부터 가장 비싼 날 ${man(s.hi)}만 원까지 벌어집니다.`,
+      say: `${man(s.lo)}만 ~ ${man(s.hi)}만 원`,
     },
   };
 }
 
 export function receivedNote(fetchedOn: string): string {
-  return `${md(fetchedOn)}에 받은 가격이며, 실제 결제 가격과 다를 수 있습니다.`;
+  return `${md(fetchedOn)} 받은 가격 · 결제 가격과 다를 수 있습니다`;
 }
