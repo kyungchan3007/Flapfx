@@ -5,7 +5,7 @@ import { LineChart } from "@hav/ui/data/line-chart";
 import { CountUp } from "@hav/ui/motion/count-up";
 import { SectionTitle } from "@hav/ui/text/heading";
 import type { ReactNode } from "react";
-import { type FxDay, type Kpi, type MonthPoint, deltaTone, importPriceKpis, importPriceView, kpiDigits } from "./import-price";
+import { type FxDay, type Kpi, type MonthPoint, deltaTone, importPriceKpis, importPriceView, kpiDigits, kpiPeriodText } from "./import-price";
 import { importPriceChart } from "./import-price-chart";
 
 export function ImportPriceSection({ fxRows, price, children }: { fxRows: FxDay[] | null; price: MonthPoint[] | null; /** 그래프 아래 오른쪽 칸에 놓을 것 (이번 주 과세환율) */ children?: ReactNode }) {
@@ -45,7 +45,7 @@ function Kpis({ rows }: { rows: { period: string; fx: number | null; price: numb
         return (
           <div key={i.key} data-testid="import-kpi" className="min-w-0 rounded-[1.5rem] border border-line bg-card px-4 py-4 sm:px-5">
             <p className="text-small text-fg-2">
-              {i.label} ({i.k.period.length >= 7 ? `${Number(i.k.period.slice(5, 7))}월` : i.k.period})
+              {i.label} ({kpiPeriodText(i.k.period)})
             </p>
             <p className="mt-1 text-[1.75rem] leading-tight font-bold tracking-display text-fg tabular-nums sm:text-[2.25rem]">
               <CountUp value={i.k.value} digits={i.digits(i.k.value)} suffix={i.suffix} />

@@ -40,6 +40,9 @@ export function importPriceKpis(rows: AlignedMonth[]): { price: Kpi | null; fx: 
 }
 
 /** 카운트업 소수 자리 — 값이 보이는 만큼(끝 0 제외 · 최대 max) · 정수면 0 (작업 0221 · formatCount 끝 글 = numberText 지금 글) */
+/** KPI 기간 "2026-10" → "10월" (모양이 다르면 그대로) */
+export const kpiPeriodText = (period: string): string => (period.length >= 7 ? `${Number(period.slice(5, 7))}월` : period);
+
 export function kpiDigits(value: number, max = 2): number {
   const frac = (Number(value.toFixed(max)).toString().split(".")[1] ?? "").length;
   return Math.min(max, frac);
