@@ -118,7 +118,8 @@ test.describe("통화 판정 줄 (작업 0298)", () => {
         expect(Math.abs(m.below - ok.below), `'${bad}' 아래 칸 위치`).toBeLessThanOrEqual(1);
         expect(m.overflow, `'${bad}' 가로 넘침`).toBeLessThanOrEqual(0);
       }
-      await expect(note).toContainText("실제 환전은 은행 · 환전소 수수료");
+      // 작업 0496: 변환기 메모는 "매매기준율 · 날짜 · 출처" 한 줄 — 송금 · 수수료 문장은 자주 묻는 질문에 있음
+      await expect(note).not.toContainText("수수료");
     });
   }
 });

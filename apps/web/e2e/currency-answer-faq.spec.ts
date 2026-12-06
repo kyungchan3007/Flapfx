@@ -63,7 +63,7 @@ test.describe("통화 상세 화면 (작업 0345 · 시안 5-new · 6-new)", () 
     await expect(faq.locator('[data-testid="faq-item"][open]')).toHaveCount(2);
     await expect(faq.locator('[data-testid="faq-item"]').nth(0)).toHaveAttribute("open", "");
     await expect(faq.locator('[data-testid="faq-item"]').nth(1)).toHaveAttribute("open", "");
-    const [f, src] = await Promise.all([faq.boundingBox(), page.getByText(/환율: 한국수출입은행/).first().boundingBox()]);
+    const [f, src] = await Promise.all([faq.boundingBox(), page.getByText(/예측 · 투자 조언 아님/).first().boundingBox()]);
     expect(f!.y, "질문 구간이 출처 줄 위").toBeLessThan(src!.y);
   });
 

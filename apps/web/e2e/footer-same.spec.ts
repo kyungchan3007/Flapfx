@@ -18,16 +18,17 @@ const PAGES: [string, string][] = [
   ["직구 계산", "/calc"],
   ["없는 주소", "/no-such-page-0286"],
 ];
-const NAME = "소개 · 판단 기준";
-// 작업 0299: 환율을 쓰는 다섯 페이지 바닥 띠의 환율 출처 문구(공용 상수 RATE_SOURCE_LABEL) — 수출입은행 값을 받지 못한 날은 Frankfurter 값을 씀
-const RATE_LABEL = "한국수출입은행 · Frankfurter(수출입은행 값을 받지 못한 날)";
+// 작업 0496: 링크 글을 줄임 — 자료 줄이 있는 다섯 곳은 "출처 전체 · 판단 기준" · 자료 줄이 없는 없는 주소 화면은 "판단 기준"(둘 다 /about)
+const NAME_FULL = "출처 전체 · 판단 기준";
+const NAME_SHORT = "판단 기준";
+const NAME = NAME_FULL;
 const RATE_PAGES: [string, string][] = [["홈", "/"], ["통화 상세", "/currencies/USD"], ["직구 계산", "/calc"], ["여행 물가", "/prices"], ["여행 타이밍", "/flights"]];
 
 /** 페이지 맨 아래 쪽에 있는 "소개 · 판단 기준" 링크(메뉴의 '소개' 와 구분) — 주소 · 모양 · 위치 */
 async function footerLink(page: Page, path: string) {
   await page.goto(path);
   await page.waitForLoadState("networkidle");
-  const links = page.getByRole("link", { name: NAME, exact: true });
+  const links = page.getByRole("link", { name: path.startsWith("/no-such") ? NAME_SHORT : NAME_FULL, exact: true });
   const n = await links.count();
   if (n === 0) return null;
   const link = links.last();
@@ -45,7 +46,7 @@ test.describe("바닥 띠 같은 형식 (작업 0286)", () => {
       const f = await footerLink(page, path);
       if (!f) { test.info().annotations.push({ type: "링크 없음", description: label }); expect(f, `${label} 바닥 띠 끝에 '${NAME}' 링크`).not.toBeNull(); continue; }
       expect(f.href, `${label} 링크 주소`).toBe("/about");
-      expect(f.text).toBe(NAME);
+      expect(f.text).toBe(label === "없는 주소" ? NAME_SHORT : NAME_FULL);
       expect(f.atBottom, `${label}: 링크가 페이지 맨 아래 쪽(바닥 띠)에 있음`).toBe(true);
       found[label] = f;
     }
@@ -57,53 +58,55 @@ test.describe("바닥 띠 같은 형식 (작업 0286)", () => {
     }
   });
 
-  test("여행 물가 바닥 띠에 지표 코드 없음 · 출처 '세계은행 물가 수준 · 한국수출입은행' / 통화 바닥 띠 '환율: 한국수출입은행 · Frankfurter(수출입은행 값을 받지 못한 날)'(작업 0299 · 옛 '(예비: Frankfurter)' 괄호는 없음)", async ({ page }) => {
+  test("여행 물가 바닥 띠에 지표 코드 없음 · '자료: 세계은행 · 수출입은행' / 통화 바닥 띠 '예측 · 투자 조언 아님 · 수출입은행'(작업 0496 · 전체 출처는 /about)", async ({ page }) => {
     await page.goto("/prices");
     await page.waitForLoadState("networkidle");
     const prices = await page.locator("body").innerText();
     expect(prices).not.toContain("PA.NUS");
     expect(prices).not.toContain("÷");
-    expect(prices).toContain(`자료: 세계은행 물가 수준 · ${RATE_LABEL}`);
+    expect(prices).toContain("자료: 세계은행 · 수출입은행");
     await page.goto("/currencies/USD");
     await page.waitForLoadState("networkidle");
     const cur = await page.locator("body").innerText();
     expect(cur).not.toContain("(예비: Frankfurter)");
-    expect(cur).toContain(`환율: ${RATE_LABEL}`);
+    expect(cur).toContain("예측 · 투자 조언 아님 · 수출입은행");
   });
 
-  test("소개 — 환율 항목에 예비 출처 · 여행 물가 항목에 지표 코드 · 바닥 띠 문장 그대로", async ({ page }) => {
+  test("소개 — 환율 항목에 예비 출처 · 여행 물가 항목에 지표 코드 · 자료 출처 카드 · 바닥 띠 문장", async ({ page }) => {
     await page.goto("/about");
     await page.waitForLoadState("networkidle");
     const cards = page.getByTestId("criteria-card");
-    await expect(cards.filter({ hasText: "환율" }).first()).toContainText("예비 출처(Frankfurter)");
+    await expect(cards.filter({ hasText: "환율" }).first()).toContainText("Frankfurter");
     const price = cards.filter({ hasText: "여행 물가" }).first();
     await expect(price).toContainText("PA.NUS.PRVT.PP");
     await expect(price).toContainText("PA.NUS.FCRF");
-    await expect(page.locator("body")).toContainText("모든 숫자의 출처는 각 화면 아래에 적습니다");
+    const sources = cards.filter({ hasText: "자료 출처" }).first();
+    for (const name of ["한국수출입은행", "세계은행", "통계청", "관세청", "한국은행", "Kenney"]) await expect(sources, name).toContainText(name);
+    await expect(page.locator("body")).toContainText("숫자의 출처는 화면 아래에");
   });
 
-  test("각 페이지의 출처 문장 자체는 그대로(여행 타이밍 · 직구 계산)", async ({ page }) => {
+  test("각 페이지의 출처 줄은 한 줄로 줄임(여행 타이밍 · 직구 계산) — 전체 목록은 /about", async ({ page }) => {
     await page.goto("/flights");
     await page.waitForLoadState("networkidle");
-    await expect(page.locator("body")).toContainText(`자료: 통계청 KOSIS 소비자물가지수(국제항공료 · 해외단체여행비, 매달 최근 24개월) · ${RATE_LABEL}`);
+    await expect(page.locator("body")).toContainText("자료: 통계청 · 수출입은행");
     await page.goto("/calc");
     await page.waitForLoadState("networkidle");
-    await expect(page.locator("body")).toContainText(`자료: 관세청 과세환율 · 한국은행 ECOS 수입물가지수 · ${RATE_LABEL} · 면세 한도 관세법 기준`);
+    await expect(page.locator("body")).toContainText("자료: 관세청 · 한국은행 · 수출입은행");
   });
 
-  test("환율을 쓰는 다섯 페이지(홈 · 통화 상세 · 직구 · 여행 물가 · 여행 타이밍) 바닥 띠에 같은 환율 출처 문구 · 소개 · 없는 주소 바닥 띠는 그대로(예비 출처 글 없음)", async ({ page }) => {
+  test("환율을 쓰는 다섯 페이지 바닥 띠에 '수출입은행' · 바닥 띠에는 Frankfurter 없음(/about 자료 출처 카드에 있음) · 소개 · 없는 주소 바닥 띠도 같음", async ({ page }) => {
     for (const [label, path] of RATE_PAGES) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
       const footer = await page.getByRole("contentinfo").last().innerText();
-      expect(footer, `${label} 바닥 띠에 환율 출처 문구`).toContain(RATE_LABEL);
-      expect((footer.match(/Frankfurter/g) ?? []).length, `${label} 바닥 띠에 Frankfurter 는 한 번`).toBe(1);
+      expect(footer, `${label} 바닥 띠에 수출입은행`).toContain("수출입은행");
+      expect(footer, `${label} 바닥 띠에 Frankfurter 없음`).not.toContain("Frankfurter");
     }
     for (const [label, path] of [["소개", "/about"], ["없는 주소", "/no-such-page-0299"]] as const) {
       await page.goto(path);
       await page.waitForLoadState("networkidle");
       const footer = await page.getByRole("contentinfo").last().innerText();
-      expect(footer, `${label} 바닥 띠는 그대로(환율 출처 문구 없음)`).not.toContain("Frankfurter");
+      expect(footer, `${label} 바닥 띠에 Frankfurter 없음`).not.toContain("Frankfurter");
     }
   });
 

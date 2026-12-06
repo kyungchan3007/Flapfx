@@ -1,5 +1,5 @@
 // 작업 0366 — 통화 상세 고칠 것 넷 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-//   1) 한 줄 답: "1파운드는 1,761.5원으로, 1년 평균 1,937.1원보다 9% 낮습니다." · 상자 높이 고정(넓은 화면 한 줄 · 휴대폰 두 줄 · 통화를 바꿔도 상자 · 1년 최저 · 최고 카드 위치 그대로 · 문장이 가장 긴 통화 포함) · 자주 묻는 질문 첫 답(작업 0438 결론 + 근거 목록)
+//   1) 한 줄 답: "1년 평균보다 9% 낮습니다." (작업 0496: 값 두 개는 위 큰 숫자에 있어 문장에서 뺌) · 상자 높이 고정(넓은 화면 한 줄 · 휴대폰 두 줄 · 통화를 바꿔도 상자 · 1년 최저 · 최고 카드 위치 그대로 · 문장이 가장 긴 통화 포함) · 자주 묻는 질문 첫 답(작업 0438 결론 + 근거 목록)
 //   2) 사이드바에서 몇 번을 골라도 버튼 국기는 마지막 통화 하나 · 아래 줄 "고른 통화 · …"
 //   3) 칩 · 검색으로 바꿔도 같은 규칙 · 새로 고치면 기본 넷
 //   4) 넓은 화면: 열 때 날아간 국기가 사이드바 목록의 보이는 범위 안 줄에 앉음(사이드바 밖으로 빠지지 않음) · 보이지 않으면 날지 않음 · 닫을 때도 보이는 줄에서만 버튼으로 돌아감
@@ -31,12 +31,12 @@ const answerOf = (h: string): string | null => {
   const ps = [...block.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim());
   return ps[1] ?? null;
 };
-const LINE = /^\d*[^\s\d]+(은|는) [\d,.]+원으로, 1년 평균 [\d,.]+원(보다 \d+% (낮|높)습니다|과 거의 같습니다)\.$/;
+const LINE = /^1년 평균(보다 \d+% (낮|높)습니다|과 거의 같습니다)\.$/; // 작업 0496: 오늘 값 · 1년 평균 값을 문장에서 뺌(값은 위 큰 숫자에)
 const NO_RECORD = /^\d*[^\s\d]+(은|는) [\d,.]+원입니다\.$/; // 1년 기록을 못 받은 통화(지어내지 않음)
 
 // ─────────────────────────────── 1) 한 줄 답
 test.describe("한 줄 답 문장 (작업 0366 · 1)", () => {
-  test("정적 HTML — 모든 통화가 \"오늘 값 · 1년 평균 값 · %\" 한 문장 · 1년 최저 · 괄호 · 차이 글자 없음 · 낮음/높음이 숫자와 맞음", async ({ page }) => {
+  test("정적 HTML — 모든 통화가 \"1년 평균보다 N% 낮습니다.\" 한 문장(작업 0496 · 값은 위 큰 숫자) · 1년 최저 · 괄호 · 차이 글자 없음", async ({ page }) => {
     await page.goto("/currencies/USD");
     const codes = await listCodes(page);
     expect(codes.length).toBeGreaterThan(3);
@@ -45,11 +45,6 @@ test.describe("한 줄 답 문장 (작업 0366 · 1)", () => {
       if (t === null) continue; // 오늘 값이 없으면 상자가 없음
       expect(t, `${code} 문장`).not.toMatch(/1년 최저|[()]|차이|낮고|높고/);
       expect(LINE.test(t) || NO_RECORD.test(t), `${code}: ${t}`).toBe(true);
-      const nums = (t.match(/[\d,]+(?:\.\d+)?(?=원)/g) ?? []).map((n) => Number(n.replace(/,/g, "")));
-      if (nums.length === 2) {
-        if (/낮습니다/.test(t)) expect(nums[0], `${code} 낮음: ${t}`).toBeLessThan(nums[1]);
-        if (/높습니다/.test(t)) expect(nums[0], `${code} 높음: ${t}`).toBeGreaterThan(nums[1]);
-      }
     }
   });
 
@@ -218,7 +213,7 @@ test.describe("버튼 국기는 마지막으로 고른 통화 하나 (작업 036
     await page.reload();
     await quiet(page);
     expect(await flags(page), "새로 고침 뒤").toEqual(first);
-    await expect(tid(page, "currency-more-sub")).toContainText("개 통화 오늘 환율을 한눈에");
+    await expect(tid(page, "currency-more-sub")).toHaveText(/^\d+개 통화$/);
   });
 });
 

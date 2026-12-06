@@ -91,7 +91,7 @@ test.describe("탭 줄 (작업 0360)", () => {
     expect(tabs[0].text).toContain("기본");
     expect(tabs.map((t) => t.sel)).toEqual(["true", "false", "false", "false"]);
     for (const t of tabs) expect(t.role).toBe("tab");
-    await expect(tid(page, "route-note")).toContainText("지금 정책");
+    await expect(tid(page, "route-note")).toHaveText("구간마다 물가 낮은 두 나라 + 한국");
   });
 
   test("한국은 늘 기준역 — 탭마다 정거장에 한국(KR · 값 100)이 있고 값 오름차순", async ({ page }) => {
@@ -106,7 +106,7 @@ test.describe("탭 줄 (작업 0360)", () => {
     }
   });
 
-  test("기본(물가 차이 큰 곳) = 지금 정책: 아래 세 칸 목록 구간마다 맨 위 두 나라 + 한국", async ({ page }) => {
+  test("기본(물가 차이 큰 곳) = 구간마다 물가 낮은 두 나라 + 한국: 아래 세 칸 목록 구간마다 맨 위 두 나라 + 한국", async ({ page }) => {
     const names = await tid(page, "price-bands").locator("section").evaluateAll((secs) => secs.flatMap((s) => Array.from(s.querySelectorAll("li")).slice(0, 2).map((li) => (li as HTMLElement).innerText.split("\n")[0].trim())));
     const s = await stops(page);
     expect(s.filter((x) => x.country !== "KR").map((x) => x.name).sort()).toEqual([...names].sort());
@@ -235,7 +235,7 @@ test.describe("서버 첫 그림은 기본 노선 (작업 0360)", () => {
     expect(sel).toHaveLength(1);
     expect(sel[0]).toContain('data-tab="spread"');
     expect(html).not.toContain('data-mine="true"');
-    expect(html).toMatch(/한국보다 물가가 \d+% 낮습니다/);
+    expect(html).toMatch(/한국보다 \d+% 저렴합니다/);
     const stopTag = compact(page) ? "route-row-item" : "route-stop";
     const serverStops = [...html.matchAll(new RegExp(`<[^>]*data-testid="${stopTag}"[^>]*>`, "g"))].map((m) => /data-country="([A-Z]+)"/.exec(m[0])?.[1] ?? "");
     expect(serverStops.length).toBeGreaterThanOrEqual(3);

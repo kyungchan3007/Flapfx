@@ -33,9 +33,10 @@ test.describe("/calc 파랑 머리 (작업 0221 사용자 결정)", () => {
     const h1Color = await h1.evaluate((e) => getComputedStyle(e).color);
     expect(h1Color).toBe("rgb(244, 249, 248)");
     expect(await h1.locator("span").first().evaluate((e) => getComputedStyle(e).color)).toBe("rgb(247, 197, 72)");
-    const desc = page.getByText("물건 값을 넣으면 면세 한도 안인지");
+    // 작업 0496: 머리 설명 문장은 뺌 — 라벨만 파랑 면 위 대비를 봄
+    await expect(page.getByText("물건 값을 넣으면 면세 한도 안인지 바로 알려 드립니다")).toHaveCount(0);
     const label = page.locator("section[aria-labelledby=calc-title] p").first();
-    for (const [name, loc] of [["설명", desc], ["라벨", label]] as const) {
+    for (const [name, loc] of [["라벨", label]] as const) {
       const c = await loc.evaluate((e) => getComputedStyle(e).color);
       expect(contrast(c, BLUE), name).toBeGreaterThanOrEqual(4.5);
     }
