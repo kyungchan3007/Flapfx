@@ -108,4 +108,4 @@ export const barWidthPct = (text: string, vmin: number, vmax: number): number =>
 export const monthLabel = (month: number, text: string): string => `${month}월 지수 ${text}`;
 
 /** 설명 한 줄 — 실제 요금이 아닌 지수 · 받은 기간 같은 달 평균 */
-export const windowNote = (range: string | null): string => `실제 요금이 아닌 지수 · ${range ? `${range} ` : ""}같은 달 평균`;
+export const windowNote = (range: string | null): string => `지수 · ${range ? `${range} ` : "같은 달 "}평균`;
