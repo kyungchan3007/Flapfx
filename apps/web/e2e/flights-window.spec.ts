@@ -2,13 +2,13 @@
 //   기준: 스크린샷 .tmp/lead-motion-1119/02-flights-1.png · 참고 구현 .tmp/motion-pages/m-flights.js · 원본 시안 .tmp/motion-1119/window2/index.html
 //   위치: hero(flights-hero) 바로 아래 새 구역 — hero.nextElementSibling = [data-testid="window-section"] · 그 다음이 작업 0234 의 항공권 출발일 달력(airfare-section) · 그 아래가 기존 flights-back · 날개 그림 없음
 //   DOM 계약
-//     window-section 안: 작은 제목 "창밖으로 보는 12달" · h2 "계절이 바뀌는 동안 항공료 지수도 오르내립니다" · 글 "1월부터 12월까지 같은 달의 국제항공료 지수를 창밖 계절과 함께 봅니다."
+//     window-section 안: 작은 제목 "창밖으로 보는 12달" · h2 "달마다 항공료 지수"(작업 0496 · 설명 글은 뺌)
 //     창 [data-testid="window-view"] role="img" aria-label="비행기 창밖 풍경. N월, 계절 · 한마디" · data-state="closed|opening|open" (서버 그림 · JS 꺼짐 · 움직임 줄이기는 처음부터 open 이어도 됨)
 //       덮개 [data-testid="window-shade"] — 창 안을 덮는 층 · 열릴 때 transform 으로 위로 올라감 (덮은 비율 = 덮개 상자와 창 상자가 겹친 세로 길이 ÷ 창 높이 · 닫힘 1 → 열림 0 · 투명도로 가리는 방식 아님)
 //         서버가 그린 첫 그림부터 닫힘(CSS @media (scripting: enabled) and (prefers-reduced-motion: no-preference) 안에서만 · JS 꺼짐 · 움직임 줄이기는 열린 모양)
 //     오른쪽(휴대폰은 아래): 글자판 [data-testid="window-flap"] 글 "11월"(aria-hidden · 한 자리 달은 "1월") · [data-testid="window-season"] "가을" + 작은 글 "늦가을 · 건초" · [data-testid="window-tag"] ("N월 가장 쌈" · "N월 가장 비쌈" · 그 밖 달은 글 없음)
 //       라벨 "이 달의 국제항공료 지수" · "국제항공료 지수 · 같은 달 평균" · 큰 숫자 [data-testid="window-value"] data-final="119.8" (소수 한 자리 · 달이 바뀌면 약 0.4초 카운트업 뒤 data-final 과 같은 글) · "2020년 = 100" · 비교 글 [data-testid="window-cmp"]
-//       달 고르기 [data-testid="window-band"] role="group" aria-label="달 고르기" 안에 [data-testid="window-month"] 버튼(값이 있는 달마다) data-month=1~12 data-value="119.8" aria-pressed aria-label="N월 · 지수 119.8" · [data-testid="window-replay"] 버튼 "↻ 다시 보기" · [data-testid="window-note"] 설명 글
+//       달 고르기 [data-testid="window-band"] role="group" aria-label="달 고르기" 안에 [data-testid="window-month"] 버튼(값이 있는 달마다) data-month=1~12 data-value="119.8" aria-pressed 이름 = 내용("N월 [가장 저렴한 달] 119.8 지수" · aria-label 없음) · [data-testid="window-replay"] 버튼 "↻ 다시 보기" · [data-testid="window-note"] 설명 글
 //   값: 홈 12달 막대와 같은 계산(같은 달 평균) — 가장 싼 달 · 가장 비싼 달 · 높낮이 순서가 홈과 같음 (단위 테스트가 값 · 문구를 확인: lib/window-months.test.ts)
 //   움직임: 처음부터 닫힌 채 시작 → 화면에 보이면 바로(0.6초 안) 올라감 · 닫히는 모습은 보이면 안 됨(다른 페이지에서 클라이언트 이동으로 와도) · '다시 보기'를 누를 때만 닫혔다 열림 → 1월부터 12월까지 지나 가장 싼 달에서 멈춤
 //   자료 없음(지수를 못 받음)이면 구역이 없음 · 건너뜀(자료 조건) — 구현이 없어서 건너뛰지 않음(hero 의 flights-ticket 은 지금 화면에도 있음)
@@ -70,12 +70,11 @@ test.describe("여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · �
     const back = await page.evaluate(() => { const a = document.querySelector('[data-testid="airfare-section"]'); return a?.nextElementSibling?.getAttribute("data-testid") ?? null; });
     expect(back, "달력 바로 아래는 기존 표 뒤 구간(flights-back)").toBe("flights-back");
     const sec = tid(page, "window-section");
-    for (const t of ["창밖으로 보는 12달", "계절이 바뀌는 동안 항공료 지수도 오르내립니다", "1월부터 12월까지 같은 달의 국제항공료 지수를 창밖 계절과 함께 봅니다.", "이 달의 국제항공료 지수", "국제항공료 지수 · 같은 달 평균", "2020년 = 100", "↻ 다시 보기"]) await expect(sec, t).toContainText(t);
-    await expect(sec.getByRole("heading", { level: 2 })).toHaveText("계절이 바뀌는 동안 항공료 지수도 오르내립니다");
+    for (const t of ["창밖으로 보는 12달", "달마다 항공료 지수", "이 달의 국제항공료 지수", "국제항공료 지수 · 같은 달 평균", "2020년 = 100", "↻ 다시 보기"]) await expect(sec, t).toContainText(t);
+    await expect(sec.getByRole("heading", { level: 2 })).toHaveText("달마다 항공료 지수");
     await expect(tid(page, "window-band")).toHaveAttribute("role", "group");
     await expect(tid(page, "window-band")).toHaveAttribute("aria-label", "달 고르기");
-    await expect(tid(page, "window-note")).toContainText("통계청 국제항공료 지수 같은 달 평균");
-    await expect(tid(page, "window-note")).toContainText("실제 요금이 아니며");
+    await expect(tid(page, "window-note")).toContainText(/^지수 · .*평균$/); // 작업 0496: 한 줄 "지수 · 2024-12 ~ 2026-10 평균"
     await expect(tid(page, "window-replay")).toHaveText("↻ 다시 보기");
     // 날개 그림 없음 (사용자가 뺌)
     expect(await sec.evaluate((el) => ({ txt: /날개|wing/i.test(el.textContent ?? ""), el: el.querySelectorAll('[data-testid*="wing"], [aria-label*="날개"], [alt*="날개"], [class*="wing"]').length }))).toEqual({ txt: false, el: 0 });
@@ -92,7 +91,11 @@ test.describe("여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · �
     const { low, high } = extremes(ms);
     await page.goto("/");
     test.skip((await tid(page, "year-bar").count()) === 0, "홈 12달 막대 없음");
-    const home = await tid(page, "year-bar").evaluateAll((els) => els.map((e) => ({ m: Number(e.getAttribute("data-month")), tone: e.getAttribute("data-tone"), h: (e.querySelector("rect") ?? e).getBoundingClientRect().height })));
+    // 작업 0493: 휴대폰은 가로 막대 — 높이 대신 채움 폭(h)으로 높낮이를 비교
+    const phone = (page.viewportSize()?.width ?? 0) < 640;
+    const home = phone
+      ? await tid(page, "year-hrow").evaluateAll((els) => els.map((e) => ({ m: Number(e.getAttribute("data-month")), tone: e.getAttribute("data-tone"), h: e.querySelector('[data-testid="year-hfill"]')!.getBoundingClientRect().width })))
+      : await tid(page, "year-bar").evaluateAll((els) => els.map((e) => ({ m: Number(e.getAttribute("data-month")), tone: e.getAttribute("data-tone"), h: (e.querySelector("rect") ?? e).getBoundingClientRect().height })));
     const withData = home.filter((b) => b.tone !== "none");
     expect(ms.map((x) => x.m), "값이 있는 달이 홈과 같음").toEqual(withData.map((b) => b.m));
     expect(home.find((b) => b.tone === "low")?.m, "가장 싼 달 = 홈 노랑 막대").toBe(low);
@@ -135,7 +138,9 @@ test.describe("여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · �
       const pressed = await tid(page, "window-month").evaluateAll((els) => els.filter((e) => e.getAttribute("aria-pressed") === "true").map((e) => Number(e.getAttribute("data-month"))));
       expect(pressed, `${m}월 눌림 표시`).toEqual([m]);
       await expect(tid(page, "window-view")).toHaveAttribute("aria-label", `비행기 창밖 풍경. ${m}월, ${season} · ${desc}`);
-      await expect(tid(page, "window-month").and(page.locator(`[data-month="${m}"]`))).toHaveAttribute("aria-label", `${m}월 · 지수 ${v}`);
+      const mbtn = tid(page, "window-month").and(page.locator(`[data-month="${m}"]`));
+      const tagShown = tag !== "" && (await mbtn.locator(".wm-tag").isVisible()); // 꼬리표는 휴대폰 가로 막대에서만 보임 · 안 보이면 이름에도 없음
+      await expect(mbtn).toHaveAccessibleName(`${m}월 ${tagShown ? `${tag} ` : ""}${v} 지수`); // 작업 0498: aria-label 없이 버튼 내용이 이름 · 보이는 글 순서 그대로 + 끝에 "지수"
     }
   });
 

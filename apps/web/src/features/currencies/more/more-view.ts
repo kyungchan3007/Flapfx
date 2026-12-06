@@ -8,7 +8,7 @@ import type { ListItem } from "../browse/list";
 export const MORE_TITLE = "다른 나라 통화 보기";
 export const SIDE_TITLE = "다른 나라 통화";
 export const SIDE_HINT = "90일 최고보다 많이 내린 순서 · 누르면 그 통화로 바뀝니다";
-export const moreSubText = (count: number): string => `${count}개 통화 오늘 환율을 한눈에`;
+export const moreSubText = (count: number): string => `${count}개 통화`;
 export const pickedSubText = (p: { name: string; unit: number; rate: string }): string => `고른 통화 · ${p.name} ${p.unit} ${p.rate}`;
 
 /** 버튼에 겹쳐 보이는 기본 국기 수 */

@@ -3,8 +3,9 @@
 // 통화 검색 상태 — 입력 · 열림 · 활성 줄 · 키보드 (WAI-ARIA 콤보박스 · 계산은 @hav/shared/currency-search) (작업 0192)
 import { type CurrencyHit, searchCurrencies } from "@hav/shared/currency-search";
 import { useRouter } from "next/navigation";
-import { type ChangeEvent, type KeyboardEvent, useId, useState } from "react";
+import { type ChangeEvent, type KeyboardEvent, useId, useRef, useState } from "react";
 import { SEARCH_LIMIT } from "./search-view";
+import { useListMax, useSearchStuck } from "./use-search-stuck";
 
 export function useCurrencySearch(codes: string[]) {
   const router = useRouter();
@@ -17,6 +18,10 @@ export function useCurrencySearch(codes: string[]) {
   const empty = open && query.trim() !== "" && hits.length === 0;
   const listId = `${uid}-list`;
   const optionId = (i: number) => `${uid}-opt-${i}`;
+
+  const bar = useRef<HTMLDivElement>(null);
+  const stuck = useSearchStuck(bar);
+  const listRef = useListMax(expanded);
 
   const close = () => {
     setOpen(false);
@@ -53,6 +58,9 @@ export function useCurrencySearch(codes: string[]) {
   };
 
   return {
+    bar,
+    listRef,
+    stuck,
     query,
     hits,
     expanded,

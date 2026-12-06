@@ -1,5 +1,5 @@
 // 작업 0176 — 큰 제목 · 큰 숫자 글꼴 Pretendard 800 (소스 검사) (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-// 사용자 "귀엽긴 한데 너무 뚱뚱해서 보기 힘들다 … A안 Pretendard 800" — --font-display 를 Gasoek One → Pretendard 굵기 800 · 자간 -0.03em · 자체 호스팅(외부 글꼴 요청 없음) · 본문 IBM Plex · 색 · 배치 · 숫자 강조는 그대로
+// 사용자 결정: 읽기 어려운 두꺼운 글꼴 대신 A안 Pretendard 800 — --font-display 를 Gasoek One → Pretendard 굵기 800 · 자간 -0.03em · 자체 호스팅(외부 글꼴 요청 없음) · 본문 IBM Plex · 색 · 배치 · 숫자 강조는 그대로
 //
 // builder 가 할 것 (prd R1~R6 · sdd)
 //   글꼴 파일: pretendard 패키지(node_modules/pretendard/dist/web/static/woff2-dynamic-subset)의 Pretendard-ExtraBold.subset.{0..91}.woff2 92개를 apps/web/public/fonts/pretendard/ 에 같은 이름으로 복사 (패키지와 같은 내용 · 합계 약 1.3MB)

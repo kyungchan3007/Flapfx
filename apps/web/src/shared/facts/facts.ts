@@ -1,7 +1,7 @@
 // 오늘 숫자 칸의 값 (작업 0393 · 0396) — 첫 페이지와 나라 물가 머리가 같이 씀 · 순수 함수 · React 없음
 //   값은 페이지가 이미 받은 환율 · 신호 · 물가 수준에서만 · 받지 못한 값은 null (화면은 "-" 또는 안내 · 지어내지 않음)
 import { currencyName } from "@hav/shared/currency";
-import { fxGiven } from "@hav/shared/fx-schedule";
+import { fxGiven } from "@/shared/rate/fx-schedule";
 import { numberText } from "@hav/shared/format";
 import type { PriceLevels } from "@hav/shared/prices";
 import { TRAVEL_COUNTRIES } from "@hav/shared/travel";
@@ -39,7 +39,7 @@ export type Facts = {
   priceText: string | null;
   /** 90일 위치 막대(0~100) */
   position: number | null;
-  /** "오늘은 90일 중 보통 (64%의 날보다 낮음)" */
+  /** "90일 중 보통" */
   positionText: string | null;
   /** 90일 중간값 "9.20원" */
   medianText: string | null;
@@ -69,7 +69,7 @@ export function factsOf(i: { country: string; title: string; rates: FactRate[]; 
     tenKUnit: currency && per !== null ? unitName(currency) : null,
     priceText: !lv || gap === null ? null : gap === 0 ? "비슷" : `${gap}% ${lv.relative > 1 ? "높음" : "낮음"}`,
     position: below,
-    positionText: below === null ? null : `오늘은 ${windowDays}일 중 ${band} (${below}%의 날보다 낮음)`,
+    positionText: below === null ? null : `${windowDays}일 중 ${band}`,
     medianText: median === null || median === undefined || !Number.isFinite(median) ? null : `${fixed(median)}원`,
     fxNote: currency === null ? null : !given ? `${name} 환율은 아직 제공되지 않습니다` : per === null ? "오늘 환율을 아직 받지 못했습니다" : null,
   };

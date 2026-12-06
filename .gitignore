@@ -34,9 +34,29 @@ playwright-report/
 
 # OpenRig 팀 설정 — 템플릿(rig.template.yaml)에서 만든 실제 경로 파일
 rigs/*/rig.yaml
+# render.sh 가 만든 agent spec(PC 경로) · 자리를 띄울 때 OpenRig 가 복사하는 서브에이전트 (작업 0488)
+rigs/*/agents/*/agent.yaml
+.claude/agents/
 
 # OpenRig 실행 시 생기는 이 PC 전용 파일
 CLAUDE.local.md
 .mcp.json
 .openrig/
 .claude/plugins/
+
+# 작업 요청 기록 (작업 0482) — 로컬 개발용 · git 에 올리지 않음 (빈 틀 둘만 예외)
+.agents/specs/*/request.md
+!.agents/specs/_template/request.md
+!.agents/specs/_template-full/request.md
+
+# 로컬 전용 (작업 0482) — 개발할 때만 쓰는 파일
+/HANDOFF.md
+/.agents/orchestration/TASKS.md
+.agents/specs/**/*.png
+.agents/specs/**/*.html
+.agents/specs/**/*.webp
+.agents/specs/**/*.txt
+.agents/specs/**/mockup/**
+!.agents/specs/**/mockup/**/
+!.agents/specs/**/mockup/**/*.md
+.claude/launch.json

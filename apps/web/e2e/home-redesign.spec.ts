@@ -64,6 +64,29 @@ test.describe("새 홈 — 12달 막대 (작업 0217)", () => {
   test("12개 · 가장 비싼 달 빨강 · 가장 싼 달 노랑 · 나머지 연한 파랑 · 막대 위 글 · 자세히 링크", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" }); // 막대가 자라는 중이면 높이가 달라 보임 (그래프 2D) — 움직임 줄이기는 처음부터 최종 모양
     await page.goto("/");
+    if ((page.viewportSize()?.width ?? 0) < 640) {
+      // 작업 0493: 휴대폰은 가로 막대 12줄 — 세로 막대 svg 는 숨김 · 폭(채움)이 가장 긴 줄 = 가장 비싼 달 · 가장 짧은 줄 = 가장 저렴한 달
+      const rows = tid(page, "year-hrow");
+      await expect(rows).toHaveCount(12);
+      const tones = await rows.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.tone));
+      expect(tones.filter((t) => t === "high")).toHaveLength(1);
+      expect(tones.filter((t) => t === "low")).toHaveLength(1);
+      const hiI = tones.indexOf("high");
+      const loI = tones.indexOf("low");
+      const widths = await tid(page, "year-hfill").evaluateAll((els) => els.map((e) => e.getBoundingClientRect().width));
+      expect(widths[hiI]).toBe(Math.max(...widths));
+      expect(widths[loI]).toBe(Math.min(...widths));
+      await expect(tid(page, "year-hbars")).toContainText("가장 비싼 달");
+      await expect(tid(page, "year-hbars")).toContainText("가장 저렴한 달");
+      // 작업 0496: 구간 제목은 "N월이 가장 저렴합니다" 한 줄 (가장 비싼 달 이름은 제목에서 뺌 · 말풍선에 '가장 비싼 달')
+      await expect(page.locator("#year-title")).toContainText(`${loI + 1}월이 가장 저렴합니다`);
+      const phoneLink = tid(page, "year-link");
+      await expect(phoneLink).toHaveAttribute("href", "/flights");
+      await expect(phoneLink).toContainText("항공료 그래프 자세히");
+      await expect(page.locator("main")).toContainText("실제 요금이 아닌 지수");
+      await expect(tid(page, "plane-route")).toHaveCount(0);
+      return;
+    }
     const bars = tid(page, "year-bar");
     await expect(bars).toHaveCount(12);
     const tones = await bars.evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.tone));
@@ -79,13 +102,12 @@ test.describe("새 홈 — 12달 막대 (작업 0217)", () => {
     await expect(tid(page, "year-bars")).toHaveAttribute("role", "img");
     // 작업 0276: 말풍선은 달 이름 없이 '가장 비싼 달' · '가장 저렴한 달' · 달 이름은 구간 제목 '가장 저렴한 달은 11월, 가장 비싼 달은 5월' 과 눈금에 있음
     await expect(tid(page, "year-bars")).toContainText("가장 비싼 달");
-    await expect(page.locator("#year-title")).toContainText(`가장 비싼 달은 ${hiI + 1}월`);
     await expect(tid(page, "year-bars")).toContainText("가장 저렴한 달");
-    await expect(page.locator("#year-title")).toContainText(`가장 저렴한 달은 ${loI + 1}월`);
+    await expect(page.locator("#year-title")).toContainText(`${loI + 1}월이 가장 저렴합니다`); // 작업 0496
     const link = tid(page, "year-link");
     await expect(link).toHaveAttribute("href", "/flights");
     await expect(link).toContainText("항공료 그래프 자세히");
-    await expect(page.locator("main")).toContainText("지수는 값이 클수록 항공료가 비싸다는 뜻이며");
+    await expect(page.locator("main")).toContainText("실제 요금이 아닌 지수");
     // 3D 비행 경로는 홈에서 뺌
     await expect(tid(page, "plane-route")).toHaveCount(0);
   });

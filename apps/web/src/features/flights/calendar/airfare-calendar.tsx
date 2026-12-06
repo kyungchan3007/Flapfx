@@ -5,11 +5,11 @@
 //   글 · 칸 · 속성은 React · 움직임은 lib/airfare-motion.ts (고른 날 표시 · 비행기 · 띠 흘러가기 · 글자판 굴러가기)
 //   받지 못한 도시는 칩을 뺌 · 자료가 하나도 없으면 "아직 받지 못했습니다" (숫자를 지어내지 않음 · AGENTS.md 7)
 import type { AirfareCalendar } from "@hav/shared/airfare";
-import { formatDay, receivedNote } from "@hav/shared/airfare-domain";
+import { formatDay, receivedNote } from "@/shared/airfare/airfare";
 import type { ReactNode } from "react";
 import { CityChips } from "./city-chips";
 import { useAirfareCalendar, type AirfareItem } from "./use-airfare-calendar";
-import { LEGEND, calendarItems, chipProps, dotDay, headParts, legendSamples, manWon, noBreakParts, subline, topDays, won } from "./airfare-view";
+import { LEGEND, calendarItems, chipProps, dotDay, headParts, headSmall, legendSamples, manWon, noBreakParts, subline, sublineShort, topDays, won } from "./airfare-view";
 import "./airfare-calendar.css";
 
 const PLANE = (
@@ -58,12 +58,12 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
 
   return (
     <div ref={rootRef}>
-      <p data-testid="airfare-lede" className="af-lede">인천 출발 기준으로, 출발일마다 그날 떠나 1주 뒤 돌아오는 왕복 최저가입니다. 날짜를 고를 필요 없이 가장 저렴한 날을 바로 봅니다.</p>
+      <p data-testid="airfare-lede" className="af-lede">인천 출발 · 1주 왕복 최저가</p>
       <CityChips {...chipProps(items)} selected={airport} onChoose={chooseCity} />
       <div className="af-card">
         <div data-testid="airfare-pass" className="af-pass">
           <div className="main">
-            <span data-testid="airfare-tag" className="tag">{isBest ? "가장 저렴한 출발" : "고른 출발"}</span>
+            <span data-testid="airfare-tag" className="tag whitespace-nowrap">{isBest ? "가장 저렴한 출발" : "고른 출발"}</span>
             <div className="route">
               <span className="code">ICN<small>인천</small></span>
               <span className="fly" aria-hidden="true">{PLANE}</span>
@@ -77,20 +77,25 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
             </div>
           </div>
           <div className="stub">
-            <span className="lab">1주 왕복 최저가</span>
+            <span className="lab">1주 왕복</span>
             <div data-testid="airfare-board" className="af-board" aria-hidden="true" data-final={picked.day.price} />
             <span data-testid="airfare-price-sr" className="sr-only" aria-live="polite">{`${won(picked.day.price)} · ${formatDay(picked.day.depart)} 출발 1주 왕복`}</span>
           </div>
         </div>
         <div className="af-top">
-          <p data-testid="airfare-head" className="af-head">
+          <p data-testid="airfare-head" className="af-head af-w">
             {headStart}
             <em>{headDate}</em>
             {headEnd}
           </p>
+          <p data-testid="airfare-head-m" className="af-head af-m">
+            <small>{headSmall(city.city)}</small>
+            <em>{headDate}</em>
+          </p>
           <div className="af-stage">
             <div className="af-bar">
-              <span data-testid="airfare-range" className="af-range">{range.text}</span>
+              <span data-testid="airfare-range" className="af-range af-w">{range.text}</span>
+              <span data-testid="airfare-range-m" className="af-range af-m">{range.short}</span>
               <span className="af-nav">
                 <button type="button" data-testid="airfare-prev" aria-label="앞 날짜 보기" disabled={range.atStart} onClick={() => page(-1)}>‹</button>
                 <button type="button" data-testid="airfare-next" aria-label="뒤 날짜 보기" disabled={range.atEnd} onClick={() => page(1)}>›</button>
@@ -133,8 +138,9 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
                       onClick={() => chooseDay(c.index)}
                     >
                       <span data-testid="airfare-day-wd" className="wd">{c.weekday}</span>{" "}
-                      <span data-testid="airfare-day-dt" className="dt">{c.dateNumber}</span>{" "}
+                      <span data-testid="airfare-day-dt" className="dt" data-mo={c.month ?? undefined}>{c.dateNumber}</span>{" "}
                       <span data-testid="airfare-day-pr" className="pr">{manWon(c.day.price)}</span>
+                      <span className="bar" aria-hidden="true"><i style={{ width: `${c.bar}%` }} /></span>
                     </button>
                   ))}
                 </div>
@@ -148,13 +154,15 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
                     <span data-testid="airfare-sample" data-kind={l.kind} className="af-sample" aria-hidden="true">
                       {samples[l.kind]}
                     </span>
-                    {l.name}
+                    <span className="af-w">{l.name}</span>
+                    <span className="af-m">{l.short}</span>
                   </li>
                 ))}
               </ul>
-              <p>가격은 만 원 단위 · 날짜를 누르면 탑승권이 바뀝니다</p>
+              <p className="af-w">가격은 만 원 단위 · 날짜를 누르면 탑승권이 바뀝니다</p>
             </div>
-            <p data-testid="airfare-sub" className="af-sub">{noBreak(subline(view, sel))}</p>
+            <p data-testid="airfare-sub" className="af-sub af-w">{noBreak(subline(view, sel))}</p>
+            <p data-testid="airfare-sub-m" className="af-sub af-m">{sublineShort(view, sel)}</p>
           </div>
         </div>
         <div className="af-side">

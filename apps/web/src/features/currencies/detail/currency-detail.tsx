@@ -7,8 +7,9 @@ import type { FxHistory, FxRate } from "@hav/shared/fx";
 import type { PriceLevels } from "@hav/shared/prices";
 import type { CurrencySignal } from "@hav/shared/signal";
 import { countriesOf } from "@hav/shared/travel";
+import { currencyPricesPath } from "@/shared/prices/currency-path";
 import { pinBasis } from "@/shared/signal/signal-pin-text";
-import { emptyProps, fxGiven } from "@hav/shared/fx-schedule";
+import { emptyProps, fxGiven } from "@/shared/rate/fx-schedule";
 import { DataEmpty } from "@hav/ui/feedback/data-empty";
 import { FreshnessNote } from "@/shared/rate/freshness-note";
 import { BigRateNumber } from "./header/big-rate-number";
@@ -82,7 +83,7 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null }: D
             <div data-testid="currency-answer" className="mt-5 border-l-4 border-sun pl-4">
               <p className="text-small text-fg-2">{faq.answer.label}</p>
               {/* 상자 높이 고정(작업 0366): 넓은 화면(lg) 한 줄 · 그보다 좁으면 두 줄 높이를 미리 잡음 — 통화를 바꿔도 상자 · 아래 카드가 움직이지 않음 */}
-              <p className="mt-1 min-h-[2lh] text-[1.0625rem] leading-normal font-bold text-fg sm:text-[1.125rem] lg:min-h-[1lh]">{faq.answer.text}</p>
+              <p className="mt-1 min-h-[1lh] text-[1.0625rem] leading-normal font-bold text-fg sm:text-[1.125rem] lg:min-h-[1lh]">{faq.answer.text}</p>
             </div>
           )}
 
@@ -109,7 +110,7 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null }: D
       {/* 링크가 없는 통화도 안 보이는 같은 링크로 자리를 잡아 아래 구간 간격이 같음 (작업 0292) */}
       <p className="mt-8">
         {countriesOf(code).length > 0 ? (
-          <a href={`/prices?currency=${code}`} className={MORE_LINK}>
+          <a href={currencyPricesPath(code)} className={MORE_LINK}>
             이 통화 쓰는 나라 물가 보기 ›
           </a>
         ) : (
@@ -125,7 +126,6 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null }: D
           <h2 id="currency-faq-t" className="font-display text-[1.75rem] leading-tight font-extrabold tracking-display text-fg sm:text-[2.25rem]">
             {name}, 자주 묻는 질문
           </h2>
-          <p className="mt-2 text-small text-fg-2">숫자는 {rate.date} 매매기준율(한국수출입은행) 기준입니다.</p>
           <FaqList items={faq.items} linkText="나라 물가 자세히 보기" track="faq_open_currency" />
         </section>
       )}

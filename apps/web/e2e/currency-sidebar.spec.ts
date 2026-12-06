@@ -1,11 +1,11 @@
 // 작업 0356 — 통화 상세 "다른 나라 통화 보기" 버튼 + 오른쪽 사이드바(휴대폰은 아래 시트) (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-// 원문: 모션 A(버튼이 늘어나 사이드바) + 스크롤 1(열린 동안 뒤 화면 잠금) — 움직임의 모양(0.7초 · 곡선 · 국기 날아감)은 @design 이라 여기서 보지 않음
+// 요구: 모션 A(버튼이 늘어나 사이드바) + 스크롤 1(열린 동안 뒤 화면 잠금) — 움직임의 모양(0.7초 · 곡선 · 국기 날아감)은 @design 이라 여기서 보지 않음
 //
 // builder 가 다는 표시 (data-testid) — 통화 상세(/currencies/CODE)
 //   converter-card         "실제로 바꿀 때" 바깥 카드(버튼 양끝 · 둥글기의 기준 · 안쪽 흰 면 converter 가 아님)
 //   currency-more          열기 버튼 · button · aria-expanded · 글 안에 제목 "다른 나라 통화 보기" · 아래 줄 · 국기 · 끝 ›
 //                          (자바스크립트가 없으면 a[href="/currencies"] 링크 — 통화 목록 페이지로 이동 · 작업 0365)
-//   currency-more-sub      버튼 아래 줄 ("22개 통화 오늘 환율을 한눈에" / "고른 통화 · 일본 엔 100 846.76원")
+//   currency-more-sub      버튼 아래 줄 ("22개 통화" / "고른 통화 · 일본 엔 100 846.76원")
 //   currency-more-flag     버튼 안 국기 하나하나 · data-currency="JPY"
 //   currency-sidebar       role="dialog" 상자(이름 있음 · 제목 "다른 나라 통화") — 열린 동안만 화면에 있음(닫히면 숨김 또는 없음)
 //   currency-backdrop      뒤를 덮는 어두운 막(누르면 닫힘)
@@ -66,7 +66,7 @@ test.describe("버튼 (작업 0356 · 10c-cta)", () => {
     await expect(more(page)).toContainText("다른 나라 통화 보기");
     const n = await sideRows(page).count();
     expect(n).toBeGreaterThan(3);
-    await expect(tid(page, "currency-more-sub")).toHaveText(`${n}개 통화 오늘 환율을 한눈에`);
+    await expect(tid(page, "currency-more-sub")).toHaveText(`${n}개 통화`);
     await expect(more(page)).toHaveAttribute("aria-expanded", "false");
     await expect(side(page)).toBeHidden();
   });
@@ -285,7 +285,7 @@ test.describe("통화 고르기 (작업 0356)", () => {
     await page.reload();
     await still(page);
     expect((await flagCodes(page)).length).toBe(4);
-    await expect(tid(page, "currency-more-sub")).toHaveText(/^\d+개 통화 오늘 환율을 한눈에$/);
+    await expect(tid(page, "currency-more-sub")).toHaveText(/^\d+개 통화$/);
   });
 
   test("고른 통화가 목록 아래쪽이면 열 때 그 줄이 보이도록 목록을 미리 내려 둠", async ({ page }) => {

@@ -6,7 +6,8 @@ import type { PriceLevels } from "@hav/shared/prices";
 import { type MonthPoint, TRAVEL_COUNTRIES, monthTiming, travelBands } from "@hav/shared/travel";
 import { budgetOf, wonText } from "../budget/budget";
 import { pickedHeadline } from "../prices-copy";
-import { type CompareItem, type FaqItem, type FlightCard, compareCountries, countryFaq, countryTargets, eunNeun, flightCard, gwaWa, moreCountriesText, oneLineAnswer } from "./country-view";
+import { eunNeun, gwaWa } from "@hav/shared/josa";
+import { type CompareItem, type FaqItem, type FlightCard, compareCountries, countryFaq, countryTargets, flightCard, moreCountriesText, oneLineAnswer } from "./country-view";
 
 export type CountryInput = {
   code: string;

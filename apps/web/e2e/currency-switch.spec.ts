@@ -202,7 +202,7 @@ test.describe("통화 바꾸기 전환 (작업 0231 · 모션 7 · 4)", () => {
     const got = await pageSnap(page);
     const fresh = await freshSnap(page, "USD");
     expect(got).toEqual(fresh);
-    expect(got.priceLink).toBe("/prices?currency=USD");
+    expect(got.priceLink).toBe("/prices/currency/USD"); // 작업 0481: 통화별 정적 페이지
     expect(got.amount, "입력이 그 통화 기본 금액").toBe(fresh.amount);
   });
 

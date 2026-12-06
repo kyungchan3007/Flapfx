@@ -62,7 +62,7 @@ test.describe("홈 첫 화면 디자인 (작업 0210 → 0217 새 디자인)", (
   test("12달 막대 각주 · '가장 저렴한 달 / 가장 비싼 달' 라벨 글자 대비 4.5:1 이상 (작업 0276)", async ({ page }) => {
     await page.goto("/");
     await page.waitForTimeout(500);
-    const note = page.getByText("지수는 값이 클수록 항공료가 비싸다는 뜻", { exact: false }).first();
+    const note = page.getByText("실제 요금이 아닌 지수", { exact: false }).first();
     await note.scrollIntoViewIfNeeded();
     await page.evaluate(() => window.scrollBy(0, -200));
     expect(await worstContrast(page, note), "각주").toBeGreaterThanOrEqual(4.5);
@@ -82,6 +82,23 @@ test.describe("홈 첫 화면 디자인 (작업 0210 → 0217 새 디자인)", (
       });
     });
     expect(ratios.length, "말풍선 둘").toBe(2);
+    // 작업 0493: 휴대폰의 가로 막대 꼬리표(year-htag) 도 글 색 · 바탕 색 대비 4.5:1
+    if ((page.viewportSize()?.width ?? 0) < 640) {
+      const htags = await page.locator("[data-testid=year-htag]").evaluateAll((els) => {
+        const rgb = (c: string) => (c.match(/\d+(\.\d+)?/g) ?? ["0", "0", "0"]).slice(0, 3).map(Number);
+        const lum = ([r, g, b]: number[]) => {
+          const f = (v: number) => ((v /= 255) <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4);
+          return 0.2126 * f(r) + 0.7152 * f(g) + 0.0722 * f(b);
+        };
+        return els.map((t) => {
+          const a = lum(rgb(getComputedStyle(t).color));
+          const b = lum(rgb(getComputedStyle(t).backgroundColor));
+          return { kind: t.getAttribute("data-kind"), ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) };
+        });
+      });
+      expect(htags.length, "꼬리표").toBeGreaterThanOrEqual(2);
+      for (const r of htags) expect(r.ratio, `${r.kind} 꼬리표 글자 대비`).toBeGreaterThanOrEqual(4.5);
+    }
     for (const r of ratios) expect(r.ratio, `${r.kind} 말풍선 글자 대비`).toBeGreaterThanOrEqual(4.5);
   });
 });

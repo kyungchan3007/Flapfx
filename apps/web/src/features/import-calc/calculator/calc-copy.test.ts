@@ -64,18 +64,18 @@ import { summaryLine } from "./calc-copy";
 describe("summaryLine — 휴대폰 결과 요약 (작업 0208)", () => {
   const input = { ...base, price: "180" };
   it("입력 전 · 오류는 안내 글 · 이유 그대로", () => {
-    expect(summaryLine(null)).toBe("물건 값을 넣으면 여기에 결과가 보입니다");
+    expect(summaryLine(null)).toBe("물건 값을 넣으면 결과가 보입니다");
     expect(summaryLine(calc({ ...base, price: "0" }, RATES))).toBe("물건 값은 0보다 커야 합니다");
   });
   it("한도 안 — 원화 금액 · 면세 한도 안", () => {
     expect(summaryLine(calc(input, RATES))).toBe("252,000원 · 면세 한도 안");
   });
-  it("한도 넘음 — 관세율이 있으면 '모두 합쳐 약 합계원' · 없으면 '물건 값 N원 · 관세율을 넣으면 합계' (작업 0296 · 금액을 지어내지 않음)", () => {
+  it("한도 넘음 — 관세율이 있으면 '모두 합쳐 약 합계원' · 없으면 '물건 값 N원 · 관세율 필요' (작업 0296 · 0496 · 금액을 지어내지 않음)", () => {
     const withRate = calc({ ...input, price: "201", dutyRate: "8" }, RATES);
     const total = withRate.ok ? withRate.tax?.total : null;
     expect(total, "합계가 계산됨").toBeGreaterThan(281400);
     expect(summaryLine(withRate), "합계 있음 — 합계만(물건 값 · 한도 넘음 · 세금 글 없음)").toBe(`모두 합쳐 약 ${total!.toLocaleString("en-US")}원`);
-    expect(summaryLine(calc({ ...input, price: "201" }, RATES)), "합계를 못 구함 — 물건 값 + 안내(합계를 지어내지 않음)").toBe("물건 값 281,400원 · 관세율을 넣으면 합계");
+    expect(summaryLine(calc({ ...input, price: "201" }, RATES)), "합계를 못 구함 — 물건 값 + 안내(합계를 지어내지 않음)").toBe("물건 값 281,400원 · 관세율 필요");
   });
 });
 

@@ -13,7 +13,8 @@
   grid-template-columns: minmax(0, 1fr);
   gap: 24px;
   margin-inline: auto;
-  padding: 32px 20px;
+  /* 글 칸 여백은 기본 hero(hero.css .hp-inner 899 이하)와 같게: 위 28 · 아래 20 · 좌우 22 + 안전 영역 (작업 0490) */
+  padding: 28px max(22px, env(safe-area-inset-right, 0px)) 20px max(22px, env(safe-area-inset-left, 0px));
 }
 .sb-intro,
 .sb-board,
@@ -36,7 +37,7 @@
   font-family: var(--font-display);
   font-size: 2.25rem;
   font-weight: 800;
-  line-height: 1.18;
+  line-height: 1.1; /* 기본 hero 제목(.hp-h1)과 같게 (작업 0490) */
   letter-spacing: -0.03em;
 }
 .sb-h em {
@@ -51,7 +52,7 @@
   margin: 14px 0 0;
   color: var(--hav-fg-2);
   font-size: 1.125rem;
-  line-height: 1.55;
+  line-height: 1.5; /* 기본 hero 설명(.hp-one)과 같게 (작업 0490) */
 }
 .sb-src {
   padding: 3px 9px;
@@ -231,13 +232,6 @@
 @container sb (max-width: 359px) {
   .sb-in {
     gap: 20px;
-    padding: 28px 16px;
-  }
-  .sb-h {
-    font-size: 1.875rem;
-  }
-  .sb-sub {
-    font-size: 0.9375rem;
   }
   .sb-row {
     margin-top: 5px;
@@ -271,7 +265,7 @@
   }
   .sb-h {
     font-size: 3.375rem;
-    line-height: 1.14;
+    line-height: 1.1;
   }
   .sb-cols,
   .sb-row {

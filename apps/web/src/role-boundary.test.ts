@@ -1,5 +1,5 @@
 // 코드 역할 분담 검사 (작업 0125 · 0137 · 0312) — 어드민 apps/admin/src/role-boundary.test.ts 와 같은 규칙
-//   기준: 사용자 저장소 frontend-architecture (sdd "기준") · 0312 요청 원문
+//   기준: 사용자 저장소 frontend-architecture (sdd "기준") · 0312 작업서
 //   1) .tsx 는 그리기만 — 상태 · 효과 훅을 직접 가져오지 않고(커스텀 훅 use-*.ts 로) · 계산(거르기 · 정렬 · 자르기 · 바꾸기 · 날짜 · 숫자 서식)을 하지 않음
 //   2) .tsx 는 로직 함수를 내보내지 않음 (Next 라우트가 정한 이름만)
 //   3) 기능 폴더 안은 종류별(components · hooks · lib)이 아니라 하위 도메인 폴더로 · 한 폴더에 훅을 몰아 두지 않음

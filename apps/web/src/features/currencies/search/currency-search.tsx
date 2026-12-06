@@ -10,16 +10,25 @@ import { useCurrencySearch } from "./use-currency-search";
 import { emptyText, hitText } from "./search-view";
 
 export function CurrencySearch({ codes }: { codes: string[] }) {
-  const s = useCurrencySearch(codes);
+  const { bar, listRef, stuck, query, hits, expanded, empty, active, listId, optionId, activeId, choose, close, onChange, onKeyDown, onFocus, setActive } = useCurrencySearch(codes);
   const field = useInputFilter();
   return (
     <div
-      data-testid="currency-search"
-      className="relative"
-      onBlur={(e) => {
-        if (!e.currentTarget.contains(e.relatedTarget)) s.close();
-      }}
+      ref={bar}
+      data-testid="currency-search-bar"
+      data-stuck={stuck ? "true" : "false"}
+      className="sticky top-(--hav-nav-h) z-30 flex h-18 items-center border-b border-transparent transition-[background-color,box-shadow,border-color] duration-150 motion-reduce:transition-none data-[stuck=true]:border-line data-[stuck=true]:bg-surface data-[stuck=true]:shadow-panel lg:pointer-events-none data-[stuck=true]:lg:pointer-events-auto"
     >
+      <div className="mx-auto w-full max-w-page px-4 sm:px-8">
+        <div
+          data-testid="currency-search"
+          role="search"
+          aria-label="통화 · 나라 · 도시 검색"
+          className="relative lg:pointer-events-auto lg:w-80"
+          onBlur={(e) => {
+            if (!e.currentTarget.contains(e.relatedTarget)) close();
+          }}
+        >
       <Input
         role="combobox"
         type="search"
@@ -27,43 +36,46 @@ export function CurrencySearch({ codes }: { codes: string[] }) {
         spellCheck={false}
         aria-label="통화 검색"
         aria-autocomplete="list"
-        aria-expanded={s.expanded}
-        aria-controls={s.listId}
-        aria-activedescendant={s.activeId}
+        aria-expanded={expanded}
+        aria-controls={listId}
+        aria-activedescendant={activeId}
         placeholder="통화 · 나라 · 도시 검색"
-        {...field.bind(s.query, s.onChange, NO_DIGITS)}
-        onKeyDown={s.onKeyDown}
-        onFocus={s.onFocus}
+        {...field.bind(query, onChange, NO_DIGITS)}
+        onKeyDown={onKeyDown}
+        onFocus={onFocus}
       />
       {/* 닫혀도 두어 aria-controls 가 늘 가리킬 요소가 있음 · hidden 이면 화면 · 낭독에서 빠짐 (작업 0462) */}
       <ul
-        hidden={!s.expanded}
-        id={s.listId}
+        ref={listRef}
+        hidden={!expanded}
+        id={listId}
         role="listbox"
         aria-label="통화 제안"
         // 누를 때 입력칸이 포커스를 잃어 목록이 닫히지 않게 (마우스 · 터치 모두)
         onMouseDown={(e) => e.preventDefault()}
-        className="absolute inset-x-0 top-full z-20 mt-1 max-h-80 overflow-y-auto rounded-[0.625rem] border-2 border-fg bg-card"
+        className="absolute inset-x-0 top-full z-20 mt-1 max-h-80 overflow-y-auto transition-none rounded-[0.625rem] border-2 border-fg bg-card"
       >
-        {s.hits.map((hit, i) => (
+        {hits.map((hit, i) => (
           <li
             key={hit.code}
-            id={s.optionId(i)}
+            id={optionId(i)}
             role="option"
-            aria-selected={i === s.active}
-            onClick={() => s.choose(hit.code)}
-            onMouseMove={() => i !== s.active && s.setActive(i)}
-            className={`cursor-pointer border-b border-line px-4 py-3 text-body text-fg last:border-b-0 ${i === s.active ? "bg-surface-2" : ""}`}
+            aria-selected={i === active}
+            onClick={() => choose(hit.code)}
+            onMouseMove={() => i !== active && setActive(i)}
+            className={`cursor-pointer border-b border-line px-4 py-3 text-body text-fg last:border-b-0 ${i === active ? "bg-surface-2" : ""}`}
           >
             {hitText(hit)}
           </li>
         ))}
       </ul>
-      {s.empty && (
+      {empty && (
         <p role="status" className="absolute top-full left-0 mt-1.5 text-small whitespace-nowrap text-fg-2">
           {emptyText(codes.length)}
         </p>
       )}
+        </div>
+      </div>
     </div>
   );
 }

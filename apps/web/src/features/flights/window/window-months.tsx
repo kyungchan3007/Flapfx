@@ -6,7 +6,8 @@
 //   지수는 페이지가 이미 받는 air-fare 로 계산(추가 API 없음) · 값이 없는 달은 없는 채로(지어내지 않음) · 숫자 · 달은 화면 읽기에도 같은 글 (글자판은 aria-hidden)
 import { useFlapChar, useWindowMonths } from "./use-window-months";
 import { WINDOW_ART } from "./window-art-colors";
-import { type IndexPoint, flapChars, monthValues, oneDecimal, periodRange, windowMonths, windowPick } from "./window-months-view";
+import { type IndexPoint, barHeightPx, barWidthPct, flapChars, monthValues, oneDecimal, periodRange, windowMonths, windowNote, windowPick } from "./window-months-view";
+import "./window-months.css";
 
 function FlapCell({ char }: { char: string }) {
   const { ref, shown } = useFlapChar(char);
@@ -28,7 +29,7 @@ export function WindowMonths({ points }: { points: IndexPoint[] | null }) {
 }
 
 function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof windowMonths>>; range: string | null }) {
-  const { months, lowest, highest, complete } = data;
+  const { months, lowest, complete } = data;
   const values = monthValues(months);
   const { month, shade, value, pick, replay, view, back, near, front, grain, trip } = useWindowMonths(months.map((m) => m.month), lowest, values);
   const { cur, vmin, vmax, idx, n, lowText } = windowPick(months, month, lowest);
@@ -38,9 +39,8 @@ function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof wi
       <div className="mx-auto max-w-page">
         <p className="text-small text-accent">창밖으로 보는 12달</p>
         <h2 id="window-title" className="mt-1.5 text-[1.375rem] leading-tight font-bold tracking-display sm:text-[1.75rem]">
-          계절이 바뀌는 동안 항공료 지수도 오르내립니다
+          달마다 항공료 지수
         </h2>
-        <p className="mt-1.5 text-small text-fg-2">1월부터 12월까지 같은 달의 국제항공료 지수를 창밖 계절과 함께 봅니다.</p>
         <div ref={trip} className="mt-6 grid overflow-hidden rounded-[1.5rem] bg-card shadow-ticket max-[760px]:grid-cols-1 max-[760px]:rounded-[1.5rem] min-[761px]:grid-cols-[22.5rem_minmax(0,1fr)] min-[1101px]:grid-cols-[26.25rem_minmax(0,1fr)]">
           <div className="relative grid place-items-center bg-surface-2 py-10 max-[760px]:py-7" style={WINDOW_ART.wall}>
             <div
@@ -86,25 +86,25 @@ function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof wi
               </div>
               <span
                 data-testid="window-tag"
-                className={`inline-flex h-[1.875rem] items-center rounded-[6px] px-3.5 text-[0.8125rem] font-bold ${cur.tone === "low" ? "bg-sun text-fg" : cur.tone === "high" ? "bg-pin-expensive text-on-accent" : "hidden"}`}
+                className={`inline-flex h-[1.875rem] items-center rounded-[6px] px-3.5 whitespace-nowrap text-[0.8125rem] font-bold ${cur.tone === "low" ? "bg-sun text-fg" : cur.tone === "high" ? "bg-pin-expensive text-on-accent" : "hidden"}`}
               >
                 {cur.tag ?? ""}
               </span>
             </div>
             <div className="mt-6 border-t border-line pt-5">
               <p className="text-small font-semibold text-fg-2">국제항공료 지수 · 같은 달 평균</p>
-              <div className="mt-0.5 flex items-baseline gap-2.5">
-                <b data-testid="window-value" data-final={cur.text} className={`text-[3.5rem] leading-[1.05] font-bold tracking-display tabular-nums max-sm:text-[3rem] ${cur.tone === "high" ? "text-expensive" : cur.tone === "low" ? "text-figure" : "text-fg"}`}>
+              <div className="mt-0.5 flex flex-wrap items-baseline gap-x-2.5">
+                <b data-testid="window-value" data-final={cur.text} className={`text-[3.5rem] leading-[1.05] font-bold tracking-display whitespace-nowrap tabular-nums max-sm:text-[3rem] ${cur.tone === "high" ? "text-expensive" : cur.tone === "low" ? "text-figure" : "text-fg"}`}>
                   {oneDecimal(value)}
                 </b>
-                <span className="text-small text-fg-2">2020년 = 100</span>
+                <span className="text-small whitespace-nowrap text-fg-2">2020년 = 100</span>
               </div>
               <p data-testid="window-cmp" className="mt-1 min-h-[1.375rem] text-small text-fg-2">
                 {cur.cmp}
               </p>
             </div>
             <div className="relative mt-6 pb-3">
-              <div data-testid="window-band" role="group" aria-label="달 고르기" className="relative grid gap-1.5 pb-3 [--lbl:0.75rem] max-sm:gap-[3px]" style={{ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` }}>
+              <div data-testid="window-band" role="group" aria-label="달 고르기" className="wm-band relative" style={{ ["--n" as string]: n }}>
                 {months.map((m) => (
                   <button
                     key={m.month}
@@ -112,25 +112,23 @@ function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof wi
                     data-testid="window-month"
                     data-month={m.month}
                     data-value={m.text}
+                    data-tone={m.tone ?? "mid"}
                     aria-pressed={m.month === cur.month}
-                    aria-label={`${m.month}월 · 지수 ${m.text}`}
                     onClick={() => pick(m.month)}
-                    className={`flex h-[5.75rem] cursor-pointer flex-col items-center justify-end gap-[0.4375rem] rounded-[0.625rem] transition-colors ${m.month === cur.month ? "" : "hover:bg-surface-2"}`}
+                    className="wm-btn"
                   >
-                    <span
-                      aria-hidden="true"
-                      className={`w-[62%] max-w-[1.625rem] rounded-t-[0.375rem] rounded-b-[0.25rem] ${m.month === cur.month ? "ring-2 ring-fg" : ""} ${m.tone === "high" ? "bg-pin-expensive" : m.tone === "low" ? "bg-sun" : "bg-line"}`}
-                      style={{ height: `${vmax === vmin ? 30 : 14 + ((Number(m.text) - vmin) / (vmax - vmin)) * 46}px` }}
-                    />
-                    <span className={`text-(length:--lbl) leading-none ${m.month === cur.month ? "font-bold text-fg" : "text-fg-2"}`}>{m.month}월</span>
+                    <span className="wm-track" aria-hidden="true">
+                      <span className="wm-bar" style={{ ["--vh" as string]: `${barHeightPx(m.text, vmin, vmax)}px`, ["--vw" as string]: `${barWidthPct(m.text, vmin, vmax)}%` }} />
+                    </span>
+                    <span className="wm-month">{m.month}월</span>{" "}
+                    <span className="wm-tag">{m.tag ?? ""}</span>{" "}
+                    <span className="wm-val">{m.text}</span>
+                    <span className="wm-srv sr-only">{m.text}</span>
+                    <span className="sr-only"> 지수</span>
                   </button>
                 ))}
-                <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 bottom-[calc(0.75rem+var(--lbl)+0.4375rem)] h-px bg-fg opacity-50" />
-                <span
-                  aria-hidden="true"
-                  className="pointer-events-none absolute bottom-0 left-0 h-1 rounded-sm bg-figure transition-transform duration-[450ms] ease-[cubic-bezier(.22,1,.36,1)]"
-                  style={{ width: `calc((100% - ${(n - 1) * 6}px) / ${n})`, transform: `translateX(calc(${idx} * (100% + 6px)))` }}
-                />
+                <span aria-hidden="true" className="wm-line" />
+                <span aria-hidden="true" className="wm-slide" style={{ width: `calc((100% - ${(n - 1) * 6}px) / ${n})`, transform: `translateX(calc(${idx} * (100% + 6px)))` }} />
               </div>
             </div>
             <div className="mt-auto flex flex-col items-start gap-3.5 pt-5">
@@ -138,7 +136,7 @@ function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof wi
                 ↻ 다시 보기
               </button>
               <p data-testid="window-note" className="max-w-none text-[0.75rem] leading-[1.55] text-fg-2">
-                통계청 국제항공료 지수 같은 달 평균{range ? `(${range} 받은 값 · 홈 12달 막대와 같은 계산)` : ""}. 실제 요금이 아니며, {lowest}월이 {complete ? "1년 중" : "받은 달 중"} 가장 낮고 {highest}월이 가장 높습니다.
+                {windowNote(range)}
               </p>
             </div>
             <p aria-live="polite" className="sr-only">

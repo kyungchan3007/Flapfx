@@ -2,7 +2,7 @@
 
 // hero 왼쪽 입력창 · 칩 상태 (작업 0380 · 0393) — 기존 여행지 고르기(useTripSwitcher)와 같은 상태 · 같은 저장 값
 //   칩 · 제안 클릭 · Enter · 보기가 모두 pick(hit) 한 함수 — 저장하고(choose) 탑승권 묶음을 그 도시로 넘김
-import type { DestinationHit } from "@hav/shared/destination-search";
+import type { DestinationHit } from "@/shared/trip/destination-search";
 import { type KeyboardEvent, useEffect } from "react";
 import { NO_DIGITS, filterText } from "@hav/ui/lib/input/input-filter";
 import { useTripSwitcher } from "@/shared/trip/use-trip-switcher";

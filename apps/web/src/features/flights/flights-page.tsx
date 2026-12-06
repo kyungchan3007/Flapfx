@@ -18,7 +18,6 @@ import { fxText, indexText, latestNumbers, yoyParts } from "./flights-view";
 import { type TravelItem, flightsPageView } from "./flights-page-view";
 import { signalDot } from "@/shared/signal/signal-tone";
 import type { AirfareCalendar } from "@hav/shared/airfare";
-import { RATE_SOURCE_LABEL } from "@hav/shared/currency";
 import { AirfareCalendarSection } from "./calendar/airfare-calendar";
 import { FlightsGraph } from "./graph/flights-graph";
 import { MiniBoard } from "./mini-board";
@@ -58,7 +57,7 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
                 <EmphText text={headline} />
               </Title>
               {ready ? (
-                <p className="mt-6 max-w-[36em] text-body text-fg-2">통계청 소비자물가 중 국제항공료 · 해외단체여행비 지수(2020 = 100). 작년 같은 달과 비교하고, 원/달러 환율 월평균과 나란히 봅니다.</p>
+                <p className="mt-6 max-w-[36em] text-body text-fg-2">항공료 · 단체여행 지수 (2020 = 100)</p>
               ) : failed ? (
                 <p className="mt-6 max-w-[36em] text-body text-fg-2">{FLIGHTS_FAILED.lead}</p>
               ) : (
@@ -76,7 +75,7 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
         <WindowMonths points={air} />
         {/* 창밖 12달 바로 아래 새 구역 — 인천 출발 1주 왕복의 출발일별 최저가 (작업 0234) · 기존 구역은 그대로 */}
         <AirfareCalendarSection calendar={airfare} />
-        {/* 표 뒤 구간 — 옅은 면(surface-2) · 절취선 끝 동그라미(홈)는 없고 점선만 (작업 0218 사용자 지적 "동그라미가 없어야 하는거 아냐?") */}
+        {/* 표 뒤 구간 — 옅은 면(surface-2) · 절취선 끝 동그라미(홈)는 없고 점선만 (작업 0218 사용자 결정: 동그라미 없음) */}
         <div data-testid="flights-back" className="bg-surface-2 px-4 pt-[4.5rem] pb-10 sm:px-8 sm:pt-24">
           <div className="mx-auto max-w-page">
             {failed && <DataEmpty kind="missing" title={FLIGHTS_FAILED.title} reason={FLIGHTS_FAILED.reason} links={FLIGHTS_FAILED.links} />}
@@ -85,7 +84,7 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
                 <SlideIn from="left">
                   <div data-testid="flights-ticket" className="relative grid rounded-[1.5rem] bg-card shadow-ticket lg:grid-cols-[minmax(0,1fr)_21rem]">
                     <div className="min-w-0 px-5 py-6 sm:px-8 sm:py-8">
-                      <h2 className="text-[1.375rem] font-bold text-fg">국제항공료 · 해외단체여행비 지수와 환율 그래프</h2>
+                      <h2 className="text-[1.375rem] font-bold text-fg">항공료 · 단체여행 · 환율</h2>
                       <div className="mt-2">
                         {graphAir && <FlightsGraph air={graphAir} tour={tour} fx={fxMonthly} />}
                       </div>
@@ -146,7 +145,7 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
         </div>
       </main>
       <PageFooter width="max-w-page" className="space-y-1">
-        <p>자료: 통계청 KOSIS 소비자물가지수(국제항공료 · 해외단체여행비, 매달 최근 24개월) · {RATE_SOURCE_LABEL} · <TextLink href="/about">소개 · 판단 기준</TextLink></p>
+        <p>자료: 통계청 외 · <TextLink href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</TextLink></p>
       </PageFooter>
     </>
   );

@@ -30,7 +30,7 @@ export default function Error({ error }: { error: Error & { digest?: string } })
         </div>
       </main>
       <PageFooter width="max-w-page">
-        모든 숫자의 출처는 각 화면 아래에 적습니다 · <Link href="/about">소개 · 판단 기준</Link>
+        숫자의 출처는 화면 아래에 · <Link href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</Link>
       </PageFooter>
     </>
   );

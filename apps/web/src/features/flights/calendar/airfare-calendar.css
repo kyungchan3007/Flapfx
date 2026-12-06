@@ -164,3 +164,43 @@
   .af-nav button:not(:disabled):hover{background:var(--blue);color:var(--hav-foam)}
   .af-d[aria-pressed="false"]:hover{background:var(--hav-surface-2);border-radius:14px}
 }
+
+/* 휴대폰(640 미만) 세로 달력 (작업 0496 추가 2) — 7일 = 한 쪽(한 열) · 쪽 넘김은 가로 스크롤 그대로(‹ › 한 쪽씩) · 줄 = 날짜 요일 · 막대 · 가격 · 늘 7줄이라 넘겨도 높이 같음 · 넓은 화면은 그대로 */
+.af-d .bar{display:none}
+.af-m{display:none}
+@media (max-width:639.98px){
+  .af-w{display:none}
+  .af-m{display:revert}
+  .af-track{display:grid;grid-template-rows:repeat(7,44px);grid-auto-flow:column;grid-auto-columns:100%;row-gap:4px}
+  .af-sel,.af-plane{display:none}
+  .af-d{--bar:var(--sub);display:grid;grid-template-columns:1.75rem 1.5rem minmax(0,1fr) 3.25rem;align-items:center;column-gap:8px;flex:none;padding:0 12px;border-radius:12px;text-align:left}
+  .af-d[data-tier="low"]{--bar:var(--blue)}.af-d[data-tier="high"]{--bar:var(--red)}
+  .af-d .dt{grid-column:1;grid-row:1;font-size:16px;line-height:1.2;text-align:right}
+  .af-d .wd{grid-column:2;grid-row:1;font-size:13px;font-weight:600}
+  .af-d .bar{grid-column:3;grid-row:1;display:block;height:8px;overflow:hidden;border-radius:4px;background:var(--line)}
+  .af-d .bar i{display:block;height:100%;border-radius:4px;background:var(--bar);opacity:.85}
+  .af-d .pr{grid-column:4;grid-row:1;font-size:15px;text-align:right;white-space:nowrap}
+  /* 파랑 칸(af-sel)이 없으니 흰 글자 규칙을 되돌림 */
+  .af-d[data-on] .dt{color:var(--ink)}
+  .af-d[data-on] .wd{color:var(--sub)}.af-d.sat[data-on] .wd{color:var(--blue)}.af-d.sun[data-on] .wd{color:var(--red)}
+  .af-d[data-on] .pr{color:var(--sub)}.af-d[data-tier="low"][data-on] .pr{color:var(--blue)}.af-d[data-tier="high"][data-on] .pr{color:var(--red)}
+  .af-d[data-best="true"] .pr{color:var(--blue)}
+  /* 고른 날 = 파란 테두리 한 겹 · 가장 저렴한 날 = 노란 테두리 한 겹(같은 굵기) */
+  .af-d[aria-pressed="true"]{background:var(--face);box-shadow:inset 0 0 0 2px var(--blue)}
+  .af-d[data-best="true"]::before{inset:0;border-radius:12px}
+  /* 가장 싼 날 칩 줄 · 순위 글은 휴대폰에서 뺌 */
+  .af-cheap{display:none}
+  .af-legend ul{flex-wrap:nowrap;gap:6px 10px}
+  .af-head.af-m{font-size:18px}
+  .af-head.af-m small{display:block;font-family:var(--font-sans);font-size:13px;font-weight:600;letter-spacing:0;color:var(--sub);white-space:nowrap}
+  .af-head.af-m em{display:block;font-size:22px;line-height:1.3;white-space:nowrap}
+  .af-sub.af-m{white-space:nowrap}
+}
+
+/* 세로 달력 새 달 줄 (작업 0496 추가 3) — 1일 줄만 "1월 1일 금" · 나머지는 "30 수" · 날짜 칸을 고정 폭으로 두어 막대 · 가격 칸이 밀리지 않음 */
+@media (max-width:639.98px){
+  .af-d{grid-template-columns:3.25rem 1.25rem minmax(0,1fr) 3.25rem;column-gap:6px}
+  .af-d .dt[data-mo]::before{content:attr(data-mo) " ";font-size:12px;font-weight:600;color:var(--sub)}
+  .af-d .dt[data-mo]::after{content:"일";font-size:12px;font-weight:600;color:var(--sub)}
+  .af-d .dt{white-space:nowrap}
+}

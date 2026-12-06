@@ -1,18 +1,24 @@
 // 항공권 출발일 달력 화면용 계산 (작업 0234) — 도시 한 곳의 날짜 칸 · 요일 막대 · 문장 (순수 함수)
-//   값은 모두 @hav/shared/airfare-domain 의 계산 · 여기서는 화면 모양으로만 바꿈 · 받지 못한 값은 만들지 않음
+//   값은 모두 @/shared/airfare/airfare 의 계산 · 여기서는 화면 모양으로만 바꿈 · 받지 못한 값은 만들지 않음
 import type { AirfareCity } from "@hav/shared/airfare";
 import { spokenName } from "@hav/ui/lib/text/spoken-name";
-import { type Day, WEEKDAYS, bestSubline, cheapestDay, formatDay, headline, pickedSubline, priceTier, priciestDay, summaryFacts, weekdayAverages, weekdayLabel } from "@hav/shared/airfare-domain";
+import { type Day, WEEKDAYS, bestSubline, cheapestDay, formatDay, headline, pickedSubline, priceTier, priciestDay, summaryFacts, weekdayAverages, weekdayLabel } from "@/shared/airfare/airfare";
 
 /** 도착 공항 → 국기 나라 코드 (ISO 3166) */
 export const AIRPORT_FLAG: Record<string, string> = { NRT: "JP", KIX: "JP", BKK: "TH", CDG: "FR", DAD: "VN", SIN: "SG", JFK: "US", LHR: "GB", CEB: "PH", DPS: "ID", KUL: "MY", HKT: "TH", CNX: "TH", HAN: "VN", SGN: "VN", CXR: "VN" };
+
+/** 새 달 첫 줄 표시 — 그 달 1일이면 "1월" · 아니면 null */
+export const monthMark = (iso: string): string | null => (iso.slice(8, 10) === "01" ? `${Number(iso.slice(5, 7))}월` : null);
 
 export const manWon = (price: number) => (price / 10000).toFixed(1);
 export const won = (price: number) => `${Math.round(price).toLocaleString("ko-KR")}원`;
 /** "12.29(화)" — 탑승권 출발 · 돌아옴 */
 export const dotDay = (iso: string) => `${iso.slice(5, 7)}.${iso.slice(8, 10)}(${weekdayLabel(iso)})`;
 
-export type DayCell = { day: Day; index: number; weekday: string; dateNumber: number; tier: "low" | "mid" | "high"; best: boolean; sat: boolean; sun: boolean; label: string };
+export type DayCell = { day: Day; index: number; weekday: string; dateNumber: number; tier: "low" | "mid" | "high"; best: boolean; sat: boolean; sun: boolean; label: string; /** 새 달이 시작되는 칸(1일)만 "1월" · 나머지 null (휴대폰 세로 달력 줄 앞에 붙임) */ month: string | null; /** 휴대폰 세로 달력 막대 길이 % — 같은 쪽(7일)에서 가장 비싼 날 대비 */ bar: number };
+
+/** 휴대폰 세로 달력은 7일씩 한 쪽 */
+export const PAGE_ROWS = 7;
 
 export type CityView = {
   cells: DayCell[];
@@ -30,6 +36,7 @@ export function cityView(city: AirfareCity): CityView | null {
   const worst = priciestDay(city.days);
   const facts = summaryFacts(city.days);
   if (!best || !worst || !facts) return null;
+  const pageMax = (index: number) => Math.max(...city.days.slice(Math.floor(index / PAGE_ROWS) * PAGE_ROWS, Math.floor(index / PAGE_ROWS) * PAGE_ROWS + PAGE_ROWS).map((d) => d.price));
   const cells = city.days.map((day, index): DayCell => {
     const w = new Date(`${day.depart}T00:00:00Z`).getUTCDay(); // 0=일
     return {
@@ -41,6 +48,8 @@ export function cityView(city: AirfareCity): CityView | null {
       best: day === best,
       sat: w === 6,
       sun: w === 0,
+      month: monthMark(day.depart),
+      bar: Math.round((day.price / pageMax(index)) * 100),
       label: spokenName(
         [index === 0 ? "오늘" : weekdayLabel(day.depart), String(Number(day.depart.slice(8, 10))), manWon(day.price)],
         `${formatDay(day.depart)} 출발 ${won(day.price)}`,
@@ -66,6 +75,22 @@ export function subline(view: CityView, selIndex: number): string {
   const picked = view.cells[selIndex]?.day ?? view.best;
   return picked === view.best ? bestSubline(view.best, view.worst) : pickedSubline(picked, view.best);
 }
+
+/** 휴대폰 범위 글 "12월 6일 ~ 12일" · 달이 다르면 "12월 28일 ~ 1월 3일" */
+export function rangeShort(a: string, b: string): string {
+  const [ma, da, mb, db] = [Number(a.slice(5, 7)), Number(a.slice(8, 10)), Number(b.slice(5, 7)), Number(b.slice(8, 10))];
+  return ma === mb ? `${ma}월 ${da}일 ~ ${db}일` : `${ma}월 ${da}일 ~ ${mb}월 ${db}일`;
+}
+
+/** 휴대폰 탑승권 아래 한 줄 — "12월 6일(일) 47.2만 · 최저보다 +19.1만" (최저 날이면 "· 최저") */
+export function sublineShort(view: CityView, selIndex: number): string {
+  const picked = view.cells[selIndex]?.day ?? view.best;
+  const gap = picked === view.best ? "최저" : `최저보다 +${manWon(picked.price - view.best.price)}만`;
+  return `${formatDay(picked.depart)} ${manWon(picked.price)}만 · ${gap}`;
+}
+
+/** 휴대폰 달력 위 제목 — 작은 줄 "도쿄 · 가장 저렴한 출발" (큰 줄은 날짜) */
+export const headSmall = (cityName: string): string => `${cityName} · 가장 저렴한 출발`;
 
 /** 날짜 띠 위 범위 글 "11월 20일 ~ 12월 3일 출발" */
 export function rangeText(a: string, b: string): string {
@@ -125,7 +150,7 @@ export function legendSamples(days: Day[]): { best: string | null; low: string |
 
 /** 범례 견본 순서 · 이름 */
 export const LEGEND = [
-  { kind: "best", name: "가장 저렴한 날" },
-  { kind: "low", name: "싼 편" },
-  { kind: "high", name: "비싼 편" },
+  { kind: "best", name: "가장 저렴한 날", short: "최저" },
+  { kind: "low", name: "싼 편", short: "싼 편" },
+  { kind: "high", name: "비싼 편", short: "비싼 편" },
 ] as const;

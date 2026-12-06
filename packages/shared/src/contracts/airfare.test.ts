@@ -5,7 +5,7 @@
 //   받지 못한 도시는 목록에 없음(빈 값 · 숫자를 만들지 않음) · 구글 "싼 날"(low)은 계약에 없음 (모르는 키는 결과에서 빠짐)
 import { describe, expect, it } from "vitest";
 import { AirfareCalendar } from "./airfare";
-import fixture from "../../../../apps/api/src/features/airfare/fixtures/calendar.json";
+import fixture from "./fixtures/airfare-calendar.json";
 
 const city = (over: object = {}) => ({ id: "NRT", city: "도쿄", airport: "NRT", fetchedOn: "2026-11-19", days: [{ depart: "2026-11-20", return: "2026-11-27", price: 389700 }], ...over });
 

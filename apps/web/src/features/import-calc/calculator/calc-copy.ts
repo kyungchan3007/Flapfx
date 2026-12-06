@@ -42,13 +42,13 @@ export function calcHeadline(result: CalcResult | null, input: Pick<CalcInput, "
 
 /** 휴대폰 폼 위 결과 요약 한 줄 (작업 0208) — 금액 · 판정 · 숫자는 계산 결과만 (관세율이 없으면 세금을 지어내지 않고 안내) */
 export function summaryLine(result: CalcResult | null): string {
-  if (!result) return "물건 값을 넣으면 여기에 결과가 보입니다";
+  if (!result) return "물건 값을 넣으면 결과가 보입니다";
   if (!result.ok) return result.reason;
   const won = `${numberText(result.priceKrw)}원`;
   if (!result.over) return `${won} · 면세 한도 안`;
   // 한도 넘음 — 합계가 있으면 합계 · 관세율이 없어 합계를 못 구하면 물건 값 + 안내 (작업 0296 · 숫자는 계산 결과에서만)
   const total = result.tax?.total ?? null;
-  return total !== null ? `모두 합쳐 약 ${numberText(total)}원` : `물건 값 ${won} · 관세율을 넣으면 합계`;
+  return total !== null ? `모두 합쳐 약 ${numberText(total)}원` : `물건 값 ${won} · 관세율 필요`;
 }
 
 /** 낭독기에 알릴 한 줄 (작업 0461) — 입력 전에는 빈 글 · 오류는 이유 · 숫자는 계산 결과만 */

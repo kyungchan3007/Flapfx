@@ -1,10 +1,11 @@
 // sitemap 항목 — 환율을 보여 주는 페이지만 실제 환율 기준일을 lastModified 로 (작업 0114) · 못 받으면 날짜를 만들지 않음 (FX-02)
 // 그 밖의 페이지(/flights)는 자료 갱신일을 pageDates 로 받음 — 없으면 넣지 않음 (작업 0304)
 import type { FxRate } from "@hav/shared/fx";
+import { currencyPricesPath } from "@/shared/prices/currency-path";
 
 const RATE_PAGES = new Set<string>(["/", "/currencies", "/prices", "/calc"]);
 
-export function sitemapEntries(siteUrl: string, pages: readonly string[], rates: Pick<FxRate, "currency" | "date">[], pageDates: Record<string, string | null | undefined> = {}, countryCodes: readonly string[] = []) {
+export function sitemapEntries(siteUrl: string, pages: readonly string[], rates: Pick<FxRate, "currency" | "date">[], pageDates: Record<string, string | null | undefined> = {}, countryCodes: readonly string[] = [], currencyCodes: readonly string[] = []) {
   const latest = rates.reduce<string | null>((m, r) => (m === null || r.date > m ? r.date : m), null);
   return [
     ...pages.map((p) => ({
@@ -15,6 +16,8 @@ export function sitemapEntries(siteUrl: string, pages: readonly string[], rates:
     })),
     // 나라별 여행 물가 /prices/[code] (작업 0344) — 환율 기준일이 있으면 그 날 · 없으면 날짜를 만들지 않음
     ...countryCodes.map((c) => ({ url: `${siteUrl}/prices/${c}`, changeFrequency: "daily" as const, priority: 0.6, ...(latest ? { lastModified: latest } : {}) })),
+    // 통화별 여행 물가 /prices/currency/<코드> (작업 0481 · #627) — 나라 줄과 같은 날짜 규칙 · 그 통화 쓰는 나라만 모은 목록이라 나라 페이지보다 낮게
+    ...currencyCodes.map((c) => ({ url: `${siteUrl}${currencyPricesPath(c)}`, changeFrequency: "daily" as const, priority: 0.5, ...(latest ? { lastModified: latest } : {}) })),
     ...rates.map((r) => ({ url: `${siteUrl}/currencies/${r.currency}`, changeFrequency: "daily" as const, priority: 0.5, lastModified: r.date })),
   ];
 }

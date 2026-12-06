@@ -85,7 +85,7 @@ test.describe("새 /flights — 탑승권 · 한 줄 띠 (작업 0218)", () => {
     await expect(tid(page, "yoy-cards")).toContainText("같은 달 평균 기준");
   });
 
-  // 작업 0218 사용자 지적 "시안처럼 해줘 표디자인처럼" — 표 뒤 구간은 옅은 면(surface-2 #F2F5F9) · 가장자리 홈 색 = 뒤 구간 색(파인 홈) · "가장 싼 달" 은 작은 칸 셋(1 · 1 · 월)만 단독으로
+  // 작업 0218 사용자 결정: 시안의 표 디자인대로 — 표 뒤 구간은 옅은 면(surface-2 #F2F5F9) · 가장자리 홈 색 = 뒤 구간 색(파인 홈) · "가장 싼 달" 은 작은 칸 셋(1 · 1 · 월)만 단독으로
   //   표시: data-testid="flights-back"(표 뒤 구간) · "flights-ticket-hole"(홈 · 둘)
   test("표 뒤 구간은 옅은 면 · 절취선 끝 동그라미(홈)는 없고 점선만 남음 (작업 0218 사용자 지적 \"동그라미가 없어야 하는거 아냐?\")", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });

@@ -1,5 +1,5 @@
 // 작업 0361 2단계 — 여행 물가 "싼 곳 · 비슷한 곳 · 비싼 곳" 목록 → 나라 사이드바(1024px 이상) · 바텀 시트(1024px 미만) e2e (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-//   원문: 나라를 누르면 나라 페이지로 넘어가지 않고 사이드바 · 시트로 연다 · 나라 이름은 HTML 에서 /prices/[code] 링크로 남고 누를 때만 가로챔 ·
+//   요구: 나라를 누르면 나라 페이지로 넘어가지 않고 사이드바 · 시트로 연다 · 나라 이름은 HTML 에서 /prices/[code] 링크로 남고 누를 때만 가로챔 ·
 //         넓은 화면 오른쪽 420px · 뒤를 덮지 않고 본문을 왼쪽으로 밀어냄(목록 세 칸이 보이고 누를 수 있음 · 좁아지면 한 줄로 쌓임) · 뒤 스크롤 잠그지 않음 ·
 //         좁은 화면 아래 78% 시트 · 뒤를 어둡게 덮고 스크롤 잠금 · 바깥 누르면 닫힘 · 연 채로 다른 나라 · ‹ › · "n / 전체" · 내용(경로 · 물가 문장 · 값 · 예산 · 다음으로 볼 것 · 자세히 보기) ·
 //         dialog · 포커스 안으로 · 닫으면 누른 곳으로 · Esc · 세 폭 1440 · 900 · 375 · 움직임 모양(모션 A · 옆으로 바뀜)은 @design 이라 여기서 보지 않음 · 움직임 줄이기는 바로
@@ -234,7 +234,7 @@ test.describe("내용 (작업 0361)", () => {
     expect(vb.y - (tb.y + tb.height), "제목 아래 ~ 물가 값 사이").toBeLessThanOrEqual(90);
     // 값 = 목록의 물가 N · 예산 = 약 N 천 원
     const row = links(page).nth(i).locator("xpath=ancestor::li[1]");
-    const listValue = Number(((await row.innerText()) ?? "").match(/물가\s*(\d+)\s*\(한국 100\)/)?.[1]);
+    const listValue = Number(((await row.innerText()) ?? "").match(/물가\s*(\d+)/)?.[1]);
     expect(listValue).toBeGreaterThan(0);
     await expect(tid(page, "country-side-value")).toHaveText(String(listValue));
     await expect(tid(page, "country-side-budget")).toHaveText(/^약 [\d,]+원$/);
@@ -405,7 +405,9 @@ test.describe("세 폭 1440 · 1100 · 1024 · 900 · 375 — 목록이 찌그�
           expect(b.x + b.width, `${w}px 링크가 패널 밑`).toBeLessThanOrEqual(panel.x + 1);
           widths.push(b.width);
         }
-        expect(Math.min(...widths), `${w}px 가장 좁은 링크 폭`).toBeGreaterThanOrEqual(90);
+        // 작업 0496: 줄 아래 글이 "물가 N" 으로 짧아져 링크(블록)가 이름 폭만큼만 됨 — 두 글자 나라 이름(약 42px)이 가장 좁은 정상 값 · 찌그러짐은 아래에서 잘림 · 여러 줄 쌓임으로 봄
+        expect(Math.min(...widths), `${w}px 가장 좁은 링크 폭`).toBeGreaterThanOrEqual(40);
+        for (const l of await links(page).all()) expect(await l.evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().height < 80), `${w}px 링크 글이 잘리거나 여러 줄로 쌓이지 않음`).toBe(true);
         // 같은 쪽에 있는 위쪽 노선 카드 · 자도 밀려 줄어든 폭 안에서 잘리지 않음 (사이드바가 본문을 밀면 노선 카드 폭도 같이 줄어듦 · 휴대폰 규칙은 화면 폭 760 이하라 이 폭에서는 안 걸림)
         const clipped = await tid(page, "route-card").evaluate((card) => {
           const c = card.getBoundingClientRect();

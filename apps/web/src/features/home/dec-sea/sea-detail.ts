@@ -1,5 +1,5 @@
 // 동남아 숫자 칸에서 도시마다 달라지는 것 (작업 0437) — 기준 나라 · 12월 항공권 · 없는 값 안내
-import type { DestinationHit } from "@hav/shared/destination-search";
+import type { DestinationHit } from "@/shared/trip/destination-search";
 import { TRAVEL_COUNTRIES } from "@hav/shared/travel";
 import type { Facts } from "@/shared/facts/facts";
 import type { PickDetail } from "../hero/hero-pick-facts";

@@ -1,5 +1,5 @@
 // 작업 0366 — 통화 상세 고칠 것 넷 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-//   1) 한 줄 답: "1파운드는 1,761.5원으로, 1년 평균 1,937.1원보다 9% 낮습니다." · 상자 높이 고정(넓은 화면 한 줄 · 휴대폰 두 줄 · 통화를 바꿔도 상자 · 1년 최저 · 최고 카드 위치 그대로 · 문장이 가장 긴 통화 포함) · 자주 묻는 질문 첫 답(작업 0438 결론 + 근거 목록)
+//   1) 한 줄 답: "1년 평균보다 9% 낮습니다." (작업 0496: 값 두 개는 위 큰 숫자에 있어 문장에서 뺌) · 상자 높이 고정(넓은 화면 한 줄 · 휴대폰 두 줄 · 통화를 바꿔도 상자 · 1년 최저 · 최고 카드 위치 그대로 · 문장이 가장 긴 통화 포함) · 자주 묻는 질문 첫 답(작업 0438 결론 + 근거 목록)
 //   2) 사이드바에서 몇 번을 골라도 버튼 국기는 마지막 통화 하나 · 아래 줄 "고른 통화 · …"
 //   3) 칩 · 검색으로 바꿔도 같은 규칙 · 새로 고치면 기본 넷
 //   4) 넓은 화면: 열 때 날아간 국기가 사이드바 목록의 보이는 범위 안 줄에 앉음(사이드바 밖으로 빠지지 않음) · 보이지 않으면 날지 않음 · 닫을 때도 보이는 줄에서만 버튼으로 돌아감
@@ -31,12 +31,12 @@ const answerOf = (h: string): string | null => {
   const ps = [...block.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim());
   return ps[1] ?? null;
 };
-const LINE = /^\d*[^\s\d]+(은|는) [\d,.]+원으로, 1년 평균 [\d,.]+원(보다 \d+% (낮|높)습니다|과 거의 같습니다)\.$/;
+const LINE = /^1년 평균(보다 \d+% (낮|높)습니다|과 거의 같습니다)\.$/; // 작업 0496: 오늘 값 · 1년 평균 값을 문장에서 뺌(값은 위 큰 숫자에)
 const NO_RECORD = /^\d*[^\s\d]+(은|는) [\d,.]+원입니다\.$/; // 1년 기록을 못 받은 통화(지어내지 않음)
 
 // ─────────────────────────────── 1) 한 줄 답
 test.describe("한 줄 답 문장 (작업 0366 · 1)", () => {
-  test("정적 HTML — 모든 통화가 \"오늘 값 · 1년 평균 값 · %\" 한 문장 · 1년 최저 · 괄호 · 차이 글자 없음 · 낮음/높음이 숫자와 맞음", async ({ page }) => {
+  test("정적 HTML — 모든 통화가 \"1년 평균보다 N% 낮습니다.\" 한 문장(작업 0496 · 값은 위 큰 숫자) · 1년 최저 · 괄호 · 차이 글자 없음", async ({ page }) => {
     await page.goto("/currencies/USD");
     const codes = await listCodes(page);
     expect(codes.length).toBeGreaterThan(3);
@@ -45,11 +45,6 @@ test.describe("한 줄 답 문장 (작업 0366 · 1)", () => {
       if (t === null) continue; // 오늘 값이 없으면 상자가 없음
       expect(t, `${code} 문장`).not.toMatch(/1년 최저|[()]|차이|낮고|높고/);
       expect(LINE.test(t) || NO_RECORD.test(t), `${code}: ${t}`).toBe(true);
-      const nums = (t.match(/[\d,]+(?:\.\d+)?(?=원)/g) ?? []).map((n) => Number(n.replace(/,/g, "")));
-      if (nums.length === 2) {
-        if (/낮습니다/.test(t)) expect(nums[0], `${code} 낮음: ${t}`).toBeLessThan(nums[1]);
-        if (/높습니다/.test(t)) expect(nums[0], `${code} 높음: ${t}`).toBeGreaterThan(nums[1]);
-      }
     }
   });
 
@@ -99,7 +94,7 @@ const measureAnswer = (page: Page) =>
   });
 
 test.describe("한 줄 답 상자 높이 고정 (작업 0366 · 1)", () => {
-  test("모든 통화(문장이 가장 긴 통화 포함) — 상자 높이 · 문장 줄 수(넓은 화면 1줄 · 휴대폰 2줄) · 상자에서 1년 최저 · 최고 카드까지 거리가 같음", async ({ page }) => {
+  test("모든 통화(문장이 가장 긴 통화 포함) — 상자 높이 · 문장 줄 수(넓은 화면 · 휴대폰 모두 1줄 · 작업 0496) · 상자에서 1년 최저 · 최고 카드까지 거리가 같음", async ({ page }) => {
     test.setTimeout(240_000); // 작업 0379: 통화를 모두 돌아다녀 CI 기본 30초 한도를 넘음(0366 · 넓은 화면 · 휴대폰 모두 30.4초 시간 초과)
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/currencies/USD");
@@ -121,7 +116,7 @@ test.describe("한 줄 답 상자 높이 고정 (작업 0366 · 1)", () => {
     expect([...heights], `상자 높이가 통화마다 같음: ${JSON.stringify(seen)}`).toHaveLength(1);
     expect([...dist], "상자 맨 위에서 1년 최저 · 최고 카드까지 거리가 같음").toHaveLength(1);
     if (isWide(page)) for (const [c, m] of Object.entries(seen)) expect(m.lines, `${c} 넓은 화면은 한 줄`).toBe(1);
-    if (isPhone(page)) for (const [c, m] of Object.entries(seen)) expect(m.lines, `${c} 휴대폰은 두 줄 높이`).toBe(2); // 짧은 문장도 두 줄 높이를 미리 잡음
+    if (isPhone(page)) for (const [c, m] of Object.entries(seen)) expect(m.lines, `${c} 휴대폰도 한 줄`).toBe(1); // 작업 0496: 문장이 한 줄로 짧아져 두 줄 높이를 미리 잡지 않음
   });
 
   test("통화를 바꿔도(칩 · 사이드바 · 검색) 상자 높이와 1년 최저 · 최고 카드 위치가 그대로", async ({ page }) => {
@@ -169,24 +164,28 @@ test.describe("버튼 국기는 마지막으로 고른 통화 하나 (작업 036
     }
   });
 
+  // 작업 0496: 휴대폰은 칩 줄에 세 개(USD · JPY · EUR)만 보이고 네 번째(THB)는 "더보기"로 가므로(develop 도 같음) 두 폭 모두 보이는 JPY 칩으로 확인
   test("칩으로 바꿔도 같은 규칙 — 국기 하나 · 아래 줄 · 이어서 사이드바 · 다시 칩이어도 마지막 하나", async ({ page }) => {
     await page.goto("/currencies/USD");
     await quiet(page);
-    await tid(page, "chip").and(page.locator('[data-code="THB"]')).click();
-    await urlIs(page, "THB");
+    await tid(page, "chip").and(page.locator('[data-code="JPY"]')).click();
+    await urlIs(page, "JPY");
     await quiet(page);
-    expect(await flags(page), "칩으로 THB").toEqual(["THB"]);
+    expect(await flags(page), "칩으로 JPY").toEqual(["JPY"]);
     await expect(tid(page, "currency-more-sub")).toContainText("고른 통화 · ");
-    const x = (await listCodes(page)).find((c) => !["THB", "USD", "JPY", "EUR"].includes(c))!;
+    const x = (await listCodes(page)).find((c) => !["USD", "JPY", "EUR"].includes(c))!;
     await openSide(page);
     await listLink(page, x).click();
     await urlIs(page, x);
     await quiet(page);
     expect(await flags(page), "사이드바로 이어서").toEqual([x]);
-    await tid(page, "chip").and(page.locator('[data-code="EUR"]')).click();
-    await urlIs(page, "EUR");
+    // 줄에 남은 칩 중 지금 통화가 아닌 첫 칩(휴대폰은 폭에 따라 칩 수가 달라 EUR 이 줄에 없을 수 있음)
+    const other = tid(page, "chip").and(page.locator(':not([aria-current="page"])')).first();
+    const code = (await other.getAttribute("data-code"))!;
+    await other.click();
+    await urlIs(page, code);
     await quiet(page);
-    expect(await flags(page), "다시 칩으로 EUR").toEqual(["EUR"]);
+    expect(await flags(page), `다시 칩으로 ${code}`).toEqual([code]);
   });
 
   test("검색으로 바꿔도 같은 규칙 — '도쿄' → JPY 하나 · 이어서 '방콕' → THB 하나", async ({ page }) => {
@@ -211,14 +210,14 @@ test.describe("버튼 국기는 마지막으로 고른 통화 하나 (작업 036
     await quiet(page);
     const first = await flags(page);
     expect(first).toHaveLength(4);
-    await tid(page, "chip").and(page.locator('[data-code="THB"]')).click();
-    await urlIs(page, "THB");
+    await tid(page, "chip").and(page.locator('[data-code="JPY"]')).click();
+    await urlIs(page, "JPY");
     await quiet(page);
-    expect(await flags(page)).toEqual(["THB"]);
+    expect(await flags(page)).toEqual(["JPY"]);
     await page.reload();
     await quiet(page);
     expect(await flags(page), "새로 고침 뒤").toEqual(first);
-    await expect(tid(page, "currency-more-sub")).toContainText("개 통화 오늘 환율을 한눈에");
+    await expect(tid(page, "currency-more-sub")).toHaveText(/^\d+개 통화$/);
   });
 });
 

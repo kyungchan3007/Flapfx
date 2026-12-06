@@ -5,7 +5,7 @@ import { LineChart } from "@hav/ui/data/line-chart";
 import { CountUp } from "@hav/ui/motion/count-up";
 import { SectionTitle } from "@hav/ui/text/heading";
 import type { ReactNode } from "react";
-import { type FxDay, type Kpi, type MonthPoint, deltaTone, importPriceKpis, importPriceView, kpiDigits } from "./import-price";
+import { type FxDay, type Kpi, type MonthPoint, deltaTone, importPriceKpis, importPriceView, kpiDigits, kpiPeriodText } from "./import-price";
 import { importPriceChart } from "./import-price-chart";
 
 export function ImportPriceSection({ fxRows, price, children }: { fxRows: FxDay[] | null; price: MonthPoint[] | null; /** 그래프 아래 오른쪽 칸에 놓을 것 (이번 주 과세환율) */ children?: ReactNode }) {
@@ -16,7 +16,7 @@ export function ImportPriceSection({ fxRows, price, children }: { fxRows: FxDay[
         <SectionTitle id="import-price-title" data-fu={1} className="text-[1.75rem] leading-tight text-fg">
           수입물가와 환율
         </SectionTitle>
-        <p data-fu={2} className="mt-2 max-w-md text-body text-fg-2">환율이 오르면 수입물가도 따라 오릅니다 (한국은행)</p>
+        <p data-fu={2} className="mt-2 max-w-md text-body text-fg-2">환율이 오르면 수입물가도 따라 오릅니다</p>
         {v.kind === "ready" && <Kpis rows={v.rows} />}
       </div>
       <div className="min-w-0 border-t-2 border-line pt-4">
@@ -34,8 +34,8 @@ const TONE_DOT = { up: "bg-pin-expensive", down: "bg-pin-cheap", flat: "bg-pin-l
 function Kpis({ rows }: { rows: { period: string; fx: number | null; price: number | null }[] }) {
   const k = importPriceKpis(rows);
   const items: { key: string; label: string; k: Kpi | null; digits: (n: number) => number; suffix: string; delta: (n: number) => string }[] = [
-    { key: "price", label: "수입물가지수", k: k.price, digits: (n) => kpiDigits(n), suffix: "", delta: (n) => signed(n, 2) },
-    { key: "fx", label: "원/달러 월평균", k: k.fx, digits: () => 0, suffix: "원", delta: (n) => `${signed(n, 0)}원` },
+    { key: "price", label: "수입물가", k: k.price, digits: (n) => kpiDigits(n), suffix: "", delta: (n) => signed(n, 2) },
+    { key: "fx", label: "원/달러", k: k.fx, digits: () => 0, suffix: "원", delta: (n) => `${signed(n, 0)}원` },
   ];
   return (
     <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-1">
@@ -45,7 +45,7 @@ function Kpis({ rows }: { rows: { period: string; fx: number | null; price: numb
         return (
           <div key={i.key} data-testid="import-kpi" className="min-w-0 rounded-[1.5rem] border border-line bg-card px-4 py-4 sm:px-5">
             <p className="text-small text-fg-2">
-              {i.label} ({i.k.period})
+              {i.label} ({kpiPeriodText(i.k.period)})
             </p>
             <p className="mt-1 text-[1.75rem] leading-tight font-bold tracking-display text-fg tabular-nums sm:text-[2.25rem]">
               <CountUp value={i.k.value} digits={i.digits(i.k.value)} suffix={i.suffix} />

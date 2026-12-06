@@ -1,5 +1,5 @@
 // 작업 0219 — 새 디자인 통화 상세 (시안 A) · 테스트 먼저
-//   표시: data-testid="currency-jump"(위쪽 검색 + 칩 줄) · "currency-search" · "currency-chips"(칩 줄 nav · 링크마다 국기 · aria-current) · "currency-detail"(본문) · "big-rate"(큰 환율 h1 · data-final)
+//   표시: data-testid="currency-jump"(칩 줄 nav · 작업 0494: 검색은 그 앞 붙는 칸 currency-search-bar 로 나뉨) · "currency-search" · "currency-chips"(칩 줄 nav · 링크마다 국기 · aria-current) · "currency-detail"(본문) · "big-rate"(큰 환율 h1 · data-final)
 //        "route-card"(1년 최저 · 최고 · 평균 한 카드) · "route-plane"(오늘 점 · data-position) · "route-min" · "route-max"(카운트업) · "route-avg"
 //        "converter"(탑승권) · "converter-board"(결과 글자판) · "year-flow"(1년 흐름 구간) · "currency-side-list"(사이드바의 다른 통화 목록 · 작업 0365: 맨 아래 표는 통화 상세에서 빠짐)
 import { type Page, expect, test } from "@playwright/test";
@@ -39,7 +39,11 @@ test.describe("새 통화 상세 — 위쪽 · 머리 (작업 0219)", () => {
     expect(chips.y).toBeLessThan(head.y);
     const links = tid(page, "currency-chips").getByRole("link");
     const hrefs = await links.evaluateAll((els) => els.map((e) => e.getAttribute("href")));
-    for (const h of ["/currencies/JPY", "/currencies/USD", "/currencies/EUR", "/currencies/THB"]) expect(hrefs).toContain(h);
+    // 작업 0494: 휴대폰은 한 줄에 들어가는 칩만(더보기 시트에 나머지) — 지금 통화는 첫 칸 · 칩 주소는 모두 통화 상세
+    if ((page.viewportSize()?.width ?? 0) < 640) {
+      expect(hrefs[0]).toBe("/currencies/USD");
+      for (const h of hrefs) expect(h).toMatch(/^\/currencies\/[A-Z]{3}$/);
+    } else for (const h of ["/currencies/JPY", "/currencies/USD", "/currencies/EUR", "/currencies/THB"]) expect(hrefs).toContain(h);
     await expect(tid(page, "currency-chips").locator('a[aria-current="page"]')).toHaveCount(1);
     await expect(tid(page, "currency-chips").locator('a[aria-current="page"]')).toHaveAttribute("href", "/currencies/USD");
     for (let i = 0; i < (await links.count()); i++) await expect(links.nth(i).locator("svg").first()).toBeVisible(); // 국기

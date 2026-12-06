@@ -1,5 +1,5 @@
 // 작업 0231 — 고른 통화 칩 계산 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-//   사용자 원문: "칩들은 내가 선택한 나라들을 칩으로 추가를 하자 최대 5개를 보여주고 5개가 넘어가면 더보기가 생겨서 … 박스안에는 최대 5개 까지 보여주고 만약 5개 이상이면 페이지 네이션으로"
+//   사용자 결정: 고른 나라를 칩으로 추가 · 상자에는 최대 5개 · 넘으면 더보기로 모두 보임 · 쪽 넘김
 //
 // builder 가 만들 것 — apps/web/src/features/currencies/chips/recent-chips.ts
 //   export const RECENT_KEY = "flapfx:recent-currencies"     // 브라우저 저장 키(즐겨찾기 "flapfx:favorites" 와 같은 방식 · 새 키)

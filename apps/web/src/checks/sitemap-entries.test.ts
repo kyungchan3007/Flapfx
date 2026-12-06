@@ -26,4 +26,10 @@ describe("sitemap 항목 (작업 0114)", () => {
     expect(sitemapEntries("https://x", ["/"], [])).toEqual([{ url: "https://x/", changeFrequency: "daily", priority: 1 }]);
     expect(sitemapEntries("https://x", [], [], {}, ["JPN"])).toEqual([{ url: "https://x/prices/JPN", changeFrequency: "daily", priority: 0.6 }]);
   });
+  it("통화별 여행 물가 /prices/currency/<코드> — 6번째 인자의 통화마다 한 줄 (작업 0481) · 환율 기준일이 있으면 그 날 · 없으면 날짜 없음", () => {
+    const r = sitemapEntries("https://x", [], [{ currency: "USD", date: "2026-11-04" }], {}, [], ["EUR", "JPY"]);
+    expect(r).toContainEqual({ url: "https://x/prices/currency/EUR", changeFrequency: "daily", priority: 0.5, lastModified: "2026-11-04" });
+    expect(r.filter((e) => e.url.includes("/prices/currency/"))).toHaveLength(2);
+    expect(sitemapEntries("https://x", [], [], {}, [], ["JPY"])).toEqual([{ url: "https://x/prices/currency/JPY", changeFrequency: "daily", priority: 0.5 }]);
+  });
 });

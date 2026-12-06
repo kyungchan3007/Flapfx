@@ -1,5 +1,5 @@
 // 작업 0230 모션 3번 → 작업 0266(스크롤 고정을 풀고 나라 단추로 고르기) — 여행 물가 /prices e2e · 테스트 먼저
-//   사용자 결정(작업 0266 · 시안 40번 "고정을 푼 모습"): 노선이 화면에 붙어 스크롤로 정거장이 바뀌던 방식을 없애고, 나라 단추를 눌러 고름 · 구간은 내용만큼의 높이
+//   사용자 결정(작업 0266 · 시안 40번의 고정을 푼 모습): 노선이 화면에 붙어 스크롤로 정거장이 바뀌던 방식을 없애고, 나라 단추를 눌러 고름 · 구간은 내용만큼의 높이
 //   DOM 계약(작업 0266 · 0230 의 표시 이름을 그대로 씀 — 바꾸지 않음)
 //     [data-testid="route-section"] — 노선 전체 · aria-label 또는 aria-labelledby 가 새 제목 "나라별 물가 노선" · h2[data-testid="route-title"] "나라별 물가 노선" · 설명 "나라 이름을 누르면 그 나라로 갑니다 · 싼 나라에서 한국을 지나 비싼 나라 순서입니다"
 //       [data-testid="route-stage"] — 판(고정되지 않음: position sticky 아님)
@@ -31,7 +31,7 @@ async function listPins(page: Page): Promise<Pin[]> {
     tid(page, "price-bands").locator("section").evaluateAll((secs) =>
       secs.flatMap((s) => Array.from(s.querySelectorAll("li")).slice(0, 2).map((li) => (li as HTMLElement).innerText)),
     );
-  const final = (t: string) => t.includes("\n") && !t.split("\n")[0].includes("물가") && /물가\s*\d+\s*\(한국 100\)/.test(t);
+  const final = (t: string) => t.includes("\n") && !t.split("\n")[0].includes("물가") && /물가\s*\d+/.test(t);
   let texts: string[] = [];
   await expect
     .poll(
@@ -45,7 +45,7 @@ async function listPins(page: Page): Promise<Pin[]> {
     .toBe(true);
   const pins = texts.map((t) => {
     const name = t.split("\n")[0].trim();
-    const v = Number((t.match(/물가\s*(\d+)\s*\(한국 100\)/) ?? [])[1]);
+    const v = Number((t.match(/물가\s*(\d+)/) ?? [])[1]);
     const pill = (t.match(/환율 [^\n]*·[^\n]*/) ?? [])[0] ?? null;
     return { name, value: v, pill };
   });
@@ -60,7 +60,8 @@ const stopsOf = (page: Page) => tid(page, "route-stop").evaluateAll((els) => els
 
 const text = async (page: Page, id: string) => ((await tid(page, id).first().innerText()) ?? "").replace(/\s+/g, " ").trim();
 const NEW_TITLE = "나라별 물가 노선";
-const NEW_DESC = "나라 이름을 누르면 그 나라로 갑니다 · 싼 나라에서 한국을 지나 비싼 나라 순서입니다";
+// 작업 0496: 설명을 줄임(휴대폰은 "물가 낮은 나라부터 · 한국 = 100") — 데스크톱 글
+const NEW_DESC = "한국 물가 100 기준 · 나라 이름을 누르면 그 나라로 갑니다";
 
 /** 정거장이 그려지고(하이드레이션 뒤) 단추가 둘 이상일 때까지 기다림 */
 async function stopsReady(page: Page) {
@@ -312,8 +313,8 @@ test.describe("여행 물가 — 나라 단추로 고르는 물가 노선 (작�
       .toBeGreaterThanOrEqual(-1);
   });
 
-  test("통화로 거르기(?currency=EUR) — 노선 정거장이 걸러진 목록의 맨 위 나라들 + 한국", async ({ page }) => {
-    test.skip(!(await ready(page, "/prices?currency=EUR")), "물가 자료 없음");
+  test("통화로 거르기(/prices/currency/EUR · 작업 0481) — 노선 정거장이 걸러진 목록의 맨 위 나라들 + 한국", async ({ page }) => {
+    test.skip(!(await ready(page, "/prices/currency/EUR")), "물가 자료 없음");
     test.skip((await tid(page, "price-bands").count()) === 0, "거른 목록이 비어 있음");
     await page.waitForTimeout(600);
     const exp = expectedStops(await listPins(page));

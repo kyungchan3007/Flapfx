@@ -1,5 +1,5 @@
 // 작업 0231 — 고른 통화 칩 (한 줄 5개 · 더보기 +N · 떠 있는 상자 · 쪽 넘김 · 밀림 · 저장) e2e · 테스트 먼저
-//   사용자 원문: "칩들은 내가 선택한 나라들을 칩으로 추가를 하자 최대 5개를 보여주고 5개가 넘어가면 더보기가 생겨서 더보기 선택하면 모션이 생기면서 찍었던 모든 칩을 다 보여주는거야 그러니까 하나씩 밀려나가는거지 … 박스안에는 최대 5개 까지 보여주고 만약 5개 이상이면 페이지 네이션으로"
+//   사용자 결정: 고른 나라를 칩으로 추가 · 상자에는 최대 5개 · 넘으면 더보기로 모션과 함께 모두 보임 · 쪽 넘김
 //   DOM 계약
 //     칩 줄 [data-testid="currency-chips"] nav · 칩마다 [data-testid="chip"][data-code="JPY"](기존 링크 · aria-label "엔화 JPY" · aria-current) · 줄에는 5개까지 · 밀려 나가는 칩은 data-leaving="true" 로 잠깐(≈0.4초) 남아 오른쪽으로 빠지며 사라짐
 //     더보기 [data-testid="chip-more"] 버튼 "더보기 +N"(5개를 넘을 때만 · aria-expanded · 누르면 상자가 펼쳐지고 다시 누르면 닫힘)
@@ -14,6 +14,7 @@ import { listCodes, pickFromList } from "./currency-list";
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
+// 작업 0494: 휴대폰(640 미만)은 한 줄에 들어가는 칩만 + "더보기 +N"(바텀 시트) 이라 5개 · 상자 기준의 검사는 넓은 화면에서만 — 휴대폰은 currency-chips-mobile.spec.ts
 const KEY = "flapfx:recent-currencies";
 const DEFAULT4 = ["JPY", "USD", "EUR", "THB"];
 
@@ -36,6 +37,7 @@ const urlIs = (page: Page, code: string) => expect(page).toHaveURL(new RegExp(`/
 
 test.describe("고른 통화 칩 (작업 0231)", () => {
   test("처음 칩 줄은 지금 운영 그대로 — JPY · USD · EUR · THB (저장 없음) · 더보기 없음 · 칩마다 data-code · 지금 통화 aria-current", async ({ page }) => {
+    test.skip(isPhone(page), "휴대폰은 한 줄에 들어가는 칩만 + 바텀 시트 — currency-chips-mobile.spec.ts (작업 0494)");
     await page.goto("/currencies/JPY");
     const row = await rowCodes(page);
     const avail = await listCodes(page);
@@ -47,6 +49,7 @@ test.describe("고른 통화 칩 (작업 0231)", () => {
   });
 
   test("고르면 맨 앞에 붙고 한 칸씩 밀림 · 5개까지 · 6번째부터 '더보기 +N' · 이미 있는 통화는 맨 앞으로 · 저장 순서 (움직임 줄이기로 결과만)", async ({ page }) => {
+    test.skip(isPhone(page), "휴대폰은 한 줄에 들어가는 칩만 + 바텀 시트 — currency-chips-mobile.spec.ts (작업 0494)");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/currencies/JPY");
     const [a, b, c] = await others(page, 3);
@@ -72,6 +75,7 @@ test.describe("고른 통화 칩 (작업 0231)", () => {
   });
 
   test("더보기 상자 — 떠 있음(옆 검색칸 · 아래 내용 안 밀림) · 고른 칩 모두 한 쪽 5개 · ‹ 1 / 2 › 쪽 넘김 · 고르면 닫히고 전환 · Esc · 바깥 누르기", async ({ page }) => {
+    test.skip(isPhone(page), "휴대폰은 한 줄에 들어가는 칩만 + 바텀 시트 — currency-chips-mobile.spec.ts (작업 0494)");
     const list = ["GBP", "SGD", "AUD", "MYR", "CNH", "JPY", "USD"]; // 7개 → 두 쪽(5 + 2)
     await seed(page, list);
     await page.goto("/currencies/GBP");
@@ -125,6 +129,7 @@ test.describe("고른 통화 칩 (작업 0231)", () => {
   });
 
   test("다음 방문에도 같은 칩 줄(새로 고침) · 같은 브라우저의 다른 탭도 바로 반영(움직임 없이)", async ({ page, context }) => {
+    test.skip(isPhone(page), "휴대폰은 한 줄에 들어가는 칩만 + 바텀 시트 — currency-chips-mobile.spec.ts (작업 0494)");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/currencies/JPY");
     const [a, b] = await others(page, 2);
@@ -146,6 +151,7 @@ test.describe("고른 통화 칩 (작업 0231)", () => {
   });
 
   test("밀림 모션 — 새 칩이 맨 앞에 붙고 나머지가 옛 자리에서 한 칸씩 미끄러지고 · 맨 끝 칩이 오른쪽으로 빠지며 사라짐 · 더보기 +1 이 나타남", async ({ page }) => {
+    test.skip(isPhone(page), "휴대폰은 한 줄에 들어가는 칩만 + 바텀 시트 — currency-chips-mobile.spec.ts (작업 0494)");
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await seed(page, ["JPY", "USD", "EUR", "THB", "GBP"]); // 이미 5개
     await page.goto("/currencies/JPY");
@@ -190,6 +196,7 @@ test.describe("고른 통화 칩 (작업 0231)", () => {
   });
 
   test("움직임 줄이기 — 밀려 나가는 칩이 남지 않고(data-leaving 없음) 칩 자리가 바로 최종", async ({ page }) => {
+    test.skip(isPhone(page), "휴대폰은 한 줄에 들어가는 칩만 + 바텀 시트 — currency-chips-mobile.spec.ts (작업 0494)");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await seed(page, ["JPY", "USD", "EUR", "THB", "GBP"]);
     // 작업 0394: 칸을 고를 때 새로 불러오면 나중에 심은 카운터가 사라져 undefined 가 됨(CI 간헐) — 처음부터 심어 새로 불러와도 다시 셈
@@ -205,6 +212,7 @@ test.describe("고른 통화 칩 (작업 0231)", () => {
   });
 
   test("가로 넘침 0 · 콘솔 오류 없음 — 칩 줄 · 상자 (1280 · 390)", async ({ page }) => {
+    test.skip(isPhone(page), "휴대폰은 한 줄에 들어가는 칩만 + 바텀 시트 — currency-chips-mobile.spec.ts (작업 0494)");
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
     page.on("pageerror", (e) => errors.push(String(e)));
@@ -281,15 +289,19 @@ test.describe("저장된 칩 첫 그림 깜빡임 없음 (작업 0231 · lead �
     const rowOf = (f: CF) => [...f.vis].sort((a, b) => a.x - b.x).map((v) => v.c);
     for (const f of fr) {
       const row = rowOf(f);
-      expect(row.length === 0 || JSON.stringify(row) === JSON.stringify(want), `틀린 칩이 보임 (t=${f.t.toFixed(0)}ms): ${row.join(" ")} · 준비 ${f.ready} · html 표시 ${f.attr} · 칩 줄 ${f.navs}개 · 저장값 ${f.ls}`).toBe(true);
+      const okRow = isPhone(page) ? JSON.stringify(row) === JSON.stringify(want.slice(0, row.length)) : row.length === 0 || JSON.stringify(row) === JSON.stringify(want); // 작업 0494: 휴대폰은 한 줄에 들어가는 만큼의 앞 칸(저장 순서)
+      expect(okRow, `틀린 칩이 보임 (t=${f.t.toFixed(0)}ms): ${row.join(" ")} · 준비 ${f.ready} · html 표시 ${f.attr} · 칩 줄 ${f.navs}개 · 저장값 ${f.ls}`).toBe(true);
     }
-    expect(rowOf(fr[fr.length - 1]), "끝에는 저장 순서").toEqual(want);
+    const last = rowOf(fr[fr.length - 1]);
+    if (isPhone(page)) expect(last.length, "휴대폰은 칩 1개 이상").toBeGreaterThanOrEqual(1);
+    expect(last, "끝에는 저장 순서").toEqual(isPhone(page) ? want.slice(0, last.length) : want);
     // 나타난 뒤에는 밀림(위치 이동) 없음 · 빠지는 칩 없음
     const firstShown = fr.findIndex((f) => f.vis.length > 0);
     expect(firstShown).toBeGreaterThanOrEqual(0);
     const x0 = Object.fromEntries(fr[firstShown].vis.map((v) => [v.c, v.x]));
     for (const f of fr.slice(firstShown)) for (const v of f.vis) { expect(Math.abs(v.x - x0[v.c]), `${v.c} 칩이 움직임(밀림 모션) t=${f.t.toFixed(0)}`).toBeLessThanOrEqual(1.5); expect(v.leaving).toBe(false); }
-    await expect(tid(page, "chip-more")).toHaveText("더보기 +2");
+    if (isPhone(page)) await expect(tid(page, "chip-more")).toHaveText(`더보기 +${SAVED.length - last.length}`);
+    else await expect(tid(page, "chip-more")).toHaveText("더보기 +2");
   });
 
   test("저장이 없으면(처음 방문) 숨김 없이 첫 프레임부터 기본 칩 · html 에 표시 없음", async ({ page }) => {

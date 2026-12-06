@@ -1,6 +1,6 @@
 // 첫 화면 탑승권 hero 의 값 · 순서 (작업 0380) — 순수 함수 · 값은 홈이 이미 받는 환율 · 신호에서만 · 받지 못한 값은 빈 글(지어내지 않음)
 //   탑승권 네 장(파리 → 도쿄 → 방콕 → 다낭 순으로 맨 앞이 넘어감) · 꼬리표 셋(오늘 환율로 계산) · 칩(도쿄 · 방콕 · 다낭 · 파리)
-import { type DestinationHit, POPULAR_DESTINATIONS } from "@hav/shared/destination-search";
+import { type DestinationHit, POPULAR_DESTINATIONS } from "@/shared/trip/destination-search";
 import type { RateRow, SignalRow } from "../common/destinations";
 import { HERO_GUIDE } from "../timing/hero-guide";
 

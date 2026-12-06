@@ -1,5 +1,5 @@
 // 작업 0344 — 나라별 여행 물가 페이지 /prices/[code] e2e (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-//   원문: 서버 첫 그림(정적 HTML)에 최종 문장이 들어가야 함 — 검색 · AI 가 읽음 → 자바스크립트 없이 받은 HTML 로 먼저 검사(page.request)
+//   요구: 서버 첫 그림(정적 HTML)에 최종 문장이 들어가야 함 — 검색 · AI 가 읽음 → 자바스크립트 없이 받은 HTML 로 먼저 검사(page.request)
 //   값은 날마다 달라서 문장 모양 · 연결 · 있고 없음만 봄 (물가 자료는 빌드 때 받은 것)
 //   builder 가 다는 표시(data-testid) — 모두 나라 페이지 안
 //     country-crumb     제목 위 경로 "여행 물가 › 일본" · 안에 "여행 물가" 링크(/prices)
@@ -24,7 +24,7 @@ const ldTypes = (h: string) => [...h.matchAll(/<script type="application\/ld\+js
 test.describe("나라 페이지 정적 HTML — 서버 첫 그림 (작업 0344)", () => {
   test("/prices/JPN — 제목 문장 · 메타 · FAQPage 가 자바스크립트 없이 들어 있음", async ({ page }) => {
     const h = await html(page, "/prices/JPN");
-    expect(h).toMatch(/<h1[^>]*>[\s\S]*?일본은 한국보다 물가가 \d+% (높습니다|낮습니다)|<h1[^>]*>[\s\S]*?일본은 한국과 물가가 비슷합니다/);
+    expect(h).toMatch(/<h1[^>]*>[\s\S]*?일본은 한국보다 \d+% (비쌉니다|저렴합니다)|<h1[^>]*>[\s\S]*?일본은 한국과 물가가 비슷합니다/);
     expect(h.includes("오늘 기준 한 줄 답"), "HTML(RSC 자료 포함)에 한 줄 답 글이 남음: CountryView.oneLine 을 클라이언트 부품에 넘기지 않기").toBe(false); // 작업 0397: 상자를 지움
     expect(h.includes('data-testid="country-oneline"')).toBe(false);
     expect(h).toMatch(/<title>[^<]*일본[^<]*<\/title>/);
@@ -67,7 +67,7 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
     await expect(tid(page, "country-crumb")).toContainText("여행 물가");
     await expect(tid(page, "country-crumb")).toContainText("일본");
     await expect(tid(page, "country-crumb").getByRole("link", { name: "여행 물가" })).toHaveAttribute("href", "/prices");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/일본은 한국(보다 물가가 \d+% (높습니다|낮습니다)|과 물가가 비슷합니다)/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/일본은 한국(보다 \d+% (저렴합|비쌉)니다|과 물가가 비슷합니다)/);
     await expect(tid(page, "budget").getByLabel("나라")).toHaveValue("JPN");
   });
 
@@ -90,7 +90,7 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
     const air = tid(page, "next-card").nth(1);
     await expect(air).toContainText(/[\d,]+원부터|떠나기 싼 달|자료 없음/);
     const t = (await air.innerText()).replace(/\s+/g, " ");
-    if (/원부터/.test(t)) expect(t).toMatch(/\d+월 \d+일 출발 1주 왕복 · \d+월 \d+일 받은 가격/);
+    if (/원부터/.test(t)) expect(t).toMatch(/\d+월 \d+일 · 1주 왕복 · \d+월 \d+일 가격/);
     if (/떠나기 싼 달/.test(t)) expect(t).not.toMatch(/원부터/);
   });
 
@@ -109,7 +109,7 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
     const href = await first.getAttribute("href");
     await first.click();
     await expect(page).toHaveURL(new RegExp(`${href}/?$`));
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("물가");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국(보다 \d+% (저렴합|비쌉)니다|과 물가가 비슷합니다)/);
   });
 
   test("자주 묻는 질문 — 처음 두 개만 펼침", async ({ page }) => {
@@ -128,7 +128,7 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
 test.describe("/prices 에서 나라 페이지로 (작업 0344 · /prices 는 그대로)", () => {
   test("/prices 는 그대로 — 큰 제목 문장은 지금과 같음", async ({ page }) => {
     await page.goto("/prices");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국보다 물가가 \d+% 낮습니다/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국보다 \d+% 저렴합니다/);
   });
 
   // 작업 0361: 목록의 나라 이름을 누르면 나라 페이지로 가지 않고 사이드바(좁은 폭은 시트)가 열림 — HTML 에는 /prices/XXX 링크가 그대로 남음(검색엔진용 · 자바스크립트 꺼짐) · 나라 페이지는 사이드바 맨 아래 링크로
@@ -145,6 +145,6 @@ test.describe("/prices 에서 나라 페이지로 (작업 0344 · /prices 는 �
     await expect(tid(page, "country-side-detail")).toHaveAttribute("href", new RegExp(`${href}/?$`));
     await tid(page, "country-side-detail").click();
     await expect(page).toHaveURL(new RegExp(`${href}/?$`));
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("물가");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국(보다 \d+% (저렴합|비쌉)니다|과 물가가 비슷합니다)/);
   });
 });

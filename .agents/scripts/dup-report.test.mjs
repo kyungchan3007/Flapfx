@@ -1,6 +1,6 @@
-// 작업 0453 R2 ~ R5 — 중복 코드 기록 · node --test .agents/scripts/dup-report.test.mjs
+// 작업 0453 R2 ~ R5 · 0489 — 중복 코드 기록 · node --test .agents/scripts/dup-report.test.mjs
 // 약속(CLI): node dup-report.mjs --json <jscpd JSON> --changed <바뀐 파일 목록(줄마다 하나)> [--full] [--pr 번호]
-//   env GITHUB_REPOSITORY · GITHUB_SHA → 표준 출력 = 댓글 글 · 새 중복이 없으면 아무것도 안 찍음 · 종료 0
+//   env GITHUB_REPOSITORY · GITHUB_SHA → 표준 출력 = PR 댓글 글 · 중복이 없으면 "중복 코드: 없음" · 종료 0
 import assert from "node:assert/strict";
 import { spawnSync } from "node:child_process";
 import { existsSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -48,11 +48,20 @@ test("바뀐 파일이 들어간 중복만 (어느 쪽이든)", () => {
   }
 });
 
-test("새 중복이 없으면 글 없음", () => {
-  assert.equal(run([dup(A, 10, B, 40)], ["apps/web/src/features/home/other.ts"]), "");
-  assert.equal(run([dup(A, 10, B, 40)], []), "");
-  assert.equal(run([], [A]), "");
-  assert.equal(run([], [], ["--full"]), "");
+test("중복이 없으면 \"중복 코드: 없음\" · 출처 · 기준 (작업 0489)", () => {
+  for (const out of [run([dup(A, 10, B, 40)], ["apps/web/src/features/home/other.ts"], ["--pr", "646"]), run([dup(A, 10, B, 40)], []), run([], [A])]) {
+    assert.match(out, /^### 중복 코드: 없음/, out);
+    assert.ok(out.includes(`https://github.com/${REPO}/commit/${SHA}`), "커밋 링크");
+    assert.match(out, /10줄/);
+    assert.ok(!out.includes(A), "없음 글에 파일 목록 없음");
+  }
+  assert.match(run([dup(A, 10, B, 40)], ["x.ts"], ["--pr", "646"]), /PR #646/);
+  assert.match(run([], [], ["--full"]), /^### 지금 있는 중복 코드: 없음/);
+});
+
+test("같은 중복도 PR 마다 다시 적음 (이슈 기준 거르기 없음 · 작업 0489)", () => {
+  const out = run([dup(A, 10, B, 40)], [A], ["--seen", "x.json"]);
+  assert.match(out, /^### 중복 코드 후보: 1건/);
 });
 
 test("글 모양: 커밋 · PR 링크 · 줄 링크 · 줄 수 · 체크박스 · 한국어 명사형", () => {
@@ -93,17 +102,21 @@ test("R1 설정: jscpd devDependency · 대상 · 제외 · 10줄 70토큰", () 
   for (const w of [/test/, /e2e/, /stories/, /fixtures/, /tokens\.css/]) assert.match(ignore, w);
 });
 
-test("R3 워크플로: push develop · 수동 실행 · 막지 않음 · 라벨로 이슈 찾기 · 토큰 안 찍음", () => {
+test("R3 워크플로: push develop · 수동 실행 · 막지 않음 · 머지한 PR 에 댓글 · 이슈 만들지 않음 · 토큰 안 찍음 (0489)", () => {
   const y = read(".github/workflows/dup-report.yml");
   assert.match(y, /push:\s*\n\s*branches:\s*\[?\s*-?\s*["']?develop/);
   assert.match(y, /workflow_dispatch/);
   assert.doesNotMatch(y, /pull_request/);
   assert.match(y, /continue-on-error:\s*true/);
-  assert.match(y, /duplicate-report/);
+  assert.match(y, /commits\/\$GITHUB_SHA\/pulls/);
+  assert.match(y, /gh pr comment/);
+  assert.match(y, /GITHUB_STEP_SUMMARY/);
+  assert.doesNotMatch(y, /gh issue (create|comment|list)/);
+  assert.match(y, /pull-requests:\s*write/);
   assert.match(y, /fetch-depth:\s*(0|[2-9])/);
   assert.doesNotMatch(y, /(echo|printf)[^\n]*(GH_TOKEN|github\.token|secrets\.)|set -x/);
 });
 
 test("R5 팀 규칙 한 줄", { skip: missing(".agents/orchestration/team.md") }, () => {
-  assert.match(read(".agents/orchestration/team.md"), /중복[^\n]*#572/);
+  assert.match(read(".agents/orchestration/team.md"), /중복[^\n]*PR 에 댓글[^\n]*중복 코드: 없음/);
 });

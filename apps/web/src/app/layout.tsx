@@ -6,6 +6,7 @@ import { verificationOther } from "@/shared/seo/verification";
 import { heroScript } from "@/features/home/dec-sea/sea-period";
 import { outageActive } from "@/shared/outage/outage";
 import { OutageNotice } from "@/shared/outage/outage-notice";
+import { BackToTop } from "@/features/back-to-top/back-to-top";
 import { FixedTicker } from "@/shared/ticker/fixed-ticker";
 import { tickerDate, tickerItems } from "@/shared/ticker/ticker";
 import { api } from "@hav/shared/api";
@@ -55,6 +56,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <OutageNotice show={outageActive()} />
         {children}
         <FixedTicker items={items} date={tickerDate(latest.ok ? latest.data.date : null)} />
+        <BackToTop />
         <AnalyticsScript />
       </body>
     </html>

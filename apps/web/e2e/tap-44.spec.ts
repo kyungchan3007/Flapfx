@@ -1,10 +1,10 @@
-// 작업 0268 — 휴대폰(폭 390)에서 누르는 자리가 44px 이상 (시안 42 A안 · 사용자 결정 "둘 다 추천안으로") · 테스트 먼저는 아님(builder 구현 뒤 확인) · 기능 테스트(@design 아님: 사용자가 정한 조건)
+// 작업 0268 — 휴대폰(폭 390)에서 누르는 자리가 44px 이상 (시안 42 A안 · 사용자 결정: 둘 다 추천안) · 테스트 먼저는 아님(builder 구현 뒤 확인) · 기능 테스트(@design 아님: 사용자가 정한 조건)
 //   조건: 보이는 모양 · 크기 · 위치는 그대로 두고 "눌리는 영역"만 높이 44px 이상(폭이 44px 미만인 것은 폭도) · 넓힌 영역끼리 겹치지 않음(맞닿음은 됨)
 //   "눌리는 영역" = 요소 자신 + 보이지 않는 덧칸(::after) 을 합친, 실제로 눌림이 그 요소로 가는 범위 — 가운데에서 위 · 아래 · 옆으로 0.5px 씩 가며 document.elementFromPoint 가 그 요소(또는 안쪽)를 가리키는 한 구간
 //     (덧칸이 부모 칸의 overflow 에 잘리거나 이웃 위에 덮이면 그 부분은 눌림이 안 가므로 영역에서 빠짐)
 //   겹침 = 두 요소의 눌리는 영역(요소 상자 + ::after 상자의 합) 사이 겹치는 넓이가 있음(맞닿음 · 0.5px 이하는 겹침 아님)
 //   보이는 크기 = 요소 자신의 상자(::after 제외)가 작업서가 잰 값 ± 2px 안(키우지 않음)
-//   제외(작업서 · lead): 여행 타이밍 창밖 달 버튼(window-month) · /geo · /log — 범례 탭 3개는 사용자 결정("4px 늘려서 맞춤")으로 대상에 넣음
+//   제외(작업서 · lead): 여행 타이밍 창밖 달 버튼(window-month) · /geo · /log — 범례 탭 3개는 사용자 결정(4px 늘려서 맞춤)으로 대상에 넣음
 import { type Locator, type Page, expect, test } from "@playwright/test";
 import { forceDefaultHero } from "./default-hero";
 
@@ -26,7 +26,7 @@ const TARGETS: Target[] = [
   { id: "달력 다음 airfare-next", page: "/flights", sel: '[data-testid="airfare-next"]', size: { w: 32, h: 32 } },
   { id: "도시 칩 airfare-chip", page: "/flights", sel: '[data-testid="airfare-chip"]', size: { h: 40 } },
   { id: "다시 보기 window-replay", page: "/flights", sel: '[data-testid="window-replay"]', size: { h: 41 } },
-  // 작업 0268 이어서(사용자 결정 "4px 늘려서 맞춤"): 그래프 범례 탭 3개 — 휴대폰에서 두 줄 · 보이는 크기(높이 32)는 그대로 · 줄 사이를 8 → 12px 로 늘려 넓힌 영역이 겹치지 않게(줄 사이 값 자체는 고정하지 않고 "겹침 없음"으로만 봄)
+  // 작업 0268 이어서(사용자 결정: 4px 늘려서 맞춤): 그래프 범례 탭 3개 — 휴대폰에서 두 줄 · 보이는 크기(높이 32)는 그대로 · 줄 사이를 8 → 12px 로 늘려 넓힌 영역이 겹치지 않게(줄 사이 값 자체는 고정하지 않고 "겹침 없음"으로만 봄)
   { id: "범례 탭 travel-legend", page: "/flights", sel: '[data-testid="travel-legend"] button', size: { h: 32 } },
   { id: "나라 단추 route-stop", page: "/prices", sel: '[data-testid="route-stop"]', size: { h: 31 } },
   { id: "나라 더 보기", page: "/prices", sel: 'button[aria-expanded="false"]:has-text("나라 더 보기")', size: { h: 30 } },

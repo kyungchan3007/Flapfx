@@ -26,7 +26,9 @@ test("여행 타이밍 — 지수가 없으면 '아직 받지 못했습니다' �
   if (await none.isVisible()) {
     await expect(page.locator('[data-testid="year-bars"]')).toHaveCount(0);
   } else {
-    await expect(page.locator('[data-testid="year-bars"]')).toBeVisible();
+    // 작업 0493: 휴대폰(폭 < 640)은 가로 막대(year-hbars) · 넓은 화면은 세로 막대 svg 가 보임
+    const phone = (page.viewportSize()?.width ?? 0) < 640;
+    await expect(page.locator(phone ? '[data-testid="year-hbars"]' : '[data-testid="year-bars"]')).toBeVisible();
   }
   await expect(page.locator('[data-testid="plane-route"]')).toHaveCount(0);
 });
@@ -52,13 +54,13 @@ test("메뉴 '오늘 환율' → 홈의 도착지별 환전 타이밍 구역(#to
 test("바닥 띠 — 자료 출처 · 3D 비행기를 홈에서 뺐으므로 비행기 모델 출처는 없음 (그래프 2D · 인트로 화면에는 그대로)", async ({ page }) => {
   await page.goto("/");
   const footer = page.getByRole("contentinfo");
-  await expect(footer).toContainText("한국수출입은행");
-  await expect(footer).toContainText("Kenney");
+  await expect(footer).toContainText("수출입은행");
+  // 작업 0496: 바닥 띠는 "자료: 수출입은행 외 · 출처 전체 · 판단 기준" 한 줄 — 모델 출처(Kenney)는 /about 자료 출처 카드로 옮김
   await expect(footer).not.toContainText("Poly by Google");
   await expect(footer.locator('a[href^="https://poly.pizza/"]')).toHaveCount(0);
 });
 
-// 도착지 줄 — 작업 0170 추가 요청 (사용자 "시안이랑 다르다"): 데스크톱은 한 줄 세 칸 · 줄 높이 시안(90)의 절반쯤 아니라 시안 그대로 · 모바일은 눈금 없이 핀 오른쪽
+// 도착지 줄 — 작업 0170 추가 요청 (사용자 결정: 시안과 같게): 데스크톱은 한 줄 세 칸 · 줄 높이 시안(90)의 절반쯤 아니라 시안 그대로 · 모바일은 눈금 없이 핀 오른쪽
 //   표시(작업 0217): data-testid="dest-row" · "dest-city" · "dest-rate" · "dest-scale" · "dest-status" · "dest-flag" · "dest-dot"
 test("도착지 줄 — 넓은 화면은 한 줄 세 칸(도시 · 눈금 · 금액)이 같은 줄 높이 안 · 줄 높이는 시안 정도 (작업 0217 · 시안 A 목록 순서)", async ({ page }) => {
   test.skip(test.info().project.name === "휴대폰", "넓은 화면 전용");
@@ -131,10 +133,12 @@ test("글꼴 — 구간 제목(도착지별 환전 타이밍) · 도시 이름�
   }
 });
 
-test("홈 — 도착지 설명 줄의 '예측이 아니며 투자 · 금융 조언이 아닙니다' · 바닥 띠의 출처는 남음 (작업 0174)", async ({ page }) => {
+test("홈 — 도착지 설명 줄은 '왼쪽일수록 유리 · 예측 · 투자 조언 아님' 한 줄(SIG-01 · SIG-04 유지) · 바닥 띠에 출처 한 줄 + 전체 목록 링크 (작업 0174 · 0496)", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#today")).toContainText("예측이 아니며 투자 · 금융 조언이 아닙니다");
-  await expect(page.getByRole("contentinfo")).toContainText("한국수출입은행");
+  await expect(page.locator("#today")).toContainText("왼쪽일수록 유리 · 예측 · 투자 조언 아님");
+  await expect(page.locator("#today")).not.toContainText("가운데 선이 최근");
+  await expect(page.getByRole("contentinfo")).toContainText("자료: 수출입은행 외");
+  await expect(page.getByRole("contentinfo").getByRole("link", { name: "출처 전체 · 판단 기준" })).toHaveAttribute("href", "/about");
 });
 
 // 작업 0191 — 도착지 목록 아래 통화 전체 링크 (개수는 빌드 때 받은 통화 수에서 위 목록 수를 뺀 값 · 자료가 없으면 개수 없이)

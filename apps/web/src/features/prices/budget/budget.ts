@@ -20,6 +20,13 @@ export function budgetOf(dailyWon: number, days: number, relative: number, wonPe
 }
 
 /** 원은 천 원 단위로 반올림 (어림값이라 끝자리가 의미 없음) · 현지 통화는 정수 (1 미만 통화는 소수 둘째 자리) */
+/** 환율 기준일 "2026-12-04" → "12-04" */
+export const rateDateText = (date: string): string => date.slice(5);
+
+/** 예산 카드 맨 아래 한 줄 — 물가 기준 연도(TRV-01) + 있으면 현지 통화 하루 · 환율 기준일 */
+export const budgetNote = (year: number, local: { value: number; code: string; date: string } | null): string =>
+  `물가 ${year}년 기준${local ? ` · 하루 ≈ ${localText(local.value, local.code)} · ${rateDateText(local.date)} 환율` : ""}`;
+
 export const wonText = (v: number) => `${numberText(Math.round(v / 1000) * 1000)}원`;
 export const localText = (v: number, code: string) =>
   `${numberText(v, { maximumFractionDigits: v < 100 ? 2 : 0 })} ${code}`;

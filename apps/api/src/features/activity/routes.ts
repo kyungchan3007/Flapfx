@@ -1,5 +1,5 @@
-// 실시간 작업 기록 API — 읽기는 누구나 · 쓰기는 ACTIVITY_TOKEN (에이전트 훅만) · 모양은 @hav/shared/activity
-import { ActivityEvent, ActivityIn, ActivityList, ActivityQuery } from "@hav/shared/activity";
+// 실시간 작업 기록 API — 읽기는 누구나 · 쓰기는 ACTIVITY_TOKEN (에이전트 훅만) · 모양은 ./contract
+import { ActivityEvent, ActivityIn, ActivityList, ActivityQuery } from "./contract";
 import { activityToken } from "../../shared/http/auth";
 import { validate } from "../../shared/http/validate";
 import { d1ActivityStore } from "./store";

@@ -12,7 +12,9 @@ import { type Page, expect, test } from "@playwright/test";
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const rows = (page: Page) => tid(page, "combined-item");
 const SENTENCE = "물건 두 개 합계 $180 + $60 = $240 · 하나씩은 한도 안이지만 합치면 넘습니다";
-const NOTE = "같은 해외 판매자에게 같은 날 산 물건을 나눠 받거나, 한 운송장으로 함께 오는 물건은 합쳐서 면세 한도를 봅니다(합산과세). 판매자가 다르거나 산 날이 다르면 따로 봅니다.";
+// 작업 0496: 칸 아래 안내는 한 줄 · 원문은 접어 둔 자세한 설명(combined-detail · "합산과세란")에
+const NOTE = "같은 판매자 · 같은 날은 합산";
+const DETAIL = "같은 해외 판매자에게 같은 날 산 물건을 나눠 받거나, 한 운송장으로 함께 오는 물건은 합쳐서 면세 한도를 봅니다(합산과세). 판매자가 다르거나 산 날이 다르면 따로 봅니다.";
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("flapfx:intro-off", "1"));
@@ -33,6 +35,10 @@ test.describe("칸 이름 · 안내 문장 (작업 0350)", () => {
     await expect(section).toBeVisible();
     await expect(section).toContainText("같은 판매자에게 같은 날 산 물건");
     await expect(tid(page, "combined-note")).toHaveText(NOTE);
+    const detail = tid(page, "combined-detail");
+    await expect(detail.locator("summary")).toHaveText("합산과세란");
+    await detail.locator("summary").click();
+    await expect(detail).toContainText(DETAIL);
     await expect(tid(page, "combined-add")).toHaveText("+ 물건 더하기");
     await expect(section).not.toContainText("함께 들어오는"); // 삭제된 입항일 기준 문구 아님
     const [price, box, route] = await Promise.all([page.locator("#price").boundingBox(), section.boundingBox(), page.getByRole("radiogroup", { name: "보내는 곳" }).boundingBox()]);
@@ -43,7 +49,8 @@ test.describe("칸 이름 · 안내 문장 (작업 0350)", () => {
   test("서버 첫 그림(자바스크립트 없이 받은 HTML)에도 칸 이름 · 안내 문장이 들어 있음", async ({ page }) => {
     const h = await (await page.request.get("/calc")).text();
     expect(h).toContain("같은 판매자에게 같은 날 산 물건");
-    expect(h).toContain("합쳐서 면세 한도를 봅니다(합산과세)");
+    expect(h).toContain("같은 날은 합산"); // 한 줄 안내
+    expect(h).toContain("합쳐서 면세 한도를 봅니다(합산과세)"); // 접어 둔 자세한 설명(HTML 에는 들어 있음)
   });
 
   test("국제 배송비 칸 · 관세율 칸은 그대로", async ({ page }) => {

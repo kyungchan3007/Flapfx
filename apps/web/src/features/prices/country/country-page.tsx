@@ -2,7 +2,6 @@
 // 첫 면(파랑): 경로 · 큰 제목 · 한 줄 답 + 오른쪽 예산 카드(그 나라로 미리 고름) → 다음으로 볼 것 → 견줘 볼 나라 → 자주 묻는 질문
 // 값은 빌드 때 받은 것만 · 받지 못한 값은 "자료 없음" (docs/domain/travel-price.md) · 그리기만 (계산은 country-model · country-view)
 import type { Fetched } from "@hav/shared/api";
-import { RATE_SOURCE_LABEL } from "@hav/shared/currency";
 import type { PriceLevels } from "@hav/shared/prices";
 import type { SignalList } from "@hav/shared/signal";
 import { travelBands } from "@hav/shared/travel";
@@ -49,7 +48,7 @@ export function CountryPage({ view, levels, signals }: { view: CountryView; leve
           </div>
         </div>
       </main>
-      <PageFooter width="max-w-page">자료: 세계은행 물가 수준 · {RATE_SOURCE_LABEL} · <TextLink href="/about">소개 · 판단 기준</TextLink></PageFooter>
+      <PageFooter width="max-w-page">자료: 세계은행 외 · <TextLink href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</TextLink></PageFooter>
     </>
   );
 }

@@ -1,7 +1,7 @@
 "use client";
 
 // 칩 아래 숫자 칸 (작업 0393) — 공통 숫자 칸(shared/facts)에 값을 넘겨 그림 · 값은 deck.facts(맨 앞 도시를 따라가고 · 고르면 고른 곳)
-import type { DestinationHit } from "@hav/shared/destination-search";
+import type { DestinationHit } from "@/shared/trip/destination-search";
 import type { ReactNode } from "react";
 import type { Facts } from "@/shared/facts/facts";
 import { FactsCard, type FactsExtra } from "@/shared/facts/facts-card";

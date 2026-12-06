@@ -2,7 +2,7 @@
 
 // 기준일 신선도 — 시각은 브라우저에서만 앎 · 서버 그림은 "오늘" 로 (아무것도 안 그림)
 import { useBrowserValue } from "@hav/ui/hooks/browser/use-browser-value";
-import { type Freshness, freshness } from "@hav/shared/freshness";
+import { type Freshness, freshness } from "@/shared/rate/freshness";
 
 export function useFreshness(date: string): { kind: Freshness["kind"]; text: string | null } {
   const kind = useBrowserValue<Freshness["kind"]>(() => freshness(date).kind, () => "today" as const);
