@@ -34,8 +34,7 @@ export function answerLine(p: { code: string; rate: Rate | null; stats: Stats | 
   const head = `${unitText(p.code, p.rate)}${eunNeun(unitText(p.code, p.rate))} ${won(p.rate.baseRate)}`;
   if (!p.stats) return { label, text: `${head}입니다.` };
   const c = compare(p.rate, p.stats);
-  const avg = `1년 평균 ${won(p.stats.avg)}`;
-  return { label, text: `${head}으로, ${c.avgGap ? `${avg}보다 ${c.avgGap}습니다.` : `${avg}과 거의 같습니다.`}` };
+  return { label, text: c.avgGap ? `1년 평균보다 ${c.avgGap}습니다.` : "1년 평균과 거의 같습니다." };
 }
 
 const BIG: Record<string, { amount: number; text: string }> = {
@@ -85,14 +84,14 @@ function cheapAnswer(code: string, rate: Rate, stats: Stats | null, signal: Sign
 }
 
 const NONE = "자료 없음";
-const SCHEDULE = "평일 한국 시간 12시 이후 한국수출입은행 값을 받습니다. 받지 못하면 12:10 ~ 17:40 에 30분마다 다시 시도하고, 주말 · 공휴일은 직전 영업일 값을 그대로 보여 줍니다.";
+const SCHEDULE = "평일 12시 이후 수출입은행 값을 받습니다. 못 받으면 12:10 ~ 17:40 에 30분마다 다시 시도하고, 주말 · 공휴일은 직전 영업일 값입니다.";
 
 /** 자주 묻는 질문 — 지금 싼 편인가 · 큰 금액은 원화로 얼마 · 쓰는 나라 물가 · 환율은 언제 바뀌나 · 처음 두 개 펼침 · 쓰는 나라가 여행지 표에 없으면 물가 질문만 뺌 */
 export function currencyFaq(p: { code: string; name: string; rate: Rate | null; stats: Stats | null; signal: Signal | null; country: FaqCountry | null }): CurrencyFaqItem[] {
   const big = bigAmount(p.code);
   const r = p.rate;
   const cheap = r ? cheapAnswer(p.code, r, p.stats, p.signal) : { a: NONE };
-  const exchange = r ? `${big.text}${eunNeun(big.text)} ${r.date} 매매기준율 기준 약 ${numberText(Math.round((big.amount * r.baseRate) / r.unit))}원입니다. 송금이나 현찰로 바꾸면 은행 수수료(우대율)에 따라 달라집니다.` : NONE;
+  const exchange = r ? `${big.text}${eunNeun(big.text)} 약 ${numberText(Math.round((big.amount * r.baseRate) / r.unit))}원입니다 (${r.date} 매매기준율). 송금 · 현찰은 수수료에 따라 다릅니다.` : NONE;
   const c = p.country;
   const items: Omit<CurrencyFaqItem, "open">[] = [
     { q: `${p.name} 지금 싼 편인가요?`, ...cheap, href: null },
