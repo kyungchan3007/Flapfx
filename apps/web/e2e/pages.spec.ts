@@ -81,6 +81,8 @@ test.describe("통화 /currencies/USD (SR-CUR-01)", () => {
     const detail = await box(tid(page, "currency-detail"));
     const jump = await box(tid(page, "currency-jump"));
     expect(jump.y).toBeLessThan(detail.y);
+    // 작업 0494: 검색은 칩 줄 nav 밖의 붙는 칸 — 검색도 본문보다 위
+    expect((await box(tid(page, "currency-search"))).y).toBeLessThan(detail.y);
     await expect(tid(page, "currency-list"), "맨 아래 둘러보기 표 없음(작업 0365)").toHaveCount(0);
   });
 });
