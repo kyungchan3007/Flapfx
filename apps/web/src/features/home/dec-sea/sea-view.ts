@@ -52,10 +52,9 @@ export function stampDate(date: string | null): string {
   return m ? `${m[1]}.${m[2]}` : "";
 }
 
-/** 안내판 아래 설명 — 환율을 주지 않는 통화의 도시 이름은 목록에서 계산 */
+/** 안내판 아래 설명 — 물가 읽는 법만 · 환율이 없는 칸은 "–" 로 보여 따로 적지 않음 (작업 0490: 내부 설명 문장 삭제) */
 export function boardNote(): string {
-  const empty = SEA_PLACES.filter((p) => !fxGiven(p.currency)).map((p) => p.city);
-  return empty.length ? `${SEA_COPY.priceNote} 환율을 받지 않는 통화(${empty.join(" · ")})는 비워 둡니다.` : SEA_COPY.priceNote;
+  return SEA_COPY.priceNote;
 }
 
 export type SeaFare = { price: number; depart: string };
