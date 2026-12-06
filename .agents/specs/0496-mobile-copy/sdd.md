@@ -31,6 +31,13 @@
   - `.agents/e2e-map.json` 줄(새 spec 이 있으면)
 
 ## 계획 밖 변경 이유
+- `apps/web/src/shared/prices/route-tabs.ts`: 노선 탭 메모 문구가 여기 있음
+- `apps/web/src/shared/airfare/airfare.ts`: 항공 요금 판 제목 · 설명 문구 함수가 여기 있음(도시 이름 뺌 · 인자 하나)
+- `apps/web/src/shared/customs/rules.ts` · `customs-rate.ts`: 직구 선택지 · 어림 문구가 여기 있음
+- `apps/web/src/app/error.tsx` · `not-found.tsx`: 꼬리 링크 글("출처 전체 · 판단 기준")을 같이 씀
+- `apps/web/src/features/home/dec-sea/sea-value.tsx`: 동남아 엽서 "256바트" 한 줄 고정
+- `apps/web/src/features/flights/window/window-months.css` (새): 휴대폰 가로 막대 모양(폭 조건 CSS)
+- `apps/web/src/features/about/criteria.ts` · /about "자료 출처" 카드(8번째) 새로: 꼬리를 "출처 전체"로 줄여 /about 을 가리키는데 /about 에 출처 목록이 없었음 · 출처 표시를 잃지 않으려고 더함
 
 ## 위험
 - 문구 기대가 여러 테스트에 흩어져 있음 → 푸시 전 훅(단위)이 막음 · builder 커밋 위에서 test 가 기대를 고쳐 함께 푸시
