@@ -7,12 +7,15 @@ import { type Day, WEEKDAYS, bestSubline, cheapestDay, formatDay, headline, pick
 /** 도착 공항 → 국기 나라 코드 (ISO 3166) */
 export const AIRPORT_FLAG: Record<string, string> = { NRT: "JP", KIX: "JP", BKK: "TH", CDG: "FR", DAD: "VN", SIN: "SG", JFK: "US", LHR: "GB", CEB: "PH", DPS: "ID", KUL: "MY", HKT: "TH", CNX: "TH", HAN: "VN", SGN: "VN", CXR: "VN" };
 
+/** 새 달 첫 줄 표시 — 그 달 1일이면 "1월" · 아니면 null */
+export const monthMark = (iso: string): string | null => (iso.slice(8, 10) === "01" ? `${Number(iso.slice(5, 7))}월` : null);
+
 export const manWon = (price: number) => (price / 10000).toFixed(1);
 export const won = (price: number) => `${Math.round(price).toLocaleString("ko-KR")}원`;
 /** "12.29(화)" — 탑승권 출발 · 돌아옴 */
 export const dotDay = (iso: string) => `${iso.slice(5, 7)}.${iso.slice(8, 10)}(${weekdayLabel(iso)})`;
 
-export type DayCell = { day: Day; index: number; weekday: string; dateNumber: number; tier: "low" | "mid" | "high"; best: boolean; sat: boolean; sun: boolean; label: string; /** 휴대폰 세로 달력 막대 길이 % — 같은 쪽(7일)에서 가장 비싼 날 대비 */ bar: number };
+export type DayCell = { day: Day; index: number; weekday: string; dateNumber: number; tier: "low" | "mid" | "high"; best: boolean; sat: boolean; sun: boolean; label: string; /** 새 달이 시작되는 칸(1일)만 "1월" · 나머지 null (휴대폰 세로 달력 줄 앞에 붙임) */ month: string | null; /** 휴대폰 세로 달력 막대 길이 % — 같은 쪽(7일)에서 가장 비싼 날 대비 */ bar: number };
 
 /** 휴대폰 세로 달력은 7일씩 한 쪽 */
 export const PAGE_ROWS = 7;
@@ -45,6 +48,7 @@ export function cityView(city: AirfareCity): CityView | null {
       best: day === best,
       sat: w === 6,
       sun: w === 0,
+      month: monthMark(day.depart),
       bar: Math.round((day.price / pageMax(index)) * 100),
       label: spokenName(
         [index === 0 ? "오늘" : weekdayLabel(day.depart), String(Number(day.depart.slice(8, 10))), manWon(day.price)],
