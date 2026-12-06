@@ -138,7 +138,7 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
                       onClick={() => chooseDay(c.index)}
                     >
                       <span data-testid="airfare-day-wd" className="wd">{c.weekday}</span>{" "}
-                      <span data-testid="airfare-day-dt" className="dt">{c.dateNumber}</span>{" "}
+                      <span data-testid="airfare-day-dt" className="dt" data-mo={c.month ?? undefined}>{c.dateNumber}</span>{" "}
                       <span data-testid="airfare-day-pr" className="pr">{manWon(c.day.price)}</span>
                       <span className="bar" aria-hidden="true"><i style={{ width: `${c.bar}%` }} /></span>
                     </button>

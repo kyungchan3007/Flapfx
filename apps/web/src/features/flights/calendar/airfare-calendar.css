@@ -196,3 +196,11 @@
   .af-head.af-m em{display:block;font-size:22px;line-height:1.3;white-space:nowrap}
   .af-sub.af-m{white-space:nowrap}
 }
+
+/* 세로 달력 새 달 줄 (작업 0496 추가 3) — 1일 줄만 "1월 1일 금" · 나머지는 "30 수" · 날짜 칸을 고정 폭으로 두어 막대 · 가격 칸이 밀리지 않음 */
+@media (max-width:639.98px){
+  .af-d{grid-template-columns:3.25rem 1.25rem minmax(0,1fr) 3.25rem;column-gap:6px}
+  .af-d .dt[data-mo]::before{content:attr(data-mo) " ";font-size:12px;font-weight:600;color:var(--sub)}
+  .af-d .dt[data-mo]::after{content:"일";font-size:12px;font-weight:600;color:var(--sub)}
+  .af-d .dt{white-space:nowrap}
+}
