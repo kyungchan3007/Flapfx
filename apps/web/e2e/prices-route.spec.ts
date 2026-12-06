@@ -1,5 +1,5 @@
 // 작업 0230 모션 3번 → 작업 0266(스크롤 고정을 풀고 나라 단추로 고르기) — 여행 물가 /prices e2e · 테스트 먼저
-//   사용자 결정(작업 0266 · 시안 40번 "고정을 푼 모습"): 노선이 화면에 붙어 스크롤로 정거장이 바뀌던 방식을 없애고, 나라 단추를 눌러 고름 · 구간은 내용만큼의 높이
+//   사용자 결정(작업 0266 · 시안 40번의 고정을 푼 모습): 노선이 화면에 붙어 스크롤로 정거장이 바뀌던 방식을 없애고, 나라 단추를 눌러 고름 · 구간은 내용만큼의 높이
 //   DOM 계약(작업 0266 · 0230 의 표시 이름을 그대로 씀 — 바꾸지 않음)
 //     [data-testid="route-section"] — 노선 전체 · aria-label 또는 aria-labelledby 가 새 제목 "나라별 물가 노선" · h2[data-testid="route-title"] "나라별 물가 노선" · 설명 "나라 이름을 누르면 그 나라로 갑니다 · 싼 나라에서 한국을 지나 비싼 나라 순서입니다"
 //       [data-testid="route-stage"] — 판(고정되지 않음: position sticky 아님)
@@ -312,8 +312,8 @@ test.describe("여행 물가 — 나라 단추로 고르는 물가 노선 (작�
       .toBeGreaterThanOrEqual(-1);
   });
 
-  test("통화로 거르기(?currency=EUR) — 노선 정거장이 걸러진 목록의 맨 위 나라들 + 한국", async ({ page }) => {
-    test.skip(!(await ready(page, "/prices?currency=EUR")), "물가 자료 없음");
+  test("통화로 거르기(/prices/currency/EUR · 작업 0481) — 노선 정거장이 걸러진 목록의 맨 위 나라들 + 한국", async ({ page }) => {
+    test.skip(!(await ready(page, "/prices/currency/EUR")), "물가 자료 없음");
     test.skip((await tid(page, "price-bands").count()) === 0, "거른 목록이 비어 있음");
     await page.waitForTimeout(600);
     const exp = expectedStops(await listPins(page));

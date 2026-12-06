@@ -1,5 +1,5 @@
 // 작업 0170 추가 요청 — 도착지 줄 배치 · 핀 근거 숫자 (소스 검사) (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-// 사용자 "시안이랑 다르다": Figma 컴포넌트 "도착지 줄"(1200×90) · 홈 01 · 01-M — 실제 높이 · 한 줄 배치는 e2e/home.spec.ts(실행은 lead)
+// 사용자 결정: 시안과 같게 — Figma 컴포넌트 "도착지 줄"(1200×90) · 홈 01 · 01-M — 실제 높이 · 한 줄 배치는 e2e/home.spec.ts(실행은 lead)
 //
 // builder 가 할 것
 //   signal-pin.tsx: pinBasis(signal, percentile) 추가(signal-pin.test.ts) · SignalPin 이 percentile prop 을 받아 pinBasis 글을 보임

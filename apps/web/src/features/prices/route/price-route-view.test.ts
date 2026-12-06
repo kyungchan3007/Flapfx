@@ -57,7 +57,7 @@ describe("routeStops — 핀 + 한국", () => {
   });
 });
 
-// 작업 0266 — 스크롤 진행으로 정거장을 바꾸던 계산(routeFrame · ROUTE_STEP_VH · 정거장 사이 스크롤 길이)은 사용자 결정(시안 40번 "고정을 푼 모습")으로 걷어 냄:
+// 작업 0266 — 스크롤 진행으로 정거장을 바꾸던 계산(routeFrame · ROUTE_STEP_VH · 정거장 사이 스크롤 길이)은 사용자 결정(시안 40번의 고정을 푼 모습)으로 걷어 냄:
 //   나라 단추로 정거장을 고르므로 스크롤 진행 → 위치 변환이 없음 · builder 가 쓰는 곳이 없어진 함수(routeFrame · ROUTE_STEP_VH)를 지워도 이 파일은 깨지지 않음
 //   routeValue · routeHop · routeActive · isMoving 은 화면 · 훅이 안 써서 테스트에서도 뺌(작업 0266 · builder 가 lib 에서 지움)
 

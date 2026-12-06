@@ -1,5 +1,5 @@
 // 작업 0439 — 가장 싼 날 3일 · 범례 견본 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-//   요청: "사용자 들은 싼곳부터 보고 싶어 할텐데 표시가 제대로 되어 있지 않아 구분하기 힘들다"
+//   사용자 결정: 싼 날부터 구분해 볼 수 있게 표시
 import { describe, expect, it } from "vitest";
 import { legendSamples, topDays } from "./airfare-view";
 

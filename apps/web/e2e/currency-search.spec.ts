@@ -1,5 +1,5 @@
 // 작업 0192 — /currencies 통화 검색 · 자동완성 e2e (넓은 화면 · 휴대폰) · 테스트 먼저 (구현 전에는 FAIL 이 정상)
-// 사용자: "통화 쪽에 검색기능도 있으면 좋을거 같아 검색기능 넣을때 자동완성 기능도 있으면 좋고"
+// 사용자 결정: 통화 검색 기능 · 자동완성 추가
 //
 // builder 가 맞출 화면 약속 (WAI-ARIA combobox · listbox · aria-activedescendant)
 //   [data-testid="currency-search"]   검색창 전체 (입력 · 제안 목록 · 결과 없음 문구를 모두 안에 둠) · /currencies 와 /currencies/CODE 왼쪽 영역에 보임

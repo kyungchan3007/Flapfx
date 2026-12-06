@@ -1,5 +1,5 @@
 // 작업 0359 — 버튼 클릭 이벤트 e2e (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-//   원문: 운영 주소에서만 · 이벤트 이름은 버튼마다 따로 · 개인정보 없음(고른 통화 · 나라 코드 정도만) · 미리보기 · 로컬에서는 보내지 않음
+//   요구: 운영 주소에서만 · 이벤트 이름은 버튼마다 따로 · 개인정보 없음(고른 통화 · 나라 코드 정도만) · 미리보기 · 로컬에서는 보내지 않음
 //   운영 흉내: click-track.ts 머리말 참고(--host-resolver-rules 로 flapfx.com → 127.0.0.1 · dataLayer 에 쌓인 'event' 를 읽음)
 //   builder 는 새 표시가 필요 없음: 기존 표시 그대로 — next-card · compare-link · more-countries · faq-item · currency-more · currency-side-row · hero-search(새 hero 입력창)
 //   이벤트와 누르는 곳(이름은 packages/shared 이벤트 표):

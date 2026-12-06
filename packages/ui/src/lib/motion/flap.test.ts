@@ -1,5 +1,5 @@
 // 작업 0177 — 출발 안내판(스플릿 플랩)의 글자 칸 · 넘어가는 차례 (순수 함수 · 테스트 먼저 · 구현 전에는 FAIL 이 정상)
-// 사용자 "출발 안내판 C안 사진에 걸치기" — 글자판은 HTML/CSS 칸(고정폭) · 처음 한 번 1~2초 넘어가며 맞춰짐 · 움직임 줄이기면 바로 최종 글자 (움직임 코드는 flap-board.test.ts)
+// 사용자 결정: 출발 안내판 C안(사진에 걸치기) — 글자판은 HTML/CSS 칸(고정폭) · 처음 한 번 1~2초 넘어가며 맞춰짐 · 움직임 줄이기면 바로 최종 글자 (움직임 코드는 flap-board.test.ts)
 //
 // builder 가 만들 것 — packages/ui/src/lib/motion/flap.ts
 //   export const EMPTY_TEXT = "----"                     // 값이 없을 때 판에 보이는 빈 칸 글 (지어내지 않음)
@@ -13,7 +13,7 @@
 //     - 칸마다 하나 · index 는 0..n-1 · delayMs 는 첫 칸 0 에서 칸마다 조금씩 늦게(n ≥ 2 면 엄격히 증가)
 //     - frames = 처음 글자 → 최종 글자 단계 목록: 길이 steps(기본 6) · 마지막은 그 칸의 최종 글자 · 빈 문자열 없음 · 같은 입력이면 같은 결과(난수 없음)
 //     - 빈 칸(" ")은 넘어갈 것이 없어 frames [" "]
-//     - 전체 걸리는 시간(flipDurationMs)은 totalMs(기본 1500)에 맞음 — totalMs 는 1000 ~ 2000 으로 자름 (사용자 "1~2초")
+//     - 전체 걸리는 시간(flipDurationMs)은 totalMs(기본 1500)에 맞음 — totalMs 는 1000 ~ 2000 으로 자름 (사용자 결정: 1~2초)
 //   export function flipDurationMs(plan: FlipStep[]): number     // max(delayMs + frames.length × stepMs) · 빈 plan 은 0
 import { describe, expect, it } from "vitest";
 import { EMPTY_TEXT, cellsAt, flipDurationMs, flipPlan, toCells } from "./flap";

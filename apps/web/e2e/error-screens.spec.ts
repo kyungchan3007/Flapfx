@@ -1,5 +1,5 @@
 // 작업 0407 — 오류별 사용자 화면 e2e: 1번 없는 주소(404) · 3번 화면 오류 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-//   요청 원문: .agents/specs/0407-error-screens/request.md · 구조: sdd.md
+//   작업 문서: .agents/specs/0407-error-screens/ · 구조: sdd.md
 //
 //   DOM 계약 (이 테스트의 가정 — 다르면 lead 에게 알려 맞춤)
 //     안내판 [data-testid="error-board"] — aria-hidden="true" · 칸 [data-testid="error-board-cell"] 하나에 글자 하나 (1번 "4" "0" "4" · 3번 "오" "류")
@@ -7,7 +7,7 @@
 //     1번: 제목 "찾는 페이지가 없습니다"(줄 나눔 허용) · 설명 "주소가 바뀌었거나 잘못 입력되었을 수 있습니다." · 링크 다섯(main 안): 여행 타이밍 /flights · 오늘 환율 / · 통화 /currencies · 여행 물가 /prices · 직구 계산 /calc (각 글 "… ›")
 //     3번: 제목 "네트워크가 정상적이지 않습니다" · 설명 "다시 불러오거나 아래 메뉴에서 다른 화면을 이용해 주십시오." · 버튼 "다시 불러오기"(누르면 새로 고침) · 같은 링크 다섯 · 메뉴 띠 · 바닥 띠
 //   화면 오류 흉내: 화면 코드가 하이드레이션 중에 멈추게 Number.prototype.toLocaleString 을 DOMContentLoaded 뒤 던지게 만듦(홈 · 직구 계산 · 여행 물가가 숫자를 그리며 부름) — 정적 사이트라 그 밖에 화면 코드를 멈출 방법이 없음
-//   문구는 사용자 원문 그대로(세 번 고침 · 구어체 금지) — 한 글자도 바꾸지 않음
+//   문구는 사용자 결정 그대로(구어체 금지) — 한 글자도 바꾸지 않음
 import { type Page, expect, test } from "@playwright/test";
 
 const LINKS: [string, string][] = [
