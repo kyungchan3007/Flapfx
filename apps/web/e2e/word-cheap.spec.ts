@@ -46,7 +46,7 @@ test.describe('"쌈 · 비쌈" 문구 바꾸기 (작업 0276 · A)', () => {
     }
     await page.goto("/about");
     await expect(page.getByText("낮음 · 보통 · 높음 판정", { exact: true })).toBeVisible();
-    await expect(page.locator("main")).toContainText("낮은 쪽 30% 안이면 낮음, 높은 쪽 30% 안이면 높음");
+    await expect(page.locator("main")).toContainText("낮은 쪽 30% 안이면 낮음 · 높은 쪽 30% 안이면 높음");
   });
 
   test("바뀌지 않는 곳 — 달력 제목 · '싼 편 · 비싼 편' 꾸미는 말은 그대로", async ({ page }) => {

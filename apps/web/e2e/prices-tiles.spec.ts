@@ -61,7 +61,7 @@ test.describe("물가 글자판 칸 수 변화 (작업 0285 · 5번)", () => {
       await expect.poll(async () => (await geom(page)).text, { timeout: 8000, message: "굴러간 뒤 최종 글자 = 값" }).toBe(String(values[to]));
       const end = await geom(page);
       expect(end.tiles, "최종 칸 수 = 자릿수").toBe(String(values[to]).length);
-      expect(end.label).toBe(`물가 ${values[to]}`);
+      expect(end.label).toBe(`물가 ${values[to]} (한국 100)`);
       expect(end.pctLeft, "최종 비교 글 위치 그대로").toBeCloseTo(base.pctLeft, 0);
       expect(Math.abs(end.valueH - base.valueH), "최종 값 줄 높이").toBeLessThanOrEqual(1);
     }

@@ -139,7 +139,7 @@ test.describe("여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · �
       const pressed = await tid(page, "window-month").evaluateAll((els) => els.filter((e) => e.getAttribute("aria-pressed") === "true").map((e) => Number(e.getAttribute("data-month"))));
       expect(pressed, `${m}월 눌림 표시`).toEqual([m]);
       await expect(tid(page, "window-view")).toHaveAttribute("aria-label", `비행기 창밖 풍경. ${m}월, ${season} · ${desc}`);
-      await expect(tid(page, "window-month").and(page.locator(`[data-month="${m}"]`))).toHaveAttribute("aria-label", `${m}월 · 지수 ${v}`);
+      await expect(tid(page, "window-month").and(page.locator(`[data-month="${m}"]`))).toHaveAttribute("aria-label", `${m}월 지수 ${v}`);
     }
   });
 
