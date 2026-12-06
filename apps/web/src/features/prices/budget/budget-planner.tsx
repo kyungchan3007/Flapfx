@@ -10,7 +10,7 @@ import { CountUp } from "@hav/ui/motion/count-up";
 import { SectionTitle } from "@hav/ui/text/heading";
 import { DAYS, WON } from "@hav/ui/lib/input/input-filter";
 import { useInputFilter } from "@hav/ui/hooks/input/use-input-filter";
-import { localText, rateDateText, wonText } from "./budget";
+import { budgetNote, wonText } from "./budget";
 import { type Latest, useBudgetPlanner } from "./use-budget-planner";
 
 export function BudgetPlanner({ rows, latestOf, className = "", initial = null }: { rows: TravelRow[]; latestOf: Record<string, Latest>; className?: string; /** 처음 고를 나라 (나라 페이지) — 없으면 지금 규칙 */ initial?: string | null }) {
@@ -81,11 +81,9 @@ export function BudgetPlanner({ rows, latestOf, className = "", initial = null }
                 </span>
               </p>
               <div aria-hidden className="flex-1" />
-              {b.dailyLocal != null && row.currency && latest && (
-                <p className="mt-3 text-small text-fg-2">
-                  하루 ≈ {localText(b.dailyLocal, row.currency)} · {rateDateText(latest.date)} 환율
-                </p>
-              )}
+              <p data-testid="budget-note" className="mt-3 text-small text-fg-2">
+                {budgetNote(row.year, b.dailyLocal != null && row.currency && latest ? { value: b.dailyLocal, code: row.currency, date: latest.date } : null)}
+              </p>
             </>
           )
         )}

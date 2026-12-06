@@ -72,8 +72,8 @@ function Detail({ stop, on, extra, latestYear, signalOf, percentileOf }: { stop:
         </p>
       </div>
       <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-line pt-4">
-        <p className="m-0 text-[0.8125rem] whitespace-nowrap text-fg-2">하루 예산 · 한국 10만 원 기준</p>
-        <p data-testid="route-row-budget" className="m-0 text-[1.75rem] whitespace-nowrap leading-none font-bold tabular-nums text-(--c)">
+        <p className="m-0 min-w-0 text-[0.8125rem] text-fg-2">하루 예산 · 한국 10만 원 기준</p>
+        <p data-testid="route-row-budget" className="m-0 shrink-0 text-[1.75rem] whitespace-nowrap leading-none font-bold tabular-nums text-(--c)">
           약 {wonDigits(budgetWon(v))}
           <small className="ml-0.5 text-[0.9375rem]">원</small>
         </p>
