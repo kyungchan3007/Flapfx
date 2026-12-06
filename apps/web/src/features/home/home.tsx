@@ -43,7 +43,7 @@ export function Home({ latest, signals, airFare, levels = null, pageCodes = [], 
           sea: <HeroSection timing={timing} rates={rates} signals={signalRows} windowDays={windowDays} levels={levels} pageCodes={pageCodes} />,
         }}
       />
-      <YearBars timing={timing} />
+      <YearBars timing={timing} calendar={calendar} />
       <DestinationsSection rows={destinationRows(signalRows, rates, DESTINATIONS as Destination[])} windowDays={windowDays} moreCount={moreCurrenciesCount(rates, DESTINATIONS)} />
       </main>
       <HomeFooter />
