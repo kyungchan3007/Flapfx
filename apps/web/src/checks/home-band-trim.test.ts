@@ -37,12 +37,17 @@ describe("홈 바다 띠 — 지울 문구 (작업 0174)", () => {
 });
 
 describe("홈 바다 띠 — 남기는 것", () => {
-  it("도착지별 환전 타이밍 설명 줄에 '예측이 아니며 투자 · 금융 조언이 아닙니다' 가 남음 (SIG-01 · SIG-04)", () => {
-    expect(read(join(WEB_SRC, "features/home/destinations/destinations-section.tsx"))).toContain("예측이 아니며 투자 · 금융 조언이 아닙니다");
+  // 작업 0496: 도착지별 환전 타이밍 설명 줄을 "왼쪽일수록 지금 환전이 유리합니다" 한 줄로 줄임 — "예측이 아니며 투자 · 금융 조언이 아닙니다"(SIG-01 · SIG-04)는 홈에서 빠지고
+  //   통화 화면 꼬리말("예측 · 투자 조언 아님")에 남음 · 홈 · /about 에 같은 안내가 필요한지는 사용자 결정(보고에 올림)
+  it("도착지별 환전 타이밍 설명 줄은 '왼쪽일수록 지금 환전이 유리합니다' 한 줄", () => {
+    const s = read(join(WEB_SRC, "features/home/destinations/destinations-section.tsx"));
+    expect(s).toContain("왼쪽일수록 지금 환전이 유리합니다");
+    expect(s).not.toContain("가운데 선이 최근");
   });
 
-  it("출처는 홈 바닥 띠에 — '자료: {RATE_SOURCE_LABEL}'(한국수출입은행 · Frankfurter · 작업 0299 공용 상수)이 홈 코드에 있음", () => {
-    expect(homeText).toMatch(/자료:[^<\n]*(\{RATE_SOURCE_LABEL\}|한국수출입은행)/);
+  it("출처는 홈 바닥 띠에 한 줄 — '자료: 수출입은행 · 통계청 외' + '출처 전체 · 판단 기준' 링크(/about · 작업 0496 · 전체 목록은 /about 자료 출처 카드)", () => {
+    expect(homeText).toMatch(/자료:[^<\n]*(\{RATE_SOURCE_LABEL\}|한국수출입은행|수출입은행)/);
+    expect(read(join(WEB_SRC, "features/home/home-footer.tsx"))).toMatch(/href="\/about"[^>]*>출처 전체 · 판단 기준</);
   });
 });
 
@@ -57,7 +62,10 @@ describe("다른 화면은 그대로 — 통화 상세의 기준일 · 출처 ·
   });
 
   it("통화 화면의 '예측하지 않으며 · 예측이 아닙니다' 안내가 남음 (꼬리말 · 요약 글)", () => {
-    expect(read(join(WEB_SRC, "features/currencies/browse/browse-layout.tsx"))).toContain("앞으로를 예측하지 않으며");
+    // 작업 0496: 꼬리말을 "최근 N일 중 오늘 값의 위치 · 예측 · 투자 조언 아님 · 수출입은행" 한 줄로 줄임 (SIG-01 · SIG-04 의 '예측 아님' · '투자 조언 아님'은 그대로)
+    const footer = read(join(WEB_SRC, "features/currencies/browse/browse-layout.tsx"));
+    expect(footer).toContain("예측 · 투자 조언 아님");
+    expect(footer).toContain("오늘 값의 위치");
     // 요약 글(summary.ts)은 어디서도 그리지 않아 작업 0312 에 지움 — 화면에 보이는 안내는 위 꼬리말
   });
 

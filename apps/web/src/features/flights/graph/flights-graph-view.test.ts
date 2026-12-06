@@ -44,10 +44,9 @@ describe("라벨 글 — 데이터와 같은 값", () => {
     expect(legendText("fx", { period: "2025-04", value: 1420 })).toBe("원/달러 월평균 1,420원");
   });
 
-  it("안내 글 — 지수 기준(2020 = 100 · 실제 요금 아님) · 선마다 단위가 달라 모양만 비교", () => {
-    expect(INDEX_BASE_NOTE).toContain("2020년 = 100");
-    expect(INDEX_BASE_NOTE).toContain("실제 요금이 아닙니다");
-    expect(UNIT_NOTE).toBe("선마다 단위가 달라 모양만 비교합니다");
+  it("안내 글(작업 0496 으로 줄임) — 실제 요금이 아닌 지수 · 모양만 비교 (지수 기준 2020 = 100 은 항공 머리 설명에)", () => {
+    expect(INDEX_BASE_NOTE).toBe("실제 요금이 아닌 지수");
+    expect(UNIT_NOTE).toBe("모양만 비교");
   });
 });
 

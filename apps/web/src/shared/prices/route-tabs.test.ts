@@ -40,7 +40,9 @@ describe("탭 목록 (작업 0360)", () => {
     expect(t.map((x) => x.label)).toEqual(["물가 차이 큰 곳", "많이 가는 곳", "동남아", "유럽"]);
     expect(DEFAULT_TAB).toBe("spread");
     for (const x of t) expect(x.note, x.id).toMatch(/[가-힣]/);
-    expect(t[0].note).toContain("지금 정책");
+    // 작업 0496: 탭 메모는 한 줄 · "지금 정책 그대로:" 는 내부 말이라 뺌
+    expect(t.map((x) => x.note)).toEqual(["구간마다 물가 낮은 두 나라 + 한국", "한국인이 많이 가는 여섯 나라 (2025)", "동남아 여섯 나라", "유럽 여섯 나라"]);
+    for (const x of t) expect(x.note, `${x.id} 메모에 내부 말 없음`).not.toContain("지금 정책");
   });
 
   it("출처를 확인하지 못해 순위가 비면 '많이 가는 곳' 탭이 없고 나머지 셋만", () => {

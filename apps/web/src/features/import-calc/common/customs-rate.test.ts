@@ -9,7 +9,7 @@
 //       : { rate: Rate; source: RateSource } | null
 //     - 그 통화의 과세환율이 있고 "이번 주"(today 가 속한 일요일 시작 주)면 → rate = { baseRate: perUnit, unit: 1 } · source.kind "customs" ·
 //       label 에 "관세청 과세환율" 과 고시 주(weekStart) 가 들어감 (IMP-02: 출처 · 고시 주 표시)
-//     - 없거나 지난 주 값이면 → 수출입은행 값 그대로 · source.kind "bank" · label 에 "수출입은행" 과 "예상" 이 들어감 (IMP-04)
+//     - 없거나 지난 주 값이면 → 수출입은행 값 그대로 · source.kind "bank" · label 에 "수출입은행" 과 "어림" 이 들어감 (IMP-04)
 //     - 둘 다 없으면 null (지어내지 않음)
 //   customsGap(customs: CustomsRate, bank: Rate)
 //       : { unit: number; customs: number; bank: number; gapKrw: number; gapPct: number }
@@ -38,12 +38,12 @@ describe("pickRate — 과세환율 우선, 없으면 수출입은행", () => {
     expect(r?.source.label).toContain("2026-11-15");
   });
 
-  it("그 통화의 과세환율이 없으면 수출입은행 값 · 출처에 '수출입은행' 과 '예상' 안내", () => {
+  it("그 통화의 과세환율이 없으면 수출입은행 값 · 출처에 '수출입은행' 과 '어림' 안내(작업 0496 으로 줄임 · '예상 금액' 표시는 결과 칸)", () => {
     const r = pickRate("EUR", BANK, CUSTOMS, TODAY);
     expect(r?.rate).toEqual({ baseRate: 1500, unit: 1 });
     expect(r?.source.kind).toBe("bank");
     expect(r?.source.label).toContain("수출입은행");
-    expect(r?.source.label).toContain("예상");
+    expect(r?.source.label).toContain("어림");
   });
 
   it("과세환율 자료 자체가 없으면(null · undefined · 빈 객체) 지금처럼 수출입은행", () => {
