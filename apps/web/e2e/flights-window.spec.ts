@@ -8,7 +8,7 @@
 //         서버가 그린 첫 그림부터 닫힘(CSS @media (scripting: enabled) and (prefers-reduced-motion: no-preference) 안에서만 · JS 꺼짐 · 움직임 줄이기는 열린 모양)
 //     오른쪽(휴대폰은 아래): 글자판 [data-testid="window-flap"] 글 "11월"(aria-hidden · 한 자리 달은 "1월") · [data-testid="window-season"] "가을" + 작은 글 "늦가을 · 건초" · [data-testid="window-tag"] ("N월 가장 쌈" · "N월 가장 비쌈" · 그 밖 달은 글 없음)
 //       라벨 "이 달의 국제항공료 지수" · "국제항공료 지수 · 같은 달 평균" · 큰 숫자 [data-testid="window-value"] data-final="119.8" (소수 한 자리 · 달이 바뀌면 약 0.4초 카운트업 뒤 data-final 과 같은 글) · "2020년 = 100" · 비교 글 [data-testid="window-cmp"]
-//       달 고르기 [data-testid="window-band"] role="group" aria-label="달 고르기" 안에 [data-testid="window-month"] 버튼(값이 있는 달마다) data-month=1~12 data-value="119.8" aria-pressed aria-label="N월 119.8 · 지수" · [data-testid="window-replay"] 버튼 "↻ 다시 보기" · [data-testid="window-note"] 설명 글
+//       달 고르기 [data-testid="window-band"] role="group" aria-label="달 고르기" 안에 [data-testid="window-month"] 버튼(값이 있는 달마다) data-month=1~12 data-value="119.8" aria-pressed 이름 = 내용("N월 [가장 저렴한 달] 119.8 지수" · aria-label 없음) · [data-testid="window-replay"] 버튼 "↻ 다시 보기" · [data-testid="window-note"] 설명 글
 //   값: 홈 12달 막대와 같은 계산(같은 달 평균) — 가장 싼 달 · 가장 비싼 달 · 높낮이 순서가 홈과 같음 (단위 테스트가 값 · 문구를 확인: lib/window-months.test.ts)
 //   움직임: 처음부터 닫힌 채 시작 → 화면에 보이면 바로(0.6초 안) 올라감 · 닫히는 모습은 보이면 안 됨(다른 페이지에서 클라이언트 이동으로 와도) · '다시 보기'를 누를 때만 닫혔다 열림 → 1월부터 12월까지 지나 가장 싼 달에서 멈춤
 //   자료 없음(지수를 못 받음)이면 구역이 없음 · 건너뜀(자료 조건) — 구현이 없어서 건너뛰지 않음(hero 의 flights-ticket 은 지금 화면에도 있음)
@@ -138,7 +138,9 @@ test.describe("여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · �
       const pressed = await tid(page, "window-month").evaluateAll((els) => els.filter((e) => e.getAttribute("aria-pressed") === "true").map((e) => Number(e.getAttribute("data-month"))));
       expect(pressed, `${m}월 눌림 표시`).toEqual([m]);
       await expect(tid(page, "window-view")).toHaveAttribute("aria-label", `비행기 창밖 풍경. ${m}월, ${season} · ${desc}`);
-      await expect(tid(page, "window-month").and(page.locator(`[data-month="${m}"]`))).toHaveAttribute("aria-label", `${m}월 ${v} · 지수`);
+      const mbtn = tid(page, "window-month").and(page.locator(`[data-month="${m}"]`));
+      const tagShown = tag !== "" && (await mbtn.locator(".wm-tag").isVisible()); // 꼬리표는 휴대폰 가로 막대에서만 보임 · 안 보이면 이름에도 없음
+      await expect(mbtn).toHaveAccessibleName(`${m}월 ${tagShown ? `${tag} ` : ""}${v} 지수`); // 작업 0498: aria-label 없이 버튼 내용이 이름 · 보이는 글 순서 그대로 + 끝에 "지수"
     }
   });
 

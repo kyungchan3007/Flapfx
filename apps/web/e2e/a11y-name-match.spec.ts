@@ -104,3 +104,16 @@ test.describe("좁은 화면(375) — 숨긴 글은 이름에서도 빠짐", () 
     await expect(more).toHaveAccessibleName(new RegExp(`^\\+${n}\\s*·\\s*도시 ${n}곳 더 보기$`));
   });
 });
+
+// 작업 0498: 창밖 달 막대 버튼 — aria-label 없이 내용이 이름 · 이름이 보이는 글("1월 127.3")로 시작(WCAG 2.5.3 보이는 글이 이름에 들어 있음)
+for (const width of [375, 1280]) {
+  test(`/flights ${width} — 달 막대 버튼의 이름이 보이는 글로 시작함 · aria-label 없음`, async ({ page }) => {
+    await open(page, "/flights", width);
+    const rows = await tid(page, "window-month").evaluateAll((els) => els.map((e) => ({ label: e.getAttribute("aria-label"), month: e.getAttribute("data-month"), visible: ((e as HTMLElement).innerText ?? "").replace(/\s+/g, " ").trim() })));
+    test.skip(rows.length === 0, "항공 지수 자료 없는 빌드");
+    for (const r of rows) {
+      expect(r.label, `${r.month}월 aria-label 없음`).toBeNull();
+      expect(r.visible.startsWith(`${r.month}월`), `${r.month}월 보이는 글 "${r.visible}"`).toBe(true);
+    }
+  });
+}
