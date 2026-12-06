@@ -105,7 +105,8 @@ export const barHeightPx = (text: string, vmin: number, vmax: number): number =>
 export const barWidthPct = (text: string, vmin: number, vmax: number): number => hbarWidth(Number(text), vmin, vmax);
 
 /** 달 고르기 막대 이름 — "N월 지수 값" */
-export const monthLabel = (month: number, text: string): string => `${month}월 지수 ${text}`;
+/** 보이는 글("1월" · "127.3")을 이름 앞에 그대로 잇고 뜻을 뒤에 (label-content-name) */
+export const monthLabel = (month: number, text: string): string => `${month}월 ${text} · 지수`;
 
 /** 설명 한 줄 — 실제 요금이 아닌 지수 · 받은 기간 같은 달 평균 */
 export const windowNote = (range: string | null): string => `지수 · ${range ? `${range} ` : "같은 달 "}평균`;

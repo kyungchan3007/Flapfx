@@ -23,9 +23,9 @@
   opacity: 1;
   pointer-events: auto;
 }
+/* 초점 고리는 공통 규칙(2px · 간격 2px · --hav-ring)을 그대로 씀 · 페이드 중에 초점이 와도 투명하지 않게 바로 1 */
 .btt:focus-visible {
-  outline: 2px solid var(--color-pin-ink);
-  outline-offset: 3px;
+  opacity: 1;
 }
 @media (min-width: 640px) {
   .btt {

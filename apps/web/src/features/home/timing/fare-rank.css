@@ -185,6 +185,12 @@
   .fr-chip::before {
     content: "인천 출발 왕복 최저가 · ";
   }
+  /* 휴대폰은 줄 폭에 꽉 채워 가운데 (왼쪽에 붙은 어중간한 폭이 되지 않게) */
+  .fr-chip {
+    box-sizing: border-box;
+    width: 100%;
+    justify-content: center;
+  }
 }
 @media (prefers-reduced-motion: reduce) {
   .fr-dot,
