@@ -122,10 +122,10 @@ test.describe("검색 결과 목록 — 붙은 검색창 아래 · 화면 안 ·
     test.skip((await maxScroll(page)) < 700, "스크롤할 길이가 모자람");
     await scrollTo(page, 700);
     await search(page, "달");
-    const s = (await bar(page).boundingBox())!;
+    const s = (await tid(page, "currency-search").locator("input").boundingBox())!; // 입력칸 기준(붙는 칸의 아래 여백 안에서 열려도 됨)
     const l = (await list(page).boundingBox())!;
     const vh = page.viewportSize()!.height;
-    expect(l.y, "목록이 검색창 아래").toBeGreaterThanOrEqual(s.y + s.height - 2);
+    expect(l.y, "목록이 입력칸 아래").toBeGreaterThanOrEqual(s.y + s.height - 0.5);
     expect(l.y + l.height, "목록 아래가 화면 안").toBeLessThanOrEqual(vh + 0.5);
     expect(l.x).toBeGreaterThanOrEqual(-0.5);
     expect(l.x + l.width).toBeLessThanOrEqual(page.viewportSize()!.width + 0.5);
@@ -175,6 +175,51 @@ test.describe("검색 결과 목록 — 붙은 검색창 아래 · 화면 안 ·
   });
 });
 
+test.describe("배치 — 검색창 · 칩 줄이 지금 운영과 같은 자리 · 키보드 순서 검색 → 칩 → 본문", () => {
+  for (const w of [1024, 1280, 1440]) {
+    test(`폭 ${w} — 검색칸 왼쪽 · 칩 줄 오른쪽 같은 줄 · 겹침 없음 · 문서 순서`, async ({ page }) => {
+      await page.setViewportSize({ width: w, height: 900 });
+      await open(page, "/currencies/JPY");
+      const s = (await tid(page, "currency-search").boundingBox())!;
+      const c = (await tid(page, "currency-chips").locator("ul").boundingBox())!;
+      const first = (await tid(page, "chip").first().boundingBox())!;
+      const midS = s.y + s.height / 2;
+      const midC = first.y + first.height / 2;
+      expect(Math.abs(midS - midC), "검색칸과 칩이 같은 줄(세로 가운데 차이)").toBeLessThanOrEqual(8);
+      expect(first.x, "칩이 검색칸 오른쪽").toBeGreaterThanOrEqual(s.x + s.width - 0.5);
+      const overlap = s.x < c.x + c.width && c.x < s.x + s.width && s.y < c.y + c.height && c.y < s.y + s.height;
+      expect(overlap, "검색칸 · 칩 줄 겹침").toBe(false);
+      expect(Math.round(s.width)).toBe(320);
+      const detail = (await tid(page, "currency-detail").boundingBox())!;
+      expect(Math.max(s.y + s.height, first.y + first.height), "본문이 둘 아래").toBeLessThanOrEqual(detail.y + 0.5);
+      const order = await page.evaluate(() => {
+        const q = (x: string) => document.querySelector(x)!;
+        const before = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+        return [before(q('[data-testid="currency-search"]'), q('[data-testid="chip"]')), before(q('[data-testid="chip"]'), q("main#main"))];
+      });
+      expect(order).toEqual([true, true]);
+    });
+  }
+
+  test("키보드 순서 — 검색 입력에서 Tab → 칩 → (칩들) → 본문 쪽", async ({ page }) => {
+    await open(page, "/currencies/JPY");
+    await tid(page, "currency-search").locator("input").focus();
+    await page.keyboard.press("Tab");
+    const inChips = await page.evaluate(() => !!document.activeElement?.closest('[data-testid="currency-chips"]'));
+    expect(inChips, "검색 다음 초점이 칩 줄").toBe(true);
+  });
+
+  test("폭 639 이하(휴대폰 · 좁은 화면) — 검색칸 아래 칩 줄 · 겹침 없음", async ({ page }) => {
+    for (const w of [320, 390, 639]) {
+      await page.setViewportSize({ width: w, height: 800 });
+      await open(page, "/currencies/JPY");
+      const s = (await tid(page, "currency-search").boundingBox())!;
+      const c = (await tid(page, "currency-chips").boundingBox())!;
+      expect(c.y, `폭 ${w} 칩 줄이 검색칸 아래`).toBeGreaterThanOrEqual(s.y + s.height - 0.5);
+    }
+  });
+});
+
 test.describe("접근성 · 움직임", () => {
   test("붙은 동안 키보드로 입력 · 결과 이동이 됨 — Tab 으로 검색창에 닿고 입력 초점이 보임", async ({ page }) => {
     await open(page, "/currencies/JPY");
@@ -193,7 +238,7 @@ test.describe("접근성 · 움직임", () => {
   test("움직임 줄이기 — 붙을 때 전환 움직임 없음", async ({ page }) => {
     await open(page, "/currencies/JPY", true);
     const d = await bar(page).evaluate((e) => parseFloat(getComputedStyle(e).transitionDuration) || 0);
-    expect(d, "전환 시간").toBe(0);
+    expect(d, "전환 시간(움직임 줄이기 전체 규칙의 0.00001초까지 허용)").toBeLessThanOrEqual(0.001);
   });
 
   test("붙은 검색창 글자 대비 4.5:1 — 입력 글 · 안내 글 (바탕 위)", async ({ page }) => {

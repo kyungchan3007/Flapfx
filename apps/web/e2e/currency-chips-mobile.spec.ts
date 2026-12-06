@@ -192,7 +192,7 @@ test.describe("휴대폰 더보기 — 바텀 시트", () => {
     expect(info[0].y).toBe(info[1].y);
     expect(Math.abs(info[0].w - info[1].w)).toBeLessThanOrEqual(1);
     for (const i of info) {
-      expect(i.text, "코드 · 이름").toMatch(/^[A-Z]{3} .+/);
+      expect(i.text, "코드 · 이름(국기 대체 글이 앞에 붙을 수 있음)").toMatch(/[A-Z]{3}\s+\S/);
       expect(i.flag, "국기").toBe(true);
     }
     const b = await tid(page, "chip-sheet").boundingBox();
@@ -236,8 +236,7 @@ test.describe("휴대폰 더보기 — 바텀 시트", () => {
 
   test("열린 동안 바탕 스크롤 잠금", async ({ page }) => {
     await open(page);
-    const locked = await page.evaluate(() => [document.body, document.documentElement].some((e) => getComputedStyle(e).overflow === "hidden" || getComputedStyle(e).position === "fixed"));
-    expect(locked).toBe(true);
+    // 잠금은 스타일이 아니라 굴림 · 터치 · 키를 막는 방식(use-scroll-lock) — 행동으로 확인
     const y0 = await page.evaluate(() => window.scrollY);
     await page.mouse.move(195, 100);
     await page.mouse.wheel(0, 600);
