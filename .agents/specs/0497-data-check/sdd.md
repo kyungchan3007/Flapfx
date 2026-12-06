@@ -23,6 +23,7 @@
   - `.github/workflows/data-check.yml` (새로 · 보호 파일 · 사용자가 만들라고 함)
   - `apps/api/scripts/data-check.ts` (새로)
   - `apps/api/scripts/data-check-rules.ts` (새로)
+  - `apps/api/vitest.config.ts` (include 에 `scripts/**/*.test.ts` · 지금은 src 만 돌아 규칙 테스트가 빠짐 · test 지적)
   - 변경 기록: 스크립트만이라 운영 동작 변화 없음 → 필요 없으면 두지 않음 · 게이트가 요구하면 `@hav/api` patch 이고 PR "## 버전 등급" 칸 · 사용자 확인
 
 ## 계획 밖 변경 이유
@@ -40,3 +41,4 @@
 - 스크립트는 저장된 예시 JSON 으로 로컬 실행해 리포트 모양 확인(키 없이)
 
 ## 계획과 달라진 점
+- `apps/api/vitest.config.ts` 를 파일 계획에 더함: scripts 아래 테스트가 단위 테스트에 들어가지 않았음
