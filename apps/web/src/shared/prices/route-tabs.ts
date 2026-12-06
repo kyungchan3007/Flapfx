@@ -18,8 +18,8 @@ export const POPULAR_RANKING: readonly string[] = ["JPN", "VNM", "USA", "THA", "
 export type RouteTab = { id: RouteTabId; label: string; note: string };
 
 const TABS: Record<RouteTabId, RouteTab> = {
-  spread: { id: "spread", label: "물가 차이 큰 곳", note: "구간마다 물가 낮은 두 나라 + 한국" },
-  popular: { id: "popular", label: "많이 가는 곳", note: "한국인이 많이 가는 여섯 나라 (2025)" },
+  spread: { id: "spread", label: "차이 큰 곳", note: "구간마다 물가 낮은 두 나라 + 한국" },
+  popular: { id: "popular", label: "인기", note: "한국인이 많이 가는 여섯 나라 (2025)" },
   sea: { id: "sea", label: "동남아", note: "동남아 여섯 나라" },
   eu: { id: "eu", label: "유럽", note: "유럽 여섯 나라" },
 };

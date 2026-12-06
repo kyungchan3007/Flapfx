@@ -34,7 +34,7 @@ const TONE_DOT = { up: "bg-pin-expensive", down: "bg-pin-cheap", flat: "bg-pin-l
 function Kpis({ rows }: { rows: { period: string; fx: number | null; price: number | null }[] }) {
   const k = importPriceKpis(rows);
   const items: { key: string; label: string; k: Kpi | null; digits: (n: number) => number; suffix: string; delta: (n: number) => string }[] = [
-    { key: "price", label: "수입물가지수", k: k.price, digits: (n) => kpiDigits(n), suffix: "", delta: (n) => signed(n, 2) },
+    { key: "price", label: "수입물가", k: k.price, digits: (n) => kpiDigits(n), suffix: "", delta: (n) => signed(n, 2) },
     { key: "fx", label: "원/달러", k: k.fx, digits: () => 0, suffix: "원", delta: (n) => `${signed(n, 0)}원` },
   ];
   return (

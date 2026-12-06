@@ -145,7 +145,7 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
         </div>
       </main>
       <PageFooter width="max-w-page" className="space-y-1">
-        <p>자료: 통계청 · 수출입은행 · <TextLink href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</TextLink></p>
+        <p>자료: 통계청 외 · <TextLink href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</TextLink></p>
       </PageFooter>
     </>
   );

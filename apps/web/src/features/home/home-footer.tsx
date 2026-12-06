@@ -5,7 +5,7 @@ export function HomeFooter() {
   return (
     <PageFooter width="max-w-page">
       <p>
-        자료: 수출입은행 · 통계청 외 · 모델 <a href="https://kenney.nl" target="_blank" rel="noreferrer">Kenney</a> (CC0) ·{" "}
+        자료: 수출입은행 외 ·{" "}
         <a href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</a>
       </p>
     </PageFooter>
