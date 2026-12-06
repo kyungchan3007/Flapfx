@@ -8,7 +8,7 @@
 //     route-row 에 data-name · 펼친 칸 안에 route-card-detail("{나라} 자세히 보기 ›" · 한국 줄에는 없음)
 //   builder 가 새로 다는 표시(data-testid)
 //     route-tabs        탭 줄 (role="tablist" · aria-label "노선 고르기") · 노선 구간 안
-//     route-tab         탭 하나 (role="tab" · aria-selected · data-tab = spread | popular | sea | eu · 글 = 탭 이름 · 기본 탭 글에 "기본")
+//     route-tab         탭 하나 (role="tab" · aria-selected · data-tab = spread | popular | sea | eu · 글 = 탭 이름 그대로 · 작업 0496: "기본" 글은 뺌(시안 ⑥ · 탭 2 × 2 한 줄 버튼))
 //     route-note        탭 설명 한 줄
 //     route-stop 에 더함  data-name(나라 이름) · data-mine="true"(내 여행지일 때만) · 안에 route-mine-tag(글 "내 여행지") · route-mine-remove(버튼 · 글 ✕ · aria-label "이 노선에서 빼기")
 //     route-pin 에 더함   data-country · data-mine="true"
@@ -82,13 +82,13 @@ test.describe("탭 줄 (작업 0360)", () => {
     await open(page);
   });
 
-  test("탭 줄: role=tablist(이름 '노선 고르기') · 탭 이름 순서 · 기본 탭이 골라져 있고 설명 한 줄", async ({ page }) => {
+  test("탭 줄: role=tablist(이름 '노선 고르기') · 탭 이름 순서 · 첫 탭(기본 노선)이 골라져 있고 설명 한 줄", async ({ page }) => {
     await expect(tid(page, "route-tabs")).toHaveAttribute("role", "tablist");
     await expect(tid(page, "route-tabs")).toHaveAttribute("aria-label", "노선 고르기");
     const tabs = await tid(page, "route-tab").evaluateAll((els) => els.map((e) => ({ id: e.getAttribute("data-tab"), sel: e.getAttribute("aria-selected"), role: e.getAttribute("role"), text: (e.textContent ?? "").replace(/\s+/g, " ").trim() })));
     expect(tabs.map((t) => t.id)).toEqual(["spread", "popular", "sea", "eu"]);
-    expect(tabs.map((t) => t.text.replace(/\s*기본$/, ""))).toEqual(["물가 차이 큰 곳", "많이 가는 곳", "동남아", "유럽"]);
-    expect(tabs[0].text).toContain("기본");
+    expect(tabs.map((t) => t.text)).toEqual(["물가 차이 큰 곳", "많이 가는 곳", "동남아", "유럽"]); // 작업 0496: 탭 글은 이름뿐(기본 표시 없음 · 기본 탭은 aria-selected 로 구분)
+    for (const t of tabs) expect(t.text, "탭 글에 기본 없음").not.toContain("기본");
     expect(tabs.map((t) => t.sel)).toEqual(["true", "false", "false", "false"]);
     for (const t of tabs) expect(t.role).toBe("tab");
     await expect(tid(page, "route-note")).toHaveText("구간마다 물가 낮은 두 나라 + 한국");
