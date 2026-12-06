@@ -53,8 +53,8 @@ export function yearTicks(t: TravelTiming): { f: number; t: string }[] {
   return [0.25, 0.5, 0.75, 1].map((f) => ({ f, t: String(Math.round(lo + ((f * 100 - LOW_PCT) / (HIGH_PCT - LOW_PCT)) * (hi - lo))) }));
 }
 
-/** 홈 12달 구역이 그릴 것을 한 번에 — now = 빌드 시각 · 이번 달은 한국 시간 */
-export function yearView(t: TravelTiming, calendar: AirfareCalendar | null, now: Date): { bars: YearBar[]; label: string; nowMonth: number | null; rank: FareRank | null } {
+/** 홈 12달 구역이 그릴 것을 한 번에 — now 를 안 주면 빌드 시각 · 이번 달은 한국 시간 */
+export function yearView(t: TravelTiming, calendar: AirfareCalendar | null, now: Date = new Date()): { bars: YearBar[]; label: string; nowMonth: number | null; rank: FareRank | null } {
   const month = koreaMonth(now);
   const bars = yearBars(t, month);
   return { bars, label: yearAria(t, month), nowMonth: bars.find((b) => b.now)?.month ?? null, rank: fareRank(calendar, koreaToday(now)) };
