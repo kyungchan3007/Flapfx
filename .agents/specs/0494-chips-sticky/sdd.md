@@ -43,6 +43,7 @@
   - `.changeset/chips-sticky.md` (`@hav/web` patch)
 
 ## 계획 밖 변경 이유
+- `apps/web/src/features/currencies/search/search-view.ts` (builder): 결과 목록 최대 높이 계산(자판 · 환율 띠 위)을 tsx · 훅 밖 순수 함수로
 - 넓은 화면 칩 줄 끌어올림(-mt-16): 검색칸을 전폭 붙는 칸으로 빼면서 칩 줄을 지금처럼 같은 줄에 두려고 · 높이 · 겹침은 test 가 확인
 
 ## 위험
