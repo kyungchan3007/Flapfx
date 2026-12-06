@@ -17,3 +17,9 @@ export const Empty: Story = {
   name: "빈 값",
   render: () => <MonthBars aria="자료 없음" ticks={ticks} highText="가장 비쌈" lowText="가장 쌈" bars={bars(() => null)} />,
 };
+
+const withValues = (): MonthBar[] => bars((i) => (i === 7 ? 1 : i === 10 ? 0.4 : 0.7)).map((b, i) => ({ ...b, value: (120 + i * 1.7).toFixed(1), now: b.month === 12, widthPct: 20 + (i / 11) * 80 }));
+export const NowAndValues: Story = {
+  name: "이번 달 · 값 글 (좁은 폭은 가로 막대)",
+  render: () => <MonthBars aria="월별 항공료 지수 · 12월이 이번 달" ticks={ticks} highText="가장 비싼 달" lowText="가장 저렴한 달" nowText="이번 달" bars={withValues()} />,
+};
