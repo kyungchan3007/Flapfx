@@ -1,6 +1,7 @@
 name: "검사 · 중복 코드 기록"
-# develop 에 올라온 변경에 중복 코드가 있으면 기록 이슈(라벨 duplicate-report · #572)에 댓글 (작업 0453)
-#   막지 않음 · 기록만. 공통으로 뺄지는 사람이 판단 · 이슈에 댓글이 하나도 없으면(첫 회) 전체 요약
+# develop 에 올라온 변경의 중복 코드를 그 변경을 머지한 PR 에 댓글로 남김 (작업 0453 · 0489)
+#   막지 않음 · 기록만. 공통으로 뺄지는 사람이 판단 · 중복이 없어도 "중복 코드: 없음" 한 줄
+#   PR 이 없는 푸시 · 수동 실행은 실행 요약(job summary)에 남김 · 기록 이슈는 만들지 않음
 on:
   push:
     branches: [develop]
@@ -12,8 +13,7 @@ on:
         default: true
 permissions:
   contents: read
-  issues: write
-  pull-requests: read
+  pull-requests: write
 concurrency:
   group: dup-report
 jobs:
@@ -22,8 +22,6 @@ jobs:
     continue-on-error: true
     env:
       GH_REPO: ${{ github.repository }}
-      LABEL: duplicate-report
-      TITLE: "중복 코드 기록: 공통으로 뺄 후보"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -35,39 +33,34 @@ jobs:
       - run: npm ci
       - name: 중복 찾기
         run: npm run -s dup
-      - name: 바뀐 파일 · 기록 이슈 · 지난 댓글
+      - name: 바뀐 파일 · PR 번호
         env:
           GH_TOKEN: ${{ github.token }}
           BEFORE: ${{ github.event.before }}
-          FULL: ${{ inputs.full }}
         run: |
           d="$RUNNER_TEMP/r"
           mkdir -p "$d"
-          full="$FULL"
           if ! git diff --name-only "$BEFORE" "$GITHUB_SHA" > "$d/changed" 2>/dev/null; then : > "$d/changed"; fi
-          gh label create "$LABEL" --color FBCA04 --description "중복 코드 후보 기록" --force
-          num=$(gh issue list --label "$LABEL" --state open --json number -q '.[0].number // empty')
-          if [ -z "$num" ]; then
-            url=$(gh issue create --title "$TITLE" --label "$LABEL" --assignee kyungchan3007 \
-              --body "develop 에 올라온 변경의 중복 코드를 댓글로 쌓습니다. 공통으로 뺄지는 사람이 판단합니다.")
-            num="${url##*/}"
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            gh api "repos/$GH_REPO/commits/$GITHUB_SHA/pulls" --jq '.[0].number // empty' > "$d/pr" || : > "$d/pr"
+          else
+            : > "$d/pr"
           fi
-          echo "$num" > "$d/issue"
-          gh api --paginate "repos/$GH_REPO/issues/$num/comments?per_page=100" --jq '[.[].body]' | jq -s 'add // []' > "$d/comments.json"
-          if ! grep -q '<!-- dup:' "$d/comments.json"; then full=true; fi
-          echo "${full:-false}" > "$d/full"
-          gh api "repos/$GH_REPO/commits/$GITHUB_SHA/pulls" --jq '.[0].number // empty' > "$d/pr" || : > "$d/pr"
       - name: 댓글 글 만들기
+        env:
+          FULL: ${{ inputs.full }}
         run: |
           d="$RUNNER_TEMP/r"
           flag=""
-          if [ "$(cat "$d/full")" = "true" ]; then flag="--full"; fi
-          node .agents/scripts/dup-report.mjs --json .tmp/jscpd/jscpd-report.json --changed "$d/changed" --seen "$d/comments.json" \
+          if [ "$FULL" = "true" ]; then flag="--full"; fi
+          node .agents/scripts/dup-report.mjs --json .tmp/jscpd/jscpd-report.json --changed "$d/changed" \
             --pr "$(cat "$d/pr")" $flag > "$d/body.md"
-      - name: 댓글 달기
+      - name: PR 댓글 (PR 이 없으면 실행 요약)
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
           d="$RUNNER_TEMP/r"
-          if [ ! -s "$d/body.md" ]; then echo "새 중복 없음"; exit 0; fi
-          gh issue comment "$(cat "$d/issue")" --body-file "$d/body.md"
+          cat "$d/body.md" >> "$GITHUB_STEP_SUMMARY"
+          pr=$(cat "$d/pr")
+          if [ -z "$pr" ]; then echo "PR 없음 · 실행 요약에만 남김"; exit 0; fi
+          gh pr comment "$pr" --body-file "$d/body.md"
