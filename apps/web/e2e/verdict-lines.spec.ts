@@ -118,8 +118,10 @@ test.describe("통화 판정 줄 (작업 0298)", () => {
         expect(Math.abs(m.below - ok.below), `'${bad}' 아래 칸 위치`).toBeLessThanOrEqual(1);
         expect(m.overflow, `'${bad}' 가로 넘침`).toBeLessThanOrEqual(0);
       }
-      // 작업 0496: 변환기 메모는 "매매기준율 · 날짜 · 출처" 한 줄 — 송금 · 수수료 문장은 자주 묻는 질문에 있음
-      await expect(note).not.toContainText("수수료");
+      // 작업 0496: 변환기 아래 둘째 줄은 "송금으로 바꾸면 약 N원" 만(수수료 안내 문장은 뺌) — 금액이 있을 때만 보임
+      await input.fill("100");
+      await expect(page.getByTestId("converter-remit")).toContainText(/송금으로 바꾸면 약 [\d,.]+원/);
+      await expect(page.getByTestId("converter")).not.toContainText("수수료");
     });
   }
 });
