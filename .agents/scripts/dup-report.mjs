@@ -1,6 +1,6 @@
-// 중복 코드 댓글 만들기 (작업 0453 · 기록 이슈 #572) — dup-report.yml 이 부름 · 막지 않고 기록만
-//   jscpd JSON → 댓글 글. 이번 푸시에서 바뀐 파일이 들어간 중복 중 아직 적지 않은 것만 (full 이면 전체 요약)
-//   node .agents/scripts/dup-report.mjs --json <리포트> [--changed <목록 파일>] [--full] [--pr <번호>] [--seen <댓글 JSON>]   (env GITHUB_REPOSITORY · GITHUB_SHA) → 표준 출력 = 댓글 글
+// 중복 코드 댓글 만들기 (작업 0453 · 0489) — dup-report.yml 이 부름 · 막지 않고 기록만
+//   jscpd JSON → 머지한 PR 에 달 댓글 글. 이번 푸시에서 바뀐 파일이 들어간 중복 (full 이면 전체 요약) · 없으면 "중복 코드: 없음"
+//   node .agents/scripts/dup-report.mjs --json <리포트> [--changed <목록 파일>] [--full] [--pr <번호>]   (env GITHUB_REPOSITORY · GITHUB_SHA) → 표준 출력 = 댓글 글
 import { createHash } from "node:crypto";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
 import { relative, sep } from "node:path";
@@ -33,9 +33,6 @@ export function pickChanged(clones, changed) {
   return clones.filter((c) => set.has(c.a.path) || set.has(c.b.path));
 }
 
-/** 이미 댓글에 적은 중복의 표시 */
-export const seenKeys = (comments) => new Set(comments.flatMap((body) => [...String(body).matchAll(/<!-- dup:([0-9a-f]+) -->/g)].map((m) => m[1])));
-
 export const lineLink = (repo, sha, s) => `https://github.com/${repo}/blob/${sha}/${s.path.split("/").map(encodeURIComponent).join("/")}#L${s.start}-L${s.end}`;
 
 /** 공통으로 뺀다면 둘 자리 (판단은 사람) */
@@ -60,14 +57,14 @@ function item(c, repo, sha) {
   ].join("\n");
 }
 
-/** 댓글 글 · 적을 것이 없으면 null */
-export function buildComment({ clones, changed = [], full = false, seen = new Set(), repo, sha, pr, top = TOP }) {
-  const found = full ? clones : pickChanged(clones, changed).filter((c) => !seen.has(c.key));
-  if (found.length === 0) return null;
+/** 댓글 글 · 중복이 없어도 "없음" 한 줄 (작업 0489) */
+export function buildComment({ clones, changed = [], full = false, repo, sha, pr, top = TOP }) {
+  const found = full ? clones : pickChanged(clones, changed);
   const from = [pr ? `PR #${pr}` : null, `커밋 [${sha.slice(0, 8)}](https://github.com/${repo}/commit/${sha})`].filter(Boolean).join(" · ");
+  if (found.length === 0) return [full ? "### 지금 있는 중복 코드: 없음" : "### 중복 코드: 없음", `- 출처: ${from}`, "- 기준: 10줄 · 70토큰 이상 같은 코드"].join("\n") + "\n";
   const shown = found.slice(0, top);
   return [
-    full ? `### 지금 있는 중복 전체 요약: ${found.length}건` : `### 새 중복 후보: ${found.length}건`,
+    full ? `### 지금 있는 중복 전체 요약: ${found.length}건` : `### 중복 코드 후보: ${found.length}건`,
     `- 출처: ${from}`,
     found.length > shown.length ? `- 큰 것부터 ${shown.length}건만 표시 · 전체 ${found.length}건` : null,
     "",
@@ -87,13 +84,12 @@ function main(argv) {
     clones: readClones(JSON.parse(readFileSync(opt("json"), "utf8"))),
     changed: read(opt("changed")).split("\n").filter(Boolean),
     full: argv.includes("--full"),
-    seen: seenKeys(JSON.parse(read(opt("seen")) || "[]")),
     repo: process.env.GITHUB_REPOSITORY,
     sha: process.env.GITHUB_SHA,
     pr: opt("pr") || undefined,
   });
-  // 표준 출력 = 댓글 글 · 새 중복이 없으면 아무것도 쓰지 않음
-  if (body) process.stdout.write(body);
+  // 표준 출력 = 댓글 글 (중복이 없어도 "없음")
+  process.stdout.write(body);
 }
 
 if (process.argv[1] && realpathSync(process.argv[1]) === fileURLToPath(import.meta.url)) main(process.argv.slice(2));
