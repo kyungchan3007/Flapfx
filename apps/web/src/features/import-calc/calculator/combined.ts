@@ -9,7 +9,9 @@ import { type CalcInput, type CalcResult, type Rate, calc, parseAmount } from ".
 export const MAX_ITEMS = 5;
 
 export const COMBINED_LABEL = "같은 판매자에게 같은 날 산 물건";
-export const COMBINED_NOTE = "같은 해외 판매자에게 같은 날 산 물건을 나눠 받거나, 한 운송장으로 함께 오는 물건은 합쳐서 면세 한도를 봅니다(합산과세). 판매자가 다르거나 산 날이 다르면 따로 봅니다.";
+export const COMBINED_NOTE = "같은 판매자 · 같은 날 산 물건은 합쳐서 봅니다";
+/** 접어 둔 자세한 설명 (합산과세) */
+export const COMBINED_DETAIL = "같은 해외 판매자에게 같은 날 산 물건을 나눠 받거나, 한 운송장으로 함께 오는 물건은 합쳐서 면세 한도를 봅니다(합산과세). 판매자가 다르거나 산 날이 다르면 따로 봅니다.";
 export const ADD_ITEM_LABEL = "+ 물건 더하기";
 
 export const canAddExtra = (extras: string[]): boolean => extras.length < MAX_ITEMS - 1;

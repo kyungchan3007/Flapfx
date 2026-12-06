@@ -16,7 +16,7 @@ export function pickRate(currency: string, bank: Record<string, Rate>, customs: 
     return { rate: { baseRate: c.perUnit, unit: 1 }, source: { kind: "customs", weekStart: c.weekStart, label: `관세청 과세환율 · ${c.weekStart} 주 고시` } };
   }
   const b = bank[currency];
-  return b ? { rate: b, source: { kind: "bank", label: "수출입은행 환율로 계산한 예상 금액 (이번 주 과세환율 없음)" } } : null;
+  return b ? { rate: b, source: { kind: "bank", label: "수출입은행 환율로 어림" } } : null;
 }
 
 /** 수출입은행 고시 단위(100엔 등)에 맞춰 비교 */

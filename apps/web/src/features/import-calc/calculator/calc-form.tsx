@@ -8,7 +8,7 @@ import { MONEY, RATE } from "@hav/ui/lib/input/input-filter";
 import { useInputFilter } from "@hav/ui/hooks/input/use-input-filter";
 import { errorId, errorProps, noteId, summaryLine } from "./calc-copy";
 import { CalcResult } from "./calc-result";
-import { ADD_ITEM_LABEL, COMBINED_LABEL, COMBINED_NOTE } from "./combined";
+import { ADD_ITEM_LABEL, COMBINED_DETAIL, COMBINED_LABEL, COMBINED_NOTE } from "./combined";
 import { DUTY_FREE_USD, ROUTE_LABEL, type Route } from "./rules";
 import type { useCalcForm } from "./use-calc-form";
 
@@ -19,7 +19,7 @@ export function CalcForm({ form }: { form: ReturnType<typeof useCalcForm> }) {
   return (
     <>
       {/* 휴대폰 — 결과가 두 번째 화면이라 폼 위에 요약 한 줄 · 높이 고정(글만 바뀜) (작업 0208) */}
-      <p data-testid="calc-summary" className="mb-4 flex h-14 items-center overflow-hidden rounded-[0.625rem] bg-pin-ink px-5 ring-1 ring-card/40 text-small leading-snug font-semibold text-sun sm:hidden">
+      <p data-testid="calc-summary" className="mb-4 flex h-14 items-center overflow-hidden whitespace-nowrap rounded-[0.625rem] bg-pin-ink px-5 ring-1 ring-card/40 text-small leading-snug font-semibold text-sun sm:hidden">
         {summaryLine(result)}
       </p>
       {/* 입력 카드는 세 구역(물건 / 보내는 곳 / 더 정확하게 (선택)) + 구역 제목 + 구역 사이 1px 선 · 넓은 화면은 결과 카드와 같은 높이로 늘리고 남는 높이를 구역 ↔ 선 사이 네 곳에 똑같이(space-between · 최소 20px · 위아래 안쪽 여백 28px) · 구역 안 간격은 그대로 (작업 0259 · 시안 31 B안 · 0256 의 64px 방식을 바꿈) */}
@@ -47,6 +47,10 @@ export function CalcForm({ form }: { form: ReturnType<typeof useCalcForm> }) {
             <p data-testid="combined-note" className="mt-1 text-small text-fg-2">
               {COMBINED_NOTE}
             </p>
+            <details data-testid="combined-detail" className="mt-1 text-small text-fg-2">
+              <summary className="cursor-pointer font-semibold text-accent">합산과세란</summary>
+              <p className="mt-1">{COMBINED_DETAIL}</p>
+            </details>
             {extras.map((value, i) => (
               <div key={i} data-testid="combined-item" className="mt-3">
                 <div className="flex items-center gap-2">
