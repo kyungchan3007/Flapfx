@@ -21,12 +21,8 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
     // signal: 판정 핀 · 점 색 · 판정 글 · 신호 맵 · 눈금 위치 / trip: 여행지 고르기 · 바꾸기 · 도착지 줄 / rate: 통화 국기 · 1년 그래프 · 기준일 안내 (운영만 쓰는 도메인 UI · 작업 0312 에 @hav/ui 에서 옮김)
     // facts: 숫자 칸(글래스) 계산 · 그리기 · 홈 hero 와 나라 물가가 함께 씀 (작업 0396)
     // ticker: 흐르는 환율 띠(홈 hero 아래 · 홈 밖 바닥 고정 — 두 곳 이상이 씀 · 작업 0399)
-    // back-to-top: 모든 페이지 오른쪽 아래 "맨 위로" 버튼 (공통 레이아웃에 한 번 · 작업 0495)
     // customs: 직구 면세 한도 · 과세환율 고르기 · 금액 읽기 (홈 블프 hero 와 /calc 가 함께 씀 · 기능 폴더끼리 가져오기 금지라 shared 로 · 작업 0381)
     const allowed = [
-      "back-to-top/back-to-top-view.ts", // 작업 0495: 모든 페이지 맨 위로 버튼 (레이아웃 한 곳 · 보임 판정 · 훅 · 그림)
-      "back-to-top/back-to-top.tsx",
-      "back-to-top/use-back-to-top.ts",
       "airfare/airfare.ts", // 작업 0483: 웹만 쓰는 파일을 @hav/shared 에서 옮김 (아래 rate · trip · seo · prices 의 같은 표시 포함)
       "customs/customs-rate.ts",
       "customs/parse-amount.ts",

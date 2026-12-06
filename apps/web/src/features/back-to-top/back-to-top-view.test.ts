@@ -1,6 +1,6 @@
 // 작업 0495 — "맨 위로" 버튼의 보임 판정 · 아래 여백 계산 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
 //
-// builder 가 만들 것: apps/web/src/shared/back-to-top/back-to-top-view.ts (순수 함수 · React · DOM 없음)
+// builder 가 만들 것: apps/web/src/features/back-to-top/back-to-top-view.ts (순수 함수 · React · DOM 없음)
 //   export const BACK_TO_TOP_RATIO = 0.5   — 화면 높이의 몇 배 내려가면 보이는가 (prd "한 화면 반쯤")
 //   export const BACK_TO_TOP_GAP = 16      — 띠 위(띠가 없으면 바닥) 간격 px
 //   export function backToTopVisible(scrollY: number, viewportH: number, overlayOpen: boolean): boolean
@@ -10,7 +10,7 @@
 //   export function backToTopBottom(hasTicker: boolean): string  — CSS bottom 값 (안전 영역 포함)
 //     - 띠가 있는 페이지: "calc(var(--rt-h) + 16px + env(safe-area-inset-bottom, 0px))"
 //     - 띠가 없는 홈:     "calc(16px + env(safe-area-inset-bottom, 0px))"
-//   그리는 곳(testid · e2e): shared/back-to-top/back-to-top.tsx — e2e/back-to-top.spec.ts 머리말 참고
+//   그리는 곳(testid · e2e): features/back-to-top/back-to-top.tsx — e2e/back-to-top.spec.ts 머리말 참고
 import { describe, expect, it } from "vitest";
 import { BACK_TO_TOP_GAP, BACK_TO_TOP_RATIO, backToTopBottom, backToTopVisible } from "./back-to-top-view";
 
