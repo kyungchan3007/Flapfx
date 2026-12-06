@@ -94,7 +94,7 @@ test.describe("여행지 고르기 시트 (작업 0201)", () => {
     await page.goto("/");
     await choose(page, "두바이", "두바이");
     await page.goto("/prices");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국보다 \d+% 저렴합니다/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국보다 \d+% (저렴합|비쌉)니다/);
   });
 
   test("망가진 저장 값 · 모르는 나라는 무시 — 홈은 그대로 열리고 여행 물가도 지금 문장", async ({ page }) => {

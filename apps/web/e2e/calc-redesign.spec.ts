@@ -91,7 +91,8 @@ test.describe("새 /calc — 시안 A 와 다르던 곳 (작업 0221 사용자 �
     const radios = group.getByRole("radio");
     await expect(radios).toHaveCount(2);
     await expect(group).toContainText("미국 · 목록통관 · 200달러");
-    await expect(group).toContainText("그 밖 나라 · 일반통관 · 150달러");
+    await expect(group).toContainText("그 밖 나라 · 150달러");
+    await expect(group, "한도 글이 두 번 붙지 않음").not.toContainText("150달러 · 150달러");
     await expect(radios.nth(0)).toBeChecked(); // 달러 → 미국 목록통관
     const cards = group.locator("label");
     const [a, b] = [(await cards.nth(0).boundingBox())!, (await cards.nth(1).boundingBox())!];

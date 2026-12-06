@@ -94,7 +94,7 @@ const measureAnswer = (page: Page) =>
   });
 
 test.describe("한 줄 답 상자 높이 고정 (작업 0366 · 1)", () => {
-  test("모든 통화(문장이 가장 긴 통화 포함) — 상자 높이 · 문장 줄 수(넓은 화면 1줄 · 휴대폰 2줄) · 상자에서 1년 최저 · 최고 카드까지 거리가 같음", async ({ page }) => {
+  test("모든 통화(문장이 가장 긴 통화 포함) — 상자 높이 · 문장 줄 수(넓은 화면 · 휴대폰 모두 1줄 · 작업 0496) · 상자에서 1년 최저 · 최고 카드까지 거리가 같음", async ({ page }) => {
     test.setTimeout(240_000); // 작업 0379: 통화를 모두 돌아다녀 CI 기본 30초 한도를 넘음(0366 · 넓은 화면 · 휴대폰 모두 30.4초 시간 초과)
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/currencies/USD");
@@ -116,7 +116,7 @@ test.describe("한 줄 답 상자 높이 고정 (작업 0366 · 1)", () => {
     expect([...heights], `상자 높이가 통화마다 같음: ${JSON.stringify(seen)}`).toHaveLength(1);
     expect([...dist], "상자 맨 위에서 1년 최저 · 최고 카드까지 거리가 같음").toHaveLength(1);
     if (isWide(page)) for (const [c, m] of Object.entries(seen)) expect(m.lines, `${c} 넓은 화면은 한 줄`).toBe(1);
-    if (isPhone(page)) for (const [c, m] of Object.entries(seen)) expect(m.lines, `${c} 휴대폰은 두 줄 높이`).toBe(2); // 짧은 문장도 두 줄 높이를 미리 잡음
+    if (isPhone(page)) for (const [c, m] of Object.entries(seen)) expect(m.lines, `${c} 휴대폰도 한 줄`).toBe(1); // 작업 0496: 문장이 한 줄로 짧아져 두 줄 높이를 미리 잡지 않음
   });
 
   test("통화를 바꿔도(칩 · 사이드바 · 검색) 상자 높이와 1년 최저 · 최고 카드 위치가 그대로", async ({ page }) => {
