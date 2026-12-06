@@ -3,14 +3,14 @@
 // 여행 예산 계산 — 새 디자인(작업 0220 · 시안 B): 첫 화면 오른쪽 흰 카드 · 나라 · 한국에서 하루 쓰는 돈 · 일수 → 같은 생활이면 그 나라에서 하루 · 전체 (원 · 현지 통화) (작업 0088)
 //   계산 기능은 그대로 (budget.ts · 같은 입력 → 같은 금액) · 입력은 이 화면 상태에만 (보내지 않음) · 물가 기준 연도 · 환율 기준일을 같이 (TRV-01 · TRV-03)
 //   전체 금액은 화면에 처음 들어올 때만 카운트업 (입력을 바꾸면 바로 바뀜) · 카드가 파랑 면과 하늘 면 경계에 걸침은 price-page 가 맞춤
-import { type TravelRow, relativeText } from "@hav/shared/travel";
+import type { TravelRow } from "@hav/shared/travel";
 import { FieldLabel, Input, Select } from "@hav/ui/form/field";
 import { DataEmpty } from "@hav/ui/feedback/data-empty";
 import { CountUp } from "@hav/ui/motion/count-up";
 import { SectionTitle } from "@hav/ui/text/heading";
 import { DAYS, WON } from "@hav/ui/lib/input/input-filter";
 import { useInputFilter } from "@hav/ui/hooks/input/use-input-filter";
-import { localText, wonText } from "./budget";
+import { localText, rateDateText, wonText } from "./budget";
 import { type Latest, useBudgetPlanner } from "./use-budget-planner";
 
 export function BudgetPlanner({ rows, latestOf, className = "", initial = null }: { rows: TravelRow[]; latestOf: Record<string, Latest>; className?: string; /** 처음 고를 나라 (나라 페이지) — 없으면 지금 규칙 */ initial?: string | null }) {
@@ -81,10 +81,11 @@ export function BudgetPlanner({ rows, latestOf, className = "", initial = null }
                 </span>
               </p>
               <div aria-hidden className="flex-1" />
-              <p className="mt-3 text-small text-fg-2">
-                {row.name} 물가는 한국보다 {relativeText(row.relative)} ({row.year}년)
-                {b.dailyLocal != null && row.currency && latest ? ` · 하루 ≈ ${localText(b.dailyLocal, row.currency)} (${latest.date} 매매기준율)` : ""}
-              </p>
+              {b.dailyLocal != null && row.currency && latest && (
+                <p className="mt-3 text-small text-fg-2">
+                  하루 ≈ {localText(b.dailyLocal, row.currency)} · {rateDateText(latest.date)} 환율
+                </p>
+              )}
             </>
           )
         )}

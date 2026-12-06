@@ -14,7 +14,7 @@ import type { CSSProperties } from "react";
 import { useCountTween, usePlaneFlip, usePriceRoute, useRouteTiles } from "./use-price-route";
 import { type PriceBand, rateBadgeText } from "../bands/bands";
 import { OutlineLink } from "@hav/ui/action/outline-link";
-import { routeScale } from "@hav/shared/route-tabs";
+import { routeScale } from "@/shared/prices/route-tabs";
 import { type RouteBand, routeCardText } from "./price-route-view";
 import { RouteTabs } from "./route-tabs";
 import { TIER_REM, type UiStop, detailText, pinBackWidth, pinTiers, routeKeyOf, startOf, uiStops } from "./route-ui";
@@ -137,12 +137,11 @@ function Card({ stop, n, extra, latestYear, signalOf, percentileOf, live, swap =
           </p>
         </div>
         <div>
-          <p className="mb-1.5 text-[0.8125rem] text-fg-2">하루 예산 예시</p>
+          <p className="mb-1.5 text-[0.8125rem] whitespace-nowrap text-fg-2">하루 예산 · 한국 10만 원 기준</p>
           <p data-testid="route-card-budget" className="text-(length:--route-big) leading-[1.1] font-bold tracking-display whitespace-nowrap text-(--c) tabular-nums @max-[700px]:whitespace-normal">
             약 {wonDigits(bud)}
             <small className="ml-1 text-[1.125rem] tracking-normal @max-[700px]:text-[0.9375rem]">원</small>
           </p>
-          <p className="mt-1.5 text-[0.8125rem] text-fg-2 @max-[700px]:text-[0.75rem]">한국에서 하루 100,000원 쓰는 만큼 · 물가 비율로 계산</p>
         </div>
       </div>
     </>
@@ -187,8 +186,8 @@ function Route({ stops, rt, extras, signalOf, percentileOf, latestYear }: { stop
             <SectionTitle data-testid="route-title" className="text-(length:--route-title) leading-[1.125] text-fg">
               나라별 물가 노선
             </SectionTitle>
-            <p className="mt-1.5 text-small text-fg-2 max-[760px]:hidden">나라 이름을 누르면 그 나라로 갑니다 · 싼 나라에서 한국을 지나 비싼 나라 순서입니다</p>
-            <p className="mt-1.5 hidden text-[0.9375rem] text-fg-2 max-[760px]:block">물가가 낮은 나라부터 차례로 놓았습니다. 나라를 누르면 하루 예산이 펼쳐지고, 다시 누르면 접힙니다</p>
+            <p className="mt-1.5 text-small text-fg-2 max-[760px]:hidden">한국 물가 100 기준 · 나라 이름을 누르면 그 나라로 갑니다</p>
+            <p className="mt-1.5 hidden text-[0.9375rem] text-fg-2 max-[760px]:block">물가 낮은 나라부터 · 한국 = 100</p>
           </div>
         </div>
         <RouteTabs tabs={rt.tabs} tab={rt.tab} note={rt.note} onChoose={rt.choose} />

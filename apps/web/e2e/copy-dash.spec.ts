@@ -1,19 +1,19 @@
-// 작업 0282 — 긴 줄표 · 물음표 · 직구 도움말 문구 + 직구 폼 높이가 값이 바뀌어도 밀리지 않음 (사용자가 시안 49 ~ 55번에서 정한 문구 · "고친 모습대로")
+// 작업 0282 — 긴 줄표 · 물음표 · 직구 도움말 문구 + 직구 폼 높이가 값이 바뀌어도 밀리지 않음 (사용자 결정: 시안 49 ~ 55번의 문구)
 //   여행 타이밍 달력 제목 "언제 떠나면 쌀까"(줄표 뒤를 설명으로) · 설명 "인천 출발 기준으로, …" / 직구 "예시 값입니다. 바꿔 넣어 보세요" · "한도 안이라 계산하지 않음" · 도움말 "…더합니다" · "품목마다 다릅니다" · 칸 안 "모르면 비워 두세요" · 2주 미만 안내 줄 삭제
-//   소개 제목 끝 물음표 / "값이 바뀌어도 밀리지 않는다"(사용자 조건): 예시 표시가 사라져도 입력 카드 높이가 그대로
+//   소개 제목 끝 물음표 / 사용자 결정: 값이 바뀌어도 밀리지 않음: 예시 표시가 사라져도 입력 카드 높이가 그대로
 //   값 의존(출발일 달력)은 자료가 있는 빌드에서만 돎
 import { type Page, expect, test } from "@playwright/test";
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 
 test.describe("문구 · 줄표 · 물음표 (작업 0282)", () => {
-  test("여행 타이밍 달력 — 제목은 '언제 떠나면 쌀까'(줄표 없음) · 설명이 '인천 출발 기준으로,' 로 시작", async ({ page }) => {
+  test("여행 타이밍 달력 — 제목은 '언제 떠나면 쌀까'(줄표 없음) · 설명이 '인천 출발 · 1주 왕복 최저가' 한 줄", async ({ page }) => {
     await page.goto("/flights");
     await page.waitForLoadState("networkidle");
     test.skip((await tid(page, "airfare-lede").count()) === 0, "출발일 자료 없는 빌드");
     await expect(page.locator("#airfare-title")).toHaveText("언제 떠나면 쌀까");
     await expect(page.locator("#airfare-title")).not.toContainText("—");
-    await expect(tid(page, "airfare-lede")).toContainText("인천 출발 기준으로, 출발일마다 그날 떠나 1주 뒤 돌아오는 왕복 최저가입니다.");
+    await expect(tid(page, "airfare-lede")).toHaveText("인천 출발 · 1주 왕복 최저가");
   });
 
   test("소개 — 제목 끝에 물음표 · 화면 읽기 이름도 같음", async ({ page }) => {

@@ -371,7 +371,7 @@ test.describe("직구 계산 — 숫자 굴러가기 (작업 0227 · 모션 4번
     await setInputs(page, { currency: "USD", price: "100", shipping: "", duty: "" });
     await settleAll(page, "시작");
     const bottom = tid(page, "calc-tag-bottom");
-    for (const t of ["물건 값 (원화)", "과세 가격 (물건 값 + 국제 배송비)", "관세", "부가세 10% ((과세 가격 + 관세) × 10%)", "적용 환율", "모두 합쳐 예상", "예상 금액입니다. 실제 세금은 통관 때 정해집니다."]) await expect(bottom, t).toContainText(t);
+    for (const t of ["물건 값 (원화)", "과세 가격 (물건 값 + 국제 배송비)", "관세", "부가세 10% ((과세 가격 + 관세) × 10%)", "적용 환율", "모두 합쳐 예상", "예상 금액입니다 · 세금은 통관 때 확정"]) await expect(bottom, t).toContainText(t);
     await expect(tid(page, "calc-limit-fill")).toHaveCount(1);
     await expect(tid(page, "calc-tag-top").getByText(/면세 한도 안/)).toBeVisible();
     await setInputs(page, { price: "400", duty: "" });

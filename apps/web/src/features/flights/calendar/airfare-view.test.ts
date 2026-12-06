@@ -1,8 +1,8 @@
-// 작업 0290 — 요일별 평균 막대 길이 = 그 요일 평균 ÷ 가장 비싼 요일 평균 (사용자가 정한 조건: 시안 57번 "다 수정")
+// 작업 0290 — 요일별 평균 막대 길이 = 그 요일 평균 ÷ 가장 비싼 요일 평균 (사용자 결정: 시안 57번 전부 수정)
 //   값이 없는 요일은 0 · 한 요일만 있거나 모두 같으면 60 (지금 동작 그대로) · 길이는 100 을 넘지 않음 · 받지 못한 값은 만들지 않음
 import type { AirfareCity } from "@hav/shared/airfare";
 import { describe, expect, it } from "vitest";
-import { cityView } from "./airfare-view";
+import { cityView, monthMark } from "./airfare-view";
 
 const city = (days: { depart: string; price: number }[]): AirfareCity => ({ id: "t", city: "도쿄", airport: "NRT", fetchedOn: "2026-11-19", days: days.map((d) => ({ ...d, return: d.depart })) }) as unknown as AirfareCity;
 // 2026-11-16 은 월요일 → 일주일(월~일)
@@ -84,5 +84,22 @@ describe("날짜 칸 접근 이름 (작업 0471)", () => {
   });
   it("가장 싼 날은 끝에 '가장 저렴한 날'", () => {
     expect(view.cells[1].label).toBe("토 5 30.0 · 12월 5일(토) 출발 300,000원 · 가장 저렴한 날");
+  });
+});
+
+describe("monthMark · 새 달이 시작되는 칸만 월 표시 (작업 0496 추가 3)", () => {
+  it("1일이면 월 글, 그 밖의 날은 null", () => {
+    expect(monthMark("2027-01-01")).toBe("1월");
+    expect(monthMark("2026-12-01")).toBe("12월");
+    expect(monthMark("2026-12-31")).toBeNull();
+    expect(monthMark("2027-01-02")).toBeNull();
+    expect(monthMark("2026-12-10")).toBeNull();
+  });
+
+  it("12월 28일 ~ 1월 3일 주에서는 1월 1일 칸만 월을 가짐", () => {
+    const days = ["2026-12-28", "2026-12-29", "2026-12-30", "2026-12-31", "2027-01-01", "2027-01-02", "2027-01-03"].map((depart, i) => ({ depart, return: depart, price: 300000 + i * 1000 }));
+    const view = cityView({ id: "NRT", airport: "NRT", city: "도쿄", fetchedOn: "2026-12-20", days });
+    expect(view!.cells.map((c) => c.month)).toEqual([null, null, null, null, "1월", null, null]);
+    expect(view!.cells[4].label, "접근 이름은 전체 날짜").toContain("1월 1일");
   });
 });

@@ -2,7 +2,6 @@
 // 물가 · 환율 신호는 빌드 때 받은 값만 · 없으면 이유 (docs/domain/travel-price.md) · 숫자를 지어내지 않음
 import type { Fetched } from "@hav/shared/api";
 import { SiteNav } from "@/shared/nav/site-nav";
-import { RATE_SOURCE_LABEL } from "@hav/shared/currency";
 import type { PriceLevels } from "@hav/shared/prices";
 import type { SignalList } from "@hav/shared/signal";
 import { travelBands } from "@hav/shared/travel";
@@ -12,9 +11,6 @@ import { DataEmpty } from "@hav/ui/feedback/data-empty";
 import { PRICES_EMPTY } from "./prices-copy";
 import { pricesHeadline } from "./prices-copy";
 import { BudgetPlanner } from "./budget/budget-planner";
-import { Suspense } from "react";
-import { PriceBands } from "./bands/price-bands";
-import { PriceRoute } from "./route/price-route";
 import { PricesHeader } from "./prices-header";
 import { PriceView } from "./price-view";
 import { signalMaps } from "@/shared/signal/signal-maps";
@@ -22,7 +18,7 @@ import { allRows } from "./bands/bands";
 import { SideProvider } from "./side/side-provider";
 import type { SideEntry } from "./side/side-view";
 
-export function PricePage({ levels, signals, side = [] }: { levels: Fetched<PriceLevels>; signals: Fetched<SignalList>; /** 목록 나라를 누르면 여는 사이드바 · 시트의 내용 (작업 0361) — 비면 링크 그대로 나라 페이지로 */ side?: SideEntry[] }) {
+export function PricePage({ levels, signals, side = [], currency = null }: { levels: Fetched<PriceLevels>; signals: Fetched<SignalList>; /** 목록 나라를 누르면 여는 사이드바 · 시트의 내용 (작업 0361) — 비면 링크 그대로 나라 페이지로 */ side?: SideEntry[]; /** 통화별 페이지의 통화 코드 (작업 0481) · 없으면 전체 목록 */ currency?: string | null }) {
   const data = levels.ok ? travelBands(levels.data) : null;
   const { signalOf, percentileOf, latestOf } = signalMaps(signals);
   const rows = data ? allRows(data.bands) : [];
@@ -48,19 +44,8 @@ export function PricePage({ levels, signals, side = [] }: { levels: Fetched<Pric
         <div className="px-4 pt-14 pb-10 transition-[padding] duration-300 motion-reduce:transition-none sm:px-8 sm:pt-16 lg:pt-[calc(7rem+4rem)] lg:group-data-[push=true]/prices:pr-[calc(420px+2rem)]">
         <div className="mx-auto max-w-page">
           {data && data.bands.length > 0 ? (
-            // 노선(정적 자 자리) + 세 칸 목록 — 주소의 ?currency= 는 브라우저에서 읽음(정적 사이트) — 읽기 전 · 검색 · AI 가 읽는 HTML 은 전체 목록 (작업 0193 · 0230)
-            <Suspense
-              fallback={
-                <>
-                  <PriceRoute bands={data.bands} signalOf={signalOf} percentileOf={percentileOf} latestYear={data.years[0]} />
-                  <div>
-                    <PriceBands bands={data.bands} signalOf={signalOf} percentileOf={percentileOf} latestYear={data.years[0]} />
-                  </div>
-                </>
-              }
-            >
-              <PriceView bands={data.bands} missing={data.missing} signalOf={signalOf} percentileOf={percentileOf} latestYear={data.years[0]} />
-            </Suspense>
+            // 노선 + 세 칸 목록 — 통화별 페이지는 라우트가 currency 를 넘김 · 서버 그림 그대로 이어받음 (작업 0481 · #627 — 예전 ?currency= · Suspense 대체 그림 · 브라우저 다시 그리기 없앰)
+            <PriceView bands={data.bands} missing={data.missing} signalOf={signalOf} percentileOf={percentileOf} latestYear={data.years[0]} currency={currency} />
           ) : (
             <div>
               <DataEmpty kind={levels.ok ? "pending" : "missing"} {...PRICES_EMPTY[levels.ok ? "pending" : "missing"]} />
@@ -76,7 +61,7 @@ export function PricePage({ levels, signals, side = [] }: { levels: Fetched<Pric
         </div>
       </main>
       </SideProvider>
-      <PageFooter width="max-w-page">자료: 세계은행 물가 수준 · {RATE_SOURCE_LABEL} · <TextLink href="/about">소개 · 판단 기준</TextLink></PageFooter>
+      <PageFooter width="max-w-page">자료: 세계은행 외 · <TextLink href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</TextLink></PageFooter>
     </>
   );
 }

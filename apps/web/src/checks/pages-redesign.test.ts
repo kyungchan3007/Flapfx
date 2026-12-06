@@ -100,8 +100,9 @@ describe("직구 계산 /calc (P4 · SR-CALC-01)", () => {
     expect(T.calc).toMatch(/\bcalcHeadline\b/);
   });
 
-  it("구간 이름 · 기존 안내(예상 금액 IMP-04) 유지 · 표시", () => {
-    for (const s of ["이번 주 과세환율", "수입물가와 환율", "예상 금액"]) expect(T.calc, s).toContain(s);
+  it("구간 이름 · 기존 안내(IMP-04: 결과는 '예상'으로 · 실제 세금은 통관 때 정해짐) 유지 · 표시", () => {
+    // 작업 0496: "예상 금액입니다. 실제 세금은 통관 때 정해집니다." → "예상 금액입니다 · 세금은 통관 때 확정" 한 줄 · "예상"은 결과 꼬리표("모두 합쳐 예상 n원")가 말함
+    for (const s of ["이번 주 과세환율", "수입물가와 환율", "모두 합쳐 예상", "예상 금액입니다 · 세금은 통관 때 확정"]) expect(T.calc, s).toContain(s);
     for (const id of ["calc-input", "calc-result", "customs-section", "import-price-section"]) expect(T.calc, id).toMatch(new RegExp(`data-testid="${id}"`));
   });
 });

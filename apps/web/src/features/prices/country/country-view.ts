@@ -2,6 +2,7 @@
 // 받은 값으로만 문장을 만들고, 값이 없으면 상자 · 문항을 통째로 뺌 (가격을 지어내지 않음 · AGENTS 규칙 7)
 import type { AirfareCalendar } from "@hav/shared/airfare";
 import { numberText } from "@hav/shared/format";
+import { eunNeun, gwaWa } from "@hav/shared/josa";
 import type { PriceLevels } from "@hav/shared/prices";
 import { TRAVEL_CITIES, TRAVEL_COUNTRIES, countryPath, priceGapSentence } from "@hav/shared/travel";
 
@@ -15,14 +16,6 @@ export function countryTargets(levels: PriceLevels | null): string[] {
   const codes = Object.keys(TRAVEL_COUNTRIES).filter((c) => c !== levels?.base && has.has(c));
   return codes.length > 0 ? codes : [DEFAULT_COUNTRY];
 }
-
-const hasBatchim = (s: string) => {
-  const c = s.charCodeAt(s.length - 1);
-  return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 !== 0;
-};
-/** 은 · 는 */
-export const eunNeun = (s: string) => (hasBatchim(s) ? "은" : "는");
-export const gwaWa = (s: string) => (hasBatchim(s) ? "과" : "와");
 
 const money = (v: number) => numberText(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -69,7 +62,7 @@ export function flightCard(p: { code: string; calendar: AirfareCalendar | null; 
     const c = p.calendar?.cities.find((x) => x.city === name && x.days.length > 0);
     if (!c) continue;
     const best = c.days.reduce((a, b) => (b.price < a.price ? b : a));
-    return { kind: "fare", city: c.city, big: `${numberText(best.price)}원부터`, say: `${md(best.depart)} 출발 1주 왕복 · ${md(c.fetchedOn)} 받은 가격`, depart: best.depart, fetchedOn: c.fetchedOn };
+    return { kind: "fare", city: c.city, big: `${numberText(best.price)}원부터`, say: `${md(best.depart)} · 1주 왕복 · ${md(c.fetchedOn)} 가격`, depart: best.depart, fetchedOn: c.fetchedOn };
   }
   if (!p.timing) return { kind: "none", say: "자료 없음" };
   const span = p.timing.complete ? "1년 중" : "받은 달 중";
@@ -83,7 +76,7 @@ const won = (v: number) => `${numberText(v)}원`;
 /** 자주 묻는 질문 — 답은 페이지에 있는 값으로만 · 값이 없는 문항은 통째로 뺌 · 처음 두 개 펼침 */
 export function countryFaq(p: { name: string; relative: number; year: number; budget: { dailyWon: number; days: number; totalWon: number } | null; exchange: { text: string } | null; flight: FlightCard }): FaqItem[] {
   const items: { q: string; a: string }[] = [{ q: `${p.name} 물가는 한국보다 비싼가요?`, a: priceGapSentence(p.name, p.relative, p.year) }];
-  if (p.budget) items.push({ q: `${p.name} 여행 하루 예산은 얼마인가요?`, a: `한국에서 쓰던 만큼 ${p.name}에서 쓰려면 물가 차이를 반영해 하루 약 ${won(p.budget.dailyWon)}, ${p.budget.days}일이면 약 ${won(p.budget.totalWon)}입니다.` });
+  if (p.budget) items.push({ q: `${p.name} 여행 하루 예산은 얼마인가요?`, a: `하루 약 ${won(p.budget.dailyWon)}, ${p.budget.days}일이면 약 ${won(p.budget.totalWon)}입니다.` });
   if (p.exchange) items.push({ q: "환전은 지금 해도 되나요?", a: p.exchange.text });
   if (p.flight.kind === "fare") items.push({ q: "언제 떠나면 항공권이 싼가요?", a: `${p.flight.city} 1주 왕복 최저가는 ${p.flight.big}입니다 (${p.flight.say}).` });
   else if (p.flight.kind === "timing") items.push({ q: "언제 떠나면 항공권이 싼가요?", a: `${p.flight.say}은 ${p.flight.big}입니다.` });

@@ -1,5 +1,5 @@
 // 작업 0345 — 통화 상세 한 줄 답 · 자주 묻는 질문 e2e (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-//   원문: 서버 첫 그림(정적 HTML)에 문장이 들어가야 함 — 자바스크립트 없이 받은 HTML(page.request)로 먼저 검사 · 값은 날마다 달라서 문장 모양 · 연결만 봄
+//   요구: 서버 첫 그림(정적 HTML)에 문장이 들어가야 함 — 자바스크립트 없이 받은 HTML(page.request)로 먼저 검사 · 값은 날마다 달라서 문장 모양 · 연결만 봄
 //   builder 가 다는 표시(data-testid) — /currencies/JPY 안
 //     currency-answer   한 줄 답 상자(90일 신호 꼬리표 아래 · 1년 최저 카드 위) · 안에 "한 줄 답 · YYYY-MM-DD 기준" 과 문장
 //     currency-faq      "엔화, 자주 묻는 질문" 구간(h2) · 맨 아래 출처 줄 위
@@ -22,7 +22,7 @@ test.describe("통화 상세 정적 HTML — 서버 첫 그림 (작업 0345)", (
     const h = await html(page, "/currencies/JPY");
     expect(h).toMatch(/한 줄 답 · \d{4}-\d{2}-\d{2} 기준/);
     // 작업 0379: 작업 0366 이 한 줄 답을 오늘 값 · 1년 평균 비교로 줄임(1년 최저는 자주 묻는 질문 첫 답에) — 새 문장 모양
-    expect(h).toMatch(/100엔은 [\d,.]+원으로, 1년 평균 [\d,.]+원(보다 \d+% (낮|높)습니다|과 거의 같습니다)\./);
+    expect(h).toMatch(/1년 평균(보다 \d+% (낮|높)습니다|과 거의 같습니다)\./);
     const faq = ld(h).find((d) => d["@type"] === "FAQPage");
     expect(faq, "FAQPage 구조화 자료").toBeTruthy();
     expect(faq!.mainEntity!.map((q) => q.name)).toEqual(["엔화 지금 싼 편인가요?", "10만 엔은 원화로 얼마인가요?", "일본 물가는 한국보다 비싼가요?", "오늘 환율은 언제 바뀌나요?"]);
@@ -51,7 +51,7 @@ test.describe("통화 상세 화면 (작업 0345 · 시안 5-new · 6-new)", () 
   test("한 줄 답 — 날짜 라벨 · 문장 · 1년 최저 카드보다 위", async ({ page }) => {
     const box = tid(page, "currency-answer");
     await expect(box).toContainText(/한 줄 답 · \d{4}-\d{2}-\d{2} 기준/);
-    await expect(box).toContainText(/100엔은 [\d,.]+원으로/);
+    await expect(box).toContainText(/1년 평균(보다 \d+% (낮|높)습니다|과 거의 같습니다)\./);
     const [a, low] = await Promise.all([box.boundingBox(), page.getByText("1년 최저").first().boundingBox()]);
     expect(a!.y, "한 줄 답이 1년 최저 카드 위").toBeLessThan(low!.y);
   });
@@ -63,7 +63,7 @@ test.describe("통화 상세 화면 (작업 0345 · 시안 5-new · 6-new)", () 
     await expect(faq.locator('[data-testid="faq-item"][open]')).toHaveCount(2);
     await expect(faq.locator('[data-testid="faq-item"]').nth(0)).toHaveAttribute("open", "");
     await expect(faq.locator('[data-testid="faq-item"]').nth(1)).toHaveAttribute("open", "");
-    const [f, src] = await Promise.all([faq.boundingBox(), page.getByText(/환율: 한국수출입은행/).first().boundingBox()]);
+    const [f, src] = await Promise.all([faq.boundingBox(), page.getByText(/예측 · 투자 조언 아님/).first().boundingBox()]);
     expect(f!.y, "질문 구간이 출처 줄 위").toBeLessThan(src!.y);
   });
 
@@ -74,7 +74,7 @@ test.describe("통화 상세 화면 (작업 0345 · 시안 5-new · 6-new)", () 
     await expect(link).toHaveAttribute("href", "/prices/JPN");
     await link.click();
     await expect(page).toHaveURL(/\/prices\/JPN\/?$/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("물가");
+    await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국(보다 \d+% (저렴합|비쌉)니다|과 물가가 비슷합니다)/);
   });
 
   test("질문을 눌러 접고 펼침 · 가로 넘침 없음", async ({ page }) => {

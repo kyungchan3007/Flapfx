@@ -1,5 +1,5 @@
 // 작업 0350 — 직구 합산과세: 같은 판매자에게 같은 날 산 물건 합계로 면세 한도 판단 (시안 7 · 테스트 먼저 · 구현 전에는 FAIL 이 정상)
-// 규칙 출처: 「수입통관 사무처리에 관한 고시」 제68조(합산과세 기준) · 관세청고시 제2025-66호 · 확인한 날 2026-11-25 (request.md · 삭제된 2호 "입항일 기준" 문구는 쓰지 않음)
+// 규칙 출처: 「수입통관 사무처리에 관한 고시」 제68조(합산과세 기준) · 관세청고시 제2025-66호 · 확인한 날 2026-11-25 (작업서 · 삭제된 2호 "입항일 기준" 문구는 쓰지 않음)
 // 새 계산 규칙은 만들지 않음 — 지금 계산기(calc.ts)의 한도 판단 · 세금 계산을 합계에 그대로 (물품가격만 한도에 · 배송비는 한도에 안 넣음)
 //
 // builder 가 만들 것 — apps/web/src/features/import-calc/calculator/combined.ts (순수 함수 · tsx 는 그리기만 · 상태는 커스텀 훅)
@@ -17,7 +17,7 @@
 // apps/web/src/features/import-calc/calculator/rules.ts — export const COMBINED_SOURCE = { name · url · notice · checked } (RULES_SOURCE 와 같은 모양 + 고시 번호)
 import { describe, expect, it } from "vitest";
 import { type CalcInput, calc } from "./calc";
-import { ADD_ITEM_LABEL, COMBINED_LABEL, COMBINED_NOTE, MAX_ITEMS, addExtra, calcCombined, canAddExtra, removeExtra } from "./combined";
+import { ADD_ITEM_LABEL, COMBINED_DETAIL, COMBINED_LABEL, COMBINED_NOTE, MAX_ITEMS, addExtra, calcCombined, canAddExtra, removeExtra } from "./combined";
 import { COMBINED_SOURCE } from "./rules";
 
 const RATES = { USD: { baseRate: 1400, unit: 1 }, JPY: { baseRate: 900, unit: 100 }, THB: { baseRate: 40, unit: 1 } };
@@ -27,7 +27,9 @@ const run = (input: Partial<CalcInput>, extras: string[]) => calcCombined({ ...b
 describe("규칙 · 문구 (원문 그대로)", () => {
   it("칸 이름 · 안내 문장 · 더하기 단추", () => {
     expect(COMBINED_LABEL).toBe("같은 판매자에게 같은 날 산 물건");
-    expect(COMBINED_NOTE).toBe("같은 해외 판매자에게 같은 날 산 물건을 나눠 받거나, 한 운송장으로 함께 오는 물건은 합쳐서 면세 한도를 봅니다(합산과세). 판매자가 다르거나 산 날이 다르면 따로 봅니다.");
+    // 작업 0496: 칸 아래 안내는 한 줄로 줄이고, 원문(운송장 · 합산과세 · 따로 봄)은 접어 둔 자세한 설명(COMBINED_DETAIL)에 그대로
+    expect(COMBINED_NOTE).toBe("같은 판매자 · 같은 날은 합산");
+    expect(COMBINED_DETAIL).toBe("같은 해외 판매자에게 같은 날 산 물건을 나눠 받거나, 한 운송장으로 함께 오는 물건은 합쳐서 면세 한도를 봅니다(합산과세). 판매자가 다르거나 산 날이 다르면 따로 봅니다.");
     expect(ADD_ITEM_LABEL).toBe("+ 물건 더하기");
   });
 

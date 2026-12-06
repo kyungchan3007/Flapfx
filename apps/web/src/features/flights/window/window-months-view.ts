@@ -2,6 +2,7 @@
 //   달마다 지수 = 홈 12달 막대와 같은 계산(@hav/shared/travel 의 monthlyAverages · 최근 36개월 같은 달 평균) · 싼 달은 앞선 달 · 비싼 달은 뒤선 달(같은 값이어도 겹치지 않음)
 //   값이 없는 달은 없는 채로(지어내지 않음) · 값이 있는 달이 2개 미만이면 null (그리지 않음)
 import { monthlyAverages } from "@hav/shared/travel";
+import { hbarWidth } from "@hav/ui/lib/chart/month-bars-layout";
 
 export type IndexPoint = { period: string; value: number };
 
@@ -96,3 +97,15 @@ export function windowPick<T extends WinMonth>(months: T[], month: number, lowes
 
 /** 큰 숫자 — 소수 첫째 자리 */
 export const oneDecimal = (v: number) => v.toFixed(1);
+
+/** 넓은 화면 세로 막대 높이(px) — 값이 가장 낮은 달 14 ~ 가장 높은 달 60 · 모두 같으면 30 */
+export const barHeightPx = (text: string, vmin: number, vmax: number): number => (vmax === vmin ? 30 : 14 + ((Number(text) - vmin) / (vmax - vmin)) * 46);
+
+/** 휴대폰 가로 막대 폭 % — 홈 12달 가로 막대와 같은 계산(20 ~ 100) */
+export const barWidthPct = (text: string, vmin: number, vmax: number): number => hbarWidth(Number(text), vmin, vmax);
+
+/** 달 고르기 막대 이름 — "N월 지수 값" */
+export const monthLabel = (month: number, text: string): string => `${month}월 지수 ${text}`;
+
+/** 설명 한 줄 — 실제 요금이 아닌 지수 · 받은 기간 같은 달 평균 */
+export const windowNote = (range: string | null): string => `지수 · ${range ? `${range} ` : "같은 달 "}평균`;

@@ -9,7 +9,6 @@ export function NextCards({ v }: { v: CountryView }) {
       <h2 id="country-next" className="font-display text-[1.75rem] leading-tight font-extrabold tracking-display text-fg sm:text-[2.25rem]">
         {v.name} 여행, 다음으로 볼 것
       </h2>
-      <p className="mt-2 text-small text-fg-2">물가를 봤다면 환율 · 항공권 · 예산 순서로 이어서 확인합니다.</p>
       <div className="mt-6 grid gap-4 lg:grid-cols-3">
         {nextCards(v).map((c) => (
           <article key={c.kicker} data-testid="next-card" className="rounded-[1.5rem] border border-line bg-card p-5 text-fg shadow-ticket sm:p-6">

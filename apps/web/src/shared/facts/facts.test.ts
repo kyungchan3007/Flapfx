@@ -39,12 +39,12 @@ describe("factsOf — 환율이 있는 나라(일본)", () => {
     expect(f.tenKUnit).toBe("엔");
     expect(f.priceText).toBe("12% 높음");
     expect(f.position).toBe(64);
-    expect(f.positionText).toBe("오늘은 90일 중 보통 (64%의 날보다 낮음)");
+    expect(f.positionText).toBe("90일 중 보통");
     expect(f.medianText).toBe("9.20원");
     expect(f.fxNote).toBeNull();
   });
   it("기간(windowDays)을 글에 씀 · 낱말 '쌈' 없음", () => {
-    expect(factsOf({ ...base, country: "JPN", title: "일본", windowDays: 60 }).positionText).toBe("오늘은 60일 중 보통 (64%의 날보다 낮음)");
+    expect(factsOf({ ...base, country: "JPN", title: "일본", windowDays: 60 }).positionText).toBe("60일 중 보통");
     expect(JSON.stringify(f)).not.toContain("쌈");
   });
 });

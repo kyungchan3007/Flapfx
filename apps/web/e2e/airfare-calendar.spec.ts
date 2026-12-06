@@ -1,5 +1,5 @@
 // 작업 0234 — 여행 타이밍(/flights) "항공권 출발일 달력" 새 구역 e2e · 테스트 먼저 (R1 ~ R8)
-//   요청 원문: .agents/specs/0234-airfare-calendar/request.md · 요구 R1 ~ R12: prd.md · 구조: sdd.md
+//   작업 문서: .agents/specs/0234-airfare-calendar/ · 요구 R1 ~ R12: prd.md · 구조: sdd.md
 //   기준: 스크린샷 .tmp/handoff-1120/airfare-1280.png · airfare-390.png · airfare-flying.png · airfare-no-scroll.png · airfare-picked-old-layout.png (주 저장소)
 //   참고 구현: .tmp/motion-pages/m-airfare.src.js · m-airfare.css (시안)
 //
@@ -137,7 +137,7 @@ for (const size of SIZES) {
       const section = tid(page, "airfare-section");
       await expect(section).toContainText("항공권 출발일 달력");
       await expect(page.locator("#airfare-title")).toHaveText("언제 떠나면 쌀까"); // 작업 0282: 줄표 뒤 "인천 출발 1주 왕복"을 설명으로 옮김
-      await expect(tid(page, "airfare-lede")).toContainText("인천 출발 기준으로, 출발일마다 그날 떠나 1주 뒤 돌아오는 왕복 최저가입니다.");
+      await expect(tid(page, "airfare-lede")).toHaveText("인천 출발 · 1주 왕복 최저가");
       await expect(section).toHaveAttribute("aria-labelledby", "airfare-title");
       const label = await section.evaluate((el) => {
         const t = el.querySelector("#airfare-title")!.getBoundingClientRect().top;
@@ -178,7 +178,7 @@ for (const size of SIZES) {
     test("R4 머리 문장 · 풀이 한 줄 — 도시를 바꾸면 따라 바뀜", async ({ page }) => {
       await needData(page);
       await expect(tid(page, "airfare-head")).toHaveText("도쿄는 12월 29일(화) 출발이 가장 저렴합니다");
-      await expect(tid(page, "airfare-sub")).toHaveText("12.29 → 01.05 왕복 · 가장 비싼 11월 23일(월) 출발(685,748원)보다 410,875원 저렴합니다");
+      await expect(tid(page, "airfare-sub")).toHaveText("12.29 → 01.05 왕복 · 가장 비싼 날보다 41.1만 원 저렴");
       await scrollToSection(page);
       await chip(page, "BKK").click();
       await expect(tid(page, "airfare-head")).toHaveText("방콕은 11월 24일(화) 출발이 가장 저렴합니다");
@@ -260,10 +260,10 @@ for (const size of SIZES) {
       await expect(facts).toHaveCount(2);
       await expect(facts.nth(0)).toContainText("가장 저렴한 요일");
       await expect(facts.nth(0)).toContainText(/(월|화|수|목|금|토|일)요일/);
-      await expect(facts.nth(0)).toContainText(/출발 평균 \d+\.\d만 원으로, 가장 비싼 .요일보다 \d+\.\d만 원 저렴합니다\./);
+      await expect(facts.nth(0)).toContainText(/평균 \d+\.\d만 원 · .요일보다 \d+\.\d만 원 저렴$/);
       await expect(facts.nth(1)).toContainText("출발일에 따른 차이");
       await expect(facts.nth(1)).toContainText("최대 2.5배");
-      await expect(facts.nth(1)).toContainText("가장 저렴한 날 27.5만 원부터 가장 비싼 날 68.6만 원까지 벌어집니다.");
+      await expect(facts.nth(1)).toContainText("27.5만 ~ 68.6만 원");
       expect(await tid(page, "airfare-section").innerText()).not.toMatch(/구글|싼 날로 표시/);
     });
 
@@ -291,7 +291,7 @@ for (const size of SIZES) {
 
     test("R7 맨 아래 한 줄 — 받은 날 · 제공처 설명 · 구글 링크 없음", async ({ page }) => {
       await needData(page);
-      await expect(tid(page, "airfare-note")).toHaveText("11월 19일에 받은 가격이며, 실제 결제 가격과 다를 수 있습니다.");
+      await expect(tid(page, "airfare-note")).toHaveText("11월 19일 받은 가격 · 결제 가격과 다를 수 있습니다");
       const section = tid(page, "airfare-section");
       const text = await section.innerText();
       expect(text).not.toMatch(/Google|구글 항공권|SerpApi|serpapi|3일 \/ 42일|싼 날로 표시/);
@@ -346,7 +346,7 @@ for (const size of SIZES) {
       await expect(tid(page, "airfare-dep")).toHaveText(md2(target.depart));
       await expect(tid(page, "airfare-ret")).toHaveText(md2(target.return));
       await expect(tid(page, "airfare-board")).toHaveAttribute("data-final", String(target.price));
-      await expect(tid(page, "airfare-sub")).toContainText("고른 날");
+      await expect(tid(page, "airfare-sub")).toContainText("가장 저렴한 날보다"); // 작업 0496: "12월 1일(화) 출발 · 가장 저렴한 날보다 N만 원 비쌉니다"
       await expect(cell).toHaveAttribute("aria-pressed", "true");
       // 가장 싼 날을 다시 누르면 꼬리표가 돌아옴
       const b = best("NRT");

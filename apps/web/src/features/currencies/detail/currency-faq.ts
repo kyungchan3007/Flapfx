@@ -1,5 +1,6 @@
 // 통화 상세 한 줄 답 · 자주 묻는 질문의 문장 (작업 0345 · 시안 5-new · 6-new) — 순수 함수 · tsx 는 그리기만
 // 페이지에 이미 있는 값(오늘 값 · 1년 평균 · 1년 최저 · 90일 신호 · 물가)으로만 · 받지 못한 값은 "자료 없음" (지어내지 않음 · AGENTS 규칙 7)
+import { eunNeun } from "@hav/shared/josa";
 import { currencyListName, rateMaxDigits } from "@hav/shared/currency";
 import { numberText } from "@hav/shared/format";
 import type { Signal } from "@hav/shared/signal";
@@ -10,12 +11,6 @@ type Stats = { min: number; avg: number };
 
 /** 단위 이름 — "엔" · "달러" · "유로" (통화 상세 목록 이름의 마지막 낱말 · 표에 없으면 통화 이름) */
 export const unitName = (code: string): string => currencyListName(code).split(" ").at(-1) ?? code;
-
-const hasBatchim = (s: string) => {
-  const c = s.charCodeAt(s.length - 1);
-  return c >= 0xac00 && c <= 0xd7a3 && (c - 0xac00) % 28 !== 0;
-};
-const eunNeun = (s: string) => (hasBatchim(s) ? "은" : "는");
 
 /** 원 값 글 — 1,000원 이상은 소수 첫째 자리까지 · 미만은 둘째 자리까지 · 끝자리 0 은 생략 (통화 상세 전부가 쓰는 같은 규칙) */
 const won = (v: number) => `${numberText(v, { minimumFractionDigits: 0, maximumFractionDigits: rateMaxDigits(v) })}원`;
@@ -39,8 +34,7 @@ export function answerLine(p: { code: string; rate: Rate | null; stats: Stats | 
   const head = `${unitText(p.code, p.rate)}${eunNeun(unitText(p.code, p.rate))} ${won(p.rate.baseRate)}`;
   if (!p.stats) return { label, text: `${head}입니다.` };
   const c = compare(p.rate, p.stats);
-  const avg = `1년 평균 ${won(p.stats.avg)}`;
-  return { label, text: `${head}으로, ${c.avgGap ? `${avg}보다 ${c.avgGap}습니다.` : `${avg}과 거의 같습니다.`}` };
+  return { label, text: c.avgGap ? `1년 평균보다 ${c.avgGap}습니다.` : "1년 평균과 거의 같습니다." };
 }
 
 const BIG: Record<string, { amount: number; text: string }> = {
@@ -90,14 +84,14 @@ function cheapAnswer(code: string, rate: Rate, stats: Stats | null, signal: Sign
 }
 
 const NONE = "자료 없음";
-const SCHEDULE = "평일 한국 시간 12시 이후 한국수출입은행 값을 받습니다. 받지 못하면 12:10 ~ 17:40 에 30분마다 다시 시도하고, 주말 · 공휴일은 직전 영업일 값을 그대로 보여 줍니다.";
+const SCHEDULE = "평일 12시 이후 수출입은행 값을 받습니다. 못 받으면 12:10 ~ 17:40 에 30분마다 다시 시도하고, 주말 · 공휴일은 직전 영업일 값입니다.";
 
 /** 자주 묻는 질문 — 지금 싼 편인가 · 큰 금액은 원화로 얼마 · 쓰는 나라 물가 · 환율은 언제 바뀌나 · 처음 두 개 펼침 · 쓰는 나라가 여행지 표에 없으면 물가 질문만 뺌 */
 export function currencyFaq(p: { code: string; name: string; rate: Rate | null; stats: Stats | null; signal: Signal | null; country: FaqCountry | null }): CurrencyFaqItem[] {
   const big = bigAmount(p.code);
   const r = p.rate;
   const cheap = r ? cheapAnswer(p.code, r, p.stats, p.signal) : { a: NONE };
-  const exchange = r ? `${big.text}${eunNeun(big.text)} ${r.date} 매매기준율 기준 약 ${numberText(Math.round((big.amount * r.baseRate) / r.unit))}원입니다. 송금이나 현찰로 바꾸면 은행 수수료(우대율)에 따라 달라집니다.` : NONE;
+  const exchange = r ? `${big.text}${eunNeun(big.text)} 약 ${numberText(Math.round((big.amount * r.baseRate) / r.unit))}원입니다 (${r.date} 매매기준율). 송금 · 현찰은 수수료에 따라 다릅니다.` : NONE;
   const c = p.country;
   const items: Omit<CurrencyFaqItem, "open">[] = [
     { q: `${p.name} 지금 싼 편인가요?`, ...cheap, href: null },

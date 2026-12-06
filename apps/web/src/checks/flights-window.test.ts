@@ -44,7 +44,7 @@ describe("window-months — 부품", () => {
   });
   it("문구 · 날개 그림 없음", () => {
     const s = comp();
-    for (const t of ["창밖으로 보는 12달", "계절이 바뀌는 동안 항공료 지수도 오르내립니다", "이 달의 국제항공료 지수", "국제항공료 지수 · 같은 달 평균", "2020년 = 100", "다시 보기", "달 고르기"]) expect(s, t).toContain(t);
+    for (const t of ["창밖으로 보는 12달", "달마다 항공료 지수", "이 달의 국제항공료 지수", "국제항공료 지수 · 같은 달 평균", "2020년 = 100", "다시 보기", "달 고르기"]) expect(s, t).toContain(t);
     expect(s).not.toMatch(/날개|wing/i);
   });
 });
