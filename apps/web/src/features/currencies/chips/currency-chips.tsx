@@ -9,19 +9,22 @@ import Link from "next/link";
 import { useChipRow } from "./use-chip-row";
 import { useCurrencyPick } from "../browse/use-currency-pick";
 import { commitPick } from "./use-recent-currencies";
-import { moreLabel } from "./recent-chips";
+import { moreLabel, moreName } from "./recent-chips";
+import { useChipSheet } from "./more-sheet/use-chip-sheet";
+import { ChipMoreSheet } from "./more-sheet/chip-more-sheet";
 import { ChipMoreBox } from "./more-box/chip-more-box";
 
 const CHIP = "tap-44 flex focus-visible:outline-offset-[-4px] items-center gap-2 rounded-pill border-2 px-3.5 py-1.5 text-small font-bold transition-colors";
 
 export function CurrencyChips({ codes }: { codes: string[] }) {
-  const { current, row, shown, more, leaving, flip, open, setOpen, ready } = useChipRow(codes);
+  const { current, row, shown, hidden, more, leaving, flip, open, setOpen, ready, phone, listRef } = useChipRow(codes);
   const { pick } = useCurrencyPick(codes, commitPick);
+  const { btnRef, mounted: sheetMounted, open: sheetOpen, show, close: closeSheet, onItem, panelRef, backdropRef, onKeyDown } = useChipSheet((code) => pick(code));
   if (row.length === 0) return null;
   const chip = (code: string, leave: boolean) => {
     const on = code === current;
     return (
-      <li key={code} ref={flip(code)} data-leaving={leave ? "true" : undefined} className={`shrink-0 ${leave ? "pointer-events-none" : ""}`}>
+      <li key={code} ref={flip(code)} data-chip-code={code} data-leaving={leave ? "true" : undefined} className={`shrink-0 ${leave ? "pointer-events-none" : ""}`}>
         <Link
           href={`/currencies/${code}`}
           data-testid="chip"
@@ -43,18 +46,21 @@ export function CurrencyChips({ codes }: { codes: string[] }) {
     );
   };
   return (
-    <nav data-testid="currency-chips" data-ready={ready ? "" : undefined} aria-label="자주 보는 통화" className="relative min-w-0">
-      <ul className="flex gap-2 overflow-x-auto pb-1 max-sm:-mt-1 max-sm:pt-1">
+    <nav data-testid="currency-chips" data-ready={ready ? "" : undefined} aria-label="자주 보는 통화" className="relative w-full min-w-0 grow">
+      <ul ref={listRef} className="flex gap-2 pb-1 max-sm:-mt-1 max-sm:overflow-hidden max-sm:pt-1 sm:overflow-x-auto">
         {shown.map((code) => chip(code, false))}
         {leaving.map((code) => chip(code, true))}
         {more > 0 && (
-          <li className="shrink-0">
+          <li data-chip-more className="shrink-0">
             <button
+              ref={btnRef}
               type="button"
               data-testid="chip-more"
-              aria-expanded={open}
-              aria-controls="chip-box"
-              onClick={() => setOpen((v) => !v)}
+              aria-label={moreName(more)}
+              aria-haspopup={phone ? "dialog" : undefined}
+              aria-expanded={phone ? sheetOpen : open}
+              aria-controls={phone ? undefined : "chip-box"}
+              onClick={() => (phone ? show() : setOpen((v) => !v))}
               className={`${CHIP} cursor-pointer border-line bg-card whitespace-nowrap text-fg hover:bg-surface-2`}
             >
               {moreLabel(more)}
@@ -62,7 +68,17 @@ export function CurrencyChips({ codes }: { codes: string[] }) {
           </li>
         )}
       </ul>
-      {open && more > 0 && (
+      {phone && sheetMounted && (
+        <ChipMoreSheet
+          codes={hidden}
+          panelRef={panelRef}
+          backdropRef={backdropRef}
+          onKeyDown={onKeyDown}
+          onClose={closeSheet}
+          onChoose={onItem}
+        />
+      )}
+      {!phone && open && more > 0 && (
         <ChipMoreBox
           id="chip-box"
           list={row}

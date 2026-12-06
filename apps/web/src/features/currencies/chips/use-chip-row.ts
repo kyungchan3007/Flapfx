@@ -4,7 +4,8 @@
 //   밀려 나가는 칩은 바뀐 그 그림에서 바로 data-leaving 으로 남겨(≈0.4초) 오른쪽으로 빠지게 함 · 움직임 줄이기 · 다른 탭이 바꾼 것은 움직임 없이 바로
 import { useReducedMotion } from "motion/react";
 import { useEffect, useState, useSyncExternalStore } from "react";
-import { chipRow, visibleChips } from "./recent-chips";
+import { chipRow, phoneRow, visibleChips } from "./recent-chips";
+import { useChipFit, usePhone } from "./use-chip-fit";
 import { useChipFlip } from "./use-chip-flip";
 import { useCurrentCode } from "../browse/use-currency-list";
 import { useRecentCurrencies } from "./use-recent-currencies";
@@ -13,15 +14,18 @@ export function useChipRow(codes: string[]) {
   const current = useCurrentCode();
   const { list: stored, local } = useRecentCurrencies();
   const reduce = !!useReducedMotion();
-  const row = chipRow(stored, current, codes);
-  const { shown, more } = visibleChips(row);
+  const phone = usePhone();
+  const wide = chipRow(stored, current, codes);
+  const row = phone ? phoneRow(wide, current, codes) : wide; // 휴대폰은 지금 통화가 늘 첫 칸
+  const fit = useChipFit(row);
+  const { shown, hidden, more } = visibleChips(row, fit.shown ?? undefined);
   const key = shown.join(",");
   const [prevShown, setPrevShown] = useState(shown);
   const [leaving, setLeaving] = useState<string[]>([]);
   if (key !== prevShown.join(",")) {
     // 그리는 중 바뀐 것을 알아챔(공식 방식) — 줄에서 빠진 칩이 움직임을 보일 때만 잠깐 남김
     setPrevShown(shown);
-    setLeaving(local && !reduce ? prevShown.filter((c) => !shown.includes(c)) : []);
+    setLeaving(local && !reduce && !phone ? prevShown.filter((c) => !shown.includes(c)) : []);
   }
   useEffect(() => {
     if (leaving.length === 0) return;
@@ -36,5 +40,5 @@ export function useChipRow(codes: string[]) {
     () => true,
     () => false,
   );
-  return { current, row, shown, more, leaving, flip, open, setOpen, ready };
+  return { current, row, shown, hidden, more, leaving, flip, open, setOpen, ready, phone, listRef: fit.ref };
 }

@@ -26,7 +26,7 @@ test.describe("통화 /currencies/USD (SR-CUR-01)", () => {
     const detail = tid(page, "currency-detail");
     await expect(detail).toContainText("USD");
     await expect(detail).toContainText("실제로 바꿀 때");
-    await expect(detail.getByRole("link", { name: /이 통화 쓰는 나라 물가 보기/ })).toHaveAttribute("href", "/prices?currency=USD");
+    await expect(detail.getByRole("link", { name: /이 통화 쓰는 나라 물가 보기/ })).toHaveAttribute("href", "/prices/currency/USD"); // 작업 0481: 통화별 정적 페이지
     // 1년 최저 · 최고 · 평균은 받은 값으로만 — 있으면 세 칸 모두 보임
     for (const label of ["1년 최저", "1년 최고", "1년 평균"]) await expect(detail).toContainText(label);
   });
@@ -81,6 +81,8 @@ test.describe("통화 /currencies/USD (SR-CUR-01)", () => {
     const detail = await box(tid(page, "currency-detail"));
     const jump = await box(tid(page, "currency-jump"));
     expect(jump.y).toBeLessThan(detail.y);
+    // 작업 0494: 검색은 칩 줄 nav 밖의 붙는 칸 — 검색도 본문보다 위
+    expect((await box(tid(page, "currency-search"))).y).toBeLessThan(detail.y);
     await expect(tid(page, "currency-list"), "맨 아래 둘러보기 표 없음(작업 0365)").toHaveCount(0);
   });
 });
@@ -120,7 +122,7 @@ test.describe("여행 물가 /prices (SR-PRC-01)", () => {
   });
 });
 
-// 작업 0193 — 통화 상세의 "이 통화 쓰는 나라 물가 보기" 를 누르면 그 통화를 쓰는 나라만 보임 → 전체 보기로 돌아감
+// 작업 0193 — 통화 상세의 "이 통화 쓰는 나라 물가 보기" 를 누르면 그 통화를 쓰는 나라만 보임 → 전체 보기로 돌아감 · 작업 0481: 주소는 /prices/currency/<코드> 정적 페이지
 test.describe("여행 물가 — 통화로 거르기 (작업 0193)", () => {
   const bandsOf = (page: Page) => tid(page, "price-bands");
   const filtered = (page: Page) => page.getByTestId("price-filter");
@@ -137,7 +139,7 @@ test.describe("여행 물가 — 통화로 거르기 (작업 0193)", () => {
     const toPrices = tid(page, "currency-detail").getByRole("link", { name: /이 통화 쓰는 나라 물가 보기/ });
     await hydrated(toPrices); // 이어받기 전에 누르면 눌림이 무시되어 주소가 안 바뀜 (CI: /currencies/JPY 에 머묾 · 작업 0242)
     await toPrices.click();
-    await expect(page).toHaveURL(/\/prices\/?\?currency=JPY$/);
+    await expect(page).toHaveURL(/\/prices\/currency\/JPY\/?$/);
     await expect(filtered(page)).toContainText("엔화를 쓰는 나라 1곳");
     await expect(bandsOf(page)).toContainText("일본");
     await expect(bandsOf(page)).not.toContainText("태국");
@@ -153,7 +155,7 @@ test.describe("여행 물가 — 통화로 거르기 (작업 0193)", () => {
   });
 
   test("유로 — 유로 나라가 여럿 보이고 일본은 안 보임 · 자료 없는 나라는 '물가 자료 없음'", async ({ page }) => {
-    await page.goto("/prices?currency=EUR");
+    await page.goto("/prices/currency/EUR");
     await expect(filtered(page)).toContainText(/유로를 쓰는 나라 \d+곳/);
     await expect(bandsOf(page)).toContainText("프랑스");
     await expect(bandsOf(page)).toContainText("독일");
@@ -164,12 +166,9 @@ test.describe("여행 물가 — 통화로 거르기 (작업 0193)", () => {
     await expect(page.getByText("핀란드", { exact: true }).filter({ visible: true }).first()).toBeVisible();
   });
 
-  test("모르는 코드 — 거르지 않고 전체 + 안내", async ({ page }) => {
-    await page.goto("/prices?currency=ZZZ");
-    await expect(filtered(page)).toContainText("전체");
-    await openAll(page);
-    await expect(bandsOf(page)).toContainText("일본");
-    await expect(bandsOf(page)).toContainText("태국");
+  test("모르는 코드 — 통화별 페이지가 없음(404) · 옛 ?currency= 주소의 이동은 워커 테스트 (작업 0481)", async ({ page }) => {
+    const res = await page.goto("/prices/currency/ZZZ");
+    expect(res?.status()).toBe(404);
   });
 
   test("주소에 통화가 없으면 안내 없이 전체", async ({ page }) => {

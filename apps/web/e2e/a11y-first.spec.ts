@@ -1,6 +1,6 @@
 // 작업 0432 (#551 접근성 1차) — 자동 점검(axe) 위반 수정 확인 · 테스트 먼저
 //   링크 이름: 홈 통화 줄 링크가 카드가 접힌(알약 · data-state="pill") 동안에도 접근 이름을 가짐 (끝 상태 값으로 aria-label · 낭독기에 이름 없는 링크가 없어야 함)
-//   구역: 통화 페이지 검색 · 국기 칩 줄(data-testid="currency-jump")이 navigation "통화 고르기" 안
+//   구역: 통화 페이지 국기 칩 줄(data-testid="currency-jump")이 navigation "통화 고르기" 안 · 검색은 그 앞에 붙는 칸(작업 0494: 메뉴 띠 아래 고정 · 틀 맨 위) 으로 나옴
 //   대비(--hav-pass-muted · --hav-pass-mine)는 packages/ui/src/lib/color/contrast.test.ts · 물가 노선 투명도는 보이는 값이라 새 테스트 없음(#348 ①)
 import { type Page, expect, test } from "@playwright/test";
 import { forceDefaultHero } from "./default-hero";
@@ -52,11 +52,19 @@ test.describe("홈 통화 줄 링크 이름 (작업 0432)", () => {
 
 test.describe("통화 페이지 검색 · 칩 줄 구역 (작업 0432)", () => {
   for (const path of ["/currencies", "/currencies/USD"]) {
-    test(`${path} — 검색 · 국기 칩이 navigation "통화 고르기" 안 · 본문(main) 위치는 그대로`, async ({ page }) => {
+    test(`${path} — 국기 칩이 navigation "통화 고르기" 안 · 검색은 그 앞(문서 순서 검색 → 칩 → 본문) · 본문(main) 위치는 그대로`, async ({ page }) => {
       await page.goto(path);
       const nav = page.getByRole("navigation", { name: "통화 고르기" });
       await expect(nav).toHaveCount(1);
-      await expect(nav.locator('[data-testid="currency-search"]')).toHaveCount(1);
+      // 작업 0494: 검색은 붙는 칸(currency-search-bar)으로 nav 앞에 나옴 — 키보드 순서 검색 → 칩 → 본문
+      await expect(page.locator('[data-testid="currency-search"]')).toHaveCount(1);
+      await expect(nav.locator('[data-testid="currency-search"]')).toHaveCount(0);
+      const order = await page.evaluate(() => {
+        const q = (s: string) => document.querySelector(s)!;
+        const before = (a: Element, b: Element) => !!(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+        return { searchBeforeNav: before(q('[data-testid="currency-search"]'), q('[data-testid="currency-jump"]')), navBeforeMain: before(q('[data-testid="currency-jump"]'), q("main#main")) };
+      });
+      expect(order, "문서(키보드) 순서").toEqual({ searchBeforeNav: true, navBeforeMain: true });
       await expect(nav.locator('[data-testid="currency-chips"]')).toHaveCount(1);
       await expect(nav.locator('[data-testid="currency-chips"] a').first()).toBeVisible();
       // 같은 묶음 그대로(testid · 한 요소)
