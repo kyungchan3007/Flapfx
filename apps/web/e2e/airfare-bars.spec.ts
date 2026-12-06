@@ -87,7 +87,7 @@ test.describe("넓은 화면 — 막대 위 값 글 · 이번 달", () => {
       const p = [...g.querySelectorAll("path")].map((x) => x.getAttribute("fill") ?? "")[0] ?? "";
       const m = p.match(/url\(#([^)]+)\)/);
       if (!m) return p;
-      const stop = g.ownerSVGElement!.querySelector(`#${CSS.escape(m[1])} stop`);
+      const stop = (g as SVGGraphicsElement).ownerSVGElement!.querySelector(`#${CSS.escape(m[1])} stop`);
       return stop?.getAttribute("stop-color") ?? "";
     });
     expect(fill.replace(/\s/g, "")).toBe("var(--hav-pin-cheap)");
