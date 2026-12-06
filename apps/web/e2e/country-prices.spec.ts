@@ -90,7 +90,7 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
     const air = tid(page, "next-card").nth(1);
     await expect(air).toContainText(/[\d,]+원부터|떠나기 싼 달|자료 없음/);
     const t = (await air.innerText()).replace(/\s+/g, " ");
-    if (/원부터/.test(t)) expect(t).toMatch(/\d+월 \d+일 출발 1주 왕복 · \d+월 \d+일 받은 가격/);
+    if (/원부터/.test(t)) expect(t).toMatch(/\d+월 \d+일 · 1주 왕복 · \d+월 \d+일 가격/);
     if (/떠나기 싼 달/.test(t)) expect(t).not.toMatch(/원부터/);
   });
 
