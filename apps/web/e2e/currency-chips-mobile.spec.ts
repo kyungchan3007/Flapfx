@@ -49,14 +49,17 @@ const shownChips = async (page: Page) => (await row(page)).items.filter((i) => i
 test.describe("휴대폰 칩 줄 — 가로 스크롤 없음 · 더보기 +N", () => {
   test.beforeEach(({ isMobile }) => test.skip(!isMobile, "휴대폰만"));
 
-  for (const [w, shown] of [[320, 1], [390, 2], [430, 3]] as const) {
-    test(`폭 ${w} · 저장 5개 → 칩 ${shown}개 + 더보기 +${5 - shown} (시안) · 지금 통화 첫 칸 · 가로 스크롤 없음`, async ({ page }) => {
+  // 칩 수는 재서 들어가는 만큼(작업 0494 prd: 320 = 칩 2개 + 더보기 +3) — 숫자를 박지 않고 "넘침 없음 + 더보기 N = 숨은 수" 로 확인
+  for (const w of [320, 390, 430]) {
+    test(`폭 ${w} · 저장 5개 → 들어가는 만큼 칩 + 더보기 +N(N = 숨은 칩 수) · 지금 통화 첫 칸 · 가로 스크롤 없음`, async ({ page }) => {
       const c = await pickCodes(page, 5);
       test.skip(!c, "목록에 통화가 모자람");
       await openWith(page, c!, w);
       const r = await row(page);
       const chips = r.items.filter((i) => i.id === "chip");
-      expect(chips, "칩 수").toHaveLength(shown);
+      const shown = chips.length;
+      expect(shown, "칩 1개 이상 · 5개 미만(5개가 다 들어가면 더보기 없음 · 이 폭들에서는 아님)").toBeGreaterThanOrEqual(1);
+      expect(shown).toBeLessThan(5);
       expect(chips[0].code, "지금 통화가 첫 칸").toBe(c![0]);
       expect(chips[0].cur).toBe("page");
       const more = tid(page, "chip-more");
@@ -86,7 +89,8 @@ test.describe("휴대폰 칩 줄 — 가로 스크롤 없음 · 더보기 +N", (
     const chips = await shownChips(page);
     expect(chips[0].code).toBe(c![4]);
     expect(chips[0].cur).toBe("page");
-    await expect(tid(page, "chip-more")).toContainText("더보기 +4");
+    // 칩 수는 재서 정함 — 숨은 칩 수 = 5 − 보이는 칩 수
+    await expect(tid(page, "chip-more")).toHaveText(`더보기 +${5 - chips.length}`);
   });
 
   test("320 ~ 639 모든 폭 — 넘침 없음 · 보이는 칩은 폭이 줄면 줄고 · 숨은 수 + 보이는 수 = 전체", async ({ page }) => {
