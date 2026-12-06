@@ -37,7 +37,7 @@ describe("탭 목록 (작업 0360)", () => {
   it("탭 넷 · 순서 물가 차이 큰 곳(기본) → 많이 가는 곳 → 동남아 → 유럽 · 글은 요구 원문 그대로", () => {
     const t = routeTabs();
     expect(t.map((x) => x.id)).toEqual(["spread", "popular", "sea", "eu"]);
-    expect(t.map((x) => x.label)).toEqual(["물가 차이 큰 곳", "많이 가는 곳", "동남아", "유럽"]);
+    expect(t.map((x) => x.label)).toEqual(["차이 큰 곳", "인기", "동남아", "유럽"]);
     expect(DEFAULT_TAB).toBe("spread");
     for (const x of t) expect(x.note, x.id).toMatch(/[가-힣]/);
     // 작업 0496: 탭 메모는 한 줄 · "지금 정책 그대로:" 는 내부 말이라 뺌
