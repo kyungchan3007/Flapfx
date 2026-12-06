@@ -39,6 +39,7 @@
 - `apps/web/src/app/error.tsx` · `not-found.tsx`: 꼬리 링크 글("출처 전체 · 판단 기준")을 같이 씀
 - `apps/web/src/features/home/dec-sea/sea-value.tsx`: 동남아 엽서 "256바트" 한 줄 고정
 - `apps/web/src/features/flights/window/window-months.css` (새): 휴대폰 가로 막대 모양(폭 조건 CSS)
+- `apps/web/src/features/flights/calendar/airfare-motion.ts` · `use-airfare-calendar.ts`: 휴대폰 세로 달력은 비행기 · 띠 흘러가기 없이 바로 이동 · 쪽(7일) 넘김 상태
 - `apps/web/src/features/about/criteria.ts` · /about "자료 출처" 카드(8번째) 새로: 꼬리를 "출처 전체"로 줄여 /about 을 가리키는데 /about 에 출처 목록이 없었음 · 출처 표시를 잃지 않으려고 더함
 
 ## 위험
