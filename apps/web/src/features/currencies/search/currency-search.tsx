@@ -10,7 +10,7 @@ import { useCurrencySearch } from "./use-currency-search";
 import { emptyText, hitText } from "./search-view";
 
 export function CurrencySearch({ codes }: { codes: string[] }) {
-  const { bar, listRef, stuck, listMax, query, hits, expanded, empty, active, listId, optionId, activeId, choose, close, onChange, onKeyDown, onFocus, setActive } = useCurrencySearch(codes);
+  const { bar, listRef, stuck, query, hits, expanded, empty, active, listId, optionId, activeId, choose, close, onChange, onKeyDown, onFocus, setActive } = useCurrencySearch(codes);
   const field = useInputFilter();
   return (
     <div
@@ -22,6 +22,8 @@ export function CurrencySearch({ codes }: { codes: string[] }) {
       <div className="mx-auto w-full max-w-page px-4 sm:px-8">
         <div
           data-testid="currency-search"
+          role="search"
+          aria-label="통화 · 나라 · 도시 검색"
           className="relative lg:pointer-events-auto lg:w-80"
           onBlur={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget)) close();
@@ -45,7 +47,6 @@ export function CurrencySearch({ codes }: { codes: string[] }) {
       {/* 닫혀도 두어 aria-controls 가 늘 가리킬 요소가 있음 · hidden 이면 화면 · 낭독에서 빠짐 (작업 0462) */}
       <ul
         ref={listRef}
-        style={listMax === undefined ? undefined : { maxHeight: listMax }}
         hidden={!expanded}
         id={listId}
         role="listbox"
