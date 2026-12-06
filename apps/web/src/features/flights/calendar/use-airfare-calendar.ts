@@ -8,9 +8,6 @@ import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { type AirfareMotion, createAirfareMotion } from "./airfare-motion";
 import { type CityView, rangeShort, rangeText } from "./airfare-view";
 
-/** 휴대폰(640 미만 · 세로 달력)은 짧은 범위 글 */
-const formatRange = (a: string, b: string) => (matchMedia("(max-width: 639.98px)").matches ? rangeShort(a, b) : rangeText(a, b));
-
 export type AirfareItem = { city: AirfareCalendar["cities"][number]; view: CityView };
 
 export function useAirfareCalendar(items: AirfareItem[]) {
@@ -18,7 +15,7 @@ export function useAirfareCalendar(items: AirfareItem[]) {
   const item = items.find((i) => i.city.airport === airport) ?? items[0];
   const [sel, setSel] = useState(item.view.bestIndex);
   const [grown, setGrown] = useState(false);
-  const [range, setRange] = useState({ text: "", atStart: true, atEnd: false });
+  const [range, setRange] = useState({ text: "", short: "", atStart: true, atEnd: false });
   const rootRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
   const motion = useRef<AirfareMotion | null>(null);
   const prevSel = useRef<number | null>(null);
@@ -28,9 +25,10 @@ export function useAirfareCalendar(items: AirfareItem[]) {
     const root = rootRef.current;
     if (!root) return;
     const m = createAirfareMotion(root, {
-      onRange: (text, atStart, atEnd) => setRange({ text, atStart, atEnd }),
+      onRange: (text, short, atStart, atEnd) => setRange({ text, short, atStart, atEnd }),
       onGrow: () => setGrown(true),
-      formatRange,
+      formatRange: rangeText,
+      formatShort: rangeShort,
     });
     motion.current = m;
     m.show({ animate: false, first: true, prev: null });

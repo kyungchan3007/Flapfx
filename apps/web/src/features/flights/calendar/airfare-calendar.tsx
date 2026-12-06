@@ -94,7 +94,8 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
           </p>
           <div className="af-stage">
             <div className="af-bar">
-              <span data-testid="airfare-range" className="af-range">{range.text}</span>
+              <span data-testid="airfare-range" className="af-range af-w">{range.text}</span>
+              <span data-testid="airfare-range-m" className="af-range af-m">{range.short}</span>
               <span className="af-nav">
                 <button type="button" data-testid="airfare-prev" aria-label="앞 날짜 보기" disabled={range.atStart} onClick={() => page(-1)}>‹</button>
                 <button type="button" data-testid="airfare-next" aria-label="뒤 날짜 보기" disabled={range.atEnd} onClick={() => page(1)}>›</button>
