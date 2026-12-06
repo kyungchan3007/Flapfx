@@ -538,6 +538,8 @@ test.describe("로딩 화면 (작업 0194)", () => {
     await page.goto("/");
     await expect(loading(page)).toBeVisible({ timeout: 20_000 });
     // 작업 0460: 로딩 중 Tab 은 건너뛰기에만 — 아직 안 보이는 말풍선(검색 · 칩)으로 가지 않음
+    // 작업 0498: 로딩 층은 서버가 그린 채 먼저 보이고, 뒤 화면 inert · Tab 가두기는 JS 가 붙은 뒤에 켜짐 — 붙기 전에 Tab 을 누르면 뒤 화면으로 가서(CI 에서 드물게 inactive) 기다림 조건을 '뒤 화면이 막힘'으로
+    await page.waitForFunction(() => document.getElementById("main")?.closest("[inert]") != null, undefined, { timeout: 20_000 });
     for (let i = 0; i < 3; i++) {
       await page.keyboard.press("Tab");
       await expect(page.getByTestId("intro-skip")).toBeFocused({ timeout: 1_000 });
