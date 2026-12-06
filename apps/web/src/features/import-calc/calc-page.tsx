@@ -48,7 +48,6 @@ export function CalcPage({ latest, customs, trend, usdDays, importPrice }: { lat
                   <EmphText bg="sea" countUp text={hasRates ? calcHeadline(form.result, form.headlineInput) : "환율을 받지 못했습니다"} />
                 )}
               </Title>
-              <p className="mt-4 max-w-[36em] text-body text-fg-2">물건 값을 넣으면 면세 한도 안인지 바로 알려 드립니다.</p>
             </div>
           </section>
           <div className="relative z-10 col-start-2 row-start-2 -mt-44 sm:-mt-[9.5rem]">
