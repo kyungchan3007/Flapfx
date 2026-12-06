@@ -1,11 +1,10 @@
 {
   "name": "@hav/edge",
-  "version": "0.0.0",
+  "version": "1.0.0",
   "private": true,
   "type": "module",
   "exports": {
-    "./bff": "./src/bff.ts",
-    "./noindex": "./src/noindex.ts"
+    "./bff": "./src/bff.ts"
   },
   "scripts": {
     "typecheck": "tsc --noEmit",
@@ -13,7 +12,7 @@
     "lint": "eslint"
   },
   "dependencies": {
-    "@hav/shared": "^0.0.0"
+    "@hav/shared": "*"
   },
   "devDependencies": {
     "@hav/config": "*",
