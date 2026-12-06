@@ -87,7 +87,7 @@ test.describe("탭 줄 (작업 0360)", () => {
     await expect(tid(page, "route-tabs")).toHaveAttribute("aria-label", "노선 고르기");
     const tabs = await tid(page, "route-tab").evaluateAll((els) => els.map((e) => ({ id: e.getAttribute("data-tab"), sel: e.getAttribute("aria-selected"), role: e.getAttribute("role"), text: (e.textContent ?? "").replace(/\s+/g, " ").trim() })));
     expect(tabs.map((t) => t.id)).toEqual(["spread", "popular", "sea", "eu"]);
-    expect(tabs.map((t) => t.text)).toEqual(["물가 차이 큰 곳", "많이 가는 곳", "동남아", "유럽"]); // 작업 0496: 탭 글은 이름뿐(기본 표시 없음 · 기본 탭은 aria-selected 로 구분)
+    expect(tabs.map((t) => t.text)).toEqual(["차이 큰 곳", "인기", "동남아", "유럽"]); // 작업 0496: 탭 글은 이름뿐(기본 표시 없음 · 기본 탭은 aria-selected 로 구분)
     for (const t of tabs) expect(t.text, "탭 글에 기본 없음").not.toContain("기본");
     expect(tabs.map((t) => t.sel)).toEqual(["true", "false", "false", "false"]);
     for (const t of tabs) expect(t.role).toBe("tab");

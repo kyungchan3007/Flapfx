@@ -28,7 +28,7 @@ test.describe("직구 계산 디자인 (작업 0208)", () => {
     const form = await box(tid(page, "calc-input"));
     expect(a.y + a.height).toBeLessThanOrEqual(form.y + 1); // 폼 위
     await setPrice(page, "201");
-    await expect(line).toContainText("관세율 입력 시 합계"); // 작업 0296 · 0496: 한도 넘음 · 관세율 없음 = '물건 값 N원 · 관세율 입력 시 합계'
+    await expect(line).toContainText("관세율 필요"); // 작업 0296 · 0496: 한도 넘음 · 관세율 없음 = '물건 값 N원 · 관세율 필요'
     const b = await box(line);
     expect(Math.abs(b.height - a.height)).toBeLessThan(1);
     expect(Math.abs(b.y - a.y)).toBeLessThan(1);
