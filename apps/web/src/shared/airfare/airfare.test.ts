@@ -10,7 +10,7 @@
 //   priceTier(price, days): "low" | "mid" | "high"     아래 1/4 · 위 1/4 (시안: 정렬 후 q1 = sorted[floor(n*0.25)] · q3 = sorted[floor(n*0.75)] · price <= q1 low · price >= q3 high · 먼저 low 판정)
 //   weekdayLabel(isoDate): "월" … "일"                 한국 날짜 달력 그대로 (시간대 영향 없음)
 //   formatDay(isoDate): "12월 29일(화)"
-//   headline(day): "12월 29일(화) 출발이 가장 저렴합니다"   (작업 0496: 도시 이름은 위에 있어 뺌 · 인자 하나)
+//   headline(city, day): "도쿄는 12월 29일(화) 출발이 가장 저렴합니다"   (받침 있으면 "은" · 없으면 "는" · 작업 0496 끝에 도시 문장으로 되돌아감)
 //   bestSubline(best, worst): "12.29 → 01.05 왕복 · 가장 비싼 11월 23일(월) 출발(685,748원)보다 410,875원 저렴합니다"
 //   pickedSubline(picked, best): "고른 날 12월 30일(수) 출발 300,000원 · 가장 저렴한 날보다 25,127원 비쌉니다"
 //   summaryFacts(days): { weekday: { label, big, say }, spread: { label, big, say } }   요약 두 항목 (이름표 → 큰 값 → 풀이 한 줄)
@@ -46,11 +46,11 @@ describe("요일 · 날짜 글 (R4 · R7)", () => {
     expect(weekdayLabel("2026-11-23")).toBe("월");
     expect(weekdayLabel("2026-11-22")).toBe("일");
   });
-  it("formatDay · headline (도시 이름 없이 날짜만 · 작업 0496)", () => {
+  it("formatDay · headline (받침 있는 도시 · 없는 도시)", () => {
     expect(formatDay("2026-12-29")).toBe("12월 29일(화)");
     expect(formatDay("2026-11-05")).toBe("11월 5일(목)");
-    expect(headline(cheapestDay(NRT)!)).toBe("12월 29일(화) 출발이 가장 저렴합니다");
-    expect(headline({ depart: "2026-11-24", return: "2026-12-01", price: 446200 })).toBe("11월 24일(화) 출발이 가장 저렴합니다");
+    expect(headline("도쿄", cheapestDay(NRT)!)).toBe("도쿄는 12월 29일(화) 출발이 가장 저렴합니다");
+    expect(headline("방콕", { depart: "2026-11-24", return: "2026-12-01", price: 446200 })).toBe("방콕은 11월 24일(화) 출발이 가장 저렴합니다");
   });
   it("receivedNote — 받은 날 한 줄 · 제공처 · 구글 · SerpApi 글자 없음", () => {
     const s = receivedNote("2026-11-19");

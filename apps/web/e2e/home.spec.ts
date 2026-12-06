@@ -133,10 +133,9 @@ test("글꼴 — 구간 제목(도착지별 환전 타이밍) · 도시 이름�
   }
 });
 
-test("홈 — 도착지 설명 줄은 '왼쪽일수록 지금 환전이 유리합니다' 한 줄 · 바닥 띠에 출처 한 줄 + 전체 목록 링크 (작업 0174 · 0496)", async ({ page }) => {
-  // 작업 0496: "예측이 아니며 투자 · 금융 조언이 아닙니다"(SIG-01 · SIG-04)는 홈 설명 줄에서 빠짐 — 통화 화면 꼬리말에 남음(사용자 결정 대기 · 보고에 올림)
+test("홈 — 도착지 설명 줄은 '왼쪽일수록 유리 · 예측 · 투자 조언 아님' 한 줄(SIG-01 · SIG-04 유지) · 바닥 띠에 출처 한 줄 + 전체 목록 링크 (작업 0174 · 0496)", async ({ page }) => {
   await page.goto("/");
-  await expect(page.locator("#today")).toContainText("왼쪽일수록 지금 환전이 유리합니다");
+  await expect(page.locator("#today")).toContainText("왼쪽일수록 유리 · 예측 · 투자 조언 아님");
   await expect(page.locator("#today")).not.toContainText("가운데 선이 최근");
   await expect(page.getByRole("contentinfo")).toContainText("자료: 수출입은행 · 통계청 외");
   await expect(page.getByRole("contentinfo").getByRole("link", { name: "출처 전체 · 판단 기준" })).toHaveAttribute("href", "/about");

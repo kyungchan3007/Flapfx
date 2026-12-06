@@ -59,7 +59,7 @@ test.describe("새 /calc — 머리 · 꼬리표 (작업 0221)", () => {
     const [tb, bb] = [await box(page, "calc-tag-top"), await box(page, "calc-tag-bottom")];
     expect(bb.y).toBeGreaterThanOrEqual(tb.y + tb.height - 1);
     await expect(bottom).toContainText("모두 합쳐 예상");
-    await expect(bottom).toContainText("실제 세금은 통관 때 정해집니다"); // 작업 0496: '예상 금액입니다.' 뺌 · '예상'은 위 '모두 합쳐 예상'
+    await expect(bottom).toContainText("예상 금액입니다 · 세금은 통관 때 확정"); // 작업 0496: '예상 금액입니다.' 뺌 · '예상'은 위 '모두 합쳐 예상'
     expect(await tid(page, "calc-result").locator("dl > div").count()).toBe(6);
     // 도장은 기울기 그대로
     expect(await top.getByRole("status").first().evaluate((el) => getComputedStyle(el).rotate)).not.toBe("none"); // Tailwind 의 -rotate-3 은 rotate 속성

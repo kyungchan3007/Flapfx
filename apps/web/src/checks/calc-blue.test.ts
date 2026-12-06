@@ -38,8 +38,9 @@ describe("직구 계산 — 파랑 첫 면", () => {
 
   it("제목 + 설명 덩어리의 자리(0208 크기 고정): 휴대폰도 두 줄 높이로 미리 잡음(작업 0296 · 0245 의 '639 이하는 미리 잡지 않음'을 바꿈) · 389 이하는 설명이 두 줄로 꺾여 한 줄 높이(13.6px) 더 · 768 이상은 한 줄 높이", () => {
     const c = code(page);
-    expect(c, "휴대폰 기본 min-h(두 줄 높이)").toMatch(/(?<![:\w-])min-h-\[calc\(2\.68\*clamp\(2\.25rem,4\.5vw,3\.5rem\)\+3\.4rem\)\]/);
-    expect(c, "389 이하 +13.6px").toMatch(/max-\[389px\]:min-h-\[calc\(2\.68\*clamp\(2\.25rem,4\.5vw,3\.5rem\)\+3\.4rem\+13\.6px\)\]/);
+    // 작업 0496: 머리 설명을 뺐으므로 제목 자리는 설명 두 줄(3.4rem) 대신 0.75rem 만 더함 · 389 이하 보정(+13.6px)은 없어짐
+    expect(c, "휴대폰 기본 min-h(두 줄 높이 + 0.75rem)").toMatch(/(?<![:\w-])min-h-\[calc\(2\.68\*clamp\(2\.25rem,4\.5vw,3\.5rem\)\+0\.75rem\)\]/);
+    expect(c, "389 이하 +13.6px 보정은 없음(설명이 없어 줄 수 보정 불필요)").not.toMatch(/max-\[389px\]:min-h-\[calc\(/);
     expect(c, "768 이상 한 줄 높이").toMatch(/md:min-h-\[calc\(1\.34\*clamp\(2\.25rem,4\.5vw,3\.5rem\)/);
     expect(c, "옛 sm: 접두(640 이상만) 없음").not.toMatch(/sm:min-h-\[calc\(2\.68\*/);
     expect(c, "세 줄 높이(4.02) 기본 min-h 없음").not.toMatch(/(?<![:\w-])min-h-\[calc\(4\.02\*/);
