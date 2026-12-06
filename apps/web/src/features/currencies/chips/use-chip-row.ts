@@ -17,8 +17,8 @@ export function useChipRow(codes: string[]) {
   const phone = usePhone();
   const wide = chipRow(stored, current, codes);
   const row = phone ? phoneRow(wide, current, codes) : wide; // 휴대폰은 지금 통화가 늘 첫 칸
-  const fit = useChipFit(row, phone);
-  const { shown, hidden, more } = visibleChips(row, phone ? (fit.shown ?? undefined) : undefined);
+  const fit = useChipFit(row);
+  const { shown, hidden, more } = visibleChips(row, fit.shown ?? undefined);
   const key = shown.join(",");
   const [prevShown, setPrevShown] = useState(shown);
   const [leaving, setLeaving] = useState<string[]>([]);
