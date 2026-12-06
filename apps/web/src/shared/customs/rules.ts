@@ -33,7 +33,7 @@ export const DUTY_FREE_USD: Record<Route, number> = { "us-list": 200, other: 150
 
 export const ROUTE_LABEL: Record<Route, string> = {
   // 짧게 — 320px 선택 칸에서 "…한도 20" 처럼 잘렸음 · 자세한 뜻은 칸 아래 안내 글 (작업 0111)
-  "us-list": "미국 · 목록통관",
+  "us-list": "미국 · 목록",
   other: "그 밖 나라",
 };
 

@@ -57,7 +57,7 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
                 <EmphText text={headline} />
               </Title>
               {ready ? (
-                <p className="mt-6 max-w-[36em] text-body text-fg-2">국제항공료 · 단체여행비 지수 (2020 = 100)</p>
+                <p className="mt-6 max-w-[36em] text-body text-fg-2">항공료 · 단체여행 지수 (2020 = 100)</p>
               ) : failed ? (
                 <p className="mt-6 max-w-[36em] text-body text-fg-2">{FLIGHTS_FAILED.lead}</p>
               ) : (
