@@ -7,13 +7,13 @@ import { type Page, expect, test } from "@playwright/test";
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 
 test.describe("문구 · 줄표 · 물음표 (작업 0282)", () => {
-  test("여행 타이밍 달력 — 제목은 '언제 떠나면 쌀까'(줄표 없음) · 설명이 '인천 출발 기준으로,' 로 시작", async ({ page }) => {
+  test("여행 타이밍 달력 — 제목은 '언제 떠나면 쌀까'(줄표 없음) · 설명이 '인천 출발 · 1주 왕복 최저가' 한 줄", async ({ page }) => {
     await page.goto("/flights");
     await page.waitForLoadState("networkidle");
     test.skip((await tid(page, "airfare-lede").count()) === 0, "출발일 자료 없는 빌드");
     await expect(page.locator("#airfare-title")).toHaveText("언제 떠나면 쌀까");
     await expect(page.locator("#airfare-title")).not.toContainText("—");
-    await expect(tid(page, "airfare-lede")).toContainText("인천 출발 기준으로, 출발일마다 그날 떠나 1주 뒤 돌아오는 왕복 최저가입니다.");
+    await expect(tid(page, "airfare-lede")).toHaveText("인천 출발 · 1주 왕복 최저가");
   });
 
   test("소개 — 제목 끝에 물음표 · 화면 읽기 이름도 같음", async ({ page }) => {
