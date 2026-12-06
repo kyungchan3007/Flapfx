@@ -4,7 +4,6 @@
 // 환율은 빌드 때 받은 값 · 계산은 브라우저에서 (IMP-01) · 모바일은 입력 → 결과 → 수입물가 → 과세환율 순서로 쌓임
 import type { Fetched } from "@hav/shared/api";
 import { SiteNav } from "@/shared/nav/site-nav";
-import { RATE_SOURCE_LABEL } from "@hav/shared/currency";
 import type { FxLatest } from "@hav/shared/fx";
 import { emptyProps } from "@/shared/rate/fx-schedule";
 import { DataEmpty } from "@hav/ui/feedback/data-empty";
@@ -71,7 +70,7 @@ export function CalcPage({ latest, customs, trend, usdDays, importPrice }: { lat
         </div>
         </div>
       </main>
-      <PageFooter width="max-w-page">자료: 관세청 과세환율 · 한국은행 ECOS 수입물가지수 · {RATE_SOURCE_LABEL} · 면세 한도 관세법 기준 · <TextLink href="/about">소개 · 판단 기준</TextLink></PageFooter>
+      <PageFooter width="max-w-page">자료: 관세청 · 한국은행 · 수출입은행 · <TextLink href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</TextLink></PageFooter>
     </>
   );
 }

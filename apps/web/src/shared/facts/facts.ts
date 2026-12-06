@@ -39,7 +39,7 @@ export type Facts = {
   priceText: string | null;
   /** 90일 위치 막대(0~100) */
   position: number | null;
-  /** "오늘은 90일 중 보통 (64%의 날보다 낮음)" */
+  /** "90일 중 보통" */
   positionText: string | null;
   /** 90일 중간값 "9.20원" */
   medianText: string | null;
@@ -69,7 +69,7 @@ export function factsOf(i: { country: string; title: string; rates: FactRate[]; 
     tenKUnit: currency && per !== null ? unitName(currency) : null,
     priceText: !lv || gap === null ? null : gap === 0 ? "비슷" : `${gap}% ${lv.relative > 1 ? "높음" : "낮음"}`,
     position: below,
-    positionText: below === null ? null : `오늘은 ${windowDays}일 중 ${band} (${below}%의 날보다 낮음)`,
+    positionText: below === null ? null : `${windowDays}일 중 ${band}`,
     medianText: median === null || median === undefined || !Number.isFinite(median) ? null : `${fixed(median)}원`,
     fxNote: currency === null ? null : !given ? `${name} 환율은 아직 제공되지 않습니다` : per === null ? "오늘 환율을 아직 받지 못했습니다" : null,
   };
