@@ -47,7 +47,7 @@ test.describe("/about 사진 없는 머리", () => {
     expect(box?.x ?? -1).toBeGreaterThanOrEqual(0);
     expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width + 1);
     expect(await head.evaluate((el) => getComputedStyle(el).backgroundImage)).toBe("none");
-    await expect(page.getByTestId("criteria-card")).toHaveCount(7); // 작업 0466: 누가 만드나요 삭제
+    await expect(page.getByTestId("criteria-card")).toHaveCount(8); // 작업 0466: 누가 만드나요 삭제 → 0496: 자료 출처 카드 추가로 8개
   });
 
   test("머리 아래에 기준 카드가 바로 이어짐 — 머리 높이가 사진 구간 때처럼 크지 않음(화면 높이의 절반 이하)", async ({ page }) => {

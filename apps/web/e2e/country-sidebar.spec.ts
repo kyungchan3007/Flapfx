@@ -234,7 +234,7 @@ test.describe("내용 (작업 0361)", () => {
     expect(vb.y - (tb.y + tb.height), "제목 아래 ~ 물가 값 사이").toBeLessThanOrEqual(90);
     // 값 = 목록의 물가 N · 예산 = 약 N 천 원
     const row = links(page).nth(i).locator("xpath=ancestor::li[1]");
-    const listValue = Number(((await row.innerText()) ?? "").match(/물가\s*(\d+)\s*\(한국 100\)/)?.[1]);
+    const listValue = Number(((await row.innerText()) ?? "").match(/물가\s*(\d+)/)?.[1]);
     expect(listValue).toBeGreaterThan(0);
     await expect(tid(page, "country-side-value")).toHaveText(String(listValue));
     await expect(tid(page, "country-side-budget")).toHaveText(/^약 [\d,]+원$/);
@@ -405,7 +405,9 @@ test.describe("세 폭 1440 · 1100 · 1024 · 900 · 375 — 목록이 찌그�
           expect(b.x + b.width, `${w}px 링크가 패널 밑`).toBeLessThanOrEqual(panel.x + 1);
           widths.push(b.width);
         }
-        expect(Math.min(...widths), `${w}px 가장 좁은 링크 폭`).toBeGreaterThanOrEqual(90);
+        // 작업 0496: 줄 아래 글이 "물가 N" 으로 짧아져 링크(블록)가 이름 폭만큼만 됨 — 두 글자 나라 이름(약 42px)이 가장 좁은 정상 값 · 찌그러짐은 아래에서 잘림 · 여러 줄 쌓임으로 봄
+        expect(Math.min(...widths), `${w}px 가장 좁은 링크 폭`).toBeGreaterThanOrEqual(40);
+        for (const l of await links(page).all()) expect(await l.evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().height < 80), `${w}px 링크 글이 잘리거나 여러 줄로 쌓이지 않음`).toBe(true);
         // 같은 쪽에 있는 위쪽 노선 카드 · 자도 밀려 줄어든 폭 안에서 잘리지 않음 (사이드바가 본문을 밀면 노선 카드 폭도 같이 줄어듦 · 휴대폰 규칙은 화면 폭 760 이하라 이 폭에서는 안 걸림)
         const clipped = await tid(page, "route-card").evaluate((card) => {
           const c = card.getBoundingClientRect();

@@ -107,7 +107,7 @@ test.describe("1번 없는 주소 — 404 (작업 0407)", () => {
     await page.goto("/no-such-page");
     await expect(page.locator("main#main")).toHaveCount(1);
     await expect(page.getByRole("navigation").first()).toBeVisible();
-    await expect(page.locator("footer").getByRole("link", { name: /소개/ })).toHaveAttribute("href", "/about");
+    await expect(page.locator("footer").getByRole("link", { name: "출처 전체 · 판단 기준", exact: true })).toHaveAttribute("href", "/about");
   });
 
   test("안내판은 처음 한 번만 넘어가고 끝남 — 3.5초 뒤 움직이는 애니메이션 없음 · 글자는 처음부터 최종 글자", async ({ page }) => {
