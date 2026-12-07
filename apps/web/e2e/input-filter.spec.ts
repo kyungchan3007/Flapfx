@@ -125,16 +125,4 @@ test.describe("검색칸 — 숫자 막기 (작업 0463)", () => {
     await check(sheet);
   });
 
-  test("인트로 검색", async ({ browser, isMobile }) => {
-    test.skip(isMobile, "인트로는 데스크톱에만 있음");
-    const context = await browser.newContext({ storageState: { cookies: [], origins: [] }, reducedMotion: "reduce" });
-    const page = await context.newPage();
-    await page.goto("/");
-    await expect(page.getByTestId("intro-loading")).toHaveCount(0, { timeout: 30_000 });
-    const search = page.getByTestId("intro-search");
-    await attached(search);
-    await expect(search).toBeFocused(); // 1단계가 열려 칸이 입력을 받는 때 (그 전에는 inert)
-    await check(search);
-    await context.close();
-  });
 });

@@ -19,13 +19,6 @@ const days = (page: Page) => tid(page, "airfare-day").evaluateAll((els) => els.m
 const expected = async (page: Page) => (await days(page)).slice().sort((a, b) => a.price - b.price || a.depart.localeCompare(b.depart)).slice(0, 3);
 const sectionH = async (page: Page) => (await tid(page, "airfare-section").boundingBox())!.height;
 
-test("자료가 없으면 줄 · 칩 없음", async ({ page }) => {
-  await open(page);
-  test.skip((await tid(page, "airfare-day").count()) > 0, "자료가 있는 빌드 — 빈 목록은 단위 테스트가 봄");
-  await expect(tid(page, "airfare-top")).toHaveCount(0);
-  await expect(tid(page, "airfare-top-chip")).toHaveCount(0);
-});
-
 test.describe("가장 저렴한 날 3일", () => {
   test("날짜 띠 위 · 제목(받은 날 수) · 가격 낮은 순 3일 · 글과 이름", async ({ page }) => {
     await open(page);

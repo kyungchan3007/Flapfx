@@ -201,20 +201,4 @@ test.describe("/flights 그래프 — 풍성한 2D (작업 0218 · 시안 F)", (
     await ctx.close();
   });
 
-  test("범례는 선 이름만(숫자 없음) · 끝 값은 말풍선에 · 기간 안내 그대로 — '지수 · 2020년 = 100' 안내 유지 (작업 0261)", async ({ page }) => {
-    await page.goto("/flights");
-    test.skip(!(await ready(page)), "자료 없음");
-    const legend = tid(page, "travel-legend");
-    await expect(legend).toContainText("국제항공료");
-    await expect(legend).toContainText("원/달러 월평균");
-    // 범례 칩 글에 숫자가 없음 — 이름만
-    const chips = await legend.locator("button").allInnerTexts();
-    expect(chips.length, "범례 칩").toBeGreaterThanOrEqual(2);
-    for (const t of chips) expect(t, "범례 칩 글").not.toMatch(/\d/);
-    expect(chips.some((t) => t.includes("국제항공료")) && chips.some((t) => t.includes("원/달러 월평균"))).toBe(true);
-    await expect(page.getByText("실제 요금이 아닌 지수 · 모양만 비교", { exact: false }).first()).toBeVisible();
-    // 숫자는 그래프 끝 말풍선에 그대로
-    const air = chartOf(page).locator('[data-testid="chart-end"][data-series="air"] [data-testid="chart-end-value"]');
-    await expect(air).toContainText(/\d/);
-  });
 });

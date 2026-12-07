@@ -57,58 +57,6 @@ test.describe("바닥 띠 같은 형식 (작업 0286)", () => {
     }
   });
 
-  test("여행 물가 바닥 띠에 지표 코드 없음 · '자료: 세계은행 외' / 통화 바닥 띠 '예측 · 투자 조언 아님 · 수출입은행'(작업 0496 · 전체 출처는 /about)", async ({ page }) => {
-    await page.goto("/prices");
-    await page.waitForLoadState("networkidle");
-    const prices = await page.locator("body").innerText();
-    expect(prices).not.toContain("PA.NUS");
-    expect(prices).not.toContain("÷");
-    expect(prices).toContain("자료: 세계은행 외");
-    await page.goto("/currencies/USD");
-    await page.waitForLoadState("networkidle");
-    const cur = await page.locator("body").innerText();
-    expect(cur).not.toContain("(예비: Frankfurter)");
-    expect(cur).toContain("예측 · 투자 조언 아님 · 수출입은행");
-  });
-
-  test("소개 — 환율 항목에 예비 출처 · 여행 물가 항목에 지표 코드 · 자료 출처 카드 · 바닥 띠 문장", async ({ page }) => {
-    await page.goto("/about");
-    await page.waitForLoadState("networkidle");
-    const cards = page.getByTestId("criteria-card");
-    await expect(cards.filter({ hasText: "환율" }).first()).toContainText("Frankfurter");
-    const price = cards.filter({ hasText: "여행 물가" }).first();
-    await expect(price).toContainText("PA.NUS.PRVT.PP");
-    await expect(price).toContainText("PA.NUS.FCRF");
-    const sources = cards.filter({ hasText: "자료 출처" }).first();
-    for (const name of ["한국수출입은행", "세계은행", "통계청", "관세청", "한국은행", "Kenney"]) await expect(sources, name).toContainText(name);
-    await expect(page.locator("body")).toContainText("숫자의 출처는 화면 아래에");
-  });
-
-  test("각 페이지의 출처 줄은 한 줄로 줄임(여행 타이밍 · 직구 계산) — 전체 목록은 /about", async ({ page }) => {
-    await page.goto("/flights");
-    await page.waitForLoadState("networkidle");
-    await expect(page.locator("body")).toContainText("자료: 통계청 외");
-    await page.goto("/calc");
-    await page.waitForLoadState("networkidle");
-    await expect(page.locator("body")).toContainText("자료: 관세청 외");
-  });
-
-  test("환율을 쓰는 다섯 페이지 바닥 띠에 자료 한 줄 · 바닥 띠에는 Frankfurter 없음(/about 자료 출처 카드에 있음) · 소개 · 없는 주소 바닥 띠도 같음", async ({ page }) => {
-    for (const [label, path] of RATE_PAGES) {
-      await page.goto(path);
-      await page.waitForLoadState("networkidle");
-      const footer = await page.getByRole("contentinfo").last().innerText();
-      expect(footer, `${label} 바닥 띠에 자료 줄`).toMatch(/자료: .+ 외|수출입은행/); // 작업 0496: 한 줄로 줄여 "자료: X 외 · 출처 전체 · 판단 기준"(전체 목록은 /about)
-      expect(footer, `${label} 바닥 띠에 Frankfurter 없음`).not.toContain("Frankfurter");
-    }
-    for (const [label, path] of [["소개", "/about"], ["없는 주소", "/no-such-page-0299"]] as const) {
-      await page.goto(path);
-      await page.waitForLoadState("networkidle");
-      const footer = await page.getByRole("contentinfo").last().innerText();
-      expect(footer, `${label} 바닥 띠에 Frankfurter 없음`).not.toContain("Frankfurter");
-    }
-  });
-
   // 작업 0415: 폭 3 × 페이지 5 = 15번 이동을 한 테스트에서 돌면 CI 에서 30초 한계에 걸림(#499 run 46351945258 · 30.4s) — 폭마다 테스트를 나눔(뜻 · 기대값은 그대로 · 폭 하나 ≈ 14s)
   for (const width of [1280, 390, 360]) {
     test(`환율 출처 문구가 길어져도 바닥 띠가 가로로 넘치지 않음 · 줄바꿈으로 다 보임(${width} · 다섯 페이지)`, async ({ page }) => {

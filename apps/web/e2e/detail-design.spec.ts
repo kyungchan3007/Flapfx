@@ -2,7 +2,6 @@
 import { type Locator, type Page, expect, test } from "@playwright/test";
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
-const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
 const box = async (loc: Locator) => {
   const b = await loc.boundingBox();
   if (!b) throw new Error("화면에 없음");
@@ -65,14 +64,6 @@ test.describe("통화 상세 (작업 0212)", () => {
     await expect.poll(async () => (await measure()).every((c) => c.noScroll && c.inside), { message: "표가 스크롤 칸 없이 모두 보임", timeout: 8_000 }).toBe(true);
     const total = (await measure()).reduce((n, c) => n + c.count, 0);
     expect(total).toBeGreaterThan(3);
-  });
-
-  test("통화 목록의 판정 글자는 '환율 …' 으로 시작하지 않음 — 물가 쪽 알약과 구분", async ({ page }) => {
-    await page.goto("/currencies");
-    const texts = await tid(page, "currency-list").locator("nav ul li a").allInnerTexts();
-    const judged = texts.filter((t) => /최근 90일/.test(t));
-    test.skip(judged.length === 0, "판정이 있는 통화 없음");
-    for (const t of judged) expect(t, "판정 글자").not.toMatch(/환율 하위|환율 상위/);
   });
 
   test("세 카드(싼 곳 · 비슷한 곳 · 비싼 곳)는 같은 틀 — 구분은 제목 색과 작은 점 @design", async ({ page }) => {

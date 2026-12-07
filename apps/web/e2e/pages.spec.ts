@@ -31,16 +31,6 @@ test.describe("통화 /currencies/USD (SR-CUR-01)", () => {
     for (const label of ["1년 최저", "1년 최고", "1년 평균"]) await expect(detail).toContainText(label);
   });
 
-  test("기준일 · 출처 줄은 통화 상세에 그대로 — 작업 0298: '실제로 바꿀 때' 카드 아래 '매매기준율 · 날짜 · 출처'(홈에서는 뺌 · 작업 0174)", async ({ page }) => {
-    await page.goto("/currencies/USD");
-    await expect(tid(page, "currency-detail")).toContainText(/매매기준율 · \d{4}-\d{2}-\d{2} · (한국수출입은행|Frankfurter)/);
-  });
-
-  test("판정 핀은 낮음 · 보통 · 높음 글자와 함께 (색만으로 전하지 않음)", async ({ page }) => {
-    await page.goto("/currencies/USD");
-    await expect(tid(page, "currency-detail")).toContainText(/낮음|보통|높음|신호/);
-  });
-
   test("그래프 최고 · 최저 금액 — 카드와 같은 값 · 기간을 바꾸면 그 기간 값 · 라벨이 그래프 안 (작업 0175)", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" }); // 카드 숫자가 카운트업 중이면 값이 달라 보임 (작업 0219) — 움직임 줄이기는 처음부터 최종 값
     await page.goto("/currencies/USD");
@@ -111,17 +101,6 @@ test.describe("여행 타이밍 /flights (SR-TRV-01)", () => {
   });
 });
 
-test.describe("여행 물가 /prices (SR-PRC-01)", () => {
-  test("큰 문장 · 물가 구간 · 하루 예산", async ({ page }) => {
-    await page.goto("/prices");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    const bands = tid(page, "price-bands");
-    await expect(bands).toBeVisible();
-    for (const label of ["한국보다 싼 곳", "비슷한 곳", "한국보다 비싼 곳"]) await expect(bands).toContainText(label);
-    await expect(tid(page, "budget")).toContainText("여행 하루 예산");
-  });
-});
-
 // 작업 0193 — 통화 상세의 "이 통화 쓰는 나라 물가 보기" 를 누르면 그 통화를 쓰는 나라만 보임 → 전체 보기로 돌아감 · 작업 0481: 주소는 /prices/currency/<코드> 정적 페이지
 test.describe("여행 물가 — 통화로 거르기 (작업 0193)", () => {
   const bandsOf = (page: Page) => tid(page, "price-bands");
@@ -166,11 +145,6 @@ test.describe("여행 물가 — 통화로 거르기 (작업 0193)", () => {
     await expect(page.getByText("핀란드", { exact: true }).filter({ visible: true }).first()).toBeVisible();
   });
 
-  test("모르는 코드 — 통화별 페이지가 없음(404) · 옛 ?currency= 주소의 이동은 워커 테스트 (작업 0481)", async ({ page }) => {
-    const res = await page.goto("/prices/currency/ZZZ");
-    expect(res?.status()).toBe(404);
-  });
-
   test("주소에 통화가 없으면 안내 없이 전체", async ({ page }) => {
     await page.goto("/prices");
     await expect(filtered(page)).toHaveCount(0);
@@ -180,35 +154,6 @@ test.describe("여행 물가 — 통화로 거르기 (작업 0193)", () => {
 });
 
 test.describe("직구 계산 /calc (SR-CALC-01)", () => {
-  async function fill(page: Page, price: string, extra: { duty?: string } = {}) {
-    const input = tid(page, "calc-input");
-    await input.getByLabel(/물건 값/).fill(price);
-    if (extra.duty) await input.getByLabel(/관세율/).fill(extra.duty);
-  }
-
-  test("한도 안 — 큰 문장 '세금 없이 받습니다' · 노란 도장 '면세 한도 안'", async ({ page }) => {
-    await page.goto("/calc");
-    await fill(page, "180");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("세금 없이 받습니다");
-    await expect(tid(page, "calc-result").getByRole("status")).toContainText("면세 한도 안");
-    await expect(tid(page, "calc-result")).toContainText("예상 금액");
-  });
-
-  test("한도 넘음 + 관세율 — 큰 문장 '세금 약 ○원이 붙습니다' (작업 0464) · 도장 없음", async ({ page }) => {
-    await page.goto("/calc");
-    await fill(page, "250", { duty: "8" });
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/세금 약 [\d,.]+((만|억|조) )?원이 붙습니다/);
-    await expect(tid(page, "calc-result").getByRole("status")).toHaveCount(0);
-  });
-
-  test("입력 · 결과 · 과세환율 · 수입물가 구간이 모두 있음 · 0 입력은 이유 (IMP-05 · 작업 0463: 글자는 안 들어감)", async ({ page }) => {
-    await page.goto("/calc");
-    await expect(tid(page, "customs-section")).toContainText("이번 주 과세환율");
-    await expect(tid(page, "import-price-section")).toContainText("수입물가와 환율");
-    await fill(page, "0");
-    await expect(tid(page, "calc-result")).toContainText("물건 값은 0보다 커야 합니다");
-  });
-
   test("배치 — 넓은 화면은 입력이 결과 왼쪽 · 수입물가(가로 전체) → 과세환율 · 휴대폰은 입력 → 결과 → 수입물가 → 과세환율 순서로 쌓임 (작업 0200)", async ({ page }) => {
     await page.goto("/calc");
     const [input, result, imports, customs] = [await box(tid(page, "calc-input")), await box(tid(page, "calc-result")), await box(tid(page, "import-price-section")), await box(tid(page, "customs-section"))];

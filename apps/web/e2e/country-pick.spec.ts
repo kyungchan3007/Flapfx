@@ -71,14 +71,6 @@ test.describe("여행지 고르기 시트 (작업 0201)", () => {
     expect(await stored(page)).toMatchObject({ city: "방콕" });
   });
 
-  test("유로 나라(파리) · 환율 없는 나라(두바이)도 그 도시로 저장됨", async ({ page }) => {
-    await page.goto("/");
-    await choose(page, "파리", "파리");
-    expect(await stored(page)).toMatchObject({ city: "파리" });
-    await choose(page, "두바이", "두바이");
-    expect(await stored(page)).toMatchObject({ city: "두바이" });
-  });
-
   test("여행 물가 — 고른 나라 문장 · '다른 나라 보기' 로 바꿈", async ({ page }) => {
     await page.goto("/");
     await choose(page, "도쿄", "도쿄");

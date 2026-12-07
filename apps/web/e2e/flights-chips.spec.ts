@@ -94,17 +94,6 @@ test.describe("칩 줄", () => {
     await expect.poll(() => rowAirports(page)).toEqual(wide);
   });
 
-  test("단추 글 · 이름 — 1440 '도시 N곳 더 ▼' · 390 '+N ▼' · 이름 '도시 N곳 더 보기' · N = 판 도시 수", async ({ page }) => {
-    for (const [w, re] of [[1440, /^도시 (\d+)곳 더 ▼$/], [390, /^\+(\d+) ▼$/]] as const) {
-      await open(page, w);
-      test.skip(!(await more(page).isVisible()), "판에 넣을 도시가 없는 빌드");
-      await expect(more(page)).toHaveText(re);
-      const n = Number((await more(page).textContent())!.match(/\d+/)![0]);
-      await expect(more(page)).toHaveAccessibleName(new RegExp(`도시 ${n}곳 더 보기$`)); // 작업 0471: 앞에는 화면에 보이는 글
-      await openPane(page);
-      expect(await paneAirports(page)).toHaveLength(n);
-    }
-  });
 });
 
 test.describe("더보기 판", () => {

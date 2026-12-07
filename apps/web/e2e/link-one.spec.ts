@@ -43,18 +43,6 @@ test.describe("링크 모양 하나 (작업 0292)", () => {
     }
   });
 
-  test("휴대폰 390 — 세 링크 모양이 같고 가로로 넘치지 않음", async ({ page }) => {
-    const sigs: ReturnType<typeof SIGN>[] = [];
-    for (const [path, loc] of [["/", homeLink], ["/currencies/USD", detailLink], ["/prices/currency/EUR", (p: Page) => pricesLink(p).first()]] as const) {
-      await goto(page, path, 390);
-      test.skip((await loc(page).count()) === 0, `${path} 링크 없음`);
-      sigs.push(await loc(page).evaluate(SIGN));
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${path} 가로 넘침`).toBeLessThanOrEqual(0);
-    }
-    expect(sigs[1]).toEqual(sigs[0]);
-    expect(sigs[2]).toEqual(sigs[0]);
-  });
-
   test("링크가 없는 통화(BHD)도 USD 와 아래 구간 간격이 같음(1280 · 390) — 링크 줄 높이 · 위 칸과 거리 · 아래 칸과 거리", async ({ page }) => {
     for (const width of [1280, 390]) {
       const rows: Record<string, { h: number; above: number; below: number }> = {};

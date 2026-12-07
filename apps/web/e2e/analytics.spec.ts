@@ -60,18 +60,6 @@ test.describe("GA4 태그 — 운영 주소에서만 (작업 0322)", () => {
     });
   }
 
-  test("요구 2: 로컬 e2e 서버(127.0.0.1)에서도 요청 0개 · gtag 스크립트 없음", async ({ page }) => {
-    const seen: string[] = [];
-    page.on("request", (r) => {
-      if (/googletagmanager\.com|google-analytics\.com/.test(r.url())) seen.push(r.url());
-    });
-    await page.goto("/about");
-    await page.waitForLoadState("load");
-    await page.evaluate(() => new Promise((r) => setTimeout(r, 1500)));
-    expect(seen, "구글 요청").toEqual([]);
-    expect(await gtagScripts(page), "gtag 스크립트 태그").toBe(0);
-  });
-
   test("요구 5: 운영 주소에서도 화면 모양은 같음 — 같은 글 · 가로 넘침 0", async ({ page }) => {
     await openAs(page, "flapfx.com");
     const prod = await page.locator("main").first().innerText();

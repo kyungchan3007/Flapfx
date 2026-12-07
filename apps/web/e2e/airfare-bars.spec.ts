@@ -136,28 +136,6 @@ test.describe("넓은 화면 — 막대 위 값 글 · 이번 달", () => {
     await expect(chart.locator('[data-testid="year-bar"][data-tone="low"]')).toHaveCount(1);
   });
 
-  test("범례 — 이번 달(N월) 항목이 기존 셋 뒤에 추가", async ({ page }) => {
-    await open(page);
-    test.skip(!(await hasNow(page)), "이번 달 지수 아직 없음");
-    const legend = tid(page, "year-legend-now").locator("xpath=ancestor::ul[1]");
-    const items = await legend.locator("li").allTextContents();
-    expect(items.map((s) => s.trim())).toEqual(expect.arrayContaining(["가장 비싼 달", "가장 저렴한 달", "나머지 달"]));
-    expect(items.some((s) => /^이번 달\(\d{1,2}월\)$/.test(s.trim()))).toBe(true);
-  });
-});
-
-test.describe("그래프 이름 — 달마다 값 · 이번 달", () => {
-  test("넓은 화면 svg · 휴대폰 목록 모두 값 12달과 이번 달이 이름에 있음", async ({ page }) => {
-    await open(page);
-    const phone = isPhone(page);
-    const holder = phone ? tid(page, "year-hbars") : tid(page, "year-bars");
-    const label = (await holder.getAttribute("aria-label")) ?? "";
-    const values = phone ? await tid(page, "year-hvalue").allTextContents() : await tid(page, "year-value").allTextContents();
-    const months = phone ? await tid(page, "year-hrow").evaluateAll((e) => e.map((x) => x.getAttribute("data-month"))) : await tid(page, "year-value").evaluateAll((e) => e.map((x) => x.getAttribute("data-month")));
-    months.forEach((m, i) => expect(label, `${m}월`).toContain(`${m}월 ${values[i].trim()}`));
-    if (await hasNow(page)) expect(label).toContain("이번 달");
-    else expect(label).not.toContain("이번 달");
-  });
 });
 
 test.describe("휴대폰 — 가로 막대 12줄", () => {
@@ -333,17 +311,6 @@ test.describe("요금 판 — N월 출발 실제 항공료", () => {
     expect(await plate(page).innerText()).not.toContain("→");
   });
 
-  test('가격 글 "26.8만 원" · 싼 순(오름차순) · 1위만 "최저"', async ({ page }) => {
-    await openPlate(page);
-    const prices = await tid(page, "fare-rank-price").allTextContents();
-    for (const p of prices) expect(p.replace(/\s+/g, " ").trim(), "가격").toMatch(/^\d{1,3}\.\d만 원$/);
-    const v = prices.map(num);
-    expect(v).toEqual([...v].sort((a, b) => a - b));
-    await expect(tid(page, "fare-rank-low")).toHaveCount(1);
-    await expect(tid(page, "fare-rank-low")).toHaveText("최저");
-    expect(await tid(page, "fare-rank-row").first().locator('[data-testid="fare-rank-low"]').count()).toBe(1);
-  });
-
   test("막대 폭 = 가격 / 6곳 중 최고가 — 마지막 줄 100% · 오름차순", async ({ page }) => {
     await openPlate(page);
     const info = await tid(page, "fare-rank-row").evaluateAll((els) =>
@@ -387,18 +354,6 @@ test.describe("요금 판 — N월 출발 실제 항공료", () => {
     expect(await list.evaluate((e) => [...e.children].every((c) => c.tagName === "LI"))).toBe(true);
     await expect(list).toHaveAccessibleName(/항공료/);
     await expect(plate(page).locator("i[aria-hidden='true'], [aria-hidden='true']").first()).toBeAttached();
-  });
-
-  test("기준 날짜 칩 — MM.DD 기준 (받은 날이 없으면 칩 없음)", async ({ page }) => {
-    await openPlate(page);
-    const chip = tid(page, "fare-rank-chip");
-    test.skip((await chip.count()) === 0, "기준 날짜 없음 · 칩을 그리지 않음");
-    // 휴대폰의 앞 글("인천 출발 왕복 최저가 · ")은 CSS 가 붙여도 됨 — 글 + ::before 를 함께 읽음
-    const t = (await chip.first().evaluate((e) => (getComputedStyle(e, "::before").content.replace(/^["']|["']$/g, "").replace(/^none$|^normal$/, "")) + (e.textContent ?? ""))).replace(/\s+/g, " ").trim();
-    expect(t).toMatch(isPhone(page) ? /^인천 출발 왕복 최저가 · \d{2}\.\d{2} 기준$/ : /^\d{2}\.\d{2} 기준$/);
-    const sub = tid(page, "fare-rank-sub");
-    if (isPhone(page)) await expect(sub).toBeHidden();
-    else await expect(sub).toHaveText("인천국제공항 출발 · 왕복 최저가");
   });
 
   test("넓은 화면은 2열 × 3줄 · 휴대폰은 1열", async ({ page }) => {

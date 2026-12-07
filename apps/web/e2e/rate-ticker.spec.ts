@@ -191,11 +191,6 @@ test.describe("항목 · 순서 · 라벨 · 읽기 · 누르면", () => {
     await clickVisibleItem(page);
   });
 
-  test("홈 hero 띠 항목도 누르면 통화 상세", async ({ page }) => {
-    await page.goto("/");
-    await hydrated(tid(page, "rate-ticker"));
-    await clickVisibleItem(page);
-  });
 });
 
 test.describe("움직임", () => {

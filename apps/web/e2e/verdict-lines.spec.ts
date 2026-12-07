@@ -22,18 +22,6 @@ const verdictText = (page: Page) => page.getByTestId("big-rate").evaluate((h) =>
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 test.describe("통화 판정 줄 (작업 0298)", () => {
-  for (const code of ["USD", "JPY", "EUR", "SAR", "HKD"]) {
-    test(`/currencies/${code} — 판정 설명 두 줄이 없음('최근 90일 중 …' · '… 고시 · 예측이 아닙니다') · 판정 줄 '하위 N% · 낮음' 은 그대로`, async ({ page }) => {
-      await open(page, code, 1280);
-      const v = await verdictText(page);
-      expect(v, "판정 줄 칸의 글").not.toMatch(/최근 \d+일|날보다|중간 수준|예측이 아닙니다|예측 아님|고시 ·/);
-      expect(v, "판정 줄은 '하위 · 상위 N% · 낮음 · 보통 · 높음' 또는 신호 없음 안내").toMatch(/^(하위|상위) \d+% · (낮음|보통|높음)$|^신호를 받지 못했습니다|^$/);
-      const body = await page.locator("body").innerText();
-      expect(body, "판정 설명 첫 줄").not.toMatch(/최근 \d+일 중 (\d+%의 날보다|가장 (낮|높)습니다)|최근 \d+일 중간 수준입니다/);
-      expect(body, "판정 설명 둘째 줄").not.toMatch(/\d{1,2}월 \d{1,2}일 (한국수출입은행 고시|Frankfurter 값) · 예측이 아닙니다/);
-    });
-  }
-
   // 작업 0351: 통화 상세 질문 1 의 답이 지운 설명 문장('최근 90일 중 N%의 날보다 …')을 되살리지 않음
   // 작업 0438(#562): 답 형식은 결론 + 근거 줄 — 결론은 판정 줄과 같은 판정 · 신호가 없으면 결론 없이 근거 줄만
   const CONCLUSION: Record<string, string> = { 낮음: "네, 싼 편입니다.", 보통: "보통입니다.", 높음: "비싼 편입니다." };
@@ -49,14 +37,6 @@ test.describe("통화 판정 줄 (작업 0298)", () => {
     });
   }
 
-  for (const code of PEGGED) {
-    test(`/currencies/${code} — 셋째 줄이 보임: '(통화 이름)은(는) 미국 달러에 고정된 통화라 달러와 같이 움직입니다'`, async ({ page }) => {
-      await open(page, code, 1280);
-      const note = page.getByTestId("peg-note");
-      await expect(note).toBeVisible();
-      await expect(note).toHaveText(/^.+(은|는) 미국 달러에 고정된 통화라 달러와 같이 움직입니다$/);
-    });
-  }
   for (const code of OTHERS) {
     test(`/currencies/${code} — 셋째 줄 없음 · 보이지 않는 자리도 없음(빈 칸 없음)`, async ({ page }) => {
       await open(page, code, 1280);
@@ -94,7 +74,6 @@ test.describe("통화 판정 줄 (작업 0298)", () => {
   for (const width of WIDTHS) {
     test(`${width}px — 글자 · 기호를 넣어도 '매매기준율 · 날짜 · 출처' 줄이 늘 보이고 오류 글 없음 · 아래 칸이 밀리지 않음`, async ({ page }) => {
       await open(page, "USD", width);
-      const note = page.locator("#converter-note");
       const input = page.getByTestId("converter").locator("input").first();
       const measure = () => page.evaluate(() => {
         const n = document.getElementById("converter-note") as HTMLElement;

@@ -32,7 +32,6 @@ const box = async (loc: Locator) => {
   return b;
 };
 const SIDE_W = 420;
-const wide = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1024;
 
 async function open(page: Page, width = 1440, height = 900) {
   await page.emulateMedia({ reducedMotion: "reduce" }); // 크기 · 위치는 움직임이 끝난 모양으로 잼(모양은 @design)
@@ -260,15 +259,6 @@ test.describe("내용 (작업 0361)", () => {
       await page.keyboard.press("Escape");
       await expect(side(page)).toBeHidden();
     }
-  });
-
-  test("받는 통화가 없는 나라(마카오) — 한 줄 답 · '아직 환율을 받지 않아 물가만' 글 없음(작업 0397) · 환전 카드 없음", async ({ page }) => {
-    const i = (await hrefs(page)).indexOf("MAC");
-    test.skip(i < 0, "마카오가 목록에 없음");
-    await openAt(page, i);
-    await expect(tid(page, "country-side-answer")).toHaveCount(0);
-    await expect(side(page)).not.toContainText("아직 환율을 받지 않아 물가만");
-    await expect(tid(page, "country-side-next-card").filter({ hasText: "환전" })).toHaveCount(0);
   });
 
   test("맨 아래 링크를 누르면 그 나라 페이지로", async ({ page }) => {

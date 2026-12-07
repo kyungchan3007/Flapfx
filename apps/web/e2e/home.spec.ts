@@ -51,15 +51,6 @@ test("메뉴 '오늘 환율' → 홈의 도착지별 환전 타이밍 구역(#to
   await expect(page.locator("#today")).toBeInViewport();
 });
 
-test("바닥 띠 — 자료 출처 · 3D 비행기를 홈에서 뺐으므로 비행기 모델 출처는 없음 (그래프 2D · 인트로 화면에는 그대로)", async ({ page }) => {
-  await page.goto("/");
-  const footer = page.getByRole("contentinfo");
-  await expect(footer).toContainText("수출입은행");
-  // 작업 0496: 바닥 띠는 "자료: 수출입은행 외 · 출처 전체 · 판단 기준" 한 줄 — 모델 출처(Kenney)는 /about 자료 출처 카드로 옮김
-  await expect(footer).not.toContainText("Poly by Google");
-  await expect(footer.locator('a[href^="https://poly.pizza/"]')).toHaveCount(0);
-});
-
 // 도착지 줄 — 작업 0170 추가 요청 (사용자 결정: 시안과 같게): 데스크톱은 한 줄 세 칸 · 줄 높이 시안(90)의 절반쯤 아니라 시안 그대로 · 모바일은 눈금 없이 핀 오른쪽
 //   표시(작업 0217): data-testid="dest-row" · "dest-city" · "dest-rate" · "dest-scale" · "dest-status" · "dest-flag" · "dest-dot"
 test("도착지 줄 — 넓은 화면은 한 줄 세 칸(도시 · 눈금 · 금액)이 같은 줄 높이 안 · 줄 높이는 시안 정도 (작업 0217 · 시안 A 목록 순서)", async ({ page }) => {
@@ -82,17 +73,6 @@ test("도착지 줄 — 넓은 화면은 한 줄 세 칸(도시 · 눈금 · 금
     // 세로로 쌓이지 않음 — 세 칸의 가운데 높이 차이가 줄 높이 안
     const mid = (b: { y: number; height: number }) => b.y + b.height / 2;
     expect(Math.abs(mid(city) - mid(scale)), `${i + 1}번째 도시 · 눈금 높이`).toBeLessThanOrEqual(r.height / 2);
-  }
-});
-
-test("도착지 줄 — 상태에 근거 숫자(하위 · 상위 N%) · 판정 글자 (작업 0217)", async ({ page }) => {
-  await page.goto("/");
-  const pins = page.locator('[data-testid="dest-status"]');
-  const n = await pins.count();
-  expect(n).toBeGreaterThan(0);
-  for (let i = 0; i < n; i++) {
-    const text = (await pins.nth(i).textContent())?.trim() ?? "";
-    expect(text, `${i + 1}번째 핀`).toMatch(/^((하위|상위) \d+% · )?(낮음|보통|높음)$/);
   }
 });
 

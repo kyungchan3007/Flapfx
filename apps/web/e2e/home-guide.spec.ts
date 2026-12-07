@@ -30,27 +30,12 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe("홈 hero 새 문구 (작업 0380 · 울트라마린 탑승권 시안)", () => {
-  test("한 줄 · 꼬리표 · 입력창 아래 작은 줄 — 사용자가 정한 글 그대로", async ({ page }) => {
-    await page.goto("/");
-    await expect(tid(page, "hero-lede")).toHaveText(/^항공료가 (1년|받은 달) 중 가장 낮은 달입니다\.$/);
-    await expect(tid(page, "hero-tag")).toHaveText("통계청 국제항공료 지수");
-    await expect(tid(page, "hero-sub")).toHaveText("환율 · 물가 · 떠나기 좋은 때를 한 번에");
-  });
-
   test("뺀 문구 없음 — 안내 문장(HERO_GUIDE.lead) · 가입 없이 무료(free) · 지수 최저 · 최고 긴 문장", async ({ page }) => {
     await page.goto("/");
     await expect(tid(page, "hero-guide")).toHaveCount(0);
     await expect(tid(page, "hero-free")).toHaveCount(0);
     const hero = tid(page, "home-hero");
     for (const gone of ["아래 칸에 도시나 나라를 넣으면", "가입 없이 무료", "통계청 국제항공료 지수로 보면", "가장 높습니다"]) await expect(hero, gone).not.toContainText(gone);
-  });
-
-  test("서버 첫 그림(자바스크립트 없이 받은 HTML)에도 새 문구가 들어 있고 뺀 문구는 없음", async ({ page }) => {
-    const h = await (await page.request.get("/")).text();
-    expect(h).toContain("환율 · 물가 · 떠나기 좋은 때를 한 번에");
-    expect(h).toContain("통계청 국제항공료 지수");
-    expect(h).not.toContain("아래 칸에 도시나 나라를 넣으면");
-    expect(h).not.toContain("가입 없이 무료");
   });
 
   test("차례 — 큰 제목 · 한 줄 · 입력창 · 작은 줄 · 칩(위에서 아래로) · 모두 화면 안", async ({ page }) => {

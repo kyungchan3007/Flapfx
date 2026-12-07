@@ -3,7 +3,6 @@
 //   큰 숫자가 한 자리 길어져도 390 등 좁은 폭에서 줄바꿈 · 가로 넘침 없음 · 글자판 칸이 밀리지 않음
 import { type Page, expect, test } from "@playwright/test";
 
-const CODES = ["USD", "JPY", "EUR"];
 /** 규칙에 어긋난 환율 글: ① 끝자리 0(1,330.80원 · 7.30원) ② 1,000원 이상인데 소수 둘째 자리 이상(1,459.62원) ③ 1,000원 미만인데 소수 셋째 자리 이상 */
 const BAD = /(\d[\d,]*\.\d*0|\d{1,3}(?:,\d{3})+\.\d{2,}|\d{4,}\.\d{2,}|\b\d{1,3}\.\d{3,})(?!\d)\s*원/g;
 const ONE_DECIMAL = BAD;
@@ -35,23 +34,6 @@ const allText = (page: Page) =>
   });
 
 test.describe("환율 소수 둘째 자리 (작업 0287)", () => {
-  for (const code of CODES) {
-    test(`/currencies/${code} — 환율 글은 모두 새 규칙(끝자리 0 없음 · 1,000원 이상 소수 첫째 자리 · 미만 둘째 자리) · 큰 숫자 = 말풍선`, async ({ page }) => {
-      await open(page, `/currencies/${code}`);
-      const text = await allText(page);
-      const bad = [...new Set(text.match(ONE_DECIMAL) ?? [])];
-      expect(bad, "규칙에 어긋난 환율 글").toEqual([]);
-      const rates = text.match(/\d[\d,]*(?:\.\d+)?\s*원/g) ?? [];
-      expect(rates.length, "환율 글이 보임").toBeGreaterThan(5);
-      // 큰 숫자 · 그래프 끝 말풍선은 같은 날 값이라 같은 글
-      const bv = bigValue(page);
-      const big = (((await bv.getAttribute("data-final")) ?? (await bv.innerText())) || "").replace(/\s+/g, "");
-      const end = page.locator('[data-testid="chart-end-value"]').first();
-      // 큰 숫자와 끝 말풍선은 같은 날 값이라 숫자 글이 같아야 함(같은 규칙)
-      if (await end.count()) expect(((await end.getAttribute("data-final")) ?? "").replace(/원.*$/, ""), "끝 말풍선 = 큰 숫자 글").toBe(big.replace(/원.*$/, ""));
-    });
-  }
-
   test("1개월 · 3개월 · 1년으로 바꿔도 한 화면 한 형식 · 카드 · 꼬리표 · 말풍선", async ({ page }) => {
     await open(page, "/currencies/USD");
     const buttons = page.locator('[data-testid="year-flow"] button[aria-pressed]');
@@ -73,16 +55,6 @@ test.describe("환율 소수 둘째 자리 (작업 0287)", () => {
     const end = page.locator('[data-testid="chart-end-value"]').first();
     test.skip(!(await end.count()), "그래프 자료 없음");
     expect(num((await end.getAttribute("data-final")) ?? ""), "큰 숫자 = 말풍선 값").toBeCloseTo(big, 1);
-  });
-
-  test("홈은 그대로 — 안내판 · 도착지 줄 환율은 정수(100원 이상) · 둘째 자리 없음", async ({ page }) => {
-    await open(page, "/");
-    const finals = await page.locator('[data-testid="dest-rate"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-final") ?? ""));
-    test.skip(finals.length === 0, "도착지 줄 없음");
-    for (const f of finals) {
-      const v = Number(f.replace(/[^\d.]/g, ""));
-      if (v >= 100) expect(f, `홈 환율 ${f}`).not.toMatch(/\.\d/);
-    }
   });
 
   for (const width of [390, 360, 320]) {

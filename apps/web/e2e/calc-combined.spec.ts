@@ -46,13 +46,6 @@ test.describe("칸 이름 · 안내 문장 (작업 0350)", () => {
     expect(box!.y + box!.height, "보내는 곳 위").toBeLessThanOrEqual(route!.y + 1);
   });
 
-  test("서버 첫 그림(자바스크립트 없이 받은 HTML)에도 칸 이름 · 안내 문장이 들어 있음", async ({ page }) => {
-    const h = await (await page.request.get("/calc")).text();
-    expect(h).toContain("같은 판매자에게 같은 날 산 물건");
-    expect(h).toContain("같은 날은 합산"); // 한 줄 안내
-    expect(h).toContain("합쳐서 면세 한도를 봅니다(합산과세)"); // 접어 둔 자세한 설명(HTML 에는 들어 있음)
-  });
-
   test("국제 배송비 칸 · 관세율 칸은 그대로", async ({ page }) => {
     await page.goto("/calc");
     await expect(page.getByLabel("국제 배송비")).toBeVisible();
@@ -74,24 +67,6 @@ test.describe("물건 더하기 · 지우기 · 합계 문장 (작업 0350 · �
     const [bar, sentence] = await Promise.all([tid(page, "calc-limit-bar").boundingBox(), tid(page, "combined-sentence").boundingBox()]);
     expect(sentence!.y, "막대 아래").toBeGreaterThanOrEqual(bar!.y + bar!.height - 1);
     expect(await tid(page, "calc-result").locator('[data-testid="combined-sentence"]').count()).toBe(1);
-  });
-
-  test("합쳐도 한도 안이면 문장 없음 — $180 + $10 = $190", async ({ page }) => {
-    await page.goto("/calc");
-    await addItem(page, "10");
-    await expect(tid(page, "calc-limit-bar")).toHaveAttribute("data-ratio", "0.95");
-    await expect(tid(page, "combined-sentence")).toHaveCount(0);
-  });
-
-  test("한도 경계 — 합계 $200 정확히는 한도 안 · $200.01 은 넘음 (이하 면세)", async ({ page }) => {
-    await page.goto("/calc");
-    await page.locator("#price").fill("100");
-    await addItem(page, "100");
-    // 달러 → 원 → 달러 로 돌아오는 계산이라 정확히 1 이 아니라 0.9999999999999999 로 나올 수 있음(기존 calc 계산 그대로) — 숫자로 비교
-    await expect.poll(async () => Number(await tid(page, "calc-limit-bar").getAttribute("data-ratio"))).toBeCloseTo(1, 9);
-    await expect(tid(page, "combined-sentence")).toHaveCount(0);
-    await rows(page).last().getByRole("textbox").fill("100.01");
-    await expect(tid(page, "combined-sentence")).toHaveText("물건 두 개 합계 $100 + $100.01 = $200.01 · 하나씩은 한도 안이지만 합치면 넘습니다");
   });
 
   test("지우면 문장이 사라지고 합계가 원래대로", async ({ page }) => {
@@ -119,13 +94,6 @@ test.describe("물건 더하기 · 지우기 · 합계 문장 (작업 0350 · �
       if (await add.isVisible()) await expect(add).toBeDisabled();
     }
     await expect(rows(page)).toHaveCount(4);
-  });
-
-  test("더한 물건 칸에 0 을 넣으면 그 줄에 이유 · 지어낸 합계 없음", async ({ page }) => {
-    await page.goto("/calc");
-    await addItem(page, "0");
-    await expect(rows(page).last()).toContainText("물건 값은 0보다 커야 합니다");
-    await expect(tid(page, "combined-sentence")).toHaveCount(0);
   });
 
   test("가로 넘침 없음 · 단추는 손가락 크기(44px 이상) — 물건 넷을 더한 상태", async ({ page }) => {

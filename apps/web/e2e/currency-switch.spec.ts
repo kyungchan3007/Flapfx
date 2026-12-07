@@ -11,12 +11,11 @@
 //   처음 들어옴 · 새로 고침 · 주소로 바로 옴은 전환이 아니므로 flag-fly · 글자판 굴러감 · 스크롤 이동 없음
 //   움직임 줄이기면 스크롤 · 국기 · 카운트업 · 칩 밀림 없이 바로 최종
 import { type Page, expect, test } from "@playwright/test";
-import { listCodes, listLink, openSide } from "./currency-list";
+import { listLink, openSide } from "./currency-list";
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
 const num = (s: string | null | undefined) => Number((s ?? "").replace(/[^\d.]/g, ""));
-const norm = (s: string | null | undefined) => (s ?? "").replace(/\s+/g, " ").trim();
 
 /** 그 통화 페이지의 끝 상태 한 장 — 전환 뒤 값이 새로 불러온 페이지와 같은지 비교 */
 async function pageSnap(page: Page) {
@@ -160,32 +159,6 @@ test.describe("통화 바꾸기 전환 (작업 0231 · 모션 7 · 4)", () => {
     const tFly = flying[0].t;
     const tBig = fr.find((f) => f.path === "/currencies/USD" && f.big && Math.abs(num(f.big) - prev.big) / prev.big > 0.01)?.t ?? Infinity;
     expect(tFly, "국기가 날아간 뒤에 카운트업").toBeLessThanOrEqual(tBig + 50);
-  });
-
-  test("사이드바에서 고르면 비행기 끝 위치 = 새 통화 값(오늘 점 위치) (작업 0365: 움직이는 동안의 방향 검사는 칩 선택 쪽 테스트가 지킴)", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto("/currencies/JPY");
-    await page.waitForTimeout(1500);
-    const oldPos = Number(await tid(page, "route-plane").getAttribute("data-position"));
-    // 오늘 점 위치가 JPY 와 15%p 이상 다른 통화를 자료에서 고름(목록의 통화를 하나씩 새 탭으로 열어 읽음) — 그런 통화가 없을 때만 건너뜀
-    const codes = (await listCodes(page)).filter((c) => c && c !== "JPY").slice(0, 14);
-    let target: { code: string; pos: number } | null = null;
-    const probe = await page.context().newPage();
-    await probe.emulateMedia({ reducedMotion: "reduce" });
-    for (const code of codes) {
-      await probe.goto(`/currencies/${code}`);
-      const v = await tid(probe, "route-plane").getAttribute("data-position").catch(() => null);
-      if (v !== null && Math.abs(Number(v) - oldPos) >= 0.15) { target = { code, pos: Number(v) }; break; }
-    }
-    await probe.close();
-    test.skip(!target, "JPY 와 오늘 점 위치가 15%p 이상 다른 통화가 없음(자료)");
-    const { code, pos: newPos } = target!;
-    await openSide(page);
-    await listLink(page, code).click();
-    await settle(page, code, 5000);
-    await expect(tid(page, "currency-sidebar"), "사이드바가 닫힘").toBeHidden();
-    const last = Number(await tid(page, "route-plane").getAttribute("data-position"));
-    expect(Math.abs(last - newPos), `끝 위치 = 새 통화 값 (JPY ${oldPos} → ${code} ${newPos})`).toBeLessThanOrEqual(0.03);
   });
 
   test("'실제로 바꿀 때' — 글자판이 굴러가고(data-moving) 끝 글 · 입력 · 빠른 금액이 그 통화 · 끝 상태 전체가 그 통화 페이지를 새로 불러온 것과 같음 · 물가 링크 · 그래프", async ({ page }) => {

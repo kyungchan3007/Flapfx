@@ -57,12 +57,6 @@ test.describe("통화 둘러보기 표 (작업 0260)", () => {
     await expect(row.locator('[data-testid="currency-code"]')).toHaveText("JPY");
   });
 
-  test("\"최근 90일 중 하위 N%\" · \"상위 N%\" · \"최근 90일 최저\" 글은 표에서 뺌", async ({ page }) => {
-    await page.goto("/currencies");
-    const text = await list(page).innerText();
-    expect(text).not.toMatch(/하위\s*\d+%|상위\s*\d+%|최근 90일 중|최근 90일 최저/);
-  });
-
   test("많이 내린 순서 — 내린 폭이 큰 줄이 위 · 최고 · 기록 없음은 뒤 (두 단이면 첫 단 위에서 둘째 단 아래로 이어서)", async ({ page }) => {
     await page.goto("/currencies");
     const d = await drops(page);

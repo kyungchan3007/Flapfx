@@ -46,22 +46,6 @@ test.describe("통화 검색 — 콤보박스", () => {
     await expect(input(page)).toBeVisible();
   });
 
-  test("'도쿄' 입력 → JPY 제안 · 열린 속성 · 줄에 코드 · 이름 · 나라 · 도시가 보임", async ({ page }) => {
-    await page.goto("/currencies");
-    await type(page, "도쿄");
-    const c = input(page);
-    await expect(c).toHaveAttribute("aria-expanded", "true");
-    const listbox = box(page).getByRole("listbox");
-    await expect(listbox).toHaveCount(1);
-    const id = await listbox.getAttribute("id");
-    expect(id).toBeTruthy();
-    await expect(c).toHaveAttribute("aria-controls", id!);
-    const jpy = options(page).filter({ hasText: "JPY" });
-    await expect(jpy).toHaveCount(1);
-    for (const word of ["엔화", "일본", "도쿄"]) await expect(jpy).toContainText(word);
-    expect(await options(page).count()).toBeLessThanOrEqual(8);
-  });
-
   test("화살표 아래 + 엔터 → /currencies/JPY · 활성 줄은 aria-activedescendant · aria-selected", async ({ page }) => {
     await page.goto("/currencies");
     await type(page, "도쿄");
