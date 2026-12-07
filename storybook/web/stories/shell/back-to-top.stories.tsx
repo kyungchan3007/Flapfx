@@ -149,3 +149,7 @@ const still: Play = async () => {
 };
 export const Still: Story = { name: "통화 상세 · 나타나도 다른 요소 그대로", play: still };
 export const StillHome: Story = { name: "홈 · 나타나도 다른 요소 그대로", ...home, play: still };
+export const AppearPhone: Story = { name: "휴대폰 · 맨 위 숨김 · 반 화면 아래 보임", ...pixel, play: appear };
+export const ReducedPhone: Story = { ...Reduced, name: "휴대폰 · 움직임 줄이기 · 맨 위 · 초점", ...pixel };
+export const StillPhone: Story = { name: "휴대폰 · 통화 상세 · 다른 요소 그대로", ...pixel, play: still };
+export const StillHomePhone: Story = { ...StillHome, name: "휴대폰 · 홈 · 다른 요소 그대로", ...pixel };

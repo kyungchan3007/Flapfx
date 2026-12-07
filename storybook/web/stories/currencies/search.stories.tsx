@@ -126,3 +126,4 @@ const order: Play = async ({ canvasElement: c }) => {
 };
 export const Order: Story = { name: "검색 · 칩 → 상세 순서", beforeEach: onPath("/currencies/USD"), render: () => <CurrencyPage code="USD" />, play: order };
 export const OrderPhone: Story = { ...Order, name: "검색 · 칩 → 상세 순서 · 휴대폰", ...pixel };
+export const SearchPhone: Story = { ...Search, name: "휴대폰 · 검색 · 목록 · 닫힌 속성 · 화살표 · Esc · 지우기", ...pixel };

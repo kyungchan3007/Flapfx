@@ -226,3 +226,4 @@ export const Placeholder400: Story = placeholder(400);
 export const Placeholder640: Story = placeholder(640);
 export const Placeholder900: Story = placeholder(900);
 export const Placeholder1440: Story = placeholder(1440);
+export const ChipsPhone: Story = { ...Chips, name: "휴대폰 · 엽서 칩 · 알림 한 줄 · 높이 그대로", ...pixel };

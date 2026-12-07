@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { colorIn } from "../_play/color";
 import { byId, overflowX, rect, round } from "../_play/page";
-import { at, custom } from "../_play/viewport";
+import { at, custom, pixel } from "../_play/viewport";
 import { Country, onPrices } from "./page";
 
 const meta = {
@@ -121,3 +121,4 @@ export const MoreCountries: Story = {
     await expect(rect(link).height).toBeGreaterThanOrEqual(44);
   },
 };
+export const TypingPhone: Story = { ...Typing, name: "휴대폰 · 일본 · 입력 · 나라 바꿈에도 자리 그대로", ...pixel };

@@ -73,11 +73,13 @@ export const Chart: Story = {
   name: "12달 막대 · 값 글 · 이번 달 · 말풍선 · 대비",
   play: async (ctx) => {
     await chart(340, 420)(ctx);
-    for (const v of all("year-value", svg())) {
-      const bar = rect(svg().querySelector(`[data-testid="year-bar"][data-month="${v.dataset.month}"]`)!);
-      await expect(Math.abs(rect(v).left + rect(v).width / 2 - (bar.left + bar.width / 2))).toBeLessThanOrEqual(2);
-      await expect(bar.top - rect(v).bottom).toBeGreaterThanOrEqual(-1);
-    }
+    // 그래프는 폭을 잰 뒤 다시 그림 — 값 글이 막대 가운데에 자리 잡을 때까지 기다림
+    const offCenter = () =>
+      all("year-value", svg()).filter((v) => {
+        const bar = rect(svg().querySelector(`[data-testid="year-bar"][data-month="${v.dataset.month}"]`)!);
+        return Math.abs(rect(v).left + rect(v).width / 2 - (bar.left + bar.width / 2)) > 2 || bar.top - rect(v).bottom < -1;
+      }).map((v) => v.dataset.month);
+    await waitFor(() => expect(offCenter()).toEqual([]), { timeout: 6000 });
     const now = all("year-bar", svg()).filter((b) => b.dataset.now === "true");
     await expect(now).toHaveLength(1);
     let fill = now[0].querySelector("path")?.getAttribute("fill") ?? "";
@@ -236,3 +238,4 @@ export const DestinationsPhone: Story = {
     await waitFor(() => expect(stacked()).toEqual([true, true, true]));
   },
 };
+export const FarePlatePhone: Story = { ...FarePlate, name: "휴대폰 · 요금 판 자리 · 목록 구조 · 대비", ...pixel };
