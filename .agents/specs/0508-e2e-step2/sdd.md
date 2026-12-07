@@ -60,3 +60,10 @@
 - 전: 982 tests in 84 files (develop 1d7646dc)
 
 ## 계획과 달라진 점
+- 단계 1: 접근성 검사는 0455 부터 켜져 있어 설정 변경 없음
+- a11y todo: 보호 테스트(0455)가 금지해 쓰지 않음 · 고칠 수 없는 위반(휴대폰 바닥 띠)은 e2e 에 남김 · todo 스토리 0
+- 남김 49: 키보드 흐름 · 3단계 · 여러 페이지 · 하이드레이션 · 문서 구조 · 넘침 · 실제 입력 · flags.spec(격리 목록) · tokens.spec(색 값 검사가 스토리 기대값을 막음)
+- 부품별 묶음 대신 구역 스토리(고정 props 로 여러 부품) 추가 · 페이지 배치 확인을 옮기려고
+- builder 몫 추가: preview.tsx 폭 270 · 390 · preview.css @source features · app · next-navigation mock(useRouter · setPathname) · storybook/tsconfig.json csstype 한 벌
+- 제품 소스 변경 없음 (갈림점 기준)
+- 결과: e2e --list 982(84파일) → 546(69파일) · 옮김 182 · 빈 spec 15 삭제
