@@ -481,6 +481,89 @@ test("CI(PR) Full 은 문서만 바뀌어도 늘 build · test:e2e (Full 은 줄
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
+// 작업 0499 1단계 — develop 대상 PR 은 build 만이 아니라 고른 spec 을 실제로 돌림
+//   [계약] checks.sh decide(): 대상 develop · selected → build + test:e2e 에 고른 spec 이름을 인자로
+//          연결표 밖 파일 · 고르기 실패 → build + 전체 test:e2e(spec 인자 없음) · none → e2e 건너뜀
+//          "build 만(SKIP_E2E=1)" 가지는 develop 분기에서 없어짐
+// ─────────────────────────────────────────────────────────────────────────────
+const DEVELOP_PR = { ...CI_PR, GITHUB_BASE_REF: "develop" };
+function withMap(sb) {
+  copyFileSync(pathJoin(REPO, ".agents", "e2e-map.json"), pathJoin(sb.root, ".agents", "e2e-map.json"));
+  return sb;
+}
+const e2eArgs = (r) => r.npm.slice(r.npm.indexOf("test:e2e") + 1).join(" ");
+
+test("0499 · checks.sh 에 develop 분기 'build 만'(SKIP_E2E=1) 이 없음", () => {
+  const sh = fsRead(pathJoin(REPO, ".agents", "checks.sh"), "utf8");
+  assert.doesNotMatch(sh, /SKIP_E2E=1/, "build 만 돌리는 가지가 남아 있음");
+  assert.doesNotMatch(sh, /대상이 main 이 아니라 build 만/);
+  assert.doesNotMatch(sh, /build 만 · e2e 없음/);
+});
+
+test("0499 · 대상 develop · 연결표 안 파일 → build + 고른 spec 만 실제로 돎 (넓은 화면 + 휴대폰)", () => {
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/back-to-top/a.tsx"] }));
+  try {
+    const r = sb.run({ ...DEVELOP_PR });
+    assert.equal(r.status, 0, r.out);
+    assert.deepEqual(r.npm.slice(0, 5), ["typecheck", "lint", "test", "build", "test:e2e"], JSON.stringify(r.npm));
+    const args = e2eArgs(r);
+    assert.match(args, /back-to-top\.spec\.ts/, `고른 spec 이 인자에 있어야 함: ${args}`);
+    assert.doesNotMatch(args, /home\.spec\.ts/, "연결표 밖 spec 이 섞이면 안 됨");
+    assert.doesNotMatch(r.out, /test:e2e 건너뜀/);
+    assert.match(args, /넓은 화면/, "넓은 화면 프로젝트");
+    assert.match(args, /휴대폰/, "휴대폰 프로젝트");
+  } finally {
+    sb.done();
+  }
+});
+
+test("0499 · 대상 develop · 연결표 밖 화면 파일 → 전체 e2e (spec 인자 없음)", () => {
+  const sb = withMap(sandbox({ changed: ["apps/web/src/bff/proxy.ts"] }));
+  try {
+    const r = sb.run({ ...DEVELOP_PR });
+    assert.equal(r.status, 0, r.out);
+    assert.deepEqual(r.npm.slice(0, 5), ["typecheck", "lint", "test", "build", "test:e2e"], JSON.stringify(r.npm));
+    assert.doesNotMatch(e2eArgs(r), /\.spec\.ts/, "전체이므로 spec 을 고르지 않음");
+  } finally {
+    sb.done();
+  }
+});
+
+test("0499 · 대상 develop · 고르기 실패 → 전체 e2e (build 만으로 넘어가지 않음)", () => {
+  const sb = sandbox({ changed: ["apps/web/src/features/back-to-top/a.tsx"] }); // 연결표를 안 넣어 고르기가 실패
+  try {
+    const r = sb.run({ ...DEVELOP_PR });
+    assert.equal(r.status, 0, r.out);
+    assert.ok(r.npm.includes("build") && r.npm.includes("test:e2e"), JSON.stringify(r.npm));
+    assert.doesNotMatch(e2eArgs(r), /\.spec\.ts/);
+    assert.match(r.out, /고르기 실패/);
+  } finally {
+    sb.done();
+  }
+});
+
+test("0499 · 대상 develop · 조용한 파일뿐이면 e2e 도 build 도 건너뜀 (none 은 그대로)", () => {
+  const sb = withMap(sandbox({ changed: ["docs/a.md", ".agents/orchestration/team.md"] }));
+  try {
+    const r = sb.run({ ...DEVELOP_PR });
+    assert.equal(r.status, 0, r.out);
+    assert.deepEqual(r.npm, ["typecheck", "lint", "test"]);
+  } finally {
+    sb.done();
+  }
+});
+
+test("0499 · 대상 develop · 고른 spec 이 실패하면 게이트도 실패", () => {
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/back-to-top/a.tsx"] }));
+  try {
+    const r = sb.run({ ...DEVELOP_PR, FUNC_FAIL: "1" });
+    assert.notEqual(r.status, 0, "고른 e2e 실패를 통과로 치면 안 됨");
+  } finally {
+    sb.done();
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
 // 작업 0244 — develop 흐름 · 대상 브랜치별 e2e 고르기
 //
 // [계약] e2e-select.mjs (builder 가 만듦 · 이름 · 반환 모양을 바꾸려면 이 테스트 머리부터 고친다)
@@ -581,10 +664,10 @@ test("고르기: 조용한 파일뿐이면 대상이 무엇이든 none (rigs 포
   }
 });
 
-test("고르기: 대상 develop 은 연결표 spec 만 · 넓은 화면만 (중복 없이 이름순) (작업 0244)", async () => {
+test("고르기: 대상 develop 은 연결표 spec 만 · 넓은 화면 + 휴대폰 (중복 없이 이름순) (작업 0244 · 0499)", async () => {
   const { selectE2e } = await import("./e2e-select.mjs");
   const r = selectE2e(["apps/web/src/features/home/components/a.tsx", "apps/web/src/features/home/lib/b.ts", "docs/x.md"], { target: "develop", map: FAKE_MAP });
-  assert.deepEqual(r, { mode: "selected", specs: ["home-bars.spec.ts", "home.spec.ts"], projects: [WIDE] });
+  assert.deepEqual(r, { mode: "selected", specs: ["home-bars.spec.ts", "home.spec.ts"], projects: [WIDE, PHONE] });
   assert.equal("warn" in r, false, "연결표 안이면 경고 없음");
   const two = selectE2e(["packages/ui/src/a.tsx", "apps/web/src/features/home/a.ts"], { target: "develop", map: FAKE_MAP });
   assert.deepEqual(two.specs, ["common-design.spec.ts", "home-bars.spec.ts", "home.spec.ts"]);
@@ -601,38 +684,35 @@ test("고르기: 파일마다 가장 긴 접두어가 이김 — 짧은 접두�
 test("고르기: spec 파일 자신이 바뀌면 그 spec 을 고름 · 지원 파일(helpers 등)은 연결표 밖 (작업 0244)", async () => {
   const { selectE2e } = await import("./e2e-select.mjs");
   const own = selectE2e(["apps/web/e2e/pages.spec.ts"], { target: "develop", map: FAKE_MAP });
-  assert.deepEqual(own, { mode: "selected", specs: ["pages.spec.ts"], projects: [WIDE] });
+  assert.deepEqual(own, { mode: "selected", specs: ["pages.spec.ts"], projects: [WIDE, PHONE] });
   const helper = selectE2e(["apps/web/e2e/helpers.ts"], { target: "develop", map: FAKE_MAP });
-  assert.equal(helper.mode, "smoke");
+  assert.equal(helper.mode, "full", "연결표 밖이면 전체 (작업 0499)");
 });
 
-test("고르기: 연결표 밖 화면 파일이 있으면 smoke + 경고 · 연결표로 고른 spec 은 함께 (작업 0244)", async () => {
+test("고르기: 연결표 밖 화면 파일이 있으면 전체 (smoke 로 줄이지 않음) · 두 프로젝트 (작업 0499)", async () => {
   const { selectE2e } = await import("./e2e-select.mjs");
   const out = selectE2e(["apps/web/src/features/newthing/a.tsx"], { target: "develop", map: FAKE_MAP });
-  assert.equal(out.mode, "smoke");
-  assert.deepEqual(out.specs, ["home.spec.ts", "prices-redesign.spec.ts"]);
-  assert.deepEqual(out.projects, [WIDE]);
-  assert.match(out.warn, /apps\/web\/src\/features\/newthing\/a\.tsx/, "경고에 연결표 밖 파일 이름");
+  assert.equal(out.mode, "full");
+  assert.deepEqual(out.specs, [], "전체 = specs 비어 있음");
+  assert.deepEqual(out.projects, [WIDE, PHONE]);
   const mixed = selectE2e(["apps/web/src/features/newthing/a.tsx", "apps/web/src/features/home/a.ts", "docs/a.md"], { target: "develop", map: FAKE_MAP });
-  assert.equal(mixed.mode, "smoke");
-  assert.deepEqual(mixed.specs, ["home-bars.spec.ts", "home.spec.ts", "prices-redesign.spec.ts"]);
-  assert.ok(!mixed.warn.includes("home/a.ts") && !mixed.warn.includes("docs/a.md"), "연결표 안 · 조용한 파일은 경고에 없음");
-  assert.equal(selectE2e([".github/workflows/checks.yml"], { target: "develop", map: FAKE_MAP }).mode, "smoke", "워크플로도 연결표 밖");
+  assert.equal(mixed.mode, "full", "연결표 안 파일이 섞여도 하나라도 밖이면 전체");
+  assert.equal(selectE2e([".github/workflows/checks.yml"], { target: "develop", map: FAKE_MAP }).mode, "full", "워크플로도 연결표 밖");
 });
 
 test("고르기: 접두어는 문자열 앞부분이라 비슷한 이름에 속지 않음 (작업 0244)", async () => {
   const { selectE2e } = await import("./e2e-select.mjs");
-  assert.equal(selectE2e(["apps/web/src/features/home-extra/a.tsx"], { target: "develop", map: FAKE_MAP }).mode, "smoke");
-  assert.equal(selectE2e(["xapps/web/src/features/home/a.tsx"], { target: "develop", map: FAKE_MAP }).mode, "smoke");
+  assert.equal(selectE2e(["apps/web/src/features/home-extra/a.tsx"], { target: "develop", map: FAKE_MAP }).mode, "full");
+  assert.equal(selectE2e(["xapps/web/src/features/home/a.tsx"], { target: "develop", map: FAKE_MAP }).mode, "full");
 });
 
-test("고르기: 진짜 연결표로 — 홈 · 타이밍 파일은 맞는 spec 만, 대상 develop 이면 휴대폰 없음 (작업 0244)", { skip: NO_WEB }, async () => {
+test("고르기: 진짜 연결표로 — 홈 · 타이밍 파일은 맞는 spec 만 · 넓은 화면 + 휴대폰 (작업 0244 · 0499)", { skip: NO_WEB }, async () => {
   const { selectE2e } = await import("./e2e-select.mjs");
   const map = REAL_MAP();
   const home = selectE2e(["apps/web/src/features/home/components/flap-board.tsx"], { target: "develop", map });
   assert.equal(home.mode, "selected");
   assert.ok(home.specs.includes("home.spec.ts"));
-  assert.deepEqual(home.projects, [WIDE]);
+  assert.deepEqual(home.projects, [WIDE, PHONE]);
   const flights = selectE2e(["apps/web/src/features/flights/graph/flights-graph.tsx"], { target: "develop", map });
   assert.ok(flights.specs.includes("flights-chart.spec.ts") && !flights.specs.includes("prices-route.spec.ts"));
   const ui = selectE2e(["packages/ui/src/components/text/a.tsx"], { target: "develop", map });
@@ -735,19 +815,16 @@ test("e2e 필요 판정: rigs/ 는 조용한 파일 — 폴더 경계까지 맞�
   assert.equal(e2eNeeded(["rigs/a.yaml", "apps/web/src/a.tsx"]), true, "화면 파일과 섞이면 true");
 });
 
-test("고르기: 연결표 안 기능 파일 + 연결표 밖 공용 파일이 같이 바뀌면 '고른 spec ∪ smoke' + 경고 — smoke 만이면 바꾼 기능 spec 이 빠짐 (작업 0244)", async () => {
+test("고르기: 연결표 안 기능 파일 + 연결표 밖 공용 파일이 같이 바뀌면 전체 (smoke 로 줄이지 않음) (작업 0244 · 0499)", async () => {
   const { selectE2e } = await import("./e2e-select.mjs");
   const files = ["apps/web/src/features/flights/graph/flights-graph.tsx", "apps/web/src/bff/proxy.ts"]; // 뒤 파일은 진짜 연결표에 없는 공용 파일
   const map = REAL_MAP();
   assert.ok(!Object.keys(map).some((p) => files[1].startsWith(p)), "시험 전제: 이 파일은 연결표 밖이어야 함 (연결표에 넣었다면 다른 연결표 밖 파일로 바꿀 것)");
   const r = selectE2e(files, { target: "develop", map });
-  assert.equal(r.mode, "smoke");
-  const flights = selectE2e([files[0]], { target: "develop", map }).specs;
-  for (const s of [...flights, ...map.smoke]) assert.ok(r.specs.includes(s), `${s} 가 합집합에 없음`);
-  assert.deepEqual(r.specs, [...new Set([...flights, ...map.smoke])].sort(), "합집합 · 중복 없이 · 이름순");
-  assert.deepEqual(r.projects, [WIDE]);
-  assert.match(r.warn, /apps\/web\/src\/bff\/proxy\.ts/);
-  assert.ok(!r.warn.includes("flights-graph"), "연결표 안 파일은 경고에 없음");
+  assert.equal(r.mode, "full");
+  assert.deepEqual(r.specs, []);
+  assert.deepEqual(r.projects, [WIDE, PHONE]);
+  assert.equal(r.warn, undefined, "smoke 경고는 더는 없음");
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
