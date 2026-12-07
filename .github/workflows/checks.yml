@@ -137,7 +137,8 @@ jobs:
           PLAN_MODE: ${{ needs.prep.outputs.mode }}
           PLAN_DESIGN: ${{ needs.prep.outputs.design }}
           PLAN_LONG: ${{ needs.prep.outputs.long }}
-          PLAN_SKIP_E2E: ${{ needs.prep.outputs.skip_e2e }}
+          # 전체 e2e(운영 사이트)는 e2e-shard · e2e-merge 가 돎 — 여기서는 build 까지만 (조각으로 나눈 e2e 를 한 번 더 돌지 않음)
+          PLAN_SKIP_E2E: ${{ (needs.prep.outputs.long == '1' && needs.prep.outputs.e2e_apps == 'web') && '1' || needs.prep.outputs.skip_e2e }}
           PLAN_E2E_APPS: ${{ needs.prep.outputs.e2e_apps }}
           PLAN_STORY: ${{ needs.prep.outputs.story }}
           PLAN_LAYERS: ${{ needs.prep.outputs.layers }}
@@ -170,9 +171,68 @@ jobs:
           PLAN_LAYERS: ${{ needs.prep.outputs.layers }}
           PLAN_SPEC_OK: ${{ needs.prep.outputs.spec_ok }}
           PLAN_PRE_OK: ${{ needs.prep.outputs.pre_ok }}
+  # 전체 e2e(main 대상 · main 푸시) 는 4조각으로 나눠 동시에 돌리고 합쳐서 판정 (작업 0499 8단계) · develop PR 의 고른 spec 은 나누지 않음(build-e2e 가 그대로)
+  e2e-shard:
+    needs: prep
+    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && needs.prep.outputs.pre_ok == '1' && needs.prep.outputs.long == '1' && needs.prep.outputs.e2e_apps == 'web' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      E2E_APPS: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: build
+        run: npm run -s build
+      - name: 전체 e2e 조각 (운영 사이트 · 넓은 화면 + 휴대폰)
+        run: npm run -s test:e2e -- -- --shard=${{ matrix.shard }}/4 --reporter=blob
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blob-report-${{ matrix.shard }}
+          path: apps/web/blob-report
+          retention-days: 3
+          if-no-files-found: error
+  e2e-merge:
+    needs: [prep, e2e-shard]
+    if: ${{ always() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && needs.prep.outputs.pre_ok == '1' && needs.prep.outputs.long == '1' && needs.prep.outputs.e2e_apps == 'web' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: blob-report-*
+          path: shards
+      - name: 조각 확인 (빠지거나 비면 실패)
+        run: node .agents/scripts/shards-check.mjs shards 4
+      - name: 조각 합치기
+        run: |
+          mkdir -p all-blobs
+          cp shards/*/*.zip all-blobs/
+          cd apps/web && PLAYWRIGHT_JSON_OUTPUT_NAME=../../merged.json npx playwright merge-reports --reporter=json ../../all-blobs
+      - name: 합친 결과 확인
+        run: node .agents/scripts/shards-check.mjs shards 4 merged.json
+      - name: 조각 작업 결과 확인
+        env:
+          SHARDS_RESULT: ${{ needs.e2e-shard.result }}
+        run: '[ "$SHARDS_RESULT" = "success" ]'
+      - name: 흔들림 판정
+        run: node .agents/scripts/flaky.mjs merged.json
   # 모두 모음 — 하나라도 실패 · 취소면 실패 · 일부러 건너뛴 작업은 통과
   gate:
-    needs: [prep, typecheck, lint, harness, test, build-e2e, storybook]
+    needs: [prep, typecheck, lint, harness, test, build-e2e, e2e-shard, e2e-merge, storybook]
     if: ${{ always() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') }}
     runs-on: ubuntu-latest
     steps:
