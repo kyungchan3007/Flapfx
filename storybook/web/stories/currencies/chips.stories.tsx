@@ -7,6 +7,7 @@ import { codes } from "../_fixtures/currencies";
 import { CurrencyPage, onPath } from "./page";
 
 const SAVED = codes.slice(0, 5);
+const errors: string[] = [];
 const meta = {
   title: "운영/currencies/칩 · 더보기",
   parameters: { layout: "fullscreen" },
@@ -85,7 +86,20 @@ export const SheetOpen: Story = {
 export const Box: Story = {
   name: "넓은 화면 · 상자 가로 넘침 없음",
   globals: at(1280),
-  beforeEach: onPath("/currencies/GBP", ["GBP", "SGD", "AUD", "MYR", "CNH", "JPY", "USD"]),
+  beforeEach: () => {
+    // 그리기부터 상자를 여는 동안의 콘솔 오류를 모음
+    errors.length = 0;
+    const original = console.error;
+    console.error = (...args: unknown[]) => {
+      errors.push(args.map(String).join(" "));
+      original(...args);
+    };
+    const reset = onPath("/currencies/GBP", ["GBP", "SGD", "AUD", "MYR", "CNH", "JPY", "USD"])();
+    return () => {
+      console.error = original;
+      reset();
+    };
+  },
   render: () => <CurrencyPage code="GBP" />,
   play: async () => {
     await ready();
@@ -94,5 +108,6 @@ export const Box: Story = {
     await waitFor(() => expect(byId(doc(), "chip-box")).toBeVisible());
     await expect(overflowX()).toBeLessThanOrEqual(1);
     await expect(rect(byId(doc(), "chip-box")).right).toBeLessThanOrEqual(window.innerWidth + 1);
+    await expect(errors).toEqual([]);
   },
 };
