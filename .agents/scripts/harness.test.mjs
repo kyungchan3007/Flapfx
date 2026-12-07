@@ -1578,7 +1578,7 @@ const inSandbox = (changed, fn) => {
     sb.done();
   }
 };
-const planOf = (out) => Object.fromEntries([...out.matchAll(/^(mode|design|long|skip_e2e|e2e_apps|e2e_args|story|layers|spec_ok|pre_ok)=(.*)$/gm)].map((m) => [m[1], m[2]]));
+const planOf = (out) => Object.fromEntries([...out.matchAll(/^(mode|design|long|skip_e2e|e2e_apps|e2e_args|story|layers|spec_ok|pre_ok|code)=(.*)$/gm)].map((m) => [m[1], m[2]]));
 const SRC = ["apps/web/src/a.tsx"];
 const PRE = ["spec-check", "protected"];
 
@@ -1591,7 +1591,7 @@ test("0487 인자 없음: 작업 기록 → 보호 파일 → typecheck · lint 
   });
 });
 
-test("0487 --plan: 작업 기록 · 보호 파일만 검사하고 값 열 개를 출력 (0500 에 e2e_args 추가) · GITHUB_OUTPUT 에도 · 프로젝트 검사 없음", () => {
+test("0487 --plan: 작업 기록 · 보호 파일만 검사하고 값 열한 개를 출력 (0500 에 e2e_args · 0504 에 code 추가) · GITHUB_OUTPUT 에도 · 프로젝트 검사 없음", () => {
   inSandbox(SRC, (sb) => {
     const dir = mkdtempSync(pathJoin(tmpdir(), "hav-out-"));
     try {
@@ -1601,7 +1601,7 @@ test("0487 --plan: 작업 기록 · 보호 파일만 검사하고 값 열 개를
       assert.equal(r.status, 0, r.out);
       assert.deepEqual(r.calls, PRE);
       const v = planOf(r.out);
-      assert.deepEqual(Object.keys(v), ["mode", "design", "long", "skip_e2e", "e2e_apps", "e2e_args", "story", "layers", "spec_ok", "pre_ok"]);
+      assert.deepEqual(Object.keys(v), ["mode", "design", "long", "skip_e2e", "e2e_apps", "e2e_args", "story", "layers", "spec_ok", "pre_ok", "code"]);
       assert.deepEqual([v.mode, v.design, v.long, v.skip_e2e, v.story, v.spec_ok, v.pre_ok], ["quick", "0", "1", "0", "0", "1", "1"], "develop 도 e2e 를 돎(연결표 없는 모래판은 고르기 실패 → 전체 · 0499)");
       assert.deepEqual(planOf(fsRead(file, "utf8")), v);
       assert.doesNotMatch(r.out, /완료라고 말해도 됨/);
@@ -1858,4 +1858,100 @@ test("0500 checks.yml: prep 이 e2e_args 를 내보내고 build-e2e 가 PLAN_E2E
   assert.match(yml, /e2e_args:\s*\$\{\{\s*steps\.plan\.outputs\.e2e_args\s*\}\}/, "prep outputs 에 e2e_args");
   const job = yml.slice(yml.indexOf("  build-e2e:"), yml.indexOf("  storybook:"));
   assert.match(job, /PLAN_E2E_ARGS:\s*\$\{\{\s*needs\.prep\.outputs\.e2e_args\s*\}\}/, "build-e2e env 에 PLAN_E2E_ARGS");
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 작업 0504 — 문서 · 설정만 바뀐 PR 은 하네스만 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
+//   [계약] code-needed.mjs — codeNeeded(files, base): base 는 대상 브랜치 이름 · false 는 develop 대상이고
+//          바뀐 파일이 1개 이상 · 모두 조용한 경로 · apps/api/data/ · storybook/ 가 없을 때만
+//          --plan 은 code=0|1 을 냄 (판정하지 못하면 1) · checks.yml 은 code 가 0 일 때만 typecheck · lint · test 를 건너뜀
+// ─────────────────────────────────────────────────────────────────────────────
+const ROOT_CONFIGS = [".gitignore", ".gitattributes", ".editorconfig"];
+const QUIET_ONLY = [".agents/scripts/a.mjs", "docs/a.md", "rigs/hav/x.yaml", ".claude/settings.json", "README.md", ".tmp/a.json", ...ROOT_CONFIGS];
+
+test("0504 R1 맨 앞의 .gitignore · .gitattributes · .editorconfig 는 조용한 경로 — e2e 도 none", async () => {
+  const { isQuietPath } = await import("./quiet-paths.mjs");
+  const { e2eNeeded } = await import("./e2e-needed.mjs");
+  const { selectE2e } = await import("./e2e-select.mjs");
+  for (const f of ROOT_CONFIGS) assert.equal(isQuietPath(f), true, f);
+  assert.equal(e2eNeeded(ROOT_CONFIGS), false);
+  assert.deepEqual(selectE2e(ROOT_CONFIGS, { target: "develop", map: FAKE_MAP }), { mode: "none", specs: [], projects: [] });
+});
+
+test("0504 R1 이름이 정확히 같고 맨 앞일 때만 — 비슷한 이름 · 하위 폴더는 조용하지 않음", async () => {
+  const { isQuietPath } = await import("./quiet-paths.mjs");
+  for (const f of ["apps/web/.gitignore", "packages/ui/.editorconfig", ".gitignorex", ".gitignore.bak", ".gitattributes/a.ts", "x.editorconfig", ".gitmodules"]) assert.equal(isQuietPath(f), false, f);
+});
+
+test("0504 R2 develop 대상에서 모두 조용한 파일이면 code 불필요 · 하나라도 섞이면 필요 · 빈 목록(판정 불가)은 필요", async () => {
+  const { codeNeeded } = await import("./code-needed.mjs");
+  assert.equal(codeNeeded(QUIET_ONLY, "develop"), false);
+  for (const f of QUIET_ONLY) assert.equal(codeNeeded([f], "develop"), false, f);
+  for (const f of ["apps/web/src/a.tsx", "package.json", "package-lock.json", ".github/workflows/checks.yml", "apps/web/.gitignore"]) {
+    assert.equal(codeNeeded(["docs/a.md", f], "develop"), true, f);
+  }
+  assert.equal(codeNeeded([], "develop"), true);
+});
+
+test("0504 R3 apps/api/data/ · storybook/ 가 섞이면 문서뿐이어도 code 필요", async () => {
+  const { codeNeeded } = await import("./code-needed.mjs");
+  for (const f of ["apps/api/data/x.json", "apps/api/data/README.md", "storybook/a.stories.tsx", "storybook/README.md"]) {
+    assert.equal(codeNeeded([f], "develop"), true, f);
+    assert.equal(codeNeeded(["docs/a.md", f], "develop"), true, `섞임: ${f}`);
+  }
+});
+
+test("0504 R4 main 대상 · 대상 없음은 문서뿐이어도 code 필요", async () => {
+  const { codeNeeded } = await import("./code-needed.mjs");
+  for (const base of ["main", "", undefined]) assert.equal(codeNeeded(["docs/a.md"], base), true, String(base));
+});
+
+const codeOf = (changed, env) =>
+  inSandbox(changed, (sb) => {
+    const r = sb.run(env, ["--plan"]);
+    assert.equal(r.status, 0, r.out);
+    return planOf(r.out).code;
+  });
+const DOCS = ["docs/a.md", ".gitignore"];
+
+test("0504 R2 · R3 --plan: develop 대상 PR 은 조용한 파일뿐이면 code=0 · 코드 · 자료 · 스토리북이 섞이면 1", () => {
+  assert.equal(codeOf(DOCS, DEVELOP_PR), "0");
+  for (const f of ["apps/web/src/a.tsx", "apps/api/data/x.json", "storybook/a.stories.tsx", ".github/workflows/x.yml"]) assert.equal(codeOf([...DOCS, f], DEVELOP_PR), "1", f);
+});
+
+test("0504 R4 --plan: main 대상 PR · push · 로컬은 문서뿐이어도 code=1", () => {
+  for (const env of [{ ...CI_PR, GITHUB_BASE_REF: "main" }, { CI: "true", GITHUB_EVENT_NAME: "push", GITHUB_REF: "refs/heads/main" }, {}]) {
+    assert.equal(codeOf(DOCS, env), "1", JSON.stringify(env));
+  }
+});
+
+test("0504 --plan: 판정 스크립트가 실패하면 code=1 (건너뛰지 않음)", () => {
+  inSandbox(DOCS, (sb) => {
+    writeFileSync(pathJoin(sb.root, ".agents", "scripts", "code-needed.mjs"), 'throw new Error("판정 실패");\n');
+    const r = sb.run(DEVELOP_PR, ["--plan"]);
+    assert.equal(planOf(r.out).code, "1", r.out);
+  });
+});
+
+// checks.yml 의 작업 하나 (두 칸 들여 쓴 이름부터 다음 작업 앞까지)
+const jobOf = (name) => {
+  const m = new RegExp(`^  ${name}:\\n((?:(?:    .*)?\\n|  #.*\\n)*)`, "m").exec(WF("checks.yml"));
+  assert.ok(m, `checks.yml 에 ${name} 작업이 있어야 함`);
+  return m[1];
+};
+const ifOf = (name) => /^    if: (.*)$/m.exec(jobOf(name))?.[1] ?? "";
+
+test("0504 R2 checks.yml: prep 가 code 를 내고 typecheck · lint · test 는 code 가 0 일 때만 건너뜀 · prep 가 실패해도 돎", () => {
+  assert.match(jobOf("prep"), /^      code: \$\{\{ steps\.plan\.outputs\.code \}\}$/m);
+  for (const job of ["typecheck", "lint", "test"]) {
+    assert.match(jobOf(job), /^    needs: prep$/m, job);
+    assert.ok(ifOf(job).includes("needs.prep.outputs.code != '0'"), `${job}: ${ifOf(job)}`);
+    assert.ok(ifOf(job).includes("!cancelled()"), `${job}: ${ifOf(job)}`);
+  }
+});
+
+test("0504 R2 · R5 checks.yml: harness 는 code 와 상관없이 늘 돌고 gate 는 그대로 모든 작업을 모음", () => {
+  assert.ok(ifOf("harness"), "harness 의 if 를 읽어야 함");
+  assert.doesNotMatch(jobOf("harness"), /outputs\.code|needs:/);
+  assert.match(jobOf("gate"), /needs: \[prep, typecheck, lint, harness, test, /);
 });
