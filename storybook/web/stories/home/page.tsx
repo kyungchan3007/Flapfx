@@ -19,13 +19,13 @@ export const HomePage = () => (
   />
 );
 
-const NOW = Date.parse("2026-12-08T03:00:00Z");
+const IN_PERIOD = Date.parse("2026-12-10T03:00:00Z");
+const AFTER = Date.parse("2027-01-05T03:00:00Z");
 
-/** 이 파일들의 스토리는 12-31 이 지나도 같은 첫 면을 봄 */
-export const onHome = () => {
+const fix = (now: number, hero: "sea" | "default") => () => {
   const real = Date.now;
-  Date.now = () => NOW;
-  document.documentElement.setAttribute("data-hero", "sea");
+  Date.now = () => now;
+  document.documentElement.setAttribute("data-hero", hero);
   localStorage.clear();
   sessionStorage.clear();
   window.scrollTo(0, 0);
@@ -39,3 +39,7 @@ export const onHome = () => {
     window.scrollTo(0, 0);
   };
 };
+/** 12월 동남아 기간의 홈 — 12-31 이 지나도 같은 첫 면 */
+export const onHome = fix(IN_PERIOD, "sea");
+/** 기간이 끝난 뒤의 홈 — 기본 hero(탑승권 · 칩) 한 장 */
+export const onDefaultHero = fix(AFTER, "default");
