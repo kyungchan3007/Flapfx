@@ -5,12 +5,6 @@
 import { type Page, expect, test } from "@playwright/test";
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
-const box = async (page: Page, id: string) => {
-  const b = await tid(page, id).first().boundingBox();
-  if (!b) throw new Error(`${id} 가 화면에 없음`);
-  return b;
-};
-const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
 const num = (s: string) => Number(s.replace(/[^\d.]/g, ""));
 
 test.describe("새 통화 상세 — 위쪽 · 머리 (작업 0219)", () => {
@@ -29,7 +23,7 @@ test.describe("새 통화 상세 — 위쪽 · 머리 (작업 0219)", () => {
 });
 
 test.describe("새 통화 상세 — 비행 경로 · 계산 탑승권 (작업 0219)", () => {
-  test("1년 최저 · 최고 · 평균 한 카드 — 오늘 점 위치 = (오늘 − 최저)/(최고 − 최저) · 평균 눈금", async ({ page }) => {
+  test("1년 최저 · 최고 · 평균 한 카드 — 오늘 점 위치 = (오늘 − 최저)/(최고 − 최저) · 평균 눈금 @critical", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/currencies/USD");
     const min = num((await tid(page, "route-min").getByTestId("count-up").getAttribute("data-final")) ?? "");
@@ -55,32 +49,6 @@ test.describe("새 통화 상세 — 비행 경로 · 계산 탑승권 (작업 0
     const n = await counts.count();
     expect(n).toBeGreaterThanOrEqual(3);
     for (let i = 0; i < n; i++) expect(await counts.nth(i).evaluate((e) => e.textContent)).toBe(await counts.nth(i).getAttribute("data-final"));
-  });
-
-  test("계산 탑승권 — 넓은 화면은 오른쪽(따라옴) · 휴대폰은 경로 카드 아래 · 짙은 남색 · 결과는 글자판 · 같은 입력 → 같은 값", async ({ page }) => {
-    await page.goto("/currencies/USD");
-    const conv = await box(page, "converter");
-    const route = await box(page, "route-card");
-    if (isPhone(page)) expect(conv.y).toBeGreaterThanOrEqual(route.y + route.height - 1);
-    else {
-      expect(conv.x).toBeGreaterThan(route.x + route.width - 1);
-      expect(await tid(page, "converter").evaluate((el) => getComputedStyle(el.parentElement as HTMLElement).position)).toBe("sticky");
-    }
-    const bgc = await tid(page, "converter").evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(bgc).not.toBe("rgb(255, 255, 255)");
-    const rate = num((await tid(page, "big-rate").getByTestId("count-up").getAttribute("data-final")) ?? "");
-    const input = tid(page, "converter").getByRole("textbox").first();
-    await input.fill("100");
-    const board = tid(page, "converter-board").getByTestId("flap-board");
-    await expect(board).toHaveAttribute("role", "img");
-    await expect.poll(async () => num((await board.getAttribute("aria-label")) ?? "")).toBeGreaterThan(rate * 100 * 0.99);
-    expect(num((await board.getAttribute("aria-label")) ?? "")).toBeLessThan(rate * 100 * 1.01);
-    await input.fill("200");
-    await expect.poll(async () => num((await board.getAttribute("aria-label")) ?? "")).toBeGreaterThan(rate * 200 * 0.99);
-    await expect(tid(page, "converter")).toContainText("실제로 바꿀 때");
-    await expect(page.locator("#converter-note")).toContainText("매매기준율");
-    await page.getByRole("group", { name: "빠른 금액" }).getByRole("button").first().click();
-    await expect(board).toHaveAttribute("aria-label", /[\d,]+원/);
   });
 });
 

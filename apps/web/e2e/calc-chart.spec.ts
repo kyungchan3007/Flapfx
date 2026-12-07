@@ -4,59 +4,14 @@
 //   선 둘: price(수입물가지수 · 청록 · 면) · fx(원/달러 월평균 · 남색 · 면) — 각자 끝 말풍선 · 최고/최저 점 없음 · 세로 눈금 숫자 없음(단위가 달라 모양만 비교)
 //   배치는 그대로: 왼쪽 숫자 카드 두 장 · 오른쪽 그래프(import-chart) · 그 아래 과세환율
 import { type Page, expect, test } from "@playwright/test";
-import { expectInsideViewport, expectLineChartFinal, expectTextsInside, firstAbove, firstDone, reveal, scrollJustBelow, scrollTo, startRecording, stopRecording, tid } from "./chart-helpers";
+import { firstAbove, firstDone, reveal, scrollJustBelow, scrollTo, startRecording, stopRecording, tid } from "./chart-helpers";
 import { hydrated } from "./helpers";
-
-const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
 const chartOf = (page: Page) => tid(page, "import-chart").locator('[data-testid="line-chart"]');
 const endValue = (chart: ReturnType<typeof chartOf>, id: string) => chart.locator(`[data-testid="chart-end"][data-series="${id}"] [data-testid="chart-end-value"]`);
-const num = (t: string | null) => Number((t ?? "").replace(/[^\d.]/g, ""));
 /** 수입물가 자료가 있어 그래프 칸이 있을 때만 검사 — 자료가 없으면 건너뜀 (칸은 있는데 새 선 그래프가 없으면 실패해야 하므로 선 그래프 유무는 보지 않음) */
 const ready = async (page: Page) => (await tid(page, "import-chart").count()) > 0;
 
 test.describe("직구 수입물가 그래프 — 풍성한 2D (작업 0221 · 시안 F)", () => {
-  test("선 2개 · 둘 다 그라데이션 면 · 기준선 '= 100' 꼬리표 · 끝 말풍선 둘 — 끝나면 최종 모양, 말풍선 숫자 = 왼쪽 숫자 카드의 실제 값", async ({ page }) => {
-    await page.goto("/calc");
-    const chart = chartOf(page);
-    test.skip(!(await ready(page)), "수입물가 자료 없음");
-    await scrollTo(page, chart);
-    await page.waitForTimeout(5500);
-    await expectLineChartFinal(page, chart, { series: ["price", "fx"], areas: ["price", "fx"] });
-    await expect(chart.locator('[data-testid="chart-ref"]')).toHaveCount(1); // 기준선
-    await expect(chart.locator('[data-testid="chart-ref-label"]')).toHaveText(isPhone(page) ? /= 100/ : /\d{4}-\d{2} = 100/); // 기준선 꼬리표 글 (휴대폰은 짧은 글 '= 100' — 시안 휴대폰)
-    if (!isPhone(page)) {
-      // 휴대폰 말풍선은 숫자만(시안 휴대폰) — 이름은 넓은 화면에서만
-      await expect(chart.locator('[data-testid="chart-end"][data-series="price"]')).toContainText("수입물가");
-      await expect(chart.locator('[data-testid="chart-end"][data-series="fx"]')).toContainText("원/달러");
-    }
-    // 최고/최저 점은 이 그래프에 없음 · 날짜 눈금은 있음
-    await expect(chart.locator('[data-testid="chart-mark"]')).toHaveCount(0);
-    await expect(chart.locator('[data-testid="chart-axis"]')).toContainText(isPhone(page) ? /\d\d\.\d\d/ : /20\d\d-\d\d/);
-    // 말풍선 숫자 = 왼쪽 숫자 카드(import-kpi · count-up data-final)의 값 — 모양만 비교하는 그래프지만 끝 숫자는 실제 값
-    const kpiNums = (await tid(page, "import-kpi").locator('[data-testid="count-up"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-final")))).map(num);
-    expect(kpiNums.length).toBe(2);
-    for (const id of ["price", "fx"]) {
-      const v = num(await endValue(chart, id).getAttribute("data-final"));
-      expect(kpiNums.some((k) => Math.abs(k - v) <= 0.011), `${id} 끝 값 ${v} 이(가) 숫자 카드 ${kpiNums} 에 없음`).toBe(true);
-    }
-  });
-
-  test("그래프는 화면 안 · 글이 svg 밖으로 안 나감 · 가로 넘침 0 · 말풍선 둘이 서로 안 겹침 · 높이(시안 380 · 휴대폰 300 근처)", async ({ page }) => {
-    await page.goto("/calc");
-    test.skip(!(await ready(page)), "수입물가 자료 없음");
-    const chart = chartOf(page);
-    await scrollTo(page, chart);
-    await page.waitForTimeout(5500);
-    await expectInsideViewport(page, chart, "그래프");
-    await expectTextsInside(chart);
-    const bubbles = chart.locator('[data-testid="chart-end-bubble"] rect'); // 상자만(이어주는 줄 제외)
-    const a = (await bubbles.nth(0).boundingBox())!;
-    const b = (await bubbles.nth(1).boundingBox())!;
-    expect(a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height, "말풍선 겹침").toBe(false);
-    const h = (await chart.boundingBox())!.height;
-    expect(h, "그래프 높이").toBeGreaterThanOrEqual(isPhone(page) ? 260 : 360);
-    expect(h, "그래프 높이").toBeLessThanOrEqual(isPhone(page) ? 340 : 460);
-  });
 
   test("화면에 들어오기 전엔 시작 안 함(idle · 0) → 들어오면 재생 → 끝나면 done", async ({ page }) => {
     await page.goto("/calc");

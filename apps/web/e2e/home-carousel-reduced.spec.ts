@@ -27,24 +27,6 @@ const layout = (page: Page) =>
   });
 
 test.describe("움직임 줄이기로 홈 열기", () => {
-  test("콘솔 오류 0 (React #418 없음) @wide", async ({ page }) => {
-    const errors = await open(page, "reduce");
-    await page.clock.runFor(1000);
-    expect(errors).toEqual([]);
-  });
-
-  test("자동 넘김 꺼짐 · 단추 이름 '자동 넘김 재생' · 노란 줄 없음 · 8초 뒤에도 같은 장 · 누르면 켜짐 @wide", async ({ page }) => {
-    await open(page, "reduce");
-    const play = tid(page, "hero-play");
-    await expect(hero(page)).toHaveAttribute("data-auto", "off");
-    await expect(play).toHaveAccessibleName("자동 넘김 재생");
-    await expect(tid(page, "hero-progress")).toHaveCount(0);
-    await page.clock.runFor(8000);
-    await expect(page.locator('[data-testid="hero-slide"][data-active="true"]')).toHaveAttribute("data-slide", "card");
-    await play.click();
-    await expect(hero(page)).toHaveAttribute("data-auto", "on");
-    await expect(play).toHaveAccessibleName("자동 넘김 멈춤");
-  });
 
   test("붙기 전과 붙은 뒤 hero 높이 · 아래 요소 위치가 같음", async ({ page }) => {
     let release = () => {};

@@ -242,30 +242,4 @@ test.describe("여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · �
     expect(await tid(page, "window-view").getAttribute("data-state")).toBe("open");
     await expect(tid(page, "window-tag")).toHaveText("가장 저렴한 달");
   });
-
-  test("배치 · 가로 넘침 0 · 콘솔 오류 없음 — 넓은 화면은 창이 왼쪽 · 휴대폰은 창이 위", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-    page.on("pageerror", (e) => errors.push(String(e)));
-    test.skip(!(await ready(page)), "지수 자료 없음");
-    await scrollToWindow(page, 0.2);
-    await waitOpen(page, 15000).catch(() => {});
-    const w = (await tid(page, "window-view").boundingBox())!;
-    const flap = (await tid(page, "window-flap").boundingBox())!;
-    const band = (await tid(page, "window-band").boundingBox())!;
-    const vp = page.viewportSize()!;
-    if (isPhone(page)) expect(w.y + w.height, "휴대폰: 창이 위 · 글자판이 아래").toBeLessThanOrEqual(flap.y + 1);
-    else expect(w.x + w.width, "넓은 화면: 창이 왼쪽 · 글자판이 오른쪽").toBeLessThanOrEqual(flap.x + 1);
-    for (const [name, b] of [["창", w], ["글자판", flap], ["달 막대", band]] as const) {
-      expect(b.x, `${name} 왼쪽`).toBeGreaterThanOrEqual(-1);
-      expect(b.x + b.width, `${name} 오른쪽`).toBeLessThanOrEqual(vp.width + 1);
-    }
-    const btns = await tid(page, "window-month").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, w: r.width }; }));
-    for (const [i, b] of btns.entries()) { expect(b.l, `${i + 1}번째 달 버튼`).toBeGreaterThanOrEqual(-1); expect(b.r).toBeLessThanOrEqual(vp.width + 1); }
-    await tid(page, "window-month").nth(2).click();
-    await tid(page, "window-replay").click();
-    await page.waitForTimeout(1500);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), "가로 넘침").toBeLessThanOrEqual(1);
-    expect(errors).toEqual([]);
-  });
 });

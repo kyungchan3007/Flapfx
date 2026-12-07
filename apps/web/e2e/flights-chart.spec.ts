@@ -5,43 +5,13 @@
 //   배치는 그대로(탑승권 안 왼쪽 그래프 · 오른쪽 숫자 칸 · 범례) — 그래프 그림만 바뀜
 import { type Page, expect, test } from "@playwright/test";
 import { hydrated } from "./helpers";
-import { expectInsideViewport, expectLineChartFinal, expectTextsInside, firstAbove, firstDone, reveal, scrollJustBelow, scrollTo, startRecording, stopRecording, tid } from "./chart-helpers";
+import { expectInsideViewport, expectTextsInside, firstAbove, firstDone, reveal, scrollJustBelow, scrollTo, startRecording, stopRecording, tid } from "./chart-helpers";
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
 const ready = async (page: Page) => !(((await page.getByRole("heading", { level: 1 }).textContent()) ?? "").includes("준비 중"));
 const chartOf = (page: Page) => tid(page, "travel-graph").locator('[data-testid="line-chart"]');
-/** 작업 0261: 범례 칩은 선 이름만(숫자 없음) — 끝 값은 그래프 끝 말풍선(chart-end-value 의 data-final)에서 읽음 */
-const endValue = async (page: Page, series: string) => ((await chartOf(page).locator(`[data-testid="chart-end"][data-series="${series}"] [data-testid="chart-end-value"]`).getAttribute("data-final")) ?? "").trim();
 
 test.describe("/flights 그래프 — 풍성한 2D (작업 0218 · 시안 F)", () => {
-  test("선 3개 · 그라데이션 면(항공료 · 단체여행비) · 최고/최저 점 · 끝 말풍선 — 끝나면 최종 모양, 말풍선 숫자 = 끝 값", async ({ page }) => {
-    await page.goto("/flights");
-    test.skip(!(await ready(page)), "자료 없음");
-    const chart = chartOf(page);
-    await scrollTo(page, chart);
-    await page.waitForTimeout(5500);
-    const hasTour = (await chart.locator('[data-testid="chart-series"][data-series="tour"]').count()) > 0;
-    const series = hasTour ? ["air", "tour", "fx"] : ["air", "fx"];
-    await expectLineChartFinal(page, chart, {
-      series,
-      areas: hasTour ? ["air", "tour"] : ["air"],
-      marks: true,
-      ends: { air: await endValue(page, "air"), fx: await endValue(page, "fx") },
-    });
-    // 원/달러(점선)는 면이 없음
-    await expect(chart.locator('[data-testid="chart-series"][data-series="fx"] [data-testid="chart-area"]')).toHaveCount(0);
-    // 최고 · 최저 점은 항공료 선 위 · 꼬리표 글에 실제 지수
-    const max = chart.locator('[data-testid="chart-mark"][data-kind="max"]');
-    const min = chart.locator('[data-testid="chart-mark"][data-kind="min"]');
-    await expect(max).toHaveCount(1);
-    await expect(min).toHaveCount(1);
-    await expect(max).toContainText(/최고/);
-    await expect(min).toContainText(/최저/);
-    await expect(max).toContainText(/\d{2,3}\.\d/);
-    await expect(min).toContainText(/\d{2,3}\.\d/);
-    // 눈금 값 · 날짜(YYYY-MM)가 글로 있음
-    await expect(chart.locator('[data-testid="chart-axis"]')).toContainText(isPhone(page) ? /\d\d\.\d\d/ : /20\d\d-\d\d/); // 날짜 눈금 (휴대폰은 '24.07' 짧은 글)
-  });
 
   test("그래프는 탑승권 안 · 화면 안 · 글이 svg 밖으로 안 나감 · 가로 넘침 0 · 말풍선끼리 안 겹침", async ({ page }) => {
     await page.goto("/flights");

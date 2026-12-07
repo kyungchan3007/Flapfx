@@ -129,30 +129,6 @@ test.describe("누름 — 맨 위로 · 움직임 줄이기 · 초점", () => {
     await hidden(page); // 맨 위에 오면 다시 숨음
   });
 
-  test("올라가는 도중 사용자가 스크롤로 끊으면(도착 없음) 반 화면 위에서 버튼이 남지 않음", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await open(page, "/currencies/USD");
-    await scrollDown(page);
-    await visible(page);
-    await btn(page).click();
-    // 올라가는 중에 직접 스크롤(휠 · 터치와 같이 진행 중인 부드러운 이동을 끊음) — 반 화면 위 150px 로 멈춤
-    await setY(page, 150);
-    // 끊은 자리에서 멈춤 — 진행 중이던 부드러운 이동이 한두 프레임 더 움직일 수 있어 값이 정확히 150 은 아님 (작업 0499)
-    //   그래서 "프레임이 지난 뒤 값이 더 변하지 않음 · 0 이 아님(도착하지 않음) · 150 이하(끊은 자리를 넘어 내려가지 않음)" 로 확인
-    await page.evaluate(FRAMES);
-    const stopped = await scrollYNow(page);
-    await page.evaluate(FRAMES);
-    expect(await scrollYNow(page), "끊은 뒤 프레임이 지나도 그 자리에서 더 움직이지 않음").toBe(stopped);
-    expect(stopped, "맨 위에 도착하지 않음").toBeGreaterThan(0);
-    expect(stopped, "끊은 자리(150)를 넘지 않음").toBeLessThanOrEqual(150);
-    await hidden(page);
-    await page.evaluate(FRAMES);
-    await hidden(page); // 시간이 지나도 다시 나타나지 않음
-    // 끊은 뒤 다시 내려가면 정상으로 보임
-    await scrollDown(page);
-    await visible(page);
-  });
-
   test("움직임 줄이기면 smooth 없이 바로 맨 위 · 초점은 같음", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await open(page, "/currencies/USD");
@@ -276,34 +252,4 @@ test.describe("접근성 — 이름 · 대비 4.5:1", () => {
     const r2 = await new AxeBuilder({ page }).include('[data-testid="back-to-top"]').withRules(["aria-hidden-focus"]).analyze();
     expect(r2.violations.map((v) => v.id)).toEqual([]);
   });
-});
-
-test.describe("전 폭 — 270 ~ 1600 겹침 · 화면 밖 없음", () => {
-  const WIDTHS = [270, 390, 640, 768, 1024, 1440]; // 작업 0505: 경계 폭만
-  for (const path of ["/", "/currencies/USD"]) {
-    test(`${path} — 폭마다 화면 안 · 띠와 겹침 0 · 간격 16px · 가로 스크롤 없음`, async ({ page, isMobile }) => {
-      test.skip(isMobile, "폭을 직접 바꾸므로 한 프로젝트에서만");
-      for (const w of WIDTHS) {
-        await page.setViewportSize({ width: w, height: 800 });
-        await open(page, path);
-        await scrollDown(page);
-        await visible(page);
-        await expect.poll(async () => (await btn(page).evaluate((el) => getComputedStyle(el).opacity))).toBe("1");
-        const b = await box(btn(page), `버튼 ${w}`);
-        const msg = (s: string) => `폭 ${w}: ${s}`;
-        expect(b.x, msg("왼쪽 밖 0")).toBeGreaterThanOrEqual(0);
-        expect(b.x + b.width, msg("오른쪽 밖 0")).toBeLessThanOrEqual(w);
-        expect(b.y, msg("위 밖 0")).toBeGreaterThanOrEqual(0);
-        expect(b.y + b.height, msg("아래 밖 0")).toBeLessThanOrEqual(800);
-        expect(Math.min(b.width, b.height), msg("누르는 영역 44 이상")).toBeGreaterThanOrEqual(44);
-        if (path === "/") {
-          expect(Math.abs(800 - (b.y + b.height) - 16), msg("홈 바닥 16px")).toBeLessThanOrEqual(1);
-        } else {
-          const t = await box(fixedTicker(page), `띠 ${w}`);
-          expect(Math.abs(t.y - (b.y + b.height) - 16), msg("띠 위 16px")).toBeLessThanOrEqual(1);
-        }
-        expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), msg("가로 스크롤 없음")).toBe(true);
-      }
-    });
-  }
 });

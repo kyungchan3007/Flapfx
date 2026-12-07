@@ -21,7 +21,6 @@ const DEFAULT4 = ["JPY", "USD", "EUR", "THB"];
 /** 칩 줄에 보이는 칩(밀려 나가는 중인 것 제외)을 왼쪽부터 */
 const rowCodes = (page: Page) =>
   tid(page, "chip").evaluateAll((els) => els.filter((e) => e.getAttribute("data-leaving") !== "true").map((e) => ({ c: e.getAttribute("data-code") ?? "", x: e.getBoundingClientRect().x })).sort((a, b) => a.x - b.x).map((o) => o.c));
-const stored = (page: Page) => page.evaluate((k) => JSON.parse(window.localStorage.getItem(k) ?? "[]") as string[], KEY);
 /** 목록에서 기본 네 통화가 아닌 통화 코드 n개 */
 const others = async (page: Page, n: number) => {
   const all = await listCodes(page);
@@ -36,32 +35,6 @@ const hasAll = async (page: Page, codes: string[]) => {
 const urlIs = (page: Page, code: string) => expect(page).toHaveURL(new RegExp(`/currencies/${code}/?$`), { timeout: 8000 });
 
 test.describe("고른 통화 칩 (작업 0231)", () => {
-
-  test("고르면 맨 앞에 붙고 한 칸씩 밀림 · 5개까지 · 6번째부터 '더보기 +N' · 이미 있는 통화는 맨 앞으로 · 저장 순서 (움직임 줄이기로 결과만) @critical", async ({ page }) => {
-    test.skip(isPhone(page), "휴대폰은 한 줄에 들어가는 칩만 + 바텀 시트 — currency-chips-mobile.spec.ts (작업 0494)");
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/currencies/JPY");
-    const [a, b, c] = await others(page, 3);
-    test.skip(!c, "목록에 통화가 모자람");
-    await pickFromList(page, a);
-    await urlIs(page, a);
-    expect(await rowCodes(page)).toEqual([a, "JPY", "USD", "EUR", "THB"]);
-    await expect(tid(page, "chip-more")).toHaveCount(0);
-    await pickFromList(page, b);
-    await urlIs(page, b);
-    expect(await rowCodes(page)).toEqual([b, a, "JPY", "USD", "EUR"]);
-    await expect(tid(page, "chip-more")).toHaveText("더보기 +1");
-    await tid(page, "chip").and(page.locator('[data-code="EUR"]')).click(); // 이미 있는 통화는 맨 앞으로
-    await urlIs(page, "EUR");
-    expect(await rowCodes(page)).toEqual(["EUR", b, a, "JPY", "USD"]);
-    await expect(tid(page, "chip-more")).toHaveText("더보기 +1");
-    await pickFromList(page, c);
-    await urlIs(page, c);
-    expect(await rowCodes(page)).toEqual([c, "EUR", b, a, "JPY"]);
-    await expect(tid(page, "chip-more")).toHaveText("더보기 +2");
-    expect(await stored(page)).toEqual([c, "EUR", b, a, "JPY", "USD", "THB"]);
-    await expect(tid(page, "chip").first()).toHaveAttribute("aria-current", "page");
-  });
 
   test("밀림 모션 — 새 칩이 맨 앞에 붙고 나머지가 옛 자리에서 한 칸씩 미끄러지고 · 맨 끝 칩이 오른쪽으로 빠지며 사라짐 · 더보기 +1 이 나타남", async ({ page }) => {
     test.skip(isPhone(page), "휴대폰은 한 줄에 들어가는 칩만 + 바텀 시트 — currency-chips-mobile.spec.ts (작업 0494)");

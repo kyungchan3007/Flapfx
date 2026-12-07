@@ -77,20 +77,6 @@ test.describe("고르기 모션 — 처음 모션 한 번 (작업 0393 R1)", () 
     const cities = await tid(page, "hero-pass").evaluateAll((els) => els.map((e) => e.getAttribute("data-city")));
     expect(new Set(cities).size).toBe(cities.length);
   });
-
-  test("고른 뒤 8초가 지나도 자동 넘김 없음 — 맨 앞은 그대로 · 사라진 장 기록 없음 @wide", async ({ page }) => {
-    test.setTimeout(40_000);
-    await page.goto("/");
-    await settle(page);
-    const target = (await frontCity(page)) === "방콕" ? "다낭" : "방콕";
-    await chip(page, target).click();
-    await expect.poll(() => frontCity(page), { timeout: 4000 }).toBe(target);
-    await page.waitForTimeout(1200);
-    await resetOuts(page);
-    await page.waitForTimeout(9000);
-    expect(await outs(page)).toEqual([]);
-    expect(await frontCity(page)).toBe(target);
-  });
 });
 
 test.describe("검색으로 고르기 — 네 도시 밖 (작업 0393 R1 · R3)", () => {

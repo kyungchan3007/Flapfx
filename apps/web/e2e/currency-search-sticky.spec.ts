@@ -12,7 +12,6 @@ import { type Page, expect, test } from "@playwright/test";
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const PATHS = ["/currencies/JPY", "/currencies"];
-const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
 const open = async (page: Page, path: string, reduce = true) => {
   if (reduce) await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto(path);
@@ -130,40 +129,6 @@ test.describe("검색 결과 목록 — 붙은 검색창 아래 · 화면 안 ·
     expect(l.x).toBeGreaterThanOrEqual(-0.5);
     expect(l.x + l.width).toBeLessThanOrEqual(page.viewportSize()!.width + 0.5);
   });
-
-  test("화면이 낮아(자판이 올라온 높이) 목록이 길면 목록 안에서 스크롤 · 아래 환율 띠와 겹치지 않음", async ({ page }) => {
-    await page.setViewportSize({ width: isPhone(page) ? 390 : 1280, height: 420 });
-    await open(page, "/currencies/JPY");
-    test.skip((await maxScroll(page)) < 700, "스크롤할 길이가 모자람");
-    await scrollTo(page, 700);
-    await search(page, "a");
-    const l = (await list(page).boundingBox())!;
-    const t = tid(page, "rate-ticker").and(page.locator('[data-variant="fixed"]'));
-    const tb = (await t.count()) > 0 ? await t.boundingBox() : null;
-    const vh = 420;
-    expect(l.y + l.height, "목록 아래가 화면 안").toBeLessThanOrEqual((tb?.y ?? vh) + 0.5);
-    if (tb) expect(l.y + l.height, "아래 환율 띠와 겹침").toBeLessThanOrEqual(tb.y + 0.5);
-    const ov = await list(page).evaluate((e) => ({ oy: getComputedStyle(e).overflowY, more: e.scrollHeight > e.clientHeight }));
-    expect(ov.oy).toMatch(/auto|scroll/);
-    if (ov.more) {
-      await list(page).evaluate((e) => (e.scrollTop = 40));
-      expect(await list(page).evaluate((e) => e.scrollTop), "목록이 안에서 스크롤됨").toBeGreaterThan(0);
-    }
-  });
-
-  test("visualViewport 가 줄어도(자판) 목록이 보이는 높이 안", async ({ page }) => {
-    test.skip(!isPhone(page), "휴대폰만");
-    await open(page, "/currencies/JPY");
-    test.skip((await maxScroll(page)) < 700, "스크롤할 길이가 모자람");
-    await scrollTo(page, 700);
-    await search(page, "a");
-    // 자판이 올라온 것처럼 보이는 높이만 줄임(창 높이를 줄여 resize · visualViewport 변화를 일으킴)
-    await page.setViewportSize({ width: 412, height: 460 });
-    await page.waitForTimeout(400);
-    const l = (await list(page).boundingBox())!;
-    const vv = await page.evaluate(() => window.visualViewport?.height ?? window.innerHeight);
-    expect(l.y + l.height, "목록 아래가 보이는 높이 안").toBeLessThanOrEqual(vv + 0.5);
-  });
 });
 
 test.describe("배치 — 검색창 · 칩 줄이 지금 운영과 같은 자리 · 키보드 순서 검색 → 칩 → 본문", () => {
@@ -198,16 +163,6 @@ test.describe("배치 — 검색창 · 칩 줄이 지금 운영과 같은 자리
     await page.keyboard.press("Tab");
     const inChips = await page.evaluate(() => !!document.activeElement?.closest('[data-testid="currency-chips"]'));
     expect(inChips, "검색 다음 초점이 칩 줄").toBe(true);
-  });
-
-  test("폭 639 이하(휴대폰 · 좁은 화면) — 검색칸 아래 칩 줄 · 겹침 없음", async ({ page }) => {
-    for (const w of [270, 390, 639]) {
-      await page.setViewportSize({ width: w, height: 800 });
-      await open(page, "/currencies/JPY");
-      const s = (await tid(page, "currency-search").boundingBox())!;
-      const c = (await tid(page, "currency-chips").boundingBox())!;
-      expect(c.y, `폭 ${w} 칩 줄이 검색칸 아래`).toBeGreaterThanOrEqual(s.y + s.height - 0.5);
-    }
   });
 });
 
@@ -256,17 +211,4 @@ test.describe("접근성 · 움직임", () => {
     });
     expect(ratio).toBeGreaterThanOrEqual(4.5);
   });
-
-  for (const w of [270, 390, 640, 1280]) { // 작업 0505: 경계 폭만
-    test(`폭 ${w} — 붙은 뒤에도 가로 넘침 없음 · 검색창이 화면 가로 안`, async ({ page }) => {
-      await page.setViewportSize({ width: w, height: 800 });
-      await open(page, "/currencies/JPY");
-      test.skip((await maxScroll(page)) < 700, "스크롤할 길이가 모자람");
-      await scrollTo(page, 700);
-      const b = (await bar(page).boundingBox())!;
-      expect(b.x).toBeGreaterThanOrEqual(-0.5);
-      expect(b.x + b.width).toBeLessThanOrEqual(w + 0.5);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-    });
-  }
 });

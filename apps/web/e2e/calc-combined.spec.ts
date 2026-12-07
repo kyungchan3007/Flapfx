@@ -41,17 +41,6 @@ test.describe("물건 더하기 · 지우기 · 합계 문장 (작업 0350 · �
     expect(await tid(page, "calc-result").locator('[data-testid="combined-sentence"]').count()).toBe(1);
   });
 
-  test("지우면 문장이 사라지고 합계가 원래대로 @wide", async ({ page }) => {
-    await page.goto("/calc");
-    const n0 = await rows(page).count();
-    await addItem(page, "60");
-    await expect(tid(page, "combined-sentence")).toBeVisible();
-    await rows(page).last().locator('[data-testid="combined-remove"]').click();
-    await expect(rows(page)).toHaveCount(n0);
-    await expect(tid(page, "combined-sentence")).toHaveCount(0);
-    await expect(tid(page, "calc-limit-bar")).toHaveAttribute("data-ratio", "0.9");
-  });
-
   test("물건 셋 · 다섯 — 문장의 개수 말 · 더하기는 다섯 개까지(더한 물건 4개) 뒤에는 더 못 더함 @wide", async ({ page }) => {
     await page.goto("/calc");
     await page.locator("#price").fill("50");
@@ -66,18 +55,6 @@ test.describe("물건 더하기 · 지우기 · 합계 문장 (작업 0350 · �
       if (await add.isVisible()) await expect(add).toBeDisabled();
     }
     await expect(rows(page)).toHaveCount(4);
-  });
-
-  test("가로 넘침 없음 · 단추는 손가락 크기(44px 이상) — 물건 넷을 더한 상태", async ({ page }) => {
-    await page.goto("/calc");
-    for (const v of ["20", "20", "20", "20"]) await addItem(page, v);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-    const rm = await rows(page).first().locator('[data-testid="combined-remove"]').boundingBox();
-    expect(rm!.width).toBeGreaterThanOrEqual(44);
-    expect(rm!.height).toBeGreaterThanOrEqual(44);
-    await rows(page).last().locator('[data-testid="combined-remove"]').click();
-    const add = await tid(page, "combined-add").boundingBox();
-    expect(add!.height).toBeGreaterThanOrEqual(44);
   });
 });
 

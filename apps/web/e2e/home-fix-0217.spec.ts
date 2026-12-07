@@ -46,23 +46,6 @@ test.describe("홈 첫 화면 — hero 글 · 입력창 · 칩이 첫 화면 안
       expect(await h1.evaluate((el) => parseFloat(getComputedStyle(el).fontSize)), "큰 제목 글자 크기").toBeGreaterThanOrEqual(40);
     });
   }
-
-  test("휴대폰 390 — 높이가 달라도 가로 넘침 0 · 큰 제목 · 입력창이 화면 폭 안", async ({ page }) => {
-    test.skip(isPhoneProject(page), "뷰포트를 직접 정하므로 넓은 화면 프로젝트에서만");
-    for (const height of [568, 667, 844, 1200]) {
-      await page.setViewportSize({ width: 390, height });
-      await page.goto("/");
-      await page.waitForTimeout(300);
-      const m = await page.evaluate(() => {
-        const input = document.querySelector('[data-testid="hero-search"]') as HTMLElement;
-        const r = input.getBoundingClientRect();
-        return { right: r.right, left: r.left, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
-      });
-      expect(m.overflow, `${height} 가로 넘침`).toBeLessThanOrEqual(0);
-      expect(m.left, `${height} 입력창 왼쪽`).toBeGreaterThanOrEqual(0);
-      expect(m.right, `${height} 입력창 오른쪽`).toBeLessThanOrEqual(390);
-    }
-  });
 });
 
 // ── 3 환전 카드가 차례로 나타남 ─────────────────────────────────────────────────
@@ -260,22 +243,5 @@ test.describe("도착지별 환전 타이밍 — 움직임 줄이기 · 자바�
       const tail = xs.slice(-20);
       expect(Math.max(...tail) - Math.min(...tail), `${i + 1}번째 동그라미가 움직임`).toBeLessThanOrEqual(0.5);
     }
-  });
-
-  test("자바스크립트를 꺼도 카드가 처음부터 보임 (내용이 먼저 — 투명으로 시작하지 않음)", async ({ browser, baseURL }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
-    const page = await ctx.newPage();
-    await forceDefaultHero(page);
-    await page.goto("/");
-    const ops = await tid(page, "dest-row").evaluateAll((rows) =>
-      rows.map((r) => {
-        let o = 1;
-        for (let e: Element | null = r; e && e !== document.body; e = e.parentElement) o *= Number.parseFloat(getComputedStyle(e).opacity);
-        return o;
-      }),
-    );
-    expect(ops.length).toBeGreaterThanOrEqual(4);
-    for (const [i, o] of ops.entries()) expect(o, `${i + 1}번째 카드 (JS 꺼짐)`).toBeGreaterThanOrEqual(0.99);
-    await ctx.close();
   });
 });

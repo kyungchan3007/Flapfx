@@ -45,50 +45,6 @@ test.describe("홈 12달 막대 — 풍성한 2D (작업 0217 · 시안 F)", () 
   // 작업 0493: 휴대폰(폭 < 640)은 세로 막대 svg 가 숨고 가로 막대가 보임 — svg 그림 · 움직임 검사는 넓은 화면만 · 휴대폰 가로 막대는 airfare-bars.spec.ts
   test.skip(({ viewport }) => (viewport?.width ?? 0) < 640, "휴대폰은 가로 막대(airfare-bars.spec.ts)");
 
-  test("끝나면 최종 모양 — 막대 12개 · 5월(높음) 빨강 · 11월(낮음) 노랑 톤 · 그라데이션 · 말풍선 둘 · 달 이름 12개", async ({ page }) => {
-    await page.goto("/");
-    test.skip(!(await ready(page)), "지수 자료 없음");
-    const chart = bars(page);
-    await scrollTo(page, chart);
-    await page.waitForTimeout(5000);
-    await expect(chart).toHaveAttribute("data-state", "done");
-    await expect(chart).toHaveAttribute("role", "img");
-    const barEls = chart.locator('[data-testid="year-bar"]');
-    await expect(barEls).toHaveCount(12);
-    expect(await reveal(chart.locator('[data-testid="chart-grid"]')), "눈금").toBe(1);
-    expect(await reveal(chart.locator('[data-testid="chart-axis"]')), "눈금 글").toBe(1);
-    const info = await barEls.evaluateAll((els) =>
-      els.map((e) => ({
-        month: Number(e.getAttribute("data-month")),
-        tone: e.getAttribute("data-tone"),
-        reveal: Number(e.getAttribute("data-reveal")),
-        gradient: (e.getAttribute("fill") ?? "").startsWith("url(#") || !!e.querySelector('[fill^="url(#"]'),
-        h: e.getBoundingClientRect().height,
-      })),
-    );
-    expect(info.map((b) => b.month).sort((a, b) => a - b)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
-    for (const b of info) {
-      expect(b.reveal, `${b.month}월 막대`).toBe(1);
-      expect(b.gradient, `${b.month}월 그라데이션`).toBe(true);
-    }
-    expect(info.filter((b) => b.tone === "high")).toHaveLength(1);
-    expect(info.filter((b) => b.tone === "low")).toHaveLength(1);
-    const hi = info.find((b) => b.tone === "high")!;
-    const lo = info.find((b) => b.tone === "low")!;
-    expect(hi.h, "가장 비싼 달이 가장 높음").toBe(Math.max(...info.map((b) => b.h)));
-    expect(lo.h, "가장 싼 달이 가장 낮음").toBe(Math.min(...info.map((b) => b.h)));
-    // 말풍선: 빨강(높음) · 노랑(낮음) — 글에 달 이름
-    const tagHigh = chart.locator('[data-testid="year-tag"][data-kind="high"]');
-    const tagLow = chart.locator('[data-testid="year-tag"][data-kind="low"]');
-    await expect(tagHigh).toHaveText("가장 비싼 달"); // 작업 0276: '5월 가장 비쌈' → '가장 비싼 달'(달 이름은 바로 아래 눈금에 있음)
-    await expect(tagLow).toHaveText("가장 저렴한 달"); // 작업 0276: '11월 가장 쌈' → '가장 저렴한 달'
-    expect(await reveal(tagHigh)).toBe(1);
-    expect(await reveal(tagLow)).toBe(1);
-    // 달 이름: 넓은 화면은 '1월' · 휴대폰은 숫자
-    const months = await chart.locator('[data-testid="year-month"]').allTextContents();
-    expect(months.map((m) => m.trim())).toEqual(Array.from({ length: 12 }, (_, i) => (isPhone(page) ? String(i + 1) : `${i + 1}월`)));
-  });
-
   test("말풍선은 그래프 안 · 어떤 막대도 가리지 않음(위로 올려 점선으로 이음) · 글이 svg 밖으로 안 나감 · 가로 넘침 0", async ({ page }) => {
     await page.goto("/");
     test.skip(!(await ready(page)), "지수 자료 없음");

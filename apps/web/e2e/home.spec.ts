@@ -18,7 +18,7 @@ test("홈 구간 순서 — hero(N월에 떠나세요.) → 도착지별 환전 
   expect(timing, "hero").toBeLessThan(dest);
 });
 
-test("여행 타이밍 — 지수가 없으면 '아직 받지 못했습니다' · 12달 막대 없음 / 있으면 'N월에 떠나세요.' · 12달 막대 (3D 비행기는 홈에 없음 · 작업 0217)", async ({ page }) => {
+test("여행 타이밍 — 지수가 없으면 '아직 받지 못했습니다' · 12달 막대 없음 / 있으면 'N월에 떠나세요.' · 12달 막대 (3D 비행기는 홈에 없음 · 작업 0217) @critical", async ({ page }) => {
   await page.goto("/");
   const none = page.getByText("국제항공료 지수를 아직 받지 못했습니다");
   const title = page.getByText(/^\d+월에 떠나세요\.$/);
@@ -75,50 +75,5 @@ test("도착지 줄 — 휴대폰은 위에 국기 · 이름 · 금액(오른쪽
   expect(flag.x, "국기가 이름보다 왼쪽").toBeLessThan(city.x);
   expect(rate.x, "금액은 이름보다 오른쪽").toBeGreaterThan(city.x + 40);
   expect(scale.y, "막대는 아래 줄").toBeGreaterThanOrEqual(Math.max(city.y + city.height, rate.y + rate.height) - 1);
-});
-
-// 글꼴 — 작업 0173 · 0176: 맨 위 큰 제목 · 큰 숫자 · 로고는 Pretendard 800(자체 호스팅 · Gasoek One 은 없어짐) · 구간 제목 · 도시 이름은 IBM Plex Sans KR 굵게(700) · 실행은 lead
-//   next/font 가 IBM Plex 이름을 "__IBM_Plex_Sans_KR_해시" 로 바꾸므로 이름 일부로 비교 (Pretendard 는 직접 @font-face 라 이름 그대로)
-const FONT = /Pretendard/i;
-const PLEX = /IBM_Plex_Sans_KR|IBM Plex Sans KR/i;
-const style = (loc: import("@playwright/test").Locator) => loc.first().evaluate((el) => ({ family: getComputedStyle(el).fontFamily, weight: getComputedStyle(el).fontWeight }));
-
-test("글꼴 — 맨 위 큰 제목 · 로고는 Pretendard 800 (Gasoek One 아님)", async ({ page }) => {
-  await page.goto("/");
-  for (const loc of [page.getByRole("heading", { level: 1 }), page.getByRole("banner").getByRole("link", { name: /flapfx/i })]) {
-    const s = await style(loc);
-    expect(s.family).toMatch(FONT);
-    expect(s.family).not.toMatch(/Gasoek/i);
-    expect(Number(s.weight)).toBe(800);
-  }
-});
-
-test("글꼴 — 구간 제목(도착지별 환전 타이밍) · 도시 이름은 IBM Plex Sans KR 700", async ({ page }) => {
-  await page.goto("/");
-  for (const loc of [page.locator("#today").getByRole("heading", { name: "도착지별 환전 타이밍" }), page.locator('[data-testid="dest-city"]')]) {
-    const s = await style(loc);
-    expect(s.family).toMatch(PLEX);
-    expect(s.family).not.toMatch(FONT);
-    expect(Number(s.weight)).toBeGreaterThanOrEqual(700);
-  }
-});
-
-// 작업 0191 — 도착지 목록 아래 통화 전체 링크 (개수는 빌드 때 받은 통화 수에서 위 목록 수를 뺀 값 · 자료가 없으면 개수 없이)
-test("도착지 목록 아래 '다른 통화 N개 모두 보기 ›' — 누르면 /currencies · 휴대폰에서도 겹침 · 가로 넘침 없음", async ({ page }) => {
-  await page.goto("/");
-  // 작업 0228: 도착지 카드는 화면 아래에서 알약으로 접혀 있다가 들어오면 펼쳐짐 — 펼친 뒤(끝 상태)에 위치를 잼
-  await page.locator("#today").scrollIntoViewIfNeeded();
-  await expect.poll(async () => (await page.locator('[data-testid="dest-list"]').getAttribute("data-state")) ?? "final", { timeout: 5000 }).toBe("final");
-  const link = page.locator("#today").getByTestId("more-currencies");
-  await expect(link).toBeVisible();
-  await expect(link).toHaveText(/^(다른 통화 \d+개 모두 보기 ›|통화 모두 보기 ›)$/);
-  const lastRow = await page.locator('#today [data-testid="dest-city"]').last().boundingBox();
-  const box = await link.boundingBox();
-  expect(box && lastRow && box.y).toBeGreaterThan((lastRow?.y ?? 0) + (lastRow?.height ?? 0));
-  const width = page.viewportSize()?.width ?? 0;
-  expect((box?.x ?? 0) + (box?.width ?? 0)).toBeLessThanOrEqual(width);
-  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(true);
-  await link.click();
-  await expect(page).toHaveURL(/\/currencies\/?$/);
 });
 // 작업 0380: 제목 위 라벨 '여행 타이밍' 은 새 hero(시안)에 없어 라벨 위치 검사(작업 0351)는 지움

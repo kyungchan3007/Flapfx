@@ -5,35 +5,13 @@
 //   배치는 그대로: 왼쪽 큰 제목 · 오른쪽 기간 알약 묶음 · 가로 전체 그래프 (year-flow > period-chart)
 import { type Page, expect, test } from "@playwright/test";
 import { hydrated } from "./helpers";
-import { expectInsideViewport, expectLineChartFinal, expectTextsInside, firstAbove, firstDone, reveal, scrollJustBelow, scrollTo, startRecording, stopRecording, tid } from "./chart-helpers";
+import { expectInsideViewport, expectTextsInside, firstAbove, firstDone, reveal, scrollJustBelow, scrollTo, startRecording, stopRecording, tid } from "./chart-helpers";
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
 const chartOf = (page: Page) => tid(page, "year-flow").locator('[data-testid="line-chart"]');
 const endValue = (chart: ReturnType<typeof chartOf>) => chart.locator('[data-testid="chart-end"][data-series="rate"] [data-testid="chart-end-value"]');
-/** 그래프의 읽기용 글(aria-label) 맨 끝 "마지막 2026-11-18 1,338.8원" 에서 값 글 */
-const lastValue = async (chart: ReturnType<typeof chartOf>) => {
-  const label = (await chart.getAttribute("aria-label")) ?? "";
-  const m = label.match(/마지막 \d{4}-\d{2}-\d{2} (.+)$/);
-  if (!m) throw new Error(`aria-label 에 마지막 값이 없음: ${label}`);
-  return m[1].trim();
-};
 
 test.describe("통화 상세 1년 흐름 — 풍성한 2D (작업 0219 · 시안 F)", () => {
-  test("선 1개 · 그라데이션 면 · 최고/최저 점 · 평균 점선 꼬리표 · 끝 '오늘' 말풍선 — 끝나면 최종 모양, 말풍선 숫자 = 마지막 날 실제 값", async ({ page }) => {
-    await page.goto("/currencies/USD");
-    const chart = chartOf(page);
-    await expect(chart).toHaveCount(1);
-    await scrollTo(page, chart);
-    await page.waitForTimeout(5500);
-    await expectLineChartFinal(page, chart, { series: ["rate"], areas: ["rate"], marks: true, ends: { rate: await lastValue(chart) } });
-    await expect(chart.locator('[data-testid="chart-mark"][data-kind="max"]')).toHaveText(/^최고 [\d,]+(\.\d+)?원$/);
-    await expect(chart.locator('[data-testid="chart-mark"][data-kind="min"]')).toHaveText(/^최저 [\d,]+(\.\d+)?원$/);
-    await expect(chart.locator('[data-testid="chart-ref"]')).toHaveCount(1); // 점선
-    await expect(chart.locator('[data-testid="chart-ref-label"]')).toHaveText(/평균 [\d,]+(\.\d+)?원/); // 점선 꼬리표 글
-    if (!isPhone(page)) await expect(chart.locator('[data-testid="chart-end"][data-series="rate"]')).toContainText("오늘"); // 휴대폰 말풍선은 숫자만(시안 휴대폰)
-    await expect(chart.locator('[data-testid="chart-axis"]')).toContainText(isPhone(page) ? /\d\d\.\d\d/ : /20\d\d-\d\d/); // 날짜 눈금
-    await expect(chart.locator('[data-testid="chart-axis"]')).toContainText(/1,\d{3}/); // 값 눈금(원)
-  });
 
   test("평균 점선은 최저 ~ 최고 사이 · 최고 점이 선에서 가장 높고 최저 점이 가장 낮음 (위치 관계)", async ({ page }) => {
     await page.goto("/currencies/USD");

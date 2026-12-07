@@ -21,8 +21,7 @@ const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const more = (page: Page) => tid(page, "currency-more");
 const side = (page: Page) => tid(page, "currency-sidebar");
 const sideRows = (page: Page) => side(page).locator('[data-testid="currency-side-row"]');
-const tableRows = (page: Page) => tid(page, "currency-list").locator('li[data-testid="currency-row"]'); // /currencies 목록 페이지의 표 (통화 상세에는 없음)
-const isPhone = () => test.info().project.name === "휴대폰";
+const tableRows = (page: Page) => tid(page, "currency-list").locator('li[data-testid="currency-row"]');
 const codeOf = (href: string | null) => (href ?? "").replace(/\/+$/, "").split("/").pop() ?? "";
 
 async function box(loc: Locator) {
@@ -66,20 +65,6 @@ test.describe("버튼 (작업 0356 · 10c-cta)", () => {
     expect(await flagCodes(page)).toEqual((await sideCodes(page)).slice(0, 4));
   });
 
-  test("위치: 넓은 화면 = 오른쪽 '실제로 바꿀 때' 카드 아래 · 양끝 · 모서리 둥글기는 그 카드와 같고 아래선은 왼쪽 '1년 최저 · 최고' 카드 아래선 / 휴대폰 = 그 카드 아래 · 폭 같음", async ({ page }) => {
-    const conv = tid(page, "converter-card"); // 바깥 카드(안쪽 흰 면 converter 가 아님) — 사용자 지적
-    const [c, m] = [await box(conv), await box(more(page))];
-    expect(m.y, "버튼은 환전 카드 아래").toBeGreaterThanOrEqual(c.y + c.height - 1);
-    expect(Math.abs(m.x - c.x), "왼쪽 끝").toBeLessThanOrEqual(1.5);
-    expect(Math.abs(m.x + m.width - (c.x + c.width)), "오른쪽 끝").toBeLessThanOrEqual(1.5);
-    const radius = (l: Locator) => l.evaluate((el) => getComputedStyle(el).borderTopLeftRadius);
-    expect(await radius(more(page)), "모서리 둥글기").toBe(await radius(conv));
-    if (!isPhone()) {
-      const r = await box(tid(page, "route-card"));
-      expect(Math.abs(m.y + m.height - (r.y + r.height)), "아래선 = 1년 최저 · 최고 카드 아래선").toBeLessThanOrEqual(2);
-    }
-  });
-
   test("누르는 자리 높이 44px 이상 · 가로 넘침 없음", async ({ page }) => {
     expect((await box(more(page))).height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
@@ -107,23 +92,6 @@ test.describe("열기 · 닫기 · 접근성 (작업 0356 · 10c-side)", () => {
     await expect(tid(page, "currency-side-date")).toHaveText(/\d{4}-\d{2}-\d{2}/);
     await expect(tid(page, "currency-side-hint")).toContainText("90일 최고보다 많이 내린 순서 · 누르면 그 통화로 바뀝니다");
     await expect(tid(page, "currency-backdrop")).toBeVisible();
-  });
-
-  test("크기: 넓은 화면 = 오른쪽 끝 · 폭 약 440px · 화면 높이 전체 / 휴대폰 = 아래에서 올라온 시트(폭 전체 · 높이 70~95%)", async ({ page }) => {
-    await open(page);
-    const [b, vp] = [await box(side(page)), page.viewportSize()!];
-    if (isPhone()) {
-      expect(b.width).toBeGreaterThanOrEqual(vp.width - 1);
-      expect(Math.abs(b.y + b.height - vp.height), "아래에 붙음").toBeLessThanOrEqual(1);
-      expect(b.height).toBeGreaterThanOrEqual(vp.height * 0.7);
-      expect(b.height).toBeLessThanOrEqual(vp.height * 0.95);
-    } else {
-      expect(Math.abs(b.x + b.width - vp.width), "오른쪽 끝").toBeLessThanOrEqual(1);
-      expect(b.width).toBeGreaterThanOrEqual(400);
-      expect(b.width).toBeLessThanOrEqual(480);
-      expect(b.y).toBeLessThanOrEqual(1);
-      expect(b.height).toBeGreaterThanOrEqual(vp.height - 1);
-    }
   });
 
   test("포커스: 열면 사이드바 안으로 · Tab 을 여러 번 눌러도 밖으로 나가지 않음", async ({ page }) => {

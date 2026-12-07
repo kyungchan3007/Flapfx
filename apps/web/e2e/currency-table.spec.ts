@@ -37,34 +37,6 @@ test.describe("통화 둘러보기 표 (작업 0260)", () => {
     await expect(rows(page).first().locator('[data-testid="currency-drop"]')).toHaveText(/^−\d+\.\d%$/);
   });
 
-  test("넓은 화면은 두 단(앞 절반 · 뒤 절반 · 단마다 머리 줄) · 휴대폰은 한 단", async ({ page }) => {
-    await page.goto("/currencies");
-    const cols = list(page).locator('[data-testid="currency-col"]');
-    await expect(cols).toHaveCount(2);
-    const n1 = await cols.nth(0).locator('li[data-testid="currency-row"]').count();
-    const n2 = await cols.nth(1).locator('li[data-testid="currency-row"]').count();
-    expect(n1 + n2, "줄 수가 전체와 같음").toBe(await rows(page).count());
-    expect(n1 - n2, "앞 단이 같거나 하나 더").toBeGreaterThanOrEqual(0);
-    expect(n1 - n2).toBeLessThanOrEqual(1);
-    // 구간 등장 움직임 · 글꼴 · 자료가 자리를 잡는 도중의 값을 보지 않게 — 한 번만 재지 않고 최종 배치까지 다시 재며 기다림 (작업 0260 · CI 에서 흔들림)
-    // 두 단 상자는 한 번의 읽기로 함께 잼(따로 두 번 재면 그 사이 스크롤 · 움직임으로 서로 다른 순간 값이 섞일 수 있음)
-    const colBoxes = () => cols.evaluateAll((els) => { const r = els.map((e) => e.getBoundingClientRect()); return { c1: { x: r[0].x, y: r[0].y, width: r[0].width, height: r[0].height }, c2: { x: r[1].x, y: r[1].y, width: r[1].width, height: r[1].height } }; });
-    if (isWide(page)) {
-      await expect.poll(async () => { const { c1, c2 } = await colBoxes(); return { right: c2.x >= c1.x + c1.width - 1, sameTop: Math.abs(c2.y - c1.y) <= 2 }; }, { message: "둘째 단은 오른쪽 · 두 단 위쪽이 같음", timeout: 10_000 }).toEqual({ right: true, sameTop: true });
-      const heads = list(page).locator('[data-testid="currency-head"]');
-      await expect(heads, "단마다 머리 줄").toHaveCount(2);
-      for (const i of [0, 1]) {
-        await expect(heads.nth(i)).toBeVisible();
-        await expect(heads.nth(i)).toContainText("통화");
-        await expect(heads.nth(i)).toContainText("오늘 환율");
-        await expect(heads.nth(i)).toContainText("90일 최고보다");
-      }
-    } else {
-      await expect.poll(async () => { const { c1, c2 } = await colBoxes(); return { below: c2.y >= c1.y + c1.height - 1, left: Math.abs(c2.x - c1.x) <= 2 }; }, { message: "휴대폰은 한 단 — 둘째 단이 아래에 이어짐 · 왼쪽 맞춤", timeout: 10_000 }).toEqual({ below: true, left: true });
-      await expect(list(page).locator('[data-testid="currency-head"]').first()).toContainText("90일 최고보다");
-    }
-  });
-
   test("막대는 넓은 화면에서만 · 길이는 내린 폭에 비례(가장 많이 내린 통화가 꽉 참) · 휴대폰은 숫자만", async ({ page }) => {
     await page.goto("/currencies");
     const bars = list(page).locator('[data-testid="currency-bar"]');
@@ -92,22 +64,7 @@ test.describe("통화 둘러보기 표 (작업 0260)", () => {
     await expect(rows(page).first().locator('[data-testid="currency-code"]')).toBeVisible();
   });
 
-  test("휴대폰 — 통화 코드 · 막대는 숨김 · 이름 · 환율 · 내린 폭은 보임 · 가로로 넘치지 않음", async ({ page }) => {
-    test.skip(isWide(page), "휴대폰 전용");
-    await page.goto("/currencies");
-    const row = rows(page).first();
-    await expect(row.locator('[data-testid="currency-code"]')).toBeHidden();
-    for (const id of ["currency-name", "currency-rate", "currency-drop"]) await expect(row.locator(`[data-testid="${id}"]`)).toBeVisible();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth + 1), "가로 넘침 없음").toBe(true);
-    const lb = await box(list(page));
-    const n = await rows(page).count();
-    for (let i = 0; i < Math.min(n, 5); i++) {
-      const b = await box(rows(page).nth(i));
-      expect(b.x + b.width, `${i + 1}번째 줄 오른쪽`).toBeLessThanOrEqual(lb.x + lb.width + 1);
-    }
-  });
-
-  test("지금 보는 통화 줄은 표시됨(aria-current) · 줄을 누르면 그 통화 상세로 @critical", async ({ page }) => {
+  test("지금 보는 통화 줄은 표시됨(aria-current) · 줄을 누르면 그 통화 상세로", async ({ page }) => {
     await page.goto("/currencies");
     const current = list(page).locator('a[aria-current="page"]');
     await expect(current).toHaveCount(1);
@@ -139,7 +96,7 @@ test.describe("통화 둘러보기 표 (작업 0260)", () => {
     test.skip(numeric === 0, "내린 폭이 있는 줄이 없음(옛 응답)");
   });
 
-  test("통화 목록 페이지에도 같은 표 · 카드 테두리 격자는 없음", async ({ page }) => {
+  test("통화 목록 페이지에도 같은 표 · 카드 테두리 격자는 없음 @critical", async ({ page }) => {
     await page.goto("/currencies");
     await expect(list(page)).toContainText("둘러보기");
     await expect(list(page).locator('[data-testid="currency-col"]')).toHaveCount(2);

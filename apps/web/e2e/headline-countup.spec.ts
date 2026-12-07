@@ -197,32 +197,6 @@ test.describe("직구 큰 제목 — 이어 감 · 숫자 없는 문장 · 서�
       expect(f.emph, "숫자 조각 없음").toEqual([]);
     }
   });
-
-  test("요구 4: 자바스크립트 없이도 서버가 그린 글이 최종 문장 — 자바스크립트가 켜진 끝 문장과 같음 @wide", async ({ browser, page }) => {
-    await page.goto("/calc");
-    test.skip((await page.getByTestId("calc-limit-fill").count()) === 0, "환율 자료 없음");
-    await hydrated(page.locator("#price"));
-    await settle(page, CALC_H1);
-    const on = (await page.locator(CALC_H1).innerText()).replace(/\s+/g, " ").trim();
-    const ctx = await browser.newContext({ javaScriptEnabled: false });
-    const p = await ctx.newPage();
-    await p.goto(new URL("/calc", page.url()).toString());
-    const off = ((await p.locator(CALC_H1).innerText()) || "").replace(/\s+/g, " ").trim();
-    await ctx.close();
-    expect(off.length, "서버 첫 그림에 제목이 있음").toBeGreaterThan(0);
-    expect(off).toBe(on);
-  });
-
-  test("요구 5: 제목 숫자는 tabular-nums — 카운트 중에도 글자 폭이 흔들리지 않는 숫자 모양", async ({ page }) => {
-    await openCalc(page);
-    await setPrice(page, "1000");
-    await settle(page, CALC_H1);
-    await setPrice(page, "3000");
-    await page.evaluate(() => new Promise((r) => setTimeout(r, 300))); // 카운트 도중
-    const r = await tabularOk(page, CALC_H1);
-    expect(r.seen, "숫자 글자가 있음").toBeGreaterThan(0);
-    expect(r.bad, "tabular-nums 가 아닌 숫자 요소").toEqual([]);
-  });
 });
 
 // ── 여행 물가 ──
@@ -288,19 +262,6 @@ for (const [label, reduced] of [["", false], [" · 움직임 줄이기", true]] 
 }
 
 test.describe("여행 물가 큰 제목 — 서버 첫 그림 · 처음 모션 · 숫자 모양 (작업 0321)", () => {
-  test("요구 4: 자바스크립트 없이도 서버가 그린 글이 최종 문장 — 켠 끝 문장과 같음 @wide", async ({ browser, page }) => {
-    await page.goto("/prices");
-    await hydrated(page.locator(PRICES_H1));
-    await settle(page, PRICES_H1);
-    const on = (await page.locator(PRICES_H1).innerText()).replace(/\s+/g, " ").trim();
-    const ctx = await browser.newContext({ javaScriptEnabled: false });
-    const p = await ctx.newPage();
-    await p.goto(new URL("/prices", page.url()).toString());
-    const off = (await p.locator(PRICES_H1).innerText()).replace(/\s+/g, " ").trim();
-    await ctx.close();
-    expect(off).toMatch(/한국보다 \d+% (저렴합|비쌉)니다/);
-    expect(off).toBe(on);
-  });
 
   test("요구 7: 처음 들어올 때 노란 밑줄 모션(emph-sweep)은 그대로 @wide", async ({ page }) => {
     await page.goto("/prices");

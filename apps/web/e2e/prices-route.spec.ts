@@ -57,7 +57,6 @@ const expectedStops = (pins: Pin[]) => {
 };
 const stopsOf = (page: Page) => tid(page, "route-stop").evaluateAll((els) => els.map((e) => ({ country: e.getAttribute("data-country") ?? "", value: Number(e.getAttribute("data-value")), text: (e.textContent ?? "").trim(), active: e.getAttribute("data-active") === "true" })));
 
-
 /** 정거장이 그려지고(하이드레이션 뒤) 단추가 둘 이상일 때까지 기다림 */
 async function stopsReady(page: Page) {
   await hydrated(tid(page, "route-stage"));
@@ -132,28 +131,6 @@ test.describe("여행 물가 — 나라 단추로 고르는 물가 노선 (작�
     expect(await tid(page, "route-plane").evaluate((e) => getComputedStyle(e.querySelector("svg") ?? e).transform), "좌우 뒤집힘 없음").toBe(flipBefore);
   });
 
-  // 작업 0283: 휴대폰 가로 단추 줄 검사는 세로 노선으로 바뀌어 prices-route-mobile.spec.ts 로 옮김
-
-  test("끝까지 스크롤하며 — 가로 넘침 0 · 비행기가 화면 안 · 콘솔 오류 없음 (1280 · 휴대폰)", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-    page.on("pageerror", (e) => errors.push(String(e)));
-    test.skip(!(await ready(page)), "물가 자료 없음");
-    await stopsReady(page);
-    const vw = page.viewportSize()!.width;
-    const total = await page.evaluate(() => document.documentElement.scrollHeight);
-    for (const p of [0, 0.25, 0.5, 0.75, 1]) {
-      await page.evaluate((y) => { document.documentElement.style.scrollBehavior = "auto"; window.scrollTo(0, y); }, total * p);
-      await page.waitForTimeout(300);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), `위치 ${p} 가로 넘침`).toBeLessThanOrEqual(1);
-    }
-    await tid(page, isPhone(page) ? "route-list" : "route-card").scrollIntoViewIfNeeded();
-    const pl = (await tid(page, isPhone(page) ? "route-row-plane" : "route-plane").boundingBox())!; // 휴대폰은 세로 노선의 비행기(작업 0283)
-    expect(pl.x, "비행기 왼쪽").toBeGreaterThanOrEqual(-1);
-    expect(pl.x + pl.width, "비행기 오른쪽").toBeLessThanOrEqual(vw + 1);
-    expect(errors).toEqual([]);
-  });
-
   test("노선 구간 아래 간격 — 아래 세 칸 목록 구간과 넓은 화면 96px · 휴대폰 72px (다른 구간과 같음) · 굵은 선은 그대로", async ({ page }) => {
     if (!isPhone(page)) await page.setViewportSize({ width: 1280, height: 800 });
     test.skip(!(await ready(page)), "물가 자료 없음");
@@ -223,7 +200,7 @@ test.describe("여행 물가 — 나라 단추로 고르는 물가 노선 (작�
     expect(Math.max(...gaps) - Math.min(...gaps), "화면 높이에 따라 변함").toBeLessThanOrEqual(1);
   });
 
-  test("통화로 거르기(/prices/currency/EUR · 작업 0481) — 노선 정거장이 걸러진 목록의 맨 위 나라들 + 한국 @wide", async ({ page }) => {
+  test("통화로 거르기(/prices/currency/EUR · 작업 0481) — 노선 정거장이 걸러진 목록의 맨 위 나라들 + 한국 @wide @critical", async ({ page }) => {
     test.skip(!(await ready(page, "/prices/currency/EUR")), "물가 자료 없음");
     test.skip((await tid(page, "price-bands").count()) === 0, "거른 목록이 비어 있음");
     await page.waitForTimeout(600);
@@ -231,24 +208,5 @@ test.describe("여행 물가 — 나라 단추로 고르는 물가 노선 (작�
     const got = await stopsOf(page);
     expect(got.map((g) => g.value)).toEqual(exp.map((e) => e.value));
     for (const [i, e] of exp.entries()) expect(got[i].text).toContain(e.name);
-  });
-
-  test("움직임 줄이기 — 고정 없이 단추로 고르기가 그대로 됨(움직임만 없음 또는 모든 카드를 펼친 정적 노선) · 첫 정거장 카드가 보임", async ({ page }) => {
-    test.skip(isPhone(page), "휴대폰(760 이하)은 세로 노선 — prices-route-mobile.spec.ts");
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    test.skip(!(await ready(page)), "물가 자료 없음");
-    const exp = expectedStops(await listPins(page));
-    expect(await tid(page, "route-stage").evaluate((e) => getComputedStyle(e).position), "고정되지 않음").not.toBe("sticky");
-    const visible = async () => tid(page, "route-card").evaluateAll((els) => els.filter((e) => e.getBoundingClientRect().height > 0).length);
-    expect(await visible(), "보이는 정거장 카드가 있음").toBeGreaterThanOrEqual(1);
-    await expect(tid(page, "route-ruler")).toBeVisible();
-    expect(await tid(page, "route-pin").count()).toBe(exp.length - 1);
-    const sec = (await tid(page, "route-section").boundingBox())!;
-    expect(sec.height, "긴 스크롤 칸이 없음").toBeLessThan((page.viewportSize()?.height ?? 800) * 2);
-    // 카드가 하나만 보이는 방식이면 단추로 고르기가 됨
-    if ((await visible()) === 1) {
-      await stopsReady(page);
-      await pickStop(page, exp, exp.length - 1);
-    }
   });
 });

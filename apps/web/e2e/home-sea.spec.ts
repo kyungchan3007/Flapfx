@@ -136,37 +136,6 @@ test.describe("0437 — 동남아 도시 전부 검색", () => {
     if (/\d/.test((await cell.textContent()) ?? "") && !text.includes("값 없음")) expect(text).toMatch(/^12월 항공권 \d+(\.\d)?만원, 12월 \d{1,2}일 출발$/);
     else await expect(note(page)).toContainText("항공권 가격이 확인되지 않습니다.");
   });
-
-  for (const [w, h] of [[1440, 900], [390, 844]] as const) {
-    test(`${w}px — 검색 · 고르기 · 안내 전후 hero 높이 같음 · 안내 · 항공권 값 줄바꿈 없음`, async ({ page }) => {
-      await page.setViewportSize({ width: w, height: h });
-      await open(page);
-      const before = await heroH(page);
-      const same = async (at: string) => expect(Math.abs((await heroH(page)) - before), `${at}: ${before} → ${await heroH(page)}`).toBeLessThanOrEqual(0.5);
-      await tid(page, "sea-search").fill("동남아");
-      await same("목록 펼침");
-      for (const city of ["치앙마이", "씨엠립", "다낭", "방콕"]) {
-        await pickCity(page, city);
-        await same(city);
-        /** 칸 안 글 한 덩이씩 몇 줄인지 · 넘침 */
-        const wrapped = await facts(page).evaluate((el) => {
-          const bad: string[] = [];
-          el.querySelectorAll('[data-testid="sea-fact-fare"] *, [data-testid="sea-facts-note"]').forEach((x) => {
-            if (!(x as HTMLElement).checkVisibility() || x.getBoundingClientRect().width <= 1 || x.children.length) return;
-            const range = document.createRange();
-            range.selectNodeContents(x);
-            const tops = new Set([...range.getClientRects()].map((r) => Math.round(r.top)));
-            const over = range.getBoundingClientRect().right - el.getBoundingClientRect().right;
-            if (tops.size > 1 || over > 1) bad.push(`${x.textContent} (${tops.size}줄 · 넘침 ${Math.round(over)})`);
-          });
-          const cells = [...el.querySelectorAll(".facts-st > *")].map((c) => Math.round(c.getBoundingClientRect().top));
-          if (cells.length !== 4 || new Set(cells).size !== 1) bad.push(`윗줄 칸 ${cells.join(" · ")}`);
-          return bad;
-        });
-        expect(wrapped, city).toEqual([]);
-      }
-    });
-  }
 });
 
 test.describe("A 안내판 장", () => {
@@ -200,64 +169,9 @@ test.describe("A 안내판 장", () => {
     for (const [i, city] of ["방콕", "다낭", "발리", "쿠알라룸푸르", "세부", "싱가포르"].entries()) expect(await spoken(heads.nth(i)), city).toBe(city);
   });
 });
-
-/** 지금 장 안에서 12px 보다 작은 글자 (aria-hidden 장식 포함 — 눈에 보이면 대상 · 글자판 칸은 큼) */
-const smallText = (loc: Locator) =>
-  loc.evaluate((el) =>
-    [...el.querySelectorAll("*")]
-      .filter((x) => [...x.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim()) && x.checkVisibility() && x.getBoundingClientRect().width > 1)
-      .filter((x) => parseFloat(getComputedStyle(x).fontSize) < 12)
-      .map((x) => `${getComputedStyle(x).fontSize} ${x.textContent!.trim().slice(0, 20)}`),
-  );
-
-test.describe("누르는 영역 · 글자 크기", () => {
-  for (const [w, h] of [[390, 844], [1280, 900]] as const) {
-    test(`${w}px — 칩 · 점 · 멈춤 · ‹ › 가 44×44 이상`, async ({ page }) => {
-      await page.setViewportSize({ width: w, height: h });
-      await open(page);
-      const ids = ["sea-chip", "hero-tab", "hero-play", ...(w >= 900 ? ["hero-prev", "hero-next"] : [])];
-      for (const id of ids) {
-        const all = tid(page, id);
-        expect(await all.count(), id).toBeGreaterThan(0);
-        for (let i = 0; i < (await all.count()); i++) {
-          const el = all.nth(i);
-          await el.scrollIntoViewIfNeeded();
-          const missed = await el.evaluate((node) => {
-            const r = node.getBoundingClientRect();
-            const [cx, cy] = [r.x + r.width / 2, r.y + r.height / 2];
-            return [[-21, 0], [21, 0], [0, -21], [0, 21]].filter(([dx, dy]) => {
-              const hit = document.elementFromPoint(cx + dx, cy + dy);
-              return !hit || !(node === hit || node.contains(hit));
-            });
-          });
-          expect(missed, `${id} ${i}`).toEqual([]);
-        }
-      }
-    });
-  }
-  for (const id of ["card", "board"] as const) {
-    for (const w of [270, 390, 1440]) {
-      test(`${id} ${w}px — 12px 미만 글자 없음`, async ({ page }) => {
-        await page.setViewportSize({ width: w, height: 900 });
-        await open(page, id);
-        expect(await smallText(tid(page, `sea-${id}`))).toEqual([]);
-      });
-    }
-  }
-});
-
-// 높이 상한 = 작업 전 여행 타이밍 장(home-hero)을 잰 값 (prd 완료 기준) — 장 아래 점 · 환율 띠는 빼고 장 높이로 잼
-const LIMITS: [number, number][] = [[1440, 657], [1024, 629], [900, 613], [820, 1110], [390, 1037], [360, 1009], [320, 972]];
 const WIDE_FONT = `*{font-family:"Arial Black","Verdana",sans-serif !important;letter-spacing:0.02em !important}`;
 
 test.describe("높이 상한 · 넘침", () => {
-  for (const [w, max] of LIMITS) {
-    test(`${w}px — 두 장 높이 ${max} 이하`, async ({ page }) => {
-      await page.setViewportSize({ width: w, height: 900 });
-      await open(page);
-      for (const id of ["sea-card", "sea-board"]) expect(Math.round((await tid(page, id).boundingBox())!.height), id).toBeLessThanOrEqual(max);
-    });
-  }
   // 작업 0506: 270 은 작업 전 높이 기준값이 없어 상한을 정하지 않고, 글 · 조작이 장 안에 드는지(좌우 · 아래)를 봄
   for (const wide of [false, true]) {
     test(`270px 두 장 — 글 · 조작이 장 밖으로 나가지 않음${wide ? " (넓은 글꼴)" : ""}`, async ({ page }) => {

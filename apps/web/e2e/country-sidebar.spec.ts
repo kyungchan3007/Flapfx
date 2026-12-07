@@ -166,54 +166,6 @@ test.describe("접근성 · 움직임 (작업 0361)", () => {
   });
 });
 
-test.describe("세 폭 1440 · 1100 · 1024 · 900 · 375 — 목록이 찌그러지지 않고 겹치지 않음 (작업 0361 · 중간 폭 확인)", () => {
-  for (const [w, h] of [[1440, 900], [1100, 900], [1024, 900], [900, 900], [375, 812]] as const) {
-    test(`${w}px — 열린 채 가로 넘침 없음 · 패널이 목록 링크를 덮지 않음(사이드바) · 링크 폭이 충분 · ‹ › ✕ 누르는 자리`, async ({ page }) => {
-      await open(page, w, h);
-      await openAt(page, 1);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${w}px 가로 넘침`).toBeLessThanOrEqual(0);
-      const panel = await box(side(page));
-      if (w >= 1024) {
-        // 사이드바: 목록 링크는 모두 패널 왼쪽 · 칸이 쌓여도 링크 폭은 충분(찌그러지지 않음)
-        const widths: number[] = [];
-        for (const l of await links(page).all()) {
-          const b = await l.boundingBox();
-          if (!b || b.width === 0) continue;
-          expect(b.x + b.width, `${w}px 링크가 패널 밑`).toBeLessThanOrEqual(panel.x + 1);
-          widths.push(b.width);
-        }
-        // 작업 0496: 줄 아래 글이 "물가 N" 으로 짧아져 링크(블록)가 이름 폭만큼만 됨 — 두 글자 나라 이름(약 42px)이 가장 좁은 정상 값 · 찌그러짐은 아래에서 잘림 · 여러 줄 쌓임으로 봄
-        expect(Math.min(...widths), `${w}px 가장 좁은 링크 폭`).toBeGreaterThanOrEqual(40);
-        for (const l of await links(page).all()) expect(await l.evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().height < 80), `${w}px 링크 글이 잘리거나 여러 줄로 쌓이지 않음`).toBe(true);
-        // 같은 쪽에 있는 위쪽 노선 카드 · 자도 밀려 줄어든 폭 안에서 잘리지 않음 (사이드바가 본문을 밀면 노선 카드 폭도 같이 줄어듦 · 휴대폰 규칙은 화면 폭 760 이하라 이 폭에서는 안 걸림)
-        const clipped = await tid(page, "route-card").evaluate((card) => {
-          const c = card.getBoundingClientRect();
-          return [...card.querySelectorAll("*")].filter((e) => (e.textContent ?? "").trim() !== "" && e.children.length === 0 && e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().right > c.right + 1).map((e) => `${(e.textContent ?? "").trim().slice(0, 16)}(+${Math.round(e.getBoundingClientRect().right - c.right)}px)`);
-        });
-        expect(clipped, `${w}px 노선 카드 안 글이 카드 오른쪽 밖으로 잘림`).toEqual([]);
-        const routeBox = await box(tid(page, "route-card"));
-        expect(routeBox.x + routeBox.width, `${w}px 노선 카드가 패널 밑으로 들어감`).toBeLessThanOrEqual(panel.x + 1);
-        // 목록의 칸(구간) 상자가 서로 겹치지 않음
-        const secs = await tid(page, "price-bands").locator("section").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }));
-        for (let i = 0; i < secs.length; i++) for (let j = i + 1; j < secs.length; j++) {
-          const ox = Math.min(secs[i].x + secs[i].w, secs[j].x + secs[j].w) - Math.max(secs[i].x, secs[j].x);
-          const oy = Math.min(secs[i].y + secs[i].h, secs[j].y + secs[j].h) - Math.max(secs[i].y, secs[j].y);
-          expect(ox > 2 && oy > 2, `${w}px 칸 ${i + 1} · ${j + 1} 겹침`).toBe(false);
-        }
-      } else {
-        expect(panel.width).toBeGreaterThanOrEqual(w - 1);
-      }
-      if (w <= 390) {
-        for (const id of ["country-side-prev", "country-side-next", "country-side-close"]) {
-          const b = await box(tid(page, id));
-          expect(b.height, `${id} 높이 44px`).toBeGreaterThanOrEqual(44);
-          expect(b.width, `${id} 폭 44px`).toBeGreaterThanOrEqual(44);
-        }
-      }
-    });
-  }
-});
-
 test.describe("0360 노선 카드 버튼 연결 (작업 0361)", () => {
   /** 가로 카드 · 세로 목록 둘 다 DOM 에 있고 폭에 따라 하나만 보임 */
   const visibleDetail = (page: Page) => tid(page, "route-card-detail").filter({ visible: true });

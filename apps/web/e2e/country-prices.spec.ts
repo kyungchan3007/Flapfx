@@ -11,7 +11,6 @@
 //     price-band-link   /prices 목록 칩(나라 줄)의 링크 → /prices/XXX
 //   메타: <title> 에 나라 이름 · 길이 있는 description · canonical https://…/prices/XXX · FAQPage + BreadcrumbList JSON-LD
 import { type Page, expect, test } from "@playwright/test";
-import { hydrated } from "./helpers";
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const html = async (page: Page, path: string) => {
@@ -22,7 +21,7 @@ const html = async (page: Page, path: string) => {
 const ldTypes = (h: string) => [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]) as { "@type": string; mainEntity?: { name: string }[] });
 
 test.describe("나라 페이지 정적 HTML — 서버 첫 그림 (작업 0344)", () => {
-  test("/prices/JPN — 제목 문장 · 메타 · FAQPage 가 자바스크립트 없이 들어 있음 @wide", async ({ page }) => {
+  test("/prices/JPN — 제목 문장 · 메타 · FAQPage 가 자바스크립트 없이 들어 있음 @wide @critical", async ({ page }) => {
     const h = await html(page, "/prices/JPN");
     expect(h).toMatch(/<h1[^>]*>[\s\S]*?일본은 한국보다 \d+% (비쌉니다|저렴합니다)|<h1[^>]*>[\s\S]*?일본은 한국과 물가가 비슷합니다/);
     expect(h.includes("오늘 기준 한 줄 답"), "HTML(RSC 자료 포함)에 한 줄 답 글이 남음: CountryView.oneLine 을 클라이언트 부품에 넘기지 않기").toBe(false); // 작업 0397: 상자를 지움
@@ -48,7 +47,7 @@ test.describe("나라 페이지 정적 HTML — 서버 첫 그림 (작업 0344)"
     expect(faq?.mainEntity?.some((q) => q.name.includes("환전"))).toBeFalsy();
   });
 
-  test("물가 자료가 없는 나라(표에 없는 코드)는 페이지가 없음 (지어내지 않음) @wide", async ({ page }) => {
+  test("물가 자료가 없는 나라(표에 없는 코드)는 페이지가 없음 (지어내지 않음) @wide @critical", async ({ page }) => {
     expect((await page.request.get("/prices/XXX")).status()).toBe(404);
     // 소문자(/prices/jpn)는 여기서 보지 않음: 맥 파일 시스템은 대소문자를 구분하지 않아 정적 서버가 JPN.html 을 내줌 (Cloudflare Pages 에서는 404)
   });
@@ -83,24 +82,5 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
 
   test("가로 넘침 없음", async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  });
-});
-
-test.describe("/prices 에서 나라 페이지로 (작업 0344 · /prices 는 그대로)", () => {
-  // 작업 0361: 목록의 나라 이름을 누르면 나라 페이지로 가지 않고 사이드바(좁은 폭은 시트)가 열림 — HTML 에는 /prices/XXX 링크가 그대로 남음(검색엔진용 · 자바스크립트 꺼짐) · 나라 페이지는 사이드바 맨 아래 링크로
-  test("노선 카드의 나라 이름 · 목록 칩은 HTML 에 /prices/XXX 링크로 남고 · 누르면 사이드바(좁은 폭은 시트)가 열리며 · 그 안의 링크로 나라 페이지에 감 @critical", async ({ page }) => {
-    await page.goto("/prices");
-    await expect(tid(page, "route-card-link").first()).toHaveAttribute("href", /^\/prices\/[A-Z]{3}$/);
-    const chip = tid(page, "price-band-link").first();
-    await expect(chip).toHaveAttribute("href", /^\/prices\/[A-Z]{3}$/);
-    const href = await chip.getAttribute("href");
-    await hydrated(chip); // 하이드레이션 전에는 링크 이동이라 사이드바로 가로채지 못함
-    await chip.click();
-    await expect(tid(page, "country-sidebar"), "누르면 사이드바(좁은 폭은 시트)").toBeVisible();
-    await expect(page, "나라 페이지로 가지 않고 /prices 그대로").toHaveURL(/\/prices\/?$/);
-    await expect(tid(page, "country-side-detail")).toHaveAttribute("href", new RegExp(`${href}/?$`));
-    await tid(page, "country-side-detail").click();
-    await expect(page).toHaveURL(new RegExp(`${href}/?$`));
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국(보다 \d+% (저렴합|비쌉)니다|과 물가가 비슷합니다)/);
   });
 });

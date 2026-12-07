@@ -59,7 +59,7 @@ for (const size of SIZES) {
       expect(order[1]).toBeLessThan(order[2]);
     });
 
-    test("R10 자료 유무 — 있으면 칩 · 탑승권 · 날짜 띠 / 없으면 '아직 받지 못했습니다' 와 숫자 없음 (지어내지 않음)", async ({ page }) => {
+    test("R10 자료 유무 — 있으면 칩 · 탑승권 · 날짜 띠 / 없으면 '아직 받지 못했습니다' 와 숫자 없음 (지어내지 않음) @critical", async ({ page }) => {
       await openFlights(page);
       const section = tid(page, "airfare-section");
       await expect(section).toHaveCount(1);

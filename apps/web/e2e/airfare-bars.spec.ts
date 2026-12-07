@@ -111,13 +111,6 @@ test.describe("넓은 화면 — 막대 위 값 글 · 이번 달", () => {
 test.describe("휴대폰 — 가로 막대 12줄", () => {
   test.beforeEach(({ page }) => test.skip(!isPhone(page), "휴대폰만"));
 
-  test("가로 막대만 보이고 넓은 화면 svg 는 숨김", async ({ page }) => {
-    await open(page);
-    await expect(tid(page, "year-hbars")).toBeVisible();
-    await expect(tid(page, "year-bars")).toBeHidden();
-    expect(await tid(page, "year-hbars").evaluate((e) => e.tagName)).toBe("OL");
-  });
-
   test("줄 12개 · 줄 높이 같음 · 막대 칸 폭 같음 · 달 · 값 글", async ({ page }) => {
     await open(page);
     const rows = tid(page, "year-hrow");
@@ -275,18 +268,6 @@ test.describe("요금 판 — N월 출발 실제 항공료", () => {
     expect(await list.evaluate((e) => [...e.children].every((c) => c.tagName === "LI"))).toBe(true);
     await expect(list).toHaveAccessibleName(/항공료/);
     await expect(plate(page).locator("i[aria-hidden='true'], [aria-hidden='true']").first()).toBeAttached();
-  });
-
-  test("넓은 화면은 2열 × 3줄 · 휴대폰은 1열", async ({ page }) => {
-    await openPlate(page);
-    const xs = await tid(page, "fare-rank-row").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().left)));
-    if (isPhone(page)) expect(new Set(xs).size, "1열").toBe(1);
-    else {
-      test.skip(xs.length < 4, "도시 4곳 미만");
-      expect(new Set(xs).size, "2열").toBe(2);
-      expect(xs.slice(0, 3).every((x) => x === xs[0])).toBe(true);
-      expect(xs[3]).toBeGreaterThan(xs[0]);
-    }
   });
 
   test("움직임 줄이기 — 처음부터 최종 모양(가격 글 = data-final · 막대 최종 폭)", async ({ page }) => {

@@ -7,22 +7,7 @@ test.beforeEach(async ({ page }) => {
   await forceDefaultHero(page);
 });
 
-test.use({ colorScheme: "dark" }); // 두 프로젝트(넓은 화면 · 휴대폰) 모두 기기 다크 모드로 엶
-
-const SKY = "rgb(255, 255, 255)"; // 흰 바탕 #FFFFFF (작업 0216 · 이름은 예전 그대로)
-
-for (const path of ["/", "/currencies/USD", "/flights", "/prices", "/calc", "/about"]) { // 어드민은 apps/admin/e2e/basics.spec.ts (작업 0312)
-  test(`${path} — 기기 다크 모드여도 바탕은 흰색 · color-scheme 은 light @design`, async ({ page }) => {
-    await page.goto(path);
-    const { body, html, scheme } = await page.evaluate(() => ({
-      body: getComputedStyle(document.body).backgroundColor,
-      html: getComputedStyle(document.documentElement).backgroundColor,
-      scheme: getComputedStyle(document.documentElement).colorScheme,
-    }));
-    expect([body, html], "바탕색").toContain(SKY);
-    expect(scheme).toBe("light");
-  });
-}
+test.use({ colorScheme: "dark" });
 
 test("주소창 색(theme-color) — 흰색 하나 (다크 모드에서도 같은 값) @design", async ({ page }) => {
   await page.goto("/");

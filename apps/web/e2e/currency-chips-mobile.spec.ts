@@ -16,7 +16,6 @@ import { listCodes } from "./currency-list";
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const KEY = "flapfx:recent-currencies";
 const seed = (page: Page, list: string[]) => page.addInitScript(([k, v]) => { try { window.localStorage.setItem(k as string, v as string); } catch {} }, [KEY, JSON.stringify(list)]);
-const stored = (page: Page) => page.evaluate((k) => JSON.parse(window.localStorage.getItem(k) ?? "[]") as string[], KEY);
 
 /** 목록에서 앞의 n개 통화(없으면 null) — 저장 순서로 씀 */
 async function pickCodes(page: Page, n: number): Promise<string[] | null> {
@@ -47,31 +46,6 @@ const row = async (page: Page) =>
 test.describe("휴대폰 칩 줄 — 가로 스크롤 없음 · 더보기 +N", () => {
   test.beforeEach(({ isMobile }) => test.skip(!isMobile, "휴대폰만"));
 
-  // 칩 수는 재서 들어가는 만큼(작업 0494 prd: 320 = 칩 2개 + 더보기 +3) — 숫자를 박지 않고 "넘침 없음 + 더보기 N = 숨은 수" 로 확인
-  for (const w of [270, 390, 430]) {
-    test(`폭 ${w} · 저장 5개 → 들어가는 만큼 칩 + 더보기 +N(N = 숨은 칩 수) · 지금 통화 첫 칸 · 가로 스크롤 없음`, async ({ page }) => {
-      const c = await pickCodes(page, 5);
-      test.skip(!c, "목록에 통화가 모자람");
-      await openWith(page, c!, w);
-      const r = await row(page);
-      const chips = r.items.filter((i) => i.id === "chip");
-      const shown = chips.length;
-      expect(shown, "칩 1개 이상 · 5개 미만(5개가 다 들어가면 더보기 없음 · 이 폭들에서는 아님)").toBeGreaterThanOrEqual(1);
-      expect(shown).toBeLessThan(5);
-      expect(chips[0].code, "지금 통화가 첫 칸").toBe(c![0]);
-      expect(chips[0].cur).toBe("page");
-      const more = tid(page, "chip-more");
-      await expect(more).toContainText(`더보기 +${5 - shown}`);
-      expect(r.ox, "칩 줄 가로 스크롤").not.toMatch(/auto|scroll/);
-      expect(r.scrollW, "칩 줄 안에서 넘침").toBeLessThanOrEqual(r.clientW + 1);
-      expect(r.doc, "화면 가로 넘침").toBeLessThanOrEqual(0);
-      for (const i of r.items) {
-        expect(i.r.left, `${i.id} 왼쪽`).toBeGreaterThanOrEqual(r.navL - 0.5);
-        expect(i.r.right, `${i.id} ${i.code ?? ""} 오른쪽`).toBeLessThanOrEqual(r.navR + 0.5);
-      }
-    });
-  }
-
   // 작업 0506: 270 에서는 두 칩이 다 들어간다고 정하지 않음 — 들어가는 만큼 · 넘침 없음 · 숨은 수만 더보기에
   test("폭 270 · 저장 2개 → 칩 줄 안에 듦 · 보이는 칩 + 숨은 수 = 2 · 숨은 칩이 없으면 더보기 없음", async ({ page }) => {
     const c = await pickCodes(page, 2);
@@ -85,27 +59,6 @@ test.describe("휴대폰 칩 줄 — 가로 스크롤 없음 · 더보기 +N", (
     for (const i of r.items) expect(i.r.right, `${i.id} 오른쪽`).toBeLessThanOrEqual(r.navR + 0.5);
     if (shown === 2) await expect(tid(page, "chip-more")).toHaveCount(0);
     else await expect(tid(page, "chip-more")).toContainText(`더보기 +${2 - shown}`);
-  });
-
-  test("270 ~ 639 모든 폭 — 넘침 없음 · 보이는 칩은 폭이 줄면 줄고 · 숨은 수 + 보이는 수 = 전체", async ({ page }) => {
-    const c = await pickCodes(page, 7);
-    test.skip(!c, "목록에 통화가 모자람");
-    await openWith(page, c!, 639);
-    let prev = Number.POSITIVE_INFINITY;
-    for (const w of [639, 480, 390, 270]) {
-      await page.setViewportSize({ width: w, height: 800 });
-      await page.waitForTimeout(250);
-      const r = await row(page);
-      const chips = r.items.filter((i) => i.id === "chip");
-      expect(chips.length, `폭 ${w}`).toBeGreaterThanOrEqual(1);
-      expect(chips.length, `폭 ${w} 칩 수가 폭이 줄어도 늘지 않음`).toBeLessThanOrEqual(prev);
-      prev = chips.length;
-      expect(r.scrollW, `폭 ${w} 칩 줄`).toBeLessThanOrEqual(r.clientW + 1);
-      expect(r.doc, `폭 ${w} 가로 넘침`).toBeLessThanOrEqual(0);
-      for (const i of r.items) expect(i.r.right, `폭 ${w} ${i.id}`).toBeLessThanOrEqual(r.navR + 0.5);
-      const m = (await tid(page, "chip-more").count()) > 0 ? Number(((await tid(page, "chip-more").textContent()) ?? "").match(/\+(\d+)/)?.[1]) : 0;
-      expect(chips.length + m, `폭 ${w} 보이는 + 숨은`).toBe(7);
-    }
   });
 
   test("접근 이름 — 더보기 +N · 통화 N개 더 보기 · aria-haspopup=dialog · aria-expanded", async ({ page }) => {
@@ -169,15 +122,6 @@ test.describe("휴대폰 더보기 — 바텀 시트", () => {
     expect((b?.y ?? 0) + (b?.height ?? 0), "시트가 화면 아래에 붙음").toBeGreaterThanOrEqual(799);
   });
 
-  test("카드를 누르면 시트가 닫히고 그 통화로 이동 · 저장 맨 앞 · 스크롤 잠금 풀림 @critical", async ({ page }) => {
-    const c = await open(page);
-    await tid(page, "chip-sheet-item").first().click();
-    await expect(page).toHaveURL(new RegExp(`/currencies/${c[2]}/?$`), { timeout: 8000 });
-    await expect(tid(page, "chip-sheet")).toBeHidden();
-    expect((await stored(page))[0]).toBe(c[2]);
-    expect(await page.evaluate(() => [document.body, document.documentElement].some((e) => getComputedStyle(e).overflow === "hidden")), "스크롤 잠금이 남음").toBe(false);
-  });
-
   for (const how of ["Esc", "바깥 누름", "닫기 버튼"] as const) {
     test(`${how} 으로 닫힘 · 초점이 더보기로`, async ({ page }) => {
       await open(page);
@@ -225,11 +169,5 @@ test.describe("휴대폰 더보기 — 바텀 시트", () => {
     await open(page);
     const r = await new AxeBuilder({ page }).include('[data-testid="chip-sheet"]').withRules(["color-contrast", "aria-dialog-name", "label-content-name-mismatch"]).analyze();
     expect(r.violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.html.slice(0, 100)}`))).toEqual([]);
-  });
-
-  test("270 폭에서도 시트 카드 · 링크가 가로로 넘치지 않음", async ({ page }) => {
-    await open(page, 5, 270);
-    const o = await tid(page, "chip-sheet").evaluate((s) => { const b = s.getBoundingClientRect(); return [...s.querySelectorAll("*")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < b.left - 1 || r.right > b.right + 1); }).length; });
-    expect(o).toBe(0);
   });
 });

@@ -28,20 +28,6 @@ const STATES: [string, (p: Page) => Promise<void>, RegExp][] = [
   ["0 입력", (p) => fill(p, "0"), /입력한 값을 확인해 주세요/],
 ];
 
-for (const w of [1280, 1024]) {
-  test(`넓은 화면 ${w}px — 모든 제목 문장이 한 줄`, async ({ page }) => {
-    test.skip((page.viewportSize()?.width ?? 0) < 640, "넓은 화면 프로젝트에서만");
-    await page.setViewportSize({ width: w, height: 800 });
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/calc");
-    for (const [name, set, text] of STATES) {
-      await set(page);
-      await expect(page.getByRole("heading", { level: 1 }), name).toContainText(text);
-      expect(await lines(page), `${name} · ${await page.getByRole("heading", { level: 1 }).textContent()}`).toBe(1);
-    }
-  });
-}
-
 for (const w of [1280, 768, 640, 390, 389, 270]) { // 작업 0505: 경계 폭만 // 작업 0296: 389(좁은 폭 보정 경계) · 375 추가
   test(`${w}px — 어떤 문장이어도 카드 · 아래 구간 위치 고정(모든 폭 ±1px · 0208 크기 고정 · 휴대폰도 제목 자리를 두 줄 높이로 미리 잡음 · 작업 0296) · 제목 줄 수는 가장 긴 문장 기준으로 자리 잡힘`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: 900 });

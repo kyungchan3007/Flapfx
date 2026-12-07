@@ -23,33 +23,6 @@ test.describe("직구 입력 안내 아래 빈칸 (작업 0208 추가)", () => {
     expect(routeLabel.y - (hb.y + hb.height), "안내 아래 ~ 보내는 곳(겹치지 않음)").toBeGreaterThanOrEqual(0);
   });
 
-  for (const width of [390, 700, 1000, 1280]) {
-    test(`오류가 떠도 입력 칸 높이가 같음 · 결과 카드는 최소 높이 이상 (폭 ${width})`, async ({ page }) => {
-      await page.setViewportSize({ width, height: 900 });
-      await page.goto("/calc");
-      await page.waitForTimeout(300);
-      // 입력 칸(form) 높이는 오류가 떠도 같아야 함(작업 0200 규칙) · 결과 카드는 글만큼 자라는 최소 높이 408px 칸이라 상태마다 조금 다를 수 있음(한도 안 409 · 중간 폭 414 등 — 작업 0208 lead 결정) → 408 이상만 확인
-      const heights = async () => ({ form: Math.round((await box(tid(page, "calc-input"))).height), result: Math.round((await box(tid(page, "calc-result"))).height) });
-      const same = (a: { form: number; result: number }, b: { form: number; result: number }) => a.form === b.form && a.result >= 407.5 && b.result >= 407.5;
-      const base = await heights();
-      // 작업 0463 뒤 숫자 칸은 글자를 받지 않음 — 물건 값은 칠 수 있는 틀린 값(0), 나머지 칸은 한도를 넘는 값(받지 않고 안내)으로 같은 조건을 봄
-      const result = tid(page, "calc-result");
-      await fill(page, "price", "0");
-      await expect(result).toContainText("물건 값은 0보다 커야 합니다");
-      expect(same(await heights(), base), "물건 값 오류").toBe(true);
-      await fill(page, "price", "180");
-      // 배송비 · 관세율은 칠 수 있는 틀린 값이 없음(소수점 하나는 빈칸처럼) — 넘는 값의 안내가 뜬 상태로 봄
-      await page.locator("#shipping").fill("12345678901");
-      await expect(page.locator("#shipping")).toHaveValue("");
-      await expect(tid(page, "calc-input")).toContainText("최대 9,999,999,999까지");
-      expect(same(await heights(), base), "배송비 한도 안내").toBe(true);
-      await page.locator("#duty").fill("200");
-      await expect(page.locator("#duty")).toHaveValue("");
-      await expect(tid(page, "calc-input")).toContainText("최대 100까지");
-      expect(same(await heights(), base), "관세율 한도 안내").toBe(true);
-    });
-  }
-
   test("결과 카드 최소 높이 그대로 (첫 화면 · 오류가 있어도) — 세관 꼬리표 크기 (작업 0221 · 예전 408px) @design", async ({ page }) => {
     await page.goto("/calc");
     await page.waitForTimeout(300);

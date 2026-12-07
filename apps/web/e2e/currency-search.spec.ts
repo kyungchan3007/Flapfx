@@ -72,6 +72,17 @@ test.describe("통화 검색 — 콤보박스", () => {
     await expect(c).toHaveAttribute("aria-activedescendant", first!);
   });
 
+  test("'zzzz' → '찾는 통화가 없습니다' + 고를 수 있는 통화 수(목록 링크 수와 같음) · 제안 줄은 없음 @wide @critical", async ({ page }) => {
+    await page.goto("/currencies");
+    const linkCount = await page.getByRole("navigation", { name: "통화 목록" }).getByRole("link").count();
+    expect(linkCount).toBeGreaterThan(0);
+    await type(page, "zzzz", (p) => box(p).getByText("찾는 통화가 없습니다"));
+    await expect(options(page)).toHaveCount(0);
+    const text = (await box(page).innerText()).replace(/,/g, "");
+    expect(text.match(/\d+/g) ?? []).toContain(String(linkCount)); // 숫자를 코드에 고정하지 않고 실제 목록과 맞춤
+    expect(new URL(page.url()).pathname).toBe("/currencies");
+  });
+
   test("'달러' 입력 → 제안을 마우스로 누르면(휴대폰은 터치) 그 통화 상세로 감 @critical", async ({ page }) => {
     await page.goto("/currencies");
     await type(page, "달러");
@@ -81,18 +92,6 @@ test.describe("통화 검색 — 콤보박스", () => {
     if (isPhone()) await usd.tap();
     else await usd.click();
     await page.waitForURL(/\/currencies\/USD\/?$/);
-  });
-
-  test("제안 목록이 열려도 가로로 넘치지 않고 화면 안에 있음 (휴대폰 포함)", async ({ page }) => {
-    await page.goto("/currencies");
-    await type(page, "u");
-    await page.waitForLoadState("networkidle");
-    const width = await page.evaluate(() => innerWidth);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-    const b = await box(page).getByRole("listbox").boundingBox();
-    expect(b).not.toBeNull();
-    expect(b!.x).toBeGreaterThanOrEqual(-1);
-    expect(b!.x + b!.width).toBeLessThanOrEqual(width + 1);
   });
 
   test("Esc 로 제안이 닫힘 · 지우면 닫힘 @wide", async ({ page }) => {

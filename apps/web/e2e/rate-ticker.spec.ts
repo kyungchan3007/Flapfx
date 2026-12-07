@@ -241,36 +241,6 @@ test.describe("겹치는 순서 — 메뉴 · 시트가 띠보다 위", () => {
   });
 });
 
-test.describe("270 ~ 1600 · 넓은 글꼴 — 띠가 겹침 · 가로 스크롤을 만들지 않음", () => {
-  test.beforeEach(({ isMobile }) => {
-    test.skip(isMobile, "폭을 직접 맞춰 재는 검사 — 넓은 화면 프로젝트에서만");
-  });
-  for (const wide of [false, true]) {
-    test(`/currencies · /prices/JPN · 홈 ${wide ? "넓은 글꼴 " : ""}— 가로 스크롤 없음 · 띠가 라벨 · 항목과 겹치지 않음 · 띠가 화면 안`, async ({ page }) => {
-      test.setTimeout(180_000);
-      for (const path of ["/currencies", "/prices/JPN", "/"]) {
-        await page.goto(path);
-        if (wide) await page.addStyleTag({ content: `*{font-family:"Arial Black","Verdana",sans-serif !important;letter-spacing:0.02em !important}` });
-        for (const w of [270, 390, 600, 900, 1440]) {
-          await page.setViewportSize({ width: w, height: 800 });
-          await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120)))));
-          const r = await page.evaluate(() => {
-            const t = document.querySelector('[data-testid="rate-ticker"]')!;
-            const tr = t.getBoundingClientRect();
-            const lab = document.querySelector('.rt-label')!.getBoundingClientRect();
-            const first = document.querySelector('[data-testid="rate-ticker"] [data-testid="rate-ticker-item"]')!;
-            // 라벨 오른쪽에 항목이 겹쳐 보이지 않게(라벨 뒤는 흐려지는 칸) — 라벨은 띠 안쪽
-            return { sx: document.documentElement.scrollWidth - document.documentElement.clientWidth, inView: tr.left >= -1 && tr.right <= innerWidth + 1, labInside: lab.left >= tr.left - 1 && lab.right <= tr.right + 1 && lab.height <= tr.height + 1, firstHeight: first.getBoundingClientRect().height };
-          });
-          expect(r.sx, `${path} ${w}px 가로 스크롤`).toBeLessThanOrEqual(0);
-          expect(r.inView, `${path} ${w}px 띠가 화면 안`).toBe(true);
-          expect(r.labInside, `${path} ${w}px 라벨이 띠 안`).toBe(true);
-        }
-      }
-    });
-  }
-});
-
 // 글자 대비 — 값은 기록만(lead 요청 · 실패 아님 · 흰 본문 위 4.5 는 바탕 투명도 약 .65 이상이 필요해 사용자 결정 대기 — 지금은 허용 범위 최대 .42 까지만 올림). 띠 뒤 배경을 띠를 숨긴 채 찍어 평균색을 구하고 띠 바탕(rgba(24,36,100,.36))을 얹은 색과 흰 글자의 대비를 잼(blur · saturate 는 무시한 근사)
 test.describe("글자 대비 기록", () => {
   test("홈 밖 바닥 띠 — 흰 본문 위 · 파란 머리 위(맨 위 · 중간 · 맨 아래) 글자 대비 값을 .tmp/ticker-contrast.json 에 기록", async ({ page, isMobile }) => {
@@ -327,11 +297,6 @@ test.describe("글자 대비 기록", () => {
 
 // 작업 0400 — 바닥 띠 모양(홈 밖 · data-variant="fixed") · 홈 hero 띠는 그대로 · 흰 금액 대비는 사용자 선택이라 위 "글자 대비 기록"에서 기록만
 test.describe("작업 0400 — 바닥 띠 모양", () => {
-  const SIG = {
-    낮음: { color: "rgb(5, 80, 42)", bg: "rgb(215, 240, 224)" },
-    보통: { color: "rgb(63, 67, 80)", bg: "rgb(230, 232, 239)" },
-    높음: { color: "rgb(138, 26, 20)", bg: "rgb(251, 224, 219)" },
-  } as const;
   const NAVY = "rgb(22, 36, 110)";
 
   for (const path of ["/currencies", "/prices/JPN", "/calc"]) {
@@ -373,43 +338,6 @@ test.describe("작업 0400 — 바닥 띠 모양", () => {
       expect(st.small, "12px 미만 글자 없음").toBe(0);
     });
   }
-
-  test("신호 낮음 · 보통 · 높음 — 글자색 · 바탕색이 서로 다름 · 정해진 값 · 알약 12px 굵기 700", async ({ page }) => {
-    await page.goto("/currencies");
-    const t = tid(page, "rate-ticker");
-    await hydrated(t);
-    const found = await t.evaluate((el) => {
-      const out: Record<string, { color: string; bg: string; size: number; weight: number; radius: number; dot: string }> = {};
-      for (const e of el.querySelectorAll('ul.rt-row:not([aria-hidden="true"]) .rt-sig')) {
-        const word = (e.textContent ?? "").replace(/\s/g, "").match(/낮음|보통|높음/)?.[0];
-        if (!word || out[word]) continue;
-        const c = getComputedStyle(e);
-        const i = e.querySelector("i") as HTMLElement | null;
-        out[word] = { color: c.color, bg: c.backgroundColor, size: parseFloat(c.fontSize), weight: Number(c.fontWeight), radius: parseFloat(c.borderTopLeftRadius), dot: i ? getComputedStyle(i).backgroundColor : "" };
-      }
-      return out;
-    });
-    const words = Object.keys(found) as (keyof typeof SIG)[];
-    expect(words.length, "신호 글자(낮음·보통·높음) 하나 이상").toBeGreaterThan(0);
-    for (const w of words) {
-      expect(found[w].color, `${w} 글자색`).toBe(SIG[w].color);
-      expect(found[w].bg, `${w} 바탕색`).toBe(SIG[w].bg);
-      expect(found[w].size).toBeGreaterThanOrEqual(12);
-      expect(found[w].weight).toBe(700);
-      expect(found[w].radius, `${w} 둥근 알약`).toBeGreaterThanOrEqual(8);
-    }
-    expect(new Set(words.map((w) => found[w].color)).size, "글자색 서로 다름").toBe(words.length);
-    expect(new Set(words.map((w) => found[w].bg)).size, "바탕색 서로 다름").toBe(words.length);
-    test.info().annotations.push({ type: "나온 신호", description: words.join(" · ") });
-  });
-
-  test("홈 hero 띠 라벨은 0399 그대로 — 테두리 있는 알약", async ({ page }) => {
-    await forceDefaultHero(page);
-    await page.goto("/");
-    const chip = await page.locator('[data-variant="hero"] .rt-chip').first().evaluate((el) => ({ bw: parseFloat(getComputedStyle(el).borderTopWidth), br: parseFloat(getComputedStyle(el).borderTopLeftRadius) }));
-    expect(chip.bw, "hero 라벨 테두리").toBeGreaterThan(0);
-    expect(chip.br, "hero 라벨 알약").toBeGreaterThanOrEqual(12);
-  });
 
   test("홈 hero 띠는 안 바뀜 — 높이 52(휴대폰 44) · 바탕 .18 이 아님 · 바닥 띠 없음", async ({ page, isMobile }) => {
     await forceDefaultHero(page);

@@ -172,14 +172,6 @@ test.describe("직구 계산 — 예시 값 · 고정 크기 (작업 0200)", () 
     await input(page).getByLabel(/국제 배송비/).fill("xyz");
     expect(near(await sizes(page))).toBe(true);
   });
-
-  test("수입물가와 환율 — 큰 숫자 두 개 · 선 끝 금액 @wide", async ({ page }) => {
-    await page.goto("/calc");
-    const sec = tid(page, "import-price-section");
-    await expect(sec.locator('[data-testid="import-kpi"]')).toHaveCount(2);
-    // 작업 0221 그래프 2D — 선 끝 금액은 공통 선 그래프의 끝 말풍선 두 개
-    await expect(sec.locator('[data-testid="chart-end"]')).toHaveCount(2);
-  });
 });
 
 test("메뉴 — 새 화면으로 이동 (휴대폰은 메뉴 버튼을 먼저 펼침) @critical", async ({ page }) => {

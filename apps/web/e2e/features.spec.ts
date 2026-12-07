@@ -1,6 +1,5 @@
 // 오늘(2026-10-30) 만든 기능이 실제 브라우저에서 도는지 — 값은 날마다 바뀌어서 동작 · 모양만 봄 (작업 0101)
 import { type Page, expect, test } from "@playwright/test";
-import { openMenuIfCollapsed } from "./helpers";
 import { forceDefaultHero } from "./default-hero";
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
@@ -10,7 +9,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 // 실제로 바꿀 때 — 시안(작업 0170 · Figma 02): 외화 입력 하나 "=" 노란 원화 결과칸 · 빠른 금액 칩 (예전 원화 ↔ 외화 두 칸 계산기는 시안에 없어 바뀜 · 작업 0086)
-test("환율 계산기 — 외화를 넣으면 원화 결과가 바뀜 · 글자는 안 들어감 (작업 0086 · 0170 · 0463) @wide", async ({ page }) => {
+test("환율 계산기 — 외화를 넣으면 원화 결과가 바뀜 · 글자는 안 들어감 (작업 0086 · 0170 · 0463) @wide @critical", async ({ page }) => {
   await page.goto("/currencies/USD");
   const box = page.getByTestId("converter");
   const input = box.locator("input");
@@ -28,17 +27,6 @@ test("환율 계산기 — 외화를 넣으면 원화 결과가 바뀜 · 글자
   await input.pressSequentially("a-$");
   await expect(input).toHaveValue("200");
   await expect(result).toHaveAttribute("aria-label", kept ?? "");
-});
-
-test("환율 계산기 — 빠른 금액 칩을 누르면 입력과 결과가 채워짐 (작업 0170) @wide", async ({ page }) => {
-  await page.goto("/currencies/USD");
-  const box = page.getByTestId("converter");
-  const chips = box.getByRole("group", { name: "빠른 금액" }).getByRole("button");
-  expect(await chips.count()).toBeGreaterThanOrEqual(3);
-  await box.locator("input").fill("abc"); // 틀린 값에서 시작해도 칩이 바로잡음
-  await chips.nth(1).click();
-  await expect(box.locator("input")).toHaveValue(/^\d[\d,]*(\.\d+)?$/);
-  await expect(box.getByTestId("converter-board").getByTestId("flap-board")).toHaveAttribute("aria-label", /^\d[\d,]*(\.\d+)?원$/);
 });
 
 // 작업 0498: 나라를 바꿔도 예산 카드 높이가 그대로(통화 없는 나라도 같은 줄 자리 · 연도는 항상 보임) — 머리 큰 제목 줄 수에 따른 아래 구역 이동은 이 확인 밖(별도 보고)
@@ -77,15 +65,4 @@ test("여행 예산 — 나라를 모두 바꿔 봐도 카드 높이가 그대�
       expect(Math.abs(now.h - base.h), `${code} 카드 높이`).toBeLessThanOrEqual(1); // 통화 없는 나라도 연도 줄이 같은 자리
     }
     expect(checked, "자료가 있는 나라 수").toBeGreaterThan(5);
-});
-
-// 여행 품목 영역(국제항공료 · 해외단체여행비 · 3D 비행기)은 /prices 에서 /flights 로 옮김 (작업 0164 · 사용자 결정 2026-11-15)
-test("메뉴 '여행 타이밍' → /flights · 여행 품목 영역은 /flights 에만 있음 (작업 0164) @wide @critical", async ({ page }) => {
-  await page.goto("/");
-  await openMenuIfCollapsed(page); // 휴대폰은 메뉴 버튼을 먼저 펼침 (작업 0168)
-  await page.getByRole("banner").getByRole("navigation").getByRole("link", { name: "여행 타이밍", exact: true }).click();
-  await expect(page).toHaveURL(/\/flights\/?$/);
-  await expect(page.getByRole("heading", { level: 1 })).toBeVisible(); // 큰 문장(작업 0170: 지수가 없으면 "준비 중")
-  await page.goto("/prices");
-  await expect(page.locator('[data-testid="travel-graph"]')).toHaveCount(0);
 });

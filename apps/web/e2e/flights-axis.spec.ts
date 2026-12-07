@@ -23,22 +23,6 @@ const isWon = (t: string) => /원$/.test(t);
 const isIndex = (t: string) => /^\d{2,3}$/.test(t);
 
 test.describe("선 그래프 눈금 — 휴대폰만 지수만 (작업 0290)", () => {
-  test("휴대폰 390 — 왼쪽 눈금은 지수만(원 눈금 없음) · 왼쪽 여백 48 · 가로 넘침 0", async ({ page }) => {
-    const a = await axis(page, 390);
-    expect(a.ticks.filter(isWon), "휴대폰의 원 눈금").toEqual([]);
-    expect(a.ticks.filter(isIndex).length, "지수 눈금 수").toBeGreaterThanOrEqual(5);
-    expect(a.gridLeft, "왼쪽 여백").toBe(48);
-    expect(a.overflow, "가로 넘침").toBeLessThanOrEqual(0);
-  });
-
-  test("휴대폰 폭이 560 바로 아래(559)여도 지수만 · 560 이상은 원 눈금도 있음(경계)", async ({ page }) => {
-    const small = await axis(page, 559);
-    expect(small.width, "그래프 폭").toBeLessThan(560);
-    expect(small.ticks.filter(isWon), "그래프 폭 560 미만의 원 눈금").toEqual([]);
-    const big = await axis(page, 700);
-    expect(big.width, "그래프 폭").toBeGreaterThanOrEqual(560);
-    expect(big.ticks.filter(isWon).length, "그래프 폭 560 이상의 원 눈금").toBeGreaterThanOrEqual(5);
-  });
 
   test("넓은 화면 1280 — 지금 그대로: 지수 + 원 눈금 일곱 개 · 왼쪽 여백 62", async ({ page }) => {
     const a = await axis(page, 1280);

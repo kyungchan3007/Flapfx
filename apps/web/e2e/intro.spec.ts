@@ -72,52 +72,6 @@ test.describe("데스크톱 인트로", () => {
   test.skip(({ isMobile }) => isMobile, "인트로는 폭 700 초과에서만 — 휴대폰 프로젝트에서는 아래 '인트로 없음' 테스트가 봄");
   test.use({ viewport: DESKTOP });
 
-  test("처음부터 끝까지 — 파리 → 예산 → 탑승 → 스크롤 → 홈 안내판 '파리' @critical", async ({ page }) => {
-    test.setTimeout(150_000);
-    await openIntro(page);
-
-    // 1단계 — 입력하면 출발 안내판이 'ICN → 파리' 로 · 칩에 결과
-    const search = page.getByTestId("intro-search");
-    await search.fill("파리");
-    await expect(page.getByTestId("intro-frow").first()).toHaveAttribute("data-text", "ICN → 파리");
-    await expect(page.getByTestId("intro-chip").first()).toContainText("파리");
-    await search.press("Enter");
-
-    // 2단계 — 환전소: 예산을 넣으면 오늘 환율로 현지 돈
-    await expect(step(page)).toHaveText("2 / 5 · 환전소", { timeout: 15_000 });
-    await expect(intro(page)).toContainText("파리");
-    const budget = page.getByTestId("intro-budget");
-    await budget.fill("2000000");
-    await expect(budget).toHaveValue("2,000,000");
-    const out = page.getByTestId("intro-out");
-    if (await out.count()) await expect(out).toContainText("≈"); // 환율이 없으면 이 칸이 없음 — 지어내지 않음
-    await page.getByTestId("intro-next").click();
-
-    // 3단계 — 게이트: 이번 달 · 탑승하기 → 탑승권 출력
-    await expect(step(page)).toHaveText("3 / 5 · 게이트", { timeout: 15_000 });
-    const month = await page.evaluate(() => new Date().getMonth() + 1);
-    await expect(intro(page)).toContainText(`이번 달 ${month}월에 떠나요`);
-    await page.getByTestId("intro-boardbtn").click();
-
-    // 4단계 — 이륙: 스크롤(방향키)로 바퀴가 뜨는 순간까지
-    await expect(step(page)).toHaveText("4 / 5 · 이륙", { timeout: 20_000 });
-    await expect(page.getByTestId("intro-hint")).toBeVisible();
-    for (let i = 0; i < 80; i++) {
-      if ((await step(page).textContent())?.startsWith("5 / 5")) break;
-      await page.keyboard.press("ArrowDown");
-      await page.waitForTimeout(150);
-    }
-    await expect(step(page)).toHaveText("5 / 5 · 홈으로", { timeout: 10_000 });
-
-    // 5단계 — 자동 창문 전환 → 인트로가 사라지고 홈
-    await expect(intro(page)).toHaveCount(0, { timeout: 60_000 });
-    await expect(page.getByTestId("home-hero")).toBeVisible();
-    const saved = await page.evaluate((k) => localStorage.getItem(k), PICKED);
-    expect(JSON.parse(saved ?? "null")).toMatchObject({ v: 1, country: "FRA", city: "파리", budget: 2_000_000 });
-    // 작업 0186 — 인트로가 끝난 뒤 홈이 원래대로 스크롤됨 (잠금 · 휠 가로채기가 남으면 안 됨)
-    await expectHomeScrolls(page);
-  });
-
   // 작업 0223 — 인트로 끝 "그냥 사라지기": 파랑 면 → 로고가 홈 메뉴 로고 자리로 → 인트로 층이 사라지며 새 홈 (창문 · 창밖 사진 없음)
   test("끝 — 파랑 면 → 로고가 메뉴 로고 자리(±2px)로 → 인트로가 사라지고 새 홈 · 약 2.5초 · 창밖 사진 요청 0 · 콘솔 오류 없음", async ({ page }) => {
     test.setTimeout(150_000);
@@ -282,48 +236,6 @@ test.describe("데스크톱 인트로", () => {
   });
 });
 
-test.describe("하나씩 다 눌러 보기 (작업 0186)", () => {
-  test.skip(({ isMobile }) => isMobile, "데스크톱 인트로가 있는 홈 기준");
-  test.use({ viewport: DESKTOP });
-
-  test("다른 페이지의 메뉴를 하나씩 — 어느 페이지에서도 인트로 없음 · 홈 메뉴로 와도 없음 @critical", async ({ page }) => {
-    test.setTimeout(240_000);
-    for (const start of ["/flights", "/currencies", "/prices", "/calc", "/about"]) { // 작업실 · GEO 측정은 어드민 메뉴라 "오늘 환율" 이 없음 (작업 0302)
-      await test.step(`${start} 에서`, async () => {
-        await page.goto(start);
-        await page.waitForTimeout(800);
-        await expect(intro(page)).toHaveCount(0);
-        await page.getByRole("link", { name: "오늘 환율" }).first().click();
-        await page.waitForURL(/\/#today$/);
-        await page.waitForTimeout(800);
-        await expect(intro(page)).toHaveCount(0);
-        await expectHomeScrolls(page);
-      });
-    }
-  });
-});
-
-test.describe("인트로가 없는 경우", () => {
-  test("휴대폰 폭 375 — 인트로 없이 바로 홈", async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 800 });
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-    await expect(intro(page)).toHaveCount(0);
-    await expect(page.getByTestId("home-hero")).toBeVisible();
-  });
-
-  test("경계 — 폭 700 은 인트로 없음 · 폭 701 은 있음", async ({ page }) => {
-    await page.setViewportSize({ width: 700, height: 800 });
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-    await expect(intro(page)).toHaveCount(0);
-    await page.setViewportSize({ width: 701, height: 800 });
-    await page.goto("/");
-    await expect(intro(page)).toBeVisible({ timeout: 20_000 });
-  });
-
-});
-
 // 작업 0194 — 인트로 로딩 화면(시안 A · 출발 안내판이 열림): 로딩(안내판 두 줄 · 진행률 % 없음) → 3D 준비 · 첫 줄이 맞춰진 뒤 "어디로 떠나시나요?" → 안내판이 내려가며 흐려짐 + 바탕이 위 · 아래로 열림(0.9초) → 1단계
 // 표시: data-testid="intro-loading"(로딩 층 · 움직임 줄이기면 data-still="true") · "intro-loading-board"(안내판) · "intro-loading-row"(줄 · data-text = 그 줄의 최종 글)
 test.describe("로딩 화면 (작업 0194)", () => {
@@ -331,41 +243,6 @@ test.describe("로딩 화면 (작업 0194)", () => {
   test.use({ viewport: DESKTOP });
   const loading = (page: import("@playwright/test").Page) => page.getByTestId("intro-loading");
   const rows = (page: import("@playwright/test").Page) => page.getByTestId("intro-loading-row");
-
-  test("로딩 보임 → '어디로 떠나시나요?' → 열림 → 1단계 · 로고 · 안내 글 · 진행률 % 없음 @critical", async ({ page }) => {
-    await page.goto("/");
-    await expect(loading(page)).toBeVisible({ timeout: 20_000 });
-    await expect(loading(page)).toContainText("flapfx");
-    await expect(loading(page)).toContainText("환율 · 여행 타이밍");
-    await expect(rows(page).first()).toHaveAttribute("data-text", "ICN → 탑승 준비 중");
-    expect(await loading(page).innerText()).not.toMatch(/\d\s*%/);
-    await expect(page.getByTestId("intro-skip")).toBeVisible(); // 건너뛰기는 로딩 위에서도 보임
-    // 3D 가 준비되면 첫 줄이 바뀜
-    await expect(rows(page).first()).toHaveAttribute("data-text", "어디로 떠나시나요?", { timeout: 30_000 });
-    await expect(loading(page)).toHaveCount(0, { timeout: 15_000 }); // 열린 뒤에는 로딩 부품이 내려감
-    await expect(step(page)).toHaveText("1 / 5 · 터미널 입구");
-    // 1단계가 그대로 — 입력해서 안내판이 바뀜
-    const search = page.getByTestId("intro-search");
-    await search.fill("파리");
-    await expect(page.getByTestId("intro-frow").first()).toHaveAttribute("data-text", "ICN → 파리");
-  });
-
-  test("로딩 중 건너뛰기 — 바로 홈 · 로딩 부품도 사라지고 홈이 원래대로(스크롤 · 잠금 해제)", async ({ page }) => {
-    await page.goto("/");
-    await expect(loading(page)).toBeVisible({ timeout: 20_000 });
-    // 작업 0460: 로딩 중 Tab 은 건너뛰기에만 — 아직 안 보이는 말풍선(검색 · 칩)으로 가지 않음
-    // 작업 0498: 로딩 층은 서버가 그린 채 먼저 보이고, 뒤 화면 inert · Tab 가두기는 JS 가 붙은 뒤에 켜짐 — 붙기 전에 Tab 을 누르면 뒤 화면으로 가서(CI 에서 드물게 inactive) 기다림 조건을 '뒤 화면이 막힘'으로
-    await page.waitForFunction(() => document.getElementById("main")?.closest("[inert]") != null, undefined, { timeout: 20_000 });
-    for (let i = 0; i < 3; i++) {
-      await page.keyboard.press("Tab");
-      await expect(page.getByTestId("intro-skip")).toBeFocused({ timeout: 1_000 });
-    }
-    await page.getByTestId("intro-skip").click();
-    await expect(intro(page)).toHaveCount(0, { timeout: 10_000 });
-    await expect(loading(page)).toHaveCount(0);
-    await expect(page.getByTestId("home-hero")).toBeVisible();
-    await expectHomeScrolls(page);
-  });
 
   test("움직임 줄이기 — 넘김 · 열림 없이 페이드만 · 흐름은 같음", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });

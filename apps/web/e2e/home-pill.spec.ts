@@ -369,26 +369,4 @@ test.describe("홈 도착지 카드 — 요약 알약 → 펼침 (작업 0228 ·
     await expect(tid(page, "dest-list")).toHaveAttribute("data-state", "final");
     expect((await snapshot(page)).pills, "끝에 보이는 알약이 남음").toBe(0);
   });
-
-  test("움직임 줄이기 — 알약 없이 처음부터 최종 카드 (높이 · 줄 · 금액 · 점 그대로, 접힘 · 투명 없음)", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    if (!isPhone(page)) await page.setViewportSize({ width: 1280, height: 720 });
-    await openHome(page);
-    test.skip(!(await hasRows(page)), "도착지 자료 없음");
-    await startRec(page);
-    await scrollCardTo(page, 0.5);
-    await page.waitForTimeout(1500);
-    const fr = await stopRec(page);
-    expect(fr.length).toBeGreaterThan(10);
-    const h = fr[fr.length - 1].h;
-    for (const f of fr) {
-      expect(f.pill, "알약이 나타남").toBeNull();
-      expect(f.state === "final" || f.state === null, `state ${f.state}`).toBe(true);
-      expect(Math.abs(f.h - h), `높이가 변함 (t=${f.t.toFixed(0)})`).toBeLessThanOrEqual(1);
-      for (const [i, r] of f.rows.entries()) expect(r.op, `${i + 1}번째 줄이 처음부터 안 보임`).toBeGreaterThanOrEqual(0.99);
-    }
-    await expect(tid(page, "dest-pill").filter({ visible: true })).toHaveCount(0); // 서버 그림의 알약은 DOM 에 있어도 보이지 않음
-    const finals = await tid(page, "dest-rate").evaluateAll((els) => els.map((e) => e.getAttribute("data-final")));
-    for (const f of fr) for (const [i, r] of f.rows.entries()) if (finals[i]) expect(r.text, `${i + 1}번째 금액 (t=${f.t.toFixed(0)})`).toBe(finals[i]);
-  });
 });

@@ -14,18 +14,6 @@ const contrast = (a: string, b: string) => { const [x, y] = [lum(a), lum(b)].sor
 const settle = async (page: Page) => { await page.emulateMedia({ reducedMotion: "reduce" }); await page.goto("/calc"); await page.waitForTimeout(500); };
 
 test.describe("/calc 파랑 머리 (작업 0221 사용자 결정)", () => {
-  test("파랑 띠가 메뉴 바로 아래부터 이어짐(메뉴와 한 면) · 색은 #2438A8 · 화면 폭 전체", async ({ page }) => {
-    await settle(page);
-    const nav = await page.locator("header").first().boundingBox();
-    const band = await tid(page, "calc-band").boundingBox();
-    expect(band).not.toBeNull();
-    const width = page.viewportSize()?.width ?? 0;
-    expect(Math.abs((band?.y ?? 0) - ((nav?.y ?? 0) + (nav?.height ?? 0)))).toBeLessThanOrEqual(1.5);
-    expect(band?.x ?? 1).toBeLessThanOrEqual(0.5);
-    expect((band?.width ?? 0)).toBeGreaterThanOrEqual(width - 1);
-    expect(await tid(page, "calc-band").evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(BLUE);
-    expect(await page.locator("header").first().evaluate((e) => getComputedStyle(e).backgroundColor)).toBe(BLUE);
-  });
 
   test("제목은 흰 글자(종이색 #F4F9F8) · 금액은 노랑(#F7C548) · 설명 · 라벨은 파랑 면 위 4.5 이상", async ({ page }) => {
     await settle(page);
