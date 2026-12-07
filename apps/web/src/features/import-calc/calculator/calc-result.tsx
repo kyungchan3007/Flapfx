@@ -1,6 +1,6 @@
 // 직구 계산 결과 — 새 디자인(작업 0221 · 시안 A): 세관 꼬리표 한 장 — 위 남색 결론(도장 · 큰 금액 · 한도까지 막대) · 아래 영수증처럼 점선으로 나눈 내역 · 합계 · 예상 안내 (예전 작업 0170 · Figma 05 울트라마린 카드)
 // 환율 기준 · 출처는 "적용 환율" 줄에 · 숫자는 계산 결과만 (받지 못하면 빈 값 · 이유) · 도장(기울기 그대로)은 면세 한도 안일 때만 (넘으면 같은 자리에 알림 글)
-// 320 미만(최소 270 · 작업 0506): 머리 안쪽 여백 · 넘음 글 크기를 줄여 안내 줄이 h-14 칸 안에 들고, 내역 줄이 더 접히는 만큼 최소 높이를 따로 잡음
+// 320 미만(최소 270 · 작업 0506): 머리 안쪽 여백 · 넘음 글 크기를 줄여 안내 줄이 h-14 칸 안에 들고, 내역 줄이 더 접히는 만큼 최소 높이를 따로 잡음 · 값은 합산 문장 · 넓은 글꼴까지 잰 가장 큰 높이(270: 790 · 320: 710 · 390: 646px)
 // 결과 금액은 입력에 따라 바뀌므로 카운트업하지 않음 (입력할 때마다 숫자가 움직이면 읽기 어려움) · 크기 안정(작업 0208) 유지 — 값이 바뀌어도 카드 · 줄 위치 고정
 import { numberText } from "@hav/shared/format";
 import type { FxRate } from "@hav/shared/fx";
@@ -21,7 +21,7 @@ export function CalcResult({ result: r, rate, source, dutyRate, combinedSentence
   const big = r?.ok ? (r.tax?.total ?? r.priceKrw) : 0;
   return (
     // 폭 구간 높이는 가장 큰 금액($9,999,999,999 · 100%)까지 넣어 잰 값 — 값이 커져 줄이 더 접혀도 카드가 자라지 않음 (작업 0464) · 좁은 폭은 내역 줄이 줄바꿈돼 높이가 달라지므로 폭 구간별 실측 높이(작업 0221 사용자 지적 · 320~427) · 넓은 화면은 입력 묶음과 같은 높이 (바깥은 늘어나는 칸 · 안쪽을 겹쳐 넘치는 글은 칸 안에서 스크롤 · 작업 0200) · 휴대폰은 결과가 나온 상태 높이를 최소로 — 빈칸 없이 · 빈 값 · 오류 · 한도 넘음에도 아래 칸이 움직이지 않게 (작업 0208)
-    <div data-testid="calc-result" className="relative min-h-[36rem] max-[320px]:min-h-[43.125rem] max-[336px]:min-h-[42.5rem] min-[336px]:max-[372px]:min-h-[41.25rem] min-[372px]:max-[409px]:min-h-[38.8125rem] min-[409px]:max-[414px]:min-h-[38.5rem] min-[414px]:max-[428px]:min-h-[37.5625rem] min-[428px]:max-[435px]:min-h-[37.25rem] min-[877px]:max-[941px]:min-h-[36.3125rem] min-[941px]:max-[981px]:min-h-[36.9375rem] min-[981px]:max-[1024px]:min-h-[36.3125rem] overflow-hidden rounded-[1.5rem] border border-line bg-card shadow-ticket lg:min-h-[36.3rem]">
+    <div data-testid="calc-result" className="relative min-h-[36rem] max-[320px]:min-h-[49.5rem] max-[336px]:min-h-[44.5rem] min-[336px]:max-[372px]:min-h-[41.25rem] min-[372px]:max-[391px]:min-h-[40.375rem] min-[391px]:max-[409px]:min-h-[38.8125rem] min-[409px]:max-[414px]:min-h-[38.5rem] min-[414px]:max-[428px]:min-h-[37.5625rem] min-[428px]:max-[435px]:min-h-[37.25rem] min-[877px]:max-[941px]:min-h-[36.3125rem] min-[941px]:max-[981px]:min-h-[36.9375rem] min-[981px]:max-[1024px]:min-h-[36.3125rem] overflow-hidden rounded-[1.5rem] border border-line bg-card shadow-ticket lg:min-h-[36.3rem]">
       <div className="flex h-full min-h-[inherit] flex-col">
         <div data-testid="calc-tag-top" className="relative bg-pin-ink px-6 pt-5 pb-6 text-foam max-[320px]:px-4">
           {/* 도장 · 넘음 글은 같은 높이 칸에 — 한도 안 · 밖이 바뀌어도 아래 줄이 같은 자리 (작업 0208) */}
