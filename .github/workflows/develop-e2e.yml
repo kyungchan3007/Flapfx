@@ -1,5 +1,6 @@
 name: "develop 전체 e2e"
 # 작업 0499 — develop 에 머지된 뒤 build + 운영 사이트 전체 e2e (넓은 화면 + 휴대폰) · 실패하면 텔레그램으로 알림만 (막지 않음)
+#   전체 e2e 를 4조각으로 나눠 동시에 돌리고 blob 보고서를 합쳐 하나로 판정 (조각이 빠지거나 합친 결과가 비면 실패)
 #   PR 은 고른 spec 만 돌고, 여기서 develop 통째 조합을 한 번 더 확인함 → main 반영 PR 에서는 이미 돈 조합
 #   흔들림은 격리 목록(.agents/flaky.json) 밖이면 실패로 침 · 비밀값은 env 로만 · 로그에 찍지 않음
 on:
@@ -17,6 +18,10 @@ concurrency:
 jobs:
   e2e:
     runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
     env:
       E2E_APPS: web
     steps:
@@ -28,10 +33,47 @@ jobs:
       - run: npm ci
       - name: build
         run: npm run -s build
-      - name: 전체 e2e (운영 사이트 · 넓은 화면 + 휴대폰)
-        run: npm run -s test:e2e
+      - name: 전체 e2e 조각 (운영 사이트 · 넓은 화면 + 휴대폰)
+        run: npm run -s test:e2e -- -- --shard=${{ matrix.shard }}/4 --reporter=blob
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blob-report-${{ matrix.shard }}
+          path: apps/web/blob-report
+          retention-days: 3
+          if-no-files-found: error
+  merge:
+    needs: e2e
+    if: always()
+    runs-on: ubuntu-latest
+    env:
+      E2E_APPS: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: blob-report-*
+          path: shards
+      - name: 조각 확인 (빠지거나 비면 실패)
+        run: node .agents/scripts/shards-check.mjs shards 4
+      - name: 조각 합치기
+        run: |
+          mkdir -p all-blobs
+          cp shards/*/*.zip all-blobs/
+          cd apps/web && PLAYWRIGHT_JSON_OUTPUT_NAME=../../merged.json npx playwright merge-reports --reporter=json ../../all-blobs
+      - name: 합친 결과 확인
+        run: node .agents/scripts/shards-check.mjs shards 4 merged.json
+      - name: 조각 작업 결과 확인
+        env:
+          SHARDS_RESULT: ${{ needs.e2e.result }}
+        run: '[ "$SHARDS_RESULT" = "success" ]'
       - name: 흔들림 판정
-        run: node .agents/scripts/flaky.mjs apps/web/test-results/report.json
+        run: node .agents/scripts/flaky.mjs merged.json
       - name: 텔레그램 알림
         if: failure()
         continue-on-error: true
@@ -41,7 +83,7 @@ jobs:
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "텔레그램 설정 없음"; exit 0; fi
-          text="$(node .agents/scripts/e2e-failures.mjs apps/web/test-results/report.json "$RUN_URL")"
+          text="$(node .agents/scripts/e2e-failures.mjs merged.json "$RUN_URL")"
           code=$(curl -sS -o /dev/null -w '%{http_code}' "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=${text}" || echo 000)
           echo "텔레그램: HTTP $code"
