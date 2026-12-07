@@ -30,6 +30,7 @@
 - .agents/specs/0507-e2e-dedup/**
 
 ## 계획 밖 변경 이유
+- 새 파일 apps/web/e2e/page-load.spec.ts: /about · /design 이 뜨는지(핵심 흐름 정의) · fonts.spec 이 없어져 pretendard.css 연결표는 home.spec.ts · page-load.spec.ts 로
 - R7 설정 뒤집기(@both · @mobile · playwright.config grep)는 하지 않음: 사용자 최종 순서가 접근성 · 0505 옮김 289 를 손대지 않게 해, 기본을 한 화면으로 뒤집으면 그 테스트들의 실행 화면이 바뀜 → 여정은 ③ 에서 @wide 만 붙임
 - flags.spec.ts 테스트 하나 되살림: 하네스 flaky.test.mjs(보호 파일)가 격리 spec 이름을 고정 · 보호 파일 변경은 사람 승인 요청(qitem-20261207145829)
 
