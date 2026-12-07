@@ -18,7 +18,7 @@
 | 로컬 e2e | 새로 쓰거나 고친 spec 만 | 그대로 | test 판단 |
 | task → develop PR | 작업 기록 · 보호 파일 · 타입 · lint · 하네스 · 단위 · build · 부품(storybook) · e2e 없음 | 같은 것 + 고른 spec(연결표 ∪ import 그래프 페이지 spec · 넓은 화면 + 휴대폰) · 공통 파일 · 고르기 실패 · 연결표 밖이면 전체 · 흔들림 격리 목록 밖 flaky 는 실패 | 막음 |
 | develop push (머지 뒤) | 없음 | 전체 e2e(운영 사이트 · 4대 샤딩 · 합친 보고서) · 겹치면 최신만 · 손으로 다시 실행 · 실패하면 텔레그램 | 알림 |
-| release/날짜 → main PR | 전체 e2e(cherry-pick 조합) | 전체 e2e(develop 통째 · 이미 develop 에서 돈 조합 · 4대 샤딩 · 합친 보고서로 판정) · 작업 기록 건너뜀 유지 | 막음 |
+| release/날짜 → main PR | 전체 e2e(cherry-pick 조합) | 전체 e2e(develop 통째 + develop 전용 경로 빼기 커밋 · 코드는 develop 에서 돈 조합 그대로 · 4대 샤딩 · 합친 보고서로 판정) · 작업 기록 · 부품(storybook) 은 경로가 없어 건너뜀 유지 | 막음 |
 | main push | 운영 사이트 e2e · 배포 · 릴리스 | 그대로 | 막음 · 배포 |
 | admin | admin push 때 어드민 e2e | 그대로 · develop 에서 어드민 파일만 따로 반영 | 막음 |
 | 하네스 · 예약 | 반응형 · 보안 · 중복 코드 · 데이터 검증 | 그대로 | 알림 |
@@ -30,7 +30,7 @@
 - .agents/scripts/e2e-select.mjs · e2e-select.test.mjs (보호 · 그래프 보완 · 공통 파일 → 전체)
 - .agents/scripts/import-graph.mjs · import-graph.test.mjs (새 · 바뀐 파일 → 페이지 → spec)
 - .agents/scripts/flaky.mjs · flaky.test.mjs · .agents/flaky.json (새 · 격리 목록 · flaky 결과 판정)
-- .agents/scripts/release-cut.mjs · release-cut.test.mjs (새 · develop 통째로 release/날짜)
+- .agents/scripts/release-cut.mjs · release-cut.test.mjs (새 · develop 통째로 release/날짜 + develop 전용 경로 빼기 커밋)
 - .agents/scripts/harness.test.mjs (보호 · 새 규칙 확인)
 - .agents/e2e-map.json (연결표 보완)
 - .github/workflows/checks.yml (보호 · develop PR e2e · fetch-depth)
@@ -43,6 +43,24 @@
 - docs/architecture.md (반영 흐름 절)
 - .agents/specs/0499-release-flow/**
 
+## develop 전용 경로 빼기 (사용자 결정 12-07)
+- release:cut 순서
+  1. origin/develop 에서 release/날짜 브랜치를 뗌 (지금 그대로)
+  2. 뺄 경로마다 release 의 내용을 origin/main 판으로 맞춤
+     - main 에 없는 파일: 지움
+     - main 에 있는 파일: main 판으로 되돌림 (지우지 않음 · develop 의 바뀐 내용만 안 올라감)
+  3. 커밋 하나 "운영 반영: develop 전용 경로 빼기" · 바뀐 게 없으면 커밋 없음
+- 뺄 목록은 release-cut.mjs 한 곳의 상수 (옛 team.md "develop 에만 두는 것" 그대로)
+  - rigs/ · .claude/ · HANDOFF.md · AGENTS.md · CLAUDE.md · .agents/specs/ · .agents/orchestration/ · docs/ · storybook/
+  - 작업표 · 알리기 · 측정 자료 문서: 지금 저장소의 실제 경로로 적음 · 없는 이름은 적지 않음
+- 경로 계산은 순수 함수 · git 실행부와 나눔
+  - `DEV_ONLY_PATHS` (내보냄 · 폴더는 끝에 /)
+  - `isDevOnly(path)` → 참/거짓
+  - `stripPlan({ developFiles, mainFiles })` → `{ remove: [...], restore: [...] }` (remove = develop 에만 있는 dev 전용 파일 · restore = main 에도 있는 dev 전용 파일 · main 에만 있는 dev 전용 파일도 restore)
+  - `releaseFiles({ developFiles, mainFiles })` → release 의 파일 목록 (테스트용)
+- team.md 운영 반영 절차: "main 에도 같이 간다" 줄을 빼기 규칙으로 바꿈 (builder · lead 가 확인)
+- 단위 테스트: 빼는 경로가 release 파일 목록에 없음 · main 에 있던 것은 main 판 · 운영 코드(apps · packages · .agents/scripts · workflows) 는 develop 판 그대로 · 빈 변경이면 커밋 없음
+
 ## 계획 밖 변경 이유
 
 ## 위험
@@ -52,9 +70,12 @@
 - 흔들림 격리 목록이 커지면 검사가 사라짐 → 목록에 기한 · 사유 · develop 전체 e2e 에선 계속 돎
 - develop 통째 반영으로 어드민 · 미완성 기능이 운영에 섞임 → 어드민은 apps/admin 이라 운영 빌드에 안 들어감 · 미완성은 플래그
 - 보호 파일 다수 → harness-approved 필요 (사용자)
+- release 에 storybook/ 이 없으면 checks.yml 의 storybook/package-lock.json 캐시 경로 · storybook 단계가 깨질 수 있음 → main 대상 PR 에서 경로가 없으면 건너뛰는지 확인 · 안 되면 함께 고침
+- docs/ 를 main 판으로 두면 main 의 게이트가 docs 를 읽는 곳에서 옛 내용을 봄 → 게이트가 docs 에 기대는 곳 확인
 
 ## 검증 계획
-- 스크립트 단위 테스트: 고르기(연결표 · 그래프 · 공통 파일 · 실패 → 전체) · flaky 판정 · release-cut
+- 스크립트 단위 테스트: 고르기(연결표 · 그래프 · 공통 파일 · 실패 → 전체) · flaky 판정 · release-cut(develop 전용 경로가 release 에 없음 포함)
+- release:cut 을 임시 저장소(.tmp)에서 실제로 돌려 빼기 커밋 확인 (push 없음)
 - 하네스 테스트: checks.sh 에 develop 분기 "build 만" 이 없음 · develop-e2e.yml 이 있음
 - 이 PR 자체가 develop 대상이라 새 고르기로 e2e 가 도는지 CI 로그로 확인
 - 머지 뒤 develop push 전체 e2e 실행 확인
