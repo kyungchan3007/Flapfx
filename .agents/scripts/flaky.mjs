@@ -73,7 +73,7 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
   const i = args.indexOf("--today");
   const kst = new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 10);
   const today = i >= 0 ? args[i + 1] : kst;
-  const path = args.find((a, k) => !a.startsWith("--") && k !== i + 1);
+  const path = args.find((a, k) => !a.startsWith("--") && (i < 0 || k !== i + 1));
   try {
     if (!path) throw new Error("사용법: flaky.mjs <보고서.json> [--today YYYY-MM-DD]");
     const report = JSON.parse(readFileSync(path, "utf8"));

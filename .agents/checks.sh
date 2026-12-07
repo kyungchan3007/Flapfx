@@ -179,6 +179,30 @@ pick_layers() {
 }
 
 # 3) 프로젝트 검사 — package.json 에 있는 것만 (없으면 건너뜀). 다른 언어면 여기에 명령 추가
+# 영향 패키지만 (작업 0499 4단계) — CI PR 이고 기준(origin/<대상>)이 있고 얕은 저장소가 아니고 루트 파일(의존성 · turbo · tsconfig 기준)이 안 바뀌었을 때만
+#   turbo --affected (기준은 TURBO_SCM_BASE) · 그 밖(로컬 · push · 기준 없음)은 전부 · 작업 기록 · 보호 파일 · 하네스 검사는 늘 전부
+AFFECTED_STATE=""   # "" = 아직 안 정함 · "1" = 영향 패키지만 · "0" = 전부
+affected_on() {
+  if [ -z "$AFFECTED_STATE" ]; then
+    AFFECTED_STATE=0
+    if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ -n "${GITHUB_BASE_REF:-}" ] \
+      && git rev-parse --verify -q "origin/$GITHUB_BASE_REF" > /dev/null 2>&1 \
+      && [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = "false" ]; then
+      local files
+      if files=$(node --input-type=module -e 'import { changedFiles } from "./.agents/scripts/lib.mjs"; console.log(changedFiles().join("\n"));' 2>/dev/null); then
+        if echo "$files" | grep -qE '^(package\.json|package-lock\.json|turbo\.json|packages/config/tsconfig/)'; then
+          echo "🔁 루트 파일이 바뀌어 타입 검사 · lint · 단위는 전부 돎 (영향 패키지만 보지 않음 · 작업 0499)" >&2
+        else
+          AFFECTED_STATE=1
+          export TURBO_SCM_BASE="origin/$GITHUB_BASE_REF"
+          echo "🔁 타입 검사 · lint · 단위는 영향 패키지만 (turbo --affected · 기준 $TURBO_SCM_BASE · 작업 0499)" >&2
+        fi
+      fi
+    fi
+  fi
+  [ "$AFFECTED_STATE" = "1" ]
+}
+
 step_script() {
   local s="$1"
   if has_script "$s"; then
@@ -186,6 +210,8 @@ step_script() {
       # 디자인 PR: 기능(@design 제외 · 막음) + 디자인(@design 만 · 막지 않음) 두 번 — turbo 로 vitest 에 -t 를 넘김
       run "프로젝트 test (기능)" npm run -s test -- -- -t '^(?!.*@design)'
       nonblocking_run "프로젝트 test" npm run -s test -- -- -t '@design'
+    elif [ "$s" != "build" ] && affected_on; then
+      run "프로젝트 $s (영향 패키지만)" npm run -s "$s" -- --affected
     else
       run "프로젝트 $s" npm run -s "$s"
     fi
@@ -193,13 +219,14 @@ step_script() {
 }
 
 # e2e 흔들림 판정 (작업 0499 3단계) — playwright 는 재시도로 통과한 테스트를 종료 코드 0 으로 두므로 JSON 보고서(apps/web/playwright.config.ts)를 읽어
-#   격리 목록(.agents/flaky.json) 밖 flaky · 기한 지난 항목을 실패로 만듦 · 보고서가 없으면(테스트가 안 돌았거나 다른 설정) 건너뜀
+#   격리 목록(.agents/flaky.json) 밖 flaky · 기한 지난 항목을 실패로 만듦 · e2e 를 돌렸는데 보고서가 없으면 실패(소리 없이 사라지지 않게)
 E2E_REPORT=apps/web/test-results/report.json
 flaky_judge() {
   if [ -f "$E2E_REPORT" ]; then
     run "e2e 흔들림 판정 (.agents/flaky.json)" node .agents/scripts/flaky.mjs "$E2E_REPORT"
   else
-    echo ""; echo "▶ e2e 흔들림 판정 건너뜀 — playwright JSON 보고서($E2E_REPORT)가 없음"
+    # e2e 를 돌렸는데 보고서가 없으면 검사가 소리 없이 사라진 것 — 실패 (안 돌린 경우는 여기까지 오지 않음)
+    echo ""; echo "▶ e2e 흔들림 판정"; echo "  ❌ FAIL — playwright JSON 보고서($E2E_REPORT)가 없음 · apps/web/playwright.config.ts 의 json reporter 를 확인"; fail=1
   fi
 }
 
