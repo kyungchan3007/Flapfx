@@ -1,8 +1,7 @@
 // GitHub 이슈 목록 → 저장할 행 → SQL — GitHub Actions 가 scripts/tasks-sql.ts 로 부름 (테스트 있음)
 // 제목은 남이 쓴 글일 수 있는 **데이터**: 저장소 주인이 연 이슈 · 머지된 PR 만 쓰고, SQL 에는 이스케이프해서 넣는다
 // 이 파일은 의존성 없이 (node --experimental-strip-types 로 바로 돌림 · 공통 도구는 shared/plain 을 .ts 상대 경로로)
-import { SNAPSHOT_KEYS } from "../../../db/snapshot-keys.ts";
-import { snapshotRowSql, sqlValue } from "../../../shared/plain/sql.ts";
+import { sqlValue } from "../../../shared/plain/sql.ts";
 import { cleanText } from "../../../shared/plain/text.ts";
 
 export type GithubItem = {
@@ -45,7 +44,7 @@ export function toRows(items: unknown[]): ItemRow[] {
   return rows;
 }
 
-/** 바뀐 것만 쓰는 SQL (작업 0500 · D1 하루 쓰기 한도) — 같은 번호가 같은 값이면 쓰지 않음(synced_at 은 비교 안 함) · 목록에서 사라진 번호만 지움 · 마지막으로 받은 시각은 따로 한 줄 */
+/** 바뀐 것만 쓰는 SQL (작업 0500 · D1 하루 쓰기 한도) — 같은 번호가 같은 값이면 쓰지 않음(synced_at 은 비교 안 함) · 목록에서 사라진 번호만 지움 (마지막으로 받은 시각 한 줄은 tasks-sql.ts 가 snapshotSql 로 따로 냄) */
 export function toSql(rows: ItemRow[], syncedAt: string): string {
   const lines = rows.map((r) => {
     const values = [r.number, r.kind, r.task, r.name, r.url, r.mergedAt, syncedAt].map(sqlValue).join(", ");
@@ -53,6 +52,5 @@ export function toSql(rows: ItemRow[], syncedAt: string): string {
     return `INSERT INTO github_items (number, kind, task, name, url, merged_at, synced_at) VALUES (${values}) ON CONFLICT(number) DO UPDATE SET kind = excluded.kind, task = excluded.task, name = excluded.name, url = excluded.url, merged_at = excluded.merged_at, synced_at = excluded.synced_at WHERE ${changed};`;
   });
   lines.push(rows.length === 0 ? "DELETE FROM github_items;" : `DELETE FROM github_items WHERE number NOT IN (${rows.map((r) => sqlValue(r.number)).join(", ")});`);
-  lines.push(snapshotRowSql("REPLACE", SNAPSHOT_KEYS.tasksSynced, { syncedAt }, syncedAt));
   return `${lines.join("\n")}\n`;
 }

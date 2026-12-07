@@ -11,8 +11,8 @@ export function summarize(rows: (typeof githubItems.$inferSelect)[], snagRows: (
     .filter((r): r is typeof r & { mergedAt: string } => r.kind === "pr" && r.mergedAt !== null)
     .map((r) => ({ number: r.number, task: r.task, name: r.name, url: r.url, mergedAt: r.mergedAt }))
     .sort((a, b) => b.mergedAt.localeCompare(a.mergedAt));
-  // 마지막으로 받은 시각 — 따로 둔 한 줄(작업 0500) · 아직 없으면 예전처럼 행의 가장 늦은 시각
-  const syncedAt = snapshots.find((r) => r.key === SNAPSHOT_KEYS.tasksSynced)?.syncedAt ?? rows.reduce<string | null>((m, r) => (m === null || r.syncedAt > m ? r.syncedAt : m), null);
+  // 마지막으로 받은 시각 — 따로 둔 한 줄(작업 0500) · 없거나 깨졌거나 시각이 아니면 예전처럼 행의 가장 늦은 시각
+  const syncedAt = lastSyncOf(snapshots) ?? rows.reduce<string | null>((m, r) => (m === null || r.syncedAt > m ? r.syncedAt : m), null);
   const snags: TasksSummary["snags"] = {};
   for (const s of snagRows) if (s.blocked + s.failed > 0) snags[s.task] = { blocked: s.blocked, failed: s.failed };
   const snagsSince = snagRows.reduce<string | null>((m, s) => (m === null || s.since < m ? s.since : m), null);
@@ -26,6 +26,17 @@ function snapshotOf<T>(rows: { key: string; body: string }[], key: string, schem
   try {
     const r = schema.safeParse(JSON.parse(row.body));
     return r.success ? r.data : null;
+  } catch {
+    return null;
+  }
+}
+
+function lastSyncOf(rows: { key: string; body: string }[]): string | null {
+  const row = rows.find((r) => r.key === SNAPSHOT_KEYS.lastSync);
+  if (!row) return null;
+  try {
+    const v: unknown = JSON.parse(row.body);
+    return typeof v === "string" && !Number.isNaN(Date.parse(v)) ? v : null;
   } catch {
     return null;
   }
