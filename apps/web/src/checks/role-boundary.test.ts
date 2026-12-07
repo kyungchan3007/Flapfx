@@ -80,6 +80,7 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
       "trip/use-picked-trip.ts",
       "trip/use-trip-switcher.ts",
       "site.ts",
+      "flags.ts", // 작업 0499: 기능 플래그(값 하나씩 · 처음엔 빈 목록) · 계획한 자리
     ];
     const here = files(join(SRC, "shared")).map((f) => relative(join(SRC, "shared"), f)).sort();
     expect(here).toEqual([...allowed].sort());
