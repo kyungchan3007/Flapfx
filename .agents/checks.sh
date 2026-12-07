@@ -247,7 +247,7 @@ step_build_e2e() {
       # 디자인 PR: 같은 spec 을 기능(--grep-invert · 막음) · 디자인(--grep · 막지 않음) 두 번
       blocking_run "프로젝트 test:e2e (기능)" npm run -s test:e2e -- ${E2E_ARGS[@]+"${E2E_ARGS[@]}"} --grep-invert=@design
       nonblocking_run "프로젝트 test:e2e" npm run -s test:e2e -- ${E2E_ARGS[@]+"${E2E_ARGS[@]}"} --grep=@design
-    elif [ "${#E2E_ARGS[@]}" -gt 0 ]; then run "프로젝트 test:e2e" npm run -s test:e2e -- "${E2E_ARGS[@]}"; else run "프로젝트 test:e2e" npm run -s test:e2e; fi
+    elif [ "${#E2E_ARGS[@]}" -gt 0 ]; then echo ""; echo "🔁 test:e2e — build + 고른 spec · 인자 ${#E2E_ARGS[@]}개"; run "프로젝트 test:e2e" npm run -s test:e2e -- "${E2E_ARGS[@]}"; else run "프로젝트 test:e2e" npm run -s test:e2e; fi
     flaky_judge
   fi
 }
