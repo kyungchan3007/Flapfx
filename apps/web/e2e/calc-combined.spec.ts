@@ -108,3 +108,56 @@ test.describe("물건 더하기 · 지우기 · 합계 문장 (작업 0350 · �
     expect(add!.height).toBeGreaterThanOrEqual(44);
   });
 });
+
+// 작업 0506 — 최소 폭 270 · 넓은 글꼴: 결과 카드의 글이 하나도 잘리지 않음
+//   화면(body 가 가로를 clip 해 가로 스크롤 값은 0 으로 나옴)과 카드 상자 둘 다를 기준으로 봄 — 카드가 화면보다 넓어지는 것도 잘림
+test.describe("270 · 넓은 글꼴 — 결과 카드가 잘리지 않음 (작업 0506)", () => {
+  const WIDE_FONT = `*{font-family:"Arial Black","Verdana",sans-serif !important;letter-spacing:0.02em !important}`;
+  const CASES: [string, (page: Page) => Promise<void>][] = [
+    [
+      "합산 가장 긴 경우(IDR 2,000,000.55 물건 5개)",
+      async (page) => {
+        await page.locator("#currency").selectOption("IDR");
+        await page.locator("#price").fill("2000000.55");
+        await page.locator("#duty").fill("100");
+        for (let i = 0; i < 4; i++) await addItem(page, "2000000.55");
+        await expect(tid(page, "combined-sentence")).toBeVisible();
+      },
+    ],
+    [
+      "가장 큰 금액(9999999999 · 관세 100%)",
+      async (page) => {
+        await page.locator("#price").fill("9999999999");
+        await page.locator("#duty").fill("100");
+      },
+    ],
+  ];
+
+  for (const [name, set] of CASES) {
+    test(`${name} — 카드가 화면 안 · 마지막 글까지 카드 안에 보임 @wide`, async ({ page }) => {
+      await page.setViewportSize({ width: 270, height: 900 });
+      await page.emulateMedia({ reducedMotion: "reduce" });
+      await page.goto("/calc");
+      await page.addStyleTag({ content: WIDE_FONT });
+      await set(page);
+      await expect.poll(() => tid(page, "calc-result").locator('[data-testid="rolling-number"][data-state="rolling"]').count(), { timeout: 8000 }).toBe(0);
+      await expect(tid(page, "calc-result").getByText("예상 금액입니다 · 세금은 통관 때 확정")).toBeVisible();
+      const r = await tid(page, "calc-result").evaluate((card) => {
+        const box = card.getBoundingClientRect();
+        const vw = document.documentElement.clientWidth;
+        const out = [...card.querySelectorAll('[data-testid="rolling-number"], p, dt, dd')]
+          .filter((e) => e.checkVisibility() && e.getBoundingClientRect().width > 1 && !e.closest('[aria-hidden="true"]'))
+          .filter((e) => {
+            const x = e.getBoundingClientRect();
+            return x.left < box.left - 1 || x.right > Math.min(box.right, vw) + 1 || x.bottom > box.bottom + 1;
+          })
+          .map((e) => `${e.tagName} ${e.getAttribute("data-slot") ?? (e.textContent ?? "").trim().slice(0, 20)}`);
+        return { left: box.left, right: box.right, vw, clipped: card.scrollHeight - card.clientHeight, out };
+      });
+      expect.soft(r.left, "카드 왼쪽").toBeGreaterThanOrEqual(0);
+      expect.soft(r.right, "카드 오른쪽이 화면 안").toBeLessThanOrEqual(r.vw);
+      expect.soft(r.clipped, "카드 안에서 아래가 잘림").toBeLessThanOrEqual(1);
+      expect.soft(r.out, "카드 · 화면 밖으로 나간 글").toEqual([]);
+    });
+  }
+});
