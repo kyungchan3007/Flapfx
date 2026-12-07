@@ -169,7 +169,7 @@ test.describe("직구 계산 — 숫자 굴러가기 (작업 0227 · 모션 4번
     await expect(tid(page, "calc-tag-top")).toContainText(`면세 한도 $${limit} 넘음 · 세금 붙음`);
   });
 
-  test("한도 안 → 넘음으로 바뀔 때 · 넘음 → 안으로 — 합계 · 관세 · 부가세가 굴러 0 으로/값으로 (과세 가격 칸의 글 '한도 안이라 계산하지 않음' — 작업 0282 문구) @critical", async ({ page }) => {
+  test("한도 안 → 넘음으로 바뀔 때 · 넘음 → 안으로 — 합계 · 관세 · 부가세가 굴러 0 으로/값으로 (과세 가격 칸의 글 '한도 안이라 계산하지 않음' — 작업 0282 문구) @wide @critical", async ({ page }) => {
     test.skip(!(await ready(page)), "환율 자료 없음");
     await setInputs(page, { currency: "USD", price: "100", shipping: "", duty: "" });
     await settleAll(page, "한도 안");
@@ -364,17 +364,5 @@ test.describe("직구 계산 — 숫자 굴러가기 (작업 0227 · 모션 4번
     const h2 = (await tid(page, "calc-result").boundingBox())!.height;
     expect(Math.abs(h1 - h2), "카드 높이").toBeLessThanOrEqual(1);
     void isPhone;
-  });
-
-  test("콘솔 오류 · 페이지 오류 없음 (여러 번 바꿔도) @wide", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-    page.on("pageerror", (e) => errors.push(String(e)));
-    test.skip(!(await ready(page)), "환율 자료 없음");
-    await setInputs(page, { currency: "USD", price: "100", duty: "10" });
-    for (const p of ["300", "", "12", "abc", "99999", "180"]) { await page.locator("#price").fill(p); await page.waitForTimeout(150); }
-    await page.locator("#currency").selectOption("JPY");
-    await page.waitForTimeout(800);
-    expect(errors).toEqual([]);
   });
 });

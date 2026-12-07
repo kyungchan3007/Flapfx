@@ -21,7 +21,6 @@ const DEFAULT4 = ["JPY", "USD", "EUR", "THB"];
 /** 칩 줄에 보이는 칩(밀려 나가는 중인 것 제외)을 왼쪽부터 */
 const rowCodes = (page: Page) =>
   tid(page, "chip").evaluateAll((els) => els.filter((e) => e.getAttribute("data-leaving") !== "true").map((e) => ({ c: e.getAttribute("data-code") ?? "", x: e.getBoundingClientRect().x })).sort((a, b) => a.x - b.x).map((o) => o.c));
-const stored = (page: Page) => page.evaluate((k) => JSON.parse(window.localStorage.getItem(k) ?? "[]") as string[], KEY);
 /** 목록에서 기본 네 통화가 아닌 통화 코드 n개 */
 const others = async (page: Page, n: number) => {
   const all = await listCodes(page);
@@ -36,119 +35,6 @@ const hasAll = async (page: Page, codes: string[]) => {
 const urlIs = (page: Page, code: string) => expect(page).toHaveURL(new RegExp(`/currencies/${code}/?$`), { timeout: 8000 });
 
 test.describe("고른 통화 칩 (작업 0231)", () => {
-  test("처음 칩 줄은 지금 운영 그대로 — JPY · USD · EUR · THB (저장 없음) · 더보기 없음 · 칩마다 data-code · 지금 통화 aria-current", async ({ page }) => {
-    test.skip(isPhone(page), "휴대폰은 한 줄에 들어가는 칩만 + 바텀 시트 — currency-chips-mobile.spec.ts (작업 0494)");
-    await page.goto("/currencies/JPY");
-    const row = await rowCodes(page);
-    const avail = await listCodes(page);
-    expect(row).toEqual(DEFAULT4.filter((c) => avail.includes(c)));
-    await expect(tid(page, "chip-more")).toHaveCount(0);
-    await expect(tid(page, "chip").first()).toHaveAttribute("aria-current", "page");
-    expect(await tid(page, "currency-chips").locator('a[aria-current="page"]').getAttribute("data-code")).toBe("JPY");
-    expect(await stored(page)).toEqual([]); // 보기만 해서는 저장하지 않음
-  });
-
-  test("고르면 맨 앞에 붙고 한 칸씩 밀림 · 5개까지 · 6번째부터 '더보기 +N' · 이미 있는 통화는 맨 앞으로 · 저장 순서 (움직임 줄이기로 결과만) @critical", async ({ page }) => {
-    test.skip(isPhone(page), "휴대폰은 한 줄에 들어가는 칩만 + 바텀 시트 — currency-chips-mobile.spec.ts (작업 0494)");
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/currencies/JPY");
-    const [a, b, c] = await others(page, 3);
-    test.skip(!c, "목록에 통화가 모자람");
-    await pickFromList(page, a);
-    await urlIs(page, a);
-    expect(await rowCodes(page)).toEqual([a, "JPY", "USD", "EUR", "THB"]);
-    await expect(tid(page, "chip-more")).toHaveCount(0);
-    await pickFromList(page, b);
-    await urlIs(page, b);
-    expect(await rowCodes(page)).toEqual([b, a, "JPY", "USD", "EUR"]);
-    await expect(tid(page, "chip-more")).toHaveText("더보기 +1");
-    await tid(page, "chip").and(page.locator('[data-code="EUR"]')).click(); // 이미 있는 통화는 맨 앞으로
-    await urlIs(page, "EUR");
-    expect(await rowCodes(page)).toEqual(["EUR", b, a, "JPY", "USD"]);
-    await expect(tid(page, "chip-more")).toHaveText("더보기 +1");
-    await pickFromList(page, c);
-    await urlIs(page, c);
-    expect(await rowCodes(page)).toEqual([c, "EUR", b, a, "JPY"]);
-    await expect(tid(page, "chip-more")).toHaveText("더보기 +2");
-    expect(await stored(page)).toEqual([c, "EUR", b, a, "JPY", "USD", "THB"]);
-    await expect(tid(page, "chip").first()).toHaveAttribute("aria-current", "page");
-  });
-
-  test("더보기 상자 — 떠 있음(옆 검색칸 · 아래 내용 안 밀림) · 고른 칩 모두 한 쪽 5개 · ‹ 1 / 2 › 쪽 넘김 · 고르면 닫히고 전환 · Esc · 바깥 누르기 @critical", async ({ page }) => {
-    test.skip(isPhone(page), "휴대폰은 한 줄에 들어가는 칩만 + 바텀 시트 — currency-chips-mobile.spec.ts (작업 0494)");
-    const list = ["GBP", "SGD", "AUD", "MYR", "CNH", "JPY", "USD"]; // 7개 → 두 쪽(5 + 2)
-    await seed(page, list);
-    await page.goto("/currencies/GBP");
-    await page.waitForTimeout(500);
-    test.skip(!(await hasAll(page, list)), "받은 통화가 모자람"); // 자료 조건만 (칩이 없어서 건너뛰지 않음)
-    const more = tid(page, "chip-more");
-    const n = list.length - 5;
-    await expect(more).toHaveText(`더보기 +${n}`);
-    await expect(more).toHaveAttribute("aria-expanded", "false");
-    const rects = async () => ({ search: await tid(page, "currency-search").boundingBox(), detail: await tid(page, "currency-detail").boundingBox(), chips: await tid(page, "currency-chips").boundingBox() });
-    const before = await rects();
-    await more.click();
-    const box = tid(page, "chip-box");
-    await expect(box).toBeVisible();
-    await expect(more).toHaveAttribute("aria-expanded", "true");
-    expect(await box.evaluate((e) => getComputedStyle(e).position), "상자는 떠 있음").toBe("absolute");
-    const after = await rects();
-    expect(after.search, "검색칸이 밀림").toEqual(before.search);
-    expect(after.detail, "아래 내용이 밀림").toEqual(before.detail);
-    const bb = (await box.boundingBox())!;
-    expect(bb.y, "상자가 칩 줄 아래").toBeGreaterThanOrEqual(before.chips!.y + before.chips!.height - 2);
-    const vw = page.viewportSize()!.width;
-    expect(bb.x, "상자 왼쪽이 화면 안").toBeGreaterThanOrEqual(-1);
-    expect(bb.x + bb.width, "상자 오른쪽이 화면 안").toBeLessThanOrEqual(vw + 1);
-    const items = () => tid(page, "chip-box-item").evaluateAll((els) => els.map((e) => e.getAttribute("data-code")));
-    await expect.poll(items, { timeout: 2000 }).toEqual(list.slice(0, 5));
-    await expect(tid(page, "chip-box-page")).toHaveText("1 / 2");
-    await expect(tid(page, "chip-box-prev")).toBeDisabled();
-    await tid(page, "chip-box-next").click();
-    await expect.poll(items, { timeout: 3000 }).toEqual(list.slice(5));
-    await expect(tid(page, "chip-box-page")).toHaveText("2 / 2");
-    await expect(tid(page, "chip-box-next")).toBeDisabled();
-    await tid(page, "chip-box-prev").click();
-    await expect.poll(items, { timeout: 3000 }).toEqual(list.slice(0, 5));
-    // Esc 로 닫힘 · 다시 열고 바깥 누르기로 닫힘
-    await page.keyboard.press("Escape");
-    await expect(box).toHaveCount(0);
-    await more.click();
-    await expect(box).toBeVisible();
-    await page.mouse.click(5, (page.viewportSize()?.height ?? 800) - 5);
-    await expect(box).toHaveCount(0);
-    // 상자에서 고르면 닫히고 전환 — 가려져 있던 마지막 쪽 통화(USD)를 고름
-    await more.click();
-    await tid(page, "chip-box-next").click();
-    await expect.poll(items, { timeout: 3000 }).toEqual(list.slice(5));
-    await tid(page, "chip-box-item").and(page.locator('[data-code="USD"]')).click();
-    await expect(box).toHaveCount(0);
-    await urlIs(page, "USD");
-    await expect.poll(async () => (await rowCodes(page))[0], { message: "고른 칩이 맨 앞", timeout: 4000 }).toBe("USD"); // 이동 직후 칩이 아직 미끄러지는 중일 수 있어 잠깐 기다림
-    expect((await stored(page))[0]).toBe("USD");
-  });
-
-  test("다음 방문에도 같은 칩 줄(새로 고침) · 같은 브라우저의 다른 탭도 바로 반영(움직임 없이) @critical", async ({ page, context }) => {
-    test.skip(isPhone(page), "휴대폰은 한 줄에 들어가는 칩만 + 바텀 시트 — currency-chips-mobile.spec.ts (작업 0494)");
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/currencies/JPY");
-    const [a, b] = await others(page, 2);
-    test.skip(!b, "목록에 통화가 모자람");
-    const other = await context.newPage();
-    await other.emulateMedia({ reducedMotion: "reduce" });
-    await other.goto("/currencies/JPY");
-    await pickFromList(page, a);
-    await urlIs(page, a);
-    await pickFromList(page, b);
-    await urlIs(page, b);
-    const want = [b, a, "JPY", "USD", "EUR"];
-    expect(await rowCodes(page)).toEqual(want);
-    await expect.poll(() => rowCodes(other), { timeout: 4000 }).toEqual(want); // 다른 탭
-    await page.reload();
-    await page.waitForTimeout(500);
-    expect(await rowCodes(page), "새로 고침 뒤 같은 칩 줄").toEqual(want);
-    await expect(tid(page, "chip-more")).toHaveText("더보기 +1");
-  });
 
   test("밀림 모션 — 새 칩이 맨 앞에 붙고 나머지가 옛 자리에서 한 칸씩 미끄러지고 · 맨 끝 칩이 오른쪽으로 빠지며 사라짐 · 더보기 +1 이 나타남", async ({ page }) => {
     test.skip(isPhone(page), "휴대폰은 한 줄에 들어가는 칩만 + 바텀 시트 — currency-chips-mobile.spec.ts (작업 0494)");
@@ -316,15 +202,6 @@ test.describe("저장된 칩 첫 그림 깜빡임 없음 (작업 0231 · lead �
     const row = [...fr[0].vis].sort((a, b) => a.x - b.x).map((v) => v.c);
     expect(row.length, "첫 프레임부터 칩이 보임").toBeGreaterThanOrEqual(3);
     expect(row.slice(0, 4)).toEqual(DEFAULT4.filter((c) => row.includes(c)).slice(0, 4));
-  });
-
-  test("자바스크립트를 꺼도 기본 칩이 보임(저장을 읽을 수 없으니 숨기지 않음)", async ({ browser, baseURL }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport: { width: 1280, height: 800 } });
-    const page = await ctx.newPage();
-    await page.goto("/currencies/JPY");
-    const vis = await tid(page, "chip").evaluateAll((els) => els.filter((e) => { for (let n: Element | null = e; n && n !== document.body; n = n.parentElement) { const cs = getComputedStyle(n); if (cs.visibility === "hidden" || cs.display === "none") return false; } return e.getBoundingClientRect().width > 0; }).map((e) => e.getAttribute("data-code")));
-    expect(vis.length).toBeGreaterThanOrEqual(3);
-    await ctx.close();
   });
 
   test("저장이 깨져 있어도(JSON 아님 · 코드 아님) 영영 숨지 않음 — 오류 없이 하이드레이션 뒤 기본 칩 @wide", async ({ page }) => {

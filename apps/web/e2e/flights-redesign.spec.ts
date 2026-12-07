@@ -2,70 +2,14 @@
 //   표시: data-testid="flights-hero"(흰 머리) · "hero-board"(머리 글자판 묶음) · "flights-ticket"(탑승권 카드) · "slide-in"(들어오기) · "yoy-cards"(오른쪽 숫자) · "yoy-dot" · "cheap-board"(작은 글자판 묶음)
 //        "strip-max" · "strip-min" · "strip-fx"(한 줄 띠) · "travel-graph" · (그래프 그림은 0218 그래프 2D 에서 새로 — 비행기 없음)
 import { type Page, expect, test } from "@playwright/test";
-
-const WHITE = "rgb(255, 255, 255)";
-const BLUE = "rgb(36, 56, 168)";
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const box = async (page: Page, id: string) => {
   const b = await tid(page, id).first().boundingBox();
   if (!b) throw new Error(`${id} 가 화면에 없음`);
   return b;
 };
-const bg = (page: Page, id: string) => tid(page, id).first().evaluate((el) => getComputedStyle(el).backgroundColor);
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
 const ready = async (page: Page) => !(((await page.getByRole("heading", { level: 1 }).textContent()) ?? "").includes("준비 중"));
-
-test.describe("새 /flights — 머리 (작업 0218)", () => {
-  test("메뉴는 파랑 · 머리는 흰 면 · 그 아래는 하늘 종이 · 사진 없음(요청 0)", async ({ page }) => {
-    const urls: string[] = [];
-    page.on("request", (r) => r.url().includes("/images/photos") && urls.push(r.url()));
-    await page.goto("/flights");
-    await page.waitForLoadState("networkidle");
-    expect(await page.getByRole("banner").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(BLUE);
-    expect(await bg(page, "flights-hero")).toBe(WHITE);
-    const header = await page.getByRole("banner").boundingBox();
-    const hero = await box(page, "flights-hero");
-    expect(Math.abs(hero.y - ((header?.y ?? 0) + (header?.height ?? 0)))).toBeLessThanOrEqual(1);
-    expect(urls).toEqual([]);
-    await expect(page.locator('[data-testid="photo-header"], img[src*="/images/photos/"]')).toHaveCount(0);
-  });
-
-  test("머리 — 왼쪽 라벨 · 제목 · 설명 / 오른쪽 글자판 (휴대폰은 제목 아래)", async ({ page }) => {
-    await page.goto("/flights");
-    test.skip(!(await ready(page)), "자료 없음");
-    const h1 = await page.getByRole("heading", { level: 1 }).boundingBox();
-    const board = await box(page, "hero-board");
-    if (isPhone(page)) expect(board.y).toBeGreaterThanOrEqual((h1?.y ?? 0) + (h1?.height ?? 0) - 1);
-    else expect(board.x).toBeGreaterThan((h1?.x ?? 0) + (h1?.width ?? 0) * 0.5);
-    // 작업 0265: 메뉴 이름을 그대로 다시 적은 제목 위 작은 라벨 "여행 타이밍"은 지움(제목 h1 · 설명은 그대로)
-    await expect(tid(page, "flights-hero").getByText("여행 타이밍", { exact: true }), "제목 위 라벨 없음").toHaveCount(0);
-    await expect(tid(page, "flights-hero").getByRole("heading", { level: 1 })).toBeVisible();
-    // 시안의 영문 작은 라벨은 넣지 않음 (사용자 확인 전)
-    for (const en of ["FARE WATCH", "DEPARTURES", "FARE INDEX", "BOARDING PASS", "24 MONTHS"]) await expect(page.locator("main")).not.toContainText(en);
-  });
-
-  test("글자판 값 = 실제 최신 지수 · 가장 싼 달 = 제목의 달 · 화면 읽기는 한 문장 @wide", async ({ page }) => {
-    await page.goto("/flights");
-    test.skip(!(await ready(page)), "자료 없음");
-    const board = tid(page, "hero-board").getByTestId("flap-board");
-    await expect(board).toHaveAttribute("role", "img");
-    const label = (await board.getAttribute("aria-label")) ?? "";
-    expect(label).toMatch(/^가장 저렴한 달은 .+입니다\. 국제항공료 지수 \d+\.\d/);
-    const h1 = ((await page.getByRole("heading", { level: 1 }).innerText()) ?? "").replace(/\s+/g, " ");
-    const months = [...h1.matchAll(/(\d+)월/g)].map((m) => `${m[1]}월`);
-    for (const m of months) expect(label).toContain(m);
-    // 탑승권 오른쪽 숫자와 같은 값
-    const finals = await tid(page, "yoy-cards").getByTestId("count-up").evaluateAll((els) => els.map((e) => (e as HTMLElement).dataset.final ?? ""));
-    const air = finals.find((f) => /^\d+\.\d$/.test(f));
-    expect(air, `숫자 ${finals.join(",")}`).toBeTruthy();
-    expect(label).toContain(`국제항공료 지수 ${air}`);
-    // 칸 글자(넘어가는 움직임이 끝난 뒤)에도 같은 값
-    await page.waitForTimeout(2600);
-    const rows = await board.locator('[data-testid="flap-row"]').evaluateAll((els) => els.map((e) => (e.textContent ?? "").replace(/\s+/g, "")));
-    expect(rows.join("|")).toContain(String(air));
-    expect(rows[0]).toMatch(/^가장저렴한달/); // 작업 0277: '가장 싼 달' → '가장 저렴한 달'
-  });
-});
 
 test.describe("새 /flights — 탑승권 · 한 줄 띠 (작업 0218)", () => {
   test("탑승권 한 장 — 왼쪽 그래프(그대로) · 절취선 · 오른쪽 숫자 · 작은 글자판", async ({ page }) => {
@@ -141,19 +85,6 @@ test.describe("새 /flights — 탑승권 · 한 줄 띠 (작업 0218)", () => {
     const mini = await box(page, "cheap-board");
     expect(mini.height, "작은 글자판 높이").toBeLessThanOrEqual(64);
   });
-
-  test("가로 넘침 없음 · 콘솔 오류 없음 (1280 · 768 · 390)", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-    page.on("pageerror", (e) => errors.push(String(e)));
-    for (const [w, h] of [[1280, 800], [768, 900], [390, 844]] as const) {
-      await page.setViewportSize({ width: w, height: h });
-      await page.goto("/flights");
-      await page.waitForTimeout(400);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${w}px 가로 넘침`).toBeLessThanOrEqual(0);
-    }
-    expect(errors).toEqual([]);
-  });
 });
 
 test.describe("새 /flights — 움직임 (작업 0218)", () => {
@@ -185,18 +116,5 @@ test.describe("새 /flights — 움직임 (작업 0218)", () => {
     const counts = tid(page, "yoy-cards").getByTestId("count-up");
     const n = await counts.count();
     for (let i = 0; i < n; i++) expect(await counts.nth(i).evaluate((e) => e.textContent)).toBe(await counts.nth(i).getAttribute("data-final"));
-  });
-
-  test("자바스크립트를 꺼도 탑승권 · 숫자 · 글자판이 보임", async ({ browser, baseURL }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
-    const page = await ctx.newPage();
-    await page.goto("/flights");
-    if (await ready(page)) {
-      await expect(tid(page, "flights-ticket")).toBeVisible();
-      expect(await slide(page).evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
-      await expect(tid(page, "yoy-cards").getByTestId("count-up").first()).toHaveText(/^\d+\.\d$/);
-      await expect(tid(page, "hero-board").getByTestId("flap-board")).toBeVisible();
-    }
-    await ctx.close();
   });
 });

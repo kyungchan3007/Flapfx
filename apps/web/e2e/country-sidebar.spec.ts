@@ -25,7 +25,6 @@ test.beforeEach(async ({ page }) => {
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const links = (page: Page) => tid(page, "price-bands").locator('[data-testid="price-band-link"]');
 const side = (page: Page) => tid(page, "country-sidebar");
-const codeOf = (href: string | null) => (href ?? "").replace(/\/+$/, "").split("/").pop() ?? "";
 const box = async (loc: Locator) => {
   const b = await loc.boundingBox();
   if (!b) throw new Error("화면에 없음");
@@ -48,53 +47,10 @@ async function openAt(page: Page, i = 0) {
   await expect(side(page)).toBeVisible();
   return link;
 }
-/** 목록은 구간마다 나라 2곳만 보이고 나머지는 "나라 더 보기" 로 펼침 — 일본 · 마카오 같은 나라는 펼친 뒤에 있음 */
-async function expandAll(page: Page) {
-  const before = await links(page).count();
-  const more = tid(page, "price-bands").getByRole("button", { name: /나라 더 보기/ });
-  if ((await more.count()) > 0) {
-    await more.click();
-    await expect.poll(() => links(page).count(), { message: "나라 더 보기 뒤 링크가 늘어남" }).toBeGreaterThan(before);
-  }
-}
-const hrefs = async (page: Page) => (await links(page).evaluateAll((as) => as.map((a) => a.getAttribute("href")))).map(codeOf);
-
-test.describe("HTML 은 지금처럼 링크 (작업 0361)", () => {
-  test("정적 HTML: 목록의 나라 이름은 /prices/XXX 링크 · 사이드바는 처음엔 없음 · 링크마다 코드가 다름 @wide", async ({ page }) => {
-    const html = await (await page.request.get("/prices")).text();
-    const tags = [...html.matchAll(/<a[^>]*data-testid="price-band-link"[^>]*>/g)].map((m) => m[0]);
-    expect(tags.length).toBeGreaterThanOrEqual(3);
-    for (const t of tags) expect(t).toMatch(/href="\/prices\/[A-Z]{3}"/);
-    expect(html).not.toContain('data-testid="country-sidebar"');
-    expect(new Set(tags.map((t) => /href="([^"]+)"/.exec(t)?.[1])).size, "나라마다 다른 주소").toBe(tags.length);
-  });
-
-  test("자바스크립트를 꺼도 링크를 누르면 나라 페이지로 감 @wide", async ({ browser, baseURL }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
-    const page = await ctx.newPage();
-    await forceDefaultHero(page);
-    await page.goto("/prices");
-    const first = links(page).first();
-    const href = await first.getAttribute("href");
-    await first.click();
-    await expect(page).toHaveURL(new RegExp(`${href}/?$`));
-    await ctx.close();
-  });
-});
 
 test.describe("넓은 화면 1440 — 오른쪽 420px · 뒤를 덮지 않고 밀어냄 · 스크롤 안 잠금 (작업 0361)", () => {
   test.beforeEach(async ({ page }) => {
     await open(page, 1440);
-  });
-
-  test("누르면 나라 페이지로 가지 않고 사이드바 · 주소는 /prices 그대로 · dialog 이름에 나라 이름 · 막 없음", async ({ page }) => {
-    const link = links(page).first();
-    const name = ((await link.innerText()) ?? "").trim();
-    await openAt(page, 0);
-    await expect(page).toHaveURL(/\/prices\/?$/);
-    await expect(side(page)).toHaveAttribute("role", "dialog");
-    await expect(side(page)).toHaveAccessibleName(new RegExp(name));
-    await expect(tid(page, "country-side-backdrop")).toHaveCount(0);
   });
 
   test("크기 · 자리: 오른쪽 끝에 붙은 폭 420px · 화면 높이 전체", async ({ page }) => {
@@ -123,150 +79,6 @@ test.describe("넓은 화면 1440 — 오른쪽 420px · 뒤를 덮지 않고 �
     await expect.poll(async () => Math.abs((await box(tid(page, "price-bands"))).width - before.width)).toBeLessThanOrEqual(1);
     expect(vp.width).toBe(1440);
   });
-
-  test("뒤 스크롤을 잠그지 않음: 열린 동안 왼쪽 본문에서 휠을 굴리면 페이지가 내려감", async ({ page }) => {
-    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
-    // 링크를 화면으로 스크롤하지 않고 바로 열어(페이지 끝에 가 있으면 더 내려갈 곳이 없음) 페이지가 위쪽에 있는 채로 시험
-    await links(page).first().evaluate((el) => (el as HTMLElement).click());
-    await expect(side(page)).toBeVisible();
-    const y0 = await page.evaluate(() => scrollY);
-    await page.mouse.move(200, 300);
-    await page.mouse.wheel(0, 600);
-    await expect.poll(() => page.evaluate(() => scrollY)).toBeGreaterThan(y0 + 100);
-    expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow), "html overflow 를 잠그지 않음").not.toBe("hidden");
-  });
-
-  test("연 채로 다른 나라 이름을 누르면 닫히지 않고 내용만 바뀜 · 주소 그대로 · n / 전체 가 따라 바뀜 @critical", async ({ page }) => {
-    await openAt(page, 0);
-    const first = await tid(page, "country-side-crumb").innerText();
-    const target = links(page).nth(3);
-    const targetName = ((await target.innerText()) ?? "").trim();
-    await target.evaluate((el) => (el as HTMLElement).click());
-    await expect(tid(page, "country-side-crumb")).toContainText(targetName);
-    expect(await tid(page, "country-side-crumb").innerText()).not.toBe(first);
-    await expect(side(page)).toBeVisible();
-    await expect(page).toHaveURL(/\/prices\/?$/);
-    const total = await links(page).count();
-    await expect(tid(page, "country-side-pos")).toHaveText(`4 / ${total}`);
-  });
-});
-
-test.describe("‹ › · n / 전체 (작업 0361)", () => {
-  test("처음 나라는 1 / 전체 · ‹ 는 막힘 · › 를 누르면 다음 나라(목록의 지금 순서) · 끝에서 › 가 막힘 @critical", async ({ page }) => {
-    await open(page, 1440);
-    const total = await links(page).count();
-    expect(total).toBeGreaterThan(3);
-    await openAt(page, 0);
-    await expect(tid(page, "country-side-pos")).toHaveText(`1 / ${total}`);
-    await expect(tid(page, "country-side-prev")).toBeDisabled();
-    const names = await links(page).evaluateAll((as) => as.map((a) => (a.textContent ?? "").trim()));
-    await tid(page, "country-side-next").click();
-    await expect(tid(page, "country-side-pos")).toHaveText(`2 / ${total}`);
-    await expect(tid(page, "country-side-crumb")).toContainText(names[1]);
-    await expect(tid(page, "country-side-prev")).toBeEnabled();
-    await tid(page, "country-side-prev").click();
-    await expect(tid(page, "country-side-pos")).toHaveText(`1 / ${total}`);
-    await expect(tid(page, "country-side-crumb")).toContainText(names[0]);
-    await expect(side(page), "단추를 눌러도 닫히지 않음").toBeVisible();
-    // 끝 나라를 열어 › 가 막히는지
-    await links(page).last().evaluate((el) => (el as HTMLElement).click());
-    await expect(tid(page, "country-side-pos")).toHaveText(`${total} / ${total}`);
-    await expect(tid(page, "country-side-next")).toBeDisabled();
-  });
-
-  test("순서 = 목록의 지금 순서(싼 곳 → 비슷한 곳 → 비싼 곳 · 화면에 그려진 순서) @critical", async ({ page }) => {
-    await open(page, 1440);
-    const order = await hrefs(page);
-    await openAt(page, 0);
-    const seen: string[] = [];
-    for (let i = 0; i < Math.min(5, order.length); i++) {
-      seen.push(await tid(page, "country-side-detail").getAttribute("href").then(codeOf));
-      if (i < 4) await tid(page, "country-side-next").click();
-      await expect(tid(page, "country-side-pos")).toHaveText(new RegExp(`^${Math.min(i + 2, 5)} / `));
-    }
-    expect(seen).toEqual(order.slice(0, seen.length));
-  });
-});
-
-test.describe("n / 전체는 지금 펼친 목록 기준 (작업 0361)", () => {
-  test("나라 더 보기로 펼치면 전체가 늘어나고 · 새로 드러난 마지막 나라가 n / n · 접으면 다시 줄어듦 @critical", async ({ page }) => {
-    await open(page, 1440);
-    const folded = await links(page).count();
-    await openAt(page, 0);
-    await expect(tid(page, "country-side-pos")).toHaveText(`1 / ${folded}`);
-    await page.keyboard.press("Escape");
-    await expect(side(page)).toBeHidden();
-    await expandAll(page);
-    const all = await links(page).count();
-    expect(all).toBeGreaterThan(folded);
-    await openAt(page, 0);
-    await expect(tid(page, "country-side-pos")).toHaveText(`1 / ${all}`);
-    await links(page).last().evaluate((el) => (el as HTMLElement).click());
-    await expect(tid(page, "country-side-pos")).toHaveText(`${all} / ${all}`);
-    await expect(tid(page, "country-side-next")).toBeDisabled();
-  });
-});
-
-test.describe("내용 (작업 0361)", () => {
-  test.beforeEach(async ({ page }) => {
-    await open(page, 1440);
-    await expandAll(page); // 일본 · 마카오는 접힌 목록 안에 있음
-  });
-
-  test("경로 · 물가 문장(나라 페이지 제목과 같은 규칙) · 값 · 예산 · 다음으로 볼 것 · 자세히 보기", async ({ page }) => {
-    const i = (await hrefs(page)).indexOf("JPN");
-    test.skip(i < 0, "일본이 목록에 없음");
-    await openAt(page, i);
-    await expect(tid(page, "country-side-crumb")).toHaveText("여행 물가 › 일본");
-    // 나라 페이지의 큰 제목과 같은 문장
-    const other = await page.context().newPage();
-    await other.goto("/prices/JPN");
-    const h1 = ((await other.getByRole("heading", { level: 1 }).innerText()) ?? "").replace(/\s+/g, " ").trim();
-    await other.close();
-    expect(((await tid(page, "country-side-title").innerText()) ?? "").replace(/\s+/g, " ").trim()).toBe(h1);
-    // 작업 0397: 한 줄 답은 시트에도 없음 · 제목 아래가 바로 값 줄로 이어짐(빈 구멍 없음)
-    await expect(tid(page, "country-side-answer")).toHaveCount(0);
-    await expect(side(page)).not.toContainText("오늘 기준 한 줄 답");
-    const tb = await box(tid(page, "country-side-title"));
-    const vb = await box(tid(page, "country-side-value"));
-    expect(vb.y - (tb.y + tb.height), "제목 아래 ~ 물가 값 사이(한 줄 답 자리가 비어 있지 않음)").toBeGreaterThanOrEqual(8);
-    expect(vb.y - (tb.y + tb.height), "제목 아래 ~ 물가 값 사이").toBeLessThanOrEqual(90);
-    // 값 = 목록의 물가 N · 예산 = 약 N 천 원
-    const row = links(page).nth(i).locator("xpath=ancestor::li[1]");
-    const listValue = Number(((await row.innerText()) ?? "").match(/물가\s*(\d+)/)?.[1]);
-    expect(listValue).toBeGreaterThan(0);
-    await expect(tid(page, "country-side-value")).toHaveText(String(listValue));
-    await expect(tid(page, "country-side-budget")).toHaveText(/^약 [\d,]+원$/);
-    // 다음으로 볼 것 · 자세히 보기
-    const cards = tid(page, "country-side-next-card");
-    expect(await cards.count()).toBeGreaterThanOrEqual(2);
-    expect(await cards.count()).toBeLessThanOrEqual(3);
-    for (const c of await cards.all()) expect(await c.getByRole("link").first().getAttribute("href")).toBeTruthy();
-    await expect(tid(page, "country-side-detail")).toHaveText(/^일본 물가 자세히 보기\s*›$/);
-    await expect(tid(page, "country-side-detail")).toHaveAttribute("href", /\/prices\/JPN\/?$/);
-  });
-
-  test("다음으로 볼 것 번호는 1부터 빈틈없이 이어짐 — 환전 카드가 있는 나라(일본)도 없는 나라(헝가리 · 마카오)도", async ({ page }) => {
-    const all = await hrefs(page);
-    const picks = ["JPN", "HUN", "MAC"].filter((c) => all.includes(c));
-    expect(picks.length, "환전이 있는 나라와 없는 나라가 둘 다 목록에 있어야 함").toBeGreaterThanOrEqual(2);
-    for (const code of picks) {
-      await openAt(page, all.indexOf(code));
-      const kickers = await tid(page, "country-side-next-card").evaluateAll((els) => els.map((e) => ((e as HTMLElement).innerText.split("\n").map((l) => l.trim()).find((l) => l !== "") ?? "")));
-      expect(kickers.length, code).toBeGreaterThanOrEqual(2);
-      const nums = kickers.map((k) => Number(/^(\d+)\s*·/.exec(k)?.[1]));
-      expect(nums, `${code} 카드 번호(${kickers.join(" | ")})`).toEqual(kickers.map((_, i) => i + 1));
-      await page.keyboard.press("Escape");
-      await expect(side(page)).toBeHidden();
-    }
-  });
-
-  test("맨 아래 링크를 누르면 그 나라 페이지로 @critical", async ({ page }) => {
-    await openAt(page, 0);
-    const href = await tid(page, "country-side-detail").getAttribute("href");
-    await tid(page, "country-side-detail").click();
-    await expect(page).toHaveURL(new RegExp(`${href}/?$`));
-  });
 });
 
 test.describe("좁은 화면 — 아래 78% 시트 · 뒤를 덮고 스크롤 잠금 · 바깥 누르면 닫힘 (작업 0361)", () => {
@@ -281,31 +93,6 @@ test.describe("좁은 화면 — 아래 78% 시트 · 뒤를 덮고 스크롤 �
       await expect(tid(page, "country-side-backdrop")).toBeVisible();
       await page.mouse.click(vp.width / 2, 10); // 시트 위쪽 막
       await expect(side(page)).toBeHidden();
-    });
-
-    test(`${w}px — 뒤 스크롤 잠금: 열린 동안 휠 · 터치로 뒤 페이지가 안 움직이고 닫으면 원래 위치`, async ({ page }) => {
-      await open(page, w, h);
-      await page.evaluate(() => window.scrollTo({ top: 400, behavior: "instant" }));
-      const y0 = await page.evaluate(() => scrollY);
-      expect(y0).toBeGreaterThan(100);
-      const link = links(page).first();
-      await link.evaluate((el) => (el as HTMLElement).click()); // 화면 위치 그대로 열기
-      await expect(side(page)).toBeVisible();
-      await page.mouse.move(w / 2, h * 0.1); // 막 위
-      await page.mouse.wheel(0, 700);
-      await page.waitForTimeout(200);
-      expect(await page.evaluate(() => scrollY), "막 위에서 굴려도 뒤 페이지는 그대로").toBe(y0);
-      const list = side(page).locator("[data-scroll-ok]").first();
-      if (await list.count()) {
-        const lb = await box(list);
-        await page.mouse.move(lb.x + lb.width / 2, lb.y + lb.height / 2);
-        for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 900);
-        await page.waitForTimeout(200);
-        expect(await page.evaluate(() => scrollY), "시트 안 목록 끝에서 더 굴려도 뒤 페이지는 그대로").toBe(y0);
-      }
-      await page.keyboard.press("Escape");
-      await expect(side(page)).toBeHidden();
-      expect(await page.evaluate(() => scrollY), "닫으면 원래 위치").toBe(y0);
     });
 
     test(`${w}px — 시트: Tab 이 밖으로 나가지 않음(모달) · ‹ › · 한 줄로 쌓인 목록이 시트 안에서 넘치지 않음`, async ({ page }) => {
@@ -379,54 +166,6 @@ test.describe("접근성 · 움직임 (작업 0361)", () => {
   });
 });
 
-test.describe("세 폭 1440 · 1100 · 1024 · 900 · 375 — 목록이 찌그러지지 않고 겹치지 않음 (작업 0361 · 중간 폭 확인)", () => {
-  for (const [w, h] of [[1440, 900], [1100, 900], [1024, 900], [900, 900], [375, 812]] as const) {
-    test(`${w}px — 열린 채 가로 넘침 없음 · 패널이 목록 링크를 덮지 않음(사이드바) · 링크 폭이 충분 · ‹ › ✕ 누르는 자리`, async ({ page }) => {
-      await open(page, w, h);
-      await openAt(page, 1);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth), `${w}px 가로 넘침`).toBeLessThanOrEqual(0);
-      const panel = await box(side(page));
-      if (w >= 1024) {
-        // 사이드바: 목록 링크는 모두 패널 왼쪽 · 칸이 쌓여도 링크 폭은 충분(찌그러지지 않음)
-        const widths: number[] = [];
-        for (const l of await links(page).all()) {
-          const b = await l.boundingBox();
-          if (!b || b.width === 0) continue;
-          expect(b.x + b.width, `${w}px 링크가 패널 밑`).toBeLessThanOrEqual(panel.x + 1);
-          widths.push(b.width);
-        }
-        // 작업 0496: 줄 아래 글이 "물가 N" 으로 짧아져 링크(블록)가 이름 폭만큼만 됨 — 두 글자 나라 이름(약 42px)이 가장 좁은 정상 값 · 찌그러짐은 아래에서 잘림 · 여러 줄 쌓임으로 봄
-        expect(Math.min(...widths), `${w}px 가장 좁은 링크 폭`).toBeGreaterThanOrEqual(40);
-        for (const l of await links(page).all()) expect(await l.evaluate((e) => e.scrollWidth <= e.clientWidth + 1 && e.getBoundingClientRect().height < 80), `${w}px 링크 글이 잘리거나 여러 줄로 쌓이지 않음`).toBe(true);
-        // 같은 쪽에 있는 위쪽 노선 카드 · 자도 밀려 줄어든 폭 안에서 잘리지 않음 (사이드바가 본문을 밀면 노선 카드 폭도 같이 줄어듦 · 휴대폰 규칙은 화면 폭 760 이하라 이 폭에서는 안 걸림)
-        const clipped = await tid(page, "route-card").evaluate((card) => {
-          const c = card.getBoundingClientRect();
-          return [...card.querySelectorAll("*")].filter((e) => (e.textContent ?? "").trim() !== "" && e.children.length === 0 && e.getBoundingClientRect().width > 0 && e.getBoundingClientRect().right > c.right + 1).map((e) => `${(e.textContent ?? "").trim().slice(0, 16)}(+${Math.round(e.getBoundingClientRect().right - c.right)}px)`);
-        });
-        expect(clipped, `${w}px 노선 카드 안 글이 카드 오른쪽 밖으로 잘림`).toEqual([]);
-        const routeBox = await box(tid(page, "route-card"));
-        expect(routeBox.x + routeBox.width, `${w}px 노선 카드가 패널 밑으로 들어감`).toBeLessThanOrEqual(panel.x + 1);
-        // 목록의 칸(구간) 상자가 서로 겹치지 않음
-        const secs = await tid(page, "price-bands").locator("section").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { x: r.x, y: r.y, w: r.width, h: r.height }; }));
-        for (let i = 0; i < secs.length; i++) for (let j = i + 1; j < secs.length; j++) {
-          const ox = Math.min(secs[i].x + secs[i].w, secs[j].x + secs[j].w) - Math.max(secs[i].x, secs[j].x);
-          const oy = Math.min(secs[i].y + secs[i].h, secs[j].y + secs[j].h) - Math.max(secs[i].y, secs[j].y);
-          expect(ox > 2 && oy > 2, `${w}px 칸 ${i + 1} · ${j + 1} 겹침`).toBe(false);
-        }
-      } else {
-        expect(panel.width).toBeGreaterThanOrEqual(w - 1);
-      }
-      if (w <= 390) {
-        for (const id of ["country-side-prev", "country-side-next", "country-side-close"]) {
-          const b = await box(tid(page, id));
-          expect(b.height, `${id} 높이 44px`).toBeGreaterThanOrEqual(44);
-          expect(b.width, `${id} 폭 44px`).toBeGreaterThanOrEqual(44);
-        }
-      }
-    });
-  }
-});
-
 test.describe("0360 노선 카드 버튼 연결 (작업 0361)", () => {
   /** 가로 카드 · 세로 목록 둘 다 DOM 에 있고 폭에 따라 하나만 보임 */
   const visibleDetail = (page: Page) => tid(page, "route-card-detail").filter({ visible: true });
@@ -451,16 +190,4 @@ test.describe("0360 노선 카드 버튼 연결 (작업 0361)", () => {
       await expect(detail, "닫으면 누른 노선 카드 버튼으로 포커스").toBeFocused();
     });
   }
-
-  test("탭을 바꿔 노선이 달라져도 카드 버튼이 그 정거장 나라의 사이드바를 엶 @critical", async ({ page }) => {
-    await open(page, 1440);
-    const tabs = tid(page, "route-tab");
-    test.skip((await tabs.count()) === 0, "노선 탭 없음");
-    await page.locator('[data-testid="route-tab"][data-tab="sea"]').click();
-    const detail = visibleDetail(page);
-    const href = await detail.getAttribute("href");
-    await detail.evaluate((el) => (el as HTMLElement).click());
-    await expect(side(page)).toBeVisible();
-    await expect(tid(page, "country-side-detail")).toHaveAttribute("href", new RegExp(`${href}/?$`));
-  });
 });

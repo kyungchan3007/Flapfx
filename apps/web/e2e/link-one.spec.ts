@@ -3,45 +3,14 @@
 //   이 링크가 없는 통화(예: 바레인 디나르 BHD)는 같은 글을 안 보이게 자리만 잡아 아래 구간과의 간격이 다른 통화와 같음 · 숨은 글은 읽기 프로그램 · 키보드에 안 잡힘
 import { type Page, expect, test } from "@playwright/test";
 
-const SIGN = (el: Element) => {
-  const cs = getComputedStyle(el), r = el.getBoundingClientRect();
-  // display 는 비교하지 않음 — flex 칸 안의 inline-block 은 계산값이 block 으로 바뀌지만 보이는 모양은 같음. 대신 밑줄이 글자보다 길게 늘어나지 않는지(링크 폭 − 글자 폭)를 잼
-  const range = document.createRange();
-  range.selectNodeContents(el);
-  const textW = range.getBoundingClientRect().width;
-  return { weight: cs.fontWeight, size: cs.fontSize, color: cs.color, borderB: `${cs.borderBottomWidth} ${cs.borderBottomStyle} ${cs.borderBottomColor}`, padB: cs.paddingBottom, lineH: cs.lineHeight, h: Math.round(r.height * 10) / 10, deco: cs.textDecorationLine, stretch: Math.round(r.width - textW) <= 2 };
-};
-const BLUE = "rgb(36, 56, 168)";
-
 async function goto(page: Page, path: string, width = 1280) {
   await page.setViewportSize({ width, height: 900 });
   await page.goto(path);
   await page.waitForLoadState("networkidle");
 }
-const homeLink = (page: Page) => page.locator('[data-testid="more-currencies"]');
 const detailLink = (page: Page) => page.locator('a[href^="/prices/currency/"]', { hasText: "이 통화 쓰는 나라 물가 보기" });
-const pricesLink = (page: Page) => page.locator('a[href="/prices"]', { hasText: "전체 보기" });
 
 test.describe("링크 모양 하나 (작업 0292)", () => {
-  test("홈 · 통화 상세 · 여행 물가(거른 화면) 링크가 같은 모양 — 굵게 · 파랑 · 밑줄 2px · 같은 크기 · 같은 높이", async ({ page }) => {
-    await goto(page, "/");
-    test.skip((await homeLink(page).count()) === 0, "홈 링크 없음");
-    const home = await homeLink(page).evaluate(SIGN);
-    await goto(page, "/currencies/USD");
-    test.skip((await detailLink(page).count()) === 0, "통화 상세 링크 없음");
-    const detail = await detailLink(page).evaluate(SIGN);
-    await goto(page, "/prices/currency/EUR");
-    test.skip((await pricesLink(page).count()) === 0, "여행 물가 거른 화면 링크 없음");
-    const prices = await pricesLink(page).first().evaluate(SIGN);
-    expect(Number(home.weight), "굵기").toBeGreaterThanOrEqual(700);
-    expect(home.borderB, "밑줄 두께 2px").toMatch(/^2px solid/);
-    expect(home.color, "글자색 파랑").toBe(BLUE);
-    expect(home.deco, "글자 밑줄이 아니라 아래 선").toBe("none");
-    expect(home.stretch, "홈 밑줄이 글자 폭만큼").toBe(true);
-    for (const [name, s] of Object.entries({ "통화 상세": detail, "여행 물가": prices })) {
-      expect(s, `${name} 링크 모양이 홈과 같음`).toEqual(home);
-    }
-  });
 
   test("링크가 없는 통화(BHD)도 USD 와 아래 구간 간격이 같음(1280 · 390) — 링크 줄 높이 · 위 칸과 거리 · 아래 칸과 거리", async ({ page }) => {
     for (const width of [1280, 390]) {

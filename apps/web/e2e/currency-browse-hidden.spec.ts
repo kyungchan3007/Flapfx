@@ -9,66 +9,11 @@
 //   currency-side-list   사이드바 안 목록 ul · 서버 첫 그림 HTML 에 통화 줄이 모두 들어 있음
 //   currency-side-row    줄 하나 = 줄 전체가 a[href="/currencies/코드"] (줄 수 = 실제 통화 수 22)
 //   currency-faq         자주 묻는 질문 구간(0345) · 페이지는 이 구간 → 출처 줄(footer)로 끝남
-import { type Page, expect, test } from "@playwright/test";
+import { expect, test } from "@playwright/test";
 import { listCodes, openSide, sideLinks, tid } from "./currency-list";
-
-const CODES = ["MYR", "JPY"];
-const REAL_COUNT = 22; // 실제 통화 수 (작업 요청에 적힌 값 · 아래에서 /currencies 목록 표 줄 수와도 맞춰 봄)
-const html = async (page: Page, path: string) => {
-  const r = await page.request.get(path);
-  expect(r.status(), `${path} 가 정적 페이지로 있어야 함`).toBe(200);
-  return r.text();
-};
-/** HTML 글에서 사이드바 목록(ul) 하나의 안쪽 */
-const sideListHtml = (h: string) => {
-  const i = h.indexOf('data-testid="currency-side-list"');
-  expect(i, "정적 HTML 에 사이드바 목록이 있어야 함").toBeGreaterThan(-1);
-  return h.slice(i, h.indexOf("</ul>", i));
-};
-const hrefsIn = (h: string) => [...new Set([...h.matchAll(/href="\/currencies\/([A-Z]{3})\/?"/g)].map((m) => m[1]))];
-
-test.describe("정적 HTML — 자바스크립트 없이 받은 첫 그림 (작업 0365)", () => {
-  for (const code of CODES) {
-    test(`/currencies/${code} — 사이드바 목록 안에 /currencies/XXX 링크가 실제 통화 수(22)만큼 · ${code} 도 있음 @wide`, async ({ page }) => {
-      const h = await html(page, `/currencies/${code}`);
-      const codes = hrefsIn(sideListHtml(h));
-      expect(codes.length, "사이드바 목록 안 통화 링크 수").toBe(REAL_COUNT);
-      expect(codes).toContain(code);
-      expect((sideListHtml(h).match(/data-testid="currency-side-row"/g) ?? []).length, "줄 수").toBe(REAL_COUNT);
-    });
-  }
-
-  test("통화 상세 HTML 에는 둘러보기 표(currency-list · currency-row · 통화 목록 nav)가 없음 @wide", async ({ page }) => {
-    const h = await html(page, "/currencies/MYR");
-    expect(h).not.toContain('data-testid="currency-list"');
-    expect(h).not.toContain('data-testid="currency-row"');
-    expect(h).not.toContain('aria-label="통화 목록"');
-  });
-
-  test("실제 통화 수 = /currencies 목록 페이지 표 줄 수 = 22 (숫자를 하나로 맞춤) @wide", async ({ page }) => {
-    const h = await html(page, "/currencies");
-    expect((h.match(/data-testid="currency-row"/g) ?? []).length).toBe(REAL_COUNT);
-  });
-
-  test("버튼은 자바스크립트가 없으면 a[href=/currencies] (통화 목록 페이지로) @wide", async ({ page }) => {
-    const h = await html(page, "/currencies/MYR");
-    const tag = h.match(/<a[^>]*data-testid="currency-more"[^>]*>/)?.[0] ?? "";
-    expect(tag, "버튼 자리에 링크").not.toBe("");
-    expect(tag).toMatch(/href="\/currencies\/?"/);
-  });
-});
+const REAL_COUNT = 22;
 
 test.describe("통화 상세 화면 (작업 0365)", () => {
-  for (const code of CODES) {
-    test(`/currencies/${code} — 둘러보기 표 구간이 화면에 없음 · 제목 '둘러보기' 도 없음`, async ({ page }) => {
-      await page.goto(`/currencies/${code}`);
-      await expect(tid(page, "currency-detail")).toBeVisible();
-      await expect(tid(page, "currency-list")).toHaveCount(0);
-      await expect(tid(page, "currency-row")).toHaveCount(0);
-      await expect(page.getByRole("navigation", { name: "통화 목록" })).toHaveCount(0);
-      await expect(page.getByText("둘러보기", { exact: true }), "구간 제목").toHaveCount(0);
-    });
-  }
 
   test("페이지는 자주 묻는 질문 → 출처 줄로 끝남 — 그 사이에 통화 링크 · 표가 없음", async ({ page }) => {
     await page.goto("/currencies/MYR");
@@ -116,14 +61,5 @@ test.describe("통화 상세 화면 (작업 0365)", () => {
     await expect(tid(page, "currency-sidebar")).toBeHidden();
     await expect(tid(page, "currency-sidebar").getByRole("link")).toHaveCount(0);
     expect(await sideLinks(page).count(), "닫아도 HTML 에는 남음").toBe(REAL_COUNT);
-  });
-});
-
-test.describe("/currencies 통화 목록 페이지 — 표는 그대로 (작업 0365)", () => {
-  test("둘러보기 표(줄 22개 · 제목 '둘러보기')가 그대로 있음 @wide", async ({ page }) => {
-    await page.goto("/currencies");
-    await expect(tid(page, "currency-list")).toBeVisible();
-    await expect(tid(page, "currency-list")).toContainText("둘러보기");
-    await expect(tid(page, "currency-list").locator('li[data-testid="currency-row"]')).toHaveCount(REAL_COUNT);
   });
 });

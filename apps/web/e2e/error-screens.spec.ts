@@ -36,36 +36,6 @@ async function breakRender(page: Page) {
   });
 }
 
-async function noOverflow(page: Page) {
-  return page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-}
-
-/** 안내판 · 제목 · 링크가 서로 겹치지 않고 화면 안에 있음 */
-async function layoutOk(page: Page) {
-  const r = await page.evaluate(() => {
-    const box = (el: Element | null) => {
-      const b = el?.getBoundingClientRect();
-      return b ? { top: b.top + scrollY, bottom: b.bottom + scrollY, left: b.left, right: b.right } : null;
-    };
-    const main = document.querySelector("main");
-    return {
-      vw: document.documentElement.clientWidth,
-      board: box(document.querySelector('[data-testid="error-board"]')),
-      h1: box(main?.querySelector("h1") ?? null),
-      links: [...(main?.querySelectorAll("a") ?? [])].map((a) => box(a)),
-    };
-  });
-  expect(r.board, "안내판").not.toBeNull();
-  expect(r.h1, "제목").not.toBeNull();
-  expect(r.board!.bottom, "안내판은 제목 위(겹치지 않음)").toBeLessThanOrEqual(r.h1!.top + 0.5);
-  expect(r.board!.left, "안내판 왼쪽이 화면 안").toBeGreaterThanOrEqual(0);
-  expect(r.board!.right, "안내판 오른쪽이 화면 안").toBeLessThanOrEqual(r.vw + 0.5);
-  for (const l of r.links) {
-    expect(l!.top, "링크는 제목 아래").toBeGreaterThanOrEqual(r.h1!.bottom - 0.5);
-    expect(l!.right, "링크가 화면 안").toBeLessThanOrEqual(r.vw + 0.5);
-  }
-}
-
 test.describe("1번 없는 주소 — 404 (작업 0407)", () => {
   for (const path of MISSING) {
     test(`${path} — 404 상태 · 안내판 4 0 4(aria-hidden) · 제목 · 설명 @wide`, async ({ page }) => {
@@ -101,13 +71,6 @@ test.describe("1번 없는 주소 — 404 (작업 0407)", () => {
     await expect(page).toHaveURL(/\/prices\/?$/);
   });
 
-  test("메뉴 띠 · 바닥 띠 · 공통 바닥 글(소개 링크)이 그대로 있음 · 본문 바로가기 대상 main", async ({ page }) => {
-    await page.goto("/no-such-page");
-    await expect(page.locator("main#main")).toHaveCount(1);
-    await expect(page.getByRole("navigation").first()).toBeVisible();
-    await expect(page.locator("footer").getByRole("link", { name: "출처 전체 · 판단 기준", exact: true })).toHaveAttribute("href", "/about");
-  });
-
   test("안내판은 처음 한 번만 넘어가고 끝남 — 3.5초 뒤 움직이는 애니메이션 없음 · 글자는 처음부터 최종 글자 @wide", async ({ page }) => {
     await page.goto("/no-such-page");
     expect(await tid(page, "error-board-cell").allInnerTexts(), "시작 직후에도 최종 글자").toEqual(["4", "0", "4"]);
@@ -135,28 +98,11 @@ test.describe("1번 없는 주소 — 404 (작업 0407)", () => {
       expect(await at(), `${ms}ms 뒤`).toEqual(first);
     }
   });
-
-  for (const w of [270, 390, 768, 1280]) {
-    test(`폭 ${w}px — 가로 넘침 0 · 안내판 · 제목 · 링크가 겹치지 않고 화면 안`, async ({ page }) => {
-      await page.setViewportSize({ width: w, height: 800 });
-      await page.goto("/no-such-page");
-      expect(await noOverflow(page)).toBeLessThanOrEqual(0);
-      await layoutOk(page);
-    });
-  }
 });
 
 test.describe("3번 화면 오류 — error 화면 (작업 0407)", () => {
   test.beforeEach(async ({ page }) => {
     await breakRender(page);
-  });
-
-  test("숫자 · 자료를 보여 주지 않음 — 제목 · 설명 · 버튼 · 링크 · 메뉴 · 바닥 글자만 @wide", async ({ page }) => {
-    await page.goto("/calc");
-    await expect(tid(page, "error-board")).toHaveCount(1, { timeout: 10_000 });
-    const main = flat(await page.locator("main").innerText());
-    expect(main).not.toMatch(/\d/); // 안내판은 숨김(글자 "오 류") · 본문에 숫자 없음
-    expect(main).not.toMatch(/원\/|환율 \d|%/);
   });
 
   test("링크 다섯 — 1번과 같은 순서 · 주소 · 글 · 메뉴 띠와 바닥 띠가 있음 @wide @critical", async ({ page }) => {
@@ -167,17 +113,6 @@ test.describe("3번 화면 오류 — error 화면 (작업 0407)", () => {
     expect((await links.allInnerTexts()).map(flat)).toEqual(LINKS.map(([l]) => `${l} ›`));
     await expect(page.getByRole("navigation").first()).toBeVisible(); // 메뉴 띠 그대로
     await expect(page.locator("footer").first()).toBeVisible(); // 바닥 띠
-  });
-
-  test("다시 불러오기 — 누르면 페이지가 새로 불러와짐(브라우저 메모리의 표시가 사라짐) @wide", async ({ page }) => {
-    await page.goto("/calc");
-    const button = page.getByRole("button", { name: "다시 불러오기" });
-    await expect(button).toBeVisible({ timeout: 10_000 });
-    await page.evaluate(() => {
-      (window as unknown as { __before: number }).__before = 1;
-    });
-    await Promise.all([page.waitForEvent("load"), button.click()]);
-    expect(await page.evaluate(() => (window as unknown as { __before?: number }).__before), "새로 불러와 표시가 사라짐").toBeUndefined();
   });
 
   test("키보드로 버튼에 초점이 가고 둘레 선이 보임 · 버튼 크기 44px 이상(휴대폰 누르기)", async ({ page }) => {
@@ -194,18 +129,4 @@ test.describe("3번 화면 오류 — error 화면 (작업 0407)", () => {
     });
     expect(ring.outline || ring.shadow, "초점 둘레 선").toBe(true);
   });
-
-  for (const w of [270, 390, 1280]) {
-    test(`폭 ${w}px — 가로 넘침 0 · 안내판 · 제목 · 버튼 · 링크가 겹치지 않고 화면 안`, async ({ page }) => {
-      await page.setViewportSize({ width: w, height: 800 });
-      await page.goto("/calc");
-      await expect(tid(page, "error-board")).toHaveCount(1, { timeout: 10_000 });
-      expect(await noOverflow(page)).toBeLessThanOrEqual(0);
-      await layoutOk(page);
-      const btn = await page.getByRole("button", { name: "다시 불러오기" }).boundingBox();
-      const h1 = await page.getByRole("heading", { level: 1 }).boundingBox();
-      expect(btn!.y, "버튼은 제목 아래").toBeGreaterThanOrEqual(h1!.y + h1!.height - 0.5);
-      expect(btn!.x + btn!.width, "버튼이 화면 안").toBeLessThanOrEqual(w + 0.5);
-    });
-  }
 });

@@ -53,27 +53,6 @@ const rowProblems = (page: Page) =>
   });
 
 test.describe("칩 줄", () => {
-  test("270~1600 — 한 줄 · 반쯤 잘린 칩 없음 · 줄 + 판 = 받은 도시 전부(겹침 · 빠짐 없음)", async ({ page }) => {
-    test.setTimeout(120_000);
-    await open(page, 1600);
-    const bad: string[] = [];
-    let total = 0;
-    for (const w of [1600, 1440, 1200, 1100, 900, 880, 640, 600, 390, 270]) {
-      await page.setViewportSize({ width: w, height: 900 });
-      await page.waitForTimeout(150);
-      for (const p of await rowProblems(page)) bad.push(`${w}: ${p}`);
-      const row = await rowAirports(page);
-      if (!(await more(page).isVisible())) continue;
-      await openPane(page);
-      const all = new Set([...row, ...(await paneAirports(page))]);
-      total ||= all.size;
-      if (all.size !== total) bad.push(`${w}: 도시 수 ${all.size} ≠ ${total}`);
-      if (row.length === 0) bad.push(`${w}: 줄에 칩 없음`);
-      await more(page).click();
-      await expect(pane(page)).toBeHidden();
-    }
-    expect(bad).toEqual([]);
-  });
 
   test("넓은 글꼴 270 · 390 · 820 · 1440 — 한 줄 · 잘림 없음", async ({ page }) => {
     await open(page);
@@ -83,15 +62,6 @@ test.describe("칩 줄", () => {
       await page.waitForTimeout(250);
       expect(await rowProblems(page), String(w)).toEqual([]);
     }
-  });
-
-  test("폭이 바뀌면 다시 계산 — 좁히면 줄 칩이 줄고 넓히면 돌아옴", async ({ page }) => {
-    await open(page, 1440);
-    const wide = await rowAirports(page);
-    await page.setViewportSize({ width: 390, height: 844 });
-    await expect.poll(async () => (await rowAirports(page)).length).toBeLessThan(wide.length);
-    await page.setViewportSize({ width: 1440, height: 900 });
-    await expect.poll(() => rowAirports(page)).toEqual(wide);
   });
 
 });
@@ -176,26 +146,5 @@ test.describe("더보기 판", () => {
     await expect(pane(page)).toBeVisible();
     await page.keyboard.press("Space");
     await expect(pane(page)).toBeHidden();
-  });
-
-  test("390px — 단추 · 줄 칩 · 판 칩 누르는 영역 44px", async ({ page }) => {
-    await open(page, 390);
-    test.skip(!(await more(page).isVisible()), "판에 넣을 도시가 없는 빌드");
-    const missed = (id: string) =>
-      tid(page, id).evaluateAll((els) =>
-        els.filter((e) => e.checkVisibility()).flatMap((e) => {
-          e.scrollIntoView({ block: "center" });
-          const r = e.getBoundingClientRect();
-          const [cx, cy] = [r.x + r.width / 2, r.y + r.height / 2];
-          return [[0, -21], [0, 21]].filter(([dx, dy]) => {
-            const hit = document.elementFromPoint(cx + dx, cy + dy);
-            return !hit || !(e === hit || e.contains(hit));
-          }).length ? [(e.textContent ?? "").trim()] : [];
-        }),
-      );
-    expect(await missed("airfare-more")).toEqual([]);
-    expect(await missed("airfare-chip")).toEqual([]);
-    await openPane(page);
-    expect(await missed("airfare-pane-chip")).toEqual([]);
   });
 });

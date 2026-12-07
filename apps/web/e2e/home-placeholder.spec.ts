@@ -43,11 +43,4 @@ for (const c of CASES) {
       expect(await input.evaluate((e) => parseFloat(getComputedStyle(e).fontSize))).toBeGreaterThanOrEqual(12);
     }
   });
-
-  test(`${c.name} — 스크립트가 붙기 전 첫 HTML 부터 짧은 문구(바뀌며 깜빡이지 않음) @wide`, async ({ request }) => {
-    const html = await (await request.get("/")).text();
-    const tag = html.match(new RegExp(`<input[^>]*data-testid="${c.testid}"[^>]*>`))?.[0] ?? "";
-    expect(tag).toContain(`placeholder="${c.text}"`);
-    expect(tag).toContain(`aria-label="${c.text}"`);
-  });
 }

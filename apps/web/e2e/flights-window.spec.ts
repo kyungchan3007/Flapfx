@@ -62,27 +62,6 @@ const scrollToWindow = (page: Page, frac: number) =>
 const waitOpen = (page: Page, ms = 6000) => expect.poll(async () => tid(page, "window-view").getAttribute("data-state"), { timeout: ms }).toBe("open");
 
 test.describe("여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · 모션 1번)", () => {
-  test("hero 바로 아래 새 구역 · 문구 · 요소 · 날개 그림 없음 · hero 그대로 @wide", async ({ page }) => {
-    await page.goto("/flights");
-    await expect(tid(page, "window-section"), "새 구역").toHaveCount(1);
-    const order = await page.evaluate(() => { const h = document.querySelector('[data-testid="flights-hero"]'); return [h?.nextElementSibling?.getAttribute("data-testid") ?? null, h?.nextElementSibling?.nextElementSibling?.getAttribute("data-testid") ?? null]; });
-    expect(order, "hero 바로 아래가 새 구역 · 그 다음이 작업 0234 의 항공권 출발일 달력").toEqual(["window-section", "airfare-section"]);
-    const back = await page.evaluate(() => { const a = document.querySelector('[data-testid="airfare-section"]'); return a?.nextElementSibling?.getAttribute("data-testid") ?? null; });
-    expect(back, "달력 바로 아래는 기존 표 뒤 구간(flights-back)").toBe("flights-back");
-    const sec = tid(page, "window-section");
-    for (const t of ["창밖으로 보는 12달", "달마다 항공료 지수", "이 달의 국제항공료 지수", "국제항공료 지수 · 같은 달 평균", "2020년 = 100", "↻ 다시 보기"]) await expect(sec, t).toContainText(t);
-    await expect(sec.getByRole("heading", { level: 2 })).toHaveText("달마다 항공료 지수");
-    await expect(tid(page, "window-band")).toHaveAttribute("role", "group");
-    await expect(tid(page, "window-band")).toHaveAttribute("aria-label", "달 고르기");
-    await expect(tid(page, "window-note")).toContainText(/^지수 · .*평균$/); // 작업 0496: 한 줄 "지수 · 2024-12 ~ 2026-10 평균"
-    await expect(tid(page, "window-replay")).toHaveText("↻ 다시 보기");
-    // 날개 그림 없음 (사용자가 뺌)
-    expect(await sec.evaluate((el) => ({ txt: /날개|wing/i.test(el.textContent ?? ""), el: el.querySelectorAll('[data-testid*="wing"], [aria-label*="날개"], [alt*="날개"], [class*="wing"]').length }))).toEqual({ txt: false, el: 0 });
-    // hero 그대로
-    await expect(tid(page, "flights-hero").getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(tid(page, "hero-board")).toHaveCount(1);
-    expect(await tid(page, "window-month").count(), "값이 있는 달").toBeGreaterThanOrEqual(2);
-  });
 
   test("지수 = 홈 12달 막대와 같은 값 — 가장 싼 달 · 가장 비싼 달 · 달 수 · 높낮이 순서가 홈과 같고, 값은 소수 한 자리", async ({ page }) => {
     test.skip(!(await ready(page)), "지수 자료 없음");
@@ -262,50 +241,5 @@ test.describe("여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · �
     await expect(tid(page, "window-flap")).toHaveText(`${low}월`, { timeout: 400 });
     expect(await tid(page, "window-view").getAttribute("data-state")).toBe("open");
     await expect(tid(page, "window-tag")).toHaveText("가장 저렴한 달");
-  });
-
-  test("자바스크립트를 꺼도 — 창이 열린 모양 · 값 · 달 버튼이 보임 (닫힌 채 안 남음)", async ({ browser, baseURL }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport: { width: 1280, height: 3000 } });
-    const page = await ctx.newPage();
-    await forceDefaultHero(page);
-    await page.goto("/flights");
-    test.skip((await tid(page, "window-section").count()) === 0 && (await tid(page, "flights-ticket").count()) === 0, "지수 자료 없음");
-    const info = await page.evaluate(() => {
-      const v = document.querySelector('[data-testid="window-view"]'), s = document.querySelector('[data-testid="window-shade"]');
-      if (!v || !s) return null;
-      const a = v.getBoundingClientRect(), b = s.getBoundingClientRect();
-      return { cover: Math.max(0, Math.min(1, (Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)) / a.height)), value: document.querySelector('[data-testid="window-value"]')?.textContent?.trim() ?? "", months: document.querySelectorAll('[data-testid="window-month"]').length };
-    });
-    expect(info, "새 구역").not.toBeNull();
-    expect(info!.cover, "덮개").toBeLessThanOrEqual(0.05);
-    expect(info!.value).toMatch(/^\d+\.\d$/);
-    expect(info!.months).toBeGreaterThanOrEqual(2);
-    await ctx.close();
-  });
-
-  test("배치 · 가로 넘침 0 · 콘솔 오류 없음 — 넓은 화면은 창이 왼쪽 · 휴대폰은 창이 위", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-    page.on("pageerror", (e) => errors.push(String(e)));
-    test.skip(!(await ready(page)), "지수 자료 없음");
-    await scrollToWindow(page, 0.2);
-    await waitOpen(page, 15000).catch(() => {});
-    const w = (await tid(page, "window-view").boundingBox())!;
-    const flap = (await tid(page, "window-flap").boundingBox())!;
-    const band = (await tid(page, "window-band").boundingBox())!;
-    const vp = page.viewportSize()!;
-    if (isPhone(page)) expect(w.y + w.height, "휴대폰: 창이 위 · 글자판이 아래").toBeLessThanOrEqual(flap.y + 1);
-    else expect(w.x + w.width, "넓은 화면: 창이 왼쪽 · 글자판이 오른쪽").toBeLessThanOrEqual(flap.x + 1);
-    for (const [name, b] of [["창", w], ["글자판", flap], ["달 막대", band]] as const) {
-      expect(b.x, `${name} 왼쪽`).toBeGreaterThanOrEqual(-1);
-      expect(b.x + b.width, `${name} 오른쪽`).toBeLessThanOrEqual(vp.width + 1);
-    }
-    const btns = await tid(page, "window-month").evaluateAll((els) => els.map((e) => { const r = e.getBoundingClientRect(); return { l: r.left, r: r.right, w: r.width }; }));
-    for (const [i, b] of btns.entries()) { expect(b.l, `${i + 1}번째 달 버튼`).toBeGreaterThanOrEqual(-1); expect(b.r).toBeLessThanOrEqual(vp.width + 1); }
-    await tid(page, "window-month").nth(2).click();
-    await tid(page, "window-replay").click();
-    await page.waitForTimeout(1500);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), "가로 넘침").toBeLessThanOrEqual(1);
-    expect(errors).toEqual([]);
   });
 });

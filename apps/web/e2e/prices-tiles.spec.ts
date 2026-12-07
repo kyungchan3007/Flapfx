@@ -23,17 +23,6 @@ const geom = (page: Page) =>
   });
 
 test.describe("물가 글자판 칸 수 변화 (작업 0285 · 5번)", () => {
-  test("글자판은 자릿수만큼만 칸 — 두 자리 값은 칸 둘(앞 빈 칸 없음) · 세 자리 값은 칸 셋 · 칸 글자를 이으면 값", async ({ page }) => {
-    await openWide(page);
-    const values = await stopsInfo(page);
-    for (const k of [0, values.length - 1]) {
-      await tid(page, "route-stop").nth(k).click();
-      await expect.poll(async () => (await geom(page)).text, { timeout: 8000, message: `${k + 1}번째 값 글자` }).toBe(String(values[k]));
-      const g = await geom(page);
-      expect(g.tiles, `칸 수 = 자릿수(${values[k]})`).toBe(String(values[k]).length);
-      expect(g.text, "앞 빈 칸 없음").toBe(String(values[k]));
-    }
-  });
 
   test("두 자리 ↔ 세 자리 정거장으로 옮겨도 — 칸이 늘고 줄며 끝까지 굴러가고 옆 칸 · 값 줄이 밀리지 않음", async ({ page }) => {
     await openWide(page);

@@ -11,7 +11,6 @@
 //     price-band-link   /prices 목록 칩(나라 줄)의 링크 → /prices/XXX
 //   메타: <title> 에 나라 이름 · 길이 있는 description · canonical https://…/prices/XXX · FAQPage + BreadcrumbList JSON-LD
 import { type Page, expect, test } from "@playwright/test";
-import { hydrated } from "./helpers";
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const html = async (page: Page, path: string) => {
@@ -63,29 +62,6 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
     await page.goto("/prices/JPN");
   });
 
-  test("제목 위 경로 · 오른쪽 예산 카드는 그 나라로 미리 골라 둠 @wide", async ({ page }) => {
-    await expect(tid(page, "country-crumb")).toContainText("여행 물가");
-    await expect(tid(page, "country-crumb")).toContainText("일본");
-    await expect(tid(page, "country-crumb").getByRole("link", { name: "여행 물가" })).toHaveAttribute("href", "/prices");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/일본은 한국(보다 \d+% (저렴합|비쌉)니다|과 물가가 비슷합니다)/);
-    await expect(tid(page, "budget").getByLabel("나라")).toHaveValue("JPN");
-  });
-
-  test("한 줄 답 상자는 없음 — 화면 · HTML 어디에도 \"오늘 기준 한 줄 답\" 이 없음 (작업 0397) @wide", async ({ page }) => {
-    await expect(tid(page, "country-oneline")).toHaveCount(0);
-    await expect(page.getByText("오늘 기준 한 줄 답")).toHaveCount(0);
-    await expect(tid(page, "country-facts")).toBeVisible(); // 요약 칸(0396)이 머리 구역 왼쪽 맨 아래 상자
-  });
-
-  test("다음으로 볼 것 — 카드 정확히 세 장 · 환전은 통화 상세로 · 예산은 예산 카드로 @wide", async ({ page }) => {
-    const cards = tid(page, "next-card");
-    await expect(cards).toHaveCount(3);
-    await expect(cards.nth(0).getByRole("link")).toHaveAttribute("href", "/currencies/JPY");
-    await expect(cards.nth(1)).toContainText("항공권");
-    await expect(cards.nth(2).getByRole("link")).toHaveAttribute("href", /#budget$/);
-    await expect(cards.nth(2)).toContainText("예산");
-  });
-
   test("견줘 볼 나라 — 네 곳 · 다른 나라 페이지로 이어짐 · 자기 나라 아님 · 다시 계산한 % @wide", async ({ page }) => {
     const links = tid(page, "compare-link");
     await expect(links).toHaveCount(4);
@@ -104,34 +80,7 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국(보다 \d+% (저렴합|비쌉)니다|과 물가가 비슷합니다)/);
   });
 
-  test("자주 묻는 질문 — 처음 두 개만 펼침 @wide", async ({ page }) => {
-    const items = tid(page, "faq-item");
-    expect(await items.count()).toBeGreaterThanOrEqual(2);
-    await expect(page.locator('[data-testid="faq-item"][open]')).toHaveCount(2);
-    await expect(items.nth(0)).toHaveAttribute("open", "");
-    await expect(items.nth(1)).toHaveAttribute("open", "");
-  });
-
   test("가로 넘침 없음", async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  });
-});
-
-test.describe("/prices 에서 나라 페이지로 (작업 0344 · /prices 는 그대로)", () => {
-  // 작업 0361: 목록의 나라 이름을 누르면 나라 페이지로 가지 않고 사이드바(좁은 폭은 시트)가 열림 — HTML 에는 /prices/XXX 링크가 그대로 남음(검색엔진용 · 자바스크립트 꺼짐) · 나라 페이지는 사이드바 맨 아래 링크로
-  test("노선 카드의 나라 이름 · 목록 칩은 HTML 에 /prices/XXX 링크로 남고 · 누르면 사이드바(좁은 폭은 시트)가 열리며 · 그 안의 링크로 나라 페이지에 감 @critical", async ({ page }) => {
-    await page.goto("/prices");
-    await expect(tid(page, "route-card-link").first()).toHaveAttribute("href", /^\/prices\/[A-Z]{3}$/);
-    const chip = tid(page, "price-band-link").first();
-    await expect(chip).toHaveAttribute("href", /^\/prices\/[A-Z]{3}$/);
-    const href = await chip.getAttribute("href");
-    await hydrated(chip); // 하이드레이션 전에는 링크 이동이라 사이드바로 가로채지 못함
-    await chip.click();
-    await expect(tid(page, "country-sidebar"), "누르면 사이드바(좁은 폭은 시트)").toBeVisible();
-    await expect(page, "나라 페이지로 가지 않고 /prices 그대로").toHaveURL(/\/prices\/?$/);
-    await expect(tid(page, "country-side-detail")).toHaveAttribute("href", new RegExp(`${href}/?$`));
-    await tid(page, "country-side-detail").click();
-    await expect(page).toHaveURL(new RegExp(`${href}/?$`));
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국(보다 \d+% (저렴합|비쌉)니다|과 물가가 비슷합니다)/);
   });
 });

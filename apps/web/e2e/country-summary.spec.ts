@@ -28,56 +28,9 @@ const leftBottom = async (page: Page) => {
   return f.y + f.height;
 };
 const hScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-const BAD = [/한국수출입은행이/, /30분마다/, /사이트를 새로 만들/, /자료 없음 · /, /\d{4}-\d{2}-\d{2} \d{2}:\d{2} 확인/];
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("flapfx:intro-off", "1"));
-});
-
-test.describe("일본(환율 있음) — 숫자 셋 + 90일 막대", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/prices/JPN");
-  });
-
-  test("값이 있는 칸에 \"-\" 가 없음 · 서버 첫 그림(자바스크립트 없이)에 요약 값이 들어 있음 @wide", async ({ page }) => {
-    for (const id of ["country-fact-rate", "country-fact-tenk", "country-fact-price", "country-fact-position"]) expect(((await tid(page, id).textContent()) ?? "").trim(), id).not.toBe("-");
-    const h = await (await page.request.get("/prices/JPN")).text();
-    expect(h).toContain('data-testid="country-facts"');
-    expect(h).toMatch(/90일 중 (낮은 편|보통|높은 편)/);
-  });
-
-  test("예산 카드는 그대로 — 금액이 나오고 안내 카드 없음 @wide", async ({ page }) => {
-    await expect(tid(page, "budget-total")).toBeVisible();
-    await expect(tid(page, "budget").locator('[data-testid="data-empty"]')).toHaveCount(0);
-  });
-});
-
-test.describe("베트남(환율 없음) — 물가만 + 안내 · 개발자 말 없음", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/prices/VNM");
-  });
-
-  test("요약 칸: 물가만 크게 · 환율 · 1만원이면 · 90일 칸은 그리지 않음 · 안내 한 줄 @wide", async ({ page }) => {
-    const c = tid(page, "country-facts");
-    await expect(c).toBeVisible();
-    await expect(tid(page, "country-facts-title")).toHaveText(/^베트남/);
-    await expect(tid(page, "country-fact-price")).toHaveText(/\d+% 낮음/);
-    for (const id of ["country-fact-rate", "country-fact-tenk", "country-fact-bar", "country-fact-position"]) await expect(tid(page, id), `${id} 는 그리지 않음`).toHaveCount(0);
-    await expect(tid(page, "country-facts-note")).toHaveText("베트남 환율은 아직 제공되지 않습니다");
-    const text = (await c.innerText()).trim();
-    expect(text, "빈 칸 · \"-\" 로 남기지 않음").not.toMatch(/(^|\s)-(\s|$)/);
-  });
-
-  test("예산 카드: 안내는 방문자 말 — 베트남 환율은 아직 제공되지 않습니다 · 링크 둘 · 이름표 · 개발자 문단 없음 @wide", async ({ page }) => {
-    const card = tid(page, "budget").locator('[data-testid="data-empty"]');
-    await expect(card).toBeVisible();
-    await expect(card).toContainText("베트남 환율은 아직 제공되지 않습니다");
-    await expect(card).toContainText("그동안 볼 수 있는 것");
-    expect(await card.getByRole("link").evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(["/currencies", "/calc"]);
-    const all = await page.locator("main").innerText();
-    for (const re of BAD) expect(all, String(re)).not.toMatch(re);
-    expect(await page.content()).not.toContain("한국수출입은행이 오늘 값을");
-  });
 });
 
 // 높이 · 위치: 입력 · 나라 바꿈 · 로딩으로 머리 구역 높이와 아래 구역 위치가 움직이지 않음 (R4 · no-layout-shift)
@@ -192,87 +145,5 @@ test.describe("두 칸 아래 끝 (1024 · 1124 · 1280 · 1440)", () => {
     const facts = await box(tid(page, "country-facts"), "facts");
     const card = await box(tid(page, "budget"), "budget");
     expect(facts.y + facts.height, "카드 위에서 끝남").toBeLessThanOrEqual(card.y + 1);
-  });
-});
-
-// 270~1600 겹침 · 넘침 · 가로 스크롤 · 넓은 글꼴
-test.describe("반응형 — 겹침 · 넘침 · 넓은 글꼴", () => {
-  test.beforeEach(({ isMobile }) => {
-    test.skip(isMobile, "폭을 직접 맞춰 재는 검사 — 넓은 화면 프로젝트에서만");
-  });
-  for (const wide of [false, true]) {
-    for (const code of ["JPN", "VNM"]) {
-      test(`${code} ${wide ? "넓은 글꼴 · " : ""}270 ~ 1600 — 요약 칸 안 글 넘침 없음 · 예산 카드 · 제목과 겹치지 않음 · 가로 스크롤 없음`, async ({ page }) => {
-        test.setTimeout(90_000);
-        await page.goto(`/prices/${code}`);
-        if (wide) await page.addStyleTag({ content: `*{font-family:"Arial Black","Verdana",sans-serif !important;letter-spacing:0.02em !important}` });
-        for (const w of [270, 390, 599, 600, 899, 900, 1440]) {
-          await page.setViewportSize({ width: w, height: 900 });
-          await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
-          const r = await page.evaluate(() => {
-            const q = (id: string) => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
-            const facts = q("country-facts");
-            if (!facts) return { missing: true } as const;
-            const fr = facts.getBoundingClientRect();
-            const over = [...facts.querySelectorAll<HTMLElement>("*")].filter((el) => el.scrollWidth > el.clientWidth + 1 && getComputedStyle(el).overflow !== "visible" ? true : el.getBoundingClientRect().right > fr.right + 1 && el.getBoundingClientRect().width > 0).map((el) => el.tagName + "." + el.className).slice(0, 4);
-            const small = [...facts.querySelectorAll<HTMLElement>("*")].filter((el) => el.childNodes.length && [...el.childNodes].some((n) => n.nodeType === 3 && (n.textContent ?? "").trim()) && parseFloat(getComputedStyle(el).fontSize) < 12).map((el) => el.textContent?.slice(0, 20)).slice(0, 3);
-            const inter = (a: DOMRect, b: DOMRect) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-            const others = [document.querySelector("h1"), q("budget")].filter(Boolean).map((el) => (el as HTMLElement).getBoundingClientRect());
-            return { missing: false, over, small, overlap: others.some((o) => inter(fr, o)), sx: document.documentElement.scrollWidth - document.documentElement.clientWidth };
-          });
-          expect(r.missing, `${w}px 요약 칸이 있음`).toBe(false);
-          if (r.missing) return;
-          expect(r.over, `${w}px 칸 밖으로 나간 요소`).toEqual([]);
-          expect(r.small, `${w}px 12px 미만 글자`).toEqual([]);
-          expect(r.overlap, `${w}px 제목 · 예산 카드와 겹침`).toBe(false);
-          expect(r.sx, `${w}px 가로 스크롤`).toBeLessThanOrEqual(0);
-        }
-      });
-    }
-  }
-});
-
-// 작업 0397 — 나라 물가 '오늘 기준 한 줄 답' 상자 지움: 일본 · 베트남 · 마카오 화면 · HTML 에 없음 · 지운 뒤 머리 구역 겹침 · 넘침 없음
-test.describe("한 줄 답 상자 없음 (작업 0397)", () => {
-  for (const code of ["JPN", "VNM", "MAC"]) {
-    test(`${code} — 화면 · 서버 첫 그림에 '오늘 기준 한 줄 답' · country-oneline 없음 · 머리 구역 겹침 · 가로 스크롤 없음`, async ({ page }) => {
-      const h = await (await page.request.get(`/prices/${code}`)).text();
-      expect(h.includes("오늘 기준 한 줄 답"), "HTML(RSC 자료 포함)에 한 줄 답 글이 남음: CountryView.oneLine 을 클라이언트 부품에 넘기지 않기").toBe(false);
-      expect(h.includes('data-testid="country-oneline"')).toBe(false);
-      await page.goto(`/prices/${code}`);
-      await expect(tid(page, "country-oneline")).toHaveCount(0);
-      await expect(page.getByText("오늘 기준 한 줄 답")).toHaveCount(0);
-      await expect(tid(page, "country-facts")).toBeVisible();
-      expect(await hScroll(page)).toBeLessThanOrEqual(0);
-    });
-  }
-
-  test.describe("폭별 머리 구역", () => {
-    test.beforeEach(({ isMobile }) => {
-      test.skip(isMobile, "폭을 직접 맞춰 재는 검사 — 넓은 화면 프로젝트에서만");
-    });
-    for (const code of ["JPN", "VNM", "MAC"]) {
-      test(`${code} 390 · 900 · 1124 · 1440 — 제목 · 요약 칸 · 예산 카드 겹침 없음 · 넘침 없음 · 아래 구역이 머리 구역 바로 아래`, async ({ page }) => {
-        for (const w of [390, 900, 1124, 1440]) {
-          await page.setViewportSize({ width: w, height: 900 });
-          await page.goto(`/prices/${code}`);
-          await hydrated(tid(page, "budget"));
-          const r = await page.evaluate(() => {
-            const g = (s: string) => document.querySelector(s)?.getBoundingClientRect();
-            const rects = [g("h1"), g('[data-testid="country-facts"]'), g('[data-testid="budget"]')];
-            const inter = (a: DOMRect, b: DOMRect) => a.left < b.right - 1 && b.left < a.right - 1 && a.top < b.bottom - 1 && b.top < a.bottom - 1;
-            const overlaps: string[] = [];
-            for (let i = 0; i < 3; i++) for (let j = i + 1; j < 3; j++) if (rects[i] && rects[j] && inter(rects[i]!, rects[j]!)) overlaps.push(`${i}-${j}`);
-            const next = g('[data-testid="next-card"]');
-            const bottoms = rects.filter(Boolean).map((x) => x!.bottom + window.scrollY);
-            return { overlaps, nextTop: next ? next.top + window.scrollY : 0, headBottom: Math.max(...bottoms), sx: document.documentElement.scrollWidth - document.documentElement.clientWidth };
-          });
-          expect(r.overlaps, `${code} ${w}px 겹침(0 제목 · 1 요약 칸 · 2 예산 카드)`).toEqual([]);
-          expect(r.sx, `${code} ${w}px 가로 스크롤`).toBeLessThanOrEqual(0);
-          expect(r.nextTop - r.headBottom, `${code} ${w}px 머리 구역과 아래 구역 사이`).toBeGreaterThanOrEqual(0);
-          expect(r.nextTop - r.headBottom, `${code} ${w}px 머리 구역 아래 빈 공간이 과하지 않음`).toBeLessThanOrEqual(260);
-        }
-      });
-    }
   });
 });

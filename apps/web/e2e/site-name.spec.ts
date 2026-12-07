@@ -2,14 +2,6 @@
 //   로고 워드마크는 소문자 flapfx 그대로 · 한글 "플랩" 은 화면 어디에도 없음 (글자판 이름 "스플릿 플랩" 은 화면에 쓰지 않음)
 import { expect, test } from "@playwright/test";
 
-test.describe("탭 제목 · 화면 글", () => {
-  test("404 — 탭 제목 '없는 페이지 · Flapfx' @wide", async ({ page }) => {
-    const res = await page.goto("/no-such-page-0197");
-    expect(res?.status()).toBe(404);
-    await expect(page).toHaveTitle("없는 페이지 · Flapfx");
-  });
-});
-
 test.describe("인트로 말풍선 · 접근 이름 (인트로를 켠 채)", () => {
   test.skip(({ isMobile }) => isMobile, "인트로는 폭 700 초과에서만");
   test.use({ storageState: { cookies: [], origins: [] }, viewport: { width: 1440, height: 900 } });

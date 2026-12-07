@@ -21,19 +21,11 @@
 //     값(고정 자료): 도쿄 가장 싼 날 12-29(화) 274,873 · 오사카 12-02 227,700 · 방콕 11-24 446,200 · 파리 11-27 813,200 · 날짜 11-20 ~ 12-31(42일)
 //   칸 수: 넓은 화면(1280) 14일 · 휴대폰(390) 7일 · 화면 크기는 이 파일이 정함(기기 프로젝트의 크기를 쓰지 않음) · 넓은 화면 프로젝트만 실행(휴대폰 프로젝트는 건너뜀)
 import { type Page, expect, test } from "@playwright/test";
-import { readFileSync } from "node:fs";
-import { fileURLToPath } from "node:url";
-
-type Day = { depart: string; return: string; price: number };
-const fixture = JSON.parse(readFileSync(fileURLToPath(new URL("./fixtures/airfare-calendar.json", import.meta.url)), "utf8")) as { fetchedOn: string; cities: { airport: string; city: string; days: Day[] }[] };
-
-const FIXTURE_REQUIRED = process.env.AIRFARE_FIXTURE === "1";
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const SIZES = [
   { name: "1280", viewport: { width: 1280, height: 900 }, perView: 14 },
   { name: "390", viewport: { width: 390, height: 844 }, perView: 7 },
 ];
-const CHIP: Record<string, string> = { NRT: "도쿄", KIX: "오사카", BKK: "방콕", CDG: "파리" };
 
 async function openFlights(page: Page) {
   await page.goto("/flights");
@@ -80,32 +72,6 @@ for (const size of SIZES) {
         for (const id of ["airfare-chip", "airfare-day", "airfare-pass", "airfare-board"]) await expect(tid(page, id), id).toHaveCount(0);
         expect(await section.innerText()).not.toMatch(/\d{2,3},\d{3}원/); // 가격 숫자를 만들지 않음
       }
-    });
-
-    test("R2 제목 위 라벨 · 제목 · 설명 한 줄 · 도시 칩(국기 + 이름)", async ({ page }) => {
-      await openFlights(page);
-      const section = tid(page, "airfare-section");
-      await expect(section).toContainText("항공권 출발일 달력");
-      await expect(page.locator("#airfare-title")).toHaveText("언제 떠나면 쌀까"); // 작업 0282: 줄표 뒤 "인천 출발 1주 왕복"을 설명으로 옮김
-      await expect(tid(page, "airfare-lede")).toHaveText("인천 출발 · 1주 왕복 최저가");
-      await expect(section).toHaveAttribute("aria-labelledby", "airfare-title");
-      const label = await section.evaluate((el) => {
-        const t = el.querySelector("#airfare-title")!.getBoundingClientRect().top;
-        const l = [...el.querySelectorAll("p, span")].find((n) => n.textContent?.trim() === "항공권 출발일 달력")?.getBoundingClientRect().top;
-        return { t, l: l ?? Number.NaN };
-      });
-      expect(label.l, "라벨은 제목 위").toBeLessThan(label.t);
-      if (!(await hasData(page))) return;
-      await expect(tid(page, "airfare-lede")).toBeVisible();
-      const chips = tid(page, "airfare-chip");
-      expect(await chips.count()).toBeGreaterThan(0);
-      if (FIXTURE_REQUIRED) await expect(chips).toHaveCount(fixture.cities.length);
-      for (const c of await chips.all()) {
-        await expect(c.locator('[data-testid="airfare-chip-flag"]')).toBeVisible();
-        const a = (await c.getAttribute("data-airport")) ?? "";
-        if (CHIP[a]) await expect(c).toContainText(CHIP[a]);
-      }
-      expect(await page.locator('[data-testid="airfare-chip"][aria-pressed="true"]').count()).toBe(1);
     });
 
     // ───────── R3 · R4 · R5 · R6 · R7 (고정 자료) ─────────

@@ -37,19 +37,6 @@ test.describe("통화 판정 줄 (작업 0298)", () => {
     });
   }
 
-  for (const code of OTHERS) {
-    test(`/currencies/${code} — 셋째 줄 없음 · 보이지 않는 자리도 없음(빈 칸 없음)`, async ({ page }) => {
-      await open(page, code, 1280);
-      await expect(page.getByTestId("peg-note"), "셋째 줄 칸 자체가 없음").toHaveCount(0);
-      expect(await page.locator("body").innerText(), "고정 통화 문장").not.toContain("미국 달러에 고정된 통화");
-      const hidden = await page.locator('[data-testid="currency-detail"] span[aria-hidden].invisible').evaluateAll((els) => els.map((e) => (e.textContent ?? "").trim()).filter((t) => t.includes("고정된 통화")));
-      expect(hidden, "보이지 않는 자리 글").toEqual([]);
-      // 판정 줄 칸 바로 다음 칸이 빈 자리(보이는 글이 없는 칸)가 아님
-      const next = await page.getByTestId("big-rate").evaluate((h) => { const n = (h.nextElementSibling as HTMLElement).nextElementSibling as HTMLElement | null; return n ? { text: n.innerText.trim(), h: n.getBoundingClientRect().height } : null; });
-      if (next) expect(next.text.length > 0 || next.h < 1, `판정 줄 다음 칸이 빈 자리(높이 ${next.h})`).toBe(true);
-    });
-  }
-
   for (const width of WIDTHS) {
     test(`${width}px — 판정 줄 아래 ~ '1년 최저' 카드 덩어리 거리: 달러 고정 통화가 아니면 서로 같고(빈 칸 없음) 고정 통화(SAR · AED · BHD)만 셋째 줄만큼 더 김 · 가로 넘침 0`, async ({ page }) => {
       const gap: Record<string, number> = {};

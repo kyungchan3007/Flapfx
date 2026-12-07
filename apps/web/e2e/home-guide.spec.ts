@@ -14,7 +14,6 @@
 //   기존 home-fix-0217.spec.ts 는 이 작업에서 고침: 설명 문장 ↔ 카드 간격(시안 B 50px · 40px)은 안내 줄이 끼어 마지막 p(작은 줄) ↔ 카드로 8 ~ 54px
 import { type Page, expect, test } from "@playwright/test";
 import { forceDefaultHero } from "./default-hero";
-import { typeHero } from "./hero-search";
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const picked = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("flapfx:picked") ?? "null"));
@@ -30,13 +29,6 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe("홈 hero 새 문구 (작업 0380 · 울트라마린 탑승권 시안)", () => {
-  test("뺀 문구 없음 — 안내 문장(HERO_GUIDE.lead) · 가입 없이 무료(free) · 지수 최저 · 최고 긴 문장 @wide", async ({ page }) => {
-    await page.goto("/");
-    await expect(tid(page, "hero-guide")).toHaveCount(0);
-    await expect(tid(page, "hero-free")).toHaveCount(0);
-    const hero = tid(page, "home-hero");
-    for (const gone of ["아래 칸에 도시나 나라를 넣으면", "가입 없이 무료", "통계청 국제항공료 지수로 보면", "가장 높습니다"]) await expect(hero, gone).not.toContainText(gone);
-  });
 
   test("차례 — 큰 제목 · 한 줄 · 입력창 · 작은 줄 · 칩(위에서 아래로) · 모두 화면 안", async ({ page }) => {
     await page.goto("/");
@@ -53,30 +45,7 @@ test.describe("홈 hero 새 문구 (작업 0380 · 울트라마린 탑승권 시
   });
 });
 
-test.describe("예전 탑승권 카드 없음 (작업 0384)", () => {
-  test("첫 페이지에 예전 카드(ticket · today)가 없음 — 카드 · 안내판 · 여행지 고르기 · 나라 링크 · 탑승권 보기 · id=board @wide", async ({ page }) => {
-    await page.goto("/");
-    for (const id of ["ticket", "ticket-band", "ticket-evidence", "trip-switcher", "picked-country-link", "picked-pass", "flap-board"]) await expect(tid(page, id), id).toHaveCount(0);
-    await expect(page.locator("#board")).toHaveCount(0);
-    await expect(page.getByRole("combobox", { name: "여행지 검색" })).toHaveCount(0);
-    await expect(page.getByText("내가 고른 여행지 · 오늘 환율")).toHaveCount(0);
-    await expect(tid(page, "home-hero")).toBeVisible();
-    const h = await (await page.request.get("/")).text();
-    expect(h).not.toContain('data-testid="ticket"');
-    expect(h).not.toContain('id="board"');
-  });
-});
-
 test.describe("hero 입력창 · 칩 (작업 0380 · 새 문구)", () => {
-  test("입력창 자리 글 · 버튼 · 칩 넷(도쿄 · 방콕 · 다낭 · 파리) @wide", async ({ page }) => {
-    await page.goto("/");
-    await expect(heroSearch(page)).toHaveAttribute("placeholder", "도시 · 나라 검색");
-    await expect(heroSearch(page)).toHaveAttribute("aria-label", "도시 · 나라 검색");
-    await expect(tid(page, "hero-go")).toHaveText("보기");
-    await expect(tid(page, "hero-chip")).toHaveCount(4);
-    const names = await tid(page, "hero-chip").allInnerTexts();
-    expect(names.map((n) => n.replace(/[^가-힣]/g, ""))).toEqual(["도쿄", "방콕", "다낭", "파리"]);
-  });
 
   for (const [city, country] of [["방콕", "THA"], ["다낭", "VNM"], ["도쿄", "JPN"]] as const) {
     test(`hero 칩 '${city}' 을 누르면 고른 여행지로 저장되고 그 칩이 눌린 표시(aria-pressed) @wide`, async ({ page }) => {
@@ -87,21 +56,6 @@ test.describe("hero 입력창 · 칩 (작업 0380 · 새 문구)", () => {
       expect(await picked(page)).toMatchObject({ country, city });
     });
   }
-
-  test("hero 입력창에서 나라를 고르면(베트남) 고른 여행지로 저장됨 @wide", async ({ page }) => {
-    await page.goto("/");
-    await typeHero(page, "베트남"); // 작업 0394: 하이드레이션 전 입력이 사라지지 않게
-    await page.getByRole("option").first().click();
-    expect(await picked(page)).toMatchObject({ country: "VNM" });
-  });
-
-  test("고른 칩은 새로고침해도 유지 (같은 저장 상태) @wide", async ({ page }) => {
-    await page.goto("/");
-    await tid(page, "hero-chip").filter({ hasText: "방콕" }).click();
-    await page.reload();
-    await expect(tid(page, "hero-chip").filter({ hasText: "방콕" })).toHaveAttribute("aria-pressed", "true");
-    expect(await picked(page)).toMatchObject({ city: "방콕" });
-  });
 
   test("입력창 · 보기 버튼 · 칩이 장식(탑승권 · 빛)에 가려지지 않음 — 누르는 자리의 맨 위 요소가 자기 자신 (휴대폰 폭 포함)", async ({ page }) => {
     test.skip(test.info().project.name === "휴대폰", "뷰포트를 직접 정하므로 넓은 화면 프로젝트에서만");

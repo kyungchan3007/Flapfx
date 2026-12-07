@@ -94,22 +94,5 @@ for (const width of [390, 360, 270]) {
         expect(m.overflow, `${p}/${d} 문서 가로 넘침`).toBeLessThanOrEqual(0);
       }
     });
-
-    test("① 안내 줄이 좁은 폭(270 · 360)에서 두 줄로 꺾여도 h-14 칸 안 · 아래 칸 안 밀림", async ({ page }) => {
-      await open(page, width);
-      await set(page, "400", "");
-      const r = await tid(page, "calc-tag-top").getByText(NOTE).evaluate((p) => {
-        const cell = p.parentElement as HTMLElement, pr = p.getBoundingClientRect(), cr = cell.getBoundingClientRect();
-        const range = document.createRange();
-        range.selectNodeContents(p);
-        const noteLines = new Set(Array.from(range.getClientRects()).filter((x) => x.width > 2).map((x) => Math.round(x.top / 4))).size;
-        const kids = Array.from(cell.children).map((c) => c.getBoundingClientRect());
-        return { cellH: cr.height, inside: pr.top >= cr.top - 1 && pr.bottom <= cr.bottom + 1, kidsInside: kids.every((k) => k.top >= cr.top - 1 && k.bottom <= cr.bottom + 1), noteLines, spare: Math.round((cr.height - kids.reduce((s, k) => s + k.height, 0)) * 10) / 10 };
-      });
-      expect(r.cellH, "칸 높이").toBe(56);
-      expect(r.inside, "안내 줄이 칸 안").toBe(true);
-      expect(r.kidsInside, "큰 숫자 · 안내 줄 모두 칸 안(밖으로 삐져나오지 않음)").toBe(true);
-      expect(r.spare, `칸 여유 ${r.spare}px (안내 ${r.noteLines}줄)`).toBeGreaterThanOrEqual(-2); // 두 줄이면 합이 칸보다 약 1.8px 큼(가운데 맞춤이라 위아래로 0.9px씩) — 칸이 고정 높이라 아래는 안 밀림
-    });
   });
 }

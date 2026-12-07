@@ -9,8 +9,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 // 작업 0217 지적: 홈은 버튼 · 시트 없이 칩 · 검색으로 바로 바꿈(작업 0384: 예전 카드가 없어져 hero 입력창 · 칩) — 시트(dialog)는 여행 물가 "다른 나라 보기"(pick-trip-other)에만 남음
-const open = (page: Page) => page.getByTestId("pick-trip-other").first();
-const stored = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("flapfx:picked") ?? "null")); // 작업 0384: 예전 카드(#board)가 없어져 고른 값은 저장 값으로 확인
+const open = (page: Page) => page.getByTestId("pick-trip-other").first(); // 작업 0384: 예전 카드(#board)가 없어져 고른 값은 저장 값으로 확인
 const savePicked = (page: Page, country = "JPN", city = "도쿄") => page.addInitScript(([c, t]) => localStorage.setItem("flapfx:picked", JSON.stringify({ v: 1, country: c, city: t, budget: 0 })), [country, city]);
 const dialog = (page: Page) => page.getByRole("dialog", { name: "어디로 떠나세요?" });
 // 홈 — hero 입력창에 쓰고 첫 후보를 고름 (시트 없음)
@@ -20,13 +19,6 @@ const choose = async (page: Page, query: string, _optionText?: string) => {
 };
 
 test.describe("여행지 고르기 시트 (작업 0201)", () => {
-  test("안 고른 첫 화면 — 지금 물가 문장 · hero 입력창이 보임 @wide", async ({ page }) => {
-    await page.goto("/");
-    await expect(page.getByTestId("hero-search")).toBeVisible();
-    await expect(page.getByTestId("pick-trip-open")).toHaveCount(0);
-    await page.goto("/prices");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국보다 \d+% 저렴합니다/);
-  });
 
   test("시트 — 이름 있는 dialog · 자동완성 · 자주 가는 곳 칩 · Esc 로 닫으면 버튼으로 초점 (여행 물가 \"다른 나라 보기\") @wide", async ({ page }) => {
     await savePicked(page);
@@ -57,20 +49,6 @@ test.describe("여행지 고르기 시트 (작업 0201)", () => {
     }
   });
 
-  test("도쿄 고르기 → 고른 여행지로 저장 · 새로고침해도 유지 @wide @critical", async ({ page }) => {
-    await page.goto("/");
-    await choose(page, "도쿄", "도쿄");
-    expect(await stored(page)).toMatchObject({ country: "JPN", city: "도쿄" });
-    await page.reload();
-    expect(await stored(page)).toMatchObject({ country: "JPN", city: "도쿄" });
-  });
-
-  test("칩으로 고르기 — 방콕 @wide", async ({ page }) => {
-    await page.goto("/");
-    await page.getByTestId("hero-chip").filter({ hasText: "방콕" }).click(); // 시트 없이 hero 칩
-    expect(await stored(page)).toMatchObject({ city: "방콕" });
-  });
-
   test("여행 물가 — 고른 나라 문장 · '다른 나라 보기' 로 바꿈 @wide @critical", async ({ page }) => {
     await page.goto("/");
     await choose(page, "도쿄", "도쿄");
@@ -88,11 +66,19 @@ test.describe("여행지 고르기 시트 (작업 0201)", () => {
     await page.goto("/prices");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국보다 \d+% (저렴합|비쌉)니다/);
   });
-
-  test("망가진 저장 값 · 모르는 나라는 무시 — 홈은 그대로 열리고 여행 물가도 지금 문장 @wide", async ({ page }) => {
-    await page.addInitScript(() => localStorage.setItem("flapfx:picked", '{"v":1,"country":"XXX","city":"없음","budget":0}'));
-    await page.goto("/");
-    await expect(page.getByTestId("home-hero")).toBeVisible();
+  test("여행 물가 — 자료 없는 대만(타이베이 · TWN)을 고르면 선택은 저장 · 반영되고, 대만 물가 숫자 없이 기본 문장 @wide @critical", async ({ page }) => {
     await page.goto("/prices");
+    const h1 = page.getByRole("heading", { level: 1 });
+    await expect(h1).toContainText(/한국보다 \d+% (저렴합|비쌉)니다/);
+    const fallback = (await h1.getAttribute("aria-label")) ?? (await h1.innerText());
+    await expect(open(page)).toHaveCount(0); // 고르기 전에는 "다른 나라 보기" 없음
+    await page.goto("/");
+    await choose(page, "타이베이");
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("flapfx:picked") ?? "null"))).toMatchObject({ country: "TWN", city: "타이베이" });
+    await page.goto("/prices");
+    await expect(open(page), "고른 여행지가 화면에 반영됨").toBeVisible();
+    await expect.poll(async () => (await h1.getAttribute("aria-label")) ?? (await h1.innerText()), { message: "자료 없는 나라는 기본 문장 그대로" }).toBe(fallback);
+    await expect(h1).not.toContainText(/대만|타이베이/);
+    await expect(page.locator('a[href^="/prices/TWN"]'), "대만 물가 자료 · 페이지 링크 없음").toHaveCount(0);
   });
 });

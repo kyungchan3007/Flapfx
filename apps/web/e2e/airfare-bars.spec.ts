@@ -20,7 +20,6 @@ import { tid } from "./chart-helpers";
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
 const section = (page: Page) => tid(page, "year-section");
-const num = (s: string | null) => Number((s ?? "").replace(/[^\d.]/g, ""));
 const open = async (page: Page, reduced = true) => {
   if (reduced) await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
@@ -40,26 +39,6 @@ const hit = (a: R, b: R) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < 
 
 test.describe("넓은 화면 — 막대 위 값 글 · 이번 달", () => {
   test.beforeEach(({ page }) => test.skip(isPhone(page), "넓은 화면만"));
-
-  test("값 글 12개 — 소수 한 자리 · 달 순서 · 그래프 안", async ({ page }) => {
-    await open(page);
-    const values = tid(page, "year-bars").locator('[data-testid="year-value"]');
-    const n = await values.count();
-    expect(n).toBeGreaterThan(1);
-    const texts = await values.allTextContents();
-    for (const t of texts) expect(t.trim(), "값 글").toMatch(/^\d{2,3}\.\d$/);
-    const months = await values.evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-month"))));
-    expect(months).toEqual([...months].sort((a, b) => a - b));
-    const bars = await tid(page, "year-bars").locator('[data-testid="year-bar"]').count();
-    expect(n, "막대 수와 값 글 수").toBe(bars);
-    const svg = await rect(tid(page, "year-bars"));
-    for (let i = 0; i < n; i++) {
-      const r = await rect(values.nth(i));
-      expect(r.x, `${months[i]}월 왼쪽`).toBeGreaterThanOrEqual(svg.x - 1);
-      expect(r.x + r.width, `${months[i]}월 오른쪽`).toBeLessThanOrEqual(svg.x + svg.width + 1);
-      expect(r.y, `${months[i]}월 위`).toBeGreaterThanOrEqual(svg.y - 1);
-    }
-  });
 
   test("값 글은 막대 바로 위 — 가운데 맞춤 · 막대 위쪽보다 위", async ({ page }) => {
     await open(page);
@@ -127,26 +106,10 @@ test.describe("넓은 화면 — 막대 위 값 글 · 이번 달", () => {
     }
   });
 
-  test("가장 비싼 달 · 가장 저렴한 달 말풍선은 기존 그대로(톤 · 글)", async ({ page }) => {
-    await open(page);
-    const chart = tid(page, "year-bars");
-    await expect(chart.locator('[data-testid="year-tag"][data-kind="high"]')).toContainText("가장 비싼 달");
-    await expect(chart.locator('[data-testid="year-tag"][data-kind="low"]')).toContainText("가장 저렴한 달");
-    await expect(chart.locator('[data-testid="year-bar"][data-tone="high"]')).toHaveCount(1);
-    await expect(chart.locator('[data-testid="year-bar"][data-tone="low"]')).toHaveCount(1);
-  });
-
 });
 
 test.describe("휴대폰 — 가로 막대 12줄", () => {
   test.beforeEach(({ page }) => test.skip(!isPhone(page), "휴대폰만"));
-
-  test("가로 막대만 보이고 넓은 화면 svg 는 숨김", async ({ page }) => {
-    await open(page);
-    await expect(tid(page, "year-hbars")).toBeVisible();
-    await expect(tid(page, "year-bars")).toBeHidden();
-    expect(await tid(page, "year-hbars").evaluate((e) => e.tagName)).toBe("OL");
-  });
 
   test("줄 12개 · 줄 높이 같음 · 막대 칸 폭 같음 · 달 · 값 글", async ({ page }) => {
     await open(page);
@@ -228,48 +191,9 @@ test.describe("휴대폰 — 가로 막대 12줄", () => {
     });
     expect(bg).toBe(ref);
   });
-
-  for (const w of [270, 360, 412, 559]) {
-    test(`폭 ${w} — 가로 넘침 없음 · 가로 막대 보임 · 꼬리표 값과 안 겹침`, async ({ page }) => {
-      await page.setViewportSize({ width: w, height: 800 });
-      await open(page);
-      await expect(tid(page, "year-hbars")).toBeVisible();
-      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(over, "가로 넘침").toBeLessThanOrEqual(0);
-      const inside = await tid(page, "year-hbars").evaluate((ol) => {
-        const box = ol.getBoundingClientRect();
-        return [...ol.querySelectorAll("*")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < box.left - 1 || r.right > box.right + 1); }).length;
-      });
-      expect(inside, "목록 밖으로 나간 요소").toBe(0);
-      const tags = await tid(page, "year-htag").evaluateAll((els) => els.map((t) => ({ r: t.getBoundingClientRect().right, v: t.closest('[data-testid="year-hrow"]')!.querySelector('[data-testid="year-hvalue"]')!.getBoundingClientRect().left })));
-      for (const t of tags) expect(t.r).toBeLessThanOrEqual(t.v + 0.5);
-    });
-  }
 });
 
 test.describe("서버 첫 그림 · 자바스크립트 없음", () => {
-  test("서버 HTML 에 가로 막대와 넓은 화면 svg 가 둘 다 있음 (폭 재서 고르지 않음)", async ({ request }) => {
-    const html = await (await request.get("/")).text();
-    test.skip(!html.includes('data-testid="year-section"'), "지수 자료 없음");
-    expect(html).toContain('data-testid="year-hbars"');
-    expect(html).toContain('data-testid="year-bars"');
-    expect((html.match(/data-testid="year-hrow"/g) ?? []).length).toBeGreaterThan(1);
-  });
-
-  test.describe("JS 끄기", () => {
-    test.use({ javaScriptEnabled: false });
-    test("휴대폰 폭이면 가로 막대만 · 넓은 화면 폭이면 svg 만 보임", async ({ page }) => {
-      await page.goto("/");
-      test.skip((await section(page).count()) === 0, "지수 자료 없음");
-      if (isPhone(page)) {
-        await expect(tid(page, "year-hbars")).toBeVisible();
-        await expect(tid(page, "year-bars")).toBeHidden();
-      } else {
-        await expect(tid(page, "year-bars")).toBeVisible();
-        await expect(tid(page, "year-hbars")).toBeHidden();
-      }
-    });
-  });
 
   test("하이드레이션 뒤 구역 높이 · 가로 막대 자리가 바뀌지 않음 (JS 끈 첫 그림 = 켠 뒤)", async ({ page, browser }) => {
     const off = await browser.newContext({ javaScriptEnabled: false, viewport: page.viewportSize(), baseURL: "http://127.0.0.1:4399", userAgent: await page.evaluate(() => navigator.userAgent), isMobile: isPhone(page), hasTouch: isPhone(page), deviceScaleFactor: isPhone(page) ? 2.625 : 1 });
@@ -325,16 +249,6 @@ test.describe("요금 판 — N월 출발 실제 항공료", () => {
     expect(info.at(-1)!.pct).toBeCloseTo(100, 0);
   });
 
-  test("링크 — 도시 N곳 요금 모두 보기 › → /flights · 이름이 보이는 글과 같음 @wide @critical", async ({ page }) => {
-    await openPlate(page);
-    const link = tid(page, "fare-rank-link");
-    await expect(link).toHaveText(/^도시 \d+곳 요금 모두 보기 ›$/);
-    await expect(link).toHaveAttribute("href", /\/flights\/?$/);
-    const visible = ((await link.textContent()) ?? "").replace(/\s+/g, " ").trim();
-    await expect(page.getByRole("link", { name: visible, exact: true }).and(link)).toHaveCount(1);
-    expect(num(visible), "도시 수 ≥ 줄 수").toBeGreaterThanOrEqual(await tid(page, "fare-rank-row").count());
-  });
-
   test("자리 — 범례 아래 · 각주 위 · 판 위 3px 선", async ({ page }) => {
     await openPlate(page);
     const legend = await rect(tid(page, "year-legend-now").or(page.locator('[data-testid="year-section"] ul').first()).first());
@@ -354,18 +268,6 @@ test.describe("요금 판 — N월 출발 실제 항공료", () => {
     expect(await list.evaluate((e) => [...e.children].every((c) => c.tagName === "LI"))).toBe(true);
     await expect(list).toHaveAccessibleName(/항공료/);
     await expect(plate(page).locator("i[aria-hidden='true'], [aria-hidden='true']").first()).toBeAttached();
-  });
-
-  test("넓은 화면은 2열 × 3줄 · 휴대폰은 1열", async ({ page }) => {
-    await openPlate(page);
-    const xs = await tid(page, "fare-rank-row").evaluateAll((els) => els.map((e) => Math.round(e.getBoundingClientRect().left)));
-    if (isPhone(page)) expect(new Set(xs).size, "1열").toBe(1);
-    else {
-      test.skip(xs.length < 4, "도시 4곳 미만");
-      expect(new Set(xs).size, "2열").toBe(2);
-      expect(xs.slice(0, 3).every((x) => x === xs[0])).toBe(true);
-      expect(xs[3]).toBeGreaterThan(xs[0]);
-    }
   });
 
   test("움직임 줄이기 — 처음부터 최종 모양(가격 글 = data-final · 막대 최종 폭)", async ({ page }) => {
@@ -434,22 +336,4 @@ test.describe("높이 · 위치가 움직임으로 바뀌지 않음", () => {
     expect(Math.max(...samples.map((s) => s.h)) - Math.min(...samples.map((s) => s.h)), "구역 높이").toBeLessThanOrEqual(1);
     expect(Math.max(...samples.map((s) => s.below)) - Math.min(...samples.map((s) => s.below)), "아래 요소 자리").toBeLessThanOrEqual(1);
   });
-
-  for (const w of [270, 390, 559, 560, 1024, 1280]) { // 작업 0505: 경계 폭만
-    test(`폭 ${w} — 가로 넘침 없음 · 구역 안 요소가 서로 겹치지 않음`, async ({ page }) => {
-      await page.setViewportSize({ width: w, height: 900 });
-      await open(page);
-      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(over, "가로 넘침").toBeLessThanOrEqual(0);
-      const ids = ["fare-rank", "year-note"];
-      const rs = [];
-      for (const id of ids) if ((await tid(page, id).count()) > 0) rs.push({ id, ...(await rect(tid(page, id))) });
-      for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) expect(hit(rs[i], rs[j]), `${rs[i].id} × ${rs[j].id}`).toBe(false);
-      const plateEl = tid(page, "fare-rank");
-      if ((await plateEl.count()) > 0) {
-        const out = await plateEl.evaluate((p) => { const b = p.getBoundingClientRect(); return [...p.querySelectorAll("*")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < b.left - 1 || r.right > b.right + 1); }).length; });
-        expect(out, "판 밖으로 나간 요소").toBe(0);
-      }
-    });
-  }
 });

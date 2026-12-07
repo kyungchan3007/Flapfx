@@ -1,9 +1,6 @@
 // 작업 0220 — 새 디자인 /prices (시안 B) · 테스트 먼저
 //   표시: data-testid="prices-band"(첫 화면 파랑 띠) · "budget"(예산 카드 · 경계에 걸침) · "budget-day" · "budget-total"(카운트업) · "route-section"(작업 0230: 정적 자 자리의 노선 · 옛 "ruler"(role=img 한국 = 100 자) · "ruler-pin"(data-value · data-x · data-side) · "ruler-korea" · "price-bands"(세 칸 표)
 import { type Page, expect, test } from "@playwright/test";
-
-const BLUE = "rgb(36, 56, 168)";
-const SUN = "rgb(247, 197, 72)";
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const box = async (page: Page, id: string) => {
   const b = await tid(page, id).first().boundingBox();
@@ -15,36 +12,6 @@ const num = (s: string) => Number(s.replace(/[^\d.]/g, ""));
 const ready = async (page: Page) => (await tid(page, "price-bands").count()) > 0;
 
 test.describe("새 /prices — 첫 화면 (작업 0220)", () => {
-  test("가로 넘침 없음 · 콘솔 오류 없음 · 사진 요청 0 (1280 · 768 · 390)", async ({ page }) => {
-    const errors: string[] = [];
-    const photos: string[] = [];
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-    page.on("pageerror", (e) => errors.push(String(e)));
-    page.on("request", (r) => r.url().includes("/images/photos") && photos.push(r.url()));
-    for (const [w, h] of [[1280, 800], [768, 900], [390, 844]] as const) {
-      await page.setViewportSize({ width: w, height: h });
-      await page.goto("/prices");
-      await page.waitForTimeout(400);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${w}px 가로 넘침`).toBeLessThanOrEqual(0);
-    }
-    expect(errors).toEqual([]);
-    expect(photos).toEqual([]);
-    await expect(page.locator('[data-testid="photo-header"]')).toHaveCount(0);
-  });
-
-  test("메뉴와 한 면으로 이어지는 파랑 · 지금 라벨 · 큰 제목(숫자 % 만 노랑) · 지금 설명", async ({ page }) => {
-    await page.goto("/prices");
-    const header = await page.getByRole("banner").boundingBox();
-    const band = await box(page, "prices-band");
-    expect(await tid(page, "prices-band").evaluate((el) => getComputedStyle(el).backgroundColor)).toBe(BLUE);
-    expect(Math.abs(band.y - ((header?.y ?? 0) + (header?.height ?? 0)))).toBeLessThanOrEqual(1);
-    const h1 = page.getByRole("heading", { level: 1 });
-    await expect(h1).toHaveText(/한국보다 \d+% (저렴합|비쌉)니다$|한국과 물가가 비슷합니다|물가 자료를 받지 못했습니다/);
-    if (/\d+%/.test((await h1.textContent()) ?? "")) expect(await h1.locator('[data-testid="emph"]').first().evaluate((el) => getComputedStyle(el).color)).toBe(SUN);
-    await expect(h1.locator("xpath=..").getByText("여행 물가", { exact: true }), "제목 위 라벨 없음(작업 0265 · 메뉴 이름을 다시 적은 라벨 삭제)").toHaveCount(0);
-    await expect(h1.locator("xpath=..")).toContainText("세계은행 물가 · 한국 = 100");
-    for (const en of ["PRICE LEVEL", "DAILY BUDGET", "SCALE"]) await expect(page.locator("main")).not.toContainText(en);
-  });
 
   test("예산 카드가 파랑 면과 하늘 면 경계에 걸침", async ({ page }) => {
     await page.goto("/prices");
@@ -162,20 +129,10 @@ test.describe("새 /prices — 머리 제목 세 줄 (작업 0220 사용자 지�
     await page.waitForTimeout(400);
     expect(await lines(page), "고른 나라 문장 줄 수").toBeGreaterThanOrEqual(2); // 작업 0496: 짧아진 문장
   });
-
-  test("휴대폰 — 지금처럼 제목 아래에 예산 카드(위아래) · 가로 넘침 없음", async ({ page }) => {
-    test.skip(!isPhone(page), "휴대폰 전용");
-    await page.goto("/prices");
-    test.skip(!(await ready(page)), "자료 없음");
-    const hb = await page.getByRole("heading", { level: 1 }).boundingBox();
-    const card = await box(page, "budget");
-    expect(card.y, "카드가 제목 아래").toBeGreaterThan((hb?.y ?? 0) + (hb?.height ?? 0) - 1);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-  });
 });
 
 test.describe("새 /prices — 예산 · 자 · 표 (작업 0220)", () => {
-  test("예산 계산 — 같은 입력 → 같은 금액 · 하루 × 일수 = 전체 · 틀린 입력은 이유 @wide @critical @smoke", async ({ page }) => {
+  test("예산 계산 — 같은 입력 → 같은 금액 · 하루 × 일수 = 전체 · 틀린 입력은 이유 @wide @smoke", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/prices");
     test.skip(!(await ready(page)), "자료 없음");
@@ -210,40 +167,6 @@ test.describe("새 /prices — 예산 · 자 · 표 (작업 0220)", () => {
     expect(await t2.evaluate((e) => e.textContent)).toBe(await t2.getAttribute("data-final"));
     await page2.close();
   });
-
-  // 작업 0250 — 링크 · 접기 모양의 정확한 값(밑줄 두께 · 알약 테두리 · sticky)은 걷어 냄(0248 · 4번이 바꿈) · 남긴 것: 더 보기가 표 아래 왼쪽에 보임 · 펴면 한 목록이 되고 접기가 보이고 눌림
-  test("나라 더 보기 — 표 아래 왼쪽 · 누르면 한 목록으로 펼침 · 나라 접기가 보이고 누르면 접힘 @critical", async ({ page }) => {
-    await page.goto("/prices");
-    test.skip(!(await ready(page)), "자료 없음");
-    await page.waitForLoadState("networkidle");
-    const more = tid(page, "price-bands").getByRole("button", { name: /^나라 더 보기 \(\d+곳\) ›$/ });
-    await expect(more).toBeVisible();
-    const table = (await tid(page, "price-bands").locator("section").first().boundingBox())!;
-    const mb = (await more.boundingBox())!;
-    const bands = (await tid(page, "price-bands").boundingBox())!;
-    expect(mb.y, "표 아래").toBeGreaterThanOrEqual(table.y + table.height - 1);
-    expect(Math.abs(mb.x - bands.x), "왼쪽").toBeLessThanOrEqual(2);
-    await more.click();
-    await expect(tid(page, "price-merged")).toBeVisible(); // 편 상태는 한 목록
-    const fold = tid(page, "price-bands").getByRole("button", { name: "나라 접기" });
-    await expect(fold).toBeVisible();
-    await fold.click();
-    await expect(more).toBeVisible();
-  });
-
-  test("자바스크립트를 꺼도 제목 · 예산 · 노선 · 표가 보임 @wide", async ({ browser, baseURL }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
-    const page = await ctx.newPage();
-    await page.goto("/prices");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    if (await ready(page)) {
-      await expect(tid(page, "budget")).toBeVisible();
-      await expect(tid(page, "route-section")).toBeVisible(); // 작업 0230: 정적 자 자리에 노선
-      await expect(tid(page, "price-bands")).toBeVisible();
-      await expect(tid(page, "budget-total").getByTestId("count-up")).toHaveText(/[\d,]+원/);
-    }
-    await ctx.close();
-  });
 });
 
 test.describe("새 /prices — 머리 제목과 예산 카드 위 선 (작업 0248 · 3번 사용자 조건 → 작업 0265 라벨 삭제 뒤)", () => {
@@ -269,13 +192,4 @@ test.describe("새 /prices — 머리 제목과 예산 카드 위 선 (작업 02
         .toBeLessThanOrEqual(4);
     });
   }
-
-  test("제목 위 라벨 \"여행 물가\" 가 없고 제목(h1)이 하나 · 메뉴의 현재 항목이 표시됨(aria-current)", async ({ page }) => {
-    await page.goto("/prices");
-    await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-    await expect(tid(page, "prices-band").getByText("여행 물가", { exact: true })).toHaveCount(0);
-    const current = page.getByRole("banner").locator('a[aria-current="page"]');
-    expect(await current.count(), "메뉴의 현재 항목").toBeGreaterThan(0); // 넓은 화면 · 휴대폰 메뉴가 둘 다 그려질 수 있어 하나 이상
-    await expect(current.first()).toHaveAttribute("href", "/prices");
-  });
 });

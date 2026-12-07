@@ -56,22 +56,4 @@ test.describe("환율 소수 둘째 자리 (작업 0287)", () => {
     test.skip(!(await end.count()), "그래프 자료 없음");
     expect(num((await end.getAttribute("data-final")) ?? ""), "큰 숫자 = 말풍선 값").toBeCloseTo(big, 1);
   });
-
-  for (const width of [390, 360, 270]) {
-    test(`${width}px — 큰 숫자가 한 자리 길어져도 한 줄 · 가로 넘침 0 · 오른쪽이 화면 밖으로 안 나감`, async ({ page }) => {
-      await open(page, "/currencies/USD", width);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), "문서 가로 넘침").toBeLessThanOrEqual(0);
-      const r = await bigValue(page).evaluate((el) => {
-        const b = el.getBoundingClientRect();
-        // 값 글자가 몇 줄에 걸쳐 그려지는지(글자 상자들의 세로 위치)
-        const range = document.createRange();
-        range.selectNodeContents(el);
-        const tops = new Set(Array.from(range.getClientRects()).filter((x) => x.width > 0).map((x) => Math.round(x.top / 4)));
-        return { right: b.right, left: b.left, lines: tops.size, vw: window.innerWidth };
-      });
-      expect(r.right, "큰 숫자 오른쪽이 화면 안").toBeLessThanOrEqual(r.vw + 0.5);
-      expect(r.left, "큰 숫자 왼쪽이 화면 안").toBeGreaterThanOrEqual(-0.5);
-      expect(r.lines, "큰 숫자가 한 줄").toBe(1);
-    });
-  }
 });

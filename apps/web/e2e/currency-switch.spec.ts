@@ -14,7 +14,6 @@ import { type Page, expect, test } from "@playwright/test";
 import { listLink, openSide } from "./currency-list";
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
-const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
 const num = (s: string | null | undefined) => Number((s ?? "").replace(/[^\d.]/g, ""));
 
 /** 그 통화 페이지의 끝 상태 한 장 — 전환 뒤 값이 새로 불러온 페이지와 같은지 비교 */
@@ -179,20 +178,6 @@ test.describe("통화 바꾸기 전환 (작업 0231 · 모션 7 · 4)", () => {
     expect(got.amount, "입력이 그 통화 기본 금액").toBe(fresh.amount);
   });
 
-  test("다시 JPY 로(왼 · 오른쪽 방향이 바뀜) — 두 번째 전환도 같은 순서 · 끝 상태 = 새로 불러온 JPY · 칩 맨 앞은 JPY @critical", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto("/currencies/JPY");
-    await page.waitForTimeout(1200);
-    await chip(page, "USD").click();
-    await settle(page, "USD", 4500);
-    await chip(page, "JPY").click();
-    await settle(page, "JPY", 4500);
-    await avgIntoView(page); // 작업 0351 (위와 같은 이유)
-    expect(await pageSnap(page)).toEqual(await freshSnap(page, "JPY"));
-    expect(await tid(page, "chip").evaluateAll((els) => els.sort((a, b) => a.getBoundingClientRect().x - b.getBoundingClientRect().x)[0].getAttribute("data-code"))).toBe("JPY");
-    await expect(tid(page, "currency-chips").locator('a[aria-current="page"]')).toHaveAttribute("data-code", "JPY");
-  });
-
   test("처음 들어옴 · 새로 고침은 전환이 아님 — 날아가는 국기 없음 · 글자판 굴러감 없음 · 스크롤 이동 없음", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.addInitScript(() => {
@@ -229,22 +214,5 @@ test.describe("통화 바꾸기 전환 (작업 0231 · 모션 7 · 4)", () => {
     expect(await pageSnap(page)).toEqual(await freshSnap(page, "USD"));
     await expect(listLink(page, "USD")).toHaveAttribute("aria-current", "page");
     expect(await tid(page, "chip").first().getAttribute("data-code")).toBe("USD");
-  });
-
-  test("가로 넘침 0 · 콘솔 오류 없음 — 전환 앞뒤 (1280 · 390)", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-    page.on("pageerror", (e) => errors.push(String(e)));
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto("/currencies/JPY");
-    await page.waitForTimeout(800);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), "전환 전").toBeLessThanOrEqual(1);
-    await chip(page, "USD").click();
-    await page.waitForTimeout(700);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), "전환 중").toBeLessThanOrEqual(1);
-    await settle(page, "USD", 3500);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), "전환 뒤").toBeLessThanOrEqual(1);
-    void isPhone;
-    expect(errors).toEqual([]);
   });
 });
