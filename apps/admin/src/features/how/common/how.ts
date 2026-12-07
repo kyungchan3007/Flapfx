@@ -1,4 +1,4 @@
-// "만드는 방식" 화면 자료 (작업 0303 · 시안 Version 6) — 글은 저장소 문서에서 옮김: AGENTS.md · .agents/orchestration/team.md · verdict.md · rigs/hav/rig.template.yaml · .agents/protected.txt · 훅(.agents/scripts)
+// "만드는 방식" 화면 자료 (작업 0303 · 시안 Version 6) — 글은 저장소 문서에서 옮김: AGENTS.md · .agents/orchestration/team.md · verdict.md · 팀 자리 설정(로컬) · .agents/protected.txt · 훅(.agents/scripts)
 //   규칙 · 역할이 바뀌면 이 파일도 함께 고친다 · 숫자(작업 수 등)는 여기에 쓰지 않고 빌드 때 저장소에서 셈(repo-counts/)
 import { REPO_URL } from "@hav/shared/site";
 export type NodeId = "human" | "desk" | "lead" | "builder" | "test" | "geo" | "data" | "gate" | "ship";
@@ -224,12 +224,12 @@ export const HOW_TOOLS: { name: string; kind: string; text: string; commands: st
     "kind": "에이전트를 한 팀으로",
     "text": "다섯 자리(lead · builder · test · geo · data)를 이름 · 역할 · 모델 · 첫 지시와 함께 한 팀으로 띄웁니다. 자리끼리 큐와 메시지로 일을 주고받습니다.",
     "commands": [
-      "rig up rigs/hav/rig.yaml",
+      "rig up rigs/hav/rig.yaml   # 팀 설정은 로컬 파일",
       "rig queue create --destination dev-lead@hav --body-file 작업서.md",
       "rig send dev-lead@hav \"task <id> is yours\"",
       "rig capture dev-test@hav    # 그 자리 화면 읽기"
     ],
-    "source": "rigs/hav/rig.template.yaml"
+    "source": ".agents/orchestration/team.md"
   },
   {
     "name": "Herdr",
@@ -242,7 +242,7 @@ export const HOW_TOOLS: { name: string; kind: string; text: string; commands: st
   }
 ];
 
-/** Herdr 모습 — 자리마다 처음 받는 지시의 첫 문장 (rigs/hav/rig.template.yaml 그대로) */
+/** Herdr 모습 — 자리마다 처음 받는 지시의 첫 문장 (팀 자리 설정(로컬)에서 옮김) */
 export const HOW_PANES: { seat: string; model: string; first: string }[] = [
   {
     "seat": "lead",

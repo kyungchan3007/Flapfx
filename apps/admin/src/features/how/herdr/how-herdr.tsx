@@ -4,7 +4,7 @@ import { HOW_PANES } from "../common/how";
 
 export function HowHerdr() {
   return (
-    <Panel id="how-herdr" title="Herdr 로 보는 팀" meta={<Stamp>자리마다 처음 받는 지시 (rig.template.yaml 그대로)</Stamp>}>
+    <Panel id="how-herdr" title="Herdr 로 보는 팀" meta={<Stamp>자리마다 처음 받는 지시 (로컬 팀 설정에서 옮김)</Stamp>}>
       <div className="adm-pb">
         <div className="adm-herdr">
           {HOW_PANES.map((p, i) => (
