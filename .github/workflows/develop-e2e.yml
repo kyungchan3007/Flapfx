@@ -1,0 +1,48 @@
+name: "develop 전체 e2e"
+# 작업 0499 — develop 에 머지된 뒤 build + 운영 사이트 전체 e2e (넓은 화면 + 휴대폰) · 실패하면 텔레그램으로 알림만 (막지 않음)
+#   PR 은 고른 spec 만 돌고, 여기서 develop 통째 조합을 한 번 더 확인함 → main 반영 PR 에서는 이미 돈 조합
+#   흔들림은 격리 목록(.agents/flaky.json) 밖이면 실패로 침 · 비밀값은 env 로만 · 로그에 찍지 않음
+on:
+  push:
+    branches: [develop]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: develop-e2e
+  cancel-in-progress: true
+
+jobs:
+  e2e:
+    runs-on: ubuntu-latest
+    env:
+      E2E_APPS: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: build
+        run: npm run -s build
+      - name: 전체 e2e (운영 사이트 · 넓은 화면 + 휴대폰)
+        run: npm run -s test:e2e
+      - name: 흔들림 판정
+        run: node .agents/scripts/flaky.mjs apps/web/test-results/report.json
+      - name: 텔레그램 알림
+        if: failure()
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "텔레그램 설정 없음"; exit 0; fi
+          text="$(node .agents/scripts/e2e-failures.mjs apps/web/test-results/report.json "$RUN_URL")"
+          code=$(curl -sS -o /dev/null -w '%{http_code}' "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=${text}" || echo 000)
+          echo "텔레그램: HTTP $code"
+          [ "$code" = "200" ]

@@ -39,6 +39,15 @@ function eachTest(report, visit) {
 
 const baseName = (file) => String(file ?? "").split("/").pop();
 
+/** status "unexpected"(실패) 인 테스트 — 폴더는 떼고 파일 이름만 (e2e-failures.mjs 가 알림 글에 씀) */
+export function unexpectedTests(report) {
+  const out = [];
+  eachTest(report, (spec, test) => {
+    if (test.status === "unexpected") out.push({ spec: baseName(spec.file), title: spec.title, project: test.projectName });
+  });
+  return out;
+}
+
 /** status "flaky" 인 테스트 — 폴더는 떼고 파일 이름만 */
 export function flakyTests(report) {
   const out = [];
