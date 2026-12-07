@@ -235,7 +235,7 @@ test.describe("접근성 · 움직임", () => {
     await expect(page).toHaveURL(/\/currencies\/[A-Z]{3}\/?$/, { timeout: 8000 });
   });
 
-  test("검색 영역은 role=search · 이름 있음 · 안에 입력칸(통화 검색) (작업 0494)", async ({ page }) => {
+  test("검색 영역은 role=search · 이름 있음 · 안에 입력칸(통화 검색) (작업 0494) @wide", async ({ page }) => {
     await open(page, "/currencies/JPY");
     const region = page.getByRole("search");
     await expect(region).toHaveCount(1);

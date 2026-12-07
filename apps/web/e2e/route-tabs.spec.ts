@@ -82,7 +82,7 @@ test.describe("탭 줄 (작업 0360)", () => {
     await open(page);
   });
 
-  test("탭 줄: role=tablist(이름 '노선 고르기') · 탭 이름 순서 · 첫 탭(기본 노선)이 골라져 있고 설명 한 줄", async ({ page }) => {
+  test("탭 줄: role=tablist(이름 '노선 고르기') · 탭 이름 순서 · 첫 탭(기본 노선)이 골라져 있고 설명 한 줄 @wide", async ({ page }) => {
     await expect(tid(page, "route-tabs")).toHaveAttribute("role", "tablist");
     await expect(tid(page, "route-tabs")).toHaveAttribute("aria-label", "노선 고르기");
     const tabs = await tid(page, "route-tab").evaluateAll((els) => els.map((e) => ({ id: e.getAttribute("data-tab"), sel: e.getAttribute("aria-selected"), role: e.getAttribute("role"), text: (e.textContent ?? "").replace(/\s+/g, " ").trim() })));

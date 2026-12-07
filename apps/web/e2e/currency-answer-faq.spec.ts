@@ -18,7 +18,7 @@ const html = async (page: Page, path: string) => {
 const ld = (h: string) => [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]) as { "@type": string; mainEntity?: { name: string; acceptedAnswer: { text: string } }[] });
 
 test.describe("통화 상세 정적 HTML — 서버 첫 그림 (작업 0345)", () => {
-  test("/currencies/JPY — 한 줄 답 · 질문 넷 · FAQPage 가 자바스크립트 없이 들어 있음", async ({ page }) => {
+  test("/currencies/JPY — 한 줄 답 · 질문 넷 · FAQPage 가 자바스크립트 없이 들어 있음 @wide", async ({ page }) => {
     const h = await html(page, "/currencies/JPY");
     expect(h).toMatch(/한 줄 답 · \d{4}-\d{2}-\d{2} 기준/);
     // 작업 0379: 작업 0366 이 한 줄 답을 오늘 값 · 1년 평균 비교로 줄임(1년 최저는 자주 묻는 질문 첫 답에) — 새 문장 모양
@@ -61,7 +61,7 @@ test.describe("통화 상세 화면 (작업 0345 · 시안 5-new · 6-new)", () 
     expect(f!.y, "질문 구간이 출처 줄 위").toBeLessThan(src!.y);
   });
 
-  test("물가 질문 — 펼치면 그 나라 페이지(/prices/JPN) 링크 · 누르면 나라 페이지로", async ({ page }) => {
+  test("물가 질문 — 펼치면 그 나라 페이지(/prices/JPN) 링크 · 누르면 나라 페이지로 @wide", async ({ page }) => {
     const item = tid(page, "faq-item").nth(2);
     await item.locator("summary").click();
     const link = item.locator('[data-testid="faq-link"]');

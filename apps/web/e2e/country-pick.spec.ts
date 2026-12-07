@@ -20,7 +20,7 @@ const choose = async (page: Page, query: string, _optionText?: string) => {
 };
 
 test.describe("여행지 고르기 시트 (작업 0201)", () => {
-  test("안 고른 첫 화면 — 지금 물가 문장 · hero 입력창이 보임", async ({ page }) => {
+  test("안 고른 첫 화면 — 지금 물가 문장 · hero 입력창이 보임 @wide", async ({ page }) => {
     await page.goto("/");
     await expect(page.getByTestId("hero-search")).toBeVisible();
     await expect(page.getByTestId("pick-trip-open")).toHaveCount(0);
@@ -28,7 +28,7 @@ test.describe("여행지 고르기 시트 (작업 0201)", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국보다 \d+% 저렴합니다/);
   });
 
-  test("시트 — 이름 있는 dialog · 자동완성 · 자주 가는 곳 칩 · Esc 로 닫으면 버튼으로 초점 (여행 물가 \"다른 나라 보기\")", async ({ page }) => {
+  test("시트 — 이름 있는 dialog · 자동완성 · 자주 가는 곳 칩 · Esc 로 닫으면 버튼으로 초점 (여행 물가 \"다른 나라 보기\") @wide", async ({ page }) => {
     await savePicked(page);
     await page.goto("/prices");
     await open(page).click();
@@ -47,7 +47,7 @@ test.describe("여행지 고르기 시트 (작업 0201)", () => {
     await expect(open(page)).toBeFocused();
   });
 
-  test("초점이 시트 안에 갇힘 — Tab 을 여러 번 눌러도 시트 밖으로 나가지 않음", async ({ page }) => {
+  test("초점이 시트 안에 갇힘 — Tab 을 여러 번 눌러도 시트 밖으로 나가지 않음 @wide", async ({ page }) => {
     await savePicked(page);
     await page.goto("/prices");
     await open(page).click();
@@ -57,7 +57,7 @@ test.describe("여행지 고르기 시트 (작업 0201)", () => {
     }
   });
 
-  test("도쿄 고르기 → 고른 여행지로 저장 · 새로고침해도 유지", async ({ page }) => {
+  test("도쿄 고르기 → 고른 여행지로 저장 · 새로고침해도 유지 @wide", async ({ page }) => {
     await page.goto("/");
     await choose(page, "도쿄", "도쿄");
     expect(await stored(page)).toMatchObject({ country: "JPN", city: "도쿄" });
@@ -65,13 +65,13 @@ test.describe("여행지 고르기 시트 (작업 0201)", () => {
     expect(await stored(page)).toMatchObject({ country: "JPN", city: "도쿄" });
   });
 
-  test("칩으로 고르기 — 방콕", async ({ page }) => {
+  test("칩으로 고르기 — 방콕 @wide", async ({ page }) => {
     await page.goto("/");
     await page.getByTestId("hero-chip").filter({ hasText: "방콕" }).click(); // 시트 없이 hero 칩
     expect(await stored(page)).toMatchObject({ city: "방콕" });
   });
 
-  test("여행 물가 — 고른 나라 문장 · '다른 나라 보기' 로 바꿈", async ({ page }) => {
+  test("여행 물가 — 고른 나라 문장 · '다른 나라 보기' 로 바꿈 @wide", async ({ page }) => {
     await page.goto("/");
     await choose(page, "도쿄", "도쿄");
     await page.goto("/prices");
@@ -82,14 +82,14 @@ test.describe("여행지 고르기 시트 (작업 0201)", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/^태국은 한국보다 \d+% (비쌉|저렴합)니다$/);
   });
 
-  test("여행 물가 — 두바이처럼 자료가 없으면 지금 문장", async ({ page }) => {
+  test("여행 물가 — 두바이처럼 자료가 없으면 지금 문장 @wide", async ({ page }) => {
     await page.goto("/");
     await choose(page, "두바이", "두바이");
     await page.goto("/prices");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국보다 \d+% (저렴합|비쌉)니다/);
   });
 
-  test("망가진 저장 값 · 모르는 나라는 무시 — 홈은 그대로 열리고 여행 물가도 지금 문장", async ({ page }) => {
+  test("망가진 저장 값 · 모르는 나라는 무시 — 홈은 그대로 열리고 여행 물가도 지금 문장 @wide", async ({ page }) => {
     await page.addInitScript(() => localStorage.setItem("flapfx:picked", '{"v":1,"country":"XXX","city":"없음","budget":0}'));
     await page.goto("/");
     await expect(page.getByTestId("home-hero")).toBeVisible();

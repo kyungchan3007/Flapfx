@@ -33,7 +33,7 @@ test("여행 타이밍 — 지수가 없으면 '아직 받지 못했습니다' �
   await expect(page.locator('[data-testid="plane-route"]')).toHaveCount(0);
 });
 
-test("도착지별 환전 타이밍 — 네 도시 줄이 통화 상세로 연결", async ({ page }) => {
+test("도착지별 환전 타이밍 — 네 도시 줄이 통화 상세로 연결 @wide", async ({ page }) => {
   await page.goto("/");
   const section = page.locator("#today");
   await expect(section.getByRole("heading", { name: "도착지별 환전 타이밍" })).toBeVisible();
@@ -113,7 +113,7 @@ test("글꼴 — 구간 제목(도착지별 환전 타이밍) · 도시 이름�
   }
 });
 
-test("홈 — 도착지 설명 줄은 '왼쪽일수록 유리 · 예측 · 투자 조언 아님' 한 줄(SIG-01 · SIG-04 유지) · 바닥 띠에 출처 한 줄 + 전체 목록 링크 (작업 0174 · 0496)", async ({ page }) => {
+test("홈 — 도착지 설명 줄은 '왼쪽일수록 유리 · 예측 · 투자 조언 아님' 한 줄(SIG-01 · SIG-04 유지) · 바닥 띠에 출처 한 줄 + 전체 목록 링크 (작업 0174 · 0496) @wide", async ({ page }) => {
   await page.goto("/");
   await expect(page.locator("#today")).toContainText("왼쪽일수록 유리 · 예측 · 투자 조언 아님");
   await expect(page.locator("#today")).not.toContainText("가운데 선이 최근");

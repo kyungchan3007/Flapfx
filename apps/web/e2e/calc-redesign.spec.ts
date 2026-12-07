@@ -173,7 +173,7 @@ test.describe("새 /calc — 수입물가와 환율 · 과세환율 (작업 0221
     }
   });
 
-  test("카운트업 끝 글자 = 지금 글 (움직임 켜짐)", async ({ page }) => {
+  test("카운트업 끝 글자 = 지금 글 (움직임 켜짐) @wide", async ({ page }) => {
     await page.goto("/calc");
     const counts = tid(page, "import-price-section").locator('[data-testid="import-kpi"] [data-testid="count-up"]');
     if ((await counts.count()) === 0) test.skip(true, "수입물가 자료 없음");
@@ -182,7 +182,7 @@ test.describe("새 /calc — 수입물가와 환율 · 과세환율 (작업 0221
     for (let i = 0; i < (await counts.count()); i++) expect(await counts.nth(i).evaluate((e) => e.textContent)).toBe(await counts.nth(i).getAttribute("data-final"));
   });
 
-  test("이번 주 과세환율 — 관세청 값은 글자판 · 은행 값 · 차이 · 2주 미만이면 지금 안내", async ({ page }) => {
+  test("이번 주 과세환율 — 관세청 값은 글자판 · 은행 값 · 차이 · 2주 미만이면 지금 안내 @wide", async ({ page }) => {
     await page.goto("/calc");
     const sec = tid(page, "customs-section");
     await expect(sec).toContainText("이번 주 과세환율");
@@ -196,7 +196,7 @@ test.describe("새 /calc — 수입물가와 환율 · 과세환율 (작업 0221
     await expect(sec).toContainText(/은행/);
   });
 
-  test("자바스크립트를 꺼도 꼬리표 · 숫자 카드 · 글자판이 보임", async ({ browser, baseURL }) => {
+  test("자바스크립트를 꺼도 꼬리표 · 숫자 카드 · 글자판이 보임 @wide", async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
     const page = await ctx.newPage();
     await page.goto("/calc");
@@ -229,7 +229,7 @@ test.describe("접근성 — 오류 연결 · 결과 알림 한 줄 (작업 0461
   const heights = (page: Page) =>
     page.evaluate(() => ["calc-input", "calc-result"].map((id) => Math.round(document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect().height)));
 
-  test("결과 카드에는 aria-live 가 없고 숨은 알림 영역이 한 줄만 알림", async ({ page }) => {
+  test("결과 카드에는 aria-live 가 없고 숨은 알림 영역이 한 줄만 알림 @wide", async ({ page }) => {
     await open(page);
     await expect(page.locator('[data-testid="calc-result"][aria-live], [data-testid="calc-result"] [aria-live]')).toHaveCount(0);
     await expect(announce(page)).toHaveCount(1);
@@ -273,7 +273,7 @@ test.describe("접근성 — 오류 연결 · 결과 알림 한 줄 (작업 0461
     }
   });
 
-  test("더한 물건 칸의 오류도 그 줄의 글에 연결", async ({ page }) => {
+  test("더한 물건 칸의 오류도 그 줄의 글에 연결 @wide", async ({ page }) => {
     await open(page);
     await page.getByTestId("combined-add").click();
     const input = page.getByTestId("combined-item").last().getByRole("textbox");

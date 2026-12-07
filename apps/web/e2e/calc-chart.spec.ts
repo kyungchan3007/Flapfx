@@ -106,7 +106,7 @@ test.describe("직구 수입물가 그래프 — 풍성한 2D (작업 0221 · �
     expect(firstDone(fr, "priceArea") ?? 0, "면이 선보다 먼저 완성").toBeGreaterThanOrEqual(firstDone(fr, "priceLine") as number);
   });
 
-  test("끝 숫자 둘은 카운트업 — 도중 값은 최종과 다르고 끝나면 같음", async ({ page }) => {
+  test("끝 숫자 둘은 카운트업 — 도중 값은 최종과 다르고 끝나면 같음 @wide", async ({ page }) => {
     await page.goto("/calc");
     test.skip(!(await ready(page)), "수입물가 자료 없음");
     const chart = chartOf(page);
@@ -152,7 +152,7 @@ test.describe("직구 수입물가 그래프 — 풍성한 2D (작업 0221 · �
     for (const f of fr) for (const [k, v] of Object.entries(f.v)) expect(v, `${k} 가 다시 숨음`).toBeGreaterThanOrEqual(0.999);
   });
 
-  test("움직임 줄이기 — 처음부터 최종 모양", async ({ page }) => {
+  test("움직임 줄이기 — 처음부터 최종 모양 @wide", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/calc");
     test.skip(!(await ready(page)), "수입물가 자료 없음");
@@ -166,7 +166,7 @@ test.describe("직구 수입물가 그래프 — 풍성한 2D (작업 0221 · �
     for (const id of ["price", "fx"]) expect((await endValue(chart, id).textContent())?.trim()).toBe((await endValue(chart, id).getAttribute("data-final"))?.trim());
   });
 
-  test("자바스크립트를 꺼도 최종 모양이 보임", async ({ browser, baseURL }) => {
+  test("자바스크립트를 꺼도 최종 모양이 보임 @wide", async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
     const page = await ctx.newPage();
     await page.goto("/calc");
@@ -180,7 +180,7 @@ test.describe("직구 수입물가 그래프 — 풍성한 2D (작업 0221 · �
     await ctx.close();
   });
 
-  test("옛 칸 정리 — 선 끝 글자 칸(import-end-label)은 말풍선으로 대체 · 숫자 카드 두 장 그대로", async ({ page }) => {
+  test("옛 칸 정리 — 선 끝 글자 칸(import-end-label)은 말풍선으로 대체 · 숫자 카드 두 장 그대로 @wide", async ({ page }) => {
     await page.goto("/calc");
     test.skip(!(await ready(page)), "수입물가 자료 없음");
     await expect(page.locator('[data-testid="import-end-label"]')).toHaveCount(0);

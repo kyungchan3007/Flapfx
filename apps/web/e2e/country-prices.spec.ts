@@ -22,7 +22,7 @@ const html = async (page: Page, path: string) => {
 const ldTypes = (h: string) => [...h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)].map((m) => JSON.parse(m[1]) as { "@type": string; mainEntity?: { name: string }[] });
 
 test.describe("나라 페이지 정적 HTML — 서버 첫 그림 (작업 0344)", () => {
-  test("/prices/JPN — 제목 문장 · 메타 · FAQPage 가 자바스크립트 없이 들어 있음", async ({ page }) => {
+  test("/prices/JPN — 제목 문장 · 메타 · FAQPage 가 자바스크립트 없이 들어 있음 @wide", async ({ page }) => {
     const h = await html(page, "/prices/JPN");
     expect(h).toMatch(/<h1[^>]*>[\s\S]*?일본은 한국보다 \d+% (비쌉니다|저렴합니다)|<h1[^>]*>[\s\S]*?일본은 한국과 물가가 비슷합니다/);
     expect(h.includes("오늘 기준 한 줄 답"), "HTML(RSC 자료 포함)에 한 줄 답 글이 남음: CountryView.oneLine 을 클라이언트 부품에 넘기지 않기").toBe(false); // 작업 0397: 상자를 지움
@@ -39,7 +39,7 @@ test.describe("나라 페이지 정적 HTML — 서버 첫 그림 (작업 0344)"
     for (const q of faq!.mainEntity!) expect(h).toContain(q.name.replace(/&/g, "&amp;"));
   });
 
-  test("/prices/MAC — 마카오(통화 없음): 제목 문장은 있고 한 줄 답 상자 없음 · 환전 문항은 없음", async ({ page }) => {
+  test("/prices/MAC — 마카오(통화 없음): 제목 문장은 있고 한 줄 답 상자 없음 · 환전 문항은 없음 @wide", async ({ page }) => {
     const h = await html(page, "/prices/MAC");
     expect(h).toMatch(/마카오(는|은) 한국/);
     expect(h.includes('data-testid="country-oneline"')).toBe(false);
@@ -48,12 +48,12 @@ test.describe("나라 페이지 정적 HTML — 서버 첫 그림 (작업 0344)"
     expect(faq?.mainEntity?.some((q) => q.name.includes("환전"))).toBeFalsy();
   });
 
-  test("물가 자료가 없는 나라(표에 없는 코드)는 페이지가 없음 (지어내지 않음)", async ({ page }) => {
+  test("물가 자료가 없는 나라(표에 없는 코드)는 페이지가 없음 (지어내지 않음) @wide", async ({ page }) => {
     expect((await page.request.get("/prices/XXX")).status()).toBe(404);
     // 소문자(/prices/jpn)는 여기서 보지 않음: 맥 파일 시스템은 대소문자를 구분하지 않아 정적 서버가 JPN.html 을 내줌 (Cloudflare Pages 에서는 404)
   });
 
-  test("sitemap 에 /prices/JPN 이 들어감", async ({ page }) => {
+  test("sitemap 에 /prices/JPN 이 들어감 @wide", async ({ page }) => {
     expect(await html(page, "/sitemap.xml")).toMatch(/<loc>https?:\/\/[^<]+\/prices\/JPN<\/loc>/);
   });
 });
@@ -63,7 +63,7 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
     await page.goto("/prices/JPN");
   });
 
-  test("제목 위 경로 · 오른쪽 예산 카드는 그 나라로 미리 골라 둠", async ({ page }) => {
+  test("제목 위 경로 · 오른쪽 예산 카드는 그 나라로 미리 골라 둠 @wide", async ({ page }) => {
     await expect(tid(page, "country-crumb")).toContainText("여행 물가");
     await expect(tid(page, "country-crumb")).toContainText("일본");
     await expect(tid(page, "country-crumb").getByRole("link", { name: "여행 물가" })).toHaveAttribute("href", "/prices");
@@ -71,13 +71,13 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
     await expect(tid(page, "budget").getByLabel("나라")).toHaveValue("JPN");
   });
 
-  test("한 줄 답 상자는 없음 — 화면 · HTML 어디에도 \"오늘 기준 한 줄 답\" 이 없음 (작업 0397)", async ({ page }) => {
+  test("한 줄 답 상자는 없음 — 화면 · HTML 어디에도 \"오늘 기준 한 줄 답\" 이 없음 (작업 0397) @wide", async ({ page }) => {
     await expect(tid(page, "country-oneline")).toHaveCount(0);
     await expect(page.getByText("오늘 기준 한 줄 답")).toHaveCount(0);
     await expect(tid(page, "country-facts")).toBeVisible(); // 요약 칸(0396)이 머리 구역 왼쪽 맨 아래 상자
   });
 
-  test("다음으로 볼 것 — 카드 정확히 세 장 · 환전은 통화 상세로 · 예산은 예산 카드로", async ({ page }) => {
+  test("다음으로 볼 것 — 카드 정확히 세 장 · 환전은 통화 상세로 · 예산은 예산 카드로 @wide", async ({ page }) => {
     const cards = tid(page, "next-card");
     await expect(cards).toHaveCount(3);
     await expect(cards.nth(0).getByRole("link")).toHaveAttribute("href", "/currencies/JPY");
@@ -86,7 +86,7 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
     await expect(cards.nth(2)).toContainText("예산");
   });
 
-  test("견줘 볼 나라 — 네 곳 · 다른 나라 페이지로 이어짐 · 자기 나라 아님 · 다시 계산한 %", async ({ page }) => {
+  test("견줘 볼 나라 — 네 곳 · 다른 나라 페이지로 이어짐 · 자기 나라 아님 · 다시 계산한 % @wide", async ({ page }) => {
     const links = tid(page, "compare-link");
     await expect(links).toHaveCount(4);
     const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
@@ -96,7 +96,7 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
     for (const t of await links.allInnerTexts()) expect(t).toMatch(/일본(보다 \d+% (쌈|비쌈)|과 거의 같음)/);
   });
 
-  test("견줘 볼 나라를 누르면 그 나라 페이지", async ({ page }) => {
+  test("견줘 볼 나라를 누르면 그 나라 페이지 @wide", async ({ page }) => {
     const first = tid(page, "compare-link").first();
     const href = await first.getAttribute("href");
     await first.click();
@@ -104,7 +104,7 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국(보다 \d+% (저렴합|비쌉)니다|과 물가가 비슷합니다)/);
   });
 
-  test("자주 묻는 질문 — 처음 두 개만 펼침", async ({ page }) => {
+  test("자주 묻는 질문 — 처음 두 개만 펼침 @wide", async ({ page }) => {
     const items = tid(page, "faq-item");
     expect(await items.count()).toBeGreaterThanOrEqual(2);
     await expect(page.locator('[data-testid="faq-item"][open]')).toHaveCount(2);

@@ -29,7 +29,7 @@ async function open(page: Page, body: object) {
 }
 
 test.describe("/geo 봇별 읽은 페이지 카드 (작업 0226)", () => {
-  test("카드 제목 · 봇마다 한 묶음(경로 없는 봇은 없음) · 봇은 받은 순서(합계 많은 순)", async ({ page }) => {
+  test("카드 제목 · 봇마다 한 묶음(경로 없는 봇은 없음) · 봇은 받은 순서(합계 많은 순) @wide", async ({ page }) => {
     await open(page, WITH_PAGES);
     const card = tid(page, "geo-bot-pages");
     await expect(card).toBeVisible();
@@ -40,7 +40,7 @@ test.describe("/geo 봇별 읽은 페이지 카드 (작업 0226)", () => {
     await expect(card.locator('[data-testid="bot-pages-bot"][data-bot="ClaudeBot"]')).toHaveCount(0);
   });
 
-  test("봇 제목 글 '이름 · 총 N회 · M곳'(쉼표) · 막대는 상위 5개 · 숫자 = 응답 · 같은 숫자가 글로도", async ({ page }) => {
+  test("봇 제목 글 '이름 · 총 N회 · M곳'(쉼표) · 막대는 상위 5개 · 숫자 = 응답 · 같은 숫자가 글로도 @wide", async ({ page }) => {
     await open(page, WITH_PAGES);
     const gpt = tid(page, "geo-bot-pages").locator('[data-testid="bot-pages-bot"][data-bot="GPTBot"]');
     await expect(gpt).toContainText("GPTBot · 총 1,234회 · 7곳");
@@ -66,7 +66,7 @@ test.describe("/geo 봇별 읽은 페이지 카드 (작업 0226)", () => {
     expect(widths[0]).toBeGreaterThan(widths[1] * 3);
   });
 
-  test("필드가 없는 옛 응답 · 빈 배열 · 경로 없는 봇뿐 — 빈 상태 글 '아직 기록이 없습니다.' · 숫자를 만들지 않음", async ({ page }) => {
+  test("필드가 없는 옛 응답 · 빈 배열 · 경로 없는 봇뿐 — 빈 상태 글 '아직 기록이 없습니다.' · 숫자를 만들지 않음 @wide", async ({ page }) => {
     for (const body of [BASE, { ...BASE, botPages: [] }, { ...BASE, botPages: [{ name: "ClaudeBot", kind: "training", hits: 0, paths: [] }] }]) {
       await page.unrouteAll({ behavior: "ignoreErrors" });
       await open(page, body);
@@ -109,7 +109,7 @@ test.describe("/geo 봇별 읽은 페이지 카드 (작업 0226)", () => {
     await expect(tid(page, "geo-bot-pages")).toContainText("OAI-SearchBot · 총 120,000회 · 2곳");
   });
 
-  test("콘솔 오류 없음", async ({ page }) => {
+  test("콘솔 오류 없음 @wide", async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
     page.on("pageerror", (e) => errors.push(String(e)));

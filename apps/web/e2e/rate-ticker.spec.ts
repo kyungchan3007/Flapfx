@@ -120,7 +120,7 @@ test.describe("홈 밖 — 화면 바닥 고정 띠", () => {
 });
 
 test.describe("항목 · 순서 · 라벨 · 읽기 · 누르면", () => {
-  test("항목: 국기 · 이름 · 금액 · (신호) — 엔 · 달러 · 유로 순으로 시작 · 금액은 '원' 으로 끝", async ({ page }) => {
+  test("항목: 국기 · 이름 · 금액 · (신호) — 엔 · 달러 · 유로 순으로 시작 · 금액은 '원' 으로 끝 @wide", async ({ page }) => {
     await page.goto("/currencies");
     const copy1 = page.locator('[data-testid="rate-ticker"] [data-testid="rate-ticker-item"]');
     const n = await copy1.count();
@@ -155,7 +155,7 @@ test.describe("항목 · 순서 · 라벨 · 읽기 · 누르면", () => {
     else await expect.poll(shown).toMatch(/^오늘 환율 ?· \d{1,2}\.\d{2} 기준$/);
   });
 
-  test("화면 읽기 목록은 하나 — 읽히는 목록 1개 · 링크 수 = 항목 수 · 복사본은 aria-hidden · 복사본 링크는 tabindex -1", async ({ page }) => {
+  test("화면 읽기 목록은 하나 — 읽히는 목록 1개 · 링크 수 = 항목 수 · 복사본은 aria-hidden · 복사본 링크는 tabindex -1 @wide", async ({ page }) => {
     await page.goto("/currencies");
     const t = tid(page, "rate-ticker");
     const n = await t.locator('[data-testid="rate-ticker-item"]').count();
@@ -185,7 +185,7 @@ test.describe("항목 · 순서 · 라벨 · 읽기 · 누르면", () => {
     await expect(page).toHaveURL(new RegExp(`${target!.href}/?$`));
   };
 
-  test("항목을 누르면 /currencies/{통화 코드}", async ({ page }) => {
+  test("항목을 누르면 /currencies/{통화 코드} @wide", async ({ page }) => {
     await page.goto("/prices");
     await hydrated(tid(page, "rate-ticker"));
     await clickVisibleItem(page);

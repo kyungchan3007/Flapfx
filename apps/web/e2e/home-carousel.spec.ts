@@ -31,7 +31,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe("장 구성 · APG 캐러셀 이름", () => {
-  test("세 장 순서 card → board → sea · 처음은 card · region + group 이름", async ({ page }) => {
+  test("세 장 순서 card → board → sea · 처음은 card · region + group 이름 @wide", async ({ page }) => {
     await open(page);
     expect(await tid(page, "hero-slide").evaluateAll((els) => els.map((e) => e.getAttribute("data-slide")))).toEqual([...IDS]);
     expect(await slideOf(page)).toBe("card");
@@ -98,7 +98,7 @@ test.describe("장 구성 · APG 캐러셀 이름", () => {
 });
 
 test.describe("숨은 장 — inert · Tab 이 닿지 않음", () => {
-  test("어느 장이든 보이는 h1 하나 · 다른 두 장은 inert + aria-hidden", async ({ page }) => {
+  test("어느 장이든 보이는 h1 하나 · 다른 두 장은 inert + aria-hidden @wide", async ({ page }) => {
     await open(page);
     for (const id of IDS) {
       await tab(page, id).click();
@@ -156,7 +156,7 @@ test.describe("멈춤 · 재생 단추", () => {
     await expect(slide(page, "board")).toHaveAttribute("data-active", "true", { timeout: 10_000 });
   });
 
-  test("키보드(Enter)로도 멈춤", async ({ page }) => {
+  test("키보드(Enter)로도 멈춤 @wide", async ({ page }) => {
     await open(page);
     await tid(page, "hero-play").focus();
     await page.keyboard.press("Enter");
@@ -168,7 +168,7 @@ test.describe("멈춤 · 재생 단추", () => {
 test.describe("자동 넘김 7초 · 알림 · 멈춤 조건", () => {
   wideOnly();
 
-  test("7초마다 card → board → sea · 자동 중 aria-live=off · 단추로 넘기면 polite", async ({ page }) => {
+  test("7초마다 card → board → sea · 자동 중 aria-live=off · 단추로 넘기면 polite @wide", async ({ page }) => {
     test.setTimeout(60_000);
     await open(page);
     await expect(tid(page, "hero-live")).toHaveAttribute("aria-live", "off");
@@ -181,7 +181,7 @@ test.describe("자동 넘김 7초 · 알림 · 멈춤 조건", () => {
     await expect(tid(page, "hero-live")).toHaveAttribute("aria-live", "polite");
   });
 
-  test("움직임 줄이기 — 처음부터 꺼짐(단추 이름 '자동 넘김 재생' · 노란 줄 없음) · 9초 뒤에도 card", async ({ page }) => {
+  test("움직임 줄이기 — 처음부터 꺼짐(단추 이름 '자동 넘김 재생' · 노란 줄 없음) · 9초 뒤에도 card @wide", async ({ page }) => {
     test.setTimeout(40_000);
     await open(page, IN, true);
     await expect(tid(page, "hero-carousel")).toHaveAttribute("data-auto", "off");
@@ -244,7 +244,7 @@ test.describe("기간 뒤 — 여행 타이밍 한 장", () => {
     expect(await visibleH1(page)).toBe(1);
   });
 
-  test("끝 시각 1분 전(12-31 23:58)은 아직 세 장", async ({ page }) => {
+  test("끝 시각 1분 전(12-31 23:58)은 아직 세 장 @wide", async ({ page }) => {
     await open(page, "2026-12-31T23:58:00+09:00");
     await expect(page.locator("html")).toHaveAttribute("data-hero", "sea");
     await expect(tid(page, "sea-card")).toBeVisible();

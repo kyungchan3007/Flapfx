@@ -27,7 +27,7 @@ for (const path of PATHS) {
   });
 }
 
-test("사진 파일 주소를 직접 열면 없음(404) — 폴더가 사이트에서 빠짐", async ({ request }) => {
+test("사진 파일 주소를 직접 열면 없음(404) — 폴더가 사이트에서 빠짐 @wide", async ({ request }) => {
   for (const url of ["/images/photos/window-fjord-640.webp", "/images/photos/country-jpn-1024.webp", "/images/photos/plane-sunset-1672.webp"]) {
     const res = await request.get(url);
     expect(res.status(), url).toBe(404);
@@ -58,7 +58,7 @@ test.describe("/about 사진 없는 머리", () => {
   });
 });
 
-test("공유 미리보기 이미지 — /opengraph-image 가 1200×630 PNG", async ({ request }) => {
+test("공유 미리보기 이미지 — /opengraph-image 가 1200×630 PNG @wide", async ({ request }) => {
   const res = await request.get("/opengraph-image");
   expect(res.status()).toBe(200);
   expect(res.headers()["content-type"]).toContain("image/png");

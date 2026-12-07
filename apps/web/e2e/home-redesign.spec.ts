@@ -50,7 +50,7 @@ test.describe("새 홈 — 첫 화면 (작업 0217)", () => {
     expect(errors).toEqual([]);
   });
 
-  test("사진 요청 0 (인트로 끝 · 홈에서 /images/photos 를 받지 않음)", async ({ page }) => {
+  test("사진 요청 0 (인트로 끝 · 홈에서 /images/photos 를 받지 않음) @wide", async ({ page }) => {
     const urls: string[] = [];
     page.on("request", (r) => r.url().includes("/images/photos") && urls.push(r.url()));
     await page.goto("/");
@@ -200,7 +200,7 @@ test.describe("새 홈 — 도착지별 환전 타이밍 (작업 0217)", () => {
     expect(dots.length).toBeGreaterThan(3); // 동그라미도 같은 동안 움직임
   });
 
-  test("자바스크립트를 꺼도 금액 · 막대 · 12달 막대가 보임", async ({ browser, baseURL }) => {
+  test("자바스크립트를 꺼도 금액 · 막대 · 12달 막대가 보임 @wide", async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
     const page = await ctx.newPage();
     await forceDefaultHero(page);

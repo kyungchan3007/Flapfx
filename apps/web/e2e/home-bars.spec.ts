@@ -185,7 +185,7 @@ test.describe("홈 12달 막대 — 풍성한 2D (작업 0217 · 시안 F)", () 
     }
   });
 
-  test("움직임 줄이기 — 처음부터 최종 모양", async ({ page }) => {
+  test("움직임 줄이기 — 처음부터 최종 모양 @wide", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     test.skip(!(await ready(page)), "지수 자료 없음");

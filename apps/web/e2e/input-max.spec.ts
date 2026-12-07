@@ -58,7 +58,7 @@ test.describe("최대 입력값 (작업 0463 추가)", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
-  test("환산 금액 — 9 를 20번 눌러도 화면 오류 없음", async ({ page }) => {
+  test("환산 금액 — 9 를 20번 눌러도 화면 오류 없음 @wide", async ({ page }) => {
     const errors = errorsOf(page);
     await page.goto("/currencies/USD");
     const amount = page.getByTestId("converter").locator("input");
@@ -71,7 +71,7 @@ test.describe("최대 입력값 (작업 0463 추가)", () => {
     expect(errors).toEqual([]);
   });
 
-  test("/prices — 예산 999,999,999 · 일수 365 · 칸 이름", async ({ page }) => {
+  test("/prices — 예산 999,999,999 · 일수 365 · 칸 이름 @wide", async ({ page }) => {
     const errors = errorsOf(page);
     await page.goto("/prices");
     const budget = page.getByTestId("budget");

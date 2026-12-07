@@ -21,7 +21,7 @@ function watchErrors(page: Page) {
 
 test.describe("제목 구조 · 본문 바로가기 (작업 0213)", () => {
   for (const path of PAGES) {
-    test(`${path} — h1 하나 · 섹션 제목은 h2 · 단계를 건너뛰지 않음`, async ({ page }) => {
+    test(`${path} — h1 하나 · 섹션 제목은 h2 · 단계를 건너뛰지 않음 @wide`, async ({ page }) => {
       // 작업 0352: /geo 는 빌드가 열쇠 없이 401 로 만들어(작업 0326) 섹션 제목(h2)이 브라우저가 /bff/geo 를 받은 뒤에 생김 — 고정 자료로 채움
       if (path === "/geo") {
         await mockGeo(page);
@@ -81,7 +81,7 @@ test.describe("기기 다크 모드 (작업 0173)", () => {
 
 test.describe("탭 제목 (작업 0197)", () => {
   for (const [path, title] of [["/geo", "GEO 측정 · Flapfx"], ["/log", "작업실 · Flapfx"]] as const) {
-    test(`${path} 탭 제목 '${title}'`, async ({ page }) => {
+    test(`${path} 탭 제목 '${title}' @wide`, async ({ page }) => {
       await page.goto(path);
       await expect(page).toHaveTitle(title);
     });
@@ -89,7 +89,7 @@ test.describe("탭 제목 (작업 0197)", () => {
 });
 
 test.describe("작업실 /log (SR-LOG-01)", () => {
-  test("사이트 상태 점검판이 맨 위 · 지금 화면 표시가 작업실 (작업 0105 · 0303)", async ({ page }) => {
+  test("사이트 상태 점검판이 맨 위 · 지금 화면 표시가 작업실 (작업 0105 · 0303) @wide", async ({ page }) => {
     await ownerSession(page); // 작업 0408: 작업실 메뉴는 owner 에게만 보임(0403 · 회사 세션에는 CSS 로 숨김) — owner 로 열어야 지금 화면 표시가 보임
     await page.goto("/log");
     const board = page.locator('section[aria-labelledby="status-title"]');
@@ -98,12 +98,12 @@ test.describe("작업실 /log (SR-LOG-01)", () => {
     await expect(page.locator('a[aria-current="page"]:visible').first()).toContainText("작업실");
   });
 
-  test("큰 제목은 숫자가 없으면 강조 부품이 없음 (없는 숫자를 칠하지 않음)", async ({ page }) => {
+  test("큰 제목은 숫자가 없으면 강조 부품이 없음 (없는 숫자를 칠하지 않음) @wide", async ({ page }) => {
     await page.goto("/log");
     await expect(page.getByRole("heading", { level: 1 }).locator('[data-testid="emph"]')).toHaveCount(0);
   });
 
-  test("큰 제목 · 상태판 · 팀 책상 네 역할 · 작업 흐름 여섯 단계", async ({ page }) => {
+  test("큰 제목 · 상태판 · 팀 책상 네 역할 · 작업 흐름 여섯 단계 @wide", async ({ page }) => {
     await page.goto("/log");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("AI 에이전트 팀이 이 사이트를 만듭니다");
     await expect(tid(page, "status-board")).toContainText("사이트 상태");
@@ -131,7 +131,7 @@ test.describe("작업실 /log (SR-LOG-01)", () => {
 });
 
 test.describe("GEO 측정 /geo (SR-GEO-01)", () => {
-  test("큰 제목 · 측정 수치 카드 4개 · 읽는 법", async ({ page }) => {
+  test("큰 제목 · 측정 수치 카드 4개 · 읽는 법 @wide", async ({ page }) => {
     await mockGeo(page); // 작업 0352: 수치 카드는 /bff/geo 를 받은 뒤에 그려짐(빌드는 열쇠가 없어 401 · 작업 0326)
     await quietSession(page);
     await page.goto("/geo");

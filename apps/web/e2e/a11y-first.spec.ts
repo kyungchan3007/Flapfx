@@ -12,7 +12,7 @@ test.describe("홈 통화 줄 링크 이름 (작업 0432)", () => {
     await forceDefaultHero(page);
   });
 
-  test("카드가 접힌(pill) 동안에도 줄 링크마다 접근 이름이 있고 도시 · 금액이 들어 있음", async ({ page }) => {
+  test("카드가 접힌(pill) 동안에도 줄 링크마다 접근 이름이 있고 도시 · 금액이 들어 있음 @wide", async ({ page }) => {
     await page.goto("/");
     const list = tid(page, "dest-list");
     await expect(list).toHaveAttribute("data-state", "pill"); // 서버 첫 그림부터 접힘 (펼치기는 카드 윗부분이 들어올 때)
@@ -33,7 +33,7 @@ test.describe("홈 통화 줄 링크 이름 (작업 0432)", () => {
     }
   });
 
-  test("펼친(final) 뒤에도 같은 이름 — 낭독기가 보는 끝 상태 값으로 고정", async ({ page }) => {
+  test("펼친(final) 뒤에도 같은 이름 — 낭독기가 보는 끝 상태 값으로 고정 @wide", async ({ page }) => {
     await page.goto("/");
     const list = tid(page, "dest-list");
     await expect(list).toHaveAttribute("data-state", "pill");
@@ -52,7 +52,7 @@ test.describe("홈 통화 줄 링크 이름 (작업 0432)", () => {
 
 test.describe("통화 페이지 검색 · 칩 줄 구역 (작업 0432)", () => {
   for (const path of ["/currencies", "/currencies/USD"]) {
-    test(`${path} — 국기 칩이 navigation "통화 고르기" 안 · 검색은 그 앞(문서 순서 검색 → 칩 → 본문) · 본문(main) 위치는 그대로`, async ({ page }) => {
+    test(`${path} — 국기 칩이 navigation "통화 고르기" 안 · 검색은 그 앞(문서 순서 검색 → 칩 → 본문) · 본문(main) 위치는 그대로 @wide`, async ({ page }) => {
       await page.goto(path);
       const nav = page.getByRole("navigation", { name: "통화 고르기" });
       await expect(nav).toHaveCount(1);

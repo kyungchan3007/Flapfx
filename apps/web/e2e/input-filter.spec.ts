@@ -62,7 +62,7 @@ test.describe("숫자 칸 — 숫자만 · 자동 쉼표 (작업 0463)", () => {
     expect(Math.abs((await height()) - before)).toBeLessThanOrEqual(1);
   });
 
-  test("/calc — 0 은 '0보다 커야' · 관세율 150 은 안 들어감 · 옛 오류 문구 없음", async ({ page }) => {
+  test("/calc — 0 은 '0보다 커야' · 관세율 150 은 안 들어감 · 옛 오류 문구 없음 @wide", async ({ page }) => {
     const price = page.locator("#price");
     await open(page, "/calc", price);
     await price.fill("0");
@@ -74,7 +74,7 @@ test.describe("숫자 칸 — 숫자만 · 자동 쉼표 (작업 0463)", () => {
     await expect(page.locator("main")).not.toContainText(/0 이상의 숫자|0 ~ 100 사이|100 이하/);
   });
 
-  test("환산 금액 · 여행 예산 — 같은 규칙 (일수 · 예산은 정수)", async ({ page }) => {
+  test("환산 금액 · 여행 예산 — 같은 규칙 (일수 · 예산은 정수) @wide", async ({ page }) => {
     const amount = page.getByTestId("converter").locator("input");
     await open(page, "/currencies/USD", amount);
     await typed(amount, "1a2-3$4.5e");
@@ -99,7 +99,7 @@ test.describe("검색칸 — 숫자 막기 (작업 0463)", () => {
     await expect(el).toHaveValue("도쿄  trip");
   };
 
-  test("통화 검색 · 통화 더보기 검색 · 홈 검색 · 여행지 시트", async ({ page }) => {
+  test("통화 검색 · 통화 더보기 검색 · 홈 검색 · 여행지 시트 @wide", async ({ page }) => {
     const currency = page.getByTestId("currency-search").getByRole("combobox");
     await open(page, "/currencies", currency);
     await check(currency);

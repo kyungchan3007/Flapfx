@@ -39,7 +39,7 @@ const gtagScripts = (page: Page) => page.locator('script[src*="googletagmanager.
 
 test.describe("GA4 태그 — 운영 주소에서만 (작업 0322)", () => {
   for (const host of ["flapfx.com", "www.flapfx.com"]) {
-    test(`요구 1: ${host} 에서는 gtag.js(id=${ID})를 불러오고 page_view 를 보냄`, async ({ page }) => {
+    test(`요구 1: ${host} 에서는 gtag.js(id=${ID})를 불러오고 page_view 를 보냄 @wide`, async ({ page }) => {
       const seen = await openAs(page, host);
       const js = seen.filter((u) => u.includes("googletagmanager.com/gtag/js"));
       expect(js.length, "gtag.js 요청").toBeGreaterThanOrEqual(1);
@@ -51,7 +51,7 @@ test.describe("GA4 태그 — 운영 주소에서만 (작업 0322)", () => {
   }
 
   for (const host of ["admin.flapfx.com", "agents-auto-web.workers.dev", "preview-0322.hav.workers.dev"]) {
-    test(`요구 2: ${host} 에서는 구글 쪽 요청 0개 · gtag 스크립트 없음 · dataLayer 없음`, async ({ page }) => {
+    test(`요구 2: ${host} 에서는 구글 쪽 요청 0개 · gtag 스크립트 없음 · dataLayer 없음 @wide`, async ({ page }) => {
       const seen = await openAs(page, host);
       expect(seen, "구글 요청").toEqual([]);
       expect(await gtagScripts(page), "gtag 스크립트 태그").toBe(0);

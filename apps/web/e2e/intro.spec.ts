@@ -483,7 +483,7 @@ test.describe("인트로가 없는 경우", () => {
     await expect(page.getByTestId("home-hero")).toBeVisible();
   });
 
-  test("홈 HTML(서버 렌더 결과)에는 인트로가 없음 — 검색 · AI 답변 측정이 읽는 내용은 지금과 같음", async ({ request }) => {
+  test("홈 HTML(서버 렌더 결과)에는 인트로가 없음 — 검색 · AI 답변 측정이 읽는 내용은 지금과 같음 @wide", async ({ request }) => {
     const html = await (await request.get("/")).text();
     expect(html).not.toContain('data-testid="intro"');
     expect(html).not.toContain('data-testid="intro-skip"');

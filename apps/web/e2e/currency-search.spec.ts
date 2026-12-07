@@ -27,7 +27,7 @@ async function type(page: Page, text: string, ready: (page: Page) => Locator = (
 const isPhone = () => test.info().project.name === "휴대폰";
 
 test.describe("통화 검색 — 콤보박스", () => {
-  test("/currencies 에 검색창이 있고 닫힌 상태의 속성이 맞음", async ({ page }) => {
+  test("/currencies 에 검색창이 있고 닫힌 상태의 속성이 맞음 @wide", async ({ page }) => {
     await page.goto("/currencies");
     await expect(box(page)).toBeVisible();
     const c = input(page);
@@ -40,13 +40,13 @@ test.describe("통화 검색 — 콤보박스", () => {
     await expect(c).toHaveAccessibleName(/\S/);
   });
 
-  test("통화 상세(/currencies/USD)에서도 같은 검색창이 보임", async ({ page }) => {
+  test("통화 상세(/currencies/USD)에서도 같은 검색창이 보임 @wide", async ({ page }) => {
     await page.goto("/currencies/USD");
     await expect(box(page)).toBeVisible();
     await expect(input(page)).toBeVisible();
   });
 
-  test("화살표 아래 + 엔터 → /currencies/JPY · 활성 줄은 aria-activedescendant · aria-selected", async ({ page }) => {
+  test("화살표 아래 + 엔터 → /currencies/JPY · 활성 줄은 aria-activedescendant · aria-selected @wide", async ({ page }) => {
     await page.goto("/currencies");
     await type(page, "도쿄");
     const c = input(page);
@@ -61,7 +61,7 @@ test.describe("통화 검색 — 콤보박스", () => {
     await page.waitForURL(/\/currencies\/JPY\/?$/);
   });
 
-  test("화살표 위 · 아래로 활성 줄이 바뀜 (여러 제안 — 'u')", async ({ page }) => {
+  test("화살표 위 · 아래로 활성 줄이 바뀜 (여러 제안 — 'u') @wide", async ({ page }) => {
     await page.goto("/currencies");
     await type(page, "u");
     const n = await options(page).count();
@@ -102,7 +102,7 @@ test.describe("통화 검색 — 콤보박스", () => {
     expect(b!.x + b!.width).toBeLessThanOrEqual(width + 1);
   });
 
-  test("Esc 로 제안이 닫힘 · 지우면 닫힘", async ({ page }) => {
+  test("Esc 로 제안이 닫힘 · 지우면 닫힘 @wide", async ({ page }) => {
     await page.goto("/currencies");
     await type(page, "도쿄");
     const c = input(page);
@@ -120,7 +120,7 @@ test.describe("통화 검색 — 콤보박스", () => {
     await expect(options(page)).toHaveCount(0);
   });
 
-  test("'zzzz' → '찾는 통화가 없습니다' + 고를 수 있는 통화 수(목록 링크 수와 같음) · 제안 줄은 없음", async ({ page }) => {
+  test("'zzzz' → '찾는 통화가 없습니다' + 고를 수 있는 통화 수(목록 링크 수와 같음) · 제안 줄은 없음 @wide", async ({ page }) => {
     await page.goto("/currencies");
     const linkCount = await listLinks(page).count();
     expect(linkCount).toBeGreaterThan(0);
@@ -131,7 +131,7 @@ test.describe("통화 검색 — 콤보박스", () => {
     expect(new URL(page.url()).pathname).toBe("/currencies");
   });
 
-  test("결과 없음에서 엔터를 눌러도 이동하지 않음", async ({ page }) => {
+  test("결과 없음에서 엔터를 눌러도 이동하지 않음 @wide", async ({ page }) => {
     await page.goto("/currencies");
     await type(page, "zzzz", (p) => box(p).getByText("찾는 통화가 없습니다"));
     await input(page).press("Enter");
@@ -139,7 +139,7 @@ test.describe("통화 검색 — 콤보박스", () => {
     expect(new URL(page.url()).pathname).toBe("/currencies");
   });
 
-  test("상세 화면에서 검색해 다른 통화로 이동", async ({ page }) => {
+  test("상세 화면에서 검색해 다른 통화로 이동 @wide", async ({ page }) => {
     await page.goto("/currencies/USD");
     await type(page, "도쿄");
     await input(page).press("ArrowDown");
@@ -148,7 +148,7 @@ test.describe("통화 검색 — 콤보박스", () => {
   });
 });
 
-test("인트로는 꺼져 있음 — storageState 의 flapfx:intro-off=1 (e2e 기본)", async ({ page }) => {
+test("인트로는 꺼져 있음 — storageState 의 flapfx:intro-off=1 (e2e 기본) @wide", async ({ page }) => {
   await page.goto("/currencies");
   expect(await page.evaluate(() => localStorage.getItem("flapfx:intro-off"))).toBe("1");
   await expect(page.getByTestId("intro")).toHaveCount(0);

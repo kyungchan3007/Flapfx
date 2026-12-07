@@ -19,7 +19,7 @@ const isPhone = () => test.info().project.name === "휴대폰";
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 
 test.describe("통화 /currencies/USD (SR-CUR-01)", () => {
-  test("목록 · 상세 · 환산기 · 물가 링크", async ({ page }) => {
+  test("목록 · 상세 · 환산기 · 물가 링크 @wide", async ({ page }) => {
     await page.goto("/currencies/USD");
     await expect(tid(page, "currency-list"), "통화 상세에는 둘러보기 표가 없음(작업 0365)").toHaveCount(0);
     await expect(tid(page, "currency-more")).toBeVisible();
@@ -78,7 +78,7 @@ test.describe("통화 /currencies/USD (SR-CUR-01)", () => {
 });
 
 test.describe("여행 타이밍 /flights (SR-TRV-01)", () => {
-  test("큰 문장 · 지수가 없으면 '준비 중' · 그래프 · 비행기 · 카드 없음 / 있으면 모두 보임", async ({ page }) => {
+  test("큰 문장 · 지수가 없으면 '준비 중' · 그래프 · 비행기 · 카드 없음 / 있으면 모두 보임 @wide", async ({ page }) => {
     await page.goto("/flights");
     const title = page.getByRole("heading", { level: 1 });
     await expect(title).toBeVisible();
@@ -113,7 +113,7 @@ test.describe("여행 물가 — 통화로 거르기 (작업 0193)", () => {
     await expect(bandsOf(page).getByRole("button", { name: "나라 접기" })).toBeVisible();
   };
 
-  test("상세 → 링크 → 그 통화 나라만 · 안내 · 전체 보기", async ({ page }) => {
+  test("상세 → 링크 → 그 통화 나라만 · 안내 · 전체 보기 @wide", async ({ page }) => {
     await page.goto("/currencies/JPY");
     const toPrices = tid(page, "currency-detail").getByRole("link", { name: /이 통화 쓰는 나라 물가 보기/ });
     await hydrated(toPrices); // 이어받기 전에 누르면 눌림이 무시되어 주소가 안 바뀜 (CI: /currencies/JPY 에 머묾 · 작업 0242)
@@ -133,7 +133,7 @@ test.describe("여행 물가 — 통화로 거르기 (작업 0193)", () => {
     await expect(bandsOf(page)).toContainText("일본");
   });
 
-  test("유로 — 유로 나라가 여럿 보이고 일본은 안 보임 · 자료 없는 나라는 '물가 자료 없음'", async ({ page }) => {
+  test("유로 — 유로 나라가 여럿 보이고 일본은 안 보임 · 자료 없는 나라는 '물가 자료 없음' @wide", async ({ page }) => {
     await page.goto("/prices/currency/EUR");
     await expect(filtered(page)).toContainText(/유로를 쓰는 나라 \d+곳/);
     await expect(bandsOf(page)).toContainText("프랑스");
@@ -145,7 +145,7 @@ test.describe("여행 물가 — 통화로 거르기 (작업 0193)", () => {
     await expect(page.getByText("핀란드", { exact: true }).filter({ visible: true }).first()).toBeVisible();
   });
 
-  test("주소에 통화가 없으면 안내 없이 전체", async ({ page }) => {
+  test("주소에 통화가 없으면 안내 없이 전체 @wide", async ({ page }) => {
     await page.goto("/prices");
     await expect(filtered(page)).toHaveCount(0);
     await openAll(page);
@@ -185,7 +185,7 @@ test.describe("직구 계산 — 예시 값 · 고정 크기 (작업 0200)", () 
     return { inputH: Math.round(a.height), resultH: Math.round(b.height), importGap: Math.round(c.y - a.y) };
   };
 
-  test("처음 — 달러 · 180 · 미국 목록통관 결과가 보이고 '예시' 표시 · 고치면 표시만 사라짐", async ({ page }) => {
+  test("처음 — 달러 · 180 · 미국 목록통관 결과가 보이고 '예시' 표시 · 고치면 표시만 사라짐 @wide", async ({ page }) => {
     await page.goto("/calc");
     await expect(input(page).getByLabel(/통화/)).toHaveValue("USD");
     await expect(input(page).getByLabel(/물건 값/)).toHaveValue("180");
@@ -216,14 +216,14 @@ test.describe("직구 계산 — 예시 값 · 고정 크기 (작업 0200)", () 
     expect(near(await sizes(page))).toBe(true);
   });
 
-  test("다른 통화로 들어오면(?currency=JPY) 예시 없이 빈 칸", async ({ page }) => {
+  test("다른 통화로 들어오면(?currency=JPY) 예시 없이 빈 칸 @wide", async ({ page }) => {
     await page.goto("/calc?currency=JPY");
     await expect(input(page).getByLabel(/통화/)).toHaveValue("JPY");
     await expect(input(page).getByLabel(/물건 값/)).toHaveValue("");
     await expect(tid(page, "calc-example")).toHaveCount(0);
   });
 
-  test("수입물가와 환율 — 큰 숫자 두 개 · 선 끝 금액", async ({ page }) => {
+  test("수입물가와 환율 — 큰 숫자 두 개 · 선 끝 금액 @wide", async ({ page }) => {
     await page.goto("/calc");
     const sec = tid(page, "import-price-section");
     await expect(sec.locator('[data-testid="import-kpi"]')).toHaveCount(2);
@@ -233,7 +233,7 @@ test.describe("직구 계산 — 예시 값 · 고정 크기 (작업 0200)", () 
 });
 
 test.describe("소개 /about (SR-ABT-01)", () => {
-  test("기준 카드 8개 · 큰 제목 (작업 0267 · 0466 · 0496)", async ({ page }) => {
+  test("기준 카드 8개 · 큰 제목 (작업 0267 · 0466 · 0496) @wide", async ({ page }) => {
     await page.goto("/about");
     await expect(page.getByRole("heading", { level: 1 })).toContainText("어떤 자료를, 어떤 기준으로 보여 주나요");
     await expect(tid(page, "criteria-card")).toHaveCount(8);

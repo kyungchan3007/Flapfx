@@ -20,14 +20,14 @@ async function keptAfterHydration(page: Page, path: string): Promise<Record<stri
 }
 
 test.describe("여행 물가 통화별 정적 페이지 (작업 0481)", () => {
-  test("/prices — 준비 전 노선 · 세 칸 목록이 준비 뒤에도 같은 요소(브라우저에서 다시 그리지 않음)", async ({ page }) => {
+  test("/prices — 준비 전 노선 · 세 칸 목록이 준비 뒤에도 같은 요소(브라우저에서 다시 그리지 않음) @wide", async ({ page }) => {
     await page.goto("/prices");
     test.skip((await tid(page, "price-bands").count()) === 0, "물가 자료 없음");
     for (const [sel, kept] of Object.entries(await keptAfterHydration(page, "/prices"))) expect(kept, `${sel} 가 교체됨`).toBe(true);
     await expect(tid(page, "price-filter")).toHaveCount(0);
   });
 
-  test("자바스크립트를 꺼도 /prices/currency/JPY 는 걸러진 목록 · 안내가 HTML 에 있음", async ({ browser, baseURL }) => {
+  test("자바스크립트를 꺼도 /prices/currency/JPY 는 걸러진 목록 · 안내가 HTML 에 있음 @wide", async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
     const page = await ctx.newPage();
     await page.goto("/prices/currency/JPY");
@@ -39,7 +39,7 @@ test.describe("여행 물가 통화별 정적 페이지 (작업 0481)", () => {
     await ctx.close();
   });
 
-  test("사이트맵의 통화별 물가 주소는 모두 열리고(200) 안내가 있음 · 제목에 통화 코드", async ({ request }) => {
+  test("사이트맵의 통화별 물가 주소는 모두 열리고(200) 안내가 있음 · 제목에 통화 코드 @wide", async ({ request }) => {
     const xml = await (await request.get("/sitemap.xml")).text();
     const paths = [...xml.matchAll(/<loc>[^<]*?(\/prices\/currency\/[A-Z]{3})<\/loc>/g)].map((m) => m[1]);
     expect(paths.length, "사이트맵에 통화별 물가 주소").toBeGreaterThan(0);
@@ -52,7 +52,7 @@ test.describe("여행 물가 통화별 정적 페이지 (작업 0481)", () => {
     }
   });
 
-  test("없는 통화는 404 · 나라 페이지(/prices/JPN)는 그대로", async ({ page }) => {
+  test("없는 통화는 404 · 나라 페이지(/prices/JPN)는 그대로 @wide", async ({ page }) => {
     expect((await page.goto("/prices/currency/ZZZ"))?.status()).toBe(404);
     const country = await page.goto("/prices/JPN");
     expect(country?.status()).toBe(200);

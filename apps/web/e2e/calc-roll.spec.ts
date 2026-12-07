@@ -366,7 +366,7 @@ test.describe("직구 계산 — 숫자 굴러가기 (작업 0227 · 모션 4번
     void isPhone;
   });
 
-  test("콘솔 오류 · 페이지 오류 없음 (여러 번 바꿔도)", async ({ page }) => {
+  test("콘솔 오류 · 페이지 오류 없음 (여러 번 바꿔도) @wide", async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
     page.on("pageerror", (e) => errors.push(String(e)));

@@ -26,7 +26,7 @@ test.describe("접속 기록 표 — 만드는 방식 (작업 0326)", () => {
   };
   const cell = (page: Page, i: number, col: string) => tid(page, "admin-visits").locator('[data-testid="admin-visit-row"]').nth(i).locator(`[data-col="${col}"]`);
 
-  test("줄마다 이름 · 처음 · 마지막(한국 시간 YYYY-MM-DD HH:mm) · 응답 순서", async ({ page }) => {
+  test("줄마다 이름 · 처음 · 마지막(한국 시간 YYYY-MM-DD HH:mm) · 응답 순서 @wide", async ({ page }) => {
     await open(page, REPORT);
     const rows = tid(page, "admin-visits").locator('[data-testid="admin-visit-row"]');
     await expect(rows).toHaveCount(2);
@@ -37,7 +37,7 @@ test.describe("접속 기록 표 — 만드는 방식 (작업 0326)", () => {
     await expect(cell(page, 1, "firstAt")).toHaveText("2026-11-21 00:30"); // 15:30Z = 다음 날 00:30 한국
   });
 
-  test("설명 문장은 사실 그대로 — 새 기록을 남기지 않고 지난 기록만 보임(작업 0403 추가 지시)", async ({ page }) => {
+  test("설명 문장은 사실 그대로 — 새 기록을 남기지 않고 지난 기록만 보임(작업 0403 추가 지시) @wide", async ({ page }) => {
     await open(page, REPORT);
     await expect(tid(page, "admin-visits")).toContainText("2026-11-28 부터 어드민 접속 기록을 남기지 않습니다. 아래는 그 전에 남은 기록입니다.");
     await expect(tid(page, "admin-visits")).not.toContainText("지원 링크로 들어온 이름별로");
@@ -45,7 +45,7 @@ test.describe("접속 기록 표 — 만드는 방식 (작업 0326)", () => {
     await expect(tid(page, "admin-visit-row")).toHaveCount(2); // 지난 기록은 그대로 보임
   });
 
-  test("IP · 기기 · 경로 칸이 없음 — 이름과 시각만", async ({ page }) => {
+  test("IP · 기기 · 경로 칸이 없음 — 이름과 시각만 @wide", async ({ page }) => {
     await open(page, REPORT);
     await expect(cell(page, 0, "name")).toBeVisible();
     const cols = await tid(page, "admin-visits").locator('[data-testid="admin-visit-row"]').first().locator("[data-col]").evaluateAll((els) => els.map((e) => e.getAttribute("data-col")));
@@ -67,7 +67,7 @@ test.describe("접속 기록 표 — 만드는 방식 (작업 0326)", () => {
     await expect(tid(page, "admin-visit-row")).toHaveCount(0);
   });
 
-  test("리뷰어 토큰 · 세션을 못 받으면 표가 없음 · /bff/admin-visits 를 부르지 않음 (작업 0339)", async ({ page }) => {
+  test("리뷰어 토큰 · 세션을 못 받으면 표가 없음 · /bff/admin-visits 를 부르지 않음 (작업 0339) @wide", async ({ page }) => {
     let called = 0;
     await page.route("**/bff/admin-visits*", (route) => {
       called++;
@@ -84,7 +84,7 @@ test.describe("접속 기록 표 — 만드는 방식 (작업 0326)", () => {
     expect(called).toBe(0);
   });
 
-  test("다른 어드민 화면(/log · /geo)에는 접속 기록 표가 없음 · /bff/admin-visits 를 부르지 않음", async ({ page }) => {
+  test("다른 어드민 화면(/log · /geo)에는 접속 기록 표가 없음 · /bff/admin-visits 를 부르지 않음 @wide", async ({ page }) => {
     let called = 0;
     await page.route("**/bff/admin-visits*", (route) => {
       called++;

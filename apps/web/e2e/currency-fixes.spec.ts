@@ -36,7 +36,7 @@ const answerOf = (h: string): string | null => {
 test.describe("한 줄 답 문장 (작업 0366 · 1)", () => {
   // 작업 0438: 첫 답은 결론 한 줄 + 근거 목록 · 구조화 자료는 짧은 문장
   for (const code of ["USD", "JPY"]) {
-    test(`자주 묻는 질문 첫 답 ${code} — 결론(있으면) + 근거 목록 · 내부 용어 없음 · 구조화 자료는 짧은 문장`, async ({ page }) => {
+    test(`자주 묻는 질문 첫 답 ${code} — 결론(있으면) + 근거 목록 · 내부 용어 없음 · 구조화 자료는 짧은 문장 @wide`, async ({ page }) => {
       await page.goto(`/currencies/${code}`);
       const first = tid(page, "faq-item").first();
       await expect(first.getByRole("list")).toHaveCount(1);
@@ -56,7 +56,7 @@ test.describe("한 줄 답 문장 (작업 0366 · 1)", () => {
     });
   }
 
-  test("나라 페이지의 자주 묻는 질문은 그대로 — 답은 한 문단 · 목록 없음", async ({ page }) => {
+  test("나라 페이지의 자주 묻는 질문은 그대로 — 답은 한 문단 · 목록 없음 @wide", async ({ page }) => {
     await page.goto("/prices/JPN");
     const items = tid(page, "faq-item");
     expect(await items.count()).toBeGreaterThan(0);
@@ -134,7 +134,7 @@ test.describe("버튼 국기는 마지막으로 고른 통화 하나 (작업 036
     await page.emulateMedia({ reducedMotion: "reduce" });
   });
 
-  test("사이드바에서 두 번 · 세 번 골라도 국기는 마지막 통화 하나 · 아래 줄은 '고른 통화 · 그 통화'", async ({ page }) => {
+  test("사이드바에서 두 번 · 세 번 골라도 국기는 마지막 통화 하나 · 아래 줄은 '고른 통화 · 그 통화' @wide", async ({ page }) => {
     await page.goto("/currencies/USD");
     await quiet(page);
     expect(await flags(page), "처음 들어오면 기본 네 개").toHaveLength(4);
@@ -151,7 +151,7 @@ test.describe("버튼 국기는 마지막으로 고른 통화 하나 (작업 036
   });
 
   // 작업 0496: 휴대폰은 칩 줄에 세 개(USD · JPY · EUR)만 보이고 네 번째(THB)는 "더보기"로 가므로(develop 도 같음) 두 폭 모두 보이는 JPY 칩으로 확인
-  test("칩으로 바꿔도 같은 규칙 — 국기 하나 · 아래 줄 · 이어서 사이드바 · 다시 칩이어도 마지막 하나", async ({ page }) => {
+  test("칩으로 바꿔도 같은 규칙 — 국기 하나 · 아래 줄 · 이어서 사이드바 · 다시 칩이어도 마지막 하나 @wide", async ({ page }) => {
     await page.goto("/currencies/USD");
     await quiet(page);
     await tid(page, "chip").and(page.locator('[data-code="JPY"]')).click();
@@ -174,7 +174,7 @@ test.describe("버튼 국기는 마지막으로 고른 통화 하나 (작업 036
     expect(await flags(page), `다시 칩으로 ${code}`).toEqual([code]);
   });
 
-  test("검색으로 바꿔도 같은 규칙 — '도쿄' → JPY 하나 · 이어서 '방콕' → THB 하나", async ({ page }) => {
+  test("검색으로 바꿔도 같은 규칙 — '도쿄' → JPY 하나 · 이어서 '방콕' → THB 하나 @wide", async ({ page }) => {
     await page.goto("/currencies/USD");
     await quiet(page);
     const input = page.getByTestId("currency-search").getByRole("combobox");
@@ -191,7 +191,7 @@ test.describe("버튼 국기는 마지막으로 고른 통화 하나 (작업 036
     }
   });
 
-  test("새로 고치면 기본 네 개로 돌아감(고른 값은 그 페이지 흐름 안에서만 기억)", async ({ page }) => {
+  test("새로 고치면 기본 네 개로 돌아감(고른 값은 그 페이지 흐름 안에서만 기억) @wide", async ({ page }) => {
     await page.goto("/currencies/USD");
     await quiet(page);
     const first = await flags(page);

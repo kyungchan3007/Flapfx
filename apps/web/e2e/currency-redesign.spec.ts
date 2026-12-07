@@ -52,7 +52,7 @@ test.describe("새 통화 상세 — 위쪽 · 머리 (작업 0219)", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText("JPY");
   });
 
-  test("검색 — combobox · 후보 listbox · 키보드로 골라 이동", async ({ page }) => {
+  test("검색 — combobox · 후보 listbox · 키보드로 골라 이동 @wide", async ({ page }) => {
     await page.goto("/currencies/USD");
     const input = tid(page, "currency-search").getByRole("combobox", { name: "통화 검색" });
     await input.fill("엔");
@@ -64,7 +64,7 @@ test.describe("새 통화 상세 — 위쪽 · 머리 (작업 0219)", () => {
     await expect(page).toHaveURL(/\/currencies\/JPY\/?$/);
   });
 
-  test("머리 — 국기 + 이름 라벨 · '○○(코드) 환율' · 큰 환율(카운트업) · 상태 점 + 글 · 기준 글", async ({ page }) => {
+  test("머리 — 국기 + 이름 라벨 · '○○(코드) 환율' · 큰 환율(카운트업) · 상태 점 + 글 · 기준 글 @wide", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/currencies/USD");
     const h1 = page.getByRole("heading", { level: 1 });
@@ -171,7 +171,7 @@ test.describe("새 통화 상세 — 계산 결과 글자판 (작업 0219 사용
   const seen = (page: Page) => page.evaluate(() => (window as unknown as { __seen: string[] }).__seen);
   const moved = (page: Page) => page.evaluate(() => (window as unknown as { __mv: number }).__mv);
 
-  test("움직임 줄이기 — 처음부터 최종 값 · 금액을 바꿔도 바로 새 값", async ({ page }) => {
+  test("움직임 줄이기 — 처음부터 최종 값 · 금액을 바꿔도 바로 새 값 @wide", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/currencies/USD");
     const board = tid(page, "converter-board").getByTestId("flap-board");
@@ -197,7 +197,7 @@ test.describe("새 통화 상세 — 계산 결과 글자판 (작업 0219 사용
     expect(await moved(page), "굴러간 칸 프레임").toBe(0);
   });
 
-  test("금액을 바꾸면 굴러서 새 값 — 굴러가는 칸이 있고(data-moving) 중간 글을 거침 · 끝 값 = 계산 값 · 같은 입력 → 같은 값", async ({ page }) => {
+  test("금액을 바꾸면 굴러서 새 값 — 굴러가는 칸이 있고(data-moving) 중간 글을 거침 · 끝 값 = 계산 값 · 같은 입력 → 같은 값 @wide", async ({ page }) => {
     await page.goto("/currencies/USD");
     await tid(page, "converter-board").scrollIntoViewIfNeeded(); // 화면에 들어와야 움직임 (휴대폰은 판이 첫 화면 아래)
     await page.evaluate(() => document.querySelector('[data-testid="converter-board"]')?.scrollIntoView({ block: "center" }));
@@ -219,7 +219,7 @@ test.describe("새 통화 상세 — 계산 결과 글자판 (작업 0219 사용
     expect(await shown(page)).toBe((await board.getAttribute("aria-label")) ?? "");
   });
 
-  test("틀린 입력은 '—' · 화면 읽기(aria-label)는 늘 최종 값 한 문장", async ({ page }) => {
+  test("틀린 입력은 '—' · 화면 읽기(aria-label)는 늘 최종 값 한 문장 @wide", async ({ page }) => {
     await page.goto("/currencies/USD");
     const board = tid(page, "converter-board").getByTestId("flap-board");
     await expect(board).toHaveAttribute("role", "img");
@@ -231,7 +231,7 @@ test.describe("새 통화 상세 — 계산 결과 글자판 (작업 0219 사용
     await expect(board).toHaveAttribute("aria-label", /^[\d,]+원$/);
   });
 
-  test("자바스크립트를 꺼도 결과가 보임 (서버 첫 그림 = 최종 값)", async ({ browser, baseURL }) => {
+  test("자바스크립트를 꺼도 결과가 보임 (서버 첫 그림 = 최종 값) @wide", async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
     const page = await ctx.newPage();
     await page.goto("/currencies/USD");
@@ -243,7 +243,7 @@ test.describe("새 통화 상세 — 계산 결과 글자판 (작업 0219 사용
 });
 
 test.describe("새 통화 상세 — 1년 흐름 · 아래 목록 (작업 0219)", () => {
-  test("기간 탭 1개월 · 3개월 · 1년 — 누르면 aria-pressed 가 바뀜 (지금 기능 그대로)", async ({ page }) => {
+  test("기간 탭 1개월 · 3개월 · 1년 — 누르면 aria-pressed 가 바뀜 (지금 기능 그대로) @wide", async ({ page }) => {
     await page.goto("/currencies/USD");
     await page.waitForLoadState("networkidle"); // 하이드레이션이 끝난 뒤 누름 — 주말에는 하이드레이션 뒤에 안내 줄(24px)이 생겨 탭이 밀리고, 하이드레이션 전 누름은 반응이 없음
     const tabs = tid(page, "year-flow").getByRole("group", { name: "기간" });
@@ -253,7 +253,7 @@ test.describe("새 통화 상세 — 1년 흐름 · 아래 목록 (작업 0219)"
     await expect(tabs.getByRole("button", { name: "1년" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("다른 통화 목록 — 맨 아래 표는 없고 사이드바 목록의 링크가 올바른 통화 페이지 (작업 0365)", async ({ page }) => {
+  test("다른 통화 목록 — 맨 아래 표는 없고 사이드바 목록의 링크가 올바른 통화 페이지 (작업 0365) @wide", async ({ page }) => {
     await page.goto("/currencies/USD");
     await expect(tid(page, "currency-list")).toHaveCount(0);
     const jpy = tid(page, "currency-side-list").locator('a[href^="/currencies/JPY"]');

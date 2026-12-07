@@ -294,7 +294,7 @@ test.describe("요금 판 — N월 출발 실제 항공료", () => {
     await plate(page).scrollIntoViewIfNeeded();
   };
 
-  test("제목 · 줄 1~6 · 순위 1부터 · 도시 · 영문 공항 코드 없음", async ({ page }) => {
+  test("제목 · 줄 1~6 · 순위 1부터 · 도시 · 영문 공항 코드 없음 @wide", async ({ page }) => {
     await openPlate(page);
     await expect(tid(page, "fare-rank-title")).toHaveText(/^\d{1,2}월 출발 실제 항공료$/);
     const rows = tid(page, "fare-rank-row");
@@ -325,7 +325,7 @@ test.describe("요금 판 — N월 출발 실제 항공료", () => {
     expect(info.at(-1)!.pct).toBeCloseTo(100, 0);
   });
 
-  test("링크 — 도시 N곳 요금 모두 보기 › → /flights · 이름이 보이는 글과 같음", async ({ page }) => {
+  test("링크 — 도시 N곳 요금 모두 보기 › → /flights · 이름이 보이는 글과 같음 @wide", async ({ page }) => {
     await openPlate(page);
     const link = tid(page, "fare-rank-link");
     await expect(link).toHaveText(/^도시 \d+곳 요금 모두 보기 ›$/);
@@ -347,7 +347,7 @@ test.describe("요금 판 — N월 출발 실제 항공료", () => {
     expect(line!.y).toBeLessThanOrEqual(box.y + 3);
   });
 
-  test("목록 구조 — ol 안 li · 목록 이름 · 칩 점은 장식", async ({ page }) => {
+  test("목록 구조 — ol 안 li · 목록 이름 · 칩 점은 장식 @wide", async ({ page }) => {
     await openPlate(page);
     const list = tid(page, "fare-rank-list");
     expect(await list.evaluate((e) => e.tagName)).toBe("OL");

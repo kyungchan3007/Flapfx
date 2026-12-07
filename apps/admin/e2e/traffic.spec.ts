@@ -76,7 +76,7 @@ test.describe("어드민 유입 화면 — GA4 (작업 0324)", () => {
     await expect(page).toHaveURL(/\/traffic\/?$/);
   });
 
-  test("날짜별 표 — 응답 순서(최근 날부터) · 날짜 · 사용자 · 세션 · 페이지뷰(쉼표) · 받은 0 은 0", async ({ page }) => {
+  test("날짜별 표 — 응답 순서(최근 날부터) · 날짜 · 사용자 · 세션 · 페이지뷰(쉼표) · 받은 0 은 0 @wide", async ({ page }) => {
     await open(page, REPORT);
     const rows = tid(page, "traffic-daily").locator('[data-testid="traffic-daily-row"]');
     await expect(rows).toHaveCount(2);
@@ -88,7 +88,7 @@ test.describe("어드민 유입 화면 — GA4 (작업 0324)", () => {
     for (const col of ["users", "sessions", "pageViews"]) expect(await text(page, "traffic-daily", "traffic-daily-row", 1, col), `0 인 날 ${col}`).toBe("0");
   });
 
-  test("유입 경로 표 — utm 값이 받은 그대로(instagram / social / daily-20261123 · facebook / paid_social) · 세션 · 사용자(쉼표)", async ({ page }) => {
+  test("유입 경로 표 — utm 값이 받은 그대로(instagram / social / daily-20261123 · facebook / paid_social) · 세션 · 사용자(쉼표) @wide", async ({ page }) => {
     await open(page, REPORT);
     const rows = tid(page, "traffic-sources").locator('[data-testid="traffic-source-row"]');
     await expect(rows).toHaveCount(4);
@@ -101,7 +101,7 @@ test.describe("어드민 유입 화면 — GA4 (작업 0324)", () => {
     expect(await text(page, "traffic-sources", "traffic-source-row", 1, "campaign")).toBe("profile");
   });
 
-  test("GA4 자리 글((direct) · (none) · (not set))은 그대로 · 빈 캠페인은 빈 칸 — 지어낸 글 · 대시 없음", async ({ page }) => {
+  test("GA4 자리 글((direct) · (none) · (not set))은 그대로 · 빈 캠페인은 빈 칸 — 지어낸 글 · 대시 없음 @wide", async ({ page }) => {
     await open(page, REPORT);
     expect(await text(page, "traffic-sources", "traffic-source-row", 2, "source")).toBe("(direct)");
     expect(await text(page, "traffic-sources", "traffic-source-row", 2, "medium")).toBe("(none)");
@@ -110,7 +110,7 @@ test.describe("어드민 유입 화면 — GA4 (작업 0324)", () => {
     expect(await text(page, "traffic-sources", "traffic-source-row", 3, "campaign"), "빈 캠페인").toBe("");
   });
 
-  test("많이 본 페이지 표 — 경로 · 페이지뷰(쉼표) · 응답 순서", async ({ page }) => {
+  test("많이 본 페이지 표 — 경로 · 페이지뷰(쉼표) · 응답 순서 @wide", async ({ page }) => {
     await open(page, REPORT);
     const rows = tid(page, "traffic-pages").locator('[data-testid="traffic-page-row"]');
     await expect(rows).toHaveCount(3);
@@ -120,7 +120,7 @@ test.describe("어드민 유입 화면 — GA4 (작업 0324)", () => {
     expect(await text(page, "traffic-pages", "traffic-page-row", 2, "views")).toBe("50");
   });
 
-  test("빈 응답 — 빈 목록 글만 · 표에 지어낸 숫자 없음", async ({ page }) => {
+  test("빈 응답 — 빈 목록 글만 · 표에 지어낸 숫자 없음 @wide", async ({ page }) => {
     await open(page, { daily: [], sources: [], pages: [] });
     await expect(tid(page, "traffic-empty")).toContainText("아직 받은 유입 값이 없습니다");
     for (const row of ["traffic-daily-row", "traffic-source-row", "traffic-page-row"]) await expect(tid(page, row)).toHaveCount(0);
@@ -136,7 +136,7 @@ test.describe("어드민 유입 화면 — GA4 (작업 0324)", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 
-  test("알 수 없는 모양의 응답(오류 본문 · 빈 객체)도 깨지지 않음 · 숫자를 지어내지 않음", async ({ page }) => {
+  test("알 수 없는 모양의 응답(오류 본문 · 빈 객체)도 깨지지 않음 · 숫자를 지어내지 않음 @wide", async ({ page }) => {
     await open(page, { unexpected: true });
     await expect(page.getByRole("navigation", { name: "어드민 메뉴" }).filter({ visible: true }).getByRole("link", { name: /^유입/ })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
@@ -173,7 +173,7 @@ test.describe("어드민 유입 화면 — 사람 판별 · 인스타 유입 (�
     }
   });
 
-  test("첫 수집 전(human 없음)에는 참여 칸이 모두 빈 칸 · 나머지 표는 그대로 · 인스타 표도 없음", async ({ page }) => {
+  test("첫 수집 전(human 없음)에는 참여 칸이 모두 빈 칸 · 나머지 표는 그대로 · 인스타 표도 없음 @wide", async ({ page }) => {
     await open(page, REPORT);
     for (const col of ["engagedSessions", "engagedRate", "secondsPerUser"]) {
       await expect(cell(page, "traffic-daily", "traffic-daily-row", 0, col)).toHaveCount(1);

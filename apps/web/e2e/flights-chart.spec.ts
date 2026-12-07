@@ -125,7 +125,7 @@ test.describe("/flights 그래프 — 풍성한 2D (작업 0218 · 시안 F)", (
     expect(firstDone(fr, "area") ?? 0, "면이 선보다 먼저 완성").toBeGreaterThanOrEqual(doneLine as number);
   });
 
-  test("끝 말풍선 숫자는 0 에서 시작하지 않고 카운트업 — 도중 값은 최종 값과 다르고 끝나면 같음", async ({ page }) => {
+  test("끝 말풍선 숫자는 0 에서 시작하지 않고 카운트업 — 도중 값은 최종 값과 다르고 끝나면 같음 @wide", async ({ page }) => {
     await page.goto("/flights");
     test.skip(!(await ready(page)), "자료 없음");
     const chart = chartOf(page);
@@ -170,7 +170,7 @@ test.describe("/flights 그래프 — 풍성한 2D (작업 0218 · 시안 F)", (
     await expect(chart).toHaveAttribute("data-state", "done");
   });
 
-  test("움직임 줄이기 — 처음부터 최종 모양 (done · 모든 부분 1 · 숫자 최종 값)", async ({ page }) => {
+  test("움직임 줄이기 — 처음부터 최종 모양 (done · 모든 부분 1 · 숫자 최종 값) @wide", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/flights");
     test.skip(!(await ready(page)), "자료 없음");
@@ -185,7 +185,7 @@ test.describe("/flights 그래프 — 풍성한 2D (작업 0218 · 시안 F)", (
     expect((await val.textContent())?.trim()).toBe((await val.getAttribute("data-final"))?.trim());
   });
 
-  test("자바스크립트를 꺼도 최종 모양이 보임(서버가 그린 SVG · data-reveal 1 · 끝 값 글)", async ({ browser, baseURL }) => {
+  test("자바스크립트를 꺼도 최종 모양이 보임(서버가 그린 SVG · data-reveal 1 · 끝 값 글) @wide", async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
     const page = await ctx.newPage();
     await page.goto("/flights");

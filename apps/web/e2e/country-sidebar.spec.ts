@@ -60,7 +60,7 @@ async function expandAll(page: Page) {
 const hrefs = async (page: Page) => (await links(page).evaluateAll((as) => as.map((a) => a.getAttribute("href")))).map(codeOf);
 
 test.describe("HTML 은 지금처럼 링크 (작업 0361)", () => {
-  test("정적 HTML: 목록의 나라 이름은 /prices/XXX 링크 · 사이드바는 처음엔 없음 · 링크마다 코드가 다름", async ({ page }) => {
+  test("정적 HTML: 목록의 나라 이름은 /prices/XXX 링크 · 사이드바는 처음엔 없음 · 링크마다 코드가 다름 @wide", async ({ page }) => {
     const html = await (await page.request.get("/prices")).text();
     const tags = [...html.matchAll(/<a[^>]*data-testid="price-band-link"[^>]*>/g)].map((m) => m[0]);
     expect(tags.length).toBeGreaterThanOrEqual(3);
@@ -69,7 +69,7 @@ test.describe("HTML 은 지금처럼 링크 (작업 0361)", () => {
     expect(new Set(tags.map((t) => /href="([^"]+)"/.exec(t)?.[1])).size, "나라마다 다른 주소").toBe(tags.length);
   });
 
-  test("자바스크립트를 꺼도 링크를 누르면 나라 페이지로 감", async ({ browser, baseURL }) => {
+  test("자바스크립트를 꺼도 링크를 누르면 나라 페이지로 감 @wide", async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
     const page = await ctx.newPage();
     await forceDefaultHero(page);

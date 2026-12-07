@@ -27,7 +27,7 @@ const noteLoc = (page: Page) => tid(page, "calc-tag-top").getByText(NOTE);
 
 for (const width of [1280, 390]) {
   test.describe(`직구 합계 안내 (작업 0296 · ${width})`, () => {
-    test("① 합계를 못 구할 때(한도 넘음 · 관세율 없음)만 안내 줄 — 합계 있음 · 한도 안 · 빈 값에는 없음 · 큰 숫자는 물건 값", async ({ page }) => {
+    test("① 합계를 못 구할 때(한도 넘음 · 관세율 없음)만 안내 줄 — 합계 있음 · 한도 안 · 빈 값에는 없음 · 큰 숫자는 물건 값 @wide", async ({ page }) => {
       await open(page, width);
       await set(page, "400", "");
       await expect(noteLoc(page), "합계를 못 구함").toBeVisible();

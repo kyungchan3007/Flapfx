@@ -120,7 +120,7 @@ test.describe("더보기 판", () => {
     });
   }
 
-  test("묶음 이름 '다른 도시' · '동남아' — 받은 새 도시는 모두 동남아 · 받지 않은 도시는 어디에도 없음", async ({ page }) => {
+  test("묶음 이름 '다른 도시' · '동남아' — 받은 새 도시는 모두 동남아 · 받지 않은 도시는 어디에도 없음 @wide", async ({ page }) => {
     await open(page, 390);
     test.skip(!(await hasSea(page)) && !(await more(page).isVisible()), "판에 넣을 도시가 없는 빌드");
     await openPane(page);

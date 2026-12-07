@@ -46,7 +46,7 @@ test.describe("칸 이름 · 안내 문장 (작업 0350)", () => {
     expect(box!.y + box!.height, "보내는 곳 위").toBeLessThanOrEqual(route!.y + 1);
   });
 
-  test("국제 배송비 칸 · 관세율 칸은 그대로", async ({ page }) => {
+  test("국제 배송비 칸 · 관세율 칸은 그대로 @wide", async ({ page }) => {
     await page.goto("/calc");
     await expect(page.getByLabel("국제 배송비")).toBeVisible();
     await expect(page.getByLabel("관세율 (%)")).toBeVisible();
@@ -69,7 +69,7 @@ test.describe("물건 더하기 · 지우기 · 합계 문장 (작업 0350 · �
     expect(await tid(page, "calc-result").locator('[data-testid="combined-sentence"]').count()).toBe(1);
   });
 
-  test("지우면 문장이 사라지고 합계가 원래대로", async ({ page }) => {
+  test("지우면 문장이 사라지고 합계가 원래대로 @wide", async ({ page }) => {
     await page.goto("/calc");
     const n0 = await rows(page).count();
     await addItem(page, "60");
@@ -80,7 +80,7 @@ test.describe("물건 더하기 · 지우기 · 합계 문장 (작업 0350 · �
     await expect(tid(page, "calc-limit-bar")).toHaveAttribute("data-ratio", "0.9");
   });
 
-  test("물건 셋 · 다섯 — 문장의 개수 말 · 더하기는 다섯 개까지(더한 물건 4개) 뒤에는 더 못 더함", async ({ page }) => {
+  test("물건 셋 · 다섯 — 문장의 개수 말 · 더하기는 다섯 개까지(더한 물건 4개) 뒤에는 더 못 더함 @wide", async ({ page }) => {
     await page.goto("/calc");
     await page.locator("#price").fill("50");
     for (const v of ["50", "50", "50"]) await addItem(page, v); // 합계 200 = 한도 안

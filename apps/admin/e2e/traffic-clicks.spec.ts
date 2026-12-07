@@ -36,7 +36,7 @@ const rows = (page: Page) => tid(page, "traffic-clicks").locator('[data-testid="
 const col = async (page: Page, n: number, c: string) => ((await rows(page).nth(n).locator(`[data-col="${c}"]`).innerText()) ?? "").replace(/\s+/g, " ").trim();
 
 test.describe("어드민 유입 — 버튼 클릭 (작업 0359)", () => {
-  test("자료 있음 — 제목 · 보내기 시작한 날 · 열두 줄 · 많이 눌린 순 · 이름 · 페이지 · 쉼표 숫자 · 하루 평균", async ({ page }) => {
+  test("자료 있음 — 제목 · 보내기 시작한 날 · 열두 줄 · 많이 눌린 순 · 이름 · 페이지 · 쉼표 숫자 · 하루 평균 @wide", async ({ page }) => {
     await open(page, { clicks: CLICKS });
     await expect(tid(page, "traffic-clicks").getByRole("heading", { name: "버튼 클릭" })).toBeVisible();
     await expect(tid(page, "traffic-clicks")).toContainText("최근 28일");
@@ -53,14 +53,14 @@ test.describe("어드민 유입 — 버튼 클릭 (작업 0359)", () => {
     expect(await col(page, 2, "perDay")).toBe("1.0");
   });
 
-  test("'누른 사람' 칸 머리에 '일별 합'을 밝힘(여러 날 누른 같은 사람이 겹쳐 셈)", async ({ page }) => {
+  test("'누른 사람' 칸 머리에 '일별 합'을 밝힘(여러 날 누른 같은 사람이 겹쳐 셈) @wide", async ({ page }) => {
     await open(page, { clicks: CLICKS });
     const head = tid(page, "traffic-clicks").getByRole("columnheader", { name: /누른 사람/ });
     await expect(head).toHaveCount(1);
     await expect(head).toContainText("일별 합");
   });
 
-  test("보고에 없는 버튼은 0 · 0 · 0.0 (시작 날 이후라 0 번 눌린 것)", async ({ page }) => {
+  test("보고에 없는 버튼은 0 · 0 · 0.0 (시작 날 이후라 0 번 눌린 것) @wide", async ({ page }) => {
     await open(page, { clicks: CLICKS });
     const last = rows(page).nth(11);
     expect(((await last.locator('[data-col="count"]').innerText()) ?? "").trim()).toBe("0");
@@ -68,19 +68,19 @@ test.describe("어드민 유입 — 버튼 클릭 (작업 0359)", () => {
     expect(((await last.locator('[data-col="perDay"]').innerText()) ?? "").trim()).toBe("0.0");
   });
 
-  test("보내기 시작한 날이 기간 끝보다 뒤면 숫자 세 칸이 모두 '기록 전' (0 으로 보이지 않음)", async ({ page }) => {
+  test("보내기 시작한 날이 기간 끝보다 뒤면 숫자 세 칸이 모두 '기록 전' (0 으로 보이지 않음) @wide", async ({ page }) => {
     await open(page, { clicks: { ...CLICKS, events: [], since: "2026-12-05" } });
     await expect(tid(page, "traffic-clicks-since")).toHaveText("이벤트를 보내기 시작한 날: 2026-12-05");
     await expect(rows(page)).toHaveCount(12);
     for (let i = 0; i < 12; i++) for (const c of ["count", "users", "perDay"]) expect(await col(page, i, c), `${i + 1}번째 줄 ${c}`).toBe("기록 전");
   });
 
-  test("28일이 넘게 지났으면 하루 평균은 28일로 나눔", async ({ page }) => {
+  test("28일이 넘게 지났으면 하루 평균은 28일로 나눔 @wide", async ({ page }) => {
     await open(page, { clicks: { ...CLICKS, since: "2026-10-01", events: [{ name: "country_compare", count: 56, users: 30 }] } });
     expect(await col(page, 0, "perDay")).toBe("2.0");
   });
 
-  test("자료 없음 — 표 없이 '자료 없음' · 다른 표는 그대로", async ({ page }) => {
+  test("자료 없음 — 표 없이 '자료 없음' · 다른 표는 그대로 @wide", async ({ page }) => {
     await open(page, {}); // 예전 응답: clicks 없음
     await expect(tid(page, "traffic-clicks-empty")).toContainText("자료 없음");
     await expect(rows(page)).toHaveCount(0);
@@ -96,7 +96,7 @@ test.describe("어드민 유입 — 버튼 클릭 (작업 0359)", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 
-  test("이름이 표에 없는 이벤트가 와도 줄을 만들지 않음 (열두 줄 그대로 · 외부 데이터)", async ({ page }) => {
+  test("이름이 표에 없는 이벤트가 와도 줄을 만들지 않음 (열두 줄 그대로 · 외부 데이터) @wide", async ({ page }) => {
     await open(page, { clicks: { ...CLICKS, events: [...CLICKS.events, { name: "<img src=x onerror=alert(1)>", count: 99, users: 9 }] } });
     await expect(rows(page)).toHaveCount(12);
     await expect(tid(page, "traffic-clicks").locator("img")).toHaveCount(0);

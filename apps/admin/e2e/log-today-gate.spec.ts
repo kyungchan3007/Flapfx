@@ -44,7 +44,7 @@ async function mockTasks(page: Page, extra: Record<string, unknown>) {
 }
 
 test.describe("작업실 — 오늘 팀이 한 일 · 자동 검사 (작업 0341)", () => {
-  test("자료 있음 — 제목 · 한 줄 · 항목 끝남/남음 · 이슈 링크 · 검사 숫자 · 실패 링크", async ({ page }) => {
+  test("자료 있음 — 제목 · 한 줄 · 항목 끝남/남음 · 이슈 링크 · 검사 숫자 · 실패 링크 @wide", async ({ page }) => {
     await mockTasks(page, { today: TODAY, gate: GATE });
     await page.goto("/log");
     const card = tid(page, "record-card");
@@ -72,7 +72,7 @@ test.describe("작업실 — 오늘 팀이 한 일 · 자동 검사 (작업 0341
   });
 
   // 작업 0352: 같은 PR 의 실패 실행이 둘이면 두 줄이 같은 PR 주소를 가져, 줄 키가 겹쳐 새 자료가 와도 옛 줄이 남던 것(실행 주소로 고침) — 실패 줄은 실행마다 한 줄씩 · 서로 다른 줄
-  test("같은 PR 의 실패 실행이 둘이어도 줄이 실행마다 하나씩 나옴 · 빌드 때 받은 옛 줄이 남지 않음", async ({ page }) => {
+  test("같은 PR 의 실패 실행이 둘이어도 줄이 실행마다 하나씩 나옴 · 빌드 때 받은 옛 줄이 남지 않음 @wide", async ({ page }) => {
     const twice = { ...GATE, fail: 2, failed: [{ branch: "task/0342-x", runUrl: `${U}/actions/runs/21`, prNumber: 401, prUrl: `${U}/pull/401` }, { branch: "task/0342-x", runUrl: `${U}/actions/runs/22`, prNumber: 401, prUrl: `${U}/pull/401` }] };
     await mockTasks(page, { today: TODAY, gate: twice });
     await page.goto("/log");
@@ -88,7 +88,7 @@ test.describe("작업실 — 오늘 팀이 한 일 · 자동 검사 (작업 0341
     await expect(tid(page, "gate-fail")).toHaveCount(1);
   });
 
-  test("기존 '작업 NNNN 머지 · 제목' 줄은 칸에서 사라짐", async ({ page }) => {
+  test("기존 '작업 NNNN 머지 · 제목' 줄은 칸에서 사라짐 @wide", async ({ page }) => {
     await mockTasks(page, { today: TODAY, gate: GATE });
     await page.goto("/log");
     await hydrated(tid(page, "record-card"));
@@ -96,7 +96,7 @@ test.describe("작업실 — 오늘 팀이 한 일 · 자동 검사 (작업 0341
     await expect(tid(page, "record-card")).not.toContainText("작업 0340 머지");
   });
 
-  test("자료 없음 — 오늘 할 일 · 검사 둘 다 '자료 없음' (숫자를 지어내지 않음)", async ({ page }) => {
+  test("자료 없음 — 오늘 할 일 · 검사 둘 다 '자료 없음' (숫자를 지어내지 않음) @wide", async ({ page }) => {
     await mockTasks(page, { today: null, gate: null });
     await page.goto("/log");
     await hydrated(tid(page, "record-card"));
@@ -107,7 +107,7 @@ test.describe("작업실 — 오늘 팀이 한 일 · 자동 검사 (작업 0341
     await expect(tid(page, "record-card")).not.toContainText("머지 ·");
   });
 
-  test("한쪽만 없어도 다른 쪽은 그대로 — 검사만 있음", async ({ page }) => {
+  test("한쪽만 없어도 다른 쪽은 그대로 — 검사만 있음 @wide", async ({ page }) => {
     await mockTasks(page, { today: null, gate: { ...GATE, fail: 0, failed: [] } });
     await page.goto("/log");
     await hydrated(tid(page, "record-card"));
@@ -116,7 +116,7 @@ test.describe("작업실 — 오늘 팀이 한 일 · 자동 검사 (작업 0341
     await expect(tid(page, "gate-fail")).toHaveCount(0);
   });
 
-  test("이슈 글이 HTML 이어도 글자 그대로 보임 (남이 쓸 수 있는 글)", async ({ page }) => {
+  test("이슈 글이 HTML 이어도 글자 그대로 보임 (남이 쓸 수 있는 글) @wide", async ({ page }) => {
     await mockTasks(page, { today: { ...TODAY, items: [{ done: false, head: "<img src=x onerror=alert(1)>" }] }, gate: null });
     await page.goto("/log");
     await hydrated(tid(page, "record-card"));
