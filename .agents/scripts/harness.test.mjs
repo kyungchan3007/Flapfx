@@ -312,6 +312,7 @@ function sandbox({ changed = [], base = ["apps/web/src/seed.ts"] } = {}) {
   mkdirSync(pathJoin(root, ".agents", "scripts"), { recursive: true });
   mkdirSync(pathJoin(root, "bin"), { recursive: true });
   copyFileSync(pathJoin(REPO, ".agents", "checks.sh"), pathJoin(root, ".agents", "checks.sh"));
+  if (fsExists(pathJoin(REPO, ".agents", "flaky.json"))) copyFileSync(pathJoin(REPO, ".agents", "flaky.json"), pathJoin(root, ".agents", "flaky.json")); // 3단계 격리 목록 (작업 0499)
   // 게이트가 *.test.mjs 전부를 돌리므로(0452) 모래판에는 가짜 harness.test 만 둠 — 다른 테스트는 진짜 저장소가 필요
   cpSync(pathJoin(REPO, ".agents", "scripts"), pathJoin(root, ".agents", "scripts"), { recursive: true, filter: (f) => !f.endsWith(".test.mjs") });
   const stub = (name, body) => writeFileSync(pathJoin(root, ".agents", "scripts", name), `import { appendFileSync } from "node:fs";\n${body}\n`);
@@ -334,6 +335,10 @@ function sandbox({ changed = [], base = ["apps/web/src/seed.ts"] } = {}) {
       'nonblocking=0',
       'case "$joined" in *@design*) case "$joined" in *invert*|*"(?!"*) ;; *) nonblocking=1;; esac;; esac',
       'case "$joined" in *test*) if [ "$nonblocking" = "1" ]; then [ "${DESIGN_FAIL:-}" = "1" ] && exit 1; else [ "${FUNC_FAIL:-}" = "1" ] && exit 1; fi;; esac',
+      '# 0499: test:e2e 를 부르면 playwright JSON 보고서를 남김(NO_REPORT=1 이면 안 남김 · FAKE_REPORT 가 있으면 그 내용) — 보고서가 없으면 게이트가 실패해야 하므로',
+      'case "$joined" in *test:e2e*) if [ -z "${NO_REPORT:-}" ]; then mkdir -p apps/web/test-results; if [ -n "${FAKE_REPORT:-}" ]; then printf "%s" "$FAKE_REPORT" > apps/web/test-results/report.json; else echo \'{"suites":[]}\' > apps/web/test-results/report.json; fi; fi;; esac',
+      '# 0499 4단계: --affected 로 부르면 기준(TURBO_SCM_BASE)을 기록',
+      'case "$joined" in *--affected*) echo "affected:${TURBO_SCM_BASE:-}" >> "$GATE_LOG";; esac',
       "exit 0",
       "",
     ].join("\n"),
@@ -560,6 +565,123 @@ test("0499 · 대상 develop · 고른 spec 이 실패하면 게이트도 실패
   try {
     const r = sb.run({ ...DEVELOP_PR, FUNC_FAIL: "1" });
     assert.notEqual(r.status, 0, "고른 e2e 실패를 통과로 치면 안 됨");
+  } finally {
+    sb.done();
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 작업 0499 3단계 빈틈 — e2e 를 돌렸는데 JSON 보고서가 없으면 실패 (검사가 소리 없이 사라지지 않게) · 안 돌린 경우만 건너뜀
+// 작업 0499 4단계 — CI PR 의 typecheck · lint · test 는 turbo --affected (기준은 PR 대상 브랜치) · 못 정하면 전부
+//   [계약] checks.sh : CI(PR) 이고 기준(origin/<GITHUB_BASE_REF>)이 있고 얕은 저장소가 아니고 루트 파일이 안 바뀌었을 때만
+//          npm run -s <typecheck|lint|test> -- --affected 로 부르고 TURBO_SCM_BASE 에 기준을 줌
+//          로컬 · push · 기준 없음 · 루트 파일(package.json · package-lock.json · turbo.json · packages/config/tsconfig/**) 변경이면 지금처럼 전부
+//          작업 기록 · 보호 파일 · 하네스 검사는 늘 전부
+// ─────────────────────────────────────────────────────────────────────────────
+test("0499 · e2e 를 돌렸는데 JSON 보고서가 없으면 게이트 실패 · 이유 줄", () => {
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/back-to-top/a.tsx"], base: APP_BASE }));
+  try {
+    const r = sb.run({ ...DEVELOP_PR, NO_REPORT: "1" });
+    assert.notEqual(r.status, 0, r.out);
+    assert.match(r.out, /보고서/);
+    assert.doesNotMatch(r.out, /흔들림 판정 건너뜀/, "소리 없이 건너뛰면 안 됨");
+  } finally {
+    sb.done();
+  }
+});
+
+test("0499 · e2e 를 안 돌린 경우(조용한 파일뿐)는 보고서가 없어도 통과", () => {
+  const sb = withMap(sandbox({ changed: ["docs/a.md"], base: APP_BASE }));
+  try {
+    const r = sb.run({ ...DEVELOP_PR, NO_REPORT: "1" });
+    assert.equal(r.status, 0, r.out);
+  } finally {
+    sb.done();
+  }
+});
+
+test("0499 · 보고서에 격리 목록 밖 flaky 가 있으면 게이트 실패 · 없으면 통과", () => {
+  const flakyReport = JSON.stringify({ suites: [{ specs: [{ title: "흔들", file: "e2e/zzz-not-listed.spec.ts", tests: [{ projectName: "넓은 화면", status: "flaky", results: [] }] }] }] });
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/back-to-top/a.tsx"], base: APP_BASE }));
+  try {
+    const bad = sb.run({ ...DEVELOP_PR, FAKE_REPORT: flakyReport });
+    assert.notEqual(bad.status, 0, bad.out);
+    assert.match(bad.out, /zzz-not-listed\.spec\.ts/);
+    const ok = sb.run({ ...DEVELOP_PR });
+    assert.equal(ok.status, 0, ok.out);
+  } finally {
+    sb.done();
+  }
+});
+
+const AFFECTED = (task) => new RegExp(`${task} (?:-- )+--affected`);
+function affectedSandbox(changed, { develop = true } = {}) {
+  const sb = withMap(sandbox({ changed, base: APP_BASE }));
+  if (develop) spawnSync("git", ["update-ref", "refs/remotes/origin/develop", "refs/remotes/origin/main"], { cwd: sb.root }); // CI 는 origin/develop 을 받아 둠
+  return sb;
+}
+
+test("0499 · CI PR(대상 develop): typecheck · lint · test 가 --affected 로 · 기준은 origin/develop", () => {
+  const sb = affectedSandbox(["apps/web/src/features/back-to-top/a.tsx"]);
+  try {
+    const r = sb.run({ ...DEVELOP_PR });
+    assert.equal(r.status, 0, r.out);
+    const joined = r.npm.join(" ");
+    for (const task of ["typecheck", "lint", "test"]) assert.match(joined, AFFECTED(task), `${task} 가 --affected: ${joined}`);
+    const bases = r.calls.filter((c) => c.startsWith("affected:"));
+    assert.equal(bases.length, 3, JSON.stringify(r.calls));
+    for (const b of bases) assert.match(b, /^affected:(origin\/develop|[0-9a-f]{7,40})$/, "기준을 TURBO_SCM_BASE 로");
+  } finally {
+    sb.done();
+  }
+});
+
+test("0499 · 로컬 · push(main) 은 전부 (--affected 없음)", () => {
+  const sb = affectedSandbox(["apps/web/src/features/back-to-top/a.tsx"]);
+  try {
+    for (const env of [{}, { CI: "true", GITHUB_EVENT_NAME: "push" }]) {
+      const r = sb.run(env);
+      assert.equal(r.status, 0, r.out);
+      assert.doesNotMatch(r.npm.join(" "), /--affected/, JSON.stringify(env));
+    }
+  } finally {
+    sb.done();
+  }
+});
+
+test("0499 · 기준(origin/develop)을 못 찾으면 전부 (얕은 저장소 · 기준 브랜치 없음)", () => {
+  const sb = affectedSandbox(["apps/web/src/features/back-to-top/a.tsx"], { develop: false });
+  try {
+    const r = sb.run({ ...DEVELOP_PR });
+    assert.equal(r.status, 0, r.out);
+    assert.doesNotMatch(r.npm.join(" "), /--affected/, "기준이 없는데 --affected 를 쓰면 전부 바뀐 것으로 보거나 틀림");
+    assert.deepEqual(r.npm.slice(0, 3), ["typecheck", "lint", "test"]);
+  } finally {
+    sb.done();
+  }
+});
+
+test("0499 · 루트 파일(package.json · package-lock.json · turbo.json · tsconfig 기준)이 바뀌면 전부", () => {
+  for (const root of ["package.json", "package-lock.json", "turbo.json", "packages/config/tsconfig/base.json"]) {
+    const sb = affectedSandbox(["apps/web/src/features/back-to-top/a.tsx", root]);
+    try {
+      const r = sb.run({ ...DEVELOP_PR });
+      assert.equal(r.status, 0, r.out);
+      assert.doesNotMatch(r.npm.join(" "), /--affected/, root);
+    } finally {
+      sb.done();
+    }
+  }
+});
+
+test("0499 · 작업 기록 · 보호 파일 · 하네스 검사는 --affected 와 상관없이 전부", () => {
+  const sb = affectedSandbox(["apps/web/src/features/back-to-top/a.tsx"]);
+  try {
+    const r = sb.run({ ...DEVELOP_PR });
+    for (const c of ["spec-check", "protected", "harness-test", "scope"]) assert.ok(r.calls.includes(c), `${c} 가 돎: ${JSON.stringify(r.calls)}`);
+    const h = sb.run({ ...DEVELOP_PR }, ["--step", "harness"]);
+    assert.ok(h.calls.includes("harness-test"), "--step harness 는 영향 패키지와 상관없이 하네스 전체");
+    assert.doesNotMatch(h.npm.join(" "), /--affected/);
   } finally {
     sb.done();
   }
