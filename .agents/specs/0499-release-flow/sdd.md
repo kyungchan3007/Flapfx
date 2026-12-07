@@ -66,7 +66,8 @@
 - e2e spec 3개 · .agents/flaky.json (12-07 · PR #674 검사): develop PR 이 전체 e2e 를 처음 돌며 데이터가 바뀐 날 드러난 낡은 기대
   - flights-redesign.spec.ts:106: 항공 · 단체여행의 가장 싼 달이 달라 글자판 값이 "1월 · 11월" · 기대는 달 하나만 셈
   - currency-sidebar.spec.ts:105: 따라오는 검색 띠 아래를 지나는 버튼을 "화면 안"으로 셈 · 바닥 환율 띠처럼 검색 띠 아래부터 셈
-  - back-to-top.spec.ts:142 · flights-redesign.spec.ts:157(휴대폰): 흔들림 · 격리 목록(기한 · 사유)
+  - flights-redesign.spec.ts:157(휴대폰): 흔들림 · 격리 목록(기한 · 사유)
+  - back-to-top.spec.ts:142: 끊은 직후 부드러운 스크롤이 한두 프레임 더 움직여 정확히 150 이 아님 · 넓은 화면 · 휴대폰 일정한 실패 · '멈춘 뒤 값 변화 없음 · 도착 안 함' 으로 기대 고침
 - checks.yml 은 바꾸지 않음: storybook 단계는 `storybook/` 이 없으면 건너뛰고(checks.sh `pick_layers` 의 `-d storybook`) 캐시 경로는 일부만 있어도 오류가 아님
 
 ## 위험
