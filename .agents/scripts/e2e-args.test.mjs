@@ -16,7 +16,7 @@ for (const wf of ["develop-e2e.yml", "checks.yml"]) {
     const lines = readFileSync(join(ROOT, ".github/workflows", wf), "utf8").split("\n").filter((l) => /test:e2e/.test(l) && /--shard/.test(l));
     assert.ok(lines.length >= 1, `${wf} 에 --shard 가 든 test:e2e 줄이 있어야 함`);
     for (const l of lines) {
-      assert.doesNotMatch(l, /--\s+--/, `'-- --' 가 남아 있음: ${l.trim()}`);
+      assert.doesNotMatch(l, /--\s+--(\s|$)/, `'-- --' 가 남아 있음: ${l.trim()}`);
       assert.match(l, /--reporter=blob/);
     }
   });
