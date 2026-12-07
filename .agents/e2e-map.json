@@ -56,5 +56,7 @@
   ".github/workflows/geo-ask.yml": ["admin.spec.ts", "geo-bot-pages.spec.ts", "rename-compare.spec.ts", "basics.spec.ts"],
   "apps/api/scripts/geo-ask.ts": ["admin.spec.ts", "geo-bot-pages.spec.ts", "rename-compare.spec.ts", "basics.spec.ts"],
   ".github/workflows/data-check.yml": ["admin.spec.ts", "basics.spec.ts"],
-  "apps/api/scripts/data-check.ts": ["admin.spec.ts", "basics.spec.ts"]
+  "apps/api/scripts/data-check.ts": ["admin.spec.ts", "basics.spec.ts"],
+  "apps/api/src/db/snapshot-keys.ts": ["admin.spec.ts", "basics.spec.ts", "log-today-gate.spec.ts", "traffic.spec.ts", "traffic-engagement.spec.ts", "traffic-clicks.spec.ts"],
+  "apps/api/src/shared/plain/sql.ts": ["admin.spec.ts", "basics.spec.ts", "log-today-gate.spec.ts", "traffic.spec.ts", "traffic-engagement.spec.ts", "traffic-clicks.spec.ts", "ig-insights.spec.ts", "geo-bot-pages.spec.ts", "rename-compare.spec.ts"]
 }
