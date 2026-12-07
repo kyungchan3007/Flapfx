@@ -27,6 +27,8 @@
 - 보호 파일(워크플로 · .agents/scripts · checks.sh) PR 은 harness-approved 뒤 머지 (사용자 확인 필요)
 - develop PR 의 고른 spec 시간 상한: 넘으면 smoke ∪ 고른 spec 대신 전체로 넘기지 않고 경고만 (가정 · 막는 검사는 줄이지 않음)
 - 흔들림 격리 목록에 오른 spec 은 develop 머지 뒤 전체 e2e 에서는 계속 돌리고 결과만 알림 (가정)
+- main 에도 작업 기록 · 팀 지침 · docs · storybook 이 같이 감 (통째 반영 · 0427 · 0455 의 빼기는 그만 · 운영 빌드 영향 없음) (가정 · #671 "골라서 반영하지 않음")
+- 첫 통째 반영 전 main 을 develop 에 한 번 합침 (지난 cherry-pick 으로 갈라진 기록) (가정)
 - 텔레그램은 0497 과 같은 비밀값 · 문구 한국어 (가정)
 
 ## 완료 기준

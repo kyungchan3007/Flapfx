@@ -203,8 +203,21 @@ storybook/                    npm 워크스페이스 밖 · 설치 한 벌(packa
 
 ### 브랜치 · 승격
 - 스토리북 전용 브랜치 없음 · 부품과 스토리는 같은 작업 브랜치 → develop (admin 은 develop 에서 fast-forward)
-- main 에는 `storybook/` 을 올리지 않음 (team.md "main 반영")
+- main 반영은 develop 통째라 `storybook/` 도 main 에 감 (작업 0499 · team.md "main 반영") · 운영 빌드에는 안 들어감
 - 앱 부품이 두 곳 이상에서 쓰이면 `packages/ui` 로 옮기고 스토리도 `storybook/ui` 로
+
+## 검사 · 반영 흐름 (2026-12-07 · 작업 0499 · #671 · 사용자 결정: 검사한 코드를 그대로 운영에)
+- 브랜치: task/NNNN → develop → release/(develop 통째) → main · 어드민은 develop → admin
+- 단계마다 검사 · 단계를 빼서 검사가 사라지는 변경 금지 (검사표 원문: `.agents/specs/0499-release-flow/sdd.md`)
+  - 로컬: 단위 · 타입 검사 · lint(훅) · 새로 쓰거나 고친 spec 만
+  - develop PR: 고른 spec(연결표 `.agents/e2e-map.json` ∪ import 그래프) · 넓은 화면 + 휴대폰 · 막음 · 공통 파일 · 고르기 실패면 전체
+  - develop 머지 뒤: 전체 e2e(`develop-e2e.yml`) · 실패하면 텔레그램
+  - release → main PR: 운영 사이트 전체 e2e · 막음
+  - main: 배포 · 버전 태그 · GitHub 릴리스
+- 영향 범위: Turborepo `--affected` 로 타입 검사 · lint · 단위 · 빌드를 영향 패키지만 (Nx · Bazel 은 쓰지 않음)
+- 흔들린 테스트는 통과로 치지 않음 · `.agents/flaky.json` 격리 목록(사유 · 기한)만 예외
+- 미완성 기능은 코드에서 빼지 않고 기능 플래그(`apps/web/src/shared/flags.ts`)로 끔 · develop 은 늘 내보낼 수 있는 상태
+- develop 보호 규칙 "Require branches to be up to date before merging" · 다른 PR 이 먼저 머지되면 최신 develop 으로 다시 검사 (저장소 설정 · 사용자)
 
 ## 코딩 규칙
 작업 0452 · 사람 · 에이전트가 기억으로 지키던 구조 규칙을 기계가 막음. 이 절이 원문.
