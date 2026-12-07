@@ -7,6 +7,7 @@
 | 1 | 계획 | 큐 qitem-20261207131706 받아 prd · sdd (Quick) | 270 ~ 319 사이 px 미디어 · 컨테이너 쿼리 없음 → 폭 목록에 270 하나 (rem · clamp 경계는 270 실행으로 확인) |
 | 2 | 1 · 2단계 | test: 최소 폭 270 으로 spec 18개 (33d1465e) · resp-audit 270 위반 1 (/prices 넓은 글꼴 c) · audit 밖 /prices 펼친 줄 폭 2px · 다른 spec 270 실패 6종 · 가로 스크롤 0 | Quick → Full (파일 10개 넘음) |
 | 3 | 판단 | 남은 270 아닌 곳(home-sea 높이 상한 · input-max 칸 위치 · currency-chips-mobile 칩 2개 · e2e-responsive · admin not-found)도 270 으로 | 사용자 기준 '모든 화면 최소 270' · 기준값이 없는 것은 넘침 없음 · 칸 안에 듦 같은 규칙으로 |
+| 4 | 3단계 | builder 화면 수정 (e55f16af) · 320 미만에만 적용 · 목록 밖 '저렴합니다' 잘림 · '기준' 두 줄도 함께 | 값은 코드로 계산 · 270 실측은 test · calc-result 최소 높이 43.125rem 근거가 9px 하나라 모든 상태 확인 필요 |
 
 ## 허점
 - 0505 prd 에 "최소 270 (가정)"을 적고도 실제 폭 목록을 확인하지 않음 · 리뷰 꼭 고침을 낮춤

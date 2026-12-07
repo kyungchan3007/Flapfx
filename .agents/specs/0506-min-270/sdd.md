@@ -22,6 +22,8 @@
 - .agents/specs/0506-min-270/**
 
 ## 계획 밖 변경 이유
+- builder 가 고친 실제 파일: apps/web/src/features/prices/bands/price-bands.tsx · prices/route/price-route-list.tsx · import-calc/calculator/calc-form.tsx · calc-result.tsx · home/hero/hero.css · currencies/detail/currency-detail.tsx
+- .changeset/min-270-screens.md: 운영 화면이 바뀌어 web patch 기록
 - Quick → Full: 바뀐 spec 18개 + 제품 화면 여러 곳 (파일 10개 넘음) · trace 추가
 
 ## 위험
