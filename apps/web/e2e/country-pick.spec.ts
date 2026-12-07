@@ -66,4 +66,19 @@ test.describe("여행지 고르기 시트 (작업 0201)", () => {
     await page.goto("/prices");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국보다 \d+% (저렴합|비쌉)니다/);
   });
+  test("여행 물가 — 자료 없는 대만(타이베이 · TWN)을 고르면 선택은 저장 · 반영되고, 대만 물가 숫자 없이 기본 문장 @wide @critical", async ({ page }) => {
+    await page.goto("/prices");
+    const h1 = page.getByRole("heading", { level: 1 });
+    await expect(h1).toContainText(/한국보다 \d+% (저렴합|비쌉)니다/);
+    const fallback = (await h1.getAttribute("aria-label")) ?? (await h1.innerText());
+    await expect(open(page)).toHaveCount(0); // 고르기 전에는 "다른 나라 보기" 없음
+    await page.goto("/");
+    await choose(page, "타이베이");
+    await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem("flapfx:picked") ?? "null"))).toMatchObject({ country: "TWN", city: "타이베이" });
+    await page.goto("/prices");
+    await expect(open(page), "고른 여행지가 화면에 반영됨").toBeVisible();
+    await expect.poll(async () => (await h1.getAttribute("aria-label")) ?? (await h1.innerText()), { message: "자료 없는 나라는 기본 문장 그대로" }).toBe(fallback);
+    await expect(h1).not.toContainText(/대만|타이베이/);
+    await expect(page.locator('a[href^="/prices/TWN"]'), "대만 물가 자료 · 페이지 링크 없음").toHaveCount(0);
+  });
 });

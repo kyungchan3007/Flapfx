@@ -908,3 +908,4 @@ page-load.spec.ts:21(0507)	여정	0507 핵심 흐름(@critical) · 새로 씀 ·
 page-load.spec.ts:26(0507)	여정	0507 핵심 흐름(@critical) · 새로 씀 · /calc 결과 금액
 page-load.spec.ts:31(0507)	여정	0507 핵심 흐름(@critical) · 새로 씀 · /about 뜸
 page-load.spec.ts:36(0507)	여정	0507 핵심 흐름(@critical) · 새로 씀 · /design 뜸
+country-pick.spec.ts:69(0507)	여정	0507 핵심 흐름(@critical) · 새로 씀 · /prices 예외: 자료 없는 대만(타이베이)을 고르면 선택 저장 · 기본 문장 (두바이는 지금 자료가 있음)
