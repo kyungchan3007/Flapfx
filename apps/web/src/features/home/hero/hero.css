@@ -110,6 +110,16 @@
   font-weight: 700;
   cursor: pointer;
 }
+/* 320 미만(최소 270 · 작업 0506): 안쪽 여백을 줄여 안내 글이 잘리지 않게 · 입력 글자 16px 는 그대로 */
+@media (width < 320px) {
+  .hp-ask input {
+    padding: 0 8px;
+  }
+  .hp-ask button {
+    margin: 6px 4px;
+    padding: 0 12px;
+  }
+}
 .hp-list {
   position: absolute;
   inset-inline: 0;

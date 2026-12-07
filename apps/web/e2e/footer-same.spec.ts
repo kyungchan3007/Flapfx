@@ -58,7 +58,7 @@ test.describe("바닥 띠 같은 형식 (작업 0286)", () => {
   });
 
   // 작업 0415: 폭 3 × 페이지 5 = 15번 이동을 한 테스트에서 돌면 CI 에서 30초 한계에 걸림(#499 run 46351945258 · 30.4s) — 폭마다 테스트를 나눔(뜻 · 기대값은 그대로 · 폭 하나 ≈ 14s)
-  for (const width of [1280, 390, 360]) {
+  for (const width of [1280, 390, 270]) {
     test(`환율 출처 문구가 길어져도 바닥 띠가 가로로 넘치지 않음 · 줄바꿈으로 다 보임(${width} · 다섯 페이지)`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       for (const [label, path] of RATE_PAGES) {

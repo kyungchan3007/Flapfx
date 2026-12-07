@@ -303,7 +303,7 @@ test.describe("누르는 영역 · 글자 크기", () => {
     });
   }
   for (const id of ["card", "board"] as const) {
-    for (const w of [320, 390, 1440]) {
+    for (const w of [270, 390, 1440]) {
       test(`${id} ${w}px — 12px 미만 글자 없음`, async ({ page }) => {
         await page.setViewportSize({ width: w, height: 900 });
         await open(page, id);
@@ -325,8 +325,33 @@ test.describe("높이 상한 · 넘침", () => {
       for (const id of ["sea-card", "sea-board"]) expect(Math.round((await tid(page, id).boundingBox())!.height), id).toBeLessThanOrEqual(max);
     });
   }
+  // 작업 0506: 270 은 작업 전 높이 기준값이 없어 상한을 정하지 않고, 글 · 조작이 장 안에 드는지(좌우 · 아래)를 봄
   for (const wide of [false, true]) {
-    test(`320~1600 두 장 — 가로 넘침 없음${wide ? " (넓은 글꼴)" : ""}`, async ({ page }) => {
+    test(`270px 두 장 — 글 · 조작이 장 밖으로 나가지 않음${wide ? " (넓은 글꼴)" : ""}`, async ({ page }) => {
+      await open(page, "card", true);
+      if (wide) await page.addStyleTag({ content: WIDE_FONT });
+      for (const id of ["card", "board"] as const) {
+        await page.setViewportSize({ width: 1280, height: 900 });
+        await page.locator(`[data-testid="hero-tab"][data-slide="${id}"]`).click();
+        await page.setViewportSize({ width: 270, height: 900 });
+        await expect
+          .poll(() =>
+            tid(page, `sea-${id}`).evaluate((el) => {
+              const box = el.getBoundingClientRect();
+              return [...el.querySelectorAll("h1, p, a, button, input, b, td, th, li")]
+                .filter((x) => {
+                  const r = x.getBoundingClientRect();
+                  return r.width > 1 && x.checkVisibility() && !x.closest('[aria-hidden="true"]') && (r.left < box.left - 1 || r.right > box.right + 1 || r.bottom > box.bottom + 1);
+                })
+                .map((x) => `${x.tagName} ${(x.textContent ?? "").trim().slice(0, 20)}`);
+            }),
+          )
+          .toEqual([]);
+      }
+    });
+  }
+  for (const wide of [false, true]) {
+    test(`270~1600 두 장 — 가로 넘침 없음${wide ? " (넓은 글꼴)" : ""}`, async ({ page }) => {
       test.setTimeout(90_000);
       await open(page, "card", true);
       if (wide) await page.addStyleTag({ content: WIDE_FONT });
@@ -334,7 +359,7 @@ test.describe("높이 상한 · 넘침", () => {
       for (const id of ["card", "board"] as const) {
         await page.setViewportSize({ width: 1280, height: 900 });
         await page.locator(`[data-testid="hero-tab"][data-slide="${id}"]`).click();
-        for (const w of [320, 390, 600, 640, 880, 900, 1100, 1200, 1440, 1600]) {
+        for (const w of [270, 390, 600, 640, 880, 900, 1100, 1200, 1440, 1600]) {
           await page.setViewportSize({ width: w, height: 900 });
           const out = await tid(page, `sea-${id}`).evaluate((el) => {
             const vw = document.documentElement.clientWidth;

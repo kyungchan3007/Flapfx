@@ -76,7 +76,7 @@ for (const width of [1280, 390]) {
 }
 
 // ② 휴대폰 요약 띠 — 폭 640 미만에서만 보임
-for (const width of [390, 360, 320]) {
+for (const width of [390, 360, 270]) {
   test.describe(`휴대폰 요약 띠 (작업 0296 · ${width})`, () => {
     test("② 요약 띠는 높이 56px 고정 · 글이 잘리지 않고(긴 금액도) · 가로 넘침 없음", async ({ page }) => {
       await open(page, width);
@@ -95,7 +95,7 @@ for (const width of [390, 360, 320]) {
       }
     });
 
-    test("① 안내 줄이 좁은 폭(320 · 360)에서 두 줄로 꺾여도 h-14 칸 안 · 아래 칸 안 밀림", async ({ page }) => {
+    test("① 안내 줄이 좁은 폭(270 · 360)에서 두 줄로 꺾여도 h-14 칸 안 · 아래 칸 안 밀림", async ({ page }) => {
       await open(page, width);
       await set(page, "400", "");
       const r = await tid(page, "calc-tag-top").getByText(NOTE).evaluate((p) => {

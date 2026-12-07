@@ -110,7 +110,7 @@ export function PriceBands({ bands, signalOf, percentileOf = {}, latestYear, unf
               type="button"
               onClick={toggle}
               aria-expanded={false}
-              className="tap-44 border-b-2 border-cheap pb-0.5 text-body font-bold text-cheap hover:text-fg"
+              className="tap-44 border-b-2 border-cheap pb-0.5 max-[320px]:w-full text-body font-bold text-cheap hover:text-fg"
             >
               {`나라 더 보기 (${more}곳) ›`}
             </button>

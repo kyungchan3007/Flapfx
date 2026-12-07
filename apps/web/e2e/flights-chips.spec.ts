@@ -53,12 +53,12 @@ const rowProblems = (page: Page) =>
   });
 
 test.describe("칩 줄", () => {
-  test("320~1600 — 한 줄 · 반쯤 잘린 칩 없음 · 줄 + 판 = 받은 도시 전부(겹침 · 빠짐 없음)", async ({ page }) => {
+  test("270~1600 — 한 줄 · 반쯤 잘린 칩 없음 · 줄 + 판 = 받은 도시 전부(겹침 · 빠짐 없음)", async ({ page }) => {
     test.setTimeout(120_000);
     await open(page, 1600);
     const bad: string[] = [];
     let total = 0;
-    for (const w of [1600, 1440, 1200, 1100, 900, 880, 640, 600, 390, 320]) {
+    for (const w of [1600, 1440, 1200, 1100, 900, 880, 640, 600, 390, 270]) {
       await page.setViewportSize({ width: w, height: 900 });
       await page.waitForTimeout(150);
       for (const p of await rowProblems(page)) bad.push(`${w}: ${p}`);
@@ -75,10 +75,10 @@ test.describe("칩 줄", () => {
     expect(bad).toEqual([]);
   });
 
-  test("넓은 글꼴 320 · 390 · 820 · 1440 — 한 줄 · 잘림 없음", async ({ page }) => {
+  test("넓은 글꼴 270 · 390 · 820 · 1440 — 한 줄 · 잘림 없음", async ({ page }) => {
     await open(page);
     await page.addStyleTag({ content: `*{font-family:"Arial Black","Verdana",sans-serif !important;letter-spacing:0.02em !important}` });
-    for (const w of [320, 390, 820, 1440]) {
+    for (const w of [270, 390, 820, 1440]) {
       await page.setViewportSize({ width: w, height: 900 });
       await page.waitForTimeout(250);
       expect(await rowProblems(page), String(w)).toEqual([]);

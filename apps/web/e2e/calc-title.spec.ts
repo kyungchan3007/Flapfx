@@ -42,7 +42,7 @@ for (const w of [1280, 1024]) {
   });
 }
 
-for (const w of [1280, 768, 640, 390, 389, 320]) { // 작업 0505: 경계 폭만 // 작업 0296: 389(좁은 폭 보정 경계) · 375 추가
+for (const w of [1280, 768, 640, 390, 389, 270]) { // 작업 0505: 경계 폭만 // 작업 0296: 389(좁은 폭 보정 경계) · 375 추가
   test(`${w}px — 어떤 문장이어도 카드 · 아래 구간 위치 고정(모든 폭 ±1px · 0208 크기 고정 · 휴대폰도 제목 자리를 두 줄 높이로 미리 잡음 · 작업 0296) · 제목 줄 수는 가장 긴 문장 기준으로 자리 잡힘`, async ({ page }) => {
     await page.setViewportSize({ width: w, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });

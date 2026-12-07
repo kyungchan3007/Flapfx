@@ -13,7 +13,7 @@ const open = async (page: Page, width: number) => {
   await page.evaluate(() => document.fonts.ready);
 };
 
-for (const width of [1440, 768, 390, 320]) {
+for (const width of [1440, 768, 390, 270]) {
   test(`${width}px — 세금 제목은 줄인 금액 · 물건 값 칸 위치가 빈칸 상태와 같음 · 알림은 원 단위`, async ({ page }) => {
     await open(page, width);
     const h1 = page.getByRole("heading", { level: 1 });

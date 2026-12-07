@@ -94,12 +94,13 @@ test.describe("최대 입력값 (작업 0463 추가)", () => {
 
 // 물건 값 칸 위치 — 작업서의 시안 측정값
 // 작업 0496: 머리 설명 문장을 뺀 뒤의 측정값(이전 429 · 500 · 548 · 574 · 588) — 오류가 나도 칸이 움직이지 않음은 그대로
-const PRICE_TOP: [number, number][] = [[1440, 387], [768, 458], [767, 506], [390, 532], [320, 532]];
+// 작업 0506: 270 은 시안 측정값이 없어(null) 처음 잰 자리를 기준으로 — 오류가 나도 같은 자리 · 칸이 화면 안
+const PRICE_TOP: [number, number | null][] = [[1440, 387], [768, 458], [767, 506], [390, 532], [320, 532], [270, null]];
 const ERROR_TITLE = "입력한 값을 확인해 주세요";
 
 test.describe("직구 계산 큰 제목 — 오류 (작업 0463 추가)", () => {
   for (const [width, y] of PRICE_TOP) {
-    test(`${width}px — 고정 문장 · ${width <= 767 ? "두 줄" : "한 줄"} · 강조 없음 · 물건 값 칸 ${y}px`, async ({ page }) => {
+    test(`${width}px — 고정 문장 · ${width <= 767 ? "두 줄" : "한 줄"} · 강조 없음 · 물건 값 칸 ${y === null ? "화면 안 · 오류에도 그대로" : `${y}px`}`, async ({ page }) => {
       await page.setViewportSize({ width, height: 900 });
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto("/calc");
@@ -108,7 +109,11 @@ test.describe("직구 계산 큰 제목 — 오류 (작업 0463 추가)", () => 
       await page.evaluate(() => document.fonts.ready);
       const h1 = page.getByRole("heading", { level: 1 });
       await expect(h1).toContainText("세금 없이 받습니다");
-      expect(Math.abs((await top(price)) - y), "오류 전 물건 값 칸 위치").toBeLessThanOrEqual(1);
+      const base = y ?? (await top(price));
+      expect(Math.abs((await top(price)) - base), "오류 전 물건 값 칸 위치").toBeLessThanOrEqual(1);
+      const box = (await price.boundingBox())!;
+      expect(box.x, "물건 값 칸 왼쪽").toBeGreaterThanOrEqual(0);
+      expect(box.x + box.width, "물건 값 칸 오른쪽").toBeLessThanOrEqual(width);
       await price.fill("0");
       await expect(h1).toHaveText(ERROR_TITLE);
       await expect(h1).toHaveAccessibleName(ERROR_TITLE);
@@ -124,7 +129,7 @@ test.describe("직구 계산 큰 제목 — 오류 (작업 0463 추가)", () => 
         return tops.size;
       });
       expect(rows, "제목 줄 수").toBe(width <= 767 ? 2 : 1);
-      expect(Math.abs((await top(price)) - y), "오류일 때 물건 값 칸 위치").toBeLessThanOrEqual(1);
+      expect(Math.abs((await top(price)) - base), "오류일 때 물건 값 칸 위치").toBeLessThanOrEqual(1);
       await expect(page.getByTestId("calc-announce")).toHaveText("물건 값은 0보다 커야 합니다");
     });
   }

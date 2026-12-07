@@ -318,7 +318,7 @@ test.describe("겹치는 순서 — 메뉴 · 시트가 띠보다 위", () => {
   });
 });
 
-test.describe("320 ~ 1600 · 넓은 글꼴 — 띠가 겹침 · 가로 스크롤을 만들지 않음", () => {
+test.describe("270 ~ 1600 · 넓은 글꼴 — 띠가 겹침 · 가로 스크롤을 만들지 않음", () => {
   test.beforeEach(({ isMobile }) => {
     test.skip(isMobile, "폭을 직접 맞춰 재는 검사 — 넓은 화면 프로젝트에서만");
   });
@@ -328,7 +328,7 @@ test.describe("320 ~ 1600 · 넓은 글꼴 — 띠가 겹침 · 가로 스크롤
       for (const path of ["/currencies", "/prices/JPN", "/"]) {
         await page.goto(path);
         if (wide) await page.addStyleTag({ content: `*{font-family:"Arial Black","Verdana",sans-serif !important;letter-spacing:0.02em !important}` });
-        for (const w of [320, 390, 600, 900, 1440]) {
+        for (const w of [270, 390, 600, 900, 1440]) {
           await page.setViewportSize({ width: w, height: 800 });
           await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120)))));
           const r = await page.evaluate(() => {
