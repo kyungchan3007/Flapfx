@@ -26,7 +26,7 @@ export const isDevOnly = (path) => DEV_ONLY_PATHS.some((p) => (p.endsWith("/") ?
 /** develop · main 의 파일 목록 → remove(develop 에만 있는 dev 전용 파일 · 지움) · restore(main 에 있는 dev 전용 파일 · main 판으로) */
 export function stripPlan({ developFiles, mainFiles }) {
   const main = new Set(mainFiles);
-  const sort = (a) => [...a].sort();
+  const sort = (a) => [...new Set(a)].sort();
   return {
     remove: sort(developFiles.filter((f) => isDevOnly(f) && !main.has(f))),
     restore: sort(mainFiles.filter(isDevOnly)),
@@ -120,14 +120,14 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
     console.error("origin/develop 을 찾지 못함 · git fetch origin develop 뒤 다시 실행");
     process.exit(1);
   }
+  const plan = planRelease({ date: today, existing: existingReleaseBranches() });
+  let hasMain = true;
   try {
     git("rev-parse", "--verify", "-q", "origin/main");
   } catch {
-    console.error("origin/main 을 찾지 못함 · git fetch origin main 뒤 다시 실행");
-    process.exit(1);
+    hasMain = false; // main 이 없으면 develop 전용 파일을 모두 지움
   }
-  const plan = planRelease({ date: today, existing: existingReleaseBranches() });
-  const strip = stripPlan({ developFiles: lsFiles("origin/develop"), mainFiles: lsFiles("origin/main") });
+  const strip = stripPlan({ developFiles: lsFiles("origin/develop"), mainFiles: hasMain ? lsFiles("origin/main") : [] });
   let commit = null;
   if (!dry) {
     git("branch", plan.branch, "origin/develop");
