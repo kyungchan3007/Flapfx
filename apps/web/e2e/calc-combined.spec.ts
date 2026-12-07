@@ -134,7 +134,7 @@ test.describe("270 · 넓은 글꼴 — 결과 카드가 잘리지 않음 (작�
   ];
 
   for (const [name, set] of CASES) {
-    test(`${name} — 카드가 화면 안 · 마지막 글까지 카드 안에 보임 @wide`, async ({ page }) => {
+    test(`${name} — 카드가 화면 안 · 마지막 글까지 카드 안에 보임 · 굴러가는 숫자 12px 이상 @wide`, async ({ page }) => {
       await page.setViewportSize({ width: 270, height: 900 });
       await page.emulateMedia({ reducedMotion: "reduce" });
       await page.goto("/calc");
@@ -152,12 +152,33 @@ test.describe("270 · 넓은 글꼴 — 결과 카드가 잘리지 않음 (작�
             return x.left < box.left - 1 || x.right > Math.min(box.right, vw) + 1 || x.bottom > box.bottom + 1;
           })
           .map((e) => `${e.tagName} ${e.getAttribute("data-slot") ?? (e.textContent ?? "").trim().slice(0, 20)}`);
-        return { left: box.left, right: box.right, vw, clipped: card.scrollHeight - card.clientHeight, out };
+        // 굴러가는 숫자(큰 숫자 · 내역 · 합계)는 칸에 맞춰 줄어도 12px 아래로 가지 않음 — 안쪽 글자까지 잼
+        const sizes = [...card.querySelectorAll('[data-testid="rolling-number"]')].map((n) => ({ slot: n.getAttribute("data-slot") ?? "", px: Math.min(...[n, ...n.querySelectorAll("*")].map((e) => parseFloat(getComputedStyle(e).fontSize))) }));
+        return { left: box.left, right: box.right, vw, clipped: card.scrollHeight - card.clientHeight, out, sizes };
       });
       expect.soft(r.left, "카드 왼쪽").toBeGreaterThanOrEqual(0);
       expect.soft(r.right, "카드 오른쪽이 화면 안").toBeLessThanOrEqual(r.vw);
       expect.soft(r.clipped, "카드 안에서 아래가 잘림").toBeLessThanOrEqual(1);
       expect.soft(r.out, "카드 · 화면 밖으로 나간 글").toEqual([]);
+      expect.soft(r.sizes.map((s) => s.slot), "큰 숫자 · 합계를 잼").toEqual(expect.arrayContaining(["big", "total"]));
+      expect.soft(r.sizes.filter((s) => s.px < 12), "12px 보다 작은 숫자").toEqual([]);
     });
   }
+
+  // 391 부터는 이전 동작 그대로 — 바깥 카드가 overflow hidden · 가장 큰 금액을 넣어도 카드 폭이 변하지 않고 화면 안
+  test("391px — 결과 카드는 바깥에서 자름(overflow hidden) · 가장 큰 금액에도 폭 그대로 · 화면 안 @wide", async ({ page }) => {
+    await page.setViewportSize({ width: 391, height: 900 });
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/calc");
+    await page.addStyleTag({ content: WIDE_FONT });
+    const card = tid(page, "calc-result");
+    const before = (await card.boundingBox())!;
+    await CASES[1][1](page);
+    await expect.poll(() => card.locator('[data-testid="rolling-number"][data-state="rolling"]').count(), { timeout: 8000 }).toBe(0);
+    const after = (await card.boundingBox())!;
+    await expect(card).toHaveCSS("overflow", "hidden");
+    expect(Math.abs(after.width - before.width), "카드 폭 변화").toBeLessThanOrEqual(1);
+    expect(after.x, "카드 왼쪽").toBeGreaterThanOrEqual(0);
+    expect(after.x + after.width, "카드 오른쪽").toBeLessThanOrEqual(391);
+  });
 });
