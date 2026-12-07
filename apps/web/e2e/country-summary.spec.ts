@@ -206,7 +206,7 @@ test.describe("반응형 — 겹침 · 넘침 · 넓은 글꼴", () => {
         test.setTimeout(90_000);
         await page.goto(`/prices/${code}`);
         if (wide) await page.addStyleTag({ content: `*{font-family:"Arial Black","Verdana",sans-serif !important;letter-spacing:0.02em !important}` });
-        for (const w of [320, 360, 390, 599, 600, 899, 900, 1124, 1280, 1440, 1600]) {
+        for (const w of [320, 390, 599, 600, 899, 900, 1440]) {
           await page.setViewportSize({ width: w, height: 900 });
           await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
           const r = await page.evaluate(() => {

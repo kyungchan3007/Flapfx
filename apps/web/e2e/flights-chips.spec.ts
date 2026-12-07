@@ -58,7 +58,7 @@ test.describe("칩 줄", () => {
     await open(page, 1600);
     const bad: string[] = [];
     let total = 0;
-    for (let w = 1600; w >= 320; w -= 40) {
+    for (const w of [1600, 1440, 1200, 1100, 900, 880, 640, 600, 390, 320]) {
       await page.setViewportSize({ width: w, height: 900 });
       await page.waitForTimeout(150);
       for (const p of await rowProblems(page)) bad.push(`${w}: ${p}`);

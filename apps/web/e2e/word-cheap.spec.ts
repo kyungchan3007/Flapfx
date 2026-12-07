@@ -14,8 +14,9 @@ test.beforeEach(async ({ page }) => {
 /** 낱말 "쌉니다"(앞에 '비'가 붙은 "비쌉니다"는 새 문구라 제외) · "가장 싼 달 · 날 · 요일 · 출발" */
 
 test.describe('"쌈 · 비쌈" 문구 바꾸기 (작업 0276 · A)', () => {
-  for (const [name, width, height] of [["휴대폰 390", 390, 844], ["넓은 화면 1280", 1280, 800]] as const) {
-    test(`${name} — 문구가 길어진 홈 12달 제목 · 도착지 판정 줄에서 가로 넘침 없음 · 제목이 화면 안`, async ({ page }) => {
+    // 작업 0505: 넓은 화면 프로젝트는 1280 · 휴대폰 프로젝트는 390 한 번씩
+    test("문구가 길어진 홈 12달 제목 · 도착지 판정 줄에서 가로 넘침 없음 · 제목이 화면 안", async ({ page, isMobile }) => {
+      const [width, height] = isMobile ? [390, 844] : [1280, 800];
       await page.setViewportSize({ width, height });
       await page.goto("/");
       await page.waitForLoadState("networkidle");
@@ -27,5 +28,4 @@ test.describe('"쌈 · 비쌈" 문구 바꾸기 (작업 0276 · A)', () => {
       expect(b.x + b.width, "제목 오른쪽").toBeLessThanOrEqual(width + 1);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), "가로 넘침").toBeLessThanOrEqual(0);
     });
-  }
 });

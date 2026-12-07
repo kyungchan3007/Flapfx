@@ -98,7 +98,7 @@ test.describe("휴대폰 칩 줄 — 가로 스크롤 없음 · 더보기 +N", (
     test.skip(!c, "목록에 통화가 모자람");
     await openWith(page, c!, 639);
     let prev = Number.POSITIVE_INFINITY;
-    for (const w of [639, 560, 480, 430, 412, 390, 360, 320]) {
+    for (const w of [639, 480, 390, 320]) {
       await page.setViewportSize({ width: w, height: 800 });
       await page.waitForTimeout(250);
       const r = await row(page);

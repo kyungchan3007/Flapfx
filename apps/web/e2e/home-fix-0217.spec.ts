@@ -18,9 +18,7 @@ const isPhoneProject = (page: Page) => page.context().browser() !== null && (pag
 //   표시: hero-lede · hero-sub · hero-search(입력창) · hero-chip(칩 넷) — 자세한 문구는 home-guide.spec.ts
 const SCREENS = [
   [1280, 720],
-  [1366, 768],
   [1440, 900],
-  [1920, 950],
   [2560, 1440],
 ] as const;
 

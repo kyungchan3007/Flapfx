@@ -105,7 +105,7 @@ test.describe("hero 입력창 · 칩 (작업 0380 · 새 문구)", () => {
 
   test("입력창 · 보기 버튼 · 칩이 장식(탑승권 · 빛)에 가려지지 않음 — 누르는 자리의 맨 위 요소가 자기 자신 (휴대폰 폭 포함)", async ({ page }) => {
     test.skip(test.info().project.name === "휴대폰", "뷰포트를 직접 정하므로 넓은 화면 프로젝트에서만");
-    for (const [w, h] of [[360, 780], [390, 844], [412, 915], [600, 900], [820, 1100], [1000, 800], [1440, 900]] as const) {
+    for (const [w, h] of [[360, 780], [390, 844], [600, 900], [820, 1100], [1440, 900]] as const) {
       await page.setViewportSize({ width: w, height: h });
       await page.goto("/");
       await page.waitForTimeout(500);

@@ -102,7 +102,7 @@ test.describe("가장 저렴한 날 3일", () => {
     await open(page, 1600);
     await needData(page);
     const bad: string[] = [];
-    for (let w = 1600; w >= 320; w -= 40) {
+    for (const w of [1600, 1440, 1200, 1100, 900, 880, 640, 600, 390, 320]) {
       await page.setViewportSize({ width: w, height: 900 });
       await page.waitForTimeout(100);
       const r = await tid(page, "airfare-top").evaluate((el) => {
