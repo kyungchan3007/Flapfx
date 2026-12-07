@@ -14,7 +14,7 @@
 //     기본 : origin/develop 가리키는 곳에서 로컬 브랜치를 만들고(원격 push 는 안 함) 계획(브랜치 · 제목 틀 · 본문 틀 · 명령 · 확인 줄)을 출력
 //     --dry: 아무것도 만들지 않고 같은 계획만 출력 · origin/develop 이 없으면 종료 코드 1 + 이유 줄
 import assert from "node:assert/strict";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { spawnSync } from "node:child_process";
