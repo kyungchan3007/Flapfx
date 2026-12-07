@@ -4,6 +4,7 @@
     "allowImportingTsExtensions": true,
     "types": ["vite/client", "node"],
     "paths": {
+      "csstype": ["../node_modules/csstype"],
       "@/*": ["../apps/web/src/*"],
       "@hav/ui/lib/*": ["../packages/ui/src/lib/*"],
       "@hav/ui/hooks/*": ["../packages/ui/src/hooks/*"],
