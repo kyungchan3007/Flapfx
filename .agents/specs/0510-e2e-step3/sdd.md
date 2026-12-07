@@ -1,0 +1,52 @@
+# SDD — 어떻게 (작업 0510)
+
+> 요구사항: [prd.md](prd.md)
+
+## 접근
+- 단계 = 커밋
+  0. 대응표(test): 0505 확정표 "컴포넌트(시계 고정)" · "단위" 행 + 0508 대응표 "남김 · 3단계" 행을 지금 e2e 테스트 이름으로 찾아 `mapping.tsv`
+     - 열: e2e 파일 · 테스트 이름 · 확인 내용 · 옮길 곳(컴포넌트 · 단위 · 이미 있음) · 새 테스트 이름 · 상태
+     - 이미 지워진 테스트는 "이미 지움" · 흔들림 격리 spec 은 따로 표시
+  1. 모션 · 시계 → 컴포넌트 테스트: 스토리북 스토리 play 에서 가짜 타이머(`vi.useFakeTimers`)와 움직임 줄이기 설정으로 시작 · 끝 상태 · 순서를 단언 · 실제 시간을 기다리지 않음
+     - 스토리북으로 안 되는 것(전역 스크롤 · 페이지 이동)은 남김 · 이유
+  2. 계산 · 판정 · 자료 순서 → 단위 테스트: 소스 옆 `*.test.ts` · 이미 같은 값이 있으면 그 테스트 이름만 적고 새로 쓰지 않음
+  3. 지움: 옮긴 곳 통과 뒤 e2e 삭제 · 빈 spec 지움 · `.agents/e2e-map.json` 정리 · 격리 목록 6개 spec 의 처리 상태 정리
+- 담당
+  - test: 0 ~ 3 전부 (테스트 파일 · 스토리 play · e2e · 연결표)
+  - builder: test 요청 때만 · 스토리북 mock · 설정 · 부품을 따로 띄우려고 꼭 필요한 props · 일을 받으면 `.tmp/recap-builder.md` 먼저
+- 테스트 먼저 원칙: 옮기기라 FAIL 단계 없음 · "옮긴 곳 통과 → e2e 삭제" 순서
+- 브랜치: 0508 이 지운 e2e 와 대응표 위에서 해야 해 `task/0508-e2e-step2` 에서 땀 (origin/develop 규칙의 예외) · PR base 는 0508 머지 전에는 `task/0508-e2e-step2`, 머지 뒤 develop 으로 바꿈
+
+## 대안 · 트레이드오프
+- apps/web vitest 에 브라우저 · jsdom 환경 추가: 설정 · 의존성(lockfile · 보호)이 늘어남 · 스토리북 vitest 가 이미 브라우저 모드라 그쪽을 씀
+- develop 에서 땀: 0508 이 머지되지 않아 같은 spec 을 두 브랜치가 고쳐 충돌
+
+## 파일 계획
+- storybook/web/stories/**
+- storybook/ui/stories/**
+- storybook/web/.storybook/**
+- storybook/web/mocks/**
+- apps/web/src/**/*.test.ts
+- packages/ui/src/**/*.test.ts
+- packages/shared/src/**/*.test.ts
+- apps/web/e2e/**
+- apps/web/e2e-responsive/**
+- .agents/e2e-map.json
+- apps/web/src/features/** (테스트용 props 만)
+- .agents/specs/0510-e2e-step3/**
+
+## 계획 밖 변경 이유
+
+## 위험
+- 0508 위에 쌓음: 0508 이 리뷰로 바뀌면 이 브랜치도 rebase 해야 함
+- 층 고르기 빈틈(0508 과 같음): features 스토리가 기능 화면만 바뀐 PR 에서 안 돎 · 0508 사람이 할 일과 같음
+- 가짜 타이머가 motion 라이브러리의 requestAnimationFrame 을 못 멈출 수 있음 · 그때는 움직임 줄이기 상태로 끝 모양만 보고 순서는 남김
+- 확인을 잃음: 삭제는 옮긴 곳 통과 뒤에만 · 대응표로 하나씩 대조
+- D1: 실행 횟수 비례 구조 없음 (하루 양 0)
+
+## 검증 계획
+- 로컬(test): 새로 쓰거나 고친 테스트 파일만 · 스토리는 `cd storybook && npx vitest run --project web <파일>` · 단위는 해당 패키지 vitest <파일> · 파일 목록이 비면 실행하지 않음(0508 허점)
+- e2e: `--list` 개수만 · 전 546 tests in 69 files (0508 30772aca)
+- CI 안 돌림 · PR CI 가 돌면 취소 · review 꼭 고침 0
+
+## 계획과 달라진 점
