@@ -32,10 +32,9 @@ storybook-static/
 test-results/
 playwright-report/
 
-# OpenRig 팀 설정 — 템플릿(rig.template.yaml)에서 만든 실제 경로 파일
-rigs/*/rig.yaml
-# render.sh 가 만든 agent spec(PC 경로) · 자리를 띄울 때 OpenRig 가 복사하는 서브에이전트 (작업 0488)
-rigs/*/agents/*/agent.yaml
+# OpenRig 팀 자리 설정 — 로컬 전용 (작업 0503)
+/rigs/
+# 자리를 띄울 때 OpenRig 가 복사하는 서브에이전트 (작업 0488)
 .claude/agents/
 
 # OpenRig 실행 시 생기는 이 PC 전용 파일
@@ -60,3 +59,14 @@ CLAUDE.local.md
 !.agents/specs/**/mockup/**/
 !.agents/specs/**/mockup/**/*.md
 .claude/launch.json
+
+# 팀 안 전달 메모 · 마케팅 초안 · 작업 메모 (작업 0503) — 로컬 전용 · prd · sdd · trace 는 올림
+/docs/marketing/
+/.agents/orchestration/handoff.md
+.agents/specs/*/handoff*.md
+.agents/specs/*/plan.md
+.agents/specs/*/task.md
+.agents/specs/*/compare.md
+.agents/specs/*/design-plan.md
+.agents/specs/*/figma-spec.md
+.agents/specs/*/search-evidence.md
