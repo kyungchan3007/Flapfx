@@ -96,7 +96,7 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
     for (const t of await links.allInnerTexts()) expect(t).toMatch(/일본(보다 \d+% (쌈|비쌈)|과 거의 같음)/);
   });
 
-  test("견줘 볼 나라를 누르면 그 나라 페이지 @wide", async ({ page }) => {
+  test("견줘 볼 나라를 누르면 그 나라 페이지 @wide @critical", async ({ page }) => {
     const first = tid(page, "compare-link").first();
     const href = await first.getAttribute("href");
     await first.click();
@@ -119,7 +119,7 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
 
 test.describe("/prices 에서 나라 페이지로 (작업 0344 · /prices 는 그대로)", () => {
   // 작업 0361: 목록의 나라 이름을 누르면 나라 페이지로 가지 않고 사이드바(좁은 폭은 시트)가 열림 — HTML 에는 /prices/XXX 링크가 그대로 남음(검색엔진용 · 자바스크립트 꺼짐) · 나라 페이지는 사이드바 맨 아래 링크로
-  test("노선 카드의 나라 이름 · 목록 칩은 HTML 에 /prices/XXX 링크로 남고 · 누르면 사이드바(좁은 폭은 시트)가 열리며 · 그 안의 링크로 나라 페이지에 감", async ({ page }) => {
+  test("노선 카드의 나라 이름 · 목록 칩은 HTML 에 /prices/XXX 링크로 남고 · 누르면 사이드바(좁은 폭은 시트)가 열리며 · 그 안의 링크로 나라 페이지에 감 @critical", async ({ page }) => {
     await page.goto("/prices");
     await expect(tid(page, "route-card-link").first()).toHaveAttribute("href", /^\/prices\/[A-Z]{3}$/);
     const chip = tid(page, "price-band-link").first();

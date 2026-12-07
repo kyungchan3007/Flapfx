@@ -153,7 +153,7 @@ test.describe("0437 — 동남아 도시 전부 검색", () => {
     }
   });
 
-  test("치앙마이 — 방콕 엽서가 앞(글 그대로) · 제목 · 태국 기준 · 칩 눌림 없음 · 알림 한 줄 @wide", async ({ page }) => {
+  test("치앙마이 — 방콕 엽서가 앞(글 그대로) · 제목 · 태국 기준 · 칩 눌림 없음 · 알림 한 줄 @wide @critical", async ({ page }) => {
     await open(page);
     await expect(facts(page)).toContainText("태국 기준");
     await chip(page, "발리").click();

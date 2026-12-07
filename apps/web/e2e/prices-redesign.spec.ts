@@ -175,7 +175,7 @@ test.describe("새 /prices — 머리 제목 세 줄 (작업 0220 사용자 지�
 });
 
 test.describe("새 /prices — 예산 · 자 · 표 (작업 0220)", () => {
-  test("예산 계산 — 같은 입력 → 같은 금액 · 하루 × 일수 = 전체 · 틀린 입력은 이유 @wide", async ({ page }) => {
+  test("예산 계산 — 같은 입력 → 같은 금액 · 하루 × 일수 = 전체 · 틀린 입력은 이유 @wide @critical @smoke", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/prices");
     test.skip(!(await ready(page)), "자료 없음");
@@ -212,7 +212,7 @@ test.describe("새 /prices — 예산 · 자 · 표 (작업 0220)", () => {
   });
 
   // 작업 0250 — 링크 · 접기 모양의 정확한 값(밑줄 두께 · 알약 테두리 · sticky)은 걷어 냄(0248 · 4번이 바꿈) · 남긴 것: 더 보기가 표 아래 왼쪽에 보임 · 펴면 한 목록이 되고 접기가 보이고 눌림
-  test("나라 더 보기 — 표 아래 왼쪽 · 누르면 한 목록으로 펼침 · 나라 접기가 보이고 누르면 접힘", async ({ page }) => {
+  test("나라 더 보기 — 표 아래 왼쪽 · 누르면 한 목록으로 펼침 · 나라 접기가 보이고 누르면 접힘 @critical", async ({ page }) => {
     await page.goto("/prices");
     test.skip(!(await ready(page)), "자료 없음");
     await page.waitForLoadState("networkidle");

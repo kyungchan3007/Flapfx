@@ -190,7 +190,7 @@ test.describe("휴대폰 더보기 — 바텀 시트", () => {
     expect((b?.y ?? 0) + (b?.height ?? 0), "시트가 화면 아래에 붙음").toBeGreaterThanOrEqual(799);
   });
 
-  test("카드를 누르면 시트가 닫히고 그 통화로 이동 · 저장 맨 앞 · 스크롤 잠금 풀림", async ({ page }) => {
+  test("카드를 누르면 시트가 닫히고 그 통화로 이동 · 저장 맨 앞 · 스크롤 잠금 풀림 @critical", async ({ page }) => {
     const c = await open(page);
     await tid(page, "chip-sheet-item").first().click();
     await expect(page).toHaveURL(new RegExp(`/currencies/${c[2]}/?$`), { timeout: 8000 });
@@ -199,7 +199,7 @@ test.describe("휴대폰 더보기 — 바텀 시트", () => {
     expect(await page.evaluate(() => [document.body, document.documentElement].some((e) => getComputedStyle(e).overflow === "hidden")), "스크롤 잠금이 남음").toBe(false);
   });
 
-  test("전체 목록 링크 → /currencies", async ({ page }) => {
+  test("전체 목록 링크 → /currencies @critical", async ({ page }) => {
     await open(page);
     await tid(page, "chip-sheet-all").click();
     await expect(page).toHaveURL(/\/currencies\/?$/, { timeout: 8000 });

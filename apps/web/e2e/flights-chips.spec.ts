@@ -138,7 +138,7 @@ test.describe("더보기 판", () => {
     expect(await codes("동남아")).toEqual(SEA.filter((c) => received.includes(c)));
   });
 
-  test("판에서 고름 → 닫힘 · 탑승권 도시 바뀜 · 줄에 눌린 칩으로 보임(칸 수 그대로) · 초점이 사라지지 않음", async ({ page }) => {
+  test("판에서 고름 → 닫힘 · 탑승권 도시 바뀜 · 줄에 눌린 칩으로 보임(칸 수 그대로) · 초점이 사라지지 않음 @critical", async ({ page }) => {
     for (const w of [1440, 390]) {
       await open(page, w);
       test.skip(!(await more(page).isVisible()), "판에 넣을 도시가 없는 빌드");

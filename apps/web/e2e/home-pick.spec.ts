@@ -107,7 +107,7 @@ test.describe("고르기 모션 — 처음 모션 한 번 (작업 0393 R1)", () 
 });
 
 test.describe("검색으로 고르기 — 네 도시 밖 (작업 0393 R1 · R3)", () => {
-  test("'뉴델리' 입력 → 제안 \"인도 뉴델리\" → Enter: 그 곳 장이 맨 앞 · 덱 밖 장은 하나 · 숫자 칸 제목 · 환율 · 1만원이면 \"-\" @wide", async ({ page }) => {
+  test("'뉴델리' 입력 → 제안 \"인도 뉴델리\" → Enter: 그 곳 장이 맨 앞 · 덱 밖 장은 하나 · 숫자 칸 제목 · 환율 · 1만원이면 \"-\" @wide @critical", async ({ page }) => {
     await page.goto("/");
     await settle(page);
     await typeHero(page, "뉴델리", page.getByRole("option", { name: /인도 뉴델리/ }));
@@ -127,7 +127,7 @@ test.describe("검색으로 고르기 — 네 도시 밖 (작업 0393 R1 · R3)"
     expect(await tid(page, "hero-pass").evaluateAll((els) => els.map((e) => e.getAttribute("data-city")))).not.toContain("뉴델리");
   });
 
-  test("제안 줄 클릭 · 보기 단추 · Enter 가 같은 결과 — 방콕을 입력해 세 가지로 고름 @wide", async ({ page }) => {
+  test("제안 줄 클릭 · 보기 단추 · Enter 가 같은 결과 — 방콕을 입력해 세 가지로 고름 @wide @critical", async ({ page }) => {
     await page.goto("/");
     await settle(page);
     const done = async () => {

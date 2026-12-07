@@ -33,7 +33,7 @@ test("여행 타이밍 — 지수가 없으면 '아직 받지 못했습니다' �
   await expect(page.locator('[data-testid="plane-route"]')).toHaveCount(0);
 });
 
-test("도착지별 환전 타이밍 — 네 도시 줄이 통화 상세로 연결 @wide", async ({ page }) => {
+test("도착지별 환전 타이밍 — 네 도시 줄이 통화 상세로 연결 @wide @critical @smoke", async ({ page }) => {
   await page.goto("/");
   const section = page.locator("#today");
   await expect(section.getByRole("heading", { name: "도착지별 환전 타이밍" })).toBeVisible();
@@ -43,7 +43,7 @@ test("도착지별 환전 타이밍 — 네 도시 줄이 통화 상세로 연�
   }
 });
 
-test("메뉴 '오늘 환율' → 홈의 도착지별 환전 타이밍 구역(#today)으로 (작업 0233 · 자세한 위치는 today-anchor.spec)", async ({ page }) => {
+test("메뉴 '오늘 환율' → 홈의 도착지별 환전 타이밍 구역(#today)으로 (작업 0233 · 자세한 위치는 today-anchor.spec) @critical", async ({ page }) => {
   await page.goto("/currencies"); // 다른 페이지에서 시작
   await openMenuIfCollapsed(page);
   await page.getByRole("banner").getByRole("navigation").getByRole("link", { name: "오늘 환율", exact: true }).click();

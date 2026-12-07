@@ -48,7 +48,7 @@ test.describe("고른 통화 칩 (작업 0231)", () => {
     expect(await stored(page)).toEqual([]); // 보기만 해서는 저장하지 않음
   });
 
-  test("고르면 맨 앞에 붙고 한 칸씩 밀림 · 5개까지 · 6번째부터 '더보기 +N' · 이미 있는 통화는 맨 앞으로 · 저장 순서 (움직임 줄이기로 결과만)", async ({ page }) => {
+  test("고르면 맨 앞에 붙고 한 칸씩 밀림 · 5개까지 · 6번째부터 '더보기 +N' · 이미 있는 통화는 맨 앞으로 · 저장 순서 (움직임 줄이기로 결과만) @critical", async ({ page }) => {
     test.skip(isPhone(page), "휴대폰은 한 줄에 들어가는 칩만 + 바텀 시트 — currency-chips-mobile.spec.ts (작업 0494)");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/currencies/JPY");
@@ -74,7 +74,7 @@ test.describe("고른 통화 칩 (작업 0231)", () => {
     await expect(tid(page, "chip").first()).toHaveAttribute("aria-current", "page");
   });
 
-  test("더보기 상자 — 떠 있음(옆 검색칸 · 아래 내용 안 밀림) · 고른 칩 모두 한 쪽 5개 · ‹ 1 / 2 › 쪽 넘김 · 고르면 닫히고 전환 · Esc · 바깥 누르기", async ({ page }) => {
+  test("더보기 상자 — 떠 있음(옆 검색칸 · 아래 내용 안 밀림) · 고른 칩 모두 한 쪽 5개 · ‹ 1 / 2 › 쪽 넘김 · 고르면 닫히고 전환 · Esc · 바깥 누르기 @critical", async ({ page }) => {
     test.skip(isPhone(page), "휴대폰은 한 줄에 들어가는 칩만 + 바텀 시트 — currency-chips-mobile.spec.ts (작업 0494)");
     const list = ["GBP", "SGD", "AUD", "MYR", "CNH", "JPY", "USD"]; // 7개 → 두 쪽(5 + 2)
     await seed(page, list);
@@ -128,7 +128,7 @@ test.describe("고른 통화 칩 (작업 0231)", () => {
     expect((await stored(page))[0]).toBe("USD");
   });
 
-  test("다음 방문에도 같은 칩 줄(새로 고침) · 같은 브라우저의 다른 탭도 바로 반영(움직임 없이)", async ({ page, context }) => {
+  test("다음 방문에도 같은 칩 줄(새로 고침) · 같은 브라우저의 다른 탭도 바로 반영(움직임 없이) @critical", async ({ page, context }) => {
     test.skip(isPhone(page), "휴대폰은 한 줄에 들어가는 칩만 + 바텀 시트 — currency-chips-mobile.spec.ts (작업 0494)");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/currencies/JPY");

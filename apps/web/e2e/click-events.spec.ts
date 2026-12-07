@@ -36,7 +36,7 @@ test.describe("운영 주소에서 누르면 그 이름의 이벤트 하나 (작
     expect(await names(page), "페이지를 열기만 해서는 클릭 이벤트가 없음").toEqual([]);
   };
 
-  test("홈: hero 입력창에서 나라를 고르면 home_search_pick (예전 카드의 나라 링크는 없어져 home_country_link 는 홈에서 보내지 않음 · 작업 0384) @wide", async ({ page, baseURL }) => {
+  test("홈: hero 입력창에서 나라를 고르면 home_search_pick (예전 카드의 나라 링크는 없어져 home_country_link 는 홈에서 보내지 않음 · 작업 0384) @wide @critical", async ({ page, baseURL }) => {
     await go(page, baseURL, "/");
     await search(page).fill("베트남");
     await page.getByRole("option").first().click();
@@ -45,7 +45,7 @@ test.describe("운영 주소에서 누르면 그 이름의 이벤트 하나 (작
     expectClean(await sent(page));
   });
 
-  test("나라 페이지 '다음으로 볼 것' 카드 셋: 환전 → country_next_fx · 항공권 → country_next_flight · 예산 → country_next_budget @wide", async ({ page, baseURL }) => {
+  test("나라 페이지 '다음으로 볼 것' 카드 셋: 환전 → country_next_fx · 항공권 → country_next_flight · 예산 → country_next_budget @wide @critical", async ({ page, baseURL }) => {
     for (const [i, name] of [[0, "country_next_fx"], [1, "country_next_flight"], [2, "country_next_budget"]] as const) {
       await go(page, baseURL, "/prices/JPN");
       await tid(page, "next-card").nth(i).getByRole("link").click();
@@ -54,7 +54,7 @@ test.describe("운영 주소에서 누르면 그 이름의 이벤트 하나 (작
     }
   });
 
-  test("견줘 볼 나라 → country_compare · '다른 나라 물가도 보기' → country_all_prices (각각 한 번) @wide", async ({ page, baseURL }) => {
+  test("견줘 볼 나라 → country_compare · '다른 나라 물가도 보기' → country_all_prices (각각 한 번) @wide @critical", async ({ page, baseURL }) => {
     await go(page, baseURL, "/prices/JPN");
     await tid(page, "compare-link").first().click();
     await expect(page).toHaveURL(/\/prices\/[A-Z]{3}\/?$/);
@@ -66,7 +66,7 @@ test.describe("운영 주소에서 누르면 그 이름의 이벤트 하나 (작
     expect(await names(page)).toEqual(["country_all_prices"]);
   });
 
-  test("나라 페이지 질문을 펼치면 faq_open_prices · 이미 펼친 것을 접으면 보내지 않음 · 다시 펼치면 한 번 @wide", async ({ page, baseURL }) => {
+  test("나라 페이지 질문을 펼치면 faq_open_prices · 이미 펼친 것을 접으면 보내지 않음 · 다시 펼치면 한 번 @wide @critical", async ({ page, baseURL }) => {
     await go(page, baseURL, "/prices/JPN");
     const items = tid(page, "faq-item");
     await items.nth(2).locator("summary").click(); // 처음에는 접혀 있는 셋째
@@ -80,7 +80,7 @@ test.describe("운영 주소에서 누르면 그 이름의 이벤트 하나 (작
     expect(await names(page)).toEqual(["faq_open_prices", "faq_open_prices"]);
   });
 
-  test("통화 상세: 열기 → fx_other_open · 사이드바에서 통화를 고르면 fx_other_pick(고른 통화 코드만) @wide", async ({ page, baseURL }) => {
+  test("통화 상세: 열기 → fx_other_open · 사이드바에서 통화를 고르면 fx_other_pick(고른 통화 코드만) @wide @critical", async ({ page, baseURL }) => {
     await go(page, baseURL, "/currencies/USD");
     await page.emulateMedia({ reducedMotion: "reduce" });
     await tid(page, "currency-more").click();
@@ -96,7 +96,7 @@ test.describe("운영 주소에서 누르면 그 이름의 이벤트 하나 (작
     expectClean(ev);
   });
 
-  test("통화 상세 질문을 펼치면 faq_open_currency @wide", async ({ page, baseURL }) => {
+  test("통화 상세 질문을 펼치면 faq_open_currency @wide @critical", async ({ page, baseURL }) => {
     await go(page, baseURL, "/currencies/USD");
     const items = tid(page, "faq-item");
     await items.nth(2).locator("summary").click();
@@ -106,7 +106,7 @@ test.describe("운영 주소에서 누르면 그 이름의 이벤트 하나 (작
 });
 
 test.describe("미리보기 · 로컬(지금 주소)에서는 어떤 버튼을 눌러도 보내지 않음 (작업 0359)", () => {
-  test("같은 버튼들을 눌러도 window.gtag 가 한 번도 불리지 않음 @wide", async ({ page, context }) => {
+  test("같은 버튼들을 눌러도 window.gtag 가 한 번도 불리지 않음 @wide @critical", async ({ page, context }) => {
     await recordPreview(context);
     await page.goto("/prices/JPN");
     await page.waitForLoadState("networkidle");

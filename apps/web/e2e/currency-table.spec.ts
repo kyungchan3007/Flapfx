@@ -141,7 +141,7 @@ test.describe("통화 둘러보기 표 (작업 0260)", () => {
     }
   });
 
-  test("지금 보는 통화 줄은 표시됨(aria-current) · 줄을 누르면 그 통화 상세로", async ({ page }) => {
+  test("지금 보는 통화 줄은 표시됨(aria-current) · 줄을 누르면 그 통화 상세로 @critical", async ({ page }) => {
     await page.goto("/currencies");
     const current = list(page).locator('a[aria-current="page"]');
     await expect(current).toHaveCount(1);

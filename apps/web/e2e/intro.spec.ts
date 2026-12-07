@@ -72,7 +72,7 @@ test.describe("데스크톱 인트로", () => {
   test.skip(({ isMobile }) => isMobile, "인트로는 폭 700 초과에서만 — 휴대폰 프로젝트에서는 아래 '인트로 없음' 테스트가 봄");
   test.use({ viewport: DESKTOP });
 
-  test("처음부터 끝까지 — 파리 → 예산 → 탑승 → 스크롤 → 홈 안내판 '파리'", async ({ page }) => {
+  test("처음부터 끝까지 — 파리 → 예산 → 탑승 → 스크롤 → 홈 안내판 '파리' @critical", async ({ page }) => {
     test.setTimeout(150_000);
     await openIntro(page);
 
@@ -216,7 +216,7 @@ test.describe("데스크톱 인트로", () => {
     await ctx.close();
   });
 
-  test("이전 — 2 · 3 · 4단계에서 한 단계 앞으로 · 1단계에는 이전이 없음", async ({ page }) => {
+  test("이전 — 2 · 3 · 4단계에서 한 단계 앞으로 · 1단계에는 이전이 없음 @critical", async ({ page }) => {
     test.setTimeout(120_000);
     await openIntro(page);
     await expect(page.getByTestId("intro-back")).toHaveCount(0);
@@ -345,14 +345,14 @@ test.describe("기존 홈은 그대로 (작업 0186)", () => {
   test.skip(({ isMobile }) => isMobile, "데스크톱 인트로의 뒤처리 — 휴대폰은 인트로가 없음");
   test.use({ viewport: DESKTOP });
 
-  test("'오늘 환율'(/#today)로 오면 인트로 없이 그 위치", async ({ page }) => {
+  test("'오늘 환율'(/#today)로 오면 인트로 없이 그 위치 @critical", async ({ page }) => {
     await page.goto("/#today");
     await page.waitForTimeout(1500);
     await expect(intro(page)).toHaveCount(0);
     await expect(page.locator("#today")).toBeInViewport();
   });
 
-  test("다른 페이지에서 메뉴 '오늘 환율'을 누르면 인트로 없음", async ({ page }) => {
+  test("다른 페이지에서 메뉴 '오늘 환율'을 누르면 인트로 없음 @critical", async ({ page }) => {
     await page.goto("/currencies");
     await page.getByRole("link", { name: "오늘 환율" }).first().click();
     await page.waitForURL(/\/#today$/);
@@ -361,7 +361,7 @@ test.describe("기존 홈은 그대로 (작업 0186)", () => {
     await expectHomeScrolls(page);
   });
 
-  test("홈에서 인트로를 건너뛴 뒤 메뉴 '오늘 환율'을 눌러도 인트로가 다시 뜨지 않음", async ({ page }) => {
+  test("홈에서 인트로를 건너뛴 뒤 메뉴 '오늘 환율'을 눌러도 인트로가 다시 뜨지 않음 @critical", async ({ page }) => {
     await openIntro(page);
     await page.getByTestId("intro-skip").click();
     await expect(intro(page)).toHaveCount(0, { timeout: 10_000 });
@@ -383,7 +383,7 @@ test.describe("하나씩 다 눌러 보기 (작업 0186)", () => {
     return page.$$eval(`a[href]${NOT_TICKER}`, (as) => [...new Set(as.map((a) => a.getAttribute("href") ?? ""))].filter((h) => h.startsWith("/") && !h.startsWith("//")));
   }
 
-  test("홈의 사이트 안 링크를 하나씩 — 이동되고, 뒤로 오면 인트로 없이 홈이 스크롤됨", async ({ page }) => {
+  test("홈의 사이트 안 링크를 하나씩 — 이동되고, 뒤로 오면 인트로 없이 홈이 스크롤됨 @critical", async ({ page }) => {
     test.setTimeout(300_000);
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
@@ -417,7 +417,7 @@ test.describe("하나씩 다 눌러 보기 (작업 0186)", () => {
     expect(errors, "페이지 오류 없음").toEqual([]);
   });
 
-  test("다른 페이지의 메뉴를 하나씩 — 어느 페이지에서도 인트로 없음 · 홈 메뉴로 와도 없음", async ({ page }) => {
+  test("다른 페이지의 메뉴를 하나씩 — 어느 페이지에서도 인트로 없음 · 홈 메뉴로 와도 없음 @critical", async ({ page }) => {
     test.setTimeout(240_000);
     for (const start of ["/flights", "/currencies", "/prices", "/calc", "/about"]) { // 작업실 · GEO 측정은 어드민 메뉴라 "오늘 환율" 이 없음 (작업 0302)
       await test.step(`${start} 에서`, async () => {
@@ -504,7 +504,7 @@ test.describe("로딩 화면 (작업 0194)", () => {
   const loading = (page: import("@playwright/test").Page) => page.getByTestId("intro-loading");
   const rows = (page: import("@playwright/test").Page) => page.getByTestId("intro-loading-row");
 
-  test("로딩 보임 → '어디로 떠나시나요?' → 열림 → 1단계 · 로고 · 안내 글 · 진행률 % 없음", async ({ page }) => {
+  test("로딩 보임 → '어디로 떠나시나요?' → 열림 → 1단계 · 로고 · 안내 글 · 진행률 % 없음 @critical", async ({ page }) => {
     await page.goto("/");
     await expect(loading(page)).toBeVisible({ timeout: 20_000 });
     await expect(loading(page)).toContainText("flapfx");

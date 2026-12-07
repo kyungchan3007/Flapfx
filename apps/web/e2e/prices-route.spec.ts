@@ -137,7 +137,7 @@ test.describe("여행 물가 — 나라 단추로 고르는 물가 노선 (작�
     await expect.poll(async () => (await tid(page, "route-section").boundingBox())!.height, { message: `구간 높이(px) ≤ ${Math.round(limit)}`, timeout: 8000 }).toBeLessThanOrEqual(limit);
   });
 
-  test("처음에는 첫 정거장(가장 싼 나라) · 스크롤해도 정거장이 바뀌지 않음", async ({ page }) => {
+  test("처음에는 첫 정거장(가장 싼 나라) · 스크롤해도 정거장이 바뀌지 않음 @critical", async ({ page }) => {
     test.skip(isPhone(page), "휴대폰(760 이하)은 세로 노선 — prices-route-mobile.spec.ts");
     if (!isPhone(page)) await page.setViewportSize({ width: 1280, height: 800 });
     test.skip(!(await ready(page)), "물가 자료 없음");
@@ -164,7 +164,7 @@ test.describe("여행 물가 — 나라 단추로 고르는 물가 노선 (작�
     await expect.poll(async () => Math.abs((await planeX(page)) - x0), { message: "비행기도 그대로(px)", timeout: 8000 }).toBeLessThanOrEqual(1.5);
   });
 
-  test("나라 단추를 누르면 — 카드(이름 · 정거장 N / M · 숫자 · 비교 · 예산 · 환율 알약) · 단추 · 비행기가 그 나라로 · 마지막 · 가운데 · 처음으로 다시", async ({ page }) => {
+  test("나라 단추를 누르면 — 카드(이름 · 정거장 N / M · 숫자 · 비교 · 예산 · 환율 알약) · 단추 · 비행기가 그 나라로 · 마지막 · 가운데 · 처음으로 다시 @critical", async ({ page }) => {
     test.skip(isPhone(page), "휴대폰(760 이하)은 세로 노선 — prices-route-mobile.spec.ts");
     test.skip(!(await ready(page)), "물가 자료 없음");
     const exp = expectedStops(await listPins(page));

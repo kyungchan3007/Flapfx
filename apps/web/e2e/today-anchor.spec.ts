@@ -51,7 +51,7 @@ for (const size of SIZES) {
     test.beforeEach(({}, testInfo) => test.skip(testInfo.project.name !== "넓은 화면", "화면 크기는 파일 안에서 정함 — 한 번만 실행"));
 
     for (const route of ROUTES) {
-      test(route.name, async ({ page }) => {
+      test(`${route.name} @critical`, async ({ page }) => {
         await route.go(page);
         await expect(page).toHaveURL(/\/#today$/);
         await hydrated(page.locator("#destinations-title"));
@@ -86,7 +86,7 @@ for (const size of SIZES) {
       });
     }
 
-    test("같은 홈에서 메뉴를 다시 눌러도(hash 만 바뀜) 접힌 알약이면 바로 펼침", async ({ page }) => {
+    test("같은 홈에서 메뉴를 다시 눌러도(hash 만 바뀜) 접힌 알약이면 바로 펼침 @critical", async ({ page }) => {
       await page.goto("/");
       await page.waitForLoadState("load");
       await page.waitForTimeout(500);
