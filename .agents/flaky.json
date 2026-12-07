@@ -1,0 +1,6 @@
+[
+  { "spec": "flags.spec.ts", "reason": "홈 국기 그림이 늦게 떠 재시도에서 통과 · 원인 확인 중", "until": "2027-01-15" },
+  { "spec": "focus-reveal.spec.ts", "reason": "맨 위로 버튼 투명도가 페이드 중 읽혀 재시도에서 통과 · 원인 확인 중", "until": "2027-01-15" },
+  { "spec": "back-to-top.spec.ts", "reason": "맨 위로 끊긴 자리가 부드러운 스크롤과 겹쳐 재시도에서 통과 · 원인 확인 중", "until": "2027-01-15" },
+  { "spec": "home-carousel.spec.ts", "reason": "홈 캐러셀 밀기가 애니메이션 중 읽혀 재시도에서 통과 · 원인 확인 중", "until": "2027-01-15" }
+]

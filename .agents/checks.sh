@@ -192,6 +192,17 @@ step_script() {
   fi
 }
 
+# e2e 흔들림 판정 (작업 0499 3단계) — playwright 는 재시도로 통과한 테스트를 종료 코드 0 으로 두므로 JSON 보고서(apps/web/playwright.config.ts)를 읽어
+#   격리 목록(.agents/flaky.json) 밖 flaky · 기한 지난 항목을 실패로 만듦 · 보고서가 없으면(테스트가 안 돌았거나 다른 설정) 건너뜀
+E2E_REPORT=apps/web/test-results/report.json
+flaky_judge() {
+  if [ -f "$E2E_REPORT" ]; then
+    run "e2e 흔들림 판정 (.agents/flaky.json)" node .agents/scripts/flaky.mjs "$E2E_REPORT"
+  else
+    echo ""; echo "▶ e2e 흔들림 판정 건너뜀 — playwright JSON 보고서($E2E_REPORT)가 없음"
+  fi
+}
+
 step_build_e2e() {
   [ "$WITH_LONG" = "1" ] || return 0
   if [ "$pre_fail" -ne 0 ]; then
@@ -200,6 +211,7 @@ step_build_e2e() {
     return 0
   fi
   has_script build && run "프로젝트 build" npm run -s build
+  rm -f "$E2E_REPORT"
   # 루트 test:e2e 는 npm -w 를 한 번 더 거쳐서 인자 앞에 -- 가 두 번 필요
   if [ "$SKIP_E2E" = "1" ]; then
     echo ""; echo "▶ test:e2e 건너뜀 — 판정 값(skip_e2e)이 1"
@@ -209,6 +221,7 @@ step_build_e2e() {
       blocking_run "프로젝트 test:e2e (기능)" npm run -s test:e2e -- -- ${E2E_ARGS[@]+"${E2E_ARGS[@]}"} --grep-invert=@design
       nonblocking_run "프로젝트 test:e2e" npm run -s test:e2e -- -- ${E2E_ARGS[@]+"${E2E_ARGS[@]}"} --grep=@design
     elif [ "${#E2E_ARGS[@]}" -gt 0 ]; then run "프로젝트 test:e2e" npm run -s test:e2e -- -- "${E2E_ARGS[@]}"; else run "프로젝트 test:e2e" npm run -s test:e2e; fi
+    flaky_judge
   fi
 }
 
