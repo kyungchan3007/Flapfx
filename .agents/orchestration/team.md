@@ -143,6 +143,7 @@
 ## 공통
 - 커밋·PR:
   - 1작업 = 1브랜치 (task/NNNN-이름). 브랜치 · 작업 폴더는 origin/develop 에서 만들고, 각자 자기 범위 파일만 그 브랜치에 커밋한다 (작업 0244)
+  - 커밋은 단계마다 · PR 은 작업 끝에 한 번 · 중간 미리보기는 브랜치 푸시 (작업 0503)
   - PR 은 lead만 연다. base 는 develop 이다(급한 버그 같은 예외만 main). 제목은 "작업 NNNN: 요약", 버그 · 보안 수정은 "작업 NNNN: 패치(버그|보안) — 요약"
   - 담당자는 kyungchan3007 로 지정한다
   - 머지: PR 최신 커밋의 CI gate 가 통과하고 남은 "꼭 고침"이 0건이면(위 "review" 절) lead 가 바로 `gh pr merge --rebase` 로 머지한다. 사람의 "머지해"를 기다리지 않는다(2026-11-24 사용자 결정 · 작업 0343). 보호 파일이 바뀐 PR 은 harness-approved 라벨이 붙은 뒤 새로 돈 gate 가 통과해야 머지한다. harness-approved 라벨은 lead 가 붙이지 않는다(사용자 · claude-desktop 이 붙임)
