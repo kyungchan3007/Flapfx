@@ -1,0 +1,238 @@
+// 여행 타이밍 — 탑승권 · 선 그래프 · 달력 · 도시 칩 · e2e flights-* · a11y-name-match · airfare-calendar 에서 옮김 (작업 0508)
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, waitFor } from "storybook/test";
+import { FlightsPage } from "@/features/flights/flights-page";
+import { setPathname } from "../../mocks/next-navigation";
+import { airfare, fxMonthly, travel } from "../_fixtures/flights";
+import { colorIn } from "../_play/color";
+import { byId, overflowX, rect, round } from "../_play/page";
+import { at, custom, pixel } from "../_play/viewport";
+
+const meta = {
+  title: "운영/flights/여행 타이밍",
+  parameters: { layout: "fullscreen" },
+  globals: at(1280),
+  beforeEach: () => {
+    window.scrollTo(0, 0);
+    setPathname("/flights");
+    return () => {
+      setPathname("/currencies");
+      window.scrollTo(0, 0);
+    };
+  },
+  render: () => <FlightsPage travel={travel} fxMonthly={fxMonthly} airfare={airfare} />,
+} satisfies Meta;
+export default meta;
+
+type Story = StoryObj;
+
+const doc = () => document.body;
+const id = (name: string) => byId(doc(), name);
+const all = (name: string) => [...document.querySelectorAll<HTMLElement>(`[data-testid="${name}"]`)];
+const ready = () => waitFor(() => expect(id("airfare-section")).toBeVisible());
+const text = (el: Element) => (el.textContent ?? "").trim();
+const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const chart = () => byId(id("travel-graph"), "line-chart");
+async function drawn() {
+  await ready();
+  chart().scrollIntoView({ block: "center" });
+  await waitFor(() => expect(chart()).toHaveAttribute("data-state", "done"), { timeout: 15000 });
+}
+
+const barNames: Story["play"] = async () => {
+  await ready();
+  const rows = all("window-month");
+  await expect(rows.length).toBeGreaterThan(0);
+  for (const r of rows) {
+    await expect(r).not.toHaveAttribute("aria-label");
+    await expect(r.innerText.replace(/\s+/g, " ").trim().startsWith(`${r.dataset.month}월`)).toBe(true);
+  }
+};
+
+export const Names: Story = {
+  name: "낭독 이름 — 달 막대 · 더보기 · 가장 싼 날 · 달력 날짜 · 구역 순서",
+  play: async (ctx) => {
+    await barNames(ctx);
+    const more = id("airfare-more");
+    await expect(more).toHaveTextContent("▼");
+    await expect([...more.querySelectorAll('[aria-hidden="true"]')].filter((e) => e.textContent?.includes("▼"))).toHaveLength(1);
+    const chips = all("airfare-top-chip");
+    await expect(chips.length).toBeGreaterThan(0);
+    for (const chip of chips) {
+      const [rank, short] = [text(chip.querySelector("small")!), text(chip.querySelector("b")!)];
+      await expect(chip).toHaveAccessibleName(new RegExp(`^${rank} \\d+/\\d+\\([일월화수목금토]\\) ${esc(short)}\\s*·\\s*${rank}위 \\d+월 \\d+일 출발 [\\d,]+원$`));
+    }
+    for (const cell of all("airfare-day").slice(0, 8)) {
+      const head = ["wd", "dt", "pr"].map((k) => text(byId(cell, `airfare-day-${k}`))).join(" ");
+      await expect(cell).toHaveAccessibleName(new RegExp(`^${esc(head)}\\s*·\\s*\\d+월 \\d+일\\([일월화수목금토]\\) 출발 [\\d,]+원( · 가장 저렴한 날)?$`));
+    }
+    await expect(all("flights-hero")).toHaveLength(1);
+    await expect(all("flights-ticket")).toHaveLength(1);
+    await expect(id("window-section").nextElementSibling).toBe(id("airfare-section"));
+    const tops = ["flights-hero", "window-section", "airfare-section"].map((n) => rect(id(n)).top);
+    await expect(tops[0]).toBeLessThan(tops[1]);
+    await expect(tops[1]).toBeLessThan(tops[2]);
+  },
+};
+export const BarNamesNarrow: Story = { name: "375 · 달 막대 이름", globals: at(375), play: barNames };
+
+const graph = (minHeight: number): Story["play"] => async () => {
+  await drawn();
+  const svg = chart();
+  const outside = () => {
+    const b = rect(svg);
+    return [...svg.querySelectorAll("text")].filter((t) => {
+      const r = rect(t);
+      return r.width > 0 && r.height > 0 && (r.left < b.left - 1 || r.right > b.right + 1 || r.top < b.top - 1 || r.bottom > b.bottom + 1);
+    }).map((t) => t.textContent);
+  };
+  await waitFor(() => expect(outside()).toEqual([]), { timeout: 6000 });
+  const [g, ticket] = [rect(svg), rect(id("flights-ticket"))];
+  await expect(g.left).toBeGreaterThanOrEqual(-1);
+  await expect(g.right).toBeLessThanOrEqual(window.innerWidth + 1);
+  await expect(overflowX()).toBeLessThanOrEqual(0);
+  await expect(g.left).toBeGreaterThanOrEqual(ticket.left - 1);
+  await expect(g.right).toBeLessThanOrEqual(ticket.right + 1);
+  const hit = (p: DOMRect, q: DOMRect) => p.left < q.right && q.left < p.right && p.top < q.bottom && q.top < p.bottom;
+  const boxes = [...svg.querySelectorAll('[data-testid="chart-end-bubble"] rect, [data-testid="chart-mark"] rect')].map(rect);
+  boxes.forEach((p, i) => boxes.slice(i + 1).forEach((q) => expect(hit(p, q), "말풍선끼리 겹침").toBe(false)));
+  await expect(g.height).toBeGreaterThanOrEqual(minHeight);
+  const min = svg.querySelector('[data-testid="chart-mark"][data-kind="min"]')!;
+  await expect(min).toBeVisible();
+  const mb = rect(min);
+  await expect(mb.left).toBeGreaterThanOrEqual(g.left - 1);
+  await expect(mb.right).toBeLessThanOrEqual(g.right + 1);
+  await expect(mb.bottom).toBeLessThanOrEqual(g.bottom + 1);
+  for (const o of svg.querySelectorAll('[data-testid="chart-end-bubble"], [data-testid="chart-mark"][data-kind="max"]')) await expect(hit(mb, rect(o)), "최저 꼬리표 겹침").toBe(false);
+};
+export const Graph: Story = { name: "선 그래프 · 탑승권 안 · 글 · 말풍선 안 겹침", play: graph(360) };
+export const GraphPhone: Story = { name: "휴대폰 · 선 그래프", ...pixel, play: graph(260) };
+
+export const Axis: Story = {
+  name: "눈금 — 지수 + 원 일곱 개 · 왼쪽 여백 62",
+  play: async () => {
+    await drawn();
+    const ticks = [...chart().querySelectorAll('[data-testid="chart-axis"] text')].map(text);
+    await expect(ticks.filter((t) => /^\d{2,3}$/.test(t)).length).toBeGreaterThanOrEqual(5);
+    await expect(ticks.filter((t) => /원$/.test(t))).toHaveLength(7);
+    await expect(Math.min(...[...chart().querySelectorAll('[data-testid="chart-grid"] line')].map((l) => Number(l.getAttribute("x1"))))).toBe(62);
+  },
+};
+
+const ticket = (phone: boolean): Story["play"] => async () => {
+  await ready();
+  const [card, g, nums] = ["flights-ticket", "travel-graph", "yoy-cards"].map((n) => id(n));
+  await expect(id("travel-legend")).toHaveTextContent("국제항공료");
+  await waitFor(() => expect(rect(g).left).toBeGreaterThanOrEqual(rect(card).left));
+  await expect(rect(nums).right).toBeLessThanOrEqual(rect(card).right + 1);
+  if (phone) {
+    await expect(rect(nums).top).toBeGreaterThanOrEqual(rect(g).bottom - 1);
+    await expect(rect(g).top).toBeLessThan(rect(id("travel-legend")).top);
+    await expect(rect(id("travel-legend")).top).toBeLessThan(rect(nums).top);
+  } else await expect(rect(nums).left).toBeGreaterThan(rect(g).right - 1);
+  const board = byId(id("cheap-board"), "flap-board");
+  await expect(board.getAttribute("aria-label")).toMatch(/^가장 저렴한 달 \d+월/);
+  await expect(nums).toHaveTextContent("같은 달 평균 기준");
+};
+export const TicketPhone: Story = { name: "휴대폰 · 탑승권 · 그래프 → 범례 → 카드", ...pixel, play: ticket(true) };
+export const Ticket: Story = {
+  name: "탑승권 한 장 · 점선 · 작은 글자판",
+  play: async (ctx) => {
+    await ticket(false)!(ctx);
+    const card = id("flights-ticket");
+    await expect(getComputedStyle(id("flights-back")).backgroundColor).toBe(colorIn(doc(), "var(--hav-surface-2)"));
+    await expect(getComputedStyle(card).backgroundColor).toBe(colorIn(doc(), "var(--hav-card)"));
+    await expect(all("flights-ticket-hole")).toHaveLength(0);
+    const circles = [...card.querySelectorAll("*")].filter((e) => {
+      const r = rect(e);
+      const cs = getComputedStyle(e);
+      return r.width >= 24 && Math.abs(r.width - r.height) < 2 && parseFloat(cs.borderTopLeftRadius) >= r.width / 2 - 1 && cs.backgroundColor !== colorIn(doc(), "transparent");
+    });
+    await expect(circles).toHaveLength(0);
+    const split = getComputedStyle(id("yoy-cards").parentElement!);
+    await expect([split.borderTopStyle, split.borderLeftStyle]).toContain("dashed");
+
+    const board = byId(id("cheap-board"), "flap-board");
+    const frame = getComputedStyle(board);
+    await expect([frame.backgroundColor, frame.padding]).toEqual([colorIn(doc(), "transparent"), "0px"]);
+    const month = board.getAttribute("aria-label")!.replace(/^가장 저렴한 달 /, "");
+    const cells = [...board.querySelectorAll<HTMLElement>(":scope > span")];
+    await expect(cells).toHaveLength(Array.from(month).length);
+    for (const cell of cells) {
+      await expect(Math.abs(rect(cell).height - 44)).toBeLessThanOrEqual(2);
+    }
+    const [bg, fg] = [getComputedStyle(cells[0]).backgroundColor, getComputedStyle(cells[0]).color];
+    await expect(cells.every((c) => getComputedStyle(c).backgroundColor === bg && getComputedStyle(c).color === fg)).toBe(true);
+    await expect([bg, fg]).toEqual([colorIn(doc(), "var(--hav-flap-cell)"), colorIn(doc(), "var(--hav-sun)")]);
+
+    const padding = parseFloat(getComputedStyle(card.querySelector(":scope > div")!).paddingBottom);
+    await waitFor(() => expect(rect(card).bottom - rect(id("travel-legend")).bottom).toBeLessThanOrEqual(padding + 40));
+    await expect(rect(id("cheap-board")).height).toBeLessThanOrEqual(64);
+  },
+};
+
+export const MorePane: Story = {
+  name: "도시 더보기 판 · 자리 · 키보드",
+  ...custom(1440),
+  play: async () => {
+    await ready();
+    id("airfare-section").scrollIntoView();
+    const more = () => id("airfare-more");
+    const pane = () => id("airfare-pane");
+    await waitFor(() => expect(more()).toBeVisible());
+    const where = () => [rect(id("airfare-pass")).top + window.scrollY, rect(id("airfare-section")).height].map(round);
+    const before = where();
+    await expect(more()).toHaveAttribute("aria-expanded", "false");
+    await userEvent.click(more());
+    await waitFor(() => expect(pane()).toBeVisible());
+    await expect(more()).toHaveAttribute("aria-expanded", "true");
+    await expect(more()).toHaveTextContent("접기 ▲");
+    await expect(where()).toEqual(before);
+    const rowBottom = Math.max(...[...all("airfare-chip"), more()].filter((e) => e.checkVisibility()).map((e) => rect(e).bottom));
+    await waitFor(() => expect(Math.abs(rect(pane()).top - rowBottom - 6)).toBeLessThanOrEqual(2));
+    await expect(rect(pane()).left).toBeGreaterThanOrEqual(0);
+    await expect(rect(pane()).right).toBeLessThanOrEqual(window.innerWidth + 0.5);
+    await expect(pane().scrollHeight <= pane().clientHeight + 1 || ["auto", "scroll"].includes(getComputedStyle(pane()).overflowY)).toBe(true);
+
+    await userEvent.click(more());
+    await waitFor(() => expect(pane()).not.toBeVisible());
+    more().focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(pane()).toBeVisible());
+    await userEvent.tab();
+    await expect((document.activeElement as HTMLElement).dataset.testid).toBe("airfare-pane-chip");
+    await expect(getComputedStyle(document.activeElement!).outlineStyle).not.toBe("none");
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(pane()).not.toBeVisible());
+    await expect(more()).toHaveFocus();
+    await userEvent.keyboard(" ");
+    await waitFor(() => expect(pane()).toBeVisible());
+    await userEvent.keyboard(" ");
+    await waitFor(() => expect(pane()).not.toBeVisible());
+  },
+};
+
+export const TopDays: Story = {
+  name: "가장 저렴한 날 3일 · Enter · 높이 같음",
+  ...custom(1440),
+  play: async () => {
+    await ready();
+    id("airfare-section").scrollIntoView();
+    await waitFor(() => expect(all("airfare-top-chip")).toHaveLength(3));
+    const before = rect(id("airfare-section")).height;
+    for (const chip of all("airfare-top-chip").reverse()) {
+      const depart = chip.dataset.depart!;
+      chip.focus();
+      await userEvent.keyboard("{Enter}");
+      const cell = document.querySelector<HTMLElement>(`[data-testid="airfare-day"][data-depart="${depart}"]`)!;
+      await waitFor(() => expect(cell).toHaveAttribute("aria-pressed", "true"));
+      await expect(id("airfare-dep")).toHaveTextContent(`${depart.slice(5, 7)}.${depart.slice(8, 10)}`);
+      await expect(chip).toHaveAttribute("aria-pressed", "true");
+      await expect(all("airfare-top-chip").filter((c) => c.getAttribute("aria-pressed") === "true")).toHaveLength(1);
+      await expect(chip).toHaveFocus();
+      const strip = () => rect(cell.closest('[data-testid="airfare-scroll"]')!);
+      await waitFor(() => expect(rect(cell).left >= strip().left - 1 && rect(cell).right <= strip().right + 1).toBe(true));
+      await expect(Math.abs(rect(id("airfare-section")).height - before)).toBeLessThanOrEqual(0.5);
+    }
+  },
+};
