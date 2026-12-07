@@ -108,8 +108,8 @@ export function summarizeRuns(runs: unknown[], prByBranch: Record<string, { numb
   };
 }
 
-/** 저장 SQL — 값이 null 이면 그 key 줄을 지움(받지 못한 자료를 옛 값으로 두지 않음) · 아니면 JSON 으로 바꿔 넣음 · 한 문장이 한 줄 */
+/** 저장 SQL — 값이 같으면 쓰지 않음(작업 0500) · 값이 null 이면 그 key 줄을 지움(받지 못한 자료를 옛 값으로 두지 않음) · 아니면 JSON 으로 바꿔 넣음 · 한 문장이 한 줄 */
 export function snapshotSql(entries: { key: "today-issue" | "gate-runs"; value: unknown }[], syncedAt: string): string {
-  const lines = entries.map((e) => (e.value === null ? `DELETE FROM team_snapshots WHERE key = ${sqlText(e.key)};` : snapshotRowSql("REPLACE", e.key, e.value, syncedAt)));
+  const lines = entries.map((e) => (e.value === null ? `DELETE FROM team_snapshots WHERE key = ${sqlText(e.key)};` : snapshotRowSql("CHANGED", e.key, e.value, syncedAt)));
   return `${lines.join("\n")}\n`;
 }

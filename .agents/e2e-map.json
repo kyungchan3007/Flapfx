@@ -45,6 +45,7 @@
   "apps/admin/worker/": ["admin.spec.ts", "traffic.spec.ts", "ig-insights.spec.ts", "admin-gate.spec.ts", "company-nav.spec.ts"],
   "apps/api/src/features/tasks/": ["admin.spec.ts", "basics.spec.ts", "log-today-gate.spec.ts"],
   ".github/workflows/sync-tasks.yml": ["admin.spec.ts", "basics.spec.ts", "log-today-gate.spec.ts"],
+  "apps/api/scripts/team-snapshot-sql.ts": ["admin.spec.ts", "basics.spec.ts", "log-today-gate.spec.ts"],
   "apps/api/scripts/tasks-sql.ts": ["admin.spec.ts", "basics.spec.ts", "log-today-gate.spec.ts"],
   ".github/workflows/ga4-sync.yml": ["traffic.spec.ts", "traffic-engagement.spec.ts", "traffic-clicks.spec.ts"],
   "apps/api/scripts/ga4-sync.ts": ["traffic.spec.ts", "traffic-engagement.spec.ts", "traffic-clicks.spec.ts"],
