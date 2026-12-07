@@ -13,6 +13,7 @@
      - 위치 · 색 · 간격은 e2e 의 숫자 단언을 그대로 옮김(getBoundingClientRect · getComputedStyle) · 스크린샷 비교는 꼭 필요할 때만, 쓰면 기준 그림은 CI 와 같은 리눅스에서
      - 폭: 스토리 `globals.viewport` 로 270 · 390 · 넓은 화면 · 옵션은 `storybook/web/.storybook/preview.ts` 에 w270 · w390 추가
      - 자료는 고정 props 로 · 자료 · 시계에 묶인 확인은 3단계라 옮기지 않음
+  - axe 위반을 고칠 수 없는 스토리(제품 색 · 구조를 바꿔야 하는 경우)만 그 스토리의 `parameters.a11y.test` 를 "todo" 로 낮춘다 · 규칙을 끄지 않음 · mapping.tsv 와 PR 본문에 스토리마다 이유 한 줄 (claude-desktop 보탬 12-07 15:27Z)
   3. 접근성 옮김: 접근 이름 · 역할 · 대비 · 규칙 위반 확인을 같은 스토리에 (axe 는 스토리마다 자동 · 이름 · 역할은 play 의 getByRole)
   4. 지움: 옮긴 확인이 스토리에서 통과한 뒤 e2e 테스트를 지우고, 빈 spec 은 파일째 지우고 `.agents/e2e-map.json` 정리 · `mapping.tsv` 의 스토리 이름 칸 채움
 - 담당
