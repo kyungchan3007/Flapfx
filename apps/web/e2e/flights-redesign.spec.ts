@@ -114,8 +114,10 @@ test.describe("새 /flights — 탑승권 · 한 줄 띠 (작업 0218)", () => {
     const cells = board.locator("> span");
     const n = await cells.count();
     const label = (await board.getAttribute("aria-label")) ?? "";
-    const month = /(\d+월)/.exec(label)?.[1] ?? "";
-    expect(n, "칸 수 = 글자 수").toBe(month.length);
+    // 항공 · 단체여행 가장 싼 달이 다르면 "1월 · 11월" 처럼 이어 쓰므로(작업 0499) 이름 뒤 글 전체의 글자 수가 칸 수
+    const month = label.replace(/^가장 저렴한 달 /, "");
+    expect(month, "이름 뒤에 달 글이 있음").toMatch(/\d+월/);
+    expect(n, "칸 수 = 글자 수").toBe(Array.from(month).length);
     for (let i = 0; i < n; i++) {
       const c = await cells.nth(i).evaluate((el) => ({ bg: getComputedStyle(el).backgroundColor, color: getComputedStyle(el).color, h: el.getBoundingClientRect().height }));
       expect(c.bg).toBe("rgb(31, 49, 144)");
