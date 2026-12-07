@@ -38,12 +38,14 @@ export const Typing: Story = {
   play: async () => {
     await ready();
     const before = read();
+    const cardEnd = rect(id("budget")).bottom + window.scrollY;
     await fill(daily(), "250000");
     await fill(within(doc()).getByLabelText("일수"), "7");
     await userEvent.selectOptions(nation(), "태국");
     await expect(id("budget-total")).toBeVisible();
     await frame();
     await same(read(), before);
+    await expect(Math.abs(rect(id("budget")).bottom + window.scrollY - cardEnd)).toBeLessThanOrEqual(200);
   },
 };
 export const TypingVietnam: Story = {
