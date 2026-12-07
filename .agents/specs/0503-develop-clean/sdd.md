@@ -24,6 +24,7 @@
 
 ## 계획 밖 변경 이유
 - apps/admin/src/features/how/common/how.ts: 리뷰 꼭 고침 · 어드민 '만든 방법' 화면이 rigs/hav/rig.template.yaml 을 출처 링크로 걸어 새 체크아웃에서 404 → 출처를 git 에 남는 팀 지침(.agents/orchestration/team.md)으로
+- apps/admin/src/features/how/**/how-herdr.tsx: 같은 화면의 출처 문구 '(로컬 팀 설정에서 옮김)' · 위와 같은 이유
 
 ## 위험
 - 보호 파일(.agents/scripts/**) 변경 → PR 에 사람 승인 라벨 필요 · 팀은 달지 않음
