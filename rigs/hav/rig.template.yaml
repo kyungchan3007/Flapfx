@@ -10,7 +10,7 @@ pods:
     label: HarnessAutoWeb
     members:
       - id: lead
-        agent_ref: "path:NPM_ROOT/@openrig/cli/daemon/specs/agents/orchestration/orchestrator"
+        agent_ref: "local:agents/lead"
         runtime: claude-code
         model: opus
         profile: default
@@ -69,7 +69,7 @@ pods:
               phase: after_ready
               idempotent: true
       - id: test
-        agent_ref: "path:NPM_ROOT/@openrig/cli/daemon/specs/agents/development/qa"
+        agent_ref: "local:agents/test"
         runtime: claude-code
         model: sonnet
         profile: default
