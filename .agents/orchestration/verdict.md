@@ -22,7 +22,8 @@
 ### 1. 로컬 확인 — 바뀐 곳 · 실패한 곳만 (참고)
 - 로컬 전체 e2e · 로컬 전체 게이트는 돌리지 않는다. 전체는 CI 가 본다.
   - 로컬 e2e 는 이 작업에서 새로 쓰거나 고친 spec 파일만 돌린다(작업 0295 · 훅 `.agents/scripts/e2e-guard.mjs` 가 막음). 앞선 실행에서 실패한 것은 `--last-failed` 로 다시 돌릴 수 있다.
-  - develop 으로 가는 PR 의 CI 는 e2e 를 돌리지 않는다(build 까지). 전체 e2e 는 main 으로 가는 PR 에서 CI 가 돌고, 거기서 실패한 spec 만 로컬에서 고치고 다시 푸시한다.
+  - develop 으로 가는 PR 의 CI 는 고른 spec(연결표 ∪ import 그래프 · 넓은 화면 + 휴대폰)을 돌리고 실패하면 막는다(작업 0499). 전체 e2e 는 develop 머지 뒤(알림)와 main 으로 가는 PR(막음)에서 돈다. 실패한 spec 만 로컬에서 고치고 다시 푸시한다.
+  - 흔들린(flaky · 재시도로 통과) 테스트는 통과로 치지 않는다. `.agents/flaky.json` 격리 목록(사유 · 기한)에 오른 것만 예외다.
   - main 은 운영(운영 사이트 · API)만 본다: main 으로 가는 PR 의 전체 e2e 는 운영 사이트 e2e 만이다. 어드민 e2e 는 admin 브랜치에 올라갈 때 `admin-e2e.yml` 이 돌고, main 반영을 막지 않는다. (작업 0409)
 - 무엇을 돌렸는지(spec 이름 · 명령)를 보고에 적는다. 가짜 API(mock) · 로컬 빌드로 돌렸으면 그렇게 적는다.
 - 로컬 로그를 볼 때도 `tail` · `head` 로 끝 몇 줄만 보고 판단하지 않는다.
@@ -57,17 +58,17 @@
 | --- | --- | --- |
 | 평소 PR | 실패하면 막음 | 실패하면 막음 |
 | 디자인 PR | 실패하면 막음 | 돌리되 막지 않고 실패 목록만 남김 |
-| main 반영 PR(반영용 브랜치 → main) — 골라 올린 PR 이 디자인 PR 뿐 | 실패하면 막음 | 돌리되 막지 않고 목록만 남김 |
+| main 반영 PR(release → main) — 그 구간 PR 이 디자인 PR 뿐 | 실패하면 막음 | 돌리되 막지 않고 목록만 남김 |
 | main 반영 PR — 평소 PR 이 하나라도 섞임 | 실패하면 막음 | 실패하면 막음 |
 
 - 디자인 테스트를 끄지 않는다. 돌려서 실패 목록을 로그에 한 묶음("막지 않음")으로 남긴다. 그 목록은 `docs/design-tests-pending.md` 에 쌓는다.
-- e2e 는 main 으로 가는 PR 에서만 돈다(develop PR 은 e2e 없음 · 작업 0295). 디자인 PR 판정으로 달라지는 것은 `@design` 실패가 막느냐뿐이다.
+- e2e 는 develop PR(고른 spec) · develop 머지 뒤(전체 · 알림) · main 으로 가는 PR(전체)에서 돈다(작업 0499). 디자인 PR 판정으로 달라지는 것은 `@design` 실패가 막느냐뿐이다.
 - e2e 여부는 파일 종류가 아니라 **운영 결과물(사이트 빌드 결과 · API Worker 묶음)을 바꿀 수 있는가**로 정한다(작업 0425 · `.agents/scripts/lockfile-impact.mjs` · 분류 목록 `.agents/dep-roles.json`). 애매하면 돌린다.
   - 불필요: `.github/**` · `.agents/**` · 문서 · `rigs/` · 자료 · package.json `scripts` 줄 · 검사 도구(eslint · typescript · vitest · @playwright/test · @types/* · @changesets/cli)만 바뀐 의존성.
   - 필요: 앱 · 패키지 소스 · 운영 라이브러리 · 빌드 도구(next · wrangler · esbuild · tailwindcss · postcss · turbo · drizzle-kit) · 목록 밖 도구 · 판정을 못 한 경우. lockfile 은 버전이 바뀐 패키지를 끌어온 워크스페이스 직접 의존성까지 거슬러 올라가 판정한다(검사 도구와 운영 라이브러리 두 갈래면 필요).
   - PR 라벨 `full-e2e` 가 있으면 늘 전체. 판정 이유는 게이트 로그 한 줄(`🔎 e2e 건너뜀 — …` / `🔎 e2e 필요 — …`)로 남는다.
   - 결과물 비교(main 대상 · 바뀐 것이 의존성과 e2e 불필요 파일뿐 · 판정이 "필요"): 갈림점 상태와 PR 상태로 사이트(`apps/web/out`) · API Worker(`apps/api/dist`)를 빌드해 파일 목록 · 해시를 비교한다(`.agents/scripts/build-compare.mjs`). 같으면 e2e 건너뜀 · 다르거나 빌드 실패 · 결과 없음이면 전체. 앱 · 패키지 소스가 섞이거나 `full-e2e` 라벨이면 비교 없이 전체.
   - main 대상 PR 은 작업 기록(`.agents/specs/NNNN`)이 develop 에만 있어 작업 기록 검사를 건너뛴다.
-- main 반영 PR 에는 골라 올린 PR 이 모두 design 일 때만 `design` 라벨을 단다. 게이트는 main...develop 구간 바뀐 파일도 허용 목록 안인지 다시 보므로 잘못 달아도 평소 규칙으로 떨어진다.
+- main 반영 PR 에는 그 구간 PR 이 모두 design 일 때만 `design` 라벨을 단다. 게이트는 main...develop 구간 바뀐 파일도 허용 목록 안인지 다시 보므로 잘못 달아도 평소 규칙으로 떨어진다.
 - `design` 라벨은 PR 을 열 때 단다(나중에 달면 다음 푸시부터 반영). 동작을 바꾸는 변경에는 달지 않는다.
 - 판정 줄: `디자인 PR: 예 · 디자인 테스트 실패 N개(막지 않음)` / `디자인 PR: 아니오(이유)`. 완료 판단은 그대로 PR 최신 커밋의 CI `gate` 하나다.
