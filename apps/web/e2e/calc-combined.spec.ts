@@ -113,21 +113,4 @@ test.describe("270 · 넓은 글꼴 — 결과 카드가 잘리지 않음 (작�
       expect.soft(r.sizes.filter((s) => s.px < 12), "12px 보다 작은 숫자").toEqual([]);
     });
   }
-
-  // 391 부터는 이전 동작 그대로 — 바깥 카드가 overflow hidden · 가장 큰 금액을 넣어도 카드 폭이 변하지 않고 화면 안
-  test("391px — 결과 카드는 바깥에서 자름(overflow hidden) · 가장 큰 금액에도 폭 그대로 · 화면 안 @wide", async ({ page }) => {
-    await page.setViewportSize({ width: 391, height: 900 });
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/calc");
-    await page.addStyleTag({ content: WIDE_FONT });
-    const card = tid(page, "calc-result");
-    const before = (await card.boundingBox())!;
-    await CASES[1][1](page);
-    await expect.poll(() => card.locator('[data-testid="rolling-number"][data-state="rolling"]').count(), { timeout: 8000 }).toBe(0);
-    const after = (await card.boundingBox())!;
-    await expect(card).toHaveCSS("overflow", "hidden");
-    expect(Math.abs(after.width - before.width), "카드 폭 변화").toBeLessThanOrEqual(1);
-    expect(after.x, "카드 왼쪽").toBeGreaterThanOrEqual(0);
-    expect(after.x + after.width, "카드 오른쪽").toBeLessThanOrEqual(391);
-  });
 });

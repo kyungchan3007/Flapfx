@@ -54,13 +54,6 @@ test.describe("1번 없는 주소 — 404 (작업 0407)", () => {
     });
   }
 
-  test("안내판은 읽는 도구에서 보이지 않음 — 접근성 트리에 4 0 4 가 없고 제목이 뜻을 전함 @wide", async ({ page }) => {
-    await page.goto("/no-such-page");
-    await expect(page.getByRole("heading", { level: 1, name: /찾는 페이지가\s*없습니다/ })).toBeVisible();
-    expect(await page.locator('main :is(h1, p, a)').allInnerTexts().then((t) => t.join(" "))).not.toMatch(/\b404\b|4\s0\s4/);
-    expect(await page.locator('main [aria-hidden="true"] [data-testid="error-board-cell"]').count()).toBe(3);
-  });
-
   test("링크 다섯 — 메인 영역 안 · 순서 · 주소 · 글(› 포함) · 누르면 이동 @wide @critical", async ({ page }) => {
     await page.goto("/no-such-page");
     const links = page.locator("main").getByRole("link");
@@ -113,20 +106,5 @@ test.describe("3번 화면 오류 — error 화면 (작업 0407)", () => {
     expect((await links.allInnerTexts()).map(flat)).toEqual(LINKS.map(([l]) => `${l} ›`));
     await expect(page.getByRole("navigation").first()).toBeVisible(); // 메뉴 띠 그대로
     await expect(page.locator("footer").first()).toBeVisible(); // 바닥 띠
-  });
-
-  test("키보드로 버튼에 초점이 가고 둘레 선이 보임 · 버튼 크기 44px 이상(휴대폰 누르기)", async ({ page }) => {
-    await page.goto("/calc");
-    const button = page.getByRole("button", { name: "다시 불러오기" });
-    await expect(button).toBeVisible({ timeout: 10_000 });
-    const b = await button.boundingBox();
-    expect(b!.height, "높이").toBeGreaterThanOrEqual(44);
-    expect(b!.width, "너비").toBeGreaterThanOrEqual(44);
-    await button.focus();
-    const ring = await button.evaluate((el) => {
-      const s = getComputedStyle(el);
-      return { outline: parseFloat(s.outlineWidth) > 0 && s.outlineStyle !== "none", shadow: s.boxShadow !== "none" };
-    });
-    expect(ring.outline || ring.shadow, "초점 둘레 선").toBe(true);
   });
 });

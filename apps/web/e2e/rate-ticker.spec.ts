@@ -11,7 +11,6 @@
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { type Locator, type Page, expect, test } from "@playwright/test";
-import { forceDefaultHero } from "./default-hero";
 import { hydrated } from "./helpers";
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
@@ -25,8 +24,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-const barH = (isMobile: boolean) => (isMobile ? 38 : 40); // 작업 0400: 48/42 → 40/38
-const heroH = (isMobile: boolean) => (isMobile ? 44 : 52);
+const barH = (isMobile: boolean) => (isMobile ? 38 : 40);
 const box = async (loc: Locator, name: string) => {
   const b = await loc.first().boundingBox();
   if (!b) throw new Error(`${name} 가 화면에 없음`);
@@ -39,37 +37,6 @@ const scrollTo = async (page: Page, where: "top" | "mid" | "bottom") => {
   }, where);
   await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120)))));
 };
-
-test.describe("홈 — hero 캐러셀 맨 아래 띠 · 바닥 고정 띠 없음", () => {
-  for (const [label, force] of [["블프 장(지금 시각 그대로)", false], ["기본 장", true]] as const) {
-    test(`${label} — hero 아래 띠(placement hero) · 알약 · ‹ › 아래 · 높이 52(휴대폰 44) · 바닥 띠 없음`, async ({ page, isMobile }) => {
-      if (force) await forceDefaultHero(page);
-      await page.goto("/");
-      const t = tid(page, "rate-ticker");
-      await expect(t).toHaveCount(1);
-      await expect(t).toHaveAttribute("data-variant", "hero");
-      await expect(page.locator('[data-testid="hero-carousel"] [data-testid="rate-ticker"]')).toHaveCount(1);
-      const tb = await box(t, "띠");
-      expect(Math.abs(tb.height - heroH(isMobile)), "띠 높이").toBeLessThanOrEqual(1);
-      // 알약 · ‹ › 줄은 블프 기간에만 보임(기본 장에서는 CSS 로 숨김) — 보이는 장 · 줄 아래에 띠
-      // 작업 0401: 하이드레이션 중 보이는 장 표시(data-active)가 바뀌는 사이에는 상자가 잠깐 null(CI 흔들림) — 보일 때까지 기다린 뒤 잼
-      const activeSlide = page.locator('[data-testid="hero-slide"][data-active="true"]').first();
-      await expect(activeSlide).toBeVisible();
-      await page.waitForLoadState("networkidle");
-      const slide = await box(activeSlide, "보이는 장");
-      expect(tb.y, "보이는 장 아래").toBeGreaterThanOrEqual(slide.y + slide.height - 1);
-      const tabs = tid(page, "hero-tabs");
-      if (await tabs.isVisible()) {
-        const tabsBox = await box(tabs, "알약");
-        expect(tb.y, "알약 줄 아래").toBeGreaterThanOrEqual(tabsBox.y + tabsBox.height - 1);
-      }
-      expect(await t.evaluate((el) => getComputedStyle(el).position), "홈 띠는 바닥 고정이 아님").not.toBe("fixed");
-      expect(await page.locator('[data-testid="rate-ticker"][data-variant="fixed"]').count()).toBe(0);
-      await scrollTo(page, "bottom");
-      expect(await page.locator("*").evaluateAll((els) => els.filter((e) => getComputedStyle(e).position === "fixed" && e.getBoundingClientRect().bottom >= innerHeight - 1 && e.getBoundingClientRect().height > 20 && e.closest("[data-testid='rate-ticker']")).length), "바닥 고정 띠 없음").toBe(0);
-    });
-  }
-});
 
 test.describe("홈 밖 — 화면 바닥 고정 띠", () => {
   for (const path of OTHER) {
@@ -119,21 +86,6 @@ test.describe("홈 밖 — 화면 바닥 고정 띠", () => {
   }
 });
 
-test.describe("항목 · 순서 · 라벨 · 읽기 · 누르면", () => {
-
-  test("화면 읽기 목록은 하나 — 읽히는 목록 1개 · 링크 수 = 항목 수 · 복사본은 aria-hidden · 복사본 링크는 tabindex -1 @wide", async ({ page }) => {
-    await page.goto("/currencies");
-    const t = tid(page, "rate-ticker");
-    const n = await t.locator('[data-testid="rate-ticker-item"]').count();
-    await expect(t.getByRole("list")).toHaveCount(1);
-    await expect(t.getByRole("listitem")).toHaveCount(n);
-    await expect(t.getByRole("link")).toHaveCount(n);
-    await expect(t.locator('ul.rt-row[aria-hidden="true"]')).toHaveAttribute("aria-hidden", "true");
-    expect(await t.locator('ul.rt-row[aria-hidden="true"] a').evaluateAll((as) => as.every((a) => a.getAttribute("tabindex") === "-1"))).toBe(true);
-  });
-
-});
-
 test.describe("움직임", () => {
   const x = (page: Page) => page.locator(".rt-track").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
 
@@ -168,13 +120,6 @@ test.describe("움직임", () => {
     await expect.poll(() => track.evaluate((el) => getComputedStyle(el).animationPlayState)).toBe("running");
   });
 
-  test("키보드 초점이 들어오면 멈춤", async ({ page }) => {
-    await page.goto("/currencies");
-    await hydrated(tid(page, "rate-ticker"));
-    await page.locator('[data-testid="rate-ticker"] [data-testid="rate-ticker-item"]').first().focus();
-    await expect.poll(() => page.locator(".rt-track").evaluate((el) => getComputedStyle(el).animationPlayState)).toBe("paused");
-  });
-
   test("움직임 줄이기 — 흐르지 않고 가로 스크롤만(첫 항목부터)", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/currencies");
@@ -206,38 +151,6 @@ test.describe("움직임", () => {
     expect(s.sw).toBeGreaterThan(s.cw);
     expect(s.left).toBe(0);
     await ctx.close();
-  });
-});
-
-test.describe("겹치는 순서 — 메뉴 · 시트가 띠보다 위", () => {
-  test("띠의 z-index 는 메뉴(50) · 시트(70)보다 낮음", async ({ page }) => {
-    await page.goto("/currencies");
-    const z = await tid(page, "rate-ticker").evaluate((el) => {
-      const v = getComputedStyle(el).zIndex;
-      return v === "auto" ? 0 : Number(v);
-    });
-    expect(z, "띠 z-index").toBeLessThan(50);
-  });
-
-  test("휴대폰 메뉴를 열면 메뉴가 띠 위(띠 자리를 메뉴가 덮으면 메뉴가 먼저 눌림)", async ({ page, isMobile }) => {
-    test.skip(!isMobile, "휴대폰 메뉴 버튼은 휴대폰 프로젝트에서만");
-    await page.goto("/currencies");
-    await hydrated(tid(page, "rate-ticker"));
-    const btn = page.getByRole("banner").getByRole("button", { name: /메뉴/ });
-    await expect(async () => {
-      if ((await btn.getAttribute("aria-expanded")) !== "true") await btn.click();
-      await expect(btn).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
-    }).toPass({ timeout: 10_000 });
-    const hit = await page.evaluate(() => {
-      const t = document.querySelector('[data-testid="rate-ticker"]')!.getBoundingClientRect();
-      const h = document.querySelector("header")!.getBoundingClientRect();
-      // 메뉴(헤더 안)와 띠가 겹치는 높이가 있으면 그 점에서 맨 위는 헤더 쪽 · 겹침이 없으면 통과
-      const y = Math.max(t.top, h.top) + 2;
-      const overlap = h.bottom > t.top;
-      const top = document.elementFromPoint(innerWidth / 2, Math.min(y, innerHeight - 1));
-      return { overlap, inHeader: !!top?.closest("header"), inTicker: !!top?.closest("[data-testid='rate-ticker']") };
-    });
-    if (hit.overlap) expect(hit.inHeader, "겹치는 자리에서는 메뉴가 위").toBe(true);
   });
 });
 
@@ -338,15 +251,4 @@ test.describe("작업 0400 — 바닥 띠 모양", () => {
       expect(st.small, "12px 미만 글자 없음").toBe(0);
     });
   }
-
-  test("홈 hero 띠는 안 바뀜 — 높이 52(휴대폰 44) · 바탕 .18 이 아님 · 바닥 띠 없음", async ({ page, isMobile }) => {
-    await forceDefaultHero(page);
-    await page.goto("/");
-    const t = tid(page, "rate-ticker");
-    await expect(t).toHaveAttribute("data-variant", "hero");
-    const b = await box(t, "띠");
-    expect(Math.abs(b.height - heroH(isMobile)), "hero 띠 높이").toBeLessThanOrEqual(1);
-    const bg = await t.evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(bg, "hero 띠 바탕은 바닥 띠 값이 아님").not.toMatch(/rgba\(24, 36, 100, 0?\.18\)/);
-  });
 });

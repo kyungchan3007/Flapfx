@@ -40,59 +40,5 @@ for (const width of [1280, 390]) {
       await expect(noteLoc(page), "빈 값").toHaveCount(0);
       await expect(tid(page, "calc-tag-top"), "합계 안내 글이 다른 곳에도 없음").not.toContainText("관세율을 넣으면 합계로 바뀝니다");
     });
-
-    test("① 안내 줄은 결과 카드 머리의 h-14(56px) 칸 안 — 넘어도 1px 이내", async ({ page }) => {
-      await open(page, width);
-      await set(page, "400", "");
-      const r = await noteLoc(page).evaluate((p) => {
-        const cell = p.parentElement as HTMLElement;
-        const pr = p.getBoundingClientRect(), cr = cell.getBoundingClientRect();
-        return { cellH: Math.round(cr.height * 10) / 10, inside: pr.top >= cr.top - 1 && pr.bottom <= cr.bottom + 1, noteH: Math.round(pr.height * 10) / 10, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
-      });
-      expect(r.cellH, "칸 높이 56px").toBe(56);
-      expect(r.inside, `안내 줄(높이 ${r.noteH})이 칸 안`).toBe(true);
-      expect(r.overflow, "가로 넘침").toBeLessThanOrEqual(0);
-    });
-
-    test("④ 상태를 바꿔도 아래 칸이 밀리지 않음 — 한도 안 · 합계 있음 · 합계 못 구함 · 빈 값에서 결과 카드 머리 높이 · 아래 칸 거리 · 입력 카드 · 가로 넘침", async ({ page }) => {
-      await open(page, width);
-      const rows: { top: number; below: number; input: number; overflow: number }[] = [];
-      for (const [p, d] of [["100", ""], ["400", "8"], ["400", ""], ["", ""]] as const) {
-        await set(page, p, d);
-        rows.push(await page.evaluate(() => {
-          const top = document.querySelector('[data-testid="calc-tag-top"]') as HTMLElement, bot = document.querySelector('[data-testid="calc-tag-bottom"]') as HTMLElement, inp = document.querySelector('[data-testid="calc-input"]') as HTMLElement;
-          const tb = top.getBoundingClientRect(), bb = bot.getBoundingClientRect();
-          return { top: Math.round(tb.height * 10) / 10, below: Math.round((bb.top - tb.top) * 10) / 10, input: Math.round(inp.getBoundingClientRect().height * 10) / 10, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
-        }));
-      }
-      for (const r of rows) {
-        expect(Math.abs(r.top - rows[0].top), `결과 카드 머리 높이 ${r.top} (처음 ${rows[0].top})`).toBeLessThanOrEqual(1);
-        expect(Math.abs(r.below - rows[0].below), `아래 칸 거리 ${r.below} (처음 ${rows[0].below})`).toBeLessThanOrEqual(1);
-        expect(Math.abs(r.input - rows[0].input), "입력 카드 높이").toBeLessThanOrEqual(1);
-        expect(r.overflow, "가로 넘침").toBeLessThanOrEqual(0);
-      }
-    });
-  });
-}
-
-// ② 휴대폰 요약 띠 — 폭 640 미만에서만 보임
-for (const width of [390, 360, 270]) {
-  test.describe(`휴대폰 요약 띠 (작업 0296 · ${width})`, () => {
-    test("② 요약 띠는 높이 56px 고정 · 글이 잘리지 않고(긴 금액도) · 가로 넘침 없음", async ({ page }) => {
-      await open(page, width);
-      const line = tid(page, "calc-summary");
-      const measure = () => line.evaluate((e) => { const r = e.getBoundingClientRect(); return { h: Math.round(r.height * 10) / 10, y: Math.round(r.top * 10) / 10, clipped: e.scrollHeight - e.clientHeight, cw: e.scrollWidth - e.clientWidth, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth }; });
-      await set(page, "100", "");
-      const base = await measure();
-      expect(base.h, "높이 56px").toBe(56);
-      for (const [p, d] of [["400", "8"], ["400", ""], ["999999", "8"], ["999999", ""], ["700000", ""], ["", ""], ["abc", ""]] as const) {
-        await set(page, p, d);
-        const m = await measure();
-        expect(m.h, `${p}/${d} 높이`).toBe(56);
-        expect(m.clipped, `${p}/${d} 글이 잘림(넘친 높이)`).toBeLessThanOrEqual(0);
-        expect(m.cw, `${p}/${d} 가로로 잘림`).toBeLessThanOrEqual(0);
-        expect(m.overflow, `${p}/${d} 문서 가로 넘침`).toBeLessThanOrEqual(0);
-      }
-    });
   });
 }

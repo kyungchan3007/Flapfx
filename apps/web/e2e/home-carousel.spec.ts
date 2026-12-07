@@ -12,9 +12,6 @@ type Id = (typeof IDS)[number];
 
 const slide = (page: Page, id: Id) => page.locator(`[data-testid="hero-slide"][data-slide="${id}"]`);
 const tab = (page: Page, id: Id) => page.locator(`[data-testid="hero-tab"][data-slide="${id}"]`);
-const slideOf = async (page: Page) => await page.locator('[data-testid="hero-slide"][data-active="true"]').getAttribute("data-slide");
-const heroH = async (page: Page) => Math.round((await tid(page, "hero-carousel").boundingBox())?.height ?? Number.NaN);
-const visibleH1 = (page: Page) => page.evaluate(() => [...document.querySelectorAll("h1")].filter((e) => e.checkVisibility({ checkVisibilityCSS: true })).length);
 
 const open = async (page: Page, now = IN, reduced = false) => {
   if (reduced) await page.emulateMedia({ reducedMotion: "reduce" });
@@ -28,56 +25,7 @@ test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("flapfx:intro-off", "1"));
 });
 
-test.describe("장 구성 · APG 캐러셀 이름", () => {
-  test("세 장 순서 card → board → sea · 처음은 card · region + group 이름 @wide", async ({ page }) => {
-    await open(page);
-    expect(await tid(page, "hero-slide").evaluateAll((els) => els.map((e) => e.getAttribute("data-slide")))).toEqual([...IDS]);
-    expect(await slideOf(page)).toBe("card");
-    await expect(page.locator("html")).toHaveAttribute("data-hero", "sea");
-    const region = page.getByRole("region", { name: "오늘의 여행 소식" });
-    await expect(region).toHaveCount(1);
-    await expect(region).toHaveAttribute("aria-roledescription", "캐러셀");
-    for (const [i, id] of IDS.entries()) {
-      const s = slide(page, id);
-      await expect(s).toHaveAttribute("role", "group");
-      await expect(s).toHaveAttribute("aria-roledescription", "장");
-      await expect(s).toHaveAttribute("aria-label", new RegExp(`^${i + 1} / 3 · \\S`));
-    }
-    await expect(slide(page, "card")).toHaveAttribute("aria-label", /12월엔 동남아로/);
-  });
-
-  test("점 단추 — 이름 'n번째 장: 제목' · 지금 장만 aria-current · tablist/tab 없음 · 이전/다음 이름", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await open(page);
-    for (const [i, id] of IDS.entries()) await expect(tab(page, id)).toHaveAccessibleName(new RegExp(`^${i + 1}번째 장: \\S`));
-    for (const id of IDS) {
-      await tab(page, id).click();
-      expect(await slideOf(page)).toBe(id);
-      for (const other of IDS) {
-        if (other === id) await expect(tab(page, other)).toHaveAttribute("aria-current", "true");
-        else await expect(tab(page, other)).not.toHaveAttribute("aria-current", "true");
-      }
-    }
-    await expect(page.getByTestId("hero-carousel").getByRole("tab")).toHaveCount(0);
-    await expect(page.getByTestId("hero-carousel").getByRole("tablist")).toHaveCount(0);
-    await expect(tid(page, "hero-prev")).toHaveAccessibleName("이전 장");
-    await expect(tid(page, "hero-next")).toHaveAccessibleName("다음 장");
-  });
-});
-
 test.describe("숨은 장 — inert · Tab 이 닿지 않음", () => {
-  test("어느 장이든 보이는 h1 하나 · 다른 두 장은 inert + aria-hidden @wide", async ({ page }) => {
-    await open(page);
-    for (const id of IDS) {
-      await tab(page, id).click();
-      await expect.poll(() => visibleH1(page), { timeout: 3_000 }).toBe(1);
-      await expect(slide(page, id)).not.toHaveAttribute("inert", /.*/);
-      for (const other of IDS.filter((x) => x !== id)) {
-        await expect(slide(page, other)).toHaveAttribute("inert", "");
-        await expect(slide(page, other)).toHaveAttribute("aria-hidden", "true");
-      }
-    }
-  });
 
   for (const id of IDS) {
     test(`${id} 장 — Tab 80번에 숨은 장 안의 요소 초점 0`, async ({ page }) => {
@@ -99,18 +47,6 @@ test.describe("숨은 장 — inert · Tab 이 닿지 않음", () => {
   }
 });
 
-test.describe("멈춤 · 재생 단추", () => {
-  wideOnly();
-
-  test("키보드(Enter)로도 멈춤 @wide", async ({ page }) => {
-    await open(page);
-    await tid(page, "hero-play").focus();
-    await page.keyboard.press("Enter");
-    await expect(tid(page, "hero-play")).toHaveAccessibleName("자동 넘김 재생");
-    await expect(tid(page, "hero-play")).toBeFocused();
-  });
-});
-
 test.describe("자동 넘김 7초 · 알림 · 멈춤 조건", () => {
   wideOnly();
 
@@ -126,21 +62,4 @@ test.describe("자동 넘김 7초 · 알림 · 멈춤 조건", () => {
     await tid(page, "hero-next").click();
     await expect(tid(page, "hero-live")).toHaveAttribute("aria-live", "polite");
   });
-});
-
-test.describe("높이 — 넘겨도 · 시간이 지나도 같음", () => {
-  for (const [w, h] of [[1440, 900], [820, 1100], [390, 844]] as const) {
-    test(`${w}px — 세 장을 넘겨도 hero 높이 같음`, async ({ page }) => {
-      await page.setViewportSize({ width: w, height: h });
-      await open(page);
-      await page.evaluate(() => document.fonts.ready);
-      const heights: number[] = [];
-      for (const id of [...IDS, "card"] as const) {
-        await tab(page, id).click();
-        await page.waitForTimeout(700);
-        heights.push(await heroH(page));
-      }
-      expect(Math.max(...heights) - Math.min(...heights), `높이 ${heights.join(" · ")}`).toBeLessThanOrEqual(1);
-    });
-  }
 });

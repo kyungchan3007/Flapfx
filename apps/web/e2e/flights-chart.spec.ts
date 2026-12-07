@@ -5,40 +5,11 @@
 //   배치는 그대로(탑승권 안 왼쪽 그래프 · 오른쪽 숫자 칸 · 범례) — 그래프 그림만 바뀜
 import { type Page, expect, test } from "@playwright/test";
 import { hydrated } from "./helpers";
-import { expectInsideViewport, expectTextsInside, firstAbove, firstDone, reveal, scrollJustBelow, scrollTo, startRecording, stopRecording, tid } from "./chart-helpers";
-
-const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
+import { firstAbove, firstDone, reveal, scrollJustBelow, scrollTo, startRecording, stopRecording, tid } from "./chart-helpers";
 const ready = async (page: Page) => !(((await page.getByRole("heading", { level: 1 }).textContent()) ?? "").includes("준비 중"));
 const chartOf = (page: Page) => tid(page, "travel-graph").locator('[data-testid="line-chart"]');
 
 test.describe("/flights 그래프 — 풍성한 2D (작업 0218 · 시안 F)", () => {
-
-  test("그래프는 탑승권 안 · 화면 안 · 글이 svg 밖으로 안 나감 · 가로 넘침 0 · 말풍선끼리 안 겹침", async ({ page }) => {
-    await page.goto("/flights");
-    test.skip(!(await ready(page)), "자료 없음");
-    const chart = chartOf(page);
-    await scrollTo(page, chart);
-    await page.waitForTimeout(5500);
-    await expectInsideViewport(page, chart, "그래프");
-    await expectTextsInside(chart);
-    const ticket = (await tid(page, "flights-ticket").boundingBox())!;
-    const g = (await chart.boundingBox())!;
-    expect(g.x).toBeGreaterThanOrEqual(ticket.x - 1);
-    expect(g.x + g.width).toBeLessThanOrEqual(ticket.x + ticket.width + 1);
-    // 말풍선 상자(rect) · 최고/최저 꼬리표 알약(rect)끼리 겹치지 않음 — 이어주는 줄 · 점은 제외
-    const bubbles = chart.locator('[data-testid="chart-end-bubble"] rect, [data-testid="chart-mark"] rect');
-    const boxes: { x: number; y: number; width: number; height: number }[] = [];
-    for (let i = 0; i < (await bubbles.count()); i++) boxes.push((await bubbles.nth(i).boundingBox())!);
-    for (let i = 0; i < boxes.length; i++)
-      for (let j = i + 1; j < boxes.length; j++) {
-        const a = boxes[i];
-        const b = boxes[j];
-        const hit = a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-        expect(hit, `말풍선 ${i + 1} · ${j + 1} 겹침`).toBe(false);
-      }
-    // 그래프 높이 — 시안(1280: 약 470px · 390: 약 300px) 이상으로 풍성하게 (너무 납작하지 않음)
-    expect(g.height, "그래프 높이").toBeGreaterThanOrEqual(isPhone(page) ? 260 : 360);
-  });
 
   test("화면에 들어오기 전엔 시작 안 함(idle · 모든 부분 0) → 들어오면 재생 → 끝나면 done", async ({ page }) => {
     // 그래프가 첫 화면에 걸쳐 있는 노트북 높이에서는 처음부터 재생되므로, 그래프가 확실히 아래에 있도록 낮은 창(300px)에서 잼

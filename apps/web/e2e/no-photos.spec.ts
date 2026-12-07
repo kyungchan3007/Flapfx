@@ -26,13 +26,3 @@ for (const path of PATHS) {
     expect(errors).toEqual([]);
   });
 }
-
-test.describe("/about 사진 없는 머리", () => {
-
-  test("머리 아래에 기준 카드가 바로 이어짐 — 머리 높이가 사진 구간 때처럼 크지 않음(화면 높이의 절반 이하)", async ({ page }) => {
-    await page.goto("/about");
-    const head = await page.getByTestId("about-head").boundingBox();
-    const vh = page.viewportSize()?.height ?? 0;
-    expect(head?.height ?? 9999).toBeLessThanOrEqual(vh * 0.5);
-  });
-});

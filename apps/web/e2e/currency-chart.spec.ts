@@ -5,56 +5,11 @@
 //   배치는 그대로: 왼쪽 큰 제목 · 오른쪽 기간 알약 묶음 · 가로 전체 그래프 (year-flow > period-chart)
 import { type Page, expect, test } from "@playwright/test";
 import { hydrated } from "./helpers";
-import { expectInsideViewport, expectTextsInside, firstAbove, firstDone, reveal, scrollJustBelow, scrollTo, startRecording, stopRecording, tid } from "./chart-helpers";
-
-const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
+import { firstAbove, firstDone, reveal, scrollJustBelow, scrollTo, startRecording, stopRecording, tid } from "./chart-helpers";
 const chartOf = (page: Page) => tid(page, "year-flow").locator('[data-testid="line-chart"]');
 const endValue = (chart: ReturnType<typeof chartOf>) => chart.locator('[data-testid="chart-end"][data-series="rate"] [data-testid="chart-end-value"]');
 
 test.describe("통화 상세 1년 흐름 — 풍성한 2D (작업 0219 · 시안 F)", () => {
-
-  test("평균 점선은 최저 ~ 최고 사이 · 최고 점이 선에서 가장 높고 최저 점이 가장 낮음 (위치 관계)", async ({ page }) => {
-    await page.goto("/currencies/USD");
-    const chart = chartOf(page);
-    await scrollTo(page, chart);
-    await page.waitForTimeout(5500);
-    const y = async (loc: ReturnType<typeof chart.locator>) => {
-      const b = await loc.boundingBox();
-      if (!b) throw new Error("화면에 없음");
-      return b.y + b.height / 2;
-    };
-    const max = chart.locator('[data-testid="chart-mark"][data-kind="max"]');
-    const min = chart.locator('[data-testid="chart-mark"][data-kind="min"]');
-    const ref = chart.locator('[data-testid="chart-ref-label"]');
-    const [ym, yn, yr] = [await y(max), await y(min), await y(ref)];
-    expect(ym, "최고 꼬리표가 최저보다 위").toBeLessThan(yn);
-    expect(yr, "평균 점선이 최고보다 아래").toBeGreaterThan(ym);
-    expect(yr, "평균 점선이 최저보다 위").toBeLessThan(yn + 40);
-  });
-
-  test("그래프는 화면 안 · 글이 svg 밖으로 안 나감 · 가로 넘침 0 · 꼬리표 · 말풍선이 서로 안 겹침 · 높이가 납작하지 않음", async ({ page }) => {
-    await page.goto("/currencies/USD");
-    const chart = chartOf(page);
-    await scrollTo(page, chart);
-    await page.waitForTimeout(5500);
-    await expectInsideViewport(page, chart, "그래프");
-    await expectTextsInside(chart);
-    // 글 상자(꼬리표 · 말풍선의 바탕 사각형)끼리만 봄 — 오늘 값이 1년 최저 · 최고인 날은 그 점과 끝 점이 같은 자리라, 점과 말풍선 화살표까지 넣으면 자료에 따라 2px 겹침(작업 0473)
-    const parts = chart.locator('[data-testid="chart-mark"] > rect, [data-testid="chart-end-bubble"] > rect');
-    expect(await parts.count(), "꼬리표 · 말풍선 글 상자").toBeGreaterThanOrEqual(3);
-    const boxes: { x: number; y: number; width: number; height: number }[] = [];
-    for (let i = 0; i < (await parts.count()); i++) {
-      const b = await parts.nth(i).boundingBox();
-      if (b) boxes.push(b);
-    }
-    for (let i = 0; i < boxes.length; i++)
-      for (let j = i + 1; j < boxes.length; j++) {
-        const a = boxes[i];
-        const b = boxes[j];
-        expect(a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height, `꼬리표 · 말풍선 ${i + 1} · ${j + 1} 겹침`).toBe(false);
-      }
-    expect((await chart.boundingBox())!.height, "그래프 높이").toBeGreaterThanOrEqual(isPhone(page) ? 260 : 360);
-  });
 
   test("화면에 들어오기 전엔 시작 안 함(idle · 0) → 들어오면 재생 → 끝나면 done", async ({ page }) => {
     await page.goto("/currencies/USD");

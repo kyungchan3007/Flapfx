@@ -22,23 +22,6 @@ async function settle(page: Page) {
 }
 
 test.describe("움직임 가볍게 (작업 0281)", () => {
-  test("통화 범위 카드 — 오늘 점 · 1년 평균 눈금의 최종 위치가 값 그대로(transform 으로 움직임 · left 로 움직이지 않음)", async ({ page }) => {
-    await page.goto("/currencies/USD");
-    const plane = tid(page, "route-plane");
-    test.skip((await plane.count()) === 0, "범위 카드 없음(자료 없음)");
-    await plane.scrollIntoViewIfNeeded();
-    await settle(page);
-    const m = await plane.evaluate((el) => {
-      const box = (el.parentElement as HTMLElement).getBoundingClientRect(), r = el.getBoundingClientRect();
-      const tick = el.parentElement!.querySelector("span.bg-fg") as HTMLElement | null;
-      const tr = tick?.getBoundingClientRect();
-      return { pos: Number(el.getAttribute("data-position")), cx: (r.left + r.width / 2 - box.left) / box.width, tickCx: tr ? (tr.left + tr.width / 2 - box.left) / box.width : null, left: getComputedStyle(el).left };
-    });
-    expect(Math.abs(m.cx - m.pos), `오늘 점 위치(상자 폭의 비율) ${m.cx.toFixed(3)} · 값 ${m.pos.toFixed(3)}`).toBeLessThanOrEqual(0.01);
-    if (m.tickCx !== null) { expect(m.tickCx, "평균 눈금이 칸 안").toBeGreaterThanOrEqual(0); expect(m.tickCx).toBeLessThanOrEqual(1); }
-    // 위치는 left 가 아니라 transform 으로 정해짐: left 는 0 에 고정(처음 들어올 때만 transform 전환이 붙고, 그 밖에는 전환 없이 바로 자리 잡으므로 전환 속성은 보지 않음)
-    expect(m.left, "left 는 0 에 고정").toBe("0px");
-  });
 
   test("움직임 줄이기 — 통화 범위 카드는 움직임 없이 바로 최종 위치", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });

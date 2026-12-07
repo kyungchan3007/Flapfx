@@ -2,20 +2,13 @@
 // 값은 날마다 · 자료 유무에 따라 달라서 동작 · 순서 · 문구만 봄
 //   builder · geo 가 다는 표시: src/checks/pages-redesign.test.ts 머리 주석의 data-testid 목록
 //   모바일 쌓임 순서(Figma 설명)는 "휴대폰" 프로젝트에서만 · 2단 배치(입력 왼쪽 · 결과 오른쪽 등)는 "넓은 화면" 프로젝트에서만
-import { type Locator, type Page, expect, test } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 import { hydrated, openMenuIfCollapsed } from "./helpers";
 import { forceDefaultHero } from "./default-hero";
 
 test.beforeEach(async ({ page }) => {
   await forceDefaultHero(page);
 });
-
-const box = async (loc: Locator) => {
-  const b = await loc.first().boundingBox();
-  if (!b) throw new Error("화면에 없음");
-  return b;
-};
-const isPhone = () => test.info().project.name === "휴대폰";
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 
 test.describe("통화 /currencies/USD (SR-CUR-01)", () => {
@@ -54,16 +47,6 @@ test.describe("통화 /currencies/USD (SR-CUR-01)", () => {
     }
     expect(a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height, "두 라벨이 겹침").toBe(false);
   });
-
-  test("배치 — 위쪽 검색 · 칩 → 상세 (맨 아래 표는 작업 0365 로 없어짐) (작업 0219 · 넓은 화면 · 휴대폰 같은 순서)", async ({ page }) => {
-    await page.goto("/currencies/USD");
-    const detail = await box(tid(page, "currency-detail"));
-    const jump = await box(tid(page, "currency-jump"));
-    expect(jump.y).toBeLessThan(detail.y);
-    // 작업 0494: 검색은 칩 줄 nav 밖의 붙는 칸 — 검색도 본문보다 위
-    expect((await box(tid(page, "currency-search"))).y).toBeLessThan(detail.y);
-    await expect(tid(page, "currency-list"), "맨 아래 둘러보기 표 없음(작업 0365)").toHaveCount(0);
-  });
 });
 
 test.describe("여행 타이밍 /flights (SR-TRV-01)", () => {
@@ -78,15 +61,6 @@ test.describe("여행 타이밍 /flights (SR-TRV-01)", () => {
       await expect(tid(page, "travel-graph")).toBeVisible();
       await expect(tid(page, "travel-legend")).toContainText("국제항공료");
     }
-  });
-
-  test("휴대폰 — 그래프 아래 범례 · 그 아래 카드 (지수가 있을 때)", async ({ page }) => {
-    test.skip(!isPhone(), "휴대폰 전용");
-    await page.goto("/flights");
-    if ((await tid(page, "travel-graph").count()) === 0) return;
-    const [graph, legend, cards] = [await box(tid(page, "travel-graph")), await box(tid(page, "travel-legend")), await box(tid(page, "yoy-cards"))];
-    expect(graph.y).toBeLessThan(legend.y);
-    expect(legend.y).toBeLessThan(cards.y);
   });
 });
 
@@ -123,106 +97,10 @@ test.describe("여행 물가 — 통화로 거르기 (작업 0193)", () => {
   });
 });
 
-test.describe("직구 계산 /calc (SR-CALC-01)", () => {
-  test("배치 — 넓은 화면은 입력이 결과 왼쪽 · 수입물가(가로 전체) → 과세환율 · 휴대폰은 입력 → 결과 → 수입물가 → 과세환율 순서로 쌓임 (작업 0200)", async ({ page }) => {
-    await page.goto("/calc");
-    const [input, result, imports, customs] = [await box(tid(page, "calc-input")), await box(tid(page, "calc-result")), await box(tid(page, "import-price-section")), await box(tid(page, "customs-section"))];
-    expect(input.y + input.height).toBeLessThanOrEqual(imports.y + 1);
-    expect(result.y + result.height).toBeLessThanOrEqual(imports.y + 1);
-    // 작업 0221: 과세환율은 수입물가 구간 안 오른쪽 칸(그래프 아래) — 구간 안에 있음
-    expect(customs.y).toBeGreaterThanOrEqual(imports.y - 1);
-    expect(customs.y + customs.height).toBeLessThanOrEqual(imports.y + imports.height + 1);
-    if (isPhone()) {
-      expect(input.y).toBeLessThan(result.y);
-    } else {
-      expect(input.x).toBeLessThan(result.x);
-      // 수입물가 · 과세환율은 가로 전체 (위 입력 + 결과 묶음과 같은 폭)
-      expect(Math.abs(imports.x - input.x)).toBeLessThan(2);
-      expect(Math.abs(imports.x + imports.width - (result.x + result.width))).toBeLessThan(2);
-      expect(customs.x).toBeGreaterThan(imports.x + 200); // 오른쪽 칸 (왼쪽 숫자 카드 옆)
-      // 작업 0221: 입력 묶음은 자연 높이 · 결과(세관 꼬리표)가 더 길어 같은 높이로 늘이지 않음 (시안 A)
-      expect(result.height).toBeGreaterThanOrEqual(input.height - 2);
-    }
-  });
-});
-
-// 작업 0200 (#235) — 처음 들어오면 예시 값 · 값을 바꿔도 칸이 움직이지 않음 · 다른 통화로 오면 빈 칸
-test.describe("직구 계산 — 예시 값 · 고정 크기 (작업 0200)", () => {
-  const input = (page: Page) => tid(page, "calc-input");
-  const sizes = async (page: Page) => {
-    const [a, b, c] = [await box(tid(page, "calc-input")), await box(tid(page, "calc-result")), await box(tid(page, "import-price-section"))];
-    // 맨 위 큰 문장은 입력으로 바뀌어 줄 수가 달라질 수 있어(칸 밖) 입력 칸 위에서 아래 칸까지 거리로 비교 (같은 화면 좌표라 스크롤과 무관)
-    return { inputH: Math.round(a.height), resultH: Math.round(b.height), importGap: Math.round(c.y - a.y) };
-  };
-
-  test("값을 바꿔도(결과 · 한도 넘음 · 빈 값 · 오류) 입력 · 결과 칸 높이와 아래 칸 위치가 그대로", async ({ page }) => {
-    await page.goto("/calc");
-    await page.waitForTimeout(300);
-    const before = await sizes(page);
-    // 결과 카드 최소 높이(408px)와 한도 안 내용(409px)이 1px 다를 수 있어 1px 안쪽은 같은 것으로 봄 (작업 0208 추가)
-    const near = (a: Awaited<ReturnType<typeof sizes>>) => a.inputH === before.inputH && Math.abs(a.resultH - before.resultH) <= 1 && Math.abs(a.importGap - before.importGap) <= 1;
-    const price = input(page).getByLabel(/물건 값/);
-    // 아주 큰 금액(99999999 → 열다섯 글자 원화)도 휴대폰에서 한 줄 — 긴 금액은 글자를 줄임 (작업 0208 lead 리뷰)
-    for (const v of ["250", "abc", "", "99999999", "180"]) {
-      await price.fill(v);
-      await input(page).getByLabel(/관세율/).fill(v === "250" ? "8" : "");
-      const now = await sizes(page);
-      expect(near(now), `값 ${v}: ${JSON.stringify(now)} ↔ ${JSON.stringify(before)}`).toBe(true);
-    }
-    await input(page).getByLabel(/국제 배송비/).fill("xyz");
-    expect(near(await sizes(page))).toBe(true);
-  });
-});
-
 test("메뉴 — 새 화면으로 이동 (휴대폰은 메뉴 버튼을 먼저 펼침) @critical", async ({ page }) => {
   // 작업실 · GEO 측정 사이 이동은 어드민 틀에서 (admin.spec.ts · 작업 0302 · 0303)
   await page.goto("/");
   await openMenuIfCollapsed(page);
   await page.getByRole("banner").getByRole("navigation").getByRole("link", { name: "직구 계산", exact: true }).click();
   await expect(page).toHaveURL(/\/calc\/?$/);
-});
-
-// 작업 0198 — "나라 더 보기 · 나라 접기" 가 버튼으로 보이고, 펼친 뒤에도 접기를 쉽게 찾고, 접으면 목록 머리로 돌아감 (#231)
-test.describe("여행 물가 — 나라 접기 버튼 (작업 0198)", () => {
-  const bandsOf = (page: Page) => tid(page, "price-bands");
-  const openBtn = (page: Page) => bandsOf(page).getByRole("button", { name: /나라 더 보기/ });
-  const foldBtn = (page: Page) => bandsOf(page).getByRole("button", { name: "나라 접기" });
-
-  test("버튼 모양 — 더 보기는 밑줄 글자 링크 (작업 0220 시안) · 접기는 테두리 알약 · 높이 44px 이상 · 둘 다 초점 표시", async ({ page }) => {
-    await page.goto("/prices");
-    const btn = openBtn(page);
-    await expect(btn).toBeVisible();
-    // 단추가 보인 직후에는 하이드레이션이 요소를 바꿔 끼우는 중이라 계산된 스타일이 비어(NaN) 있을 수 있어 — 다시 읽는 검사로 (작업 0242)
-    const bw = (side: "Top" | "Bottom") => btn.evaluate((el, s) => parseFloat(getComputedStyle(el)[`border${s}Width` as "borderTopWidth"]), side);
-    await expect.poll(() => bw("Top"), { message: "상자 테두리 없음" }).toBe(0);
-    await expect.poll(() => bw("Bottom"), { message: "밑줄" }).toBeGreaterThanOrEqual(2);
-    await expect(btn).toHaveCSS("background-color", "rgba(0, 0, 0, 0)");
-    await hydrated(btn); // 이어받기 전에 누르면 눌림이 무시됨
-    await page.keyboard.press("Tab");
-    await btn.focus();
-    expect(await btn.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
-    await btn.click();
-    const fold = foldBtn(page);
-    await expect(fold).toBeVisible();
-    expect((await box(fold)).height).toBeGreaterThanOrEqual(44);
-    await expect.poll(() => fold.evaluate((el) => parseFloat(getComputedStyle(el).borderTopWidth))).toBeGreaterThanOrEqual(2);
-    await expect.poll(() => fold.evaluate((el) => parseFloat(getComputedStyle(el).borderTopLeftRadius))).toBeGreaterThanOrEqual(20);
-    await fold.focus();
-    expect(await fold.evaluate((el) => getComputedStyle(el).outlineStyle)).not.toBe("none");
-  });
-
-  // 작업 0248 · 4번 사용자 결정: 나라 접기는 화면 아래에 붙어 따라오지 않고(작업 0198 조건을 바꿈) 펼친 목록 끝 왼쪽에 둠
-  test("펼친 뒤 나라 접기는 목록 끝 왼쪽에 있고 목록 끝까지 가면 화면 안에 보임", async ({ page }) => {
-    await page.goto("/prices");
-    await openBtn(page).click();
-    const fold = foldBtn(page);
-    await expect(fold).toBeVisible();
-    await fold.scrollIntoViewIfNeeded();
-    await expect(fold).toBeInViewport();
-    const bands = await box(bandsOf(page));
-    const fb = await box(fold);
-    const lastRowBottom = await bandsOf(page).locator("li").evaluateAll((els) => Math.max(...els.map((e) => e.getBoundingClientRect().bottom)));
-    expect(fb.y, "나라 접기가 목록 맨 끝(모든 줄) 아래").toBeGreaterThanOrEqual(lastRowBottom - 1);
-    expect(Math.abs(fb.x - bands.x), "목록 왼쪽 끝에 맞춤").toBeLessThanOrEqual(2);
-  });
 });

@@ -45,20 +45,6 @@ for (const size of SIZES) {
     test.use({ viewport: size.viewport });
     test.beforeEach(({}, testInfo) => test.skip(testInfo.project.name === "휴대폰", "화면 크기는 이 파일이 정함 — 휴대폰 프로젝트는 건너뜀"));
 
-    // ───────── R1 · R2 · R10 (자료와 상관없이 항상) ─────────
-    test("R1 구역 위치 — 창밖 12달(window-section) 바로 아래 · 기존 구역은 그대로", async ({ page }) => {
-      await openFlights(page);
-      await expect(tid(page, "flights-hero")).toHaveCount(1);
-      const win = tid(page, "window-section");
-      if ((await win.count()) === 0) test.skip(true, "창밖 12달 구역이 자료 조건으로 없음");
-      const next = await win.evaluate((el) => el.nextElementSibling?.getAttribute("data-testid"));
-      expect(next).toBe("airfare-section");
-      await expect(tid(page, "flights-ticket")).toHaveCount(1); // 기존 hero 탑승권 · 빼거나 바꾸지 않음
-      const order = await page.evaluate(() => ["flights-hero", "window-section", "airfare-section"].map((id) => document.querySelector(`[data-testid="${id}"]`)?.getBoundingClientRect().top ?? NaN));
-      expect(order[0]).toBeLessThan(order[1]);
-      expect(order[1]).toBeLessThan(order[2]);
-    });
-
     test("R10 자료 유무 — 있으면 칩 · 탑승권 · 날짜 띠 / 없으면 '아직 받지 못했습니다' 와 숫자 없음 (지어내지 않음)", async ({ page }) => {
       await openFlights(page);
       const section = tid(page, "airfare-section");

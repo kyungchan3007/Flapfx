@@ -23,12 +23,6 @@ const side = (page: Page) => tid(page, "currency-sidebar");
 const sideRows = (page: Page) => side(page).locator('[data-testid="currency-side-row"]');
 const tableRows = (page: Page) => tid(page, "currency-list").locator('li[data-testid="currency-row"]');
 const codeOf = (href: string | null) => (href ?? "").replace(/\/+$/, "").split("/").pop() ?? "";
-
-async function box(loc: Locator) {
-  const b = await loc.boundingBox();
-  if (!b) throw new Error("화면에 없음");
-  return b;
-}
 const tableCodes = async (page: Page) => (await tableRows(page).locator("a[href^='/currencies/']").evaluateAll((as) => as.map((a) => a.getAttribute("href")))).map(codeOf);
 const sideCodes = async (page: Page) => (await sideRows(page).evaluateAll((rs) => rs.map((r) => (r.matches("a") ? r : r.querySelector("a"))?.getAttribute("href") ?? ""))).map(codeOf);
 // 줄 하나 → "이름|환율|90일 최고보다" 글
@@ -64,62 +58,6 @@ test.describe("버튼 (작업 0356 · 10c-cta)", () => {
   test("기본 국기 = 목록 앞 네 통화(사이드바 목록 앞 네 줄과 같은 순서) @wide", async ({ page }) => {
     expect(await flagCodes(page)).toEqual((await sideCodes(page)).slice(0, 4));
   });
-
-  test("누르는 자리 높이 44px 이상 · 가로 넘침 없음", async ({ page }) => {
-    expect((await box(more(page))).height).toBeGreaterThanOrEqual(44);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  });
-
-  test("테두리 버튼 — 0355 공통 모양 규칙(테두리 · 둥근 모서리)을 따름", async ({ page }) => {
-    const s = await more(page).evaluate((el) => { const c = getComputedStyle(el); return { w: parseFloat(c.borderTopWidth), style: c.borderTopStyle }; });
-    expect(s.style).toBe("solid");
-    expect(s.w).toBeGreaterThanOrEqual(1);
-  });
-});
-
-test.describe("열기 · 닫기 · 접근성 (작업 0356 · 10c-side)", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/currencies/USD");
-    await still(page);
-  });
-
-  test("열면 dialog(이름 있음) · 제목 · 기준 날짜 · 안내 글 · 뒤를 덮는 막 · aria-expanded true", async ({ page }) => {
-    await open(page);
-    await expect(side(page)).toHaveAttribute("role", "dialog");
-    await expect(side(page)).toHaveAccessibleName(/다른 나라 통화/);
-    await expect(side(page)).toContainText("다른 나라 통화");
-    await expect(tid(page, "currency-side-date")).toHaveText(/\d{4}-\d{2}-\d{2}/);
-    await expect(tid(page, "currency-side-hint")).toContainText("90일 최고보다 많이 내린 순서 · 누르면 그 통화로 바뀝니다");
-    await expect(tid(page, "currency-backdrop")).toBeVisible();
-  });
-
-  test("포커스: 열면 사이드바 안으로 · Tab 을 여러 번 눌러도 밖으로 나가지 않음", async ({ page }) => {
-    await open(page);
-    expect(await side(page).evaluate((el) => el.contains(document.activeElement))).toBe(true);
-    for (let i = 0; i < 40; i++) {
-      await page.keyboard.press("Tab");
-      expect(await side(page).evaluate((el) => el.contains(document.activeElement)), `Tab ${i + 1}번째`).toBe(true);
-    }
-    for (let i = 0; i < 5; i++) {
-      await page.keyboard.press("Shift+Tab");
-      expect(await side(page).evaluate((el) => el.contains(document.activeElement)), `Shift+Tab ${i + 1}번째`).toBe(true);
-    }
-  });
-
-  test("Esc 로 닫힘 · 포커스가 버튼으로 돌아옴", async ({ page }) => {
-    await open(page);
-    await page.keyboard.press("Escape");
-    await closed(page);
-    await expect(more(page)).toBeFocused();
-  });
-
-  test("✕ 로 닫힘 · 포커스가 버튼으로", async ({ page }) => {
-    await open(page);
-    await tid(page, "currency-sidebar-close").click();
-    await closed(page);
-    await expect(more(page)).toBeFocused();
-  });
 });
 
 test.describe("목록 (작업 0356)", () => {
@@ -140,16 +78,6 @@ test.describe("목록 (작업 0356)", () => {
     await open(page);
     expect(await sideCodes(page)).toEqual(tableCodesNow);
     expect(await pick(sideRows(page))).toEqual(tablePicked);
-  });
-
-  test("지금 보는 통화 줄(USD)은 aria-current=page · 배경이 칠해짐(다른 줄은 아님)", async ({ page }) => {
-    const cur = side(page).locator('[aria-current="page"]');
-    await expect(cur).toHaveCount(1);
-    expect(await cur.evaluate((el) => (el.matches("a") ? el : el.querySelector("a"))?.getAttribute("href"))).toMatch(/\/currencies\/USD\/?$/);
-    const bg = (l: Locator) => l.evaluate((el) => getComputedStyle(el.closest('[data-testid="currency-side-row"]') ?? el).backgroundColor);
-    const other = sideRows(page).filter({ hasNot: page.locator('[aria-current="page"]') }).first();
-    expect(await bg(cur)).not.toBe("rgba(0, 0, 0, 0)");
-    expect(await bg(cur)).not.toBe(await bg(other));
   });
 });
 

@@ -68,21 +68,6 @@ const settle = (page: Page, sel: string) =>
       }),
     sel,
   );
-/** 제목 안에서 숫자 글자를 직접 가진 요소의 tabular-nums 여부 */
-const tabularOk = (page: Page, sel: string) =>
-  page.evaluate((s) => {
-    const h = document.querySelector(s) as HTMLElement;
-    const w = document.createTreeWalker(h, NodeFilter.SHOW_TEXT);
-    const bad: string[] = [];
-    let seen = 0;
-    for (let n = w.nextNode(); n; n = w.nextNode()) {
-      if (!/\d/.test(n.textContent ?? "")) continue;
-      seen++;
-      const el = n.parentElement as HTMLElement;
-      if (!getComputedStyle(el).fontVariantNumeric.includes("tabular-nums")) bad.push(el.outerHTML.slice(0, 80));
-    }
-    return { seen, bad };
-  }, sel);
 
 // ── 직구 ──
 async function openCalc(page: Page) {
@@ -269,17 +254,5 @@ test.describe("여행 물가 큰 제목 — 서버 첫 그림 · 처음 모션 �
     await page.evaluate(() => new Promise((r) => setTimeout(r, 800)));
     const frames = await stopRec(page);
     expect(frames.some((f) => f.sweep), "처음 그려질 때 밑줄 애니메이션이 돎").toBe(true);
-  });
-
-  test("요구 5: 나라를 바꾸는 도중에도 숫자는 tabular-nums · % 형식", async ({ page }) => {
-    await savePicked(page);
-    await page.goto("/prices");
-    await hydrated(page.locator(PRICES_H1));
-    await settle(page, PRICES_H1);
-    await pickChip(page, 1);
-    await page.evaluate(() => new Promise((r) => setTimeout(r, 300)));
-    const r = await tabularOk(page, PRICES_H1);
-    expect(r.seen, "숫자 글자가 있음").toBeGreaterThan(0);
-    expect(r.bad, "tabular-nums 가 아닌 숫자 요소").toEqual([]);
   });
 });

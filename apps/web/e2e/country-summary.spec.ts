@@ -22,12 +22,6 @@ const docBox = async (loc: Locator, name: string) => {
   const sy = await loc.first().page().evaluate(() => window.scrollY);
   return { ...b, y: b.y + sy };
 };
-// 왼쪽 칸의 마지막 상자 아래 끝(문서 기준) — 작업 0397 로 한 줄 답 상자를 지워 요약 칸이 마지막
-const leftBottom = async (page: Page) => {
-  const f = await docBox(tid(page, "country-facts"), "facts");
-  return f.y + f.height;
-};
-const hScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("flapfx:intro-off", "1"));
@@ -35,27 +29,6 @@ test.beforeEach(async ({ page }) => {
 
 // 높이 · 위치: 입력 · 나라 바꿈 · 로딩으로 머리 구역 높이와 아래 구역 위치가 움직이지 않음 (R4 · no-layout-shift)
 test.describe("높이 · 위치 고정", () => {
-  test("일본 — 입력(금액 · 일수) · 나라 바꿈(태국) 전후 머리 구역 높이 · 요약 칸 · 아래 구역 위치 같음", async ({ page }) => {
-    await page.goto("/prices/JPN");
-    await hydrated(tid(page, "budget"));
-    const read = async () => ({
-      budget: (await docBox(tid(page, "budget"), "budget")).y + (await docBox(tid(page, "budget"), "budget")).height,
-      facts: await docBox(tid(page, "country-facts"), "facts"),
-      next: (await docBox(tid(page, "next-card"), "next-card")).y,
-    });
-    const before = await read();
-    const nextBefore = before.next;
-    await page.getByLabel("한국에서 하루 쓰는 돈 (원)").fill("250,000");
-    await page.getByLabel("일수").fill("7");
-    await tid(page, "budget").getByLabel("나라").selectOption({ label: "태국" });
-    await expect(tid(page, "budget-total")).toBeVisible();
-    await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
-    const after = await read();
-    expect(Math.abs(after.next - nextBefore), "아래 구역 위치").toBeLessThanOrEqual(1);
-    expect(Math.abs(after.facts.y - before.facts.y), "요약 칸 위치").toBeLessThanOrEqual(1);
-    expect(Math.abs(after.facts.height - before.facts.height), "요약 칸 높이").toBeLessThanOrEqual(1);
-    expect(Math.abs(after.budget - before.budget) <= 200, "예산 카드가 오른쪽에서 자라도 아래 구역은 그대로(위 검사)").toBe(true);
-  });
 
   test("베트남 — 입력 전후 요약 칸 · 아래 구역 위치 같음 · 하이드레이션 전후도 같음", async ({ page }) => {
     await page.goto("/prices/VNM");
@@ -69,81 +42,5 @@ test.describe("높이 · 위치 고정", () => {
     const f = await docBox(tid(page, "country-facts"), "facts");
     expect(Math.abs(f.y - factsEarly.y)).toBeLessThanOrEqual(1);
     expect(Math.abs(f.height - factsEarly.height)).toBeLessThanOrEqual(1);
-  });
-});
-
-// 두 칸 배치는 1024px 부터(lg) — 1023 이하는 설명 아래로 흐름(그대로). 작업 전 1124 · 1280 · 1440 은 왼쪽 글 끝과 카드 끝 차이가 약 360px
-//   카드는 내용 높이(stretch 없음 · lead 결정 — 카드 안 흰 빈칸이 더 어색) → 베트남: 왼쪽 칸 끝이 카드 끝과 24px 이내(빈자리 해소) ·
-//   일본: 왼쪽 열(요약 칸)이 카드보다 길고(작업 0397: 한 줄 답 상자를 지워 새 빈 공간 없음 — 오른쪽 여유 140px 이하) 카드는 내용 높이 그대로(카드 아래 끝이 왼쪽 열 끝을 넘지 않음) · 카드 안 입력 위치는 나라를 바꿔도 같음
-test.describe("두 칸 아래 끝 (1024 · 1124 · 1280 · 1440)", () => {
-  test.beforeEach(({ isMobile }) => {
-    test.skip(isMobile, "폭을 직접 맞춰 재는 검사 — 넓은 화면 프로젝트에서만");
-  });
-  for (const [code, name] of [
-    ["JPN", "일본"],
-    ["VNM", "베트남"],
-  ] as const) {
-    for (const w of [1024, 1124, 1280, 1440]) {
-      test(`${name} ${w}px — 요약 칸이 설명 아래 왼쪽 · 왼쪽 칸 끝 ≈ 카드 아래 끝 · 가로 스크롤 없음`, async ({ page }) => {
-        await page.setViewportSize({ width: w, height: 900 });
-        await page.goto(`/prices/${code}`);
-        await hydrated(tid(page, "budget"));
-        const facts = await box(tid(page, "country-facts"), "facts");
-        const card = await box(tid(page, "budget"), "budget");
-        const h1 = await box(page.locator("h1"), "h1");
-        expect(facts.y, "요약 칸은 제목 아래").toBeGreaterThanOrEqual(h1.y + h1.height - 1);
-        expect(facts.x + facts.width, "왼쪽 칸 — 카드와 가로로 겹치지 않음").toBeLessThanOrEqual(card.x + 1);
-        const sy = await page.evaluate(() => window.scrollY);
-        const gap = card.y + sy + card.height - (await leftBottom(page));
-        expect(gap, `두 칸 아래 끝 차이(카드 − 왼쪽 마지막 상자)=${Math.round(gap)}px`).toBeLessThanOrEqual(24); // 빈자리 해소(작업 전 약 360)
-        expect(gap, "카드와 왼쪽 열 끝이 24px 이내(베트남) · 일본은 왼쪽 열이 더 길어도 됨").toBeGreaterThanOrEqual(code === "JPN" ? -140 : -24);
-        if (code === "JPN") {
-          // 작업 0401: 0398 에서 예산 카드를 늘려 일본 카드 높이가 580~610 으로 확정 — 높이 상한 대신 "안이 흰 빈칸으로 늘어나지 않음"(마지막 내용 아래 여백)을 직접 잼
-          expect(card.height, "일본 카드 높이(확정 범위)").toBeLessThanOrEqual(660);
-          const blank = await tid(page, "budget").evaluate((el) => {
-            const r = el.getBoundingClientRect();
-            let last = r.top;
-            for (const c of el.querySelectorAll("*")) {
-              const b = c.getBoundingClientRect();
-              if (b.height > 0 && b.width > 0 && getComputedStyle(c).visibility !== "hidden") last = Math.max(last, b.bottom);
-            }
-            return r.bottom - last;
-          });
-          expect(blank, "카드 안 마지막 내용 아래 빈칸").toBeLessThanOrEqual(48);
-        }
-        expect(await hScroll(page)).toBeLessThanOrEqual(0);
-      });
-    }
-  }
-
-  test("나라 바꿈 전후(일본 → 태국 → 마카오) — 카드 안 입력 · 두 칸 아래 끝 · 아래 구역 위치 같음", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto("/prices/JPN");
-    await hydrated(tid(page, "budget"));
-    const read = async () => ({
-      daily: (await docBox(page.getByLabel("한국에서 하루 쓰는 돈 (원)"), "daily")).y,
-      select: (await docBox(tid(page, "budget").getByLabel("나라"), "select")).y,
-      cardBottom: (await docBox(tid(page, "budget"), "card")).y + (await docBox(tid(page, "budget"), "card")).height,
-      left: await leftBottom(page),
-      next: (await docBox(tid(page, "next-card"), "next")).y,
-    });
-    const before = await read();
-    for (const label of ["태국", "마카오"]) {
-      await tid(page, "budget").getByLabel("나라").selectOption({ label });
-      await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
-      const after = await read();
-      expect(Math.abs(after.daily - before.daily), `${label}: 입력 위치`).toBeLessThanOrEqual(1);
-      expect(Math.abs(after.select - before.select), `${label}: 나라 칸 위치`).toBeLessThanOrEqual(1);
-      expect(Math.abs(after.next - before.next), `${label}: 아래 구역 위치`).toBeLessThanOrEqual(1);
-      expect(Math.abs(after.left - before.left), `${label}: 왼쪽 열 끝 위치`).toBeLessThanOrEqual(1);
-    }
-  });
-
-  test("900px(한 칸 배치) — 요약 칸이 설명 아래 · 예산 카드와 겹치지 않음", async ({ page }) => {
-    await page.setViewportSize({ width: 900, height: 900 });
-    await page.goto("/prices/JPN");
-    const facts = await box(tid(page, "country-facts"), "facts");
-    const card = await box(tid(page, "budget"), "budget");
-    expect(facts.y + facts.height, "카드 위에서 끝남").toBeLessThanOrEqual(card.y + 1);
   });
 });

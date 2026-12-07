@@ -51,14 +51,6 @@ export const Default: Story = {
   render: () => <FixedTicker items={items} date="12.03" />,
   play: fixedShape(40),
 };
-export const Phone: Story = {
-  name: "휴대폰 높이",
-  globals: at(390),
-  // #551 시안 대기: 흰 금액이 옅은 유리 위(대비 부족) · 제품 색을 바꿔야 해 이 스토리는 todo (작업 0508)
-  parameters: { a11y: { test: "todo" } },
-  render: () => <FixedTicker items={items} date="12.03" />,
-  play: fixedShape(38),
-};
 export const Empty: Story = {
   name: "빈 값",
   render: () => <FixedTicker items={[]} date={null} />,

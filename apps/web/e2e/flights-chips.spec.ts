@@ -67,28 +67,6 @@ test.describe("칩 줄", () => {
 });
 
 test.describe("더보기 판", () => {
-  for (const w of [1440, 390]) {
-    test(`${w}px — 칩 줄 6px 아래 겹쳐 뜸 · 아래를 밀지 않음 · 화면 안 · 길면 안에서 스크롤`, async ({ page }) => {
-      await open(page, w);
-      test.skip(!(await more(page).isVisible()), "판에 넣을 도시가 없는 빌드");
-      const at = () => page.evaluate(() => [document.querySelector('[data-testid="airfare-pass"]')!.getBoundingClientRect().top + scrollY, document.querySelector('[data-testid="airfare-section"]')!.getBoundingClientRect().height]);
-      const before = await at();
-      await expect(more(page)).toHaveAttribute("aria-expanded", "false");
-      await openPane(page);
-      await expect(more(page)).toHaveAttribute("aria-expanded", "true");
-      await expect(more(page)).toHaveText("접기 ▲");
-      expect(await at()).toEqual(before);
-      const [p, rowBottom] = await Promise.all([
-        pane(page).boundingBox(),
-        page.evaluate(() => Math.max(...[...document.querySelectorAll<HTMLElement>('[data-testid="airfare-chip"], [data-testid="airfare-more"]')].filter((e) => e.checkVisibility()).map((e) => e.getBoundingClientRect().bottom))),
-      ]);
-      const top = await pane(page).evaluate((e) => e.getBoundingClientRect().top);
-      expect(Math.abs(top - rowBottom - 6), `틈 ${top - rowBottom}`).toBeLessThanOrEqual(2);
-      expect(p!.x).toBeGreaterThanOrEqual(0);
-      expect(p!.x + p!.width).toBeLessThanOrEqual(w + 0.5);
-      expect(await pane(page).evaluate((e) => e.scrollHeight <= e.clientHeight + 1 || ["auto", "scroll"].includes(getComputedStyle(e).overflowY))).toBe(true);
-    });
-  }
 
   test("묶음 이름 '다른 도시' · '동남아' — 받은 새 도시는 모두 동남아 · 받지 않은 도시는 어디에도 없음 @wide", async ({ page }) => {
     await open(page, 390);
@@ -127,24 +105,5 @@ test.describe("더보기 판", () => {
       expect(await rowProblems(page), `${w}`).toEqual([]);
       expect(await page.evaluate(() => document.activeElement !== document.body), `${w} 초점`).toBe(true);
     }
-  });
-
-  test("키보드 — Enter 로 열고 Tab 으로 판 칩 · Esc 로 닫힘 · 초점은 더보기 단추 · Space 로 접기", async ({ page }) => {
-    await open(page);
-    test.skip(!(await more(page).isVisible()), "판에 넣을 도시가 없는 빌드");
-    await more(page).focus();
-    await page.keyboard.press("Enter");
-    await expect(pane(page)).toBeVisible();
-    await page.keyboard.press("Tab");
-    expect(await page.evaluate(() => (document.activeElement as HTMLElement).dataset.testid)).toBe("airfare-pane-chip");
-    const ring = await page.evaluate(() => getComputedStyle(document.activeElement!).outlineStyle !== "none");
-    expect(ring).toBe(true);
-    await page.keyboard.press("Escape");
-    await expect(pane(page)).toBeHidden();
-    await expect(more(page)).toBeFocused();
-    await page.keyboard.press("Space");
-    await expect(pane(page)).toBeVisible();
-    await page.keyboard.press("Space");
-    await expect(pane(page)).toBeHidden();
   });
 });

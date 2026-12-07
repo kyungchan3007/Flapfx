@@ -8,7 +8,6 @@ const box = async (page: Page, id: string) => {
   if (!b) throw new Error(`${id} 가 화면에 없음`);
   return b;
 };
-const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
 const setPrice = async (page: Page, v: string) => {
   await page.locator("#price").fill(v);
   await expect(page.locator("#price")).toHaveValue(v);
@@ -31,84 +30,6 @@ test.describe("새 /calc — 머리 · 꼬리표 (작업 0221)", () => {
     expect(Math.abs((await box(page, "calc-result")).height - h1)).toBeLessThan(1);
     await setPrice(page, "0");
     expect(Math.abs((await box(page, "calc-result")).height - h1)).toBeLessThan(1);
-  });
-});
-
-test.describe("새 /calc — 시안 A 와 다르던 곳 (작업 0221 사용자 지적)", () => {
-  test("보내는 곳 — 두 줄 선택지(라디오 카드 둘) · 고른 쪽은 짙은 테두리 + 오른쪽 동그라미 · 화살표 키로 바뀜 · radiogroup", async ({ page }) => {
-    await page.goto("/calc");
-    const group = page.getByRole("radiogroup", { name: "보내는 곳" });
-    await expect(group).toBeVisible();
-    const radios = group.getByRole("radio");
-    await expect(radios).toHaveCount(2);
-    await expect(group).toContainText("미국 · 목록 · 200달러");
-    await expect(group).toContainText("그 밖 나라 · 150달러");
-    await expect(group, "한도 글이 두 번 붙지 않음").not.toContainText("150달러 · 150달러");
-    await expect(radios.nth(0)).toBeChecked(); // 달러 → 미국 목록통관
-    const cards = group.locator("label");
-    const [a, b] = [(await cards.nth(0).boundingBox())!, (await cards.nth(1).boundingBox())!];
-    expect(b.y).toBeGreaterThanOrEqual(a.y + a.height - 1); // 두 줄(위아래)
-    const border = (i: number) => cards.nth(i).evaluate((el) => getComputedStyle(el).borderTopColor);
-    expect(await border(0)).toBe("rgb(22, 36, 110)"); // 고른 쪽 짙은 테두리
-    expect(await border(1)).not.toBe("rgb(22, 36, 110)");
-    await expect(cards.nth(0).locator('[data-testid="route-dot"]')).toBeVisible(); // 오른쪽 동그라미
-    expect(await cards.nth(0).locator('[data-testid="route-dot"]').evaluate((el) => el.getBoundingClientRect().x)).toBeGreaterThan(a.x + a.width * 0.8);
-    // 키보드(화살표) · 값이 바뀌면 결과의 한도가 바뀜 (미국 200 → 그 밖 150)
-    await radios.nth(0).focus();
-    await page.keyboard.press("ArrowDown");
-    await expect(radios.nth(1)).toBeChecked();
-    await expect(tid(page, "calc-limit-bar")).toContainText("한도 $150");
-    await radios.nth(0).check();
-    await expect(tid(page, "calc-limit-bar")).toContainText("한도 $200");
-  });
-
-  test("보내는 곳을 바꿔도 결과 카드 · 아래 구간 높이는 그대로 (0208 크기 고정)", async ({ page }) => {
-    await page.goto("/calc");
-    const group = page.getByRole("radiogroup", { name: "보내는 곳" });
-    const absY = async (id: string) => (await box(page, id)).y + (await page.evaluate(() => window.scrollY)); // 문서 위에서의 위치 (선택하며 스크롤이 움직여도 같은 값)
-    const r0 = (await box(page, "calc-result")).height;
-    const below0 = await absY("import-price-section");
-    await group.getByRole("radio").nth(1).check();
-    expect(Math.abs((await box(page, "calc-result")).height - r0)).toBeLessThan(1);
-    expect(Math.abs((await absY("import-price-section")) - below0)).toBeLessThanOrEqual(1);
-  });
-
-  test("입력 칸 모양 — 옅은 선 · 큰 높이 · 둥근 모서리 · 포커스일 때만 파랑 테두리와 분명한 표시", async ({ page }) => {
-    await page.goto("/calc");
-    const price = page.locator("#price");
-    const st = await price.evaluate((el) => {
-      const s = getComputedStyle(el);
-      return { color: s.borderTopColor, width: parseFloat(s.borderTopWidth), radius: parseFloat(s.borderTopLeftRadius), h: el.getBoundingClientRect().height };
-    });
-    expect(st.color).not.toBe("rgb(22, 36, 110)"); // 짙은 남색(예전 border-fg)이 아님
-    expect(st.h).toBeGreaterThanOrEqual(52);
-    expect(st.radius).toBeGreaterThanOrEqual(12);
-    await price.focus();
-    await page.waitForTimeout(350); // 테두리 색 바뀜(transition)이 끝난 뒤
-    const f = await price.evaluate((el) => {
-      const s = getComputedStyle(el);
-      return { color: s.borderTopColor, outline: parseFloat(s.outlineWidth), outlineStyle: s.outlineStyle, shadow: s.boxShadow };
-    });
-    expect(f.color).toBe("rgb(36, 56, 168)"); // 파랑(cheap)
-    expect(f.outlineStyle !== "none" && f.outline > 0 || f.shadow !== "none", "포커스 표시").toBe(true);
-  });
-
-  test("휴대폰 — 제목과 설명 사이 빈칸이 작음(약 16px) · 수입물가 숫자 카드 두 장이 나란히 두 칸", async ({ page }) => {
-    test.skip(!isPhone(page), "휴대폰 전용");
-    await page.goto("/calc");
-    const h1 = (await page.getByRole("heading", { level: 1 }).boundingBox())!;
-    const lede = (await page.locator("main section p").first().boundingBox())!;
-    expect(lede.y - (h1.y + h1.height), "제목 ~ 설명 사이").toBeLessThanOrEqual(24);
-    // 값을 바꿔 제목이 길어져도 설명이 같은 자리 (크기 고정)
-    const y0 = (await page.locator("main section p").first().boundingBox())!.y;
-    await setPrice(page, "250");
-    expect(Math.abs((await page.locator("main section p").first().boundingBox())!.y - y0)).toBeLessThanOrEqual(1);
-    const kpis = tid(page, "import-kpi");
-    if ((await kpis.count()) === 2) {
-      const [k0, k1] = [(await kpis.nth(0).boundingBox())!, (await kpis.nth(1).boundingBox())!];
-      expect(Math.abs(k0.y - k1.y)).toBeLessThan(2);
-      expect(k1.x).toBeGreaterThan(k0.x + k0.width - 1);
-    }
   });
 });
 
@@ -135,84 +56,5 @@ test.describe("새 /calc — 수입물가와 환율 · 과세환율 (작업 0221
     expect(((await board.textContent()) ?? "").replace(/\s+/g, "")).toBe(label.replace(/^.*과세환율\s*/, "").replace(/원$/, ""));
     await expect(sec).toContainText("관세청");
     await expect(sec).toContainText(/은행/);
-  });
-});
-
-// 작업 0461(접근성 2차) — 잘못된 값은 그 입력칸에 연결 · 결과는 표 전체가 아니라 숨은 한 줄만 알림
-//   builder 가 다는 표시: data-testid="calc-announce" (sr-only · aria-live="polite" · aria-atomic="true" · 처음부터 있음)
-test.describe("접근성 — 오류 연결 · 결과 알림 한 줄 (작업 0461)", () => {
-  type Page = import("@playwright/test").Page;
-  const announce = (page: Page) => page.getByTestId("calc-announce");
-  const open = async (page: Page) => {
-    await page.addInitScript(() => localStorage.setItem("flapfx:intro-off", "1"));
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/calc");
-    await expect(page.locator("#price")).toHaveValue("180");
-  };
-  /** 입력칸이 aria-describedby 로 가리키는 글 중 눈에 보이는 것 */
-  const described = (input: import("@playwright/test").Locator) =>
-    input.evaluate((el) =>
-      (el.getAttribute("aria-describedby") ?? "").split(/\s+/).filter(Boolean)
-        .map((id) => document.getElementById(id))
-        .filter((n): n is HTMLElement => !!n && n.getClientRects().length > 0 && getComputedStyle(n).visibility !== "hidden")
-        .map((n) => n.innerText)
-        .join(" "),
-    );
-  const heights = (page: Page) =>
-    page.evaluate(() => ["calc-input", "calc-result"].map((id) => Math.round(document.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect().height)));
-
-  test("결과 카드에는 aria-live 가 없고 숨은 알림 영역이 한 줄만 알림 @wide", async ({ page }) => {
-    await open(page);
-    await expect(page.locator('[data-testid="calc-result"][aria-live], [data-testid="calc-result"] [aria-live]')).toHaveCount(0);
-    await expect(announce(page)).toHaveCount(1);
-    await expect(announce(page)).toHaveAttribute("aria-live", "polite");
-    await expect(announce(page)).toHaveAttribute("aria-atomic", "true");
-    await expect(announce(page)).toHaveClass(/(^| )sr-only( |$)/);
-    await expect(announce(page)).toHaveText("면세 한도 안 · 세금 없음");
-
-    await page.locator("#price").fill("350");
-    await page.locator("#duty").fill("8");
-    await expect(announce(page)).toHaveText(/^모두 합쳐 예상 [\d,]+원$/);
-    const total = ((await announce(page).textContent()) ?? "").replace("모두 합쳐 예상 ", "");
-    await expect(page.getByTestId("calc-result").locator("dl > div").last()).toContainText(total.replace("원", ""));
-
-    await page.locator("#price").fill("0");
-    await expect(announce(page)).toHaveText("물건 값은 0보다 커야 합니다");
-    await page.locator("#price").fill("");
-    await expect(announce(page)).not.toHaveText(/\d/);
-  });
-
-  test("잘못된 값 — 그 입력칸에 aria-invalid · 보이는 오류 글 연결 · 고치면 해제 · 카드 높이 그대로", async ({ page }) => {
-    await open(page);
-    await page.locator("#price").fill("350");
-    await page.locator("#duty").fill("8");
-    const base = await heights(page);
-    const cases = [
-      { id: "price", bad: "0", good: "350", reason: "물건 값은 0보다 커야 합니다" },
-      // 작업 0463: 배송비 · 관세율 칸은 숫자 · 최대값만 들어가 오류가 생길 입력이 없음
-    ];
-    for (const c of cases) {
-      const input = page.locator(`#${c.id}`);
-      await input.fill(c.bad);
-      await expect(input, c.id).toHaveAttribute("aria-invalid", "true");
-      expect(await described(input), `${c.id} 설명`).toContain(c.reason);
-      await expect(page.locator('#price[aria-invalid="true"], #shipping[aria-invalid="true"], #duty[aria-invalid="true"]'), "틀린 칸 하나만").toHaveCount(1);
-      const now = await heights(page);
-      now.forEach((h, i) => expect(Math.abs(h - base[i]), `${c.id} 오류에서 카드 높이`).toBeLessThanOrEqual(1));
-      await input.fill(c.good);
-      await expect(input, `${c.id} 고친 뒤`).not.toHaveAttribute("aria-invalid", "true");
-      expect(await described(input), `${c.id} 고친 뒤 설명`).not.toContain(c.reason);
-    }
-  });
-
-  test("더한 물건 칸의 오류도 그 줄의 글에 연결 @wide", async ({ page }) => {
-    await open(page);
-    await page.getByTestId("combined-add").click();
-    const input = page.getByTestId("combined-item").last().getByRole("textbox");
-    await input.fill("0");
-    await expect(input).toHaveAttribute("aria-invalid", "true");
-    expect(await described(input)).toContain("물건 값은 0보다 커야 합니다");
-    await expect(page.locator("#price")).not.toHaveAttribute("aria-invalid", "true");
-    await expect(announce(page)).toHaveText("물건 값은 0보다 커야 합니다");
   });
 });

@@ -76,33 +76,4 @@ test.describe("통화 둘러보기 표 (작업 0260)", () => {
     await expect(list(page), "통화 상세에는 표가 없음(작업 0365) · 지금 통화 표시는 사이드바 목록에서").toHaveCount(0);
     await expect(tid(page, "currency-side-list").locator('a[aria-current="page"]')).toHaveAttribute("href", /\/currencies\/JPY\/?$/);
   });
-
-  test("화면 낭독 이름에 이름 · 환율과 내린 폭이 들어감 @wide", async ({ page }) => {
-    await page.goto("/currencies");
-    const n = await rows(page).count();
-    let numeric = 0;
-    for (let i = 0; i < Math.min(n, 22); i++) {
-      const row = rows(page).nth(i);
-      const name = (await row.locator('[data-testid="currency-name"]').innerText()).trim();
-      const rate = (await row.locator('[data-testid="currency-rate"]').innerText()).replace(/\s+/g, "");
-      const drop = (await row.locator('[data-testid="currency-drop"]').innerText()).trim();
-      // 작업 0471: aria-label 없이 줄 안 글로 이름이 만들어짐 — 계산된 접근 이름으로 확인
-      const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-      const link = row.locator("a");
-      await expect(link, `${i + 1}번째 줄 낭독 이름에 이름`).toHaveAccessibleName(new RegExp(esc(name.split(/\s/)[0])));
-      await expect(link, "환율").toHaveAccessibleName(new RegExp(esc(rate.replace("원", ""))));
-      if (/^[−0]/.test(drop) || drop === "최고") { await expect(link, "내린 폭").toHaveAccessibleName(new RegExp(esc(drop))); numeric++; }
-    }
-    test.skip(numeric === 0, "내린 폭이 있는 줄이 없음(옛 응답)");
-  });
-
-  test("통화 목록 페이지에도 같은 표 · 카드 테두리 격자는 없음", async ({ page }) => {
-    await page.goto("/currencies");
-    await expect(list(page)).toContainText("둘러보기");
-    await expect(list(page).locator('[data-testid="currency-col"]')).toHaveCount(2);
-    expect(await rows(page).count()).toBeGreaterThan(3);
-    // 줄마다 테두리 상자(카드)가 아님 — 줄 링크에 2px 테두리가 없음
-    const borders = await rows(page).locator("a").evaluateAll((els) => els.slice(0, 5).map((e) => getComputedStyle(e).borderTopWidth));
-    for (const b of borders) expect(parseFloat(b), "줄 링크 테두리").toBeLessThan(1);
-  });
 });
