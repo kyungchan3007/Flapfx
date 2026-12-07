@@ -487,6 +487,8 @@ test("CI(PR) Full 은 문서만 바뀌어도 늘 build · test:e2e (Full 은 줄
 //          "build 만(SKIP_E2E=1)" 가지는 develop 분기에서 없어짐
 // ─────────────────────────────────────────────────────────────────────────────
 const DEVELOP_PR = { ...CI_PR, GITHUB_BASE_REF: "develop" };
+// import 그래프(0499 2단계)가 읽을 최소 앱 — 기준 커밋에 페이지 하나 (그래프를 못 만들면 전체로 돌기 때문 · 바뀐 파일로 잡히지 않게 기준에 둠)
+const APP_BASE = ["apps/web/src/seed.ts", "apps/web/src/app/page.tsx"];
 function withMap(sb) {
   copyFileSync(pathJoin(REPO, ".agents", "e2e-map.json"), pathJoin(sb.root, ".agents", "e2e-map.json"));
   return sb;
@@ -501,7 +503,7 @@ test("0499 · checks.sh 에 develop 분기 'build 만'(SKIP_E2E=1) 이 없음", 
 });
 
 test("0499 · 대상 develop · 연결표 안 파일 → build + 고른 spec 만 실제로 돎 (넓은 화면 + 휴대폰)", () => {
-  const sb = withMap(sandbox({ changed: ["apps/web/src/features/back-to-top/a.tsx"] }));
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/back-to-top/a.tsx"], base: APP_BASE }));
   try {
     const r = sb.run({ ...DEVELOP_PR });
     assert.equal(r.status, 0, r.out);
@@ -518,7 +520,7 @@ test("0499 · 대상 develop · 연결표 안 파일 → build + 고른 spec 만
 });
 
 test("0499 · 대상 develop · 연결표 밖 화면 파일 → 전체 e2e (spec 인자 없음)", () => {
-  const sb = withMap(sandbox({ changed: ["apps/web/src/bff/proxy.ts"] }));
+  const sb = withMap(sandbox({ changed: ["apps/web/src/bff/proxy.ts"], base: APP_BASE }));
   try {
     const r = sb.run({ ...DEVELOP_PR });
     assert.equal(r.status, 0, r.out);
@@ -543,7 +545,7 @@ test("0499 · 대상 develop · 고르기 실패 → 전체 e2e (build 만으로
 });
 
 test("0499 · 대상 develop · 조용한 파일뿐이면 e2e 도 build 도 건너뜀 (none 은 그대로)", () => {
-  const sb = withMap(sandbox({ changed: ["docs/a.md", ".agents/orchestration/team.md"] }));
+  const sb = withMap(sandbox({ changed: ["docs/a.md", ".agents/orchestration/team.md"], base: APP_BASE }));
   try {
     const r = sb.run({ ...DEVELOP_PR });
     assert.equal(r.status, 0, r.out);
@@ -554,7 +556,7 @@ test("0499 · 대상 develop · 조용한 파일뿐이면 e2e 도 build 도 건�
 });
 
 test("0499 · 대상 develop · 고른 spec 이 실패하면 게이트도 실패", () => {
-  const sb = withMap(sandbox({ changed: ["apps/web/src/features/back-to-top/a.tsx"] }));
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/back-to-top/a.tsx"], base: APP_BASE }));
   try {
     const r = sb.run({ ...DEVELOP_PR, FUNC_FAIL: "1" });
     assert.notEqual(r.status, 0, "고른 e2e 실패를 통과로 치면 안 됨");
