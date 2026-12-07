@@ -122,3 +122,10 @@ test("보고 연결: playwright 가 JSON 보고서를 남기고 · 게이트가 
   const sh = readFileSync(join(ROOT, ".agents", "checks.sh"), "utf8");
   assert.match(sh, /flaky\.mjs/, "checks.sh 가 flaky.mjs 를 부름");
 });
+
+test("CLI: --today 없이도 보고서 경로를 읽음 (checks.sh 가 이렇게 부름)", () => {
+  withFiles({ "r-ok.json": report(t("e2e/a.spec.ts", "a", "expected")) }, (d) => {
+    const r = spawnSync(process.execPath, [join(ROOT, ".agents", "scripts", "flaky.mjs"), join(d, "r-ok.json")], { cwd: ROOT, encoding: "utf8" });
+    assert.equal(r.status, 0, `${r.stdout}${r.stderr}`);
+  });
+});
