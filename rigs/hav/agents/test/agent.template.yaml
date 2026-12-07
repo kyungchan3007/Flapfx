@@ -1,0 +1,39 @@
+# hav 팀 test 전용 agent spec (작업 0501)
+#   OpenRig 기본 qa 와 같은 profile + 서브에이전트(spec-reader) 명시
+#   NPM_ROOT 는 자리 표시 · bash rigs/hav/render.sh 가 실제 경로로 바꾼 agent.yaml 을 만듦(git 제외)
+#   가져온 spec 은 다시 가져올 수 없어 qa 대신 shared 를 가져옴 · 역할 안내(guidance/role.md)는 qa 에서 복사
+#   runtime 은 rig.template.yaml 의 자리 설정(claude-code)이 이김
+name: hav-test
+version: "1.0"
+description: hav 팀 테스트 자리, spec · CI 실패 로그 읽기는 spec-reader 서브에이전트에 맡김
+
+defaults:
+  runtime: claude-code
+
+imports:
+  - ref: path:NPM_ROOT/@openrig/cli/daemon/specs/agents/shared
+
+profiles:
+  default:
+    uses:
+      skills: [development-team, systematic-debugging, verification-before-completion, agent-browser, dogfood]
+      guidance: []
+      subagents: [spec-reader]
+      plugins: [shared:openrig-core]
+      runtime_resources: [shared:claude-default-settings, shared:claude-default-mcp, shared:codex-default-config, shared:claude-activity-hooks]
+
+resources:
+  guidance:
+    - id: role
+      path: guidance/role.md
+  subagents:
+    - id: spec-reader
+      path: subagents/spec-reader.md
+
+startup:
+  files:
+    - path: guidance/role.md
+      orientation: role
+      delivery_hint: send_text
+      required: true
+  actions: []
