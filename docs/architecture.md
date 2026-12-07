@@ -203,7 +203,7 @@ storybook/                    npm 워크스페이스 밖 · 설치 한 벌(packa
 
 ### 브랜치 · 승격
 - 스토리북 전용 브랜치 없음 · 부품과 스토리는 같은 작업 브랜치 → develop (admin 은 develop 에서 fast-forward)
-- main 반영은 develop 통째라 `storybook/` 도 main 에 감 (작업 0499 · team.md "main 반영") · 운영 빌드에는 안 들어감
+- main 반영은 develop 통째에서 develop 전용 경로(`storybook/` · `docs/` · 작업 기록 등)를 뺀 커밋 하나를 더한 것 (작업 0499 · team.md "main 반영" · `DEV_ONLY_PATHS`)
 - 앱 부품이 두 곳 이상에서 쓰이면 `packages/ui` 로 옮기고 스토리도 `storybook/ui` 로
 
 ## 검사 · 반영 흐름 (2026-12-07 · 작업 0499 · #671 · 사용자 결정: 검사한 코드를 그대로 운영에)
