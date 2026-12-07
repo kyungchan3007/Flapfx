@@ -127,3 +127,16 @@ const order: Play = async ({ canvasElement: c }) => {
 export const Order: Story = { name: "검색 · 칩 → 상세 순서", beforeEach: onPath("/currencies/USD"), render: () => <CurrencyPage code="USD" />, play: order };
 export const OrderPhone: Story = { ...Order, name: "검색 · 칩 → 상세 순서 · 휴대폰", ...pixel };
 export const SearchPhone: Story = { ...Search, name: "휴대폰 · 검색 · 목록 · 닫힌 속성 · 화살표 · Esc · 지우기", ...pixel };
+export const OrderList: Story = {
+  name: "목록 · 검색 · 칩 → 본문 순서",
+  beforeEach: onPath("/currencies"),
+  render: () => <CurrencyPage code="USD" list />,
+  play: async ({ canvasElement: c }) => {
+    const [find, jump, main] = [search(c), byId(c, "currency-jump"), c.querySelector("main")!];
+    await expect(jump.tagName).toBe("NAV");
+    const after = (a: Element, b: Element) => Boolean(a.compareDocumentPosition(b) & Node.DOCUMENT_POSITION_FOLLOWING);
+    await expect(after(find, jump)).toBe(true);
+    await expect(after(jump, main)).toBe(true);
+    await expect(rect(jump).top).toBeLessThan(rect(main).top);
+  },
+};

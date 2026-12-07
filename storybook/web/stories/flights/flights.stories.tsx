@@ -236,3 +236,5 @@ export const TopDays: Story = {
     }
   },
 };
+export const MorePanePhone: Story = { ...MorePane, name: "390 · 도시 더보기 판 · 자리 · 키보드", ...custom(390) };
+export const NamesPhone: Story = { ...Names, name: "휴대폰 · 낭독 이름 · 구역 순서", ...pixel };

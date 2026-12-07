@@ -77,10 +77,7 @@ export const Switch: Story = {
   },
 };
 
-export const Columns: Story = {
-  name: "일본 1024 · 두 칸 아래 끝",
-  ...custom(1024),
-  play: async () => {
+const columns: NonNullable<Story["play"]> = async () => {
     await ready();
     const h1 = document.querySelector("#main h1")!;
     await waitFor(() => expect(rect(id("country-facts")).top).toBeGreaterThanOrEqual(rect(h1).bottom - 1));
@@ -97,8 +94,15 @@ export const Columns: Story = {
     }
     await expect(card.bottom - last).toBeLessThanOrEqual(48);
     await expect(overflowX()).toBeLessThanOrEqual(0);
-  },
-};
+  };
+export const Columns: Story = { name: "일본 1024 · 두 칸 아래 끝", ...custom(1024), play: columns };
+export const Columns1124: Story = { name: "일본 1124 · 두 칸 아래 끝", ...custom(1124), play: columns };
+export const Columns1280: Story = { name: "일본 1280 · 두 칸 아래 끝", ...custom(1280), play: columns };
+export const Columns1440: Story = { name: "일본 1440 · 두 칸 아래 끝", ...custom(1440), play: columns };
+export const ColumnsVnm1024: Story = { name: "베트남 1024 · 두 칸 아래 끝", ...custom(1024), beforeEach: onPrices("/prices/VNM"), render: () => <Country code="VNM" />, play: columns };
+export const ColumnsVnm1124: Story = { name: "베트남 1124 · 두 칸 아래 끝", ...custom(1124), beforeEach: onPrices("/prices/VNM"), render: () => <Country code="VNM" />, play: columns };
+export const ColumnsVnm1280: Story = { name: "베트남 1280 · 두 칸 아래 끝", ...custom(1280), beforeEach: onPrices("/prices/VNM"), render: () => <Country code="VNM" />, play: columns };
+export const ColumnsVnm1440: Story = { name: "베트남 1440 · 두 칸 아래 끝", ...custom(1440), beforeEach: onPrices("/prices/VNM"), render: () => <Country code="VNM" />, play: columns };
 
 export const OneColumn: Story = {
   name: "900 한 칸 · 요약 칸이 카드 위에서 끝남",

@@ -83,7 +83,8 @@ export const FromRoute: Story = {
     await expect(window.location.pathname).toBe(path);
     await expect(id("country-side-detail").getAttribute("href")!.replace(/\/$/, "")).toBe(href);
     await expect(side()).toHaveAccessibleName(expect.stringMatching(/\S/));
-    await expect(maybe("country-side-backdrop")).toBeNull();
+    // 좁은 화면(1023 이하)은 막이 있는 시트 · 넓은 화면은 막 없음
+    await expect(maybe("country-side-backdrop") !== null).toBe(window.innerWidth < 1024);
     await escape();
     await expect(detail).toHaveFocus();
   },
@@ -129,4 +130,5 @@ export const Edge1023: Story = {
     await escape();
   },
 };
-
+export const Sheet375: Story = { ...Sheet, name: "375 시트 · 78% · 막 · 바깥 닫힘", ...custom(375) };
+export const FromRoute375: Story = { ...FromRoute, name: "375 · 노선 카드 버튼으로 열기 · 초점 복귀", ...custom(375) };

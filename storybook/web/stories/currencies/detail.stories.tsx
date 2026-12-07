@@ -192,3 +192,4 @@ export const BadAmount: Story = {
     await expect(byId(doc(), "converter")).not.toHaveTextContent("수수료");
   },
 };
+export const BadAmountPhone: Story = { ...BadAmount, name: "휴대폰 · 틀린 금액에도 기준일 · 출처 줄", ...pixel };

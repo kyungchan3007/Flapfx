@@ -227,3 +227,5 @@ export const Placeholder640: Story = placeholder(640);
 export const Placeholder900: Story = placeholder(900);
 export const Placeholder1440: Story = placeholder(1440);
 export const ChipsPhone: Story = { ...Chips, name: "휴대폰 · 엽서 칩 · 알림 한 줄 · 높이 그대로", ...pixel };
+export const Height820: Story = { ...Height, name: "820 · 세 장을 넘겨도 높이 같음", ...custom(820, 1100) };
+export const Height390: Story = { ...Height, name: "390 · 세 장을 넘겨도 높이 같음", ...custom(390, 844) };
