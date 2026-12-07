@@ -39,7 +39,7 @@
 ## 계획 밖 변경 이유
 - apps/api/src/shared/plain/sql.ts: team_snapshots 쓰기 SQL 이 여기 있음 · 값이 다를 때만 쓰는 CHANGED 를 더함
 - apps/api/src/db/snapshot-keys.ts: 마지막 동기화 시각 한 줄의 키(tasks-last-sync)를 키 목록 한 곳에 둠
-- apps/api/src/db/schema.ts: github_items 설명 주석만 ("통째로 바꿔 넣음" → "바뀐 것만 넣음")
+- 위 두 파일은 어드민 자료 동기화(tasks · ga4 · ig · geo)만 씀 → 연결표에 파일 경로로 어드민 spec 연결 (schema.ts 주석 변경은 되돌림 · 스키마는 웹 API 와도 이어짐)
 
 ## 위험
 - synced_at 을 행마다 안 바꾸면 그 값을 "마지막 동기화"로 읽는 화면이 옛 시각을 보임 → 읽는 곳을 따로 한 줄로 · /log spec 으로 확인
