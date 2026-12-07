@@ -232,7 +232,7 @@ country-sidebar.spec.ts:361	접근성	0507 키보드 · 이름 · 대비 · 접�
 country-sidebar.spec.ts:369	옮김	컴포넌트(시계 고정): 움직임 줄이기: 진행 중 움직임 없음 · 폭 420 · 닫힘 300ms 이내
 country-sidebar.spec.ts:379	옮김	컴포넌트(시계 고정): 움직임 있음: 2초 안 내용 보임 · 닫으면 2초 안 사라지고 포커스 복귀
 country-sidebar.spec.ts:394	옮김	0507 배치(스토리북) · 반응형: 열린 채 가로 넘침 · 링크 폭 · 노선 카드 잘림 · 칸 겹침 · 버튼 44px
-country-sidebar.spec.ts:445	지움	0507 기준 밖 · 동작: 노선 카드 자세히 보기 버튼이 같은 사이드바를 열고 닫으면 그 버튼으로 포커스
+country-sidebar.spec.ts:445	접근성	0507 되살림 · 키보드 · 이름 · 대비 · 동작: 노선 카드 자세히 보기 버튼이 같은 사이드바를 열고 닫으면 그 버튼으로 포커스
 country-sidebar.spec.ts:465	지움	0507 기준 밖 · 여정 (1차 읽기)
 country-summary.spec.ts:42	지움	단위와 같은 값: apps/web/src/shared/facts/facts.test.ts
 country-summary.spec.ts:58	지움	0507 기준 밖 · 문구: 값 칸에 '-' 없음 · 서버 HTML 에 요약 칸과 90일 문장
@@ -330,7 +330,7 @@ currency-redesign.spec.ts:188	옮김	컴포넌트(시계 고정) (1차 읽기)
 currency-redesign.spec.ts:200	옮김	컴포넌트(시계 고정): 금액을 바꾸면 칸이 굴러가 중간 글을 거쳐 끝 값에 닿음
 currency-redesign.spec.ts:222	옮김	단위: 틀린 입력은 '—' · 읽기 글은 늘 최종 값 한 문장
 currency-redesign.spec.ts:234	지움	0507 기준 밖 · 보임: JS 끈 상태에서도 계산 결과가 최종 값으로 보임
-currency-redesign.spec.ts:246	지움	0507 기준 밖 · 동작: 기간 탭 누르면 aria-pressed 가 바뀜
+currency-redesign.spec.ts:246	접근성	0507 되살림 · 키보드 · 이름 · 대비 · 동작: 기간 탭 누르면 aria-pressed 가 바뀜
 currency-redesign.spec.ts:256	지움	0507 기준 밖 · 여정: 맨 아래 표 없음 · 사이드바 JPY 링크가 JPY 상세로
 currency-search-sticky.spec.ts:42	옮김	화면 비교(스토리북): 스크롤 후 검색칸이 메뉴 띠 아래에 붙음 · data-stuck
 currency-search-sticky.spec.ts:61	옮김	화면 비교(스토리북) (1차 읽기)
@@ -434,7 +434,7 @@ error-data-empty.spec.ts:70	지움	CI 에서 늘 건너뜀 (고정 자료 빌드
 error-data-empty.spec.ts:78	지움	CI 에서 늘 건너뜀 (고정 자료 빌드 때만 실행)
 error-data-empty.spec.ts:88	지움	CI 에서 늘 건너뜀 (고정 자료 빌드 때만 실행)
 error-data-empty.spec.ts:101	지움	CI 에서 늘 건너뜀 (고정 자료 빌드 때만 실행)
-error-screens.spec.ts:73	지움	0507 기준 밖 · 문구: 없는 주소 404 상태, 안내판 4 0 4(aria-hidden), 제목·설명
+error-screens.spec.ts:73	접근성	0507 되살림 · 키보드 · 이름 · 대비 · 문구: 없는 주소 404 상태, 안내판 4 0 4(aria-hidden), 제목·설명
 error-screens.spec.ts:89	접근성	0507 키보드 · 이름 · 대비 · 접근성: 읽기 도구에 4 0 4 없음, 제목이 뜻을 전함
 error-screens.spec.ts:96	여정	0507 핵심 여정 · 여정: 1번 화면 링크 다섯 순서·주소·글, 누르면 /prices
 error-screens.spec.ts:106	지움	0507 기준 밖 · 보임: 메뉴 띠·바닥 띠·출처 링크 있음, main#main 있음
@@ -590,7 +590,7 @@ home-guide.spec.ts:48	지움	문구만: 서버 HTML 에 새 문구가 있고 뺀
 home-guide.spec.ts:56	옮김	화면 비교(스토리북) (1차 읽기)
 home-guide.spec.ts:72	지움	0507 기준 밖 · 보임: 첫 화면에 예전 탑승권 요소 · id=board · 콤보박스 없음
 home-guide.spec.ts:86	지움	0507 기준 밖 · 문구: 입력창 자리 글과 보기 단추, 칩 넷 이름
-home-guide.spec.ts:97	지움	0507 기준 밖 · 동작: hero 칩 누르면 저장되고 aria-pressed (방콕 · 다낭 · 도쿄)
+home-guide.spec.ts:97	접근성	0507 되살림 · 키보드 · 이름 · 대비 · 동작: hero 칩 누르면 저장되고 aria-pressed (방콕 · 다낭 · 도쿄)
 home-guide.spec.ts:106	지움	0507 기준 밖 · 동작: 입력칸에서 베트남 고르면 VNM 으로 저장
 home-guide.spec.ts:113	지움	0507 기준 밖 · 동작: 고른 칩이 새로고침 뒤에도 같은 저장 값
 home-guide.spec.ts:121	옮김	화면 비교(스토리북) (1차 읽기)
@@ -852,7 +852,7 @@ route-tabs.spec.ts:413	옮김	0507 배치(스토리북) · 반응형: 1440 · 90
 site-name.spec.ts:16	지움	문구만: 다섯 페이지 탭 제목이 정해진 문구
 site-name.spec.ts:22	지움	문구만: 홈 로고 소문자 flapfx, 화면에 '플랩' 없음
 site-name.spec.ts:30	지움	0507 기준 밖 · 문구: 없는 주소 404 상태, 탭 제목 '없는 페이지 · Flapfx'
-site-name.spec.ts:41	지움	0507 기준 밖 · 문구: 인트로 말풍선 문구와 덮개 접근 이름
+site-name.spec.ts:41	접근성	0507 되살림 · 키보드 · 이름 · 대비 · 문구: 인트로 말풍선 문구와 덮개 접근 이름
 tap-44.spec.ts:93	옮김	0507 배치(스토리북) · 반응형: 390 대상 누르는 영역 44px 이상, 겹침 없음, 크기 그대로
 tap-44.spec.ts:157	옮김	화면 비교(스토리북) (1차 읽기)
 tap-44.spec.ts:167	지움	0507 기준 밖 · 그 밖: 44px 미만 그 밖 대상 수를 기록(실패 아님)

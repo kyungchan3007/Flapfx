@@ -16,6 +16,7 @@ import { type Page, expect, test } from "@playwright/test";
 import { forceDefaultHero } from "./default-hero";
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
+const picked = (page: Page) => page.evaluate(() => JSON.parse(localStorage.getItem("flapfx:picked") ?? "null"));
 const heroSearch = (page: Page) => tid(page, "hero-search");
 const box = async (loc: ReturnType<Page["locator"]>, name: string) => {
   const b = await loc.first().boundingBox();
@@ -45,6 +46,16 @@ test.describe("홈 hero 새 문구 (작업 0380 · 울트라마린 탑승권 시
 });
 
 test.describe("hero 입력창 · 칩 (작업 0380 · 새 문구)", () => {
+
+  for (const [city, country] of [["방콕", "THA"], ["다낭", "VNM"], ["도쿄", "JPN"]] as const) {
+    test(`hero 칩 '${city}' 을 누르면 고른 여행지로 저장되고 그 칩이 눌린 표시(aria-pressed) @wide`, async ({ page }) => {
+      await page.goto("/");
+      const chip = tid(page, "hero-chip").filter({ hasText: city });
+      await chip.click();
+      await expect(chip).toHaveAttribute("aria-pressed", "true");
+      expect(await picked(page)).toMatchObject({ country, city });
+    });
+  }
 
   test("입력창 · 보기 버튼 · 칩이 장식(탑승권 · 빛)에 가려지지 않음 — 누르는 자리의 맨 위 요소가 자기 자신 (휴대폰 폭 포함)", async ({ page }) => {
     test.skip(test.info().project.name === "휴대폰", "뷰포트를 직접 정하므로 넓은 화면 프로젝트에서만");

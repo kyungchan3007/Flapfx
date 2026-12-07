@@ -17,6 +17,7 @@ const LINKS: [string, string][] = [
   ["여행 물가", "/prices"],
   ["직구 계산", "/calc"],
 ];
+const MISSING = ["/no-such-page", "/currencies/ZZZ", "/prices/ZZZ", "/calc/old-address", "/flights/old/path"];
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const flat = (s: string) => s.replace(/\s+/g, " ").trim();
 
@@ -66,6 +67,22 @@ async function layoutOk(page: Page) {
 }
 
 test.describe("1번 없는 주소 — 404 (작업 0407)", () => {
+  for (const path of MISSING) {
+    test(`${path} — 404 상태 · 안내판 4 0 4(aria-hidden) · 제목 · 설명 @wide`, async ({ page }) => {
+      const res = await page.goto(path);
+      expect(res?.status(), "상태 번호").toBe(404);
+      const board = tid(page, "error-board");
+      await expect(board).toHaveCount(1);
+      await expect(board).toHaveAttribute("aria-hidden", "true");
+      expect(await tid(page, "error-board-cell").allInnerTexts()).toEqual(["4", "0", "4"]);
+      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
+      expect(flat(await page.getByRole("heading", { level: 1 }).innerText())).toBe("찾는 페이지가 없습니다");
+      await expect(page.locator("main")).toContainText("주소가 바뀌었거나 잘못 입력되었을 수 있습니다.");
+      await expect(page).toHaveTitle(/없는 페이지/);
+      const robots = await page.locator('meta[name="robots"]').evaluateAll((ms) => ms.map((m) => m.getAttribute("content") ?? ""));
+      expect(robots.length > 0 && robots.every((c) => /noindex/.test(c)), "robots 표시가 모두 noindex").toBe(true);
+    });
+  }
 
   test("안내판은 읽는 도구에서 보이지 않음 — 접근성 트리에 4 0 4 가 없고 제목이 뜻을 전함 @wide", async ({ page }) => {
     await page.goto("/no-such-page");
