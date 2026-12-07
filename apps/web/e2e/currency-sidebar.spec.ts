@@ -271,7 +271,7 @@ test.describe("목록 (작업 0356)", () => {
 });
 
 test.describe("통화 고르기 (작업 0356)", () => {
-  test("줄을 누르면 사이드바가 닫히고 그 통화 페이지로 바뀜 · 버튼 국기는 그 통화 하나 · 아래 줄 '고른 통화 · …' @wide", async ({ page }) => {
+  test("줄을 누르면 사이드바가 닫히고 그 통화 페이지로 바뀜 · 버튼 국기는 그 통화 하나 · 아래 줄 '고른 통화 · …' @wide @critical", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/currencies/USD");
     await still(page);

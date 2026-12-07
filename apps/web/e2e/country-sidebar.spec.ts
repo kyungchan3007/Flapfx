@@ -136,7 +136,7 @@ test.describe("넓은 화면 1440 — 오른쪽 420px · 뒤를 덮지 않고 �
     expect(await page.evaluate(() => getComputedStyle(document.documentElement).overflow), "html overflow 를 잠그지 않음").not.toBe("hidden");
   });
 
-  test("연 채로 다른 나라 이름을 누르면 닫히지 않고 내용만 바뀜 · 주소 그대로 · n / 전체 가 따라 바뀜", async ({ page }) => {
+  test("연 채로 다른 나라 이름을 누르면 닫히지 않고 내용만 바뀜 · 주소 그대로 · n / 전체 가 따라 바뀜 @critical", async ({ page }) => {
     await openAt(page, 0);
     const first = await tid(page, "country-side-crumb").innerText();
     const target = links(page).nth(3);
@@ -152,7 +152,7 @@ test.describe("넓은 화면 1440 — 오른쪽 420px · 뒤를 덮지 않고 �
 });
 
 test.describe("‹ › · n / 전체 (작업 0361)", () => {
-  test("처음 나라는 1 / 전체 · ‹ 는 막힘 · › 를 누르면 다음 나라(목록의 지금 순서) · 끝에서 › 가 막힘", async ({ page }) => {
+  test("처음 나라는 1 / 전체 · ‹ 는 막힘 · › 를 누르면 다음 나라(목록의 지금 순서) · 끝에서 › 가 막힘 @critical", async ({ page }) => {
     await open(page, 1440);
     const total = await links(page).count();
     expect(total).toBeGreaterThan(3);
@@ -174,7 +174,7 @@ test.describe("‹ › · n / 전체 (작업 0361)", () => {
     await expect(tid(page, "country-side-next")).toBeDisabled();
   });
 
-  test("순서 = 목록의 지금 순서(싼 곳 → 비슷한 곳 → 비싼 곳 · 화면에 그려진 순서)", async ({ page }) => {
+  test("순서 = 목록의 지금 순서(싼 곳 → 비슷한 곳 → 비싼 곳 · 화면에 그려진 순서) @critical", async ({ page }) => {
     await open(page, 1440);
     const order = await hrefs(page);
     await openAt(page, 0);
@@ -189,7 +189,7 @@ test.describe("‹ › · n / 전체 (작업 0361)", () => {
 });
 
 test.describe("n / 전체는 지금 펼친 목록 기준 (작업 0361)", () => {
-  test("나라 더 보기로 펼치면 전체가 늘어나고 · 새로 드러난 마지막 나라가 n / n · 접으면 다시 줄어듦", async ({ page }) => {
+  test("나라 더 보기로 펼치면 전체가 늘어나고 · 새로 드러난 마지막 나라가 n / n · 접으면 다시 줄어듦 @critical", async ({ page }) => {
     await open(page, 1440);
     const folded = await links(page).count();
     await openAt(page, 0);
@@ -261,7 +261,7 @@ test.describe("내용 (작업 0361)", () => {
     }
   });
 
-  test("맨 아래 링크를 누르면 그 나라 페이지로", async ({ page }) => {
+  test("맨 아래 링크를 누르면 그 나라 페이지로 @critical", async ({ page }) => {
     await openAt(page, 0);
     const href = await tid(page, "country-side-detail").getAttribute("href");
     await tid(page, "country-side-detail").click();
@@ -452,7 +452,7 @@ test.describe("0360 노선 카드 버튼 연결 (작업 0361)", () => {
     });
   }
 
-  test("탭을 바꿔 노선이 달라져도 카드 버튼이 그 정거장 나라의 사이드바를 엶", async ({ page }) => {
+  test("탭을 바꿔 노선이 달라져도 카드 버튼이 그 정거장 나라의 사이드바를 엶 @critical", async ({ page }) => {
     await open(page, 1440);
     const tabs = tid(page, "route-tab");
     test.skip((await tabs.count()) === 0, "노선 탭 없음");

@@ -79,7 +79,7 @@ test.describe("통화 상세 (작업 0212)", () => {
     await expect.poll(async () => new Set(await tid(page, "band-mark").evaluateAll((els) => els.map((e) => getComputedStyle(e).backgroundColor))).size, { message: "세 구분 점 색이 서로 다름" }).toBe(3);
   });
 
-  test("여행 하루 예산 — 고른 나라가 있으면 그 나라로 시작 · 없으면 일본 @wide", async ({ page }) => {
+  test("여행 하루 예산 — 고른 나라가 있으면 그 나라로 시작 · 없으면 일본 @wide @critical", async ({ page }) => {
     await page.goto("/prices");
     const select = tid(page, "budget").getByLabel("나라");
     await expect(select).toHaveValue("JPN");

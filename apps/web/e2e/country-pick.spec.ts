@@ -57,7 +57,7 @@ test.describe("여행지 고르기 시트 (작업 0201)", () => {
     }
   });
 
-  test("도쿄 고르기 → 고른 여행지로 저장 · 새로고침해도 유지 @wide", async ({ page }) => {
+  test("도쿄 고르기 → 고른 여행지로 저장 · 새로고침해도 유지 @wide @critical", async ({ page }) => {
     await page.goto("/");
     await choose(page, "도쿄", "도쿄");
     expect(await stored(page)).toMatchObject({ country: "JPN", city: "도쿄" });
@@ -71,7 +71,7 @@ test.describe("여행지 고르기 시트 (작업 0201)", () => {
     expect(await stored(page)).toMatchObject({ city: "방콕" });
   });
 
-  test("여행 물가 — 고른 나라 문장 · '다른 나라 보기' 로 바꿈 @wide", async ({ page }) => {
+  test("여행 물가 — 고른 나라 문장 · '다른 나라 보기' 로 바꿈 @wide @critical", async ({ page }) => {
     await page.goto("/");
     await choose(page, "도쿄", "도쿄");
     await page.goto("/prices");

@@ -66,7 +66,7 @@ test.describe("가장 저렴한 날 3일", () => {
     });
   }
 
-  test("날짜 칸을 직접 눌러도 눌림 표시가 따라감 — 3일 밖의 날이면 눌린 칩 없음 @wide", async ({ page }) => {
+  test("날짜 칸을 직접 눌러도 눌림 표시가 따라감 — 3일 밖의 날이면 눌린 칩 없음 @wide @critical", async ({ page }) => {
     await open(page);
     await needData(page);
     const top = (await expected(page)).map((t) => t.depart);

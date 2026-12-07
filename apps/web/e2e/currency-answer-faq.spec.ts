@@ -61,7 +61,7 @@ test.describe("통화 상세 화면 (작업 0345 · 시안 5-new · 6-new)", () 
     expect(f!.y, "질문 구간이 출처 줄 위").toBeLessThan(src!.y);
   });
 
-  test("물가 질문 — 펼치면 그 나라 페이지(/prices/JPN) 링크 · 누르면 나라 페이지로 @wide", async ({ page }) => {
+  test("물가 질문 — 펼치면 그 나라 페이지(/prices/JPN) 링크 · 누르면 나라 페이지로 @wide @critical", async ({ page }) => {
     const item = tid(page, "faq-item").nth(2);
     await item.locator("summary").click();
     const link = item.locator('[data-testid="faq-link"]');

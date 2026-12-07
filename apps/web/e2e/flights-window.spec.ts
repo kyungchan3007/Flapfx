@@ -112,7 +112,7 @@ test.describe("여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · �
     await expect(page.locator("body")).toContainText("가장 비싼 달");
   });
 
-  test("달 고르기 — 글자판 · 계절 · 꼬리표 · 큰 숫자(카운트업 뒤 같은 값) · 비교 글 · 눌림 표시 · 창 설명이 함께 바뀜 @wide", async ({ page }) => {
+  test("달 고르기 — 글자판 · 계절 · 꼬리표 · 큰 숫자(카운트업 뒤 같은 값) · 비교 글 · 눌림 표시 · 창 설명이 함께 바뀜 @wide @critical @smoke", async ({ page }) => {
     test.skip(!(await ready(page)), "지수 자료 없음");
     await waitOpen(page, 15000).catch(() => {});
     const ms = await months(page);

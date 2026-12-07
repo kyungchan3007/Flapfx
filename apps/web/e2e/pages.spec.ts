@@ -113,7 +113,7 @@ test.describe("여행 물가 — 통화로 거르기 (작업 0193)", () => {
     await expect(bandsOf(page).getByRole("button", { name: "나라 접기" })).toBeVisible();
   };
 
-  test("상세 → 링크 → 그 통화 나라만 · 안내 · 전체 보기 @wide", async ({ page }) => {
+  test("상세 → 링크 → 그 통화 나라만 · 안내 · 전체 보기 @wide @critical", async ({ page }) => {
     await page.goto("/currencies/JPY");
     const toPrices = tid(page, "currency-detail").getByRole("link", { name: /이 통화 쓰는 나라 물가 보기/ });
     await hydrated(toPrices); // 이어받기 전에 누르면 눌림이 무시되어 주소가 안 바뀜 (CI: /currencies/JPY 에 머묾 · 작업 0242)
@@ -133,7 +133,7 @@ test.describe("여행 물가 — 통화로 거르기 (작업 0193)", () => {
     await expect(bandsOf(page)).toContainText("일본");
   });
 
-  test("유로 — 유로 나라가 여럿 보이고 일본은 안 보임 · 자료 없는 나라는 '물가 자료 없음' @wide", async ({ page }) => {
+  test("유로 — 유로 나라가 여럿 보이고 일본은 안 보임 · 자료 없는 나라는 '물가 자료 없음' @wide @critical", async ({ page }) => {
     await page.goto("/prices/currency/EUR");
     await expect(filtered(page)).toContainText(/유로를 쓰는 나라 \d+곳/);
     await expect(bandsOf(page)).toContainText("프랑스");
@@ -145,7 +145,7 @@ test.describe("여행 물가 — 통화로 거르기 (작업 0193)", () => {
     await expect(page.getByText("핀란드", { exact: true }).filter({ visible: true }).first()).toBeVisible();
   });
 
-  test("주소에 통화가 없으면 안내 없이 전체 @wide", async ({ page }) => {
+  test("주소에 통화가 없으면 안내 없이 전체 @wide @critical", async ({ page }) => {
     await page.goto("/prices");
     await expect(filtered(page)).toHaveCount(0);
     await openAll(page);
@@ -240,7 +240,7 @@ test.describe("소개 /about (SR-ABT-01)", () => {
   });
 });
 
-test("메뉴 — 새 화면으로 이동 (휴대폰은 메뉴 버튼을 먼저 펼침)", async ({ page }) => {
+test("메뉴 — 새 화면으로 이동 (휴대폰은 메뉴 버튼을 먼저 펼침) @critical", async ({ page }) => {
   // 작업실 · GEO 측정 사이 이동은 어드민 틀에서 (admin.spec.ts · 작업 0302 · 0303)
   await page.goto("/");
   await openMenuIfCollapsed(page);

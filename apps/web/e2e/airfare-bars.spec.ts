@@ -325,7 +325,7 @@ test.describe("요금 판 — N월 출발 실제 항공료", () => {
     expect(info.at(-1)!.pct).toBeCloseTo(100, 0);
   });
 
-  test("링크 — 도시 N곳 요금 모두 보기 › → /flights · 이름이 보이는 글과 같음 @wide", async ({ page }) => {
+  test("링크 — 도시 N곳 요금 모두 보기 › → /flights · 이름이 보이는 글과 같음 @wide @critical", async ({ page }) => {
     await openPlate(page);
     const link = tid(page, "fare-rank-link");
     await expect(link).toHaveText(/^도시 \d+곳 요금 모두 보기 ›$/);

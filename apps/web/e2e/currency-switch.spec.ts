@@ -96,7 +96,7 @@ async function freshSnap(page: Page, code: string) {
 }
 
 test.describe("통화 바꾸기 전환 (작업 0231 · 모션 7 · 4)", () => {
-  test("사이드바에서 고르면 사이드바가 닫히고 그 통화로 바뀜 — 끝 상태 = 그 통화 페이지를 새로 불러온 것과 같음 · 고른 표시가 옮겨 감 · 칩 맨 앞 (작업 0365: 맨 아래 표가 없어져 '위로 올라간 뒤 이동' 단계는 요구하지 않음)", async ({ page }) => {
+  test("사이드바에서 고르면 사이드바가 닫히고 그 통화로 바뀜 — 끝 상태 = 그 통화 페이지를 새로 불러온 것과 같음 · 고른 표시가 옮겨 감 · 칩 맨 앞 (작업 0365: 맨 아래 표가 없어져 '위로 올라간 뒤 이동' 단계는 요구하지 않음) @critical @smoke", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/currencies/JPY");
     await page.waitForTimeout(800);
@@ -179,7 +179,7 @@ test.describe("통화 바꾸기 전환 (작업 0231 · 모션 7 · 4)", () => {
     expect(got.amount, "입력이 그 통화 기본 금액").toBe(fresh.amount);
   });
 
-  test("다시 JPY 로(왼 · 오른쪽 방향이 바뀜) — 두 번째 전환도 같은 순서 · 끝 상태 = 새로 불러온 JPY · 칩 맨 앞은 JPY", async ({ page }) => {
+  test("다시 JPY 로(왼 · 오른쪽 방향이 바뀜) — 두 번째 전환도 같은 순서 · 끝 상태 = 새로 불러온 JPY · 칩 맨 앞은 JPY @critical", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.goto("/currencies/JPY");
     await page.waitForTimeout(1200);

@@ -52,7 +52,7 @@ test.describe("여행 물가 휴대폰 세로 노선 (작업 0283)", () => {
     await expect(tid(page, "route-row-plane")).toHaveAttribute("data-plane", "0");
   });
 
-  test("줄을 누르면 그 줄 아래에 펼침(하나만) · 하루 예산이 값 × 1000 · 다시 누르면 접힘(모두 접힌 상태도 됨)", async ({ page }) => {
+  test("줄을 누르면 그 줄 아래에 펼침(하나만) · 하루 예산이 값 × 1000 · 다시 누르면 접힘(모두 접힌 상태도 됨) @critical", async ({ page }) => {
     test.skip(!(await open(page)), "물가 자료 없음");
     await hydrate(page);
     const rows = tid(page, "route-row");
@@ -104,7 +104,7 @@ test.describe("여행 물가 휴대폰 세로 노선 (작업 0283)", () => {
     for (const w of widths) expect(w, "줄이 칸 폭을 채움").toBeGreaterThan(0.98);
   });
 
-  test("비행기가 고른 줄의 세로 선 위로 — 누르면 그 줄로 · 접어도 마지막으로 고른 줄에 그대로 · 움직임 줄이기는 바로", async ({ page }) => {
+  test("비행기가 고른 줄의 세로 선 위로 — 누르면 그 줄로 · 접어도 마지막으로 고른 줄에 그대로 · 움직임 줄이기는 바로 @critical", async ({ page }) => {
     test.skip(!(await open(page)), "물가 자료 없음");
     await hydrate(page);
     const rows = tid(page, "route-row");

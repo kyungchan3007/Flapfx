@@ -91,7 +91,7 @@ test.describe("1번 없는 주소 — 404 (작업 0407)", () => {
     expect(await page.locator('main [aria-hidden="true"] [data-testid="error-board-cell"]').count()).toBe(3);
   });
 
-  test("링크 다섯 — 메인 영역 안 · 순서 · 주소 · 글(› 포함) · 누르면 이동 @wide", async ({ page }) => {
+  test("링크 다섯 — 메인 영역 안 · 순서 · 주소 · 글(› 포함) · 누르면 이동 @wide @critical", async ({ page }) => {
     await page.goto("/no-such-page");
     const links = page.locator("main").getByRole("link");
     await expect(links).toHaveCount(5);
@@ -159,7 +159,7 @@ test.describe("3번 화면 오류 — error 화면 (작업 0407)", () => {
     expect(main).not.toMatch(/원\/|환율 \d|%/);
   });
 
-  test("링크 다섯 — 1번과 같은 순서 · 주소 · 글 · 메뉴 띠와 바닥 띠가 있음 @wide", async ({ page }) => {
+  test("링크 다섯 — 1번과 같은 순서 · 주소 · 글 · 메뉴 띠와 바닥 띠가 있음 @wide @critical", async ({ page }) => {
     await page.goto("/prices");
     await expect(tid(page, "error-board")).toHaveCount(1, { timeout: 10_000 });
     const links = page.locator("main").getByRole("link");

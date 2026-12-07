@@ -94,7 +94,7 @@ test.describe("탭 줄 (작업 0360)", () => {
     await expect(tid(page, "route-note")).toHaveText("구간마다 물가 낮은 두 나라 + 한국");
   });
 
-  test("동남아 탭: 정거장은 동남아 여섯 나라 안 + 한국 · 둘 이상", async ({ page }) => {
+  test("동남아 탭: 정거장은 동남아 여섯 나라 안 + 한국 · 둘 이상 @critical", async ({ page }) => {
     await choose(page, "sea");
     const c = await codes(page);
     expect(c).toContain("KR");
@@ -102,7 +102,7 @@ test.describe("탭 줄 (작업 0360)", () => {
     for (const x of c.filter((k) => k !== "KR")) expect(SEA, x).toContain(x);
   });
 
-  test("많이 가는 곳 탭: 공식 순위 앞쪽 나라들 + 한국 · 순위 밖 나라(예: 스위스)는 없음 · 최대 6곳", async ({ page }) => {
+  test("많이 가는 곳 탭: 공식 순위 앞쪽 나라들 + 한국 · 순위 밖 나라(예: 스위스)는 없음 · 최대 6곳 @critical", async ({ page }) => {
     await choose(page, "popular");
     const c = (await codes(page)).filter((k) => k !== "KR");
     expect(c.length).toBeGreaterThanOrEqual(2);
@@ -260,7 +260,7 @@ test.describe("내 여행지 (작업 0360)", () => {
     expect(mb.color).not.toBe(ob.color);
   });
 
-  test("이미 노선에 있는 나라(동남아의 베트남)를 고르면 더하지 않고 표시만", async ({ page }) => {
+  test("이미 노선에 있는 나라(동남아의 베트남)를 고르면 더하지 않고 표시만 @critical", async ({ page }) => {
     await open(page);
     await choose(page, "sea");
     const before = await codes(page);
@@ -276,7 +276,7 @@ test.describe("내 여행지 (작업 0360)", () => {
     await page2.close();
   });
 
-  test("탭을 옮겨도 내 여행지가 따라옴 — 노선마다 없으면 더하고 있으면 표시", async ({ page }) => {
+  test("탭을 옮겨도 내 여행지가 따라옴 — 노선마다 없으면 더하고 있으면 표시 @critical", async ({ page }) => {
     await withPicked(page, "CHE", "취리히");
     await open(page);
     for (const id of ["spread", "popular", "sea", "eu"]) {
@@ -296,7 +296,7 @@ test.describe("내 여행지 (작업 0360)", () => {
     expect(await codes(page)).toContain("JPN");
   });
 
-  test("예산 카드에서 나라를 고르면 내 여행지로 노선에 들어감(홈 검색 칸과 같은 내 여행지) · 다른 나라로 바꾸면 따라 바뀜", async ({ page }) => {
+  test("예산 카드에서 나라를 고르면 내 여행지로 노선에 들어감(홈 검색 칸과 같은 내 여행지) · 다른 나라로 바꾸면 따라 바뀜 @critical", async ({ page }) => {
     await open(page);
     await choose(page, "eu");
     expect((await stops(page)).some((x) => x.mine)).toBe(false);
@@ -328,7 +328,7 @@ test.describe("내 여행지 (작업 0360)", () => {
 });
 
 test.describe("'{나라} 자세히 보기 ›' (작업 0360 · 누르면 나라 사이드바(시트) · HTML 링크는 나라 페이지 · 작업 0361)", () => {
-  test("카드에 '{나라} 자세히 보기 ›' 링크(HTML 은 나라 페이지) · 골라진 정거장이 바뀌면 나라도 바뀜 · 한국 카드에는 없음 · 누르면 나라 사이드바(시트)가 열리고 그 안 링크로 나라 페이지", async ({ page }) => {
+  test("카드에 '{나라} 자세히 보기 ›' 링크(HTML 은 나라 페이지) · 골라진 정거장이 바뀌면 나라도 바뀜 · 한국 카드에는 없음 · 누르면 나라 사이드바(시트)가 열리고 그 안 링크로 나라 페이지 @critical", async ({ page }) => {
     await open(page);
     await choose(page, "sea");
     const s = await stops(page);

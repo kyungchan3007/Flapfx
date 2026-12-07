@@ -253,7 +253,7 @@ test.describe("새 통화 상세 — 1년 흐름 · 아래 목록 (작업 0219)"
     await expect(tabs.getByRole("button", { name: "1년" })).toHaveAttribute("aria-pressed", "true");
   });
 
-  test("다른 통화 목록 — 맨 아래 표는 없고 사이드바 목록의 링크가 올바른 통화 페이지 (작업 0365) @wide", async ({ page }) => {
+  test("다른 통화 목록 — 맨 아래 표는 없고 사이드바 목록의 링크가 올바른 통화 페이지 (작업 0365) @wide @critical", async ({ page }) => {
     await page.goto("/currencies/USD");
     await expect(tid(page, "currency-list")).toHaveCount(0);
     const jpy = tid(page, "currency-side-list").locator('a[href^="/currencies/JPY"]');

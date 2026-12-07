@@ -79,7 +79,7 @@ test.describe("통화 검색 — 콤보박스", () => {
     await expect(c).toHaveAttribute("aria-activedescendant", first!);
   });
 
-  test("'달러' 입력 → 제안을 마우스로 누르면(휴대폰은 터치) 그 통화 상세로 감", async ({ page }) => {
+  test("'달러' 입력 → 제안을 마우스로 누르면(휴대폰은 터치) 그 통화 상세로 감 @critical", async ({ page }) => {
     await page.goto("/currencies");
     await type(page, "달러");
     expect(await options(page).count()).toBeGreaterThan(1); // 달러를 쓰는 통화가 여럿
@@ -139,7 +139,7 @@ test.describe("통화 검색 — 콤보박스", () => {
     expect(new URL(page.url()).pathname).toBe("/currencies");
   });
 
-  test("상세 화면에서 검색해 다른 통화로 이동 @wide", async ({ page }) => {
+  test("상세 화면에서 검색해 다른 통화로 이동 @wide @critical", async ({ page }) => {
     await page.goto("/currencies/USD");
     await type(page, "도쿄");
     await input(page).press("ArrowDown");

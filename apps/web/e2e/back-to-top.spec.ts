@@ -250,7 +250,7 @@ test.describe("바텀 시트 · 패널 · 메뉴가 열려 있으면 숨음", ()
     await visible(page);
   });
 
-  test("휴대폰 — 통화 칩 더보기 바텀 시트가 열리면 숨음 · 닫으면 다시 보임", async ({ page, isMobile }) => {
+  test("휴대폰 — 통화 칩 더보기 바텀 시트가 열리면 숨음 · 닫으면 다시 보임 @critical", async ({ page, isMobile }) => {
     test.skip(!isMobile, "바텀 시트는 휴대폰만");
     await open(page, "/currencies/USD");
     await scrollDown(page);
@@ -265,7 +265,7 @@ test.describe("바텀 시트 · 패널 · 메뉴가 열려 있으면 숨음", ()
     await visible(page);
   });
 
-  test("휴대폰 — 메뉴(aria-expanded=true)가 열리면 숨음 · 닫으면 다시 보임", async ({ page, isMobile }) => {
+  test("휴대폰 — 메뉴(aria-expanded=true)가 열리면 숨음 · 닫으면 다시 보임 @critical", async ({ page, isMobile }) => {
     test.skip(!isMobile, "접히는 메뉴는 휴대폰만");
     await open(page, "/currencies/USD");
     const menu = page.getByRole("banner").getByRole("button", { name: /메뉴/ });
