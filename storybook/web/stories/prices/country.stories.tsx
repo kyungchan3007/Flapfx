@@ -1,6 +1,7 @@
 // 나라 페이지 요약 칸 · 예산 카드 — e2e country-summary 에서 옮김 (작업 0508)
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { colorIn } from "../_play/color";
 import { byId, overflowX, rect, round } from "../_play/page";
 import { at, custom } from "../_play/viewport";
 import { Country, onPrices } from "./page";
@@ -105,5 +106,18 @@ export const OneColumn: Story = {
   play: async () => {
     await ready();
     await waitFor(() => expect(rect(id("country-facts")).bottom).toBeLessThanOrEqual(rect(id("budget")).top + 1));
+  },
+};
+
+export const MoreCountries: Story = {
+  name: "아래 '다른 나라' 테두리 버튼 · 44",
+  play: async () => {
+    await ready();
+    const link = id("more-countries");
+    const style = getComputedStyle(link);
+    await expect(style.borderTopStyle).toBe("solid");
+    await expect(parseFloat(style.borderTopWidth)).toBeGreaterThanOrEqual(1);
+    await expect(style.borderTopColor).not.toBe(colorIn(doc(), "transparent"));
+    await expect(rect(link).height).toBeGreaterThanOrEqual(44);
   },
 };
