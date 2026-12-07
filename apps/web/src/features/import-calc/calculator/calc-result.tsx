@@ -21,9 +21,10 @@ export function CalcResult({ result: r, rate, source, dutyRate, combinedSentence
   const big = r?.ok ? (r.tax?.total ?? r.priceKrw) : 0;
   return (
     // 폭 구간 높이는 가장 큰 금액($9,999,999,999 · 100%)까지 넣어 잰 값 — 값이 커져 줄이 더 접혀도 카드가 자라지 않음 (작업 0464) · 좁은 폭은 내역 줄이 줄바꿈돼 높이가 달라지므로 폭 구간별 실측 높이(작업 0221 사용자 지적 · 320~427) · 넓은 화면은 입력 묶음과 같은 높이 (바깥은 늘어나는 칸 · 안쪽을 겹쳐 넘치는 글은 칸 안에서 스크롤 · 작업 0200) · 휴대폰은 결과가 나온 상태 높이를 최소로 — 빈칸 없이 · 빈 값 · 오류 · 한도 넘음에도 아래 칸이 움직이지 않게 (작업 0208)
-    <div data-testid="calc-result" className="relative min-h-[36rem] max-[285px]:min-h-[52rem] min-[285px]:max-[300px]:min-h-[50.625rem] min-[300px]:max-[320px]:min-h-[48.125rem] min-[320px]:max-[336px]:min-h-[45.625rem] min-[336px]:max-[372px]:min-h-[44rem] min-[372px]:max-[391px]:min-h-[42.75rem] min-[391px]:max-[409px]:min-h-[38.8125rem] min-[409px]:max-[414px]:min-h-[38.5rem] min-[414px]:max-[428px]:min-h-[37.5625rem] min-[428px]:max-[435px]:min-h-[37.25rem] min-[877px]:max-[941px]:min-h-[36.3125rem] min-[941px]:max-[981px]:min-h-[36.9375rem] min-[981px]:max-[1024px]:min-h-[36.3125rem] overflow-hidden rounded-[1.5rem] border border-line bg-card shadow-ticket lg:min-h-[36.3rem]">
+    // 390 이하는 바깥에서 자르지 않음 — 가장 긴 합산 · 넓은 글꼴이 최소 높이를 넘으면 카드가 늘어남 · 둥근 모서리는 위아래 칸이 직접 가짐 (작업 0506)
+    <div data-testid="calc-result" className="relative min-h-[36rem] max-[285px]:min-h-[52rem] min-[285px]:max-[300px]:min-h-[50.625rem] min-[300px]:max-[320px]:min-h-[48.125rem] min-[320px]:max-[336px]:min-h-[45.625rem] min-[336px]:max-[372px]:min-h-[44rem] min-[372px]:max-[391px]:min-h-[42.75rem] min-[391px]:max-[409px]:min-h-[38.8125rem] min-[409px]:max-[414px]:min-h-[38.5rem] min-[414px]:max-[428px]:min-h-[37.5625rem] min-[428px]:max-[435px]:min-h-[37.25rem] min-[877px]:max-[941px]:min-h-[36.3125rem] min-[941px]:max-[981px]:min-h-[36.9375rem] min-[981px]:max-[1024px]:min-h-[36.3125rem] min-[391px]:overflow-hidden rounded-[1.5rem] border border-line bg-card shadow-ticket lg:min-h-[36.3rem]">
       <div className="flex h-full min-h-[inherit] flex-col">
-        <div data-testid="calc-tag-top" className="relative bg-pin-ink px-6 pt-5 pb-6 text-foam max-[320px]:px-4">
+        <div data-testid="calc-tag-top" className="relative bg-pin-ink px-6 pt-5 pb-6 text-foam max-[391px]:rounded-t-[calc(1.5rem-1px)] max-[320px]:px-4">
           {/* 도장 · 넘음 글은 같은 높이 칸에 — 한도 안 · 밖이 바뀌어도 아래 줄이 같은 자리 (작업 0208) */}
           <div className="flex h-14 flex-col items-start justify-center">
             {r?.ok && (r.over ? <p className="text-[1.125rem] font-semibold text-sun max-[320px]:text-[0.875rem] max-[320px]:leading-tight">면세 한도 ${r.limitUsd} 넘음 · 세금 붙음</p> : <Stamp className="whitespace-nowrap">면세 한도 안 (${r.limitUsd})</Stamp>)}
@@ -59,7 +60,7 @@ export function CalcResult({ result: r, rate, source, dutyRate, combinedSentence
             </p>
           )}
         </div>
-        <div data-testid="calc-tag-bottom" className="flex-1 bg-card px-6 py-5 text-fg">
+        <div data-testid="calc-tag-bottom" className="flex-1 bg-card px-6 py-5 text-fg max-[391px]:rounded-b-[calc(1.5rem-1px)]">
           {r?.ok && (
             <dl className="text-small">
               <Row k="물건 값 (원화)" v={won(r.priceKrw, "price")} />
