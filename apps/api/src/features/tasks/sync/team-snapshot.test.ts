@@ -151,9 +151,10 @@ describe("검사 실행 → 요약 (요구 2)", () => {
 describe("저장 SQL (요구 3) — 이슈 본문은 남이 쓸 수 있는 글", () => {
   const AT = "2026-11-24T03:30:00.000Z";
 
-  it("key 마다 INSERT OR REPLACE · body 는 JSON · synced_at", () => {
+  it("key 마다 INSERT ... ON CONFLICT(key) 갱신(값이 다를 때만 · 작업 0500) · body 는 JSON · synced_at", () => {
     const sql = snapshotSql([{ key: "gate-runs", value: { total: 1 } }], AT);
-    expect(sql).toContain("INSERT OR REPLACE INTO team_snapshots (key, body, synced_at) VALUES ('gate-runs', '{\"total\":1}', '2026-11-24T03:30:00.000Z');");
+    expect(sql).toContain("INSERT INTO team_snapshots (key, body, synced_at) VALUES ('gate-runs', '{\"total\":1}', '2026-11-24T03:30:00.000Z')");
+    expect(sql).toMatch(/ON CONFLICT\s*\(key\)\s*DO UPDATE/i);
   });
 
   it("작은따옴표는 두 번 — 본문에 SQL 을 끼워도 한 문장 안의 글일 뿐", () => {
@@ -163,7 +164,7 @@ describe("저장 SQL (요구 3) — 이슈 본문은 남이 쓸 수 있는 글",
     // 따옴표를 두 번 쓴 뒤에는 홀로 남은 작은따옴표가 없음 — 글 안의 '' 를 지우면 짝이 맞음
     const stripped = sql.replace(/''/g, "");
     expect((stripped.match(/'/g) ?? []).length % 2).toBe(0);
-    expect(sql.split("\n").filter((l) => l.trim()).every((l) => /^(INSERT OR REPLACE INTO team_snapshots|DELETE FROM team_snapshots)/.test(l))).toBe(true);
+    expect(sql.split("\n").filter((l) => l.trim()).every((l) => /^(INSERT INTO team_snapshots|DELETE FROM team_snapshots)/.test(l))).toBe(true);
   });
 
   it("줄바꿈이 든 글도 한 줄 SQL 로 (JSON 이 줄바꿈을 \\n 으로 씀)", () => {
