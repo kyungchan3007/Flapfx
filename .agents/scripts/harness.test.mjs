@@ -1162,11 +1162,11 @@ test("e2e 훅: 로컬로 돌릴 수 있는 spec = 이 작업에서 바꾼 apps/w
   assert.deepEqual(changedSpecs(["apps/web/e2e-responsive/sub/x.spec.ts", "apps/web/e2e-responsivex/y.spec.ts", "apps/web/e2e-responsive/z.ts"]), [], "하위 폴더 · 이름만 비슷한 폴더 · spec 이 아닌 파일은 아님");
 });
 
-test("게이트: CI(PR) 대상 develop 은 build 만 · test:e2e 없음 — 대상 main 은 그대로 전체 (작업 0295)", () => {
+test("게이트: CI(PR) 대상 develop 은 build + 고른 spec 을 돎 (건너뛰지 않음) — 대상 main 은 그대로 전체 (작업 0295 · 0499)", () => {
   const dev = gate(["apps/web/src/features/home/components/ticket.tsx", "apps/web/src/features/home/lib/rank.ts"], { labels: [], target: "develop" });
   assert.equal(dev.status, 0, dev.out);
-  assert.deepEqual(dev.npm, ["typecheck", "lint", "test", "build"], "develop: e2e 없음");
-  assert.match(dev.out, /test:e2e 건너뜀 — 대상 develop 은 build 만/);
+  assert.deepEqual(dev.npm.slice(0, 5), ["typecheck", "lint", "test", "build", "test:e2e"], "develop: build + e2e");
+  assert.doesNotMatch(dev.out, /test:e2e 건너뜀/);
   const main = gate(["apps/web/src/features/home/components/ticket.tsx", "apps/web/src/features/home/lib/rank.ts"], { labels: [], target: "main" });
   assert.equal(main.status, 0, main.out);
   assert.ok(main.npm.includes("test:e2e"), `main: 전체 e2e 를 돎 ${main.npm}`);
@@ -1375,7 +1375,7 @@ test("0487 --plan: 작업 기록 · 보호 파일만 검사하고 값 아홉 개
       assert.deepEqual(r.calls, PRE);
       const v = planOf(r.out);
       assert.deepEqual(Object.keys(v), ["mode", "design", "long", "skip_e2e", "e2e_apps", "story", "layers", "spec_ok", "pre_ok"]);
-      assert.deepEqual([v.mode, v.design, v.long, v.skip_e2e, v.story, v.spec_ok, v.pre_ok], ["quick", "0", "1", "1", "0", "1", "1"], "develop 은 build 만");
+      assert.deepEqual([v.mode, v.design, v.long, v.skip_e2e, v.story, v.spec_ok, v.pre_ok], ["quick", "0", "1", "0", "0", "1", "1"], "develop 도 e2e 를 돎(연결표 없는 모래판은 고르기 실패 → 전체 · 0499)");
       assert.deepEqual(planOf(fsRead(file, "utf8")), v);
       assert.doesNotMatch(r.out, /완료라고 말해도 됨/);
     } finally {
