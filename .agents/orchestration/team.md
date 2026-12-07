@@ -131,7 +131,7 @@
     2. `npm run release:cut` 으로 그 시점을 통째로 `release/` 브랜치로 떼어 낸다(이름에 네 자리 숫자 묶음 금지 · 작업 번호로 읽힘). cherry-pick 하지 않는다
     3. main 대상 PR 을 연다(제목: 운영 반영 날짜 (n): 내용). gate(운영 사이트 전체 e2e)가 통과하면 사용자가 확인하고 머지한다(사용자가 위임하면 lead 가 머지). 반영용 브랜치는 머지할 때 지운다
     4. release 에서 실패하면 develop 에서 고쳐 develop 에 머지한 뒤 다시 떼어 낸다(release 에서 직접 고치지 않음 · 두 브랜치가 갈라지지 않게)
-    - main 에도 작업 기록 · 팀 지침 · docs · storybook 이 같이 간다(통째 반영 · 0427 · 0455 의 빼기는 그만). 운영 빌드 · 배포에는 영향 없음
+    - develop 전용 경로는 `release:cut` 이 release 브랜치에서 빼고(커밋 하나 "운영 반영: develop 전용 경로 빼기") main 에 올리지 않는다: `rigs/` · `.claude/` · `HANDOFF.md` · `AGENTS.md` · `CLAUDE.md` · `.agents/specs/`(작업표 포함) · `.agents/orchestration/` · `docs/`(알리기 · 측정 자료 문서 포함) · `storybook/`. 목록은 `release-cut.mjs` 의 `DEV_ONLY_PATHS` 한 곳. main 에 이미 있는 파일은 지우지 않고 main 판으로 둔다(develop 의 바뀐 내용만 안 올라감). 코드 · 게이트 · 워크플로는 develop 에서 돈 그대로 간다
     - 첫 통째 반영 전에 main 을 develop 에 한 번 합친다(지난 cherry-pick 으로 갈라진 기록 정리)
   - 어드민 반영(작업 0368 · 0424): 어드민(`flapfx-admin`)의 운영 브랜치는 `admin` 이다(main 아님 · 다른 브랜치 빌드는 꺼 둠). 어드민은 main 과 따로 하고, gate 통과 뒤 사람 확인 없이 바로 올린다 · fast-forward 를 써도 된다(사용자 결정: 어드민은 바로 머지 · fast-forward 허용)
   - 완료는 PR 최신 커밋의 CI gate 가 COMPLETED + SUCCESS 일 때만 말한다. "통과"의 기준은 [verdict.md "게이트 판정 규칙"](verdict.md) 하나다. 로컬 전체 게이트 PASS 는 PR 전 조건이 아니고, 로컬에서 돌린 것(바뀐 spec · 실패한 spec 등)은 보고에 무엇을 돌렸는지 적는다. 비밀값은 코드 · 로그 · 커밋에 쓰지 않는다
