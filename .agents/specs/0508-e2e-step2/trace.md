@@ -9,6 +9,9 @@
 | 3 | 계획 | 보호 파일 경계 확인 | `storybook-select.mjs` 층 표 · 폭 표가 보호 · features 스토리가 PR 에서 안 도는 빈틈 → 사람이 할 일 |
 | 4 | 계획 | e2e 전 개수 | `--list`: 982 tests in 84 files (develop 1d7646dc) |
 | 5 | 계획 | 작업서 보탬 반영 | 고칠 수 없는 axe 위반 스토리만 a11y test todo · PR 본문에 이유 한 줄씩 |
+| 6 | 1 확인 | test: ui · web 44파일 81건 통과 · axe 위반 0 · 설정 변경 없음 | 커밋 없음 · 임시 위반 스토리로 실패 확인 |
+| 7 | 1 확인 | 환율 띠 color-contrast 예외 유지 | todo 로 바꾸면 그 스토리의 다른 규칙 위반도 통과 · 규칙 하나만 끄는 지금이 더 좁음 · todo 는 새 스토리에만 |
+| 8 | 2 준비 | builder 에 preview viewport w270 · w390 요청 | 폭이 중요한 확인을 스토리 globals 로 |
 
 ## 허점
 - 작업서의 현재 상태 서술(a11y 없음)이 저장소와 달랐음 · 작업서를 받으면 설정 파일로 먼저 대조
