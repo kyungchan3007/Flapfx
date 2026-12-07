@@ -117,7 +117,10 @@ test.describe("버튼이 스크롤해도 가려지지 않음 (작업 0356 · 따
         // 작업 0401: 바닥 고정 환율 띠(rate-ticker · 화면 아래 40px)는 늘 덮는 설계 — 띠 위쪽 끝까지만 "화면 안"으로 셈
         const bar = document.querySelector('[data-testid="rate-ticker"]')?.getBoundingClientRect();
         const bottom = bar && bar.top > 0 ? bar.top : innerHeight;
-        const inView = cy > 80 && cy < bottom - 1; // 위 메뉴 띠(약 72px) 아래 · 아래 환율 띠 위 · 화면 안
+        // 따라오는 검색 띠(currency-search-bar)도 늘 덮는 설계 — 띠 아래부터 "화면 안"으로 셈 (작업 0499)
+        const search = document.querySelector('[data-testid="currency-search-bar"]')?.getBoundingClientRect();
+        const top = Math.max(80, search && search.bottom > 0 ? search.bottom : 0);
+        const inView = cy > top && cy < bottom - 1; // 위 메뉴 띠(약 72px) · 검색 띠 아래 · 아래 환율 띠 위 · 화면 안
         const hit = inView ? document.elementFromPoint(cx, cy) : null;
         return { inView, covered: inView && !(hit && (b === hit || b.contains(hit))), by: hit?.closest("[data-testid]")?.getAttribute("data-testid") ?? hit?.tagName ?? null, scrollY: Math.round(scrollY) };
       });
