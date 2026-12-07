@@ -13,7 +13,7 @@
 //     expired    : 기한이 지난 격리 항목 (until 이 today 보다 앞) · 있으면 ok false (목록 정리 강제)
 //     lines      : 한국어 설명 줄들 (blocking · expired 의 spec 이름 포함)
 //   CLI: node .agents/scripts/flaky.mjs <보고서.json> [--today YYYY-MM-DD] → 판정 줄을 찍고 ok 아니면 종료 코드 1 · 보고서를 읽지 못하면 1
-// [계약] .agents/flaky.json : 흔들리는 5건(flags · focus-reveal · back-to-top · home-carousel)을 사유 · 기한과 함께 올림
+// [계약] .agents/flaky.json : 흔들리는 6건(flags · focus-reveal · back-to-top · home-carousel)을 사유 · 기한과 함께 올림
 import assert from "node:assert/strict";
 import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -105,9 +105,9 @@ test("CLI: 통과는 0 · flaky(격리 밖)는 1 · 보고서 없음은 1", () =
   });
 });
 
-test("격리 목록(.agents/flaky.json): 흔들리는 5건 · 사유 · 기한 · 실제 spec 파일 · 기한은 두 달 안", () => {
+test("격리 목록(.agents/flaky.json): 흔들리는 6건 · 사유 · 기한 · 실제 spec 파일 · 기한은 두 달 안", () => {
   const list = flaky.readQuarantine(join(ROOT, ".agents", "flaky.json"));
-  assert.deepEqual(list.map((x) => x.spec).sort(), ["back-to-top.spec.ts", "flags.spec.ts", "flights-redesign.spec.ts", "focus-reveal.spec.ts", "home-carousel.spec.ts"]);
+  assert.deepEqual(list.map((x) => x.spec).sort(), ["back-to-top.spec.ts", "flags.spec.ts", "flights-redesign.spec.ts", "flights-window.spec.ts", "focus-reveal.spec.ts", "home-carousel.spec.ts"]);
   const hasWeb = existsSync(join(ROOT, "apps", "web", "e2e"));
   for (const x of list) {
     assert.ok(x.reason.length >= 5, `${x.spec}: 사유`);
