@@ -140,5 +140,6 @@ test("R1 커스텀 훅 · ts 파일 · 테스트 · stories 는 통과", { skip:
 
 test("R7 코딩 규칙 절 · 팀 문서 한 줄", { skip: missing(".agents/orchestration/team.md") }, () => {
   assert.match(read("docs/architecture.md"), /^## .*코딩 규칙/m);
-  for (const f of [".agents/orchestration/team.md", "rigs/hav/rig.template.yaml"]) assert.match(read(f), /코딩 규칙/, f);
+  // rigs/ 는 git 에 없음 (작업 0503) — 로컬에 있을 때만 확인
+  for (const f of [".agents/orchestration/team.md", "rigs/hav/rig.template.yaml"].filter((f) => f.startsWith(".agents/") || existsSync(join(ROOT, f)))) assert.match(read(f), /코딩 규칙/, f);
 });

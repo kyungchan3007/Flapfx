@@ -204,7 +204,8 @@ test("R5 정상 명령은 통과", { skip: missing(".claude/settings.json") }, (
 });
 
 test("R6 팀 규칙에 훅 안내", { skip: missing(".agents/orchestration/team.md") }, () => {
-  for (const f of [".agents/orchestration/team.md", "rigs/hav/rig.template.yaml"]) assert.match(read(f), /pre-(commit|push)/, f);
+  // rigs/ 는 git 에 없음 (작업 0503) — 로컬에 있을 때만 확인
+  for (const f of [".agents/orchestration/team.md", "rigs/hav/rig.template.yaml"].filter((f) => f.startsWith(".agents/") || existsSync(join(ROOT, f)))) assert.match(read(f), /pre-(commit|push)/, f);
   // README 는 "개발 명령 절이 있으면" 한 줄 — 지금 그 절이 없어 확인 대상 아님
 });
 
