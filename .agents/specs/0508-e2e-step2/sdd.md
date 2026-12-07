@@ -42,6 +42,7 @@
 - .agents/specs/0508-e2e-step2/**
 
 ## 계획 밖 변경 이유
+- storybook/tsconfig.json — 통화 구역 스토리가 features 부품을 가져오며 csstype 이 storybook · 루트 node_modules 두 벌로 갈려 타입 검사 실패(TS2322 · 제품 오류 아님) · 타입을 한 벌로 맞춤
 
 ## 위험
 - 층 고르기 빈틈: `storybook-select.mjs`(보호)는 `apps/web/src/shared/` 만 web 층으로 본다. `apps/web/src/features/**` 부품 스토리는 그 부품만 바뀐 PR 에서 돌지 않는다 → 옮긴 확인이 develop PR 에서 빠짐 · PR 본문 "사람이 할 일": web 층에 `apps/web/src/features/` 추가
