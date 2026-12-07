@@ -13,10 +13,16 @@
 ## 파일 계획
 - apps/web/e2e/resp-audit.spec.ts
 - apps/web/e2e/** 중 좁은 폭을 맞추는 spec (최소 폭 맞춤)
-- apps/web/src/** · packages/ui/src/** 중 270 위반이 난 화면 (2 결과로 확정 · 이 문서에 추가)
+- apps/web/src/** · packages/ui/src/** 중 270 위반 화면 (2 결과로 확정 · builder 가 실제 파일을 trace 에)
+  - /prices 경로 칸(넓은 글꼴 · tap-44 칸이 기둥 65%) · 경로 카드 펼친 줄 '하루 예산' 폭 2px
+  - /calc 한도 초과 · 관세율 없음 아래 구간 9px 밀림 · 휴대폰 요약 띠 16px 잘림 · 안내 줄 h-14 칸 밖
+  - / 검색 안내 글 잘림(기본 hero · 엽서 장)
+  - /currencies/USD 큰 환율 숫자 두 줄
+- apps/web/e2e-responsive/responsive.spec.ts · apps/admin/e2e/not-found.spec.ts (최소 폭 270 · 모든 화면 같은 기준)
 - .agents/specs/0506-min-270/**
 
 ## 계획 밖 변경 이유
+- Quick → Full: 바뀐 spec 18개 + 제품 화면 여러 곳 (파일 10개 넘음) · trace 추가
 
 ## 위험
 - 270 에서 위반이 많음 → 페이지별로 묶어 단계 커밋 · 10개 넘으면 Full
