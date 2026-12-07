@@ -63,6 +63,10 @@
 - 단위 테스트: 빼는 경로가 release 파일 목록에 없음 · main 에 있던 것은 main 판 · 운영 코드(apps · packages · .agents/scripts · workflows) 는 develop 판 그대로 · 빈 변경이면 커밋 없음
 
 ## 계획 밖 변경 이유
+- e2e spec 3개 · .agents/flaky.json (12-07 · PR #674 검사): develop PR 이 전체 e2e 를 처음 돌며 데이터가 바뀐 날 드러난 낡은 기대
+  - flights-redesign.spec.ts:106: 항공 · 단체여행의 가장 싼 달이 달라 글자판 값이 "1월 · 11월" · 기대는 달 하나만 셈
+  - currency-sidebar.spec.ts:105: 따라오는 검색 띠 아래를 지나는 버튼을 "화면 안"으로 셈 · 바닥 환율 띠처럼 검색 띠 아래부터 셈
+  - back-to-top.spec.ts:142 · flights-redesign.spec.ts:157(휴대폰): 흔들림 · 격리 목록(기한 · 사유)
 - checks.yml 은 바꾸지 않음: storybook 단계는 `storybook/` 이 없으면 건너뛰고(checks.sh `pick_layers` 의 `-d storybook`) 캐시 경로는 일부만 있어도 오류가 아님
 
 ## 위험
