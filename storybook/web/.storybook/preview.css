@@ -5,6 +5,8 @@
 @import "@fontsource/ibm-plex-sans-kr/700.css";
 
 @source "../../../apps/web/src/shared";
+@source "../../../apps/web/src/features";
+@source "../../../apps/web/src/app";
 @source "../stories";
 
 :root {
