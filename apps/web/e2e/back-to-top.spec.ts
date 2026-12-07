@@ -147,7 +147,14 @@ test.describe("누름 — 맨 위로 · 움직임 줄이기 · 초점", () => {
     await btn(page).click();
     // 올라가는 중에 직접 스크롤(휠 · 터치와 같이 진행 중인 부드러운 이동을 끊음) — 반 화면 위 150px 로 멈춤
     await setY(page, 150);
-    expect(await scrollYNow(page), "끊긴 자리에 그대로").toBe(150);
+    // 끊은 자리에서 멈춤 — 진행 중이던 부드러운 이동이 한두 프레임 더 움직일 수 있어 값이 정확히 150 은 아님 (작업 0499)
+    //   그래서 "프레임이 지난 뒤 값이 더 변하지 않음 · 0 이 아님(도착하지 않음) · 150 이하(끊은 자리를 넘어 내려가지 않음)" 로 확인
+    await page.evaluate(FRAMES);
+    const stopped = await scrollYNow(page);
+    await page.evaluate(FRAMES);
+    expect(await scrollYNow(page), "끊은 뒤 프레임이 지나도 그 자리에서 더 움직이지 않음").toBe(stopped);
+    expect(stopped, "맨 위에 도착하지 않음").toBeGreaterThan(0);
+    expect(stopped, "끊은 자리(150)를 넘지 않음").toBeLessThanOrEqual(150);
     await hidden(page);
     await page.evaluate(FRAMES);
     await hidden(page); // 시간이 지나도 다시 나타나지 않음
