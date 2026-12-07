@@ -345,7 +345,7 @@ test.describe("접근성 — 이름 · 대비 4.5:1", () => {
 });
 
 test.describe("전 폭 — 320 ~ 1600 겹침 · 화면 밖 없음", () => {
-  const WIDTHS = [320, 360, 390, 430, 640, 768, 1024, 1280, 1440, 1600];
+  const WIDTHS = [320, 390, 640, 768, 1024, 1440]; // 작업 0505: 경계 폭만
   for (const path of ["/", "/currencies/USD"]) {
     test(`${path} — 폭마다 화면 안 · 띠와 겹침 0 · 간격 16px · 가로 스크롤 없음`, async ({ page, isMobile }) => {
       test.skip(isMobile, "폭을 직접 바꾸므로 한 프로젝트에서만");

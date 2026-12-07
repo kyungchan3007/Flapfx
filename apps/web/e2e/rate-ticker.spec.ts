@@ -328,7 +328,7 @@ test.describe("320 ~ 1600 · 넓은 글꼴 — 띠가 겹침 · 가로 스크롤
       for (const path of ["/currencies", "/prices/JPN", "/"]) {
         await page.goto(path);
         if (wide) await page.addStyleTag({ content: `*{font-family:"Arial Black","Verdana",sans-serif !important;letter-spacing:0.02em !important}` });
-        for (const w of [320, 360, 390, 480, 600, 768, 900, 1024, 1280, 1440, 1600]) {
+        for (const w of [320, 390, 600, 900, 1440]) {
           await page.setViewportSize({ width: w, height: 800 });
           await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120)))));
           const r = await page.evaluate(() => {

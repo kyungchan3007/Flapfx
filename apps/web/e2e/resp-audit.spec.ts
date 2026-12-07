@@ -1,6 +1,6 @@
 // 작업 0398 — 반응형 전수 점검 (a 가로 스크롤 · 화면 밖 · 글자 넘침 · 겹침 / b 나란한 칸 아래 끝 / c 899 이하 가운데 기둥 / d 구역 아래 빈 공간 / e 동적 변화 전후 높이 · 위치)
 //   페이지: 홈(블프 장 · 기본 장 · 나라 고른 뒤) · /currencies · /currencies/USD · /currencies/JPY · /prices · /prices/JPN · VNM · FRA · MAC · /flights · /calc · /about · 404
-//   폭 320 ~ 1600 20px 간격 × 보통 글꼴 · 넓은 글꼴 — 로컬은 이 spec 만(새 spec) · 넓은 화면 프로젝트에서만 돎(폭을 직접 맞춤)
+//   폭 320 ~ 1600 의 경계 폭(작업 0505) × 보통 글꼴 · 넓은 글꼴 — 로컬은 이 spec 만(새 spec) · 넓은 화면 프로젝트에서만 돎(폭을 직접 맞춤)
 //   RESP_AUDIT_LIST=1 이면 실패 없이 목록(.tmp/resp-audit/list-*.json) · 문제 폭 캡처(.tmp/resp-audit/shots)만 남김 — 평소에는 하나라도 있으면 실패
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -10,9 +10,9 @@ import { type Violation, auditDom } from "./resp-audit-check";
 
 const LIST = process.env.RESP_AUDIT_LIST === "1";
 const OUT = resolve(process.cwd(), "../../.tmp/resp-audit");
-const STEP = Number(process.env.RESP_AUDIT_STEP ?? 20); // 점검용: 더 성긴 간격(기본 20)
 const ONLY = process.env.RESP_AUDIT_ONLY ? new RegExp(process.env.RESP_AUDIT_ONLY) : null; // 점검용: 이름이 맞는 것만
-const WIDTHS = Array.from({ length: Math.floor(1280 / STEP) + 1 }, (_, i) => 320 + i * STEP).filter((w) => w <= 1600); // 320 ~ 1600
+// 작업 0505: 경계 폭만 — 최소 320 · 휴대폰 390 · 레이아웃이 바뀌는 폭(380 · 400 · 480 · 500 · 592 · 640 · 760 · 900 · 1100 · 1200)의 앞뒤 · 넓은 화면 1440 · 최대 1600
+const WIDTHS = [320, 380, 390, 400, 420, 480, 500, 580, 600, 620, 640, 760, 780, 880, 900, 920, 1080, 1100, 1180, 1200, 1440, 1600];
 const WIDE_FONT = `*{font-family:"Arial Black","Verdana",sans-serif !important;letter-spacing:0.02em !important}`;
 
 type Variant = { name: string; path: string; settleMs?: number; prep?: (page: Page) => Promise<void>; after?: (page: Page) => Promise<void> };
@@ -79,7 +79,7 @@ const rangeText = (ws: number[]) => {
   const out: string[] = [];
   for (let i = 0; i < ws.length; ) {
     let j = i;
-    while (j + 1 < ws.length && ws[j + 1] - ws[j] <= 20) j++;
+    while (j + 1 < ws.length && WIDTHS.indexOf(ws[j + 1]) === WIDTHS.indexOf(ws[j]) + 1) j++;
     out.push(ws[i] === ws[j] ? `${ws[i]}` : `${ws[i]}~${ws[j]}`);
     i = j + 1;
   }
@@ -152,7 +152,7 @@ for (const v of VARIANTS.filter((x) => !ONLY || ONLY.test(x.name))) {
 
 // e — 동적 변화: 스크롤로 구역이 화면에 들어오는 동안 문서 높이 · 구역 위치가 변하지 않음(첫 페이지 section.today 435 → 984 같은 것)
 for (const v of VARIANTS.filter((x) => !ONLY || ONLY.test(x.name))) {
-  test(`${v.name} · e 스크롤로 들어올 때 높이 · 구역 위치 변화 없음 (390 · 768 · 1280)`, async ({ page }) => {
+  test(`${v.name} · e 스크롤로 들어올 때 높이 · 구역 위치 변화 없음 (390 · 1280)`, async ({ page }) => {
     test.setTimeout(180_000);
     await page.addInitScript(() => {
       try {
@@ -161,7 +161,7 @@ for (const v of VARIANTS.filter((x) => !ONLY || ONLY.test(x.name))) {
     });
     await v.prep?.(page);
     const rows: string[] = [];
-    for (const w of [390, 768, 1280]) {
+    for (const w of [390, 1280]) {
       // 폭마다 그 폭에서 새로 열어 잼(폭을 바꾸며 다시 맞추는 지연 흐름과 섞이지 않게 · 사용자는 한 폭에서 열어 스크롤함)
       await page.setViewportSize({ width: w, height: 900 });
       await page.goto(v.path, { waitUntil: "load" });

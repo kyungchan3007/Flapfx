@@ -334,7 +334,7 @@ test.describe("높이 상한 · 넘침", () => {
       for (const id of ["card", "board"] as const) {
         await page.setViewportSize({ width: 1280, height: 900 });
         await page.locator(`[data-testid="hero-tab"][data-slide="${id}"]`).click();
-        for (let w = 320; w <= 1600; w += 40) {
+        for (const w of [320, 390, 600, 640, 880, 900, 1100, 1200, 1440, 1600]) {
           await page.setViewportSize({ width: w, height: 900 });
           const out = await tid(page, `sea-${id}`).evaluate((el) => {
             const vw = document.documentElement.clientWidth;

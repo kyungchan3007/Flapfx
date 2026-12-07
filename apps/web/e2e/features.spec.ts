@@ -83,8 +83,9 @@ test("여행 예산 — 주소의 나라가 골라지고 결과가 나옴 (작�
 });
 
 // 작업 0498: 나라를 바꿔도 예산 카드 높이가 그대로(통화 없는 나라도 같은 줄 자리 · 연도는 항상 보임) — 머리 큰 제목 줄 수에 따른 아래 구역 이동은 이 확인 밖(별도 보고)
-for (const width of [1440, 390]) {
-  test(`여행 예산 — 나라를 모두 바꿔 봐도 카드 높이가 그대로 · 모든 나라에 물가 기준 연도 (${width}px)`, async ({ page }) => {
+// 작업 0505: 넓은 화면 프로젝트는 1440 · 휴대폰 프로젝트는 390 한 번씩
+test("여행 예산 — 나라를 모두 바꿔 봐도 카드 높이가 그대로 · 모든 나라에 물가 기준 연도", async ({ page, isMobile }) => {
+    const width = isMobile ? 390 : 1440;
     await page.setViewportSize({ width, height: 900 });
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/prices?country=THA#budget");
@@ -117,8 +118,7 @@ for (const width of [1440, 390]) {
       expect(Math.abs(now.h - base.h), `${code} 카드 높이`).toBeLessThanOrEqual(1); // 통화 없는 나라도 연도 줄이 같은 자리
     }
     expect(checked, "자료가 있는 나라 수").toBeGreaterThan(5);
-  });
-}
+});
 
 // 여행 품목 영역(국제항공료 · 해외단체여행비 · 3D 비행기)은 /prices 에서 /flights 로 옮김 (작업 0164 · 사용자 결정 2026-11-15)
 test("메뉴 '여행 타이밍' → /flights · 여행 품목 영역은 /flights 에만 있음 (작업 0164) @wide", async ({ page }) => {

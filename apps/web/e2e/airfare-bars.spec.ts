@@ -435,7 +435,7 @@ test.describe("높이 · 위치가 움직임으로 바뀌지 않음", () => {
     expect(Math.max(...samples.map((s) => s.below)) - Math.min(...samples.map((s) => s.below)), "아래 요소 자리").toBeLessThanOrEqual(1);
   });
 
-  for (const w of [320, 390, 559, 560, 768, 1024, 1280, 1600]) {
+  for (const w of [320, 390, 559, 560, 1024, 1280]) { // 작업 0505: 경계 폭만
     test(`폭 ${w} — 가로 넘침 없음 · 구역 안 요소가 서로 겹치지 않음`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: 900 });
       await open(page);

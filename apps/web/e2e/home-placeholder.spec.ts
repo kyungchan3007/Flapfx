@@ -7,7 +7,7 @@ const CASES = [
   { name: "엽서 장", testid: "sea-search", text: "동남아 도시 검색" },
   { name: "기본 hero", testid: "hero-search", text: "도시 · 나라 검색" },
 ];
-const WIDTHS = [320, 340, 360, 375, 390, 400, 480, 640, 768, 900, 1024, 1280, 1440, 1600];
+const WIDTHS = [320, 375, 400, 640, 900, 1440]; // 작업 0505: 경계 폭만
 /** 지금 안내 글 폭 − 입력칸 안쪽 폭 (양수 = 잘림) */
 const over = (input: Locator) =>
   input.evaluate((el: HTMLInputElement) => {

@@ -66,9 +66,10 @@ async function settle(page: Page) {
 }
 
 test.describe("보이는 글자 12px 이상 · 가로 넘침 없음 (작업 0272)", () => {
-  for (const size of SIZES) {
+  // 작업 0505: 넓은 화면 프로젝트는 1280 · 휴대폰 프로젝트는 390 한 번씩
     for (const path of PAGES) {
-      test(`${size.name} ${path} — 보이는 글자(SVG 포함) 12px 미만 0 · 문서 가로 넘침 0`, async ({ page }) => {
+      test(`${path} — 보이는 글자(SVG 포함) 12px 미만 0 · 문서 가로 넘침 0`, async ({ page, isMobile }) => {
+        const size = SIZES[isMobile ? 1 : 0];
         await page.setViewportSize({ width: size.width, height: size.height });
         await page.goto(path);
         await settle(page);
@@ -95,5 +96,4 @@ test.describe("보이는 글자 12px 이상 · 가로 넘침 없음 (작업 0272
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), "문서 가로 넘침").toBeLessThanOrEqual(0);
       });
     }
-  }
 });
