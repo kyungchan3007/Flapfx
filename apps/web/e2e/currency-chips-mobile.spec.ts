@@ -82,6 +82,21 @@ test.describe("휴대폰 칩 줄 — 가로 스크롤 없음 · 더보기 +N", (
     await expect(tid(page, "chip-more")).toHaveCount(0);
   });
 
+  // 작업 0506: 270 에서는 두 칩이 다 들어간다고 정하지 않음 — 들어가는 만큼 · 넘침 없음 · 숨은 수만 더보기에
+  test("폭 270 · 저장 2개 → 칩 줄 안에 듦 · 보이는 칩 + 숨은 수 = 2 · 숨은 칩이 없으면 더보기 없음", async ({ page }) => {
+    const c = await pickCodes(page, 2);
+    test.skip(!c, "목록에 통화가 모자람");
+    await openWith(page, c!, 270);
+    const r = await row(page);
+    const shown = r.items.filter((i) => i.id === "chip").length;
+    expect(shown).toBeGreaterThanOrEqual(1);
+    expect(r.scrollW, "칩 줄 안에서 넘침").toBeLessThanOrEqual(r.clientW + 1);
+    expect(r.doc, "화면 가로 넘침").toBeLessThanOrEqual(0);
+    for (const i of r.items) expect(i.r.right, `${i.id} 오른쪽`).toBeLessThanOrEqual(r.navR + 0.5);
+    if (shown === 2) await expect(tid(page, "chip-more")).toHaveCount(0);
+    else await expect(tid(page, "chip-more")).toContainText(`더보기 +${2 - shown}`);
+  });
+
   test("저장의 뒤쪽 통화 상세를 열어도 지금 통화가 첫 칸", async ({ page }) => {
     const c = await pickCodes(page, 5);
     test.skip(!c, "목록에 통화가 모자람");

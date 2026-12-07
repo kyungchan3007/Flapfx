@@ -53,7 +53,7 @@ test.describe("어드민 없는 주소 — 한국어 404 (작업 0407)", () => {
     expect(await tid(page, "error-board-cell").allInnerTexts()).toEqual(["4", "0", "4"]);
   });
 
-  for (const w of [320, 390, 1280]) {
+  for (const w of [270, 390, 1280]) { // 최소 폭 270 (작업 0506)
     test(`폭 ${w}px — 가로 넘침 0 · 안내판이 제목 위 · 링크가 화면 안`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: 800 });
       await page.goto("/no-such-page");
