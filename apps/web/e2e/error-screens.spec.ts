@@ -136,7 +136,7 @@ test.describe("1번 없는 주소 — 404 (작업 0407)", () => {
     }
   });
 
-  for (const w of [320, 390, 768, 1280]) {
+  for (const w of [270, 390, 768, 1280]) {
     test(`폭 ${w}px — 가로 넘침 0 · 안내판 · 제목 · 링크가 겹치지 않고 화면 안`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: 800 });
       await page.goto("/no-such-page");
@@ -195,7 +195,7 @@ test.describe("3번 화면 오류 — error 화면 (작업 0407)", () => {
     expect(ring.outline || ring.shadow, "초점 둘레 선").toBe(true);
   });
 
-  for (const w of [320, 390, 1280]) {
+  for (const w of [270, 390, 1280]) {
     test(`폭 ${w}px — 가로 넘침 0 · 안내판 · 제목 · 버튼 · 링크가 겹치지 않고 화면 안`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: 800 });
       await page.goto("/calc");

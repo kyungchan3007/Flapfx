@@ -303,7 +303,7 @@ test.describe("누르는 영역 · 글자 크기", () => {
     });
   }
   for (const id of ["card", "board"] as const) {
-    for (const w of [320, 390, 1440]) {
+    for (const w of [270, 390, 1440]) {
       test(`${id} ${w}px — 12px 미만 글자 없음`, async ({ page }) => {
         await page.setViewportSize({ width: w, height: 900 });
         await open(page, id);
@@ -326,7 +326,7 @@ test.describe("높이 상한 · 넘침", () => {
     });
   }
   for (const wide of [false, true]) {
-    test(`320~1600 두 장 — 가로 넘침 없음${wide ? " (넓은 글꼴)" : ""}`, async ({ page }) => {
+    test(`270~1600 두 장 — 가로 넘침 없음${wide ? " (넓은 글꼴)" : ""}`, async ({ page }) => {
       test.setTimeout(90_000);
       await open(page, "card", true);
       if (wide) await page.addStyleTag({ content: WIDE_FONT });
@@ -334,7 +334,7 @@ test.describe("높이 상한 · 넘침", () => {
       for (const id of ["card", "board"] as const) {
         await page.setViewportSize({ width: 1280, height: 900 });
         await page.locator(`[data-testid="hero-tab"][data-slide="${id}"]`).click();
-        for (const w of [320, 390, 600, 640, 880, 900, 1100, 1200, 1440, 1600]) {
+        for (const w of [270, 390, 600, 640, 880, 900, 1100, 1200, 1440, 1600]) {
           await page.setViewportSize({ width: w, height: 900 });
           const out = await tid(page, `sea-${id}`).evaluate((el) => {
             const vw = document.documentElement.clientWidth;

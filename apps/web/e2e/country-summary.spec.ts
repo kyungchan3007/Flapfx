@@ -195,18 +195,18 @@ test.describe("두 칸 아래 끝 (1024 · 1124 · 1280 · 1440)", () => {
   });
 });
 
-// 320~1600 겹침 · 넘침 · 가로 스크롤 · 넓은 글꼴
+// 270~1600 겹침 · 넘침 · 가로 스크롤 · 넓은 글꼴
 test.describe("반응형 — 겹침 · 넘침 · 넓은 글꼴", () => {
   test.beforeEach(({ isMobile }) => {
     test.skip(isMobile, "폭을 직접 맞춰 재는 검사 — 넓은 화면 프로젝트에서만");
   });
   for (const wide of [false, true]) {
     for (const code of ["JPN", "VNM"]) {
-      test(`${code} ${wide ? "넓은 글꼴 · " : ""}320 ~ 1600 — 요약 칸 안 글 넘침 없음 · 예산 카드 · 제목과 겹치지 않음 · 가로 스크롤 없음`, async ({ page }) => {
+      test(`${code} ${wide ? "넓은 글꼴 · " : ""}270 ~ 1600 — 요약 칸 안 글 넘침 없음 · 예산 카드 · 제목과 겹치지 않음 · 가로 스크롤 없음`, async ({ page }) => {
         test.setTimeout(90_000);
         await page.goto(`/prices/${code}`);
         if (wide) await page.addStyleTag({ content: `*{font-family:"Arial Black","Verdana",sans-serif !important;letter-spacing:0.02em !important}` });
-        for (const w of [320, 390, 599, 600, 899, 900, 1440]) {
+        for (const w of [270, 390, 599, 600, 899, 900, 1440]) {
           await page.setViewportSize({ width: w, height: 900 });
           await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r()))));
           const r = await page.evaluate(() => {

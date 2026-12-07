@@ -97,12 +97,12 @@ test.describe("가장 저렴한 날 3일", () => {
     }
   });
 
-  test("320~1600 — 칩은 한 줄(넘치면 옆으로 밀기) · 글 줄바꿈 없음 · 페이지 가로 넘침 없음", async ({ page }) => {
+  test("270~1600 — 칩은 한 줄(넘치면 옆으로 밀기) · 글 줄바꿈 없음 · 페이지 가로 넘침 없음", async ({ page }) => {
     test.setTimeout(90_000);
     await open(page, 1600);
     await needData(page);
     const bad: string[] = [];
-    for (const w of [1600, 1440, 1200, 1100, 900, 880, 640, 600, 390, 320]) {
+    for (const w of [1600, 1440, 1200, 1100, 900, 880, 640, 600, 390, 270]) {
       await page.setViewportSize({ width: w, height: 900 });
       await page.waitForTimeout(100);
       const r = await tid(page, "airfare-top").evaluate((el) => {

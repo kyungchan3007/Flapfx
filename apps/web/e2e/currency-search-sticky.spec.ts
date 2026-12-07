@@ -210,7 +210,7 @@ test.describe("배치 — 검색창 · 칩 줄이 지금 운영과 같은 자리
   });
 
   test("폭 639 이하(휴대폰 · 좁은 화면) — 검색칸 아래 칩 줄 · 겹침 없음", async ({ page }) => {
-    for (const w of [320, 390, 639]) {
+    for (const w of [270, 390, 639]) {
       await page.setViewportSize({ width: w, height: 800 });
       await open(page, "/currencies/JPY");
       const s = (await tid(page, "currency-search").boundingBox())!;
@@ -266,7 +266,7 @@ test.describe("접근성 · 움직임", () => {
     expect(ratio).toBeGreaterThanOrEqual(4.5);
   });
 
-  for (const w of [320, 390, 640, 1280]) { // 작업 0505: 경계 폭만
+  for (const w of [270, 390, 640, 1280]) { // 작업 0505: 경계 폭만
     test(`폭 ${w} — 붙은 뒤에도 가로 넘침 없음 · 검색창이 화면 가로 안`, async ({ page }) => {
       await page.setViewportSize({ width: w, height: 800 });
       await open(page, "/currencies/JPY");

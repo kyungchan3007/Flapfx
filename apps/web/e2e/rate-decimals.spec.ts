@@ -57,7 +57,7 @@ test.describe("환율 소수 둘째 자리 (작업 0287)", () => {
     expect(num((await end.getAttribute("data-final")) ?? ""), "큰 숫자 = 말풍선 값").toBeCloseTo(big, 1);
   });
 
-  for (const width of [390, 360, 320]) {
+  for (const width of [390, 360, 270]) {
     test(`${width}px — 큰 숫자가 한 자리 길어져도 한 줄 · 가로 넘침 0 · 오른쪽이 화면 밖으로 안 나감`, async ({ page }) => {
       await open(page, "/currencies/USD", width);
       expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), "문서 가로 넘침").toBeLessThanOrEqual(0);

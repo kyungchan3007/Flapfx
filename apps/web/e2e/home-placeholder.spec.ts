@@ -7,7 +7,7 @@ const CASES = [
   { name: "엽서 장", testid: "sea-search", text: "동남아 도시 검색" },
   { name: "기본 hero", testid: "hero-search", text: "도시 · 나라 검색" },
 ];
-const WIDTHS = [320, 375, 400, 640, 900, 1440]; // 작업 0505: 경계 폭만
+const WIDTHS = [270, 375, 400, 640, 900, 1440]; // 작업 0505: 경계 폭만
 /** 지금 안내 글 폭 − 입력칸 안쪽 폭 (양수 = 잘림) */
 const over = (input: Locator) =>
   input.evaluate((el: HTMLInputElement) => {
@@ -22,7 +22,7 @@ const over = (input: Locator) =>
   });
 
 for (const c of CASES) {
-  test(`${c.name} — 320~1600 안내 글 · 낭독 이름이 같은 짧은 문구 · 한 줄에 다 보임 · 글자 12px 이상`, async ({ page }) => {
+  test(`${c.name} — 270~1600 안내 글 · 낭독 이름이 같은 짧은 문구 · 한 줄에 다 보임 · 글자 12px 이상`, async ({ page }) => {
     test.setTimeout(60_000);
     await page.setViewportSize({ width: WIDTHS[0], height: 800 });
     await page.emulateMedia({ reducedMotion: "reduce" });
