@@ -188,3 +188,37 @@ describe("team_snapshots — 값이 같으면 쓰지 않음", () => {
     expect(run(db, snapshotSql([evil], T2))).toBe(0);
   });
 });
+
+// 마지막 동기화 시각 — 행의 synced_at 은 바뀐 행만 갱신되므로 "마지막 동기화"로 읽을 수 없음 (작업 0500)
+//   계약: SNAPSHOT_KEYS.lastSync = "tasks-last-sync" (apps/api/src/db/snapshot-keys.ts) · team_snapshots 한 줄 · body = JSON 문자열(ISO 시각)
+//   summarize() 의 syncedAt 은 이 줄이 있으면 그 값 · 없으면(옛 자료) 행 synced_at 의 가장 큰 값 · 깨졌으면 행 값
+describe("마지막 동기화 시각 (읽는 쪽)", () => {
+  const row = (syncedAt: string) => ({ number: 1, kind: "issue" as const, task: "0001", name: "이슈", url: `${U}/issues/1`, mergedAt: null, syncedAt });
+  const snap = (body: string) => ({ key: "tasks-last-sync", body, syncedAt: T2 });
+
+  it("전용 줄이 있으면 그 시각 (행의 synced_at 이 더 옛날이어도)", async () => {
+    const { summarize } = await import("../summary");
+    expect(summarize([row(T1)], [], [snap(JSON.stringify(T2))]).syncedAt).toBe(T2);
+  });
+
+  it("전용 줄이 없으면 행 synced_at 의 가장 큰 값 · 행도 없으면 null", async () => {
+    const { summarize } = await import("../summary");
+    expect(summarize([row(T1)], [], []).syncedAt).toBe(T1);
+    expect(summarize([], [], []).syncedAt).toBeNull();
+  });
+
+  it("전용 줄이 깨졌거나 시각이 아니면 행 값 (지어내지 않음)", async () => {
+    const { summarize } = await import("../summary");
+    expect(summarize([row(T1)], [], [snap("{깨진")]).syncedAt).toBe(T1);
+    expect(summarize([row(T1)], [], [snap(JSON.stringify("어제쯤"))]).syncedAt).toBe(T1);
+  });
+
+  it("쓰는 쪽: snapshotSql 이 이 key 도 받음 · 한 줄 · 같은 시각이면 0행 · 다른 시각이면 1행", async () => {
+    const db = await openDb();
+    if (!db) return;
+    const e = (v: string) => [{ key: "tasks-last-sync" as never, value: v }];
+    expect(run(db, snapshotSql(e(T1), T1))).toBe(1);
+    expect(run(db, snapshotSql(e(T1), T2))).toBe(0);
+    expect(run(db, snapshotSql(e(T2), T2))).toBe(1);
+  });
+});
