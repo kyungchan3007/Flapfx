@@ -18,7 +18,7 @@ test("홈 구간 순서 — hero(N월에 떠나세요.) → 도착지별 환전 
   expect(timing, "hero").toBeLessThan(dest);
 });
 
-test("여행 타이밍 — 지수가 없으면 '아직 받지 못했습니다' · 12달 막대 없음 / 있으면 'N월에 떠나세요.' · 12달 막대 (3D 비행기는 홈에 없음 · 작업 0217) @critical", async ({ page }) => {
+test("여행 타이밍 — 지수가 없으면 '아직 받지 못했습니다' · 12달 막대 없음 / 있으면 'N월에 떠나세요.' · 12달 막대 (3D 비행기는 홈에 없음 · 작업 0217)", async ({ page }) => {
   await page.goto("/");
   const none = page.getByText("국제항공료 지수를 아직 받지 못했습니다");
   const title = page.getByText(/^\d+월에 떠나세요\.$/);

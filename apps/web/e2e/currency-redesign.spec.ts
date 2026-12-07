@@ -23,7 +23,7 @@ test.describe("새 통화 상세 — 위쪽 · 머리 (작업 0219)", () => {
 });
 
 test.describe("새 통화 상세 — 비행 경로 · 계산 탑승권 (작업 0219)", () => {
-  test("1년 최저 · 최고 · 평균 한 카드 — 오늘 점 위치 = (오늘 − 최저)/(최고 − 최저) · 평균 눈금 @critical", async ({ page }) => {
+  test("1년 최저 · 최고 · 평균 한 카드 — 오늘 점 위치 = (오늘 − 최저)/(최고 − 최저) · 평균 눈금", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/currencies/USD");
     const min = num((await tid(page, "route-min").getByTestId("count-up").getAttribute("data-final")) ?? "");

@@ -123,7 +123,7 @@ test.describe("새 /calc — 수입물가와 환율 · 과세환율 (작업 0221
     for (let i = 0; i < (await counts.count()); i++) expect(await counts.nth(i).evaluate((e) => e.textContent)).toBe(await counts.nth(i).getAttribute("data-final"));
   });
 
-  test("이번 주 과세환율 — 관세청 값은 글자판 · 은행 값 · 차이 · 2주 미만이면 지금 안내 @wide @critical @smoke", async ({ page }) => {
+  test("이번 주 과세환율 — 관세청 값은 글자판 · 은행 값 · 차이 · 2주 미만이면 지금 안내 @wide @smoke", async ({ page }) => {
     await page.goto("/calc");
     const sec = tid(page, "customs-section");
     await expect(sec).toContainText("이번 주 과세환율");

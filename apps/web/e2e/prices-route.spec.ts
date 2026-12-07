@@ -200,7 +200,7 @@ test.describe("여행 물가 — 나라 단추로 고르는 물가 노선 (작�
     expect(Math.max(...gaps) - Math.min(...gaps), "화면 높이에 따라 변함").toBeLessThanOrEqual(1);
   });
 
-  test("통화로 거르기(/prices/currency/EUR · 작업 0481) — 노선 정거장이 걸러진 목록의 맨 위 나라들 + 한국 @wide @critical", async ({ page }) => {
+  test("통화로 거르기(/prices/currency/EUR · 작업 0481) — 노선 정거장이 걸러진 목록의 맨 위 나라들 + 한국 @wide", async ({ page }) => {
     test.skip(!(await ready(page, "/prices/currency/EUR")), "물가 자료 없음");
     test.skip((await tid(page, "price-bands").count()) === 0, "거른 목록이 비어 있음");
     await page.waitForTimeout(600);

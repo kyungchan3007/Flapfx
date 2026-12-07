@@ -132,7 +132,7 @@ test.describe("새 /prices — 머리 제목 세 줄 (작업 0220 사용자 지�
 });
 
 test.describe("새 /prices — 예산 · 자 · 표 (작업 0220)", () => {
-  test("예산 계산 — 같은 입력 → 같은 금액 · 하루 × 일수 = 전체 · 틀린 입력은 이유 @wide @critical @smoke", async ({ page }) => {
+  test("예산 계산 — 같은 입력 → 같은 금액 · 하루 × 일수 = 전체 · 틀린 입력은 이유 @wide @smoke", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/prices");
     test.skip(!(await ready(page)), "자료 없음");

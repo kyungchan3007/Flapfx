@@ -46,7 +46,7 @@ airfare-bars.spec.ts:444	접근성	0507 키보드 · 이름 · 대비 · 접근�
 airfare-bars.spec.ts:464	옮김	화면 비교(스토리북) (1차 읽기)
 airfare-bars.spec.ts:484	지움	0507 같은 확인 · resp-audit 270 · 390 넘침 하나로 · 390 하나로 합침) · 반응형: 폭 320~1600 가로 넘침 없음 · 구역 안 겹침 없음
 airfare-calendar.spec.ts:107	옮김	화면 비교(스토리북): R1: 창밖 12달 바로 아래 · 기존 구역 그대로
-airfare-calendar.spec.ts:120	여정	0507 핵심 흐름(@critical) · 탑승권 · 띠 / 없으면 안내 · 숫자 없음
+airfare-calendar.spec.ts:120	옮김	단위: R10: 자료 있으면 칩 · 탑승권 · 띠 / 없으면 안내 · 숫자 없음
 airfare-calendar.spec.ts:135	지움	0507 기준 밖 · 문구: R2: 라벨 · 제목 · 설명 한 줄 · 도시 칩(국기 · 이름)
 airfare-calendar.spec.ts:162	지움	CI 에서 늘 건너뜀 (고정 자료 빌드 때만 실행)
 airfare-calendar.spec.ts:178	지움	CI 에서 늘 건너뜀 (고정 자료 빌드 때만 실행)
@@ -131,7 +131,7 @@ calc-redesign.spec.ts:125	접근성	0507 접근성이라 남김 · 보임: 입�
 calc-redesign.spec.ts:145	옮김	화면 비교(스토리북) (1차 읽기)
 calc-redesign.spec.ts:165	지움	0507 핵심 흐름 밖 · 섞임: 숫자 카드 두 장 카운트업 끝 값 · 점 · 그래프 배치
 calc-redesign.spec.ts:189	옮김	컴포넌트(시계 고정): 카운트업 끝 글자가 지금 글과 같음(움직임 켜짐)
-calc-redesign.spec.ts:198	여정	0507 핵심 흐름(@critical) · 관세청 · 은행 글
+calc-redesign.spec.ts:198	옮김	단위: 이번 주 과세환율 글자판 aria 값과 글 같음 · 관세청 · 은행 글
 calc-redesign.spec.ts:212	지움	0507 기준 밖 · 보임: JS 꺼도 꼬리표 · 숫자 카드 · 글자판 보임
 calc-redesign.spec.ts:245	접근성	0507 키보드 · 이름 · 대비 · 접근성: 결과 카드에 aria-live 없고 숨은 알림 한 줄(polite)
 calc-redesign.spec.ts:266	접근성	0507 키보드 · 이름 · 대비 · 접근성: 잘못된 값 aria-invalid · 설명 연결 · 고치면 해제 · 높이 같음
@@ -193,11 +193,11 @@ country-pick.spec.ts:60	지움	0507 기준 밖 · 여정 (1차 읽기)
 country-pick.spec.ts:68	지움	0507 기준 밖 · 동작: 방콕 칩 누르면 저장 값 city 가 방콕
 country-pick.spec.ts:74	지움	같은 확인: country-pick.spec.ts:60 만 남김
 country-pick.spec.ts:82	여정	0507 핵심 흐름(@critical) · 여정: 도쿄 고른 뒤 여행 물가 문장 · 다른 나라로 바꿈
-country-pick.spec.ts:93	여정	0507 핵심 흐름(@critical) · 단위: 두바이(자료 없음)면 지금 문장
+country-pick.spec.ts:93	옮김	단위: 두바이(자료 없음)면 지금 문장
 country-pick.spec.ts:100	지움	0507 기준 밖 · 동작: 망가진 저장 값은 무시 · 홈 열림
-country-prices.spec.ts:25	여정	0507 핵심 흐름(@critical) · 메타 · FAQ 구조화 자료
+country-prices.spec.ts:25	옮김	단위: /prices/JPN 정적 HTML: 제목 문장 · 메타 · FAQ 구조화 자료
 country-prices.spec.ts:42	옮김	단위: MAC: 제목 문장 있음 · 한 줄 답 · 환전 문항 없음
-country-prices.spec.ts:51	여정	0507 핵심 흐름(@critical) · 단위 (1차 읽기)
+country-prices.spec.ts:51	옮김	단위 (1차 읽기)
 country-prices.spec.ts:56	옮김	단위: sitemap 에 /prices/JPN 있음
 country-prices.spec.ts:66	지움	0507 기준 밖 · 문구: 경로 '여행 물가 › 일본' · 예산 카드 나라 미리 고름
 country-prices.spec.ts:74	지움	0507 기준 밖 · 보임: 한 줄 답 상자 없음 · 요약 칸 보임
@@ -322,7 +322,7 @@ currency-redesign.spec.ts:17	지움	0507 같은 확인 · resp-audit 270 · 390 
 currency-redesign.spec.ts:33	지움	0507 기준 밖 · 섞임: 검색 · 칩 줄이 머리 위 · 칩 주소 · 지금 통화 표시
 currency-redesign.spec.ts:55	접근성	0507 키보드 · 이름 · 대비 · 섞임: '엔' 검색 → 화살표 · 엔터로 JPY 상세 이동
 currency-redesign.spec.ts:67	지움	0507 기준 밖 · 문구: 머리 '(USD) 환율' · 큰 환율 · 상태 글 · 영문 라벨 없음
-currency-redesign.spec.ts:84	여정	0507 핵심 흐름(@critical) · 최고 · 평균 카드 값과 오늘 점 위치 계산
+currency-redesign.spec.ts:84	옮김	단위: 1년 최저 · 최고 · 평균 카드 값과 오늘 점 위치 계산
 currency-redesign.spec.ts:102	옮김	컴포넌트(시계 고정): 카운트업: 움직임 줄이기면 최종 값 · 켜면 끝나서 같음
 currency-redesign.spec.ts:112	지움	0507 핵심 흐름 밖 · 섞임: 탑승권 위치(오른쪽 · 아래) · 같은 입력이면 같은 값
 currency-redesign.spec.ts:174	옮김	컴포넌트(시계 고정): 움직임 줄이기면 글자판이 처음부터 최종 값 · 바꾸면 바로
@@ -406,7 +406,7 @@ currency-table.spec.ts:108	옮김	단위: 막대 길이 = 내린 폭 비례 · �
 currency-table.spec.ts:135	지움	0507 핵심 흐름 밖 · 반응형 (1차 읽기)
 currency-table.spec.ts:150	접근성	0507 접근성이라 남김 · 여정: 지금 통화 줄 aria-current · 줄 누르면 그 상세
 currency-table.spec.ts:163	접근성	0507 키보드 · 이름 · 대비 · 접근성: 줄 낭독 이름에 이름 · 환율 · 내린 폭이 들어감
-currency-table.spec.ts:182	여정	0507 핵심 흐름(@critical) · 줄 링크 테두리 없음
+currency-table.spec.ts:182	옮김	화면 비교(스토리북): 목록 페이지 같은 표 · 줄 링크 테두리 없음
 detail-design.spec.ts:13	지움	0507 핵심 흐름 밖 · 반응형: 1년 최저·최고 한 줄, 칸 안, 가로 넘침 0
 detail-design.spec.ts:27	옮김	단위: 최저·최고·평균 소수 자릿수 맞춤(끝 0 생략 예외)
 detail-design.spec.ts:47	지움	0507 핵심 흐름 밖 · 반응형: /currencies 표가 스크롤 칸 없이 모두 보이고 넘침 0
@@ -657,7 +657,7 @@ home-sea.spec.ts:330	지움	0507 핵심 흐름 밖 · 반응형: 장별 12px 미
 home-sea.spec.ts:345	지움	0507 핵심 흐름 밖 · 반응형: 두 장 높이가 폭별 상한 이하
 home-sea.spec.ts:352	지움	0507 같은 확인 · resp-audit 270 · 390 넘침 하나로 · 390 하나로 합침) · 반응형: 320~1600 두 장 가로 넘침 없음(넓은 글꼴 포함)
 home.spec.ts:12	옮김	화면 비교(스토리북) (1차 읽기)
-home.spec.ts:21	여정	0507 핵심 흐름(@critical) · 있으면 N월 제목 · 막대 종류
+home.spec.ts:21	옮김	단위: 지수 없음 문구 · 있으면 N월 제목 · 막대 종류
 home.spec.ts:36	지움	0507 기준 밖 · 여정: 도착지 네 도시 줄의 통화 상세 링크 대상
 home.spec.ts:46	여정	0507 핵심 흐름(@critical) · 여정: 메뉴 '오늘 환율' → /#today · 구역이 화면 안
 home.spec.ts:54	지움	단위와 같은 값: apps/web/src/checks/home-redesign.test.ts
@@ -763,7 +763,7 @@ prices-redesign.spec.ts:109	옮김	화면 비교(스토리북) (1차 읽기)
 prices-redesign.spec.ts:134	옮김	화면 비교(스토리북): 넓은 화면 제목 세 줄 · 칼럼 폭 · 예산 카드와 안 겹침
 prices-redesign.spec.ts:154	옮김	화면 비교(스토리북): 일본 고른 나라 문장도 세 줄
 prices-redesign.spec.ts:166	지움	0507 핵심 흐름 밖 · 반응형 (1차 읽기)
-prices-redesign.spec.ts:178	여정	0507 핵심 흐름(@critical) · 단위 (1차 읽기)
+prices-redesign.spec.ts:178	옮김	단위 (1차 읽기)
 prices-redesign.spec.ts:200	옮김	컴포넌트(시계 고정): 움직임 줄이기면 카운트업 처음부터 최종 · 켜면 끝나 최종 값
 prices-redesign.spec.ts:214	지움	문구 (1차 읽기)
 prices-redesign.spec.ts:226	지움	같은 확인: prices-redesign.spec.ts:240 만 남김
@@ -791,7 +791,7 @@ prices-route.spec.ts:235	옮김	화면 비교(스토리북): 노선 구간과 �
 prices-route.spec.ts:254	옮김	화면 비교(스토리북) (1차 읽기)
 prices-route.spec.ts:290	옮김	화면 비교(스토리북): 예산 카드 아래 → 노선 제목 위 간격 > 0 · 화면 높이를 바꿔도 같음
 prices-route.spec.ts:304	지움	0507 기준 밖 · 보임/개수 (1차 읽기)
-prices-route.spec.ts:316	여정	0507 핵심 흐름(@critical) · 단위 (1차 읽기)
+prices-route.spec.ts:316	옮김	단위 (1차 읽기)
 prices-route.spec.ts:326	지움	0507 핵심 흐름 밖 · 동작: 움직임 줄이기: 고정 없음 · 카드 보임 · 단추로 고르기
 prices-route.spec.ts:345	지움	0507 기준 밖 · 보임/개수 (1차 읽기)
 prices-tiles.spec.ts:26	지움	0507 핵심 흐름 밖 · 보임: 자릿수만큼 칸 · 앞 빈 칸 없음 · 칸 글자를 이으면 값
@@ -901,3 +901,10 @@ features.spec.ts:87(0507)	옮김	0507 배치(스토리북) · 여행 예산 — 
 home-sea.spec.ts:330(0507)	반응형	0507 0506 최소 폭 270 넘침 · 270px 두 장 — 글 · 조작이 장 밖으로 나가지 않음
 min-12.spec.ts:71(0507)	지움	0507 핵심 흐름 밖 · / — 보이는 글자(SVG 포함) 12px 미만 0 · 문서 가로 넘침 0
 word-cheap.spec.ts:18(0507)	지움	0507 핵심 흐름 밖 · 문구가 길어진 홈 12달 제목 · 도착지 판정 줄에서 가로 넘침 없음 · 제목이 화면 안
+page-load.spec.ts:4(0507)	여정	0507 핵심 흐름(@critical) · 새로 씀 · / 도착지 줄 숫자
+page-load.spec.ts:9(0507)	여정	0507 핵심 흐름(@critical) · 새로 씀 · /currencies 목록 숫자
+page-load.spec.ts:16(0507)	여정	0507 핵심 흐름(@critical) · 새로 씀 · /currencies/USD 큰 환율
+page-load.spec.ts:21(0507)	여정	0507 핵심 흐름(@critical) · 새로 씀 · /prices/JPN 문장
+page-load.spec.ts:26(0507)	여정	0507 핵심 흐름(@critical) · 새로 씀 · /calc 결과 금액
+page-load.spec.ts:31(0507)	여정	0507 핵심 흐름(@critical) · 새로 씀 · /about 뜸
+page-load.spec.ts:36(0507)	여정	0507 핵심 흐름(@critical) · 새로 씀 · /design 뜸

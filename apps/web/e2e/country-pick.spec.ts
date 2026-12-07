@@ -60,7 +60,7 @@ test.describe("여행지 고르기 시트 (작업 0201)", () => {
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/^태국은 한국보다 \d+% (비쌉|저렴합)니다$/);
   });
 
-  test("여행 물가 — 두바이처럼 자료가 없으면 지금 문장 @wide @critical", async ({ page }) => {
+  test("여행 물가 — 두바이처럼 자료가 없으면 지금 문장 @wide", async ({ page }) => {
     await page.goto("/");
     await choose(page, "두바이", "두바이");
     await page.goto("/prices");

@@ -96,7 +96,7 @@ test.describe("통화 둘러보기 표 (작업 0260)", () => {
     test.skip(numeric === 0, "내린 폭이 있는 줄이 없음(옛 응답)");
   });
 
-  test("통화 목록 페이지에도 같은 표 · 카드 테두리 격자는 없음 @critical", async ({ page }) => {
+  test("통화 목록 페이지에도 같은 표 · 카드 테두리 격자는 없음", async ({ page }) => {
     await page.goto("/currencies");
     await expect(list(page)).toContainText("둘러보기");
     await expect(list(page).locator('[data-testid="currency-col"]')).toHaveCount(2);
