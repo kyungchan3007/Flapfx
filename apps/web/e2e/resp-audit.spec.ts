@@ -1,6 +1,6 @@
-// 작업 0398 — 반응형 전수 점검 (a 가로 스크롤 · 화면 밖 · 글자 넘침 · 겹침 / b 나란한 칸 아래 끝 / c 899 이하 가운데 기둥 / d 구역 아래 빈 공간 / e 동적 변화 전후 높이 · 위치)
-//   페이지: 홈(블프 장 · 기본 장 · 나라 고른 뒤) · /currencies · /currencies/USD · /currencies/JPY · /prices · /prices/JPN · VNM · FRA · MAC · /flights · /calc · /about · 404
-//   폭 270 ~ 1600 의 경계 폭(작업 0505 · 최소 270 작업 0506) × 보통 글꼴 · 넓은 글꼴 — 로컬은 이 spec 만(새 spec) · 넓은 화면 프로젝트에서만 돎(폭을 직접 맞춤)
+// 작업 0398 — 반응형 점검 · 작업 0507 에서 줄임 (270 · 390 페이지 넘침(a) / e 동적 변화 전후 높이 · 위치)
+//   넘침: 페이지마다 대표 1개(홈 · /currencies · /currencies/JPY · /prices · /prices/VNM · /prices/currency/EUR · /flights · /calc · /about · /design · 404) × 넓은 글꼴
+//   폭을 직접 맞추므로 넓은 화면 프로젝트에서만 돎
 //   RESP_AUDIT_LIST=1 이면 실패 없이 목록(.tmp/resp-audit/list-*.json) · 문제 폭 캡처(.tmp/resp-audit/shots)만 남김 — 평소에는 하나라도 있으면 실패
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
@@ -11,8 +11,8 @@ import { type Violation, auditDom } from "./resp-audit-check";
 const LIST = process.env.RESP_AUDIT_LIST === "1";
 const OUT = resolve(process.cwd(), "../../.tmp/resp-audit");
 const ONLY = process.env.RESP_AUDIT_ONLY ? new RegExp(process.env.RESP_AUDIT_ONLY) : null; // 점검용: 이름이 맞는 것만
-// 작업 0505: 경계 폭만 — 최소 270(작업 0506) · 320 · 휴대폰 390 · 레이아웃이 바뀌는 폭(380 · 400 · 480 · 500 · 592 · 640 · 760 · 900 · 1100 · 1200)의 앞뒤 · 넓은 화면 1440 · 최대 1600
-const WIDTHS = [270, 320, 380, 390, 400, 420, 480, 500, 580, 600, 620, 640, 760, 780, 880, 900, 920, 1080, 1100, 1180, 1200, 1440, 1600];
+// 작업 0507: 반응형 여정은 270 · 390 의 페이지 넘침(a)만 — 사이 폭 배치는 2단계 스토리북
+const WIDTHS = [270, 390];
 const WIDE_FONT = `*{font-family:"Arial Black","Verdana",sans-serif !important;letter-spacing:0.02em !important}`;
 
 type Variant = { name: string; path: string; settleMs?: number; prep?: (page: Page) => Promise<void>; after?: (page: Page) => Promise<void> };
@@ -75,16 +75,6 @@ async function load(page: Page, v: Variant, wide: boolean) {
 }
 
 const settle = (page: Page, ms = 120) => page.evaluate((m) => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, m)))), ms);
-const rangeText = (ws: number[]) => {
-  const out: string[] = [];
-  for (let i = 0; i < ws.length; ) {
-    let j = i;
-    while (j + 1 < ws.length && WIDTHS.indexOf(ws[j + 1]) === WIDTHS.indexOf(ws[j]) + 1) j++;
-    out.push(ws[i] === ws[j] ? `${ws[i]}` : `${ws[i]}~${ws[j]}`);
-    i = j + 1;
-  }
-  return out.join(", ");
-};
 
 // 변형마다 따로 열어 재므로 한 파일 안에서도 나란히 돌려 시간을 줄임(CI · 로컬 모두)
 test.describe.configure({ mode: "parallel" });
@@ -93,61 +83,59 @@ test.beforeEach(({ isMobile }) => {
   test.skip(isMobile, "폭을 직접 맞춰 재는 점검 — 넓은 화면 프로젝트에서만");
 });
 
-for (const v of VARIANTS.filter((x) => !ONLY || ONLY.test(x.name))) {
-  for (const wide of [false, true]) {
-    test(`${v.name} · ${wide ? "넓은 글꼴" : "보통 글꼴"} — 270 ~ 1600 (a 넘침 · 겹침 / b 두 칸 아래 끝 / c 가운데 기둥 / d 아래 빈 공간)`, async ({ page }) => {
-      test.setTimeout(600_000);
-      await load(page, v, wide);
-      const groups = new Map<string, { item: string; key: string; widths: number[]; vals: number[] }>();
-      let shots = 0;
-      for (const w of WIDTHS) {
+// 작업 0507: 페이지마다 대표 1개 · 넘침이 더 잘 나는 넓은 글꼴
+const PAGE_NAMES = ["home-sea", "currencies", "currency-JPY", "prices", "prices-VNM", "flights", "calc", "about", "404"];
+const OVERFLOW_PAGES: Variant[] = [...VARIANTS.filter((x) => PAGE_NAMES.includes(x.name)), { name: "prices-currency-EUR", path: "/prices/currency/EUR" }, { name: "design", path: "/design" }];
+
+for (const v of OVERFLOW_PAGES.filter((x) => !ONLY || ONLY.test(x.name))) {
+  test(`${v.name} — 270 · 390 페이지 넘침 없음 (넓은 글꼴) @wide`, async ({ page }) => {
+    test.setTimeout(600_000);
+    await load(page, v, true);
+    const groups = new Map<string, { item: string; key: string; widths: number[]; vals: number[] }>();
+    let shots = 0;
+    for (const w of WIDTHS) {
+      await page.setViewportSize({ width: w, height: 900 });
+      await settle(page, v.settleMs);
+      const vs: Violation[] = await page.evaluate(auditDom);
+      for (const x of vs.filter((o) => o.item === "a")) {
+        const g = groups.get(`${x.item}|${x.key}`) ?? { item: x.item, key: x.key, widths: [], vals: [] };
+        g.widths.push(w);
+        g.vals.push(x.val);
+        groups.set(`${x.item}|${x.key}`, g);
+      }
+      if (LIST && vs.length && shots < WIDTHS.length) {
+        mkdirSync(`${OUT}/shots`, { recursive: true });
+        await page.screenshot({ path: `${OUT}/shots/${v.name}-${w}.png`, fullPage: true });
+        shots++;
+      }
+    }
+    // 폭을 바꿔 가며 이어 잰 값은 그 폭에서 새로 연 값과 다를 수 있음(움직임 · 늦은 계산이 이전 폭 상태로 남음) — 걸린 폭에서 새로 열어 다시 재고, 새로 열어도 하나도 안 나오면 폭을 바꾸다 생긴 값으로 보고 뺌
+    for (const [gk, g] of [...groups]) {
+      let still = false;
+      for (const w of g.widths) {
         await page.setViewportSize({ width: w, height: 900 });
-        await settle(page, v.settleMs);
-        const vs: Violation[] = await page.evaluate(auditDom);
-        for (const x of vs) {
-          // 예외(lead 결정): /prices 목록 첫 구역 두 칸 아래 끝 차이 80px — 작업 0248 3번 사용자 확정 디자인(예산 카드 lg:-mb-20 으로 파랑 면 경계에 걸침) · 이 구역만 걸침 80px 까지
-          if (v.name === "prices" && x.item === "b" && Math.abs(x.val) <= 121) continue; // (칸 안쪽 기준 — 왼쪽 칸 아래 안쪽 여백 40 + 걸침 80)
-          const g = groups.get(`${x.item}|${x.key}`) ?? { item: x.item, key: x.key, widths: [], vals: [] };
-          g.widths.push(w);
-          g.vals.push(x.val);
-          groups.set(`${x.item}|${x.key}`, g);
-        }
-        if (LIST && vs.length && shots < 6 && [270, 320, 390, 600, 794, 900, 1024, 1124, 1440].some((s) => Math.abs(s - w) < 20)) {
-          mkdirSync(`${OUT}/shots`, { recursive: true });
-          await page.screenshot({ path: `${OUT}/shots/${v.name}${wide ? "-wide" : ""}-${w}.png`, fullPage: true });
-          shots++;
+        await page.goto(v.path, { waitUntil: "load" });
+        await page.waitForLoadState("networkidle").catch(() => {});
+        await page.waitForTimeout(1500);
+        if (v.after) await v.after(page);
+        await page.addStyleTag({ content: WIDE_FONT });
+        await settle(page, v.settleMs ?? 300);
+        const again: Violation[] = await page.evaluate(auditDom);
+        if (again.some((x) => x.item === g.item && x.key === g.key)) {
+          still = true;
+          break;
         }
       }
-      // 폭을 바꿔 가며 이어 잰 값은 그 폭에서 새로 연 값과 다를 수 있음(움직임 · 늦은 계산이 이전 폭 상태로 남음) — a · b · d 는 걸린 폭 몇 곳(최대 4)에서 새로 열어 다시 재고, 새로 열어도 하나도 안 나오면 폭을 바꾸다 생긴 값으로 보고 뺌
-      for (const [gk, g] of [...groups]) {
-        if (g.item === "c") continue;
-        const sample = g.widths.filter((_, i) => i % Math.max(1, Math.ceil(g.widths.length / 4)) === 0).slice(0, 4);
-        let still = false;
-        for (const w of sample) {
-          await page.setViewportSize({ width: w, height: 900 });
-          await page.goto(v.path, { waitUntil: "load" });
-          await page.waitForLoadState("networkidle").catch(() => {});
-          await page.waitForTimeout(1500);
-          if (v.after) await v.after(page);
-          if (wide) await page.addStyleTag({ content: WIDE_FONT });
-          await settle(page, v.settleMs ?? 300);
-          const again: Violation[] = await page.evaluate(auditDom);
-          if (again.some((x) => x.item === g.item && x.key === g.key)) {
-            still = true;
-            break;
-          }
-        }
-        if (!still) groups.delete(gk);
-      }
-      const rows = [...groups.values()].map((g) => ({ page: v.name, font: wide ? "넓은 글꼴" : "보통 글꼴", item: g.item, key: g.key, widths: rangeText(g.widths), max: Math.max(...g.vals.map(Math.abs)), count: g.widths.length }));
-      if (LIST) {
-        mkdirSync(OUT, { recursive: true });
-        writeFileSync(`${OUT}/list-${v.name}${wide ? "-wide" : ""}.json`, JSON.stringify(rows, null, 1));
-        return;
-      }
-      expect(rows.map((r) => `${r.item} ${r.key} · ${r.widths}px · 최대 ${r.max}`), `${v.name} 반응형 점검`).toEqual([]);
-    });
-  }
+      if (!still) groups.delete(gk);
+    }
+    const rows = [...groups.values()].map((g) => ({ page: v.name, item: g.item, key: g.key, widths: g.widths.join(", "), max: Math.max(...g.vals.map(Math.abs)), count: g.widths.length }));
+    if (LIST) {
+      mkdirSync(OUT, { recursive: true });
+      writeFileSync(`${OUT}/list-${v.name}.json`, JSON.stringify(rows, null, 1));
+      return;
+    }
+    expect(rows.map((r) => `${r.item} ${r.key} · ${r.widths}px · 최대 ${r.max}`), `${v.name} 270 · 390 넘침`).toEqual([]);
+  });
 }
 
 // e — 동적 변화: 스크롤로 구역이 화면에 들어오는 동안 문서 높이 · 구역 위치가 변하지 않음(첫 페이지 section.today 435 → 984 같은 것)

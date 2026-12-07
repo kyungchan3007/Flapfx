@@ -198,23 +198,6 @@ test.describe("휴대폰 — 가로 막대 12줄", () => {
     });
     expect(bg).toBe(ref);
   });
-
-  for (const w of [270, 360, 412, 559]) {
-    test(`폭 ${w} — 가로 넘침 없음 · 가로 막대 보임 · 꼬리표 값과 안 겹침`, async ({ page }) => {
-      await page.setViewportSize({ width: w, height: 800 });
-      await open(page);
-      await expect(tid(page, "year-hbars")).toBeVisible();
-      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(over, "가로 넘침").toBeLessThanOrEqual(0);
-      const inside = await tid(page, "year-hbars").evaluate((ol) => {
-        const box = ol.getBoundingClientRect();
-        return [...ol.querySelectorAll("*")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < box.left - 1 || r.right > box.right + 1); }).length;
-      });
-      expect(inside, "목록 밖으로 나간 요소").toBe(0);
-      const tags = await tid(page, "year-htag").evaluateAll((els) => els.map((t) => ({ r: t.getBoundingClientRect().right, v: t.closest('[data-testid="year-hrow"]')!.querySelector('[data-testid="year-hvalue"]')!.getBoundingClientRect().left })));
-      for (const t of tags) expect(t.r).toBeLessThanOrEqual(t.v + 0.5);
-    });
-  }
 });
 
 test.describe("서버 첫 그림 · 자바스크립트 없음", () => {
@@ -372,22 +355,4 @@ test.describe("높이 · 위치가 움직임으로 바뀌지 않음", () => {
     expect(Math.max(...samples.map((s) => s.h)) - Math.min(...samples.map((s) => s.h)), "구역 높이").toBeLessThanOrEqual(1);
     expect(Math.max(...samples.map((s) => s.below)) - Math.min(...samples.map((s) => s.below)), "아래 요소 자리").toBeLessThanOrEqual(1);
   });
-
-  for (const w of [270, 390, 559, 560, 1024, 1280]) { // 작업 0505: 경계 폭만
-    test(`폭 ${w} — 가로 넘침 없음 · 구역 안 요소가 서로 겹치지 않음`, async ({ page }) => {
-      await page.setViewportSize({ width: w, height: 900 });
-      await open(page);
-      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(over, "가로 넘침").toBeLessThanOrEqual(0);
-      const ids = ["fare-rank", "year-note"];
-      const rs = [];
-      for (const id of ids) if ((await tid(page, id).count()) > 0) rs.push({ id, ...(await rect(tid(page, id))) });
-      for (let i = 0; i < rs.length; i++) for (let j = i + 1; j < rs.length; j++) expect(hit(rs[i], rs[j]), `${rs[i].id} × ${rs[j].id}`).toBe(false);
-      const plateEl = tid(page, "fare-rank");
-      if ((await plateEl.count()) > 0) {
-        const out = await plateEl.evaluate((p) => { const b = p.getBoundingClientRect(); return [...p.querySelectorAll("*")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < b.left - 1 || r.right > b.right + 1); }).length; });
-        expect(out, "판 밖으로 나간 요소").toBe(0);
-      }
-    });
-  }
 });

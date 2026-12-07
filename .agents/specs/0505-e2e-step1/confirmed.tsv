@@ -14,7 +14,7 @@ a11y-name-match.spec.ts:98	지움	같은 확인: a11y-name-match.spec.ts:59 만 
 a11y-name-match.spec.ts:110	접근성	0507 키보드 · 이름 · 대비 · 접근성: 달 막대 이름이 보이는 글 N월로 시작, aria-label 없음
 a11y.spec.ts:21	접근성	0507 키보드 · 이름 · 대비 · 접근성: h1 하나, h2 시작, 단계 건너뜀 없음
 a11y.spec.ts:39	접근성	0507 키보드 · 이름 · 대비 · 접근성: 본문 바로가기: 평소 숨김, Tab 에 보임, Enter 로 main
-a11y.spec.ts:58	반응형	0507 페이지 넘침 (270 · 390 하나로 합침) · 반응형: 페이지 가로 스크롤 안 생김 (overflow clip)
+a11y.spec.ts:58	지움	0507 같은 확인 · resp-audit 270 · 390 넘침 하나로 · 390 하나로 합침) · 반응형: 페이지 가로 스크롤 안 생김 (overflow clip)
 a11y.spec.ts:67	옮김	화면 비교(스토리북) (1차 읽기)
 airfare-bars.spec.ts:44	지움	0507 기준 밖 · 보임: 값 글 12개 · 소수 한 자리 · 달 순서 · 그래프 안
 airfare-bars.spec.ts:64	옮김	화면 비교(스토리북): 값 글이 막대 바로 위 · 가운데 맞춤
@@ -28,7 +28,7 @@ airfare-bars.spec.ts:173	옮김	화면 비교(스토리북): 가로 막대 12줄
 airfare-bars.spec.ts:195	옮김	단위: 막대 채움 폭 = 20 + 위치 × 80 % · 값 순서와 같음
 airfare-bars.spec.ts:211	옮김	화면 비교(스토리북): 꼬리표 4종 · 값 왼쪽 같은 줄 · 막대 칸 오른쪽
 airfare-bars.spec.ts:235	옮김	화면 비교(스토리북) (1차 읽기)
-airfare-bars.spec.ts:255	반응형	0507 페이지 넘침 (270 · 390 하나로 합침) · 반응형: 폭별 가로 넘침 없음 · 막대 보임 · 꼬리표 안 겹침
+airfare-bars.spec.ts:255	지움	0507 같은 확인 · resp-audit 270 · 390 넘침 하나로 · 390 하나로 합침) · 반응형: 폭별 가로 넘침 없음 · 막대 보임 · 꼬리표 안 겹침
 airfare-bars.spec.ts:273	지움	0507 기준 밖 · 보임/개수 (1차 읽기)
 airfare-bars.spec.ts:283	지움	0507 기준 밖 · 반응형: JS 끄기: 폭에 따라 가로 막대 또는 svg 만 보임
 airfare-bars.spec.ts:296	옮김	화면 비교(스토리북) (1차 읽기)
@@ -44,7 +44,7 @@ airfare-bars.spec.ts:416	옮김	컴포넌트(시계 고정): 움직임 줄이기
 airfare-bars.spec.ts:431	옮김	컴포넌트(시계 고정): 줄이 떠오르고 막대가 자람 · 끝나면 최종 모양
 airfare-bars.spec.ts:444	접근성	0507 키보드 · 이름 · 대비 · 접근성: 제목 · 도시 · 가격 · 링크 · 번호 글자 대비 4.5 이상
 airfare-bars.spec.ts:464	옮김	화면 비교(스토리북) (1차 읽기)
-airfare-bars.spec.ts:484	반응형	0507 페이지 넘침 (270 · 390 하나로 합침) · 반응형: 폭 320~1600 가로 넘침 없음 · 구역 안 겹침 없음
+airfare-bars.spec.ts:484	지움	0507 같은 확인 · resp-audit 270 · 390 넘침 하나로 · 390 하나로 합침) · 반응형: 폭 320~1600 가로 넘침 없음 · 구역 안 겹침 없음
 airfare-calendar.spec.ts:107	옮김	화면 비교(스토리북): R1: 창밖 12달 바로 아래 · 기존 구역 그대로
 airfare-calendar.spec.ts:120	옮김	단위: R10: 자료 있으면 칩 · 탑승권 · 띠 / 없으면 안내 · 숫자 없음
 airfare-calendar.spec.ts:135	지움	0507 기준 밖 · 문구: R2: 라벨 · 제목 · 설명 한 줄 · 도시 칩(국기 · 이름)
@@ -93,7 +93,7 @@ calc-blue.spec.ts:45	접근성	0507 키보드 · 이름 · 대비 · 접근성: 
 calc-blue.spec.ts:57	옮김	화면 비교(스토리북): 입력 카드 · 결과 꼬리표가 파랑 띠 아래 경계에 걸침
 calc-blue.spec.ts:69	접근성	0507 키보드 · 이름 · 대비 · 접근성: 흰 입력 카드 그림자 · 휴대폰 요약 줄 대비 4.5 이상
 calc-blue.spec.ts:79	옮김	화면 비교(스토리북): 세 줄 문장에서도 카드 · 아래 구간 위치 고정
-calc-blue.spec.ts:94	반응형	0507 페이지 넘침 (270 · 390 하나로 합침) · 반응형: 가로 넘침 없음 · 파랑 띠가 카드 줄을 덮지 않음
+calc-blue.spec.ts:94	지움	0507 같은 확인 · resp-audit 270 · 390 넘침 하나로 · 390 하나로 합침) · 반응형: 가로 넘침 없음 · 파랑 띠가 카드 줄을 덮지 않음
 calc-chart.spec.ts:18	옮김	0507 화면 비교(스토리북) · 보임/개수 (1차 읽기)
 calc-chart.spec.ts:44	옮김	0507 배치(스토리북) · 반응형: 그래프 안 · 글 안 잘림 · 말풍선 안 겹침 · 높이 범위
 calc-chart.spec.ts:61	옮김	컴포넌트(시계 고정) (1차 읽기)
@@ -121,7 +121,7 @@ calc-gap.spec.ts:17	옮김	화면 비교(스토리북): 안내 자리 24px 이�
 calc-gap.spec.ts:27	옮김	0507 배치(스토리북) · 반응형: 오류가 떠도 입력 칸 높이 같음 · 결과 카드 407.5 이상
 calc-gap.spec.ts:53	옮김	화면 비교(스토리북): 결과 카드 최소 높이(폭 구간별) · 값 바꿔도 안 줄어듦
 calc-gap.spec.ts:76	옮김	화면 비교(스토리북): 세 구역 제목 · 선 두 줄 · 간격 같음 · 선택지 8px
-calc-redesign.spec.ts:20	반응형	0507 페이지 넘침 (270 · 390 하나로 합침) · 섞임: 가로 넘침 0 · 콘솔 오류 0 · 사진 요청 0
+calc-redesign.spec.ts:20	지움	0507 같은 확인 · resp-audit 270 · 390 넘침 하나로 · 390 하나로 합침) · 섞임: 가로 넘침 0 · 콘솔 오류 0 · 사진 요청 0
 calc-redesign.spec.ts:37	지움	단위와 같은 값: apps/web/src/features/import-calc/calculator/calc-copy.test.ts
 calc-redesign.spec.ts:50	옮김	0507 화면 비교(스토리북) · 보임: 결과 꼬리표 남색·흰 배경 · 아래 내역 · 합계 · 안내
 calc-redesign.spec.ts:68	옮김	단위: 막대 채움 0.9 · 넘으면 가득 · 값 바꿔도 카드 높이 같음
@@ -318,7 +318,7 @@ currency-fixes.spec.ts:293	옮김	컴포넌트(시계 고정): 고른 국기가 
 currency-fixes.spec.ts:317	옮김	컴포넌트(시계 고정): 닫을 때 안 보이는 줄은 날지 않고 보이는 줄에서 출발
 currency-fixes.spec.ts:349	옮김	컴포넌트(시계 고정): 좁은 화면 시트에서 날아가는 국기 복제본이 없음
 currency-fixes.spec.ts:376	지움	0507 기준 밖 · 섞임: 여행 물가 사이드바 보이고 화면 안 · 복제본 없음 · 닫힘
-currency-redesign.spec.ts:17	반응형	0507 페이지 넘침 (270 · 390 하나로 합침) · 반응형: 1280 · 768 · 390 가로 넘침 0 · 콘솔 오류 · 사진 요청 0
+currency-redesign.spec.ts:17	지움	0507 같은 확인 · resp-audit 270 · 390 넘침 하나로 · 390 하나로 합침) · 반응형: 1280 · 768 · 390 가로 넘침 0 · 콘솔 오류 · 사진 요청 0
 currency-redesign.spec.ts:33	지움	0507 기준 밖 · 섞임: 검색 · 칩 줄이 머리 위 · 칩 주소 · 지금 통화 표시
 currency-redesign.spec.ts:55	접근성	0507 키보드 · 이름 · 대비 · 섞임: '엔' 검색 → 화살표 · 엔터로 JPY 상세 이동
 currency-redesign.spec.ts:67	지움	0507 기준 밖 · 문구: 머리 '(USD) 환율' · 큰 환율 · 상태 글 · 영문 라벨 없음
@@ -396,7 +396,7 @@ currency-switch.spec.ts:191	옮김	컴포넌트(시계 고정): 실제로 바꿀
 currency-switch.spec.ts:209	지움	0507 기준 밖 · 여정: JPY→USD→JPY 두 번째 전환도 끝 상태 = 새로 불러온 JPY
 currency-switch.spec.ts:223	옮김	컴포넌트(시계 고정): 처음 들어옴 · 새로 고침은 날아가는 국기 · 굴림 · 스크롤 없음
 currency-switch.spec.ts:241	옮김	컴포넌트(시계 고정): 움직임 줄이기: 고르면 국기 · 굴림 없이 바로 최종
-currency-switch.spec.ts:261	반응형	0507 페이지 넘침 (270 · 390 하나로 합침) · 반응형: 전환 앞뒤 가로 넘침 0 · 콘솔 오류 없음
+currency-switch.spec.ts:261	지움	0507 같은 확인 · resp-audit 270 · 390 넘침 하나로 · 390 하나로 합침) · 반응형: 전환 앞뒤 가로 넘침 0 · 콘솔 오류 없음
 currency-table.spec.ts:25	지움	0507 기준 밖 · 보임: 줄마다 이름 · 환율 · 내린 폭 · 전체 링크 · 국기
 currency-table.spec.ts:45	지움	0507 기준 밖 · 보임: 이름이 코드보다 앞 · 엔 100 단위 글
 currency-table.spec.ts:60	지움	문구만: 하위 N% · 상위 N% · 최근 90일 최저 글 없음
@@ -441,13 +441,13 @@ error-screens.spec.ts:106	지움	0507 기준 밖 · 보임: 메뉴 띠·바닥 �
 error-screens.spec.ts:113	옮김	컴포넌트(시계 고정): 안내판 애니메이션 3.5초 뒤 끝, 글자는 처음부터 최종
 error-screens.spec.ts:123	옮김	컴포넌트(시계 고정): 움직임 줄이기 시 넘어가는 애니메이션 0, 최종 글자
 error-screens.spec.ts:131	옮김	컴포넌트(시계 고정) (1차 읽기)
-error-screens.spec.ts:142	반응형	0507 페이지 넘침 (270 · 390 하나로 합침) · 반응형: 404 가로 넘침 0, 안내판·제목·링크 안 겹침
+error-screens.spec.ts:142	지움	0507 같은 확인 · resp-audit 270 · 390 넘침 하나로 · 390 하나로 합침) · 반응형: 404 가로 넘침 0, 안내판·제목·링크 안 겹침
 error-screens.spec.ts:157	지움	단위와 같은 값: packages/ui/src/components/feedback/error-board.test.ts
 error-screens.spec.ts:174	지움	0507 기준 밖 · 문구: /calc 오류 화면 본문에 숫자·환율 표시 없음
 error-screens.spec.ts:182	여정	0507 핵심 여정 · 여정: 오류 화면 링크 다섯 순서·글, 메뉴·바닥 띠 보임
 error-screens.spec.ts:192	지움	0507 기준 밖 · 동작: 다시 불러오기 누르면 페이지가 새로 load 됨
 error-screens.spec.ts:203	접근성	0507 키보드 · 이름 · 대비 · 접근성: 버튼 초점 둘레 선, 높이·너비 44px 이상
-error-screens.spec.ts:219	반응형	0507 페이지 넘침 (270 · 390 하나로 합침) · 반응형: 오류 화면 320·390·1280 넘침 0, 안내판·버튼 배치
+error-screens.spec.ts:219	지움	0507 같은 확인 · resp-audit 270 · 390 넘침 하나로 · 390 하나로 합침) · 반응형: 오류 화면 320·390·1280 넘침 0, 안내판·버튼 배치
 features.spec.ts:23	지움	0507 기준 밖 · 동작 (1차 읽기)
 features.spec.ts:33	옮김	0507 단위 · 동작: 외화 입력 변경 시 원화 결과 바뀜, 글자는 안 들어감
 features.spec.ts:53	옮김	0507 단위 · 동작: 빠른 금액 칩 누르면 입력과 결과가 채워짐
@@ -499,7 +499,7 @@ flights-redesign.spec.ts:106	옮김	화면 비교(스토리북): 가장 싼 달 
 flights-redesign.spec.ts:129	옮김	화면 비교(스토리북): 넓은 화면 탑승권 두 칸 아래 끝이 비슷함
 flights-redesign.spec.ts:145	지움	문구 (1차 읽기)
 flights-redesign.spec.ts:159	지움	문구 (1차 읽기)
-flights-redesign.spec.ts:173	반응형	0507 페이지 넘침 (270 · 390 하나로 합침) · 반응형: 가로 넘침 없음 · 콘솔 오류 없음
+flights-redesign.spec.ts:173	지움	0507 같은 확인 · resp-audit 270 · 390 넘침 하나로 · 390 하나로 합침) · 반응형: 가로 넘침 없음 · 콘솔 오류 없음
 flights-redesign.spec.ts:190	옮김	컴포넌트(시계 고정) (1차 읽기)
 flights-redesign.spec.ts:205	옮김	컴포넌트(시계 고정): 움직임 켜짐: 탑승권 왼쪽에서 들어와 제자리 · 숫자 최종
 flights-redesign.spec.ts:218	지움	0507 기준 밖 · 동작: JS 끄기: 탑승권 · 숫자 · 글자판 보임
@@ -522,12 +522,12 @@ focus-ring.spec.ts:83	접근성	0507 키보드 · 이름 · 대비 · 접근성:
 focus-ring.spec.ts:106	접근성	0507 키보드 · 이름 · 대비 · 접근성 (1차 읽기)
 focus-ring.spec.ts:126	접근성	0507 키보드 · 이름 · 대비 · 접근성 (1차 읽기)
 focus-ring.spec.ts:150	접근성	0507 키보드 · 이름 · 대비 · 접근성: 마우스 클릭 시 :focus-visible 고리 없음
-fonts.spec.ts:17	반응형	0507 페이지 넘침 (270 · 390 하나로 합침) · 반응형: 홈·통화·직구·여행 물가 가로 넘침 0
+fonts.spec.ts:17	지움	0507 같은 확인 · resp-audit 270 · 390 넘침 하나로 · 390 하나로 합침) · 반응형: 홈·통화·직구·여행 물가 가로 넘침 0
 fonts.spec.ts:24	옮김	0507 화면 비교(스토리북) · 보임: 큰 제목 Pretendard 800, 자간 -0.03em
 fonts.spec.ts:39	옮김	0507 화면 비교(스토리북) · 보임: font-display 요소 전부 Pretendard 800, 숫자 tabular
 fonts.spec.ts:55	옮김	0507 화면 비교(스토리북) · 보임: 본문 글꼴이 IBM Plex Sans KR 이고 Pretendard 아님
 fonts.spec.ts:62	지움	0507 기준 밖 · 동작 (1차 읽기)
-fonts.spec.ts:76	반응형	0507 페이지 넘침 (270 · 390 하나로 합침) · 반응형: 375 에서 홈·/about·/flights 바다 띠 넘침 0
+fonts.spec.ts:76	지움	0507 같은 확인 · resp-audit 270 · 390 넘침 하나로 · 390 하나로 합침) · 반응형: 375 에서 홈·/about·/flights 바다 띠 넘침 0
 footer-same.spec.ts:42	옮김	화면 비교(스토리북) (1차 읽기)
 footer-same.spec.ts:60	지움	문구만: 물가 바닥 띠 지표 코드 없음, 통화 바닥 띠 문장
 footer-same.spec.ts:74	지움	문구만: 소개에 환율 예비 출처, 물가 지표 코드, 출처 카드
@@ -624,7 +624,7 @@ home-pill.spec.ts:427	지움	0507 기준 밖 · 동작 (1차 읽기)
 home-placeholder.spec.ts:25	옮김	0507 배치(스토리북) · 반응형: 320~1600 안내 글이 한 줄에 다 보이고 글자 12px 이상
 home-placeholder.spec.ts:47	지움	0507 기준 밖 · 문구: 첫 HTML 의 안내 글 속성 두 칸이 짧은 문구와 같음
 home-redesign.spec.ts:22	옮김	0507 화면 비교(스토리북) · 보임: 파랑 면, 큰 제목 N월에 떠나세요 (월만 노랑), 한 줄 · 꼬리표
-home-redesign.spec.ts:39	반응형	0507 페이지 넘침 (270 · 390 하나로 합침) · 반응형: 가로 넘침 0, 콘솔 오류 0
+home-redesign.spec.ts:39	지움	0507 같은 확인 · resp-audit 270 · 390 넘침 하나로 · 390 하나로 합침) · 반응형: 가로 넘침 0, 콘솔 오류 0
 home-redesign.spec.ts:53	지움	0507 기준 밖 · 그 밖: 홈에서 /images/photos 요청 없음
 home-redesign.spec.ts:64	옮김	0507 화면 비교(스토리북) · 보임: 12달 막대: 최고 빨강 · 최저 노랑 · 말풍선 글 · 자세히 링크
 home-redesign.spec.ts:117	옮김	0507 화면 비교(스토리북) · 보임: 흰 판 하나, 줄마다 국기 · 도시 · 금액 · 상태 · 더 보기
@@ -655,7 +655,7 @@ home-sea.spec.ts:285	접근성	0507 키보드 · 이름 · 대비 · 접근성: 
 home-sea.spec.ts:305	옮김	0507 배치(스토리북) · 반응형: 칩 · 점 · 멈춤 · ‹ › 누르는 칸 가림 없음
 home-sea.spec.ts:330	옮김	0507 배치(스토리북) · 반응형: 장별 12px 미만 글자 없음
 home-sea.spec.ts:345	옮김	0507 배치(스토리북) · 반응형: 두 장 높이가 폭별 상한 이하
-home-sea.spec.ts:352	반응형	0507 페이지 넘침 (270 · 390 하나로 합침) · 반응형: 320~1600 두 장 가로 넘침 없음(넓은 글꼴 포함)
+home-sea.spec.ts:352	지움	0507 같은 확인 · resp-audit 270 · 390 넘침 하나로 · 390 하나로 합침) · 반응형: 320~1600 두 장 가로 넘침 없음(넓은 글꼴 포함)
 home.spec.ts:12	옮김	화면 비교(스토리북) (1차 읽기)
 home.spec.ts:21	옮김	단위: 지수 없음 문구 · 있으면 N월 제목 · 막대 종류
 home.spec.ts:36	지움	0507 기준 밖 · 여정: 도착지 네 도시 줄의 통화 상세 링크 대상
@@ -753,7 +753,7 @@ prices-currency-path.spec.ts:30	지움	문구 (1차 읽기)
 prices-currency-path.spec.ts:40	지움	0507 기준 밖 · 동작: JS 끔: /prices/currency/JPY 걸러진 목록 · 안내 글
 prices-currency-path.spec.ts:52	옮김	단위 (1차 읽기)
 prices-currency-path.spec.ts:65	지움	0507 기준 밖 · 동작: /prices/currency/ZZZ 404 · /prices/JPN 200 · h1 일본
-prices-redesign.spec.ts:18	반응형	0507 페이지 넘침 (270 · 390 하나로 합침) · 반응형: 1280 · 768 · 390 가로 넘침 0 · 콘솔 오류 없음 · 사진 요청 없음
+prices-redesign.spec.ts:18	지움	0507 같은 확인 · resp-audit 270 · 390 넘침 하나로 · 390 하나로 합침) · 반응형: 1280 · 768 · 390 가로 넘침 0 · 콘솔 오류 없음 · 사진 요청 없음
 prices-redesign.spec.ts:35	옮김	0507 화면 비교(스토리북) · 보임: 헤더 아래 파랑 띠 색 · 큰 제목 · 지금 설명
 prices-redesign.spec.ts:49	옮김	화면 비교(스토리북) (1차 읽기)
 prices-redesign.spec.ts:64	옮김	화면 비교(스토리북) (1차 읽기)

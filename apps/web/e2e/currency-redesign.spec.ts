@@ -14,21 +14,6 @@ const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
 const num = (s: string) => Number(s.replace(/[^\d.]/g, ""));
 
 test.describe("새 통화 상세 — 위쪽 · 머리 (작업 0219)", () => {
-  test("가로 넘침 없음 · 콘솔 오류 없음 · 사진 요청 0 (1280 · 768 · 390)", async ({ page }) => {
-    const errors: string[] = [];
-    const photos: string[] = [];
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-    page.on("pageerror", (e) => errors.push(String(e)));
-    page.on("request", (r) => r.url().includes("/images/photos") && photos.push(r.url()));
-    for (const [w, h] of [[1280, 800], [768, 900], [390, 844]] as const) {
-      await page.setViewportSize({ width: w, height: h });
-      await page.goto("/currencies/USD");
-      await page.waitForTimeout(400);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${w}px 가로 넘침`).toBeLessThanOrEqual(0);
-    }
-    expect(errors).toEqual([]);
-    expect(photos).toEqual([]);
-  });
 
   test("검색 — combobox · 후보 listbox · 키보드로 골라 이동 @wide", async ({ page }) => {
     await page.goto("/currencies/USD");

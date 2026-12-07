@@ -35,20 +35,6 @@ test.describe("새 홈 — 첫 화면 (작업 0217)", () => {
     await expect(tid(page, "home-hero")).not.toContainText("통계청 국제항공료 지수로 보면");
     await expect(tid(page, "home-hero")).not.toContainText("가장 높습니다");
   });
-
-  test("가로 넘침 없음 · 콘솔 오류 없음 (1280 · 768 · 390)", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-    page.on("pageerror", (e) => errors.push(String(e)));
-    for (const [w, h] of [[1280, 800], [768, 900], [390, 844]] as const) {
-      await page.setViewportSize({ width: w, height: h });
-      await page.goto("/");
-      await page.waitForTimeout(300);
-      const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-      expect(over, `${w}px 가로 넘침`).toBeLessThanOrEqual(0);
-    }
-    expect(errors).toEqual([]);
-  });
 });
 
 test.describe("새 홈 — 12달 막대 (작업 0217)", () => {

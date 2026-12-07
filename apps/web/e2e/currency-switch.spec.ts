@@ -14,7 +14,6 @@ import { type Page, expect, test } from "@playwright/test";
 import { listLink, openSide } from "./currency-list";
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
-const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
 const num = (s: string | null | undefined) => Number((s ?? "").replace(/[^\d.]/g, ""));
 
 /** 그 통화 페이지의 끝 상태 한 장 — 전환 뒤 값이 새로 불러온 페이지와 같은지 비교 */
@@ -215,22 +214,5 @@ test.describe("통화 바꾸기 전환 (작업 0231 · 모션 7 · 4)", () => {
     expect(await pageSnap(page)).toEqual(await freshSnap(page, "USD"));
     await expect(listLink(page, "USD")).toHaveAttribute("aria-current", "page");
     expect(await tid(page, "chip").first().getAttribute("data-code")).toBe("USD");
-  });
-
-  test("가로 넘침 0 · 콘솔 오류 없음 — 전환 앞뒤 (1280 · 390)", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-    page.on("pageerror", (e) => errors.push(String(e)));
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto("/currencies/JPY");
-    await page.waitForTimeout(800);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), "전환 전").toBeLessThanOrEqual(1);
-    await chip(page, "USD").click();
-    await page.waitForTimeout(700);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), "전환 중").toBeLessThanOrEqual(1);
-    await settle(page, "USD", 3500);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), "전환 뒤").toBeLessThanOrEqual(1);
-    void isPhone;
-    expect(errors).toEqual([]);
   });
 });

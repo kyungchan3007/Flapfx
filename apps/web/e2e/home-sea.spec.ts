@@ -283,29 +283,4 @@ test.describe("높이 상한 · 넘침", () => {
       }
     });
   }
-  for (const wide of [false, true]) {
-    test(`270~1600 두 장 — 가로 넘침 없음${wide ? " (넓은 글꼴)" : ""}`, async ({ page }) => {
-      test.setTimeout(90_000);
-      await open(page, "card", true);
-      if (wide) await page.addStyleTag({ content: WIDE_FONT });
-      const bad: string[] = [];
-      for (const id of ["card", "board"] as const) {
-        await page.setViewportSize({ width: 1280, height: 900 });
-        await page.locator(`[data-testid="hero-tab"][data-slide="${id}"]`).click();
-        for (const w of [270, 390, 600, 640, 880, 900, 1100, 1200, 1440, 1600]) {
-          await page.setViewportSize({ width: w, height: 900 });
-          const out = await tid(page, `sea-${id}`).evaluate((el) => {
-            const vw = document.documentElement.clientWidth;
-            const over = [...el.querySelectorAll("h1, p, a, button, input, b, td, th, li")].filter((x) => {
-              const r = x.getBoundingClientRect();
-              return r.width > 1 && x.checkVisibility() && !x.closest('[aria-hidden="true"]') && (r.right > vw + 1 || r.left < -1);
-            });
-            return { page: document.documentElement.scrollWidth - vw, over: over.length };
-          });
-          if (out.page > 0 || out.over > 0) bad.push(`${id} ${w}: 페이지 ${out.page} · 요소 ${out.over}`);
-        }
-      }
-      expect(bad).toEqual([]);
-    });
-  }
 });

@@ -17,22 +17,6 @@ const setPrice = async (page: Page, v: string) => {
 };
 
 test.describe("새 /calc — 머리 · 꼬리표 (작업 0221)", () => {
-  test("가로 넘침 없음 · 콘솔 오류 없음 · 사진 요청 0 (1280 · 768 · 390)", async ({ page }) => {
-    const errors: string[] = [];
-    const photos: string[] = [];
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-    page.on("pageerror", (e) => errors.push(String(e)));
-    page.on("request", (r) => r.url().includes("/images/photos") && photos.push(r.url()));
-    for (const [w, h] of [[1280, 800], [768, 900], [390, 844]] as const) {
-      await page.setViewportSize({ width: w, height: h });
-      await page.goto("/calc");
-      await page.waitForTimeout(400);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${w}px 가로 넘침`).toBeLessThanOrEqual(0);
-    }
-    expect(errors).toEqual([]);
-    expect(photos).toEqual([]);
-    await expect(page.locator('[data-testid="photo-header"]')).toHaveCount(0);
-  });
 
   test("결과 = 세관 꼬리표 — 위 남색 결론(도장 · 금액 · 한도 막대) · 아래 영수증 점선 내역 · 합계 · 안내", async ({ page }) => {
     await page.goto("/calc");

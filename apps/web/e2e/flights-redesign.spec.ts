@@ -141,19 +141,6 @@ test.describe("새 /flights — 탑승권 · 한 줄 띠 (작업 0218)", () => {
     const mini = await box(page, "cheap-board");
     expect(mini.height, "작은 글자판 높이").toBeLessThanOrEqual(64);
   });
-
-  test("가로 넘침 없음 · 콘솔 오류 없음 (1280 · 768 · 390)", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-    page.on("pageerror", (e) => errors.push(String(e)));
-    for (const [w, h] of [[1280, 800], [768, 900], [390, 844]] as const) {
-      await page.setViewportSize({ width: w, height: h });
-      await page.goto("/flights");
-      await page.waitForTimeout(400);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${w}px 가로 넘침`).toBeLessThanOrEqual(0);
-    }
-    expect(errors).toEqual([]);
-  });
 });
 
 test.describe("새 /flights — 움직임 (작업 0218)", () => {

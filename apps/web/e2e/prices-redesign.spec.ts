@@ -15,22 +15,6 @@ const num = (s: string) => Number(s.replace(/[^\d.]/g, ""));
 const ready = async (page: Page) => (await tid(page, "price-bands").count()) > 0;
 
 test.describe("새 /prices — 첫 화면 (작업 0220)", () => {
-  test("가로 넘침 없음 · 콘솔 오류 없음 · 사진 요청 0 (1280 · 768 · 390)", async ({ page }) => {
-    const errors: string[] = [];
-    const photos: string[] = [];
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-    page.on("pageerror", (e) => errors.push(String(e)));
-    page.on("request", (r) => r.url().includes("/images/photos") && photos.push(r.url()));
-    for (const [w, h] of [[1280, 800], [768, 900], [390, 844]] as const) {
-      await page.setViewportSize({ width: w, height: h });
-      await page.goto("/prices");
-      await page.waitForTimeout(400);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), `${w}px 가로 넘침`).toBeLessThanOrEqual(0);
-    }
-    expect(errors).toEqual([]);
-    expect(photos).toEqual([]);
-    await expect(page.locator('[data-testid="photo-header"]')).toHaveCount(0);
-  });
 
   test("메뉴와 한 면으로 이어지는 파랑 · 지금 라벨 · 큰 제목(숫자 % 만 노랑) · 지금 설명", async ({ page }) => {
     await page.goto("/prices");

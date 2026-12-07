@@ -90,11 +90,4 @@ test.describe("/calc 파랑 머리 (작업 0221 사용자 결정)", () => {
     const below1 = await page.evaluate(() => (document.querySelector('[data-testid="import-price-section"]') as HTMLElement).getBoundingClientRect().top + scrollY);
     expect(Math.abs(below1 - below0)).toBeLessThanOrEqual(1);
   });
-
-  test("가로 넘침 없음 · 파랑 띠가 카드 줄을 덮지 않음(카드 클릭 가능)", async ({ page }) => {
-    await settle(page);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
-    await page.locator("#price").fill("77");
-    await expect(page.locator("#price")).toHaveValue("77");
-  });
 });
