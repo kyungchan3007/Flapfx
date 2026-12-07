@@ -13,11 +13,14 @@ export const CurrencyPage = ({ code, list = false }: { code: string; list?: bool
 );
 
 /** 그 스토리에서만 주소를 바꾸고 끝나면 기본값으로 */
-export const onPath = (path: string) => () => {
+export const onPath = (path: string, recent: string[] = []) => () => {
   localStorage.clear();
+  if (recent.length) localStorage.setItem("flapfx:recent-currencies", JSON.stringify(recent));
+  window.scrollTo(0, 0);
   setPathname(path);
   return () => {
     setPathname("/currencies");
     localStorage.clear();
+    window.scrollTo(0, 0);
   };
 };
