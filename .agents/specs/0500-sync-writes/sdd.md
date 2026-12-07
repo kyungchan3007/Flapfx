@@ -37,6 +37,7 @@
 - .agents/specs/0500-sync-writes/**
 
 ## 계획 밖 변경 이유
+- .github/workflows/develop-e2e.yml · checks.yml · scripts/e2e.mjs (사용자 결정 12-07 · 따로 하던 패치를 합침): 조각 옵션 앞 `--` 가 두 번이라 4조각이 조각마다 전체 2,452건을 돌던 버그 · `--` 하나로 · e2e.mjs 가 맨 앞 `--` 를 버림
 - apps/api/src/shared/plain/sql.ts: team_snapshots 쓰기 SQL 이 여기 있음 · 값이 다를 때만 쓰는 CHANGED 를 더함
 - apps/api/src/db/snapshot-keys.ts: 마지막 동기화 시각 한 줄의 키(tasks-last-sync)를 키 목록 한 곳에 둠
 - 위 두 파일은 어드민 자료 동기화(tasks · ga4 · ig · geo)만 씀 → 연결표에 파일 경로로 어드민 spec 연결 (schema.ts 주석 변경은 되돌림 · 스키마는 웹 API 와도 이어짐)
