@@ -1,7 +1,7 @@
 // 하네스 스크립트 테스트 — node --test .agents/scripts/
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { currentSpec, globToRegExp, isTestFile, matchesAny, planSection } from "./lib.mjs";
+import { currentSpec, globToRegExp, isTestFile, matchesAny, planSection, readList } from "./lib.mjs";
 import { protectedHits } from "./protected-check.mjs";
 import { outOfPlan, removedAssertions } from "./scope-check.mjs";
 import { emptyTemplate } from "./spec-check.mjs";
@@ -685,6 +685,60 @@ test("0499 · 작업 기록 · 보호 파일 · 하네스 검사는 --affected �
   } finally {
     sb.done();
   }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 작업 0499 5단계 — develop push 때 전체 e2e (운영 사이트) · 실패하면 텔레그램 · 막지 않음
+//   [계약] .github/workflows/develop-e2e.yml : push develop · workflow_dispatch(pull_request 없음) · 같은 실행은 concurrency 로 앞 것 취소 ·
+//          build + 전체 test:e2e(E2E_APPS=web · 고르기 없음) + flaky.mjs 판정 · 텔레그램 단계는 if: failure() · continue-on-error · 비밀값은 env 로만(echo · set -x 없음) ·
+//          비밀값이 없으면 알림만 건너뜀 · 글은 e2e-failures.mjs 로(실패 spec 목록 · 실행 주소)
+// ─────────────────────────────────────────────────────────────────────────────
+const DEV_E2E = () => fsRead(pathJoin(REPO, ".github", "workflows", "develop-e2e.yml"), "utf8");
+const stepOf = (yml, name) => {
+  const parts = yml.split(/^ {6}- /m).slice(1);
+  return parts.find((p) => p.includes(name)) ?? "";
+};
+
+test("0499 · develop-e2e.yml: develop push · 손으로 실행 · PR 에는 안 돎 · 앞 실행 취소", () => {
+  const y = DEV_E2E();
+  assert.match(y, /^on:\s*\n\s+push:\s*\n\s+branches: \[develop\]/m);
+  assert.match(y, /workflow_dispatch:/);
+  assert.doesNotMatch(y, /pull_request/);
+  assert.match(y, /concurrency:[\s\S]*?cancel-in-progress: true/);
+  assert.match(y, /permissions:\s*\n\s+contents: read/);
+});
+
+test("0499 · develop-e2e.yml: build + 운영 사이트 전체 e2e (고르기 없음) + 흔들림 판정", () => {
+  const y = DEV_E2E();
+  assert.match(y, /npm ci/);
+  assert.match(y, /build/);
+  assert.match(y, /test:e2e/);
+  assert.match(y, /E2E_APPS: web/);
+  assert.doesNotMatch(y, /e2e-select|SKIP_E2E|--grep/, "전체여야 함 — 고르지 않음");
+  assert.match(y, /flaky\.mjs/);
+  assert.match(y, /fetch-depth|actions\/checkout@v4/);
+});
+
+test("0499 · develop-e2e.yml: 텔레그램은 실패일 때만 · 막지 않음 · 비밀값은 env 로만 · 로그에 안 찍음 · 없으면 건너뜀", () => {
+  const y = DEV_E2E();
+  const step = stepOf(y, "텔레그램");
+  assert.ok(step, "텔레그램 단계");
+  assert.match(step, /if: \$?\{?\{?\s*failure\(\)/, "실패일 때만");
+  assert.match(step, /continue-on-error: true/);
+  assert.match(step, /TELEGRAM_BOT_TOKEN: \$\{\{ secrets\.TELEGRAM_BOT_TOKEN \}\}/);
+  assert.match(step, /TELEGRAM_CHAT_ID: \$\{\{ secrets\.TELEGRAM_CHAT_ID \}\}/);
+  assert.match(step, /e2e-failures\.mjs/, "실패 spec 목록 글");
+  assert.match(step, /github\.run_id/, "실행 주소");
+  assert.match(step, /\[ -z "\$TELEGRAM_BOT_TOKEN" \]/, "비밀값 없으면 건너뜀");
+  assert.doesNotMatch(y, /echo[^\n]*TELEGRAM_(BOT_TOKEN|CHAT_ID)/, "비밀값을 찍지 않음");
+  assert.doesNotMatch(y, /set -x|set -o xtrace/);
+  const runLines = y.split("\n").filter((l) => !/^\s+TELEGRAM_(BOT_TOKEN|CHAT_ID):/.test(l));
+  assert.doesNotMatch(runLines.join("\n").replace(/^\s*#.*$/gm, ""), /\$\{\{ secrets\.TELEGRAM/, "비밀값은 env 줄에서만 씀");
+});
+
+test("0499 · develop-e2e.yml 은 보호 파일 (사람 승인 필요)", () => {
+  const list = readList(pathJoin(REPO, ".agents", "protected.txt"));
+  assert.ok(matchesAny(".github/workflows/develop-e2e.yml", list));
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
