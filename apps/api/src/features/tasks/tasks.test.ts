@@ -32,9 +32,9 @@ describe("GitHub 목록 → 행", () => {
 });
 
 describe("SQL", () => {
-  it("작은따옴표는 두 번 · 표를 통째로 바꿈", () => {
+  it("작은따옴표는 두 번 · 표를 통째로 지우지 않음 (작업 0500)", () => {
     const sql = toSql(toRows([{ number: 7, title: "[0007] it's'); DROP TABLE x; --", html_url: `${U}/issues/7`, author_association: "OWNER" }]), "2026-10-28T15:00:00.000Z");
-    expect(sql.split("\n")[0]).toBe("DELETE FROM github_items;");
+    expect(sql).not.toMatch(/^DELETE FROM github_items;\s*$/m);
     expect(sql).toContain("'it''s''); DROP TABLE x; --'");
     expect(sql).toContain("7, 'issue', '0007'");
   });

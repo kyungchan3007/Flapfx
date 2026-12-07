@@ -4,10 +4,10 @@ name: "기록 · 이슈 · PR 목록 동기화"
 # 제목은 남이 쓴 글일 수 있는 데이터 — 셸에 끼워 넣지 않고 파일로만 넘기고, 변환기가 주인 이슈 · 머지된 PR 만 골라 이스케이프
 on:
   workflow_run:
-    workflows: ["배포 · API 배포 (검사 통과 뒤)", "검사 · 자동 검사 (PR · main)"] # 머지 → 배포(마이그레이션) 가 끝난 뒤 · 자동 검사가 끝날 때도(실패 포함) — 작업실의 최근 검사 결과 (작업 0341)
+    workflows: ["배포 · API 배포 (검사 통과 뒤)"] # 머지 → 배포(마이그레이션) 가 끝난 뒤 (작업 0500: 자동 검사 끝날 때 · 이슈 열기 · 수정 · 닫기마다 돌던 것은 뺌 — D1 쓰기 한도)
     types: [completed]
-  issues:
-    types: [opened, edited, reopened, closed]
+  schedule:
+    - cron: "17 * * * *" # 한 시간에 한 번 — 작업실 기록은 몇 분 늦어도 됨 (작업 0500)
   pull_request: # PR 이 머지되면 바로 — 화면만 바꾼 PR 은 deploy-api 가 안 돌아 "끝" 이 안 바뀌었음 (작업 0066)
     types: [closed]
     branches: [main]
@@ -24,7 +24,7 @@ concurrency:
 
 jobs:
   sync:
-    if: (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success' || github.event.workflow_run.name == '검사 · 자동 검사 (PR · main)') && (github.event_name != 'pull_request' || github.event.pull_request.merged == true)
+    if: (github.event_name != 'workflow_run' || github.event.workflow_run.conclusion == 'success') && (github.event_name != 'pull_request' || github.event.pull_request.merged == true)
     runs-on: ubuntu-latest
     env:
       CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
