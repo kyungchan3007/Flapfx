@@ -1,0 +1,269 @@
+// 직구 본문 배치 · 간격 · 색 — e2e calc-blue · calc-gap · calc-design · calc-title · calc-redesign · calc-combined · copy-dash · pages 에서 옮김 (작업 0508)
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { colorIn, contrast } from "../_play/color";
+import { byId, overflowX, rect, round } from "../_play/page";
+import { at, custom, pixel } from "../_play/viewport";
+import { Calc, enter } from "./calc";
+
+const meta = { title: "운영/calc/배치", parameters: { layout: "fullscreen" }, render: () => <Calc /> } satisfies Meta;
+export default meta;
+
+type Story = StoryObj;
+type Play = NonNullable<Story["play"]>;
+
+const phone = () => window.innerWidth < 640;
+const h1 = (c: Element) => c.querySelector("h1")!;
+const docTop = (c: Element, id: string) => rect(byId(c, id)).top + window.scrollY;
+const frames = () => new Promise((r) => setTimeout(r, 300));
+const route = (c: HTMLElement) => within(within(c).getByRole("radiogroup", { name: "보내는 곳" })).getAllByRole("radio");
+
+// 파랑 띠에 카드가 걸침 · 배치 순서 · 색 · 대비 · 안내 한 줄 · 그림자
+const blue: Play = async ({ canvasElement: c }) => {
+  await frames();
+  const pin = colorIn(c, "var(--hav-pin-cheap)");
+  const section = c.querySelector("section[aria-labelledby=calc-title]")!;
+  await expect(getComputedStyle(h1(c)).color).toBe(colorIn(section, "var(--hav-fg)"));
+  await expect(getComputedStyle(h1(c).querySelector("span")!).color).toBe(colorIn(section, "var(--hav-accent)"));
+  await expect(c.textContent).not.toContain("물건 값을 넣으면 면세 한도 안인지 바로 알려 드립니다");
+  await expect(contrast(getComputedStyle(section.querySelector("p")!).color, pin)).toBeGreaterThanOrEqual(4.5);
+
+  const bandBottom = rect(byId(c, "calc-band")).bottom;
+  for (const id of phone() ? ["calc-input"] : ["calc-input", "calc-result"]) {
+    await expect(rect(byId(c, id)).top).toBeLessThan(bandBottom - 40);
+    await expect(rect(byId(c, id)).bottom).toBeGreaterThan(bandBottom + 40);
+  }
+  await expect(getComputedStyle(byId(c, "calc-input")).boxShadow).not.toBe("none");
+  if (phone()) {
+    const summary = getComputedStyle(byId(c, "calc-summary"));
+    await expect(byId(c, "calc-summary")).toBeVisible();
+    await expect(contrast(summary.color, summary.backgroundColor)).toBeGreaterThanOrEqual(4.5);
+  }
+
+  const hint = [...byId(c, "calc-input").querySelector('label[for="price"]')!.parentElement!.parentElement!.querySelectorAll("p")].at(-1)!;
+  await expect(rect(hint).height).toBeLessThanOrEqual(24);
+  await expect(rect(c.querySelector("#route-label")!).top - rect(hint).bottom).toBeGreaterThanOrEqual(0);
+
+  const [input, result, imports, customs] = ["calc-input", "calc-result", "import-price-section", "customs-section"].map((id) => rect(byId(c, id)));
+  await expect(input.bottom).toBeLessThanOrEqual(imports.top + 1);
+  await expect(result.bottom).toBeLessThanOrEqual(imports.top + 1);
+  await expect(customs.top).toBeGreaterThanOrEqual(imports.top - 1);
+  await expect(customs.bottom).toBeLessThanOrEqual(imports.bottom + 1);
+  if (phone()) await expect(input.top).toBeLessThan(result.top);
+  else {
+    await expect(input.left).toBeLessThan(result.left);
+    await expect(Math.abs(imports.left - input.left)).toBeLessThan(2);
+    await expect(Math.abs(imports.right - result.right)).toBeLessThan(2);
+    await expect(customs.left).toBeGreaterThan(imports.left + 200);
+    await expect(result.height).toBeGreaterThanOrEqual(input.height - 2);
+  }
+};
+
+// 세금이 붙는 문장에서도 제목 글자가 파랑 면 위에서 읽힘
+const taxTitle = async (c: HTMLElement) => {
+  await enter(c, "350", "8");
+  await waitFor(() => expect(h1(c).textContent).toContain("붙습니다"));
+  const pin = colorIn(c, "var(--hav-pin-cheap)");
+  for (const el of [h1(c), ...h1(c).querySelectorAll("span")]) await expect(contrast(getComputedStyle(el).color, pin)).toBeGreaterThanOrEqual(4.5);
+};
+
+export const Wide: Story = {
+  name: "넓은 화면 · 파랑 띠 · 색 · 배치",
+  globals: at(1280),
+  play: async (ctx) => {
+    await blue(ctx);
+    await taxTitle(ctx.canvasElement);
+  },
+};
+export const Phone: Story = {
+  name: "휴대폰 · 파랑 띠 · 색 · 배치",
+  ...pixel,
+  play: async (ctx) => {
+    const c = ctx.canvasElement;
+    await blue(ctx);
+    // 결과 카드 아래에 빈칸이 남지 않음
+    const note = within(byId(c, "calc-result")).getByText("예상 금액입니다 · 세금은 통관 때 확정");
+    await expect(rect(byId(c, "calc-result")).bottom - rect(note).bottom).toBeLessThanOrEqual(84);
+    // 제목 ~ 설명 사이가 작고 값을 바꿔도 그대로 · 수입물가 숫자 카드 두 장 나란히
+    const lede = () => rect(c.querySelector("main section p")!).top;
+    const before = lede();
+    await expect(before - rect(h1(c)).bottom).toBeLessThanOrEqual(24);
+    await userEvent.clear(c.querySelector<HTMLInputElement>("#price")!);
+    await userEvent.type(c.querySelector<HTMLInputElement>("#price")!, "250");
+    await expect(Math.abs(lede() - before)).toBeLessThanOrEqual(1);
+    const [k0, k1] = [...c.querySelectorAll('[data-testid="import-kpi"]')].map(rect);
+    await expect(Math.abs(k0.top - k1.top)).toBeLessThan(2);
+    await expect(k1.left).toBeGreaterThan(k0.right - 1);
+    await taxTitle(c);
+  },
+};
+
+// 입력 카드 세 구역 · 선 두 줄 · 간격 · 두 카드 아래 선 (1280) · 제목 ~ 카드 여백 · 결과 카드 최소 높이
+export const InputCard: Story = {
+  name: "입력 카드 구역 간격",
+  globals: at(1280),
+  play: async ({ canvasElement: c }) => {
+    await frames();
+    const form = byId(c, "calc-input");
+    for (const title of ["물건", "보내는 곳", "더 정확하게 (선택)"]) await expect(within(form).getAllByText(title, { exact: true })[0]).toBeVisible();
+    const kids = [...form.children];
+    await expect(kids).toHaveLength(5);
+    const lines = kids.filter((k) => k.children.length === 0);
+    await expect(lines).toHaveLength(2);
+    for (const line of lines) await expect(rect(line).height).toBeLessThanOrEqual(2);
+    const [s1, s2, s3] = [kids[0], kids[2], kids[4]].map(rect);
+    const [l1, l2] = lines.map(rect);
+    const gaps = [l1.top - s1.bottom, s2.top - l1.bottom, l2.top - s2.bottom, s3.top - l2.bottom];
+    await expect(Math.max(...gaps) - Math.min(...gaps)).toBeLessThanOrEqual(1);
+    await expect(Math.min(...gaps)).toBeGreaterThanOrEqual(19);
+    const [o1, o2] = [...form.querySelectorAll('[role="radiogroup"] > label')].map(rect);
+    await expect(Math.abs(o2.top - o1.bottom - 8)).toBeLessThanOrEqual(1);
+    await expect(Math.abs(rect(form).bottom - rect(byId(c, "calc-result")).bottom)).toBeLessThanOrEqual(1);
+    // 제목 아래 ~ 카드 위 약 56px
+    await expect(Math.abs(rect(form).top - rect(h1(c)).bottom - 56)).toBeLessThanOrEqual(14);
+  },
+};
+
+// 결과 카드 최소 높이 (오류가 있어도)
+const minHeight = (min: number): Play => async ({ canvasElement: c }) => {
+  await frames();
+  const wide = window.innerWidth >= 1024;
+  const height = () => rect(byId(c, "calc-result")).height;
+  await expect(height()).toBeGreaterThanOrEqual(min - 0.5);
+  await expect(height()).toBeLessThanOrEqual(Math.max(min + 8, wide ? rect(byId(c, "calc-input")).height + 1 : 0));
+  await userEvent.clear(c.querySelector<HTMLInputElement>("#price")!);
+  await userEvent.type(c.querySelector<HTMLInputElement>("#price")!, "0");
+  await waitFor(() => expect(byId(c, "calc-result").textContent).toContain("물건 값은 0보다 커야 합니다"));
+  await expect(height()).toBeGreaterThanOrEqual(min - 0.5);
+};
+export const MinWide: Story = { name: "결과 카드 최소 높이 1280", globals: at(1280), play: minHeight(580.8) };
+export const MinPhone: Story = { name: "결과 카드 최소 높이 412", ...pixel, play: minHeight(616) };
+
+// 391px — 결과 카드는 바깥에서 자름 · 가장 큰 금액에도 폭 그대로 · 화면 안
+export const Clip391: Story = {
+  name: "391 · 큰 금액에도 카드 폭 그대로",
+  ...custom(391),
+  play: async ({ canvasElement: c }) => {
+    const card = byId(c, "calc-result");
+    const before = rect(card);
+    await enter(c, "9999999999", "100");
+    await expect(getComputedStyle(card).overflow).toBe("hidden");
+    await expect(Math.abs(rect(card).width - before.width)).toBeLessThanOrEqual(1);
+    await expect(rect(card).left).toBeGreaterThanOrEqual(0);
+    await expect(rect(card).right).toBeLessThanOrEqual(391);
+  },
+};
+
+// 어떤 문장이어도 카드 · 아래 구간 위치 고정 (제목 두 줄까지 ±1px)
+const STATES: [string, string, 0 | 1, string, RegExp][] = [
+  ["180", "", 0, "USD", /세금 없이 받습니다/],
+  ["29000", "", 0, "JPY", /세금 없이 받습니다/],
+  ["350", "", 0, "USD", /관세율을 넣어 보세요/],
+  ["350", "8", 0, "USD", /세금 약 [\d,.]+((만|억|조) )?원이 붙습니다/],
+  ["99999999", "20", 0, "USD", /세금 약 [\d,.]+((만|억|조) )?원이 붙습니다/],
+  ["", "", 0, "USD", /물건 값을 넣어 보세요/],
+  ["0", "", 0, "USD", /입력한 값을 확인해 주세요/],
+];
+const titleLines = (el: Element) => {
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  return new Set([...range.getClientRects()].filter((x) => x.width > 2).map((x) => Math.round(x.top / 8))).size;
+};
+const titleStable: Play = async ({ canvasElement: c }) => {
+  const w = window.innerWidth;
+  await frames();
+  const [card0, below0] = [docTop(c, "calc-input"), docTop(c, "import-price-section")];
+  const counts: number[] = [];
+  const fill = async (selector: string, text: string) => {
+    const el = c.querySelector<HTMLInputElement>(selector)!;
+    await userEvent.clear(el);
+    if (text) await userEvent.type(el, text);
+  };
+  for (const [price, duty, from, currency, text] of STATES) {
+    await userEvent.selectOptions(c.querySelector<HTMLSelectElement>("#currency")!, currency);
+    await userEvent.click(route(c)[from]);
+    await fill("#price", price);
+    await fill("#duty", duty);
+    await waitFor(() => expect(h1(c).textContent).toMatch(text));
+    const n = titleLines(h1(c));
+    counts.push(n);
+    const tolerance = n <= 2 ? 1 : 120;
+    await expect(Math.abs(docTop(c, "calc-input") - card0)).toBeLessThanOrEqual(tolerance);
+    await expect(Math.abs(docTop(c, "import-price-section") - below0)).toBeLessThanOrEqual(tolerance);
+    await expect(overflowX()).toBeLessThanOrEqual(0);
+  }
+  const max = Math.max(...counts);
+  if (w < 640) await expect(max).toBeGreaterThan(Math.min(...counts));
+  if (w >= 768) await expect(max).toBe(1);
+  if (w >= 640) await expect(max).toBeLessThanOrEqual(2);
+  await fill("#price", "180");
+  const size = parseFloat(getComputedStyle(h1(c)).fontSize);
+  const extra = rect(byId(c, "calc-input")).top - rect(h1(c)).bottom;
+  await expect(extra).toBeLessThanOrEqual((w < 640 ? 116 : 60) + (max - 1) * size * 1.4 + 2);
+  await expect(extra).toBeGreaterThan(0);
+};
+export const Title1280: Story = { name: "제목 문장 고정 1280", globals: at(1280), play: titleStable };
+export const Title768: Story = { name: "제목 문장 고정 768", globals: at(768), play: titleStable };
+export const Title640: Story = { name: "제목 문장 고정 640", ...custom(640), play: titleStable };
+export const Title390: Story = { name: "제목 문장 고정 390", globals: at(390), play: titleStable };
+export const Title389: Story = { name: "제목 문장 고정 389", ...custom(389), play: titleStable };
+export const Title270: Story = { name: "제목 문장 고정 270", globals: at(270), play: titleStable };
+
+// 값을 바꿔도(보내는 곳 · 결과 · 한도 넘음 · 빈 값 · 오류 · 예시 표시) 입력 · 결과 칸 높이와 아래 칸 위치가 그대로
+const sizes = (c: Element) => {
+  const [input, result, imports] = ["calc-input", "calc-result", "import-price-section"].map((id) => rect(byId(c, id)));
+  return [round(input.height), round(result.height), round(imports.top - input.top)];
+};
+const rows = (c: Element) => {
+  const top = rect(byId(c, "calc-result")).top;
+  return [...byId(c, "calc-result").querySelectorAll("dl > div")].map((r) => Math.round(rect(r).top - top));
+};
+const fixedSize: Play = async ({ canvasElement: c }) => {
+  await frames();
+  const first = sizes(c);
+  const same = async () => {
+    await frames();
+    for (const [i, v] of sizes(c).entries()) await expect(Math.abs(v - first[i])).toBeLessThanOrEqual(1);
+  };
+  // 예시 표시가 사라져도 그대로
+  await expect(byId(c, "calc-example")).toBeVisible();
+  await enter(c, "200");
+  await expect(c.querySelector('[data-testid="calc-example"]')).toBeNull();
+  await same();
+  // 200 → 201: 결과 카드 안 줄 위치가 같음
+  await waitFor(() => expect(byId(c, "calc-result").textContent).toContain("면세 한도"));
+  const inside = rows(c);
+  await enter(c, "201");
+  await waitFor(() => expect(byId(c, "calc-result").textContent).toContain("세금 붙음"));
+  await expect(inside).toHaveLength(6);
+  await expect(rows(c)).toEqual(inside);
+  await same();
+  for (const value of ["250", "abc", "", "99999999", "180"]) {
+    await enter(c, value, value === "250" ? "8" : "");
+    await same();
+  }
+  await userEvent.type(c.querySelector<HTMLInputElement>("#shipping")!, "xyz");
+  await same();
+  await userEvent.click(route(c)[1]);
+  await same();
+};
+export const FixedWide: Story = { name: "값을 바꿔도 칸 크기 고정 1280", globals: at(1280), play: fixedSize };
+export const Fixed1024: Story = { name: "값을 바꿔도 칸 크기 고정 1024", ...custom(1024), play: fixedSize };
+export const Fixed768: Story = { name: "값을 바꿔도 칸 크기 고정 768", globals: at(768), play: fixedSize };
+export const FixedPhone: Story = { name: "값을 바꿔도 칸 크기 고정 412", ...pixel, play: fixedSize };
+export const Example390: Story = {
+  name: "예시 표시가 사라져도 입력 카드 높이 그대로 390",
+  globals: at(390),
+  play: async ({ canvasElement: c }) => {
+    await frames();
+    const height = () => rect(byId(c, "calc-input")).height;
+    const first = height();
+    await expect(byId(c, "calc-example")).toBeVisible();
+    await enter(c, "350");
+    await expect(c.querySelector('[data-testid="calc-example"]')).toBeNull();
+    await expect(Math.abs(height() - first)).toBeLessThanOrEqual(1);
+    await userEvent.type(c.querySelector<HTMLInputElement>("#shipping")!, "xyz");
+    await frames();
+    await expect(Math.abs(height() - first)).toBeLessThanOrEqual(1);
+  },
+};
