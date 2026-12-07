@@ -1,11 +1,11 @@
-// 범위 검사 — plan.md 또는 sdd.md "파일 계획" 밖 변경과 기존 테스트 약화를 경고(차단 아님, SCOPE_STRICT=1 이면 실패)
+// 범위 검사 — sdd.md "파일 계획" 밖 변경과 기존 테스트 약화를 경고(차단 아님, SCOPE_STRICT=1 이면 실패)
 import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { QUICK_MAX_FILES, loopMode } from "./loop-mode.mjs";
 import { ROOT, baseRef, changedFiles, currentSpec, git, isTestFile, matchesAny, planSection } from "./lib.mjs";
 
-/** 파일 계획이 있는 문서: 큰 작업은 sdd.md, 작은 작업은 plan.md */
-const planFile = (dir) => ["sdd.md", "plan.md"].map((f) => join(dir, f)).find((f) => existsSync(join(ROOT, f)));
+/** 파일 계획이 있는 문서: sdd.md */
+const planFile = (dir) => [join(dir, "sdd.md")].find((f) => existsSync(join(ROOT, f)));
 
 const ALWAYS_OK = [".agents/specs/**"];
 
@@ -25,7 +25,7 @@ if (import.meta.url === `file://${process.argv[1]}`) {
   if (!spec.id) {
     console.log(`브랜치 "${spec.branch}"에 작업 번호(NNNN)가 없어 범위 검사를 건너뜁니다`);
   } else if (!spec.dir || !planFile(spec.dir)) {
-    warns.push(`작업 ${spec.id}의 파일 계획(plan.md 또는 sdd.md)이 없습니다`);
+    warns.push(`작업 ${spec.id}의 파일 계획(sdd.md)이 없습니다`);
   } else {
     const planPath = planFile(spec.dir);
     const plan = readFileSync(join(ROOT, planPath), "utf8");

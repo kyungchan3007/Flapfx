@@ -98,7 +98,7 @@ export function currentSpec(cwd = ROOT, env = process.env) {
   return { branch, id, dir: name ? join(".agents/specs", name) : null };
 }
 
-/** plan.md 의 "## 제목" 아래 불릿을 읽는다 (주석 · 빈 불릿 제외, 백틱 제거) */
+/** sdd.md 의 "## 제목" 아래 불릿을 읽는다 (주석 · 빈 불릿 제외, 백틱 제거) */
 export function planSection(text, title) {
   const lines = text.replace(/<!--[\s\S]*?-->/g, "").split("\n");
   const start = lines.findIndex((l) => l.trim().startsWith("## ") && l.includes(title));
