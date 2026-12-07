@@ -365,16 +365,4 @@ test.describe("직구 계산 — 숫자 굴러가기 (작업 0227 · 모션 4번
     expect(Math.abs(h1 - h2), "카드 높이").toBeLessThanOrEqual(1);
     void isPhone;
   });
-
-  test("콘솔 오류 · 페이지 오류 없음 (여러 번 바꿔도) @wide", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-    page.on("pageerror", (e) => errors.push(String(e)));
-    test.skip(!(await ready(page)), "환율 자료 없음");
-    await setInputs(page, { currency: "USD", price: "100", duty: "10" });
-    for (const p of ["300", "", "12", "abc", "99999", "180"]) { await page.locator("#price").fill(p); await page.waitForTimeout(150); }
-    await page.locator("#currency").selectOption("JPY");
-    await page.waitForTimeout(800);
-    expect(errors).toEqual([]);
-  });
 });

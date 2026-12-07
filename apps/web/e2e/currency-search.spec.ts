@@ -13,7 +13,6 @@ import { type Locator, type Page, expect, test } from "@playwright/test";
 const box = (page: Page) => page.getByTestId("currency-search");
 const input = (page: Page) => box(page).getByRole("combobox");
 const options = (page: Page) => box(page).getByRole("option");
-const listLinks = (page: Page) => page.getByRole("navigation", { name: "통화 목록" }).getByRole("link");
 
 /** 하이드레이션 전 입력이 사라질 수 있어, 제안(또는 기대하는 화면)이 보일 때까지 다시 입력 */
 async function type(page: Page, text: string, ready: (page: Page) => Locator = (p) => options(p).first()): Promise<void> {
@@ -38,12 +37,6 @@ test.describe("통화 검색 — 콤보박스", () => {
     await expect(page.getByRole("listbox")).toHaveCount(0);
     // 입력칸 이름이 있어 화면 읽기 프로그램이 읽을 수 있음
     await expect(c).toHaveAccessibleName(/\S/);
-  });
-
-  test("통화 상세(/currencies/USD)에서도 같은 검색창이 보임 @wide", async ({ page }) => {
-    await page.goto("/currencies/USD");
-    await expect(box(page)).toBeVisible();
-    await expect(input(page)).toBeVisible();
   });
 
   test("화살표 아래 + 엔터 → /currencies/JPY · 활성 줄은 aria-activedescendant · aria-selected @wide", async ({ page }) => {
@@ -119,39 +112,6 @@ test.describe("통화 검색 — 콤보박스", () => {
     await expect(c).toHaveAttribute("aria-expanded", "false");
     await expect(options(page)).toHaveCount(0);
   });
-
-  test("'zzzz' → '찾는 통화가 없습니다' + 고를 수 있는 통화 수(목록 링크 수와 같음) · 제안 줄은 없음 @wide", async ({ page }) => {
-    await page.goto("/currencies");
-    const linkCount = await listLinks(page).count();
-    expect(linkCount).toBeGreaterThan(0);
-    await type(page, "zzzz", (p) => box(p).getByText("찾는 통화가 없습니다"));
-    await expect(options(page)).toHaveCount(0);
-    const text = (await box(page).innerText()).replace(/,/g, "");
-    expect(text.match(/\d+/g) ?? []).toContain(String(linkCount)); // 숫자를 코드에 고정하지 않고 실제 목록과 맞춤
-    expect(new URL(page.url()).pathname).toBe("/currencies");
-  });
-
-  test("결과 없음에서 엔터를 눌러도 이동하지 않음 @wide", async ({ page }) => {
-    await page.goto("/currencies");
-    await type(page, "zzzz", (p) => box(p).getByText("찾는 통화가 없습니다"));
-    await input(page).press("Enter");
-    await page.waitForTimeout(500);
-    expect(new URL(page.url()).pathname).toBe("/currencies");
-  });
-
-  test("상세 화면에서 검색해 다른 통화로 이동 @wide @critical", async ({ page }) => {
-    await page.goto("/currencies/USD");
-    await type(page, "도쿄");
-    await input(page).press("ArrowDown");
-    await input(page).press("Enter");
-    await page.waitForURL(/\/currencies\/JPY\/?$/);
-  });
-});
-
-test("인트로는 꺼져 있음 — storageState 의 flapfx:intro-off=1 (e2e 기본) @wide", async ({ page }) => {
-  await page.goto("/currencies");
-  expect(await page.evaluate(() => localStorage.getItem("flapfx:intro-off"))).toBe("1");
-  await expect(page.getByTestId("intro")).toHaveCount(0);
 });
 
 // 작업 0462(접근성 2차) — aria-controls 는 닫혀 있어도 실제 listbox 를 가리킴

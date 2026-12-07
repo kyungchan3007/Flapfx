@@ -8,7 +8,6 @@
 // 표시(data-testid): currency-answer(한 줄 답 상자 · 안에 p 둘: 라벨 · 문장) · route-card(1년 최저 · 최고 · 평균 카드) · currency-more · currency-more-flag(data-currency) · currency-more-sub · currency-sidebar · currency-side-list · currency-side-row · chip(data-code) · currency-search
 //   날아가는 국기 복제본 = body 바로 아래 [data-side-fly] (0361 부터 있던 것) · 목록 줄의 국기 자리 = [data-fly-to=코드]
 import { type Page, expect, test } from "@playwright/test";
-import { hydrated } from "./helpers";
 import { listCodes, listLink, openSide, tid } from "./currency-list";
 
 const flags = (page: Page) => tid(page, "currency-more-flag").evaluateAll((els) => els.map((e) => e.getAttribute("data-currency")));
@@ -17,7 +16,6 @@ const quiet = async (page: Page) => {
   await page.waitForLoadState("networkidle");
   await page.waitForTimeout(900);
 };
-const nameOf = (page: Page, code: string) => listLink(page, code).locator('[data-testid="currency-name"]').first().innerText();
 const html = async (page: Page, path: string) => {
   const r = await page.request.get(path);
   expect(r.status(), `${path} 가 정적 페이지로 있어야 함`).toBe(200);
@@ -31,38 +29,6 @@ const answerOf = (h: string): string | null => {
   const ps = [...block.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim());
   return ps[1] ?? null;
 };
-
-// ─────────────────────────────── 1) 한 줄 답
-test.describe("한 줄 답 문장 (작업 0366 · 1)", () => {
-  // 작업 0438: 첫 답은 결론 한 줄 + 근거 목록 · 구조화 자료는 짧은 문장
-  for (const code of ["USD", "JPY"]) {
-    test(`자주 묻는 질문 첫 답 ${code} — 결론(있으면) + 근거 목록 · 내부 용어 없음 · 구조화 자료는 짧은 문장 @wide`, async ({ page }) => {
-      await page.goto(`/currencies/${code}`);
-      const first = tid(page, "faq-item").first();
-      await expect(first.getByRole("list")).toHaveCount(1);
-      const items = await first.getByRole("listitem").allInnerTexts();
-      const shapes = [/^오늘 (\d+[^\s\d]+ )?[\d,.]+원$/, /^1년 평균(보다 \d+% (낮음|높음)|과 거의 같음)$/, /^1년 최저와 ([\d.]+% 차이|같음)$/];
-      expect([1, 3]).toContain(items.length);
-      items.forEach((t, i) => expect(t.replace(/\s+/g, " ").trim(), `${i + 1}번째 줄`).toMatch(shapes[i]));
-      const verdict = first.locator("p");
-      if (await verdict.count()) {
-        await expect(verdict).toHaveText(/^(네, 싼 편입니다\.|보통입니다\.|비싼 편입니다\.)$/);
-        expect(Number(await verdict.evaluate((e) => getComputedStyle(e).fontWeight))).toBeGreaterThanOrEqual(700);
-      }
-      await expect(first).not.toContainText(/신호 기준|하위|상위/);
-      const ld = await page.locator('script[type="application/ld+json"]').allTextContents();
-      const faq = ld.map((t) => JSON.parse(t) as { "@type": string; mainEntity?: { acceptedAnswer: { text: string } }[] }).find((d) => d["@type"] === "FAQPage");
-      expect(faq!.mainEntity![0].acceptedAnswer.text).toMatch(/^((네, 싼 편입니다|보통입니다|비싼 편입니다)\. )?오늘 .*[\d,.]+원(입니다|으로 1년 평균(보다 \d+% (낮|높)습니다|과 거의 같습니다))\.$/);
-    });
-  }
-
-  test("나라 페이지의 자주 묻는 질문은 그대로 — 답은 한 문단 · 목록 없음 @wide", async ({ page }) => {
-    await page.goto("/prices/JPN");
-    const items = tid(page, "faq-item");
-    expect(await items.count()).toBeGreaterThan(0);
-    await expect(items.getByRole("list")).toHaveCount(0);
-  });
-});
 
 // ─────────────────────────────── 1) 상자 높이 고정
 const isWide = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1024;
@@ -125,85 +91,6 @@ test.describe("한 줄 답 상자 높이 고정 (작업 0366 · 1)", () => {
       expect(m.boxH, `${code} 상자 높이`).toBe(base!.boxH);
       expect(m.cardFromBox, `${code} 카드 위치`).toBe(base!.cardFromBox);
     }
-  });
-});
-
-// ─────────────────────────────── 2) · 3) 버튼 국기
-test.describe("버튼 국기는 마지막으로 고른 통화 하나 (작업 0366 · 2 · 3)", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-  });
-
-  test("사이드바에서 두 번 · 세 번 골라도 국기는 마지막 통화 하나 · 아래 줄은 '고른 통화 · 그 통화' @wide", async ({ page }) => {
-    await page.goto("/currencies/USD");
-    await quiet(page);
-    expect(await flags(page), "처음 들어오면 기본 네 개").toHaveLength(4);
-    const [a, b, c] = (await listCodes(page)).filter((x) => x !== "USD").slice(4, 7);
-    for (const code of [a, b, c]) {
-      const name = await nameOf(page, code);
-      await openSide(page);
-      await listLink(page, code).click();
-      await urlIs(page, code);
-      await quiet(page);
-      expect(await flags(page), `${code} 고른 뒤 국기`).toEqual([code]);
-      await expect(tid(page, "currency-more-sub")).toContainText(`고른 통화 · ${name}`);
-    }
-  });
-
-  // 작업 0496: 휴대폰은 칩 줄에 세 개(USD · JPY · EUR)만 보이고 네 번째(THB)는 "더보기"로 가므로(develop 도 같음) 두 폭 모두 보이는 JPY 칩으로 확인
-  test("칩으로 바꿔도 같은 규칙 — 국기 하나 · 아래 줄 · 이어서 사이드바 · 다시 칩이어도 마지막 하나 @wide", async ({ page }) => {
-    await page.goto("/currencies/USD");
-    await quiet(page);
-    await tid(page, "chip").and(page.locator('[data-code="JPY"]')).click();
-    await urlIs(page, "JPY");
-    await quiet(page);
-    expect(await flags(page), "칩으로 JPY").toEqual(["JPY"]);
-    await expect(tid(page, "currency-more-sub")).toContainText("고른 통화 · ");
-    const x = (await listCodes(page)).find((c) => !["USD", "JPY", "EUR"].includes(c))!;
-    await openSide(page);
-    await listLink(page, x).click();
-    await urlIs(page, x);
-    await quiet(page);
-    expect(await flags(page), "사이드바로 이어서").toEqual([x]);
-    // 줄에 남은 칩 중 지금 통화가 아닌 첫 칩(휴대폰은 폭에 따라 칩 수가 달라 EUR 이 줄에 없을 수 있음)
-    const other = tid(page, "chip").and(page.locator(':not([aria-current="page"])')).first();
-    const code = (await other.getAttribute("data-code"))!;
-    await other.click();
-    await urlIs(page, code);
-    await quiet(page);
-    expect(await flags(page), `다시 칩으로 ${code}`).toEqual([code]);
-  });
-
-  test("검색으로 바꿔도 같은 규칙 — '도쿄' → JPY 하나 · 이어서 '방콕' → THB 하나 @wide", async ({ page }) => {
-    await page.goto("/currencies/USD");
-    await quiet(page);
-    const input = page.getByTestId("currency-search").getByRole("combobox");
-    for (const [q, code] of [["도쿄", "JPY"], ["방콕", "THB"]] as const) {
-      await expect(async () => {
-        await input.fill(q);
-        await expect(page.getByTestId("currency-search").getByRole("option").first()).toBeVisible({ timeout: 1000 });
-      }).toPass({ timeout: 10_000 });
-      await input.press("Enter");
-      await urlIs(page, code);
-      await quiet(page);
-      expect(await flags(page), `${q} → ${code}`).toEqual([code]);
-      await expect(tid(page, "currency-more-sub")).toContainText("고른 통화 · ");
-    }
-  });
-
-  test("새로 고치면 기본 네 개로 돌아감(고른 값은 그 페이지 흐름 안에서만 기억) @wide", async ({ page }) => {
-    await page.goto("/currencies/USD");
-    await quiet(page);
-    const first = await flags(page);
-    expect(first).toHaveLength(4);
-    await tid(page, "chip").and(page.locator('[data-code="JPY"]')).click();
-    await urlIs(page, "JPY");
-    await quiet(page);
-    expect(await flags(page)).toEqual(["JPY"]);
-    await page.reload();
-    await quiet(page);
-    expect(await flags(page), "새로 고침 뒤").toEqual(first);
-    await expect(tid(page, "currency-more-sub")).toHaveText(/^\d+개 통화$/);
   });
 });
 
@@ -353,36 +240,6 @@ test.describe("시트(좁은 화면)에서는 국기 날아가기 없음 (작업
       await page.waitForTimeout(600);
       fr = await frames(page);
       expect(fr.flatMap((f) => f.flies).length, "닫을 때 복제본").toBe(0);
-    });
-  }
-});
-
-test.describe("여행 물가 나라 사이드바도 깨지지 않음 (작업 0366 · 4 · 같은 공통 부품)", () => {
-  for (const [width, height] of [[1440, 900], [390, 844]]) {
-    test(`폭 ${width} — 열면 보이고 화면 안 · 떠다니는 국기 복제본 없음 · 닫으면 사라지고 남는 것 없음`, async ({ page }) => {
-      await page.setViewportSize({ width, height });
-      await page.emulateMedia({ reducedMotion: "no-preference" });
-      await page.goto("/prices");
-      const links = tid(page, "price-bands").locator('[data-testid="price-band-link"]');
-      await hydrated(links.first());
-      await links.first().scrollIntoViewIfNeeded();
-      await record(page, 2400);
-      await links.first().evaluate((el) => (el as HTMLElement).click());
-      const side = tid(page, "country-sidebar");
-      await expect(side).toBeVisible();
-      await page.waitForTimeout(2600);
-      const b = await side.boundingBox();
-      expect(b, "사이드바 상자").not.toBeNull();
-      expect(b!.x, "왼쪽").toBeGreaterThanOrEqual(-1);
-      expect(b!.y, "위").toBeGreaterThanOrEqual(-1);
-      expect(b!.x + b!.width, "오른쪽").toBeLessThanOrEqual(width + 1);
-      expect(b!.y + b!.height, "아래").toBeLessThanOrEqual(height + 1);
-      const fr = await frames(page);
-      for (const f of fr) for (const o of f.flies) expect(inside(o, { left: 0, top: 0, right: f.vw, bottom: f.vh }, 1), `복제본이 화면 밖 ${JSON.stringify(o)}`).toBe(true);
-      expect(await page.locator("[data-side-fly]").count(), "복제본이 남음").toBe(0);
-      await page.keyboard.press("Escape");
-      await expect(side).toBeHidden({ timeout: 4000 });
-      expect(await page.locator("[data-side-fly]").count(), "닫은 뒤 복제본이 남음").toBe(0);
     });
   }
 });

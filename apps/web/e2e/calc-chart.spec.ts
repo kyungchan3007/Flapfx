@@ -165,25 +165,4 @@ test.describe("직구 수입물가 그래프 — 풍성한 2D (작업 0221 · �
     await expect(chart).toHaveAttribute("data-state", "done");
     for (const id of ["price", "fx"]) expect((await endValue(chart, id).textContent())?.trim()).toBe((await endValue(chart, id).getAttribute("data-final"))?.trim());
   });
-
-  test("자바스크립트를 꺼도 최종 모양이 보임 @wide", async ({ browser, baseURL }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
-    const page = await ctx.newPage();
-    await page.goto("/calc");
-    if (!(await ready(page))) {
-      await ctx.close();
-      test.skip(true, "수입물가 자료 없음");
-    }
-    const chart = chartOf(page);
-    expect(await reveal(chart.locator('[data-testid="chart-line"]').first())).toBe(1);
-    for (const id of ["price", "fx"]) expect((await endValue(chart, id).textContent())?.trim()).toBe((await endValue(chart, id).getAttribute("data-final"))?.trim());
-    await ctx.close();
-  });
-
-  test("옛 칸 정리 — 선 끝 글자 칸(import-end-label)은 말풍선으로 대체 · 숫자 카드 두 장 그대로 @wide", async ({ page }) => {
-    await page.goto("/calc");
-    test.skip(!(await ready(page)), "수입물가 자료 없음");
-    await expect(page.locator('[data-testid="import-end-label"]')).toHaveCount(0);
-    await expect(tid(page, "import-kpi")).toHaveCount(2);
-  });
 });

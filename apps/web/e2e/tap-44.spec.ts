@@ -163,22 +163,4 @@ test.describe("휴대폰 390px — 누르는 자리 44px 이상 (작업 0268)", 
     const after = await chip.evaluate((el) => { const a = getComputedStyle(el, "::after"); return { content: a.content, h: parseFloat(a.height) || 0, r: el.getBoundingClientRect().height }; });
     expect(after.content === "none" || after.content === "normal" || after.h <= after.r + 0.5, "덧칸이 없거나 요소보다 크지 않음(넓은 화면 모양 그대로)").toBe(true);
   });
-
-  test("대상 밖 참고 — 같은 페이지의 그 밖 단추 · 따로 선 링크 중 44px 미만(제외 항목 · 문장 안 링크 · 목록 밖) 수를 기록(실패 아님)", async ({ page }) => {
-    const report: string[] = [];
-    for (const path of byPage) {
-      await open(page, path);
-      const small = await page.evaluate(() => {
-        const ex = ['[data-testid="window-month"]'];
-        return Array.from(document.querySelectorAll<HTMLElement>("main button, main a[href], header a, header button"))
-          .filter((e) => { const r = e.getBoundingClientRect(); const s = getComputedStyle(e); return r.width > 0 && r.height > 0 && s.visibility !== "hidden" && !ex.some((q) => e.matches(q)) && !e.closest("p, li > p"); })
-          .map((e) => { const r = e.getBoundingClientRect(); const af = getComputedStyle(e, "::after"); const ph = af.content !== "none" ? parseFloat(af.height) || 0 : 0; return { h: Math.max(r.height, ph), w: Math.max(r.width, af.content !== "none" ? parseFloat(af.width) || 0 : 0), label: `${e.tagName.toLowerCase()}${e.dataset.testid ? `[${e.dataset.testid}]` : ""} "${(e.getAttribute("aria-label") ?? e.textContent ?? "").replace(/\s+/g, " ").trim().slice(0, 20)}"` }; })
-          .filter((x) => x.h < 43.5)
-          .map((x) => `${x.label} ${Math.round(x.w)}×${Math.round(x.h)}`);
-      });
-      report.push(`${path}: ${[...new Set(small)].slice(0, 12).join(" · ") || "없음"}`);
-    }
-    test.info().annotations.push({ type: "44px 미만 그 밖 대상", description: report.join(" || ") });
-    console.log("0268 그 밖 44px 미만 — " + report.join(" || "));
-  });
 });

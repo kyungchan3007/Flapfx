@@ -105,16 +105,6 @@ test.describe("나타남 — 맨 위 숨김 · 반 화면 넘게 내리면 보�
       await hidden(page);
     });
   }
-
-  test("경계 — 화면 높이의 0.5배 바로 위는 숨음 · 이상은 보임", async ({ page }) => {
-    await open(page, "/currencies/USD");
-    const h = await vh(page);
-    const th = h * 0.5;
-    await setY(page, Math.floor(th) - 2);
-    await hidden(page);
-    await setY(page, Math.ceil(th) + 2);
-    await visible(page);
-  });
 });
 
 test.describe("누름 — 맨 위로 · 움직임 줄이기 · 초점", () => {
@@ -229,62 +219,6 @@ test.describe("모양 · 위치 — 크기 · 여백 · 띠 위 16px · 홈 바�
       }
     });
   }
-});
-
-test.describe("바텀 시트 · 패널 · 메뉴가 열려 있으면 숨음", () => {
-  test("통화 상세 — 다른 나라 통화 사이드바(휴대폰은 아래 시트)가 열리면 숨음 · 닫으면 다시 보임", async ({ page }) => {
-    await open(page, "/currencies/USD");
-    await scrollDown(page);
-    await visible(page);
-    const more = tid(page, "currency-more");
-    await hydrated(more);
-    const sidebar = tid(page, "currency-sidebar");
-    await expect(async () => {
-      if (!(await sidebar.isVisible())) await more.evaluate((el) => (el as HTMLElement).click());
-      await expect(sidebar).toBeVisible({ timeout: 1000 });
-    }).toPass({ timeout: 10_000 });
-    await expect(sidebar).toHaveAttribute("aria-modal", "true");
-    await hidden(page);
-    await tid(page, "currency-sidebar-close").evaluate((el) => (el as HTMLElement).click());
-    await expect(sidebar).toBeHidden();
-    await visible(page);
-  });
-
-  test("휴대폰 — 통화 칩 더보기 바텀 시트가 열리면 숨음 · 닫으면 다시 보임 @critical", async ({ page, isMobile }) => {
-    test.skip(!isMobile, "바텀 시트는 휴대폰만");
-    await open(page, "/currencies/USD");
-    await scrollDown(page);
-    await visible(page);
-    const more = tid(page, "chip-more");
-    if ((await more.count()) === 0) test.skip(true, "이 자료에서는 칩이 모두 들어가 더보기가 없음");
-    await more.evaluate((el) => (el as HTMLElement).click());
-    await expect(tid(page, "chip-sheet")).toBeVisible();
-    await hidden(page);
-    await tid(page, "chip-sheet-close").evaluate((el) => (el as HTMLElement).click());
-    await expect(tid(page, "chip-sheet")).toBeHidden();
-    await visible(page);
-  });
-
-  test("휴대폰 — 메뉴(aria-expanded=true)가 열리면 숨음 · 닫으면 다시 보임 @critical", async ({ page, isMobile }) => {
-    test.skip(!isMobile, "접히는 메뉴는 휴대폰만");
-    await open(page, "/currencies/USD");
-    const menu = page.getByRole("banner").getByRole("button", { name: /메뉴/ });
-    await expect(menu).toBeVisible();
-    await hydrated(menu);
-    await scrollDown(page);
-    await visible(page);
-    // 눌러도 페이지가 맨 위로 끌려가지 않게 DOM click (스크롤 없이)
-    await expect(async () => {
-      if ((await menu.getAttribute("aria-expanded")) !== "true") await menu.evaluate((el) => (el as HTMLElement).click());
-      await expect(menu).toHaveAttribute("aria-expanded", "true", { timeout: 1000 });
-    }).toPass({ timeout: 10_000 });
-    await page.evaluate(FRAMES);
-    await hidden(page);
-    await menu.evaluate((el) => (el as HTMLElement).click());
-    await expect(menu).toHaveAttribute("aria-expanded", "false");
-    await page.evaluate(FRAMES);
-    if ((await scrollYNow(page)) >= (await vh(page)) * 0.5) await visible(page);
-  });
 });
 
 test.describe("나타나고 사라져도 다른 요소 위치 변화 없음", () => {

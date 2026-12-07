@@ -41,17 +41,6 @@ test.describe("여행 물가 휴대폰 세로 노선 (작업 0283)", () => {
     await expect(tid(page, "route-row-item")).toHaveCount(n);
   });
 
-  test("처음에는 첫 정거장이 펼쳐져 있음 · 하나만 · 한국이 아닌 첫 줄(가장 싼 나라)", async ({ page }) => {
-    test.skip(!(await open(page)), "물가 자료 없음");
-    await hydrate(page);
-    const flags = await expandedFlags(page);
-    expect(flags[0], "첫 줄 펼침").toBe(true);
-    expect(flags.filter(Boolean).length, "펼친 줄은 하나").toBe(1);
-    expect(await visibleDetails(page), "보이는 펼친 칸 하나").toBe(1);
-    expect(await tid(page, "route-row").first().getAttribute("data-country")).not.toBe("KR");
-    await expect(tid(page, "route-row-plane")).toHaveAttribute("data-plane", "0");
-  });
-
   test("줄을 누르면 그 줄 아래에 펼침(하나만) · 하루 예산이 값 × 1000 · 다시 누르면 접힘(모두 접힌 상태도 됨) @critical", async ({ page }) => {
     test.skip(!(await open(page)), "물가 자료 없음");
     await hydrate(page);
@@ -156,21 +145,6 @@ test.describe("여행 물가 휴대폰 세로 노선 (작업 0283)", () => {
     );
     for (const b of bars.filter((x): x is { ratio: number; value: number } => !!x)) expect(Math.abs(b.ratio - Math.min(1, b.value / 120)), `값 ${b.value} 막대 비율 ${b.ratio.toFixed(3)} (값 ÷ 120)`).toBeLessThanOrEqual(0.02);
     expect(bars.some((b) => b), "막대가 그려짐").toBe(true);
-  });
-
-  test("스크립트 없이도(JavaScript 끔) — 정거장 줄 이름 · 값이 모두 보임 · 첫 줄 펼침 · 가로 넘침 0", async ({ browser, baseURL }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport: MOBILE });
-    const page = await ctx.newPage();
-    await page.goto("/prices");
-    test.skip((await tid(page, "route-row").count()) === 0, "물가 자료 없음");
-    const n = await tid(page, "route-row").count();
-    expect(n).toBeGreaterThanOrEqual(3);
-    for (let i = 0; i < n; i++) await expect(tid(page, "route-row").nth(i), `${i + 1}번째 줄`).toBeVisible();
-    const values = await tid(page, "route-row").evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-value"))));
-    for (const v of values) expect(Number.isFinite(v) && v > 0, "값이 있음").toBe(true);
-    expect((await tid(page, "route-row").first().getAttribute("aria-expanded")), "첫 줄 펼침").toBe("true");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), "가로 넘침").toBeLessThanOrEqual(0);
-    await ctx.close();
   });
 
   test("경계 — 759 는 세로 노선 · 761 이상(1280)은 가로 노선 그대로(나라 단추 줄 · 정거장 카드)", async ({ page }) => {

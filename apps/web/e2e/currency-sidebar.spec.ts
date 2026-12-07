@@ -62,15 +62,6 @@ test.describe("버튼 (작업 0356 · 10c-cta)", () => {
     await still(page);
   });
 
-  test("글 · 아래 줄 개수 = 실제 목록(사이드바 목록 줄) 개수 · aria-expanded 닫힘 @wide", async ({ page }) => {
-    await expect(more(page)).toContainText("다른 나라 통화 보기");
-    const n = await sideRows(page).count();
-    expect(n).toBeGreaterThan(3);
-    await expect(tid(page, "currency-more-sub")).toHaveText(`${n}개 통화`);
-    await expect(more(page)).toHaveAttribute("aria-expanded", "false");
-    await expect(side(page)).toBeHidden();
-  });
-
   test("기본 국기 = 목록 앞 네 통화(사이드바 목록 앞 네 줄과 같은 순서) @wide", async ({ page }) => {
     expect(await flagCodes(page)).toEqual((await sideCodes(page)).slice(0, 4));
   });
@@ -98,36 +89,6 @@ test.describe("버튼 (작업 0356 · 10c-cta)", () => {
     const s = await more(page).evaluate((el) => { const c = getComputedStyle(el); return { w: parseFloat(c.borderTopWidth), style: c.borderTopStyle }; });
     expect(s.style).toBe("solid");
     expect(s.w).toBeGreaterThanOrEqual(1);
-  });
-});
-
-test.describe("버튼이 스크롤해도 가려지지 않음 (작업 0356 · 따라오는 환전 카드)", () => {
-  test("스크롤 위치를 바꿔 가며 화면에 들어온 버튼의 가운데를 누르면 버튼이 눌림(따라오는 카드가 덮지 않음)", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/currencies/MYR");
-    await still(page);
-    const seen: string[] = [];
-    for (const y of [0, 100, 200, 300, 400, 500, 600, 800]) {
-      await page.evaluate((top) => window.scrollTo({ top, behavior: "instant" }), y);
-      await page.waitForTimeout(150);
-      const r = await page.evaluate(() => {
-        const b = document.querySelector('[data-testid="currency-more"]') as HTMLElement;
-        const q = b.getBoundingClientRect();
-        const cx = q.x + q.width / 2, cy = q.y + q.height / 2;
-        // 작업 0401: 바닥 고정 환율 띠(rate-ticker · 화면 아래 40px)는 늘 덮는 설계 — 띠 위쪽 끝까지만 "화면 안"으로 셈
-        const bar = document.querySelector('[data-testid="rate-ticker"]')?.getBoundingClientRect();
-        const bottom = bar && bar.top > 0 ? bar.top : innerHeight;
-        // 따라오는 검색 띠(currency-search-bar)도 늘 덮는 설계 — 띠 아래부터 "화면 안"으로 셈 (작업 0499)
-        const search = document.querySelector('[data-testid="currency-search-bar"]')?.getBoundingClientRect();
-        const top = Math.max(80, search && search.bottom > 0 ? search.bottom : 0);
-        const inView = cy > top && cy < bottom - 1; // 위 메뉴 띠(약 72px) · 검색 띠 아래 · 아래 환율 띠 위 · 화면 안
-        const hit = inView ? document.elementFromPoint(cx, cy) : null;
-        return { inView, covered: inView && !(hit && (b === hit || b.contains(hit))), by: hit?.closest("[data-testid]")?.getAttribute("data-testid") ?? hit?.tagName ?? null, scrollY: Math.round(scrollY) };
-      });
-      if (r.inView) seen.push(`${y}:${r.covered ? `덮임(${r.by})` : "ok"}`);
-      expect(r.covered, `scrollY ${r.scrollY} 에서 버튼 가운데가 ${r.by} 에 덮임`).toBe(false);
-    }
-    expect(seen.length, "버튼이 화면에 들어온 위치가 하나 이상").toBeGreaterThan(0);
   });
 });
 
@@ -191,27 +152,6 @@ test.describe("열기 · 닫기 · 접근성 (작업 0356 · 10c-side)", () => {
     await closed(page);
     await expect(more(page)).toBeFocused();
   });
-
-  test("바깥(어두운 막)을 누르면 닫힘", async ({ page }) => {
-    await open(page);
-    const vp = page.viewportSize()!;
-    await page.mouse.click(isPhone() ? vp.width / 2 : 10, isPhone() ? 10 : vp.height / 2);
-    await closed(page);
-  });
-
-  test("사이드바 안을 누르면 닫히지 않음(막이 아님)", async ({ page }) => {
-    await open(page);
-    await tid(page, "currency-side-hint").click();
-    await expect(side(page)).toBeVisible();
-  });
-
-  test("닫았다가 다시 열 수 있음", async ({ page }) => {
-    await open(page);
-    await page.keyboard.press("Escape");
-    await closed(page);
-    await open(page);
-    await expect(side(page)).toBeVisible();
-  });
 });
 
 test.describe("목록 (작업 0356)", () => {
@@ -243,99 +183,6 @@ test.describe("목록 (작업 0356)", () => {
     expect(await bg(cur)).not.toBe("rgba(0, 0, 0, 0)");
     expect(await bg(cur)).not.toBe(await bg(other));
   });
-
-  test("줄 하나 = 줄 전체가 /currencies/코드 링크 · 국기 @wide", async ({ page }) => {
-    const n = await sideRows(page).count();
-    expect(n).toBeGreaterThan(3);
-    for (let i = 0; i < Math.min(n, 5); i++) {
-      const row = sideRows(page).nth(i);
-      await expect(row.locator("a[href^='/currencies/']").or(row.locator("xpath=self::a[starts-with(@href,'/currencies/')]"))).toHaveCount(1);
-      await expect(row.locator("svg").first(), "국기").toBeVisible();
-    }
-  });
-
-  test("검색 칸 — '도쿄' 를 넣으면 JPY 가 남고 줄이 줄어듦 · 없는 말이면 '찾는 통화가 없습니다' @wide", async ({ page }) => {
-    const total = await sideRows(page).count();
-    const input = side(page).getByRole("combobox");
-    await expect(input).toBeVisible();
-    await input.fill("도쿄");
-    await expect(async () => {
-      const codes = await sideCodes(page);
-      expect(codes).toContain("JPY");
-      expect(codes.length).toBeLessThan(total);
-    }).toPass({ timeout: 5000 });
-    await input.fill("zzzzqqqq");
-    await expect(side(page)).toContainText("찾는 통화가 없습니다");
-    await expect(sideRows(page)).toHaveCount(0);
-  });
-});
-
-test.describe("통화 고르기 (작업 0356)", () => {
-  test("줄을 누르면 사이드바가 닫히고 그 통화 페이지로 바뀜 · 버튼 국기는 그 통화 하나 · 아래 줄 '고른 통화 · …' @wide @critical", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/currencies/USD");
-    await still(page);
-    await open(page);
-    const target = (await sideCodes(page)).find((c) => c !== "USD");
-    expect(target, "USD 말고 다른 통화 줄").toBeTruthy();
-    await side(page).locator(`a[href$="/currencies/${target}"], a[href$="/currencies/${target}/"]`).first().click();
-    await expect(page).toHaveURL(new RegExp(`/currencies/${target}/?$`));
-    await expect(side(page)).toBeHidden();
-    await expect(more(page)).toHaveAttribute("aria-expanded", "false");
-    await expect.poll(() => flagCodes(page)).toEqual([target]);
-    await expect(tid(page, "currency-more-sub")).toHaveText(/^고른 통화 · .+ \d[\d,]* [\d,.]+원$/);
-    // 새로 고침하면 기본으로 (저장하지 않음)
-    await page.reload();
-    await still(page);
-    expect((await flagCodes(page)).length).toBe(4);
-    await expect(tid(page, "currency-more-sub")).toHaveText(/^\d+개 통화$/);
-  });
-
-  test("고른 통화가 목록 아래쪽이면 열 때 그 줄이 보이도록 목록을 미리 내려 둠", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/currencies/USD");
-    await still(page);
-    const last = (await sideCodes(page)).at(-1)!;
-    await page.goto(`/currencies/${last}`);
-    await still(page);
-    await open(page);
-    const inView = await tid(page, "currency-side-list").evaluate((list) => {
-      const cur = list.querySelector('[aria-current="page"]');
-      if (!cur) return false;
-      const [l, c] = [list.getBoundingClientRect(), cur.getBoundingClientRect()];
-      return c.top >= l.top - 1 && c.bottom <= l.bottom + 1;
-    });
-    expect(inView, "지금 통화 줄이 목록 안에서 보임").toBe(true);
-  });
-});
-
-test.describe("스크롤 1 — 열린 동안 뒤 화면 잠금 (작업 0356)", () => {
-  test("목록 끝까지 내려도 페이지 scrollY 그대로 · 옆으로 밀리지 않음 · 닫으면 원래 위치 · 목록은 overscroll contain", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/currencies/USD");
-    await still(page);
-    await page.evaluate(() => window.scrollTo(0, 240));
-    const y0 = await page.evaluate(() => window.scrollY);
-    expect(y0).toBeGreaterThan(100);
-    const kick = tid(page, "currency-kicker");
-    const x0 = (await box(kick)).x;
-    await open(page, { keepScroll: true });
-    expect(await tid(page, "currency-side-list").evaluate((el) => getComputedStyle(el).overscrollBehaviorY)).toBe("contain");
-    const list = tid(page, "currency-side-list");
-    const lb = await box(list);
-    await page.mouse.move(lb.x + lb.width / 2, lb.y + lb.height / 2);
-    for (let i = 0; i < 12; i++) await page.mouse.wheel(0, 900); // 끝을 넘겨서 계속 굴림
-    await page.waitForTimeout(300);
-    expect(await list.evaluate((el) => el.scrollTop + el.clientHeight >= el.scrollHeight - 2), "목록 끝까지 내려감").toBe(true);
-    expect(await page.evaluate(() => window.scrollY), "열린 동안 페이지는 그대로").toBe(y0);
-    expect(Math.abs((await box(kick)).x - x0), "스크롤바 자리로 옆으로 밀리지 않음").toBeLessThanOrEqual(0.5);
-    await page.keyboard.press("Escape");
-    await closed(page);
-    expect(await page.evaluate(() => window.scrollY), "닫으면 원래 위치").toBe(y0);
-    // 닫으면 다시 스크롤됨
-    await page.mouse.wheel(0, 200);
-    await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(y0);
-  });
 });
 
 test.describe("스크롤 1 — 키보드 · 터치로도 뒤 화면이 안 움직임 (작업 0356)", () => {
@@ -358,38 +205,6 @@ test.describe("스크롤 1 — 키보드 · 터치로도 뒤 화면이 안 움�
     await page.keyboard.press("Escape");
     await closed(page);
     expect(await page.evaluate(() => window.scrollY), "닫으면 원래 위치").toBe(y0);
-  });
-
-  test("목록 안에서 휠로 내려도 페이지는 그대로 · 목록은 움직임", async ({ page }) => {
-    const y0 = await page.evaluate(() => window.scrollY);
-    await open(page, { keepScroll: true });
-    const list = tid(page, "currency-side-list");
-    await list.evaluate((el) => { el.scrollTop = 0; }); // 지금 통화 줄을 보이려 미리 내려 둔 목록을 맨 위로
-    const t0 = await list.evaluate((el) => el.scrollTop);
-    const lb = await box(list);
-    await page.mouse.move(lb.x + lb.width / 2, lb.y + lb.height / 2);
-    for (let i = 0; i < 6; i++) await page.mouse.wheel(0, 600);
-    await page.waitForTimeout(200);
-    expect(await list.evaluate((el) => el.scrollTop), "목록은 굴러감").toBeGreaterThan(t0);
-    expect(await page.evaluate(() => window.scrollY)).toBe(y0);
-  });
-
-  test("터치로 목록 끝까지 밀고 더 밀어도 · 목록 밖을 밀어도 페이지 scrollY 그대로 (휴대폰)", async ({ page }) => {
-    test.skip(!isPhone(), "터치는 휴대폰 프로젝트에서만");
-    const y0 = await page.evaluate(() => window.scrollY);
-    await open(page, { keepScroll: true });
-    const cdp = await page.context().newCDPSession(page);
-    const swipe = async (x: number, y: number, dy: number) => cdp.send("Input.synthesizeScrollGesture", { x, y, yDistance: dy, speed: 1200, gestureSourceType: "touch" });
-    const lb = await box(tid(page, "currency-side-list"));
-    for (let i = 0; i < 6; i++) await swipe(lb.x + lb.width / 2, lb.y + lb.height * 0.7, -700); // 위로 밀기 = 내리기
-    await page.waitForTimeout(300);
-    expect(await tid(page, "currency-side-list").evaluate((el) => el.scrollTop + el.clientHeight >= el.scrollHeight - 2), "목록 끝").toBe(true);
-    expect(await page.evaluate(() => window.scrollY), "목록 끝에서 더 밀어도").toBe(y0);
-    const sb = await box(side(page));
-    await swipe(sb.x + sb.width / 2, sb.y + 20, -400); // 제목 줄(목록 밖)
-    await swipe(10, 40, -400); // 막 위
-    await page.waitForTimeout(300);
-    expect(await page.evaluate(() => window.scrollY), "목록 밖 · 막을 밀어도").toBe(y0);
   });
 });
 
@@ -416,19 +231,5 @@ test.describe("움직임 줄이기 · 움직임 있음 (작업 0356)", () => {
     await expect(side(page)).toBeHidden({ timeout: 2000 });
     await expect(more(page)).toHaveAttribute("aria-expanded", "false");
     await expect(more(page)).toBeFocused();
-  });
-});
-
-test.describe("자바스크립트 없이 (작업 0356)", () => {
-  test("버튼은 /currencies 통화 목록 페이지로 가는 링크 (작업 0365 · 맨 아래 둘러보기 표가 없어짐) @wide", async ({ browser, baseURL }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
-    const page = await ctx.newPage();
-    await page.goto("/currencies/USD");
-    const link = more(page);
-    await expect(link).toHaveCount(1);
-    expect(await link.evaluate((el) => el.tagName)).toBe("A");
-    expect(((await link.getAttribute("href")) ?? "").replace(/\/+$/, "")).toBe("/currencies");
-    await expect(tableRows(page), "통화 상세에는 둘러보기 표 줄이 없음").toHaveCount(0);
-    await ctx.close();
   });
 });

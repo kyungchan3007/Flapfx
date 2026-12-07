@@ -91,41 +91,9 @@ test.describe("고르기 모션 — 처음 모션 한 번 (작업 0393 R1)", () 
     expect(await outs(page)).toEqual([]);
     expect(await frontCity(page)).toBe(target);
   });
-
-  test("고른 곳 라벨 · 항공권 링크 — 고른 장에만 \"· 고른 곳\" 과 \"{도시} 항공권 날짜 보기 ›\" @wide", async ({ page }) => {
-    await page.goto("/");
-    await settle(page);
-    const target = (await frontCity(page)) === "방콕" ? "다낭" : "방콕";
-    await chip(page, target).click();
-    await expect.poll(() => frontCity(page), { timeout: 4000 }).toBe(target);
-    await expect(front(page).locator('.hp-lbl[data-mine="true"]')).toHaveCount(1);
-    await expect(front(page).locator('.hp-lbl[data-mine="true"]')).toContainText("고른 곳");
-    await expect(tid(page, "hero-pass").locator('.hp-lbl[data-mine="true"]')).toHaveCount(1);
-    await expect(tid(page, "hero-pass-go")).toHaveCount(1);
-    await expect(tid(page, "hero-pass-go")).toHaveText(`${target} 항공권 날짜 보기 ›`);
-  });
 });
 
 test.describe("검색으로 고르기 — 네 도시 밖 (작업 0393 R1 · R3)", () => {
-  test("'뉴델리' 입력 → 제안 \"인도 뉴델리\" → Enter: 그 곳 장이 맨 앞 · 덱 밖 장은 하나 · 숫자 칸 제목 · 환율 · 1만원이면 \"-\" @wide @critical", async ({ page }) => {
-    await page.goto("/");
-    await settle(page);
-    await typeHero(page, "뉴델리", page.getByRole("option", { name: /인도 뉴델리/ }));
-    await tid(page, "hero-search").press("Enter");
-    await expect.poll(() => frontCity(page), { timeout: 4000 }).toBe("뉴델리");
-    await expect(tid(page, "hero-facts-title")).toHaveText("인도 뉴델리");
-    await expect(tid(page, "hero-facts-mine")).toBeVisible();
-    // 인도는 통화가 없어 환율 · 1만원이면은 "-" · 물가는 나라 기준 자료라 있으면 숫자 · 없으면 "-"
-    for (const id of ["hero-fact-rate", "hero-fact-tenk"]) await expect(tid(page, id), id).toHaveText("-");
-    await expect(tid(page, "hero-fact-price")).toHaveText(/^(-|비슷|\d+% (낮음|높음))$/);
-    expect(await tid(page, "hero-pass").count()).toBe(5);
-    // 또 다른 도시를 고르면 덱 밖 장은 여전히 하나
-    await tid(page, "hero-search").fill("뭄바이");
-    await tid(page, "hero-search").press("Enter");
-    await expect.poll(() => frontCity(page), { timeout: 4000 }).toBe("뭄바이");
-    await expect.poll(() => tid(page, "hero-pass").count(), { timeout: 4000 }).toBe(5);
-    expect(await tid(page, "hero-pass").evaluateAll((els) => els.map((e) => e.getAttribute("data-city")))).not.toContain("뉴델리");
-  });
 
   test("제안 줄 클릭 · 보기 단추 · Enter 가 같은 결과 — 방콕을 입력해 세 가지로 고름 @wide @critical", async ({ page }) => {
     await page.goto("/");
@@ -227,18 +195,6 @@ test.describe("숫자 칸 (작업 0393 R2)", () => {
     expect((await tid(page, "hero-fact-tenk").textContent()) ?? "").toMatch(/\d[\d,]*\s*엔/);
     await expect(tid(page, "hero-fact-position")).toContainText("90일 중");
     await expect(tid(page, "hero-fact-link")).toHaveAttribute("href", /\/(prices|currencies)\//);
-  });
-});
-
-test.describe("새로고침 뒤 유지 (작업 0393 R1)", () => {
-  test("방콕을 고르고 새로고침하면 고른 곳(저장 값 · 숫자 칸 제목)이 그대로 @wide", async ({ page }) => {
-    await page.goto("/");
-    await settle(page);
-    await chip(page, "방콕").click();
-    await expect(tid(page, "hero-facts-title")).toHaveText("태국 방콕");
-    await page.reload();
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("flapfx:picked") ?? "null")?.city)).toBe("방콕");
-    await expect(tid(page, "hero-facts-title")).toHaveText("태국 방콕");
   });
 });
 

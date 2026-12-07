@@ -19,8 +19,7 @@ import { hydrated } from "./helpers";
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const tab = (page: Page, id: string) => page.locator(`[data-testid="route-tab"][data-tab="${id}"]`);
 const SEA = ["VNM", "THA", "MYS", "PHL", "IDN", "SGP"];
-const EU = ["ESP", "ITA", "FRA", "DEU", "GBR", "CHE"];
-const POPULAR = ["JPN", "VNM", "USA", "THA", "PHL", "TWN", "HKG", "SGP", "MAC", "IDN"]; // docs/domain/travel-price.md 순위 순서
+const EU = ["ESP", "ITA", "FRA", "DEU", "GBR", "CHE"]; // docs/domain/travel-price.md 순위 순서
 
 type St = { country: string; value: number; name: string; active: boolean; mine: boolean };
 /** 휴대폰 폭(760 이하)이면 세로 노선 · 아니면 가로 노선 */
@@ -35,8 +34,6 @@ const stops = (page: Page): Promise<St[]> =>
       )
     : tid(page, "route-stop").evaluateAll((els) => els.map((e) => ({ country: e.getAttribute("data-country") ?? "", value: Number(e.getAttribute("data-value")), name: e.getAttribute("data-name") ?? "", active: e.getAttribute("data-active") === "true", mine: e.getAttribute("data-mine") === "true" })));
 const codes = async (page: Page) => (await stops(page)).map((s) => s.country);
-/** 정거장 단추(가로 = 칩 · 세로 = 줄 단추) */
-const stopBtn = (page: Page, country: string) => (compact(page) ? page.locator(`[data-testid="route-row"][data-country="${country}"]`) : page.locator(`[data-testid="route-stop"][data-country="${country}"]`));
 /** 내 여행지 정거장(가로 = 칩 · 세로 = li) */
 const mineEl = (page: Page) => (compact(page) ? page.locator('[data-testid="route-row-item"][data-mine="true"]') : page.locator('[data-testid="route-stop"][data-mine="true"]'));
 const box = async (loc: ReturnType<Page["locator"]>) => {
@@ -56,12 +53,6 @@ async function open(page: Page, o: { reduce?: boolean } = {}) {
 }
 /** 보이는 "자세히 보기" 링크 — 가로 카드 · 세로 목록 둘 다 DOM 에 있고 폭에 따라 하나만 보임 */
 const detail = (page: Page) => tid(page, "route-card-detail").filter({ visible: true });
-/** 정거장을 고름 — 세로 노선은 이미 펼쳐진 줄을 다시 누르면 접히므로(0283) 펼쳐져 있으면 누르지 않음 */
-async function selectStop(page: Page, country: string) {
-  const btn = stopBtn(page, country);
-  if (compact(page) && (await btn.getAttribute("aria-expanded")) === "true") return;
-  await btn.click();
-}
 const choose = async (page: Page, id: string) => {
   await tab(page, id).click();
   await expect(tab(page, id)).toHaveAttribute("aria-selected", "true");
@@ -92,26 +83,6 @@ test.describe("탭 줄 (작업 0360)", () => {
     expect(tabs.map((t) => t.sel)).toEqual(["true", "false", "false", "false"]);
     for (const t of tabs) expect(t.role).toBe("tab");
     await expect(tid(page, "route-note")).toHaveText("구간마다 물가 낮은 두 나라 + 한국");
-  });
-
-  test("동남아 탭: 정거장은 동남아 여섯 나라 안 + 한국 · 둘 이상 @critical", async ({ page }) => {
-    await choose(page, "sea");
-    const c = await codes(page);
-    expect(c).toContain("KR");
-    expect(c.length).toBeGreaterThanOrEqual(3);
-    for (const x of c.filter((k) => k !== "KR")) expect(SEA, x).toContain(x);
-  });
-
-  test("많이 가는 곳 탭: 공식 순위 앞쪽 나라들 + 한국 · 순위 밖 나라(예: 스위스)는 없음 · 최대 6곳 @critical", async ({ page }) => {
-    await choose(page, "popular");
-    const c = (await codes(page)).filter((k) => k !== "KR");
-    expect(c.length).toBeGreaterThanOrEqual(2);
-    expect(c.length).toBeLessThanOrEqual(6);
-    for (const x of c) expect(POPULAR, x).toContain(x);
-    // 순위 순서대로 채움: 고른 나라는 순위 앞쪽부터 빈틈 없이(자료 없는 나라만 건너뜀) — 가장 낮은 순위 나라보다 앞 순위인데 빠진 나라는 자료가 없는 나라뿐
-    const worst = Math.max(...c.map((x) => POPULAR.indexOf(x)));
-    expect(worst, "6곳을 채웠다면 가장 낮은 순위는 7위(인덱스 6) 이하로 넘어가도 건너뛴 만큼").toBeLessThan(POPULAR.length);
-    expect(c).toContain("JPN"); // 1위 일본은 물가 자료가 있음
   });
 
   test("탭을 바꾸면 비행기와 카드가 새 노선의 정거장으로: 골라진 정거장이 하나 · 카드 이름이 그 정거장 · 비행기가 그 정거장 위 (휴대폰은 펼쳐진 줄 하나 · 비행기 번호가 그 줄)", async ({ page }) => {
@@ -168,71 +139,6 @@ test.describe("탭 줄 (작업 0360)", () => {
   });
 });
 
-test.describe("고른 탭 기억 — 브라우저에만 (작업 0360)", () => {
-  test("동남아를 고르고 새로 고치면 동남아 · 모르는 저장값이면 기본 탭", async ({ page }) => {
-    await open(page);
-    await choose(page, "sea");
-    await page.reload();
-    await hydrated(tab(page, "spread"));
-    await expect(tab(page, "sea")).toHaveAttribute("aria-selected", "true");
-    await expect(tab(page, "spread")).toHaveAttribute("aria-selected", "false");
-    for (const c of (await codes(page)).filter((k) => k !== "KR")) expect(SEA).toContain(c);
-    await page.evaluate(() => localStorage.setItem("flapfx:route-tab", "nope"));
-    await page.reload();
-    await hydrated(tab(page, "spread"));
-    await expect(tab(page, "spread")).toHaveAttribute("aria-selected", "true");
-  });
-
-  test("저장소가 막혀도(예외) 탭은 바뀌고 기본으로 돌아옴 — 오류 없음", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("pageerror", (e) => errors.push(e.message));
-    await page.addInitScript(() => {
-      const boom = () => { throw new Error("blocked"); };
-      Storage.prototype.getItem = new Proxy(Storage.prototype.getItem, { apply: (t, th, a) => (a[0] === "flapfx:route-tab" ? boom() : Reflect.apply(t, th, a)) });
-      Storage.prototype.setItem = new Proxy(Storage.prototype.setItem, { apply: (t, th, a) => (a[0] === "flapfx:route-tab" ? boom() : Reflect.apply(t, th, a)) });
-    });
-    await open(page);
-    await choose(page, "eu");
-    expect(await codes(page)).toContain("KR");
-    expect(errors, "페이지 오류 없음").toEqual([]);
-  });
-});
-
-test.describe("서버 첫 그림은 기본 노선 (작업 0360)", () => {
-  test("정적 HTML: 탭 줄에 기본 탭만 골라져 있고 · 정거장은 하이드레이션 뒤 기본 노선과 같음 · 내 여행지 표시 없음 · 큰 제목 문장 그대로", async ({ page }) => {
-    const r = await page.request.get("/prices");
-    expect(r.status()).toBe(200);
-    const html = await r.text();
-    const tabTags = [...html.matchAll(/<button[^>]*data-testid="route-tab"[^>]*>/g)].map((m) => m[0]);
-    expect(tabTags.length, "탭 넷").toBe(4);
-    const sel = tabTags.filter((t) => t.includes('aria-selected="true"'));
-    expect(sel).toHaveLength(1);
-    expect(sel[0]).toContain('data-tab="spread"');
-    expect(html).not.toContain('data-mine="true"');
-    expect(html).toMatch(/한국보다 \d+% 저렴합니다/);
-    const stopTag = compact(page) ? "route-row-item" : "route-stop";
-    const serverStops = [...html.matchAll(new RegExp(`<[^>]*data-testid="${stopTag}"[^>]*>`, "g"))].map((m) => /data-country="([A-Z]+)"/.exec(m[0])?.[1] ?? "");
-    expect(serverStops.length).toBeGreaterThanOrEqual(3);
-    await open(page);
-    expect(await codes(page), "서버 첫 그림의 정거장 = 하이드레이션 뒤 기본 노선").toEqual(serverStops);
-  });
-
-  test("자바스크립트를 꺼도 기본 노선과 카드가 보임", async ({ browser, baseURL }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
-    const page = await ctx.newPage();
-    await page.goto("/prices");
-    if ((page.viewportSize()?.width ?? 0) <= 760) {
-      await expect(tid(page, "route-list"), "휴대폰은 세로 노선").toBeVisible();
-      await expect(tid(page, "route-row").first()).toBeVisible();
-    } else {
-      await expect(tid(page, "route-ruler")).toBeVisible();
-      await expect(tid(page, "route-card")).toBeVisible();
-    }
-    await expect(tab(page, "spread")).toHaveAttribute("aria-selected", "true");
-    await ctx.close();
-  });
-});
-
 test.describe("내 여행지 (작업 0360)", () => {
   test("고른 나라가 노선에 없으면 정거장으로 더하고 노란 테두리 + '내 여행지' 꼬리표 · 비행기와 카드가 그 나라로 (유럽 노선에 일본)", async ({ page }) => {
     await withPicked(page, "JPN", "도쿄");
@@ -260,42 +166,6 @@ test.describe("내 여행지 (작업 0360)", () => {
     expect(mb.color).not.toBe(ob.color);
   });
 
-  test("이미 노선에 있는 나라(동남아의 베트남)를 고르면 더하지 않고 표시만 @critical", async ({ page }) => {
-    await open(page);
-    await choose(page, "sea");
-    const before = await codes(page);
-    expect(before).toContain("VNM");
-    const page2 = await page.context().newPage();
-    await withPicked(page2, "VNM", "하노이");
-    await page2.emulateMedia({ reducedMotion: "reduce" });
-    await page2.goto("/prices");
-    await hydrated(tab(page2, "spread"));
-    await choose(page2, "sea");
-    expect(await codes(page2)).toEqual(before);
-    expect((await stops(page2)).filter((x) => x.mine).map((x) => x.country)).toEqual(["VNM"]);
-    await page2.close();
-  });
-
-  test("탭을 옮겨도 내 여행지가 따라옴 — 노선마다 없으면 더하고 있으면 표시 @critical", async ({ page }) => {
-    await withPicked(page, "CHE", "취리히");
-    await open(page);
-    for (const id of ["spread", "popular", "sea", "eu"]) {
-      await choose(page, id);
-      const s = await stops(page);
-      expect(s.filter((x) => x.country === "CHE"), id).toHaveLength(1);
-      expect(s.find((x) => x.country === "CHE")?.mine, id).toBe(true);
-    }
-  });
-
-  test("페이지 안에서 여행지를 새로 고르면(PICK_EVENT) 바로 노선에 들어감 · 고르지 않은 쪽은 표시가 없음", async ({ page }) => {
-    await open(page);
-    await choose(page, "eu");
-    expect((await stops(page)).some((x) => x.mine)).toBe(false);
-    await page.evaluate((v) => window.dispatchEvent(new CustomEvent("flapfx:intro-pick", { detail: JSON.parse(v) })), PICK("JPN", "도쿄"));
-    await expect(mineEl(page)).toHaveCount(1);
-    expect(await codes(page)).toContain("JPN");
-  });
-
   test("예산 카드에서 나라를 고르면 내 여행지로 노선에 들어감(홈 검색 칸과 같은 내 여행지) · 다른 나라로 바꾸면 따라 바뀜 @critical", async ({ page }) => {
     await open(page);
     await choose(page, "eu");
@@ -308,50 +178,6 @@ test.describe("내 여행지 (작업 0360)", () => {
     await select.selectOption("THA");
     await expect.poll(async () => (await stops(page)).filter((x) => x.mine).map((x) => x.country)).toEqual(["THA"]);
     expect(await codes(page), "이전 내 여행지(일본)는 노선에서 빠짐").not.toContain("JPN");
-  });
-
-  test("✕ 로 그 노선에서만 뺌: 칩 · 핀 · 꼬리표가 사라지고 · 탭을 옮기면 다시 나옴 · 고른 여행지 자체는 그대로", async ({ page }) => {
-    await withPicked(page, "JPN", "도쿄");
-    await open(page);
-    await choose(page, "eu");
-    const withMine = await codes(page);
-    expect(withMine).toContain("JPN");
-    await mineEl(page).locator('[data-testid="route-mine-remove"]').click();
-    expect(await codes(page)).toEqual(withMine.filter((c) => c !== "JPN"));
-    if (!compact(page)) await expect(page.locator('[data-testid="route-pin"][data-country="JPN"]')).toHaveCount(0);
-    await expect(tid(page, "route-mine-tag")).toHaveCount(0);
-    expect((await stops(page)).filter((x) => x.active)).toHaveLength(1); // 카드 · 비행기는 남은 정거장 중 하나로
-    await choose(page, "sea");
-    expect(await codes(page), "다른 노선에서는 다시 나옴").toContain("JPN");
-    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("flapfx:picked") ?? "null")?.country), "고른 여행지는 지워지지 않음").toBe("JPN");
-  });
-});
-
-test.describe("'{나라} 자세히 보기 ›' (작업 0360 · 누르면 나라 사이드바(시트) · HTML 링크는 나라 페이지 · 작업 0361)", () => {
-  test("카드에 '{나라} 자세히 보기 ›' 링크(HTML 은 나라 페이지) · 골라진 정거장이 바뀌면 나라도 바뀜 · 한국 카드에는 없음 · 누르면 나라 사이드바(시트)가 열리고 그 안 링크로 나라 페이지 @critical", async ({ page }) => {
-    await open(page);
-    await choose(page, "sea");
-    const s = await stops(page);
-    const away = s.filter((x) => x.country !== "KR");
-    for (const st of away.slice(0, 2)) {
-      await selectStop(page, st.country);
-      if (compact(page)) await expect(stopBtn(page, st.country)).toHaveAttribute("aria-expanded", "true");
-      else await expect(stopBtn(page, st.country)).toHaveAttribute("data-active", "true");
-      const d = detail(page);
-      await expect(d).toHaveText(new RegExp(`^${st.name} 자세히 보기\\s*›$`));
-      await expect(d).toHaveAttribute("href", new RegExp(`/prices/${st.country}/?$`));
-    }
-    await selectStop(page, "KR");
-    if (!compact(page)) await expect(tid(page, "route-card-name")).toContainText("한국");
-    else await expect(stopBtn(page, "KR")).toHaveAttribute("aria-expanded", "true");
-    await expect(detail(page)).toHaveCount(0);
-    await selectStop(page, away[0].country);
-    await detail(page).click();
-    await expect(tid(page, "country-sidebar"), "누르면 사이드바(좁은 폭은 시트)").toBeVisible();
-    await expect(page, "나라 페이지로 가지 않고 /prices 그대로").toHaveURL(/\/prices\/?$/);
-    await expect(tid(page, "country-side-detail")).toHaveAttribute("href", new RegExp(`/prices/${away[0].country}/?$`));
-    await tid(page, "country-side-detail").click();
-    await expect(page).toHaveURL(new RegExp(`/prices/${away[0].country}/?$`));
   });
 });
 

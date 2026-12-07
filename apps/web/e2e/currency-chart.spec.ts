@@ -162,26 +162,6 @@ test.describe("통화 상세 1년 흐름 — 풍성한 2D (작업 0219 · 시안
     for (const f of fr) for (const [k, v] of Object.entries(f.v)) expect(v, `${k} 가 다시 숨음`).toBeGreaterThanOrEqual(0.999);
   });
 
-  test("기간 버튼 1개월 · 3개월 · 1년 — 눌린 기간의 그래프(읽기용 글 · 평균 꼬리표 이름) · 끝 값 '오늘'은 같음 · 바뀐 그래프도 끝나면 최종 모양", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/currencies/USD");
-    const flow = tid(page, "year-flow");
-    const group = flow.getByRole("group", { name: "기간" });
-    const chart = chartOf(page);
-    await hydrated(group.getByRole("button").first()); // 작업 0308: 하이드레이션 전에 누르면 무시됨 — 이어받은 뒤에 누름
-    const today = await lastValue(chart);
-    for (const label of ["1개월", "3개월", "1년"]) {
-      await group.getByRole("button", { name: label }).click();
-      await expect(group.getByRole("button", { name: label })).toHaveAttribute("aria-pressed", "true");
-      await expect(page.getByRole("img", { name: new RegExp(`^${label} 흐름 — `) })).toBeVisible();
-      await expect(chart.locator('[data-testid="chart-ref-label"]')).toContainText(isPhone(page) ? "평균" : `${label} 평균`); // 휴대폰은 짧은 글 '평균 …'
-      await expect(chart).toHaveAttribute("data-state", "done");
-      expect(await lastValue(chart), `${label}: 마지막 값`).toBe(today);
-      expect((await endValue(chart).textContent())?.trim(), `${label}: 끝 숫자`).toBe(today);
-      await expect(chart.locator('[data-testid="chart-mark"]')).toHaveCount(2);
-    }
-  });
-
   test("움직임 줄이기 — 처음부터 최종 모양 (done · 모든 부분 1 · 숫자 최종 값) @wide", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/currencies/USD");
@@ -193,16 +173,5 @@ test.describe("통화 상세 1년 흐름 — 풍성한 2D (작업 0219 · 시안
     for (const f of fr) for (const [k, v] of Object.entries(f.v)) expect(v, `${k} 가 처음부터 1 이 아님`).toBeGreaterThanOrEqual(0.999);
     await expect(chart).toHaveAttribute("data-state", "done");
     expect((await endValue(chart).textContent())?.trim()).toBe((await endValue(chart).getAttribute("data-final"))?.trim());
-  });
-
-  test("자바스크립트를 꺼도 최종 모양이 보임 @wide", async ({ browser, baseURL }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
-    const page = await ctx.newPage();
-    await page.goto("/currencies/USD");
-    const chart = chartOf(page);
-    await expect(chart).toHaveCount(1);
-    expect(await reveal(chart.locator('[data-testid="chart-line"]'))).toBe(1);
-    expect((await endValue(chart).textContent())?.trim()).toBe((await endValue(chart).getAttribute("data-final"))?.trim());
-    await ctx.close();
   });
 });

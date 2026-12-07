@@ -12,7 +12,6 @@ test.beforeEach(async ({ page }) => {
 });
 
 const BLUE = "rgb(36, 56, 168)";
-const NAVY = "rgb(22, 36, 110)";
 const WHITE = "rgb(255, 255, 255)";
 const PAGES = ["/", "/flights", "/prices", "/currencies/USD", "/calc", "/about"];
 const MAX_TABS = 220;

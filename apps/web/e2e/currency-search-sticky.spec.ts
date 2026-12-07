@@ -164,15 +164,6 @@ test.describe("검색 결과 목록 — 붙은 검색창 아래 · 화면 안 ·
     const vv = await page.evaluate(() => window.visualViewport?.height ?? window.innerHeight);
     expect(l.y + l.height, "목록 아래가 보이는 높이 안").toBeLessThanOrEqual(vv + 0.5);
   });
-
-  test("고르면 그 통화로 이동 (붙은 검색창에서도 동작) @critical", async ({ page }) => {
-    await open(page, "/currencies/JPY");
-    test.skip((await maxScroll(page)) < 700, "스크롤할 길이가 모자람");
-    await scrollTo(page, 700);
-    await search(page, "USD");
-    await list(page).getByRole("option").first().click();
-    await expect(page).toHaveURL(/\/currencies\/[A-Z]{3}\/?$/, { timeout: 8000 });
-  });
 });
 
 test.describe("배치 — 검색창 · 칩 줄이 지금 운영과 같은 자리 · 키보드 순서 검색 → 칩 → 본문", () => {

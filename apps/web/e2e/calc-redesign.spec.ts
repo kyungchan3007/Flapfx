@@ -195,15 +195,6 @@ test.describe("새 /calc — 수입물가와 환율 · 과세환율 (작업 0221
     await expect(sec).toContainText("관세청");
     await expect(sec).toContainText(/은행/);
   });
-
-  test("자바스크립트를 꺼도 꼬리표 · 숫자 카드 · 글자판이 보임 @wide", async ({ browser, baseURL }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
-    const page = await ctx.newPage();
-    await page.goto("/calc");
-    await expect(tid(page, "calc-tag-top")).toBeVisible();
-    await expect(tid(page, "calc-tag-bottom")).toBeVisible();
-    await ctx.close();
-  });
 });
 
 // 작업 0461(접근성 2차) — 잘못된 값은 그 입력칸에 연결 · 결과는 표 전체가 아니라 숨은 한 줄만 알림

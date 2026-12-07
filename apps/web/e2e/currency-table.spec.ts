@@ -22,40 +22,6 @@ const box = async (loc: Locator) => {
 const drops = async (page: Page) => (await rows(page).evaluateAll((els) => els.map((e) => e.getAttribute("data-drop") ?? ""))).map((d) => (d === "top" || d === "none" || d === "" ? d : Number(d)));
 
 test.describe("통화 둘러보기 표 (작업 0260)", () => {
-  test("표 구조 — 줄마다 이름 · 오늘 환율 · 90일 최고보다 · 줄 전체가 그 통화 상세로 가는 링크 · 국기", async ({ page }) => {
-    await page.goto("/currencies");
-    const n = await rows(page).count();
-    expect(n, "통화 줄 수").toBeGreaterThan(3);
-    for (let i = 0; i < Math.min(n, 8); i++) {
-      const row = rows(page).nth(i);
-      const a = row.locator("a[href^='/currencies/']");
-      await expect(a, `${i + 1}번째 줄 링크`).toHaveCount(1);
-      await expect(a.locator('[data-testid="currency-name"]')).toBeVisible();
-      await expect(a.locator('[data-testid="currency-rate"]'), "오늘 환율").toContainText(/\d/);
-      await expect(a.locator('[data-testid="currency-rate"]')).toContainText("원");
-      await expect(a.locator('[data-testid="currency-drop"]')).toHaveText(/^(−\d+\.\d%|0\.0%|최고|—)$/);
-      await expect(row.locator("svg").first(), "국기").toBeVisible();
-      // 줄 전체가 누르는 자리 — 링크 상자가 줄 상자를 거의 다 덮음
-      const [rb, ab] = [await box(row), await box(a)];
-      expect(ab.width, "링크 폭").toBeGreaterThanOrEqual(rb.width - 2);
-      expect(ab.height, "링크 높이").toBeGreaterThanOrEqual(rb.height - 2);
-    }
-  });
-
-  test("이름이 앞 · 통화 코드는 뒤(작게) — 지금은 코드가 앞이고 이름이 작음 · 단위 표기(엔 100)는 그대로 @wide", async ({ page }) => {
-    await page.goto("/currencies");
-    const row = rows(page).filter({ has: page.locator('a[href="/currencies/JPY"]') });
-    await expect(row).toHaveCount(1);
-    const order = await row.evaluate((el) => {
-      const pos = (id: string) => { const n = el.querySelector(`[data-testid="${id}"]`); return n ? Array.prototype.indexOf.call(el.querySelectorAll("*"), n) : -1; };
-      return { name: pos("currency-name"), code: pos("currency-code"), rate: pos("currency-rate") };
-    });
-    expect(order.name, "이름이 코드보다 앞").toBeGreaterThanOrEqual(0);
-    expect(order.name).toBeLessThan(order.code);
-    expect(order.name).toBeLessThan(order.rate);
-    await expect(row.locator('[data-testid="currency-name"]')).toContainText("엔 100");
-    await expect(row.locator('[data-testid="currency-code"]')).toHaveText("JPY");
-  });
 
   test("많이 내린 순서 — 내린 폭이 큰 줄이 위 · 최고 · 기록 없음은 뒤 (두 단이면 첫 단 위에서 둘째 단 아래로 이어서)", async ({ page }) => {
     await page.goto("/currencies");

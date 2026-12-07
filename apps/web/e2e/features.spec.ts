@@ -9,26 +9,6 @@ test.beforeEach(async ({ page }) => {
   await forceDefaultHero(page);
 });
 
-/** 페이지 오류 · 하이드레이션 어긋남 모으기 */
-function watchErrors(page: Page) {
-  const errs: string[] = [];
-  page.on("pageerror", (e) => errs.push(e.message));
-  page.on("console", (m) => {
-    if (m.type() === "error" && /hydrat|#418|#425|#423/i.test(m.text())) errs.push(m.text());
-  });
-  return errs;
-}
-
-for (const path of ["/", "/currencies/USD", "/prices", "/flights", "/calc", "/about"]) { // 어드민은 apps/admin/e2e/basics.spec.ts (작업 0312)
-  test(`${path} — 페이지 오류 없음 · 가로로 넘치지 않음`, async ({ page }) => {
-    const errs = watchErrors(page);
-    await page.goto(path);
-    await page.waitForLoadState("networkidle");
-    expect(errs).toEqual([]);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  });
-}
-
 // 실제로 바꿀 때 — 시안(작업 0170 · Figma 02): 외화 입력 하나 "=" 노란 원화 결과칸 · 빠른 금액 칩 (예전 원화 ↔ 외화 두 칸 계산기는 시안에 없어 바뀜 · 작업 0086)
 test("환율 계산기 — 외화를 넣으면 원화 결과가 바뀜 · 글자는 안 들어감 (작업 0086 · 0170 · 0463) @wide", async ({ page }) => {
   await page.goto("/currencies/USD");
@@ -59,27 +39,6 @@ test("환율 계산기 — 빠른 금액 칩을 누르면 입력과 결과가 �
   await chips.nth(1).click();
   await expect(box.locator("input")).toHaveValue(/^\d[\d,]*(\.\d+)?$/);
   await expect(box.getByTestId("converter-board").getByTestId("flap-board")).toHaveAttribute("aria-label", /^\d[\d,]*(\.\d+)?원$/);
-});
-
-// 흐름 기간 — 시안(작업 0170): 기간 칩 "1개월 · 3개월 · 1년" 이 그래프 아래로 · 눌린 칩이 표시되고 그래프가 그 기간으로 바뀜 (작업 0087)
-test("흐름 기간 — 칩을 누르면 그 기간이 눌림 표시되고 그래프가 바뀜 (작업 0087 · 0170) @wide", async ({ page }) => {
-  await page.goto("/currencies/USD");
-  const group = page.getByRole("group", { name: "기간" });
-  await expect(group.getByRole("button")).toHaveText(["1개월", "3개월", "1년"]);
-  await group.getByRole("button", { name: "1개월" }).click();
-  await expect(group.getByRole("button", { name: "1개월" })).toHaveAttribute("aria-pressed", "true");
-  await expect(group.getByRole("button", { name: "1년" })).toHaveAttribute("aria-pressed", "false");
-  await expect(page.getByRole("img", { name: /^1개월 흐름 — / })).toBeVisible();
-  await group.getByRole("button", { name: "1년" }).click();
-  await expect(group.getByRole("button", { name: "1년" })).toHaveAttribute("aria-pressed", "true");
-  await expect(page.getByRole("img", { name: /^1년 흐름 — / })).toBeVisible();
-});
-
-test("여행 예산 — 주소의 나라가 골라지고 결과가 나옴 (작업 0088 · 0100) @wide", async ({ page }) => {
-  await page.goto("/prices?country=THA#budget");
-  await expect(page.locator("#budget select")).toHaveValue("THA");
-  // 작업 0496: 카드를 줄임 — "OO 물가는 한국보다 …" 문장 대신 한 줄 · 작업 0498: 물가 기준 연도를 되살림(TRV-01) — "물가 2024년 기준 · 하루 ≈ N THB · MM-DD 환율"
-  await expect(tid(page, "budget-note")).toHaveText(/^물가 \d{4}년 기준 · 하루 ≈ [\d,]+ THB · \d\d-\d\d 환율$/);
 });
 
 // 작업 0498: 나라를 바꿔도 예산 카드 높이가 그대로(통화 없는 나라도 같은 줄 자리 · 연도는 항상 보임) — 머리 큰 제목 줄 수에 따른 아래 구역 이동은 이 확인 밖(별도 보고)

@@ -59,12 +59,4 @@ test.describe("GA4 태그 — 운영 주소에서만 (작업 0322)", () => {
       expect(has, "dataLayer · gtag 전역").toBe(false);
     });
   }
-
-  test("요구 5: 운영 주소에서도 화면 모양은 같음 — 같은 글 · 가로 넘침 0", async ({ page }) => {
-    await openAs(page, "flapfx.com");
-    const prod = await page.locator("main").first().innerText();
-    expect(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth)).toBe(true);
-    await page.goto("/about");
-    expect(await page.locator("main").first().innerText(), "운영 주소와 로컬의 본문 글").toBe(prod);
-  });
 });

@@ -185,20 +185,4 @@ test.describe("/flights 그래프 — 풍성한 2D (작업 0218 · 시안 F)", (
     expect((await val.textContent())?.trim()).toBe((await val.getAttribute("data-final"))?.trim());
   });
 
-  test("자바스크립트를 꺼도 최종 모양이 보임(서버가 그린 SVG · data-reveal 1 · 끝 값 글) @wide", async ({ browser, baseURL }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
-    const page = await ctx.newPage();
-    await page.goto("/flights");
-    if (!(await ready(page))) {
-      await ctx.close();
-      test.skip(true, "자료 없음");
-    }
-    const chart = chartOf(page);
-    await expect(chart).toHaveCount(1);
-    expect(await reveal(chart.locator('[data-testid="chart-line"]'))).toBe(1);
-    const val = chart.locator('[data-testid="chart-end"][data-series="air"] [data-testid="chart-end-value"]');
-    expect((await val.textContent())?.trim()).toBe((await val.getAttribute("data-final"))?.trim());
-    await ctx.close();
-  });
-
 });

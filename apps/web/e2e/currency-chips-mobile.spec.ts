@@ -17,7 +17,6 @@ const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const KEY = "flapfx:recent-currencies";
 const seed = (page: Page, list: string[]) => page.addInitScript(([k, v]) => { try { window.localStorage.setItem(k as string, v as string); } catch {} }, [KEY, JSON.stringify(list)]);
 const stored = (page: Page) => page.evaluate((k) => JSON.parse(window.localStorage.getItem(k) ?? "[]") as string[], KEY);
-const WIDE_FONT = "* { font-family: Verdana, 'Arial Black', Georgia, sans-serif !important; letter-spacing: 0.04em !important; }";
 
 /** 목록에서 앞의 n개 통화(없으면 null) — 저장 순서로 씀 */
 async function pickCodes(page: Page, n: number): Promise<string[] | null> {
@@ -44,7 +43,6 @@ const row = async (page: Page) =>
     const ox = getComputedStyle(ul).overflowX;
     return { navL: n.left, navR: n.right, navH: n.height, scrollW: ul.scrollWidth, clientW: ul.clientWidth, ox, items, doc: document.documentElement.scrollWidth - document.documentElement.clientWidth };
   });
-const shownChips = async (page: Page) => (await row(page)).items.filter((i) => i.id === "chip");
 
 test.describe("휴대폰 칩 줄 — 가로 스크롤 없음 · 더보기 +N", () => {
   test.beforeEach(({ isMobile }) => test.skip(!isMobile, "휴대폰만"));
@@ -74,14 +72,6 @@ test.describe("휴대폰 칩 줄 — 가로 스크롤 없음 · 더보기 +N", (
     });
   }
 
-  test("칩이 모두 들어가면 더보기 없음 (숨은 칩이 없음)", async ({ page }) => {
-    const c = await pickCodes(page, 2);
-    test.skip(!c, "목록에 통화가 모자람");
-    await openWith(page, c!, 320);
-    expect(await shownChips(page)).toHaveLength(2);
-    await expect(tid(page, "chip-more")).toHaveCount(0);
-  });
-
   // 작업 0506: 270 에서는 두 칩이 다 들어간다고 정하지 않음 — 들어가는 만큼 · 넘침 없음 · 숨은 수만 더보기에
   test("폭 270 · 저장 2개 → 칩 줄 안에 듦 · 보이는 칩 + 숨은 수 = 2 · 숨은 칩이 없으면 더보기 없음", async ({ page }) => {
     const c = await pickCodes(page, 2);
@@ -95,17 +85,6 @@ test.describe("휴대폰 칩 줄 — 가로 스크롤 없음 · 더보기 +N", (
     for (const i of r.items) expect(i.r.right, `${i.id} 오른쪽`).toBeLessThanOrEqual(r.navR + 0.5);
     if (shown === 2) await expect(tid(page, "chip-more")).toHaveCount(0);
     else await expect(tid(page, "chip-more")).toContainText(`더보기 +${2 - shown}`);
-  });
-
-  test("저장의 뒤쪽 통화 상세를 열어도 지금 통화가 첫 칸", async ({ page }) => {
-    const c = await pickCodes(page, 5);
-    test.skip(!c, "목록에 통화가 모자람");
-    await openWith(page, c!, 270, { current: c![4] });
-    const chips = await shownChips(page);
-    expect(chips[0].code).toBe(c![4]);
-    expect(chips[0].cur).toBe("page");
-    // 칩 수는 재서 정함 — 숨은 칩 수 = 5 − 보이는 칩 수
-    await expect(tid(page, "chip-more")).toHaveText(`더보기 +${5 - chips.length}`);
   });
 
   test("270 ~ 639 모든 폭 — 넘침 없음 · 보이는 칩은 폭이 줄면 줄고 · 숨은 수 + 보이는 수 = 전체", async ({ page }) => {
@@ -174,21 +153,6 @@ test.describe("휴대폰 더보기 — 바텀 시트", () => {
     return c!;
   };
 
-  test("열림 — 대화창 · 제목 · 닫기 · 설명 · 남은 통화 카드 · 전체 목록 링크", async ({ page }) => {
-    const c = await open(page);
-    const sheet = tid(page, "chip-sheet");
-    await expect(sheet).toHaveAttribute("role", "dialog");
-    await expect(sheet).toHaveAccessibleName("통화 더 보기");
-    await expect(tid(page, "chip-sheet-title")).toHaveText("통화 더 보기");
-    await expect(tid(page, "chip-sheet-close")).toHaveAccessibleName("닫기");
-    await expect(tid(page, "chip-sheet-note")).toHaveText("최근 고른 통화 · 누르면 그 통화로 이동합니다");
-    const items = await tid(page, "chip-sheet-item").evaluateAll((els) => els.map((e) => e.getAttribute("data-code")));
-    expect(items, "남은 통화 = 칩 줄에 보이지 않는 통화(저장 순서)").toEqual(c.slice(2));
-    const all = tid(page, "chip-sheet-all");
-    await expect(all).toHaveText(/^통화 전체 목록 보기 ›$/);
-    await expect(all).toHaveAttribute("href", /\/currencies\/?$/);
-  });
-
   test("카드 2열 · 카드마다 국기 · 코드 · 이름 · 화면 아래에 붙음", async ({ page }) => {
     await open(page);
     const info = await tid(page, "chip-sheet-item").evaluateAll((els) =>
@@ -214,12 +178,6 @@ test.describe("휴대폰 더보기 — 바텀 시트", () => {
     expect(await page.evaluate(() => [document.body, document.documentElement].some((e) => getComputedStyle(e).overflow === "hidden")), "스크롤 잠금이 남음").toBe(false);
   });
 
-  test("전체 목록 링크 → /currencies @critical", async ({ page }) => {
-    await open(page);
-    await tid(page, "chip-sheet-all").click();
-    await expect(page).toHaveURL(/\/currencies\/?$/, { timeout: 8000 });
-  });
-
   for (const how of ["Esc", "바깥 누름", "닫기 버튼"] as const) {
     test(`${how} 으로 닫힘 · 초점이 더보기로`, async ({ page }) => {
       await open(page);
@@ -238,16 +196,6 @@ test.describe("휴대폰 더보기 — 바텀 시트", () => {
       await page.keyboard.press(i % 4 === 3 ? "Shift+Tab" : "Tab");
       expect(await page.evaluate(() => !!document.activeElement?.closest('[data-testid="chip-sheet"]')), `${i + 1}번째 키`).toBe(true);
     }
-  });
-
-  test("열린 동안 바탕 스크롤 잠금", async ({ page }) => {
-    await open(page);
-    // 잠금은 스타일이 아니라 굴림 · 터치 · 키를 막는 방식(use-scroll-lock) — 행동으로 확인
-    const y0 = await page.evaluate(() => window.scrollY);
-    await page.mouse.move(195, 100);
-    await page.mouse.wheel(0, 600);
-    await page.waitForTimeout(200);
-    expect(await page.evaluate(() => window.scrollY), "바탕이 스크롤됨").toBe(y0);
   });
 
   test("키보드로 열고 닫기 — 더보기에 초점 + Enter → 열림 · Esc → 닫힘 · 초점 복귀", async ({ page }) => {
@@ -284,32 +232,4 @@ test.describe("휴대폰 더보기 — 바텀 시트", () => {
     const o = await tid(page, "chip-sheet").evaluate((s) => { const b = s.getBoundingClientRect(); return [...s.querySelectorAll("*")].filter((e) => { const r = e.getBoundingClientRect(); return r.width > 0 && (r.left < b.left - 1 || r.right > b.right + 1); }).length; });
     expect(o).toBe(0);
   });
-});
-
-test.describe("넓은 화면 — 칩 줄 · 더보기 상자 지금 그대로", () => {
-  test.beforeEach(({ isMobile }) => test.skip(isMobile, "넓은 화면만"));
-  // 작업 0494: 넓은 화면도 칩 수 = min(5, 재서 들어가는 수) — 1024 이상은 5개 · 640 근처는 들어가는 만큼 · 넘침 없음 · 상자(시트 아님)
-  for (const [w, font] of [[640, false], [768, false], [1024, false], [640, true], [768, true]] as const) {
-    test(`넓은 화면 폭 ${w}${font ? " · 넓은 글꼴" : ""} — 칩 수 = min(5, 들어가는 만큼) · 넘침 없음 · 더보기 N = 숨은 수 · 상자 · 시트 없음`, async ({ page }) => {
-      const c = await pickCodes(page, 7);
-      test.skip(!c, "목록에 통화가 모자람");
-      await openWith(page, c!, w);
-      if (font) {
-        await page.addStyleTag({ content: WIDE_FONT });
-        await page.waitForTimeout(500);
-      }
-      const r = await row(page);
-      const shown = r.items.filter((i) => i.id === "chip").length;
-      expect(shown, "칩 1개 이상 · 5개 이하").toBeGreaterThanOrEqual(1);
-      expect(shown).toBeLessThanOrEqual(5);
-      if (w >= 1024 && !font) expect(shown, "1024 이상은 5개").toBe(5);
-      expect(r.scrollW, "칩 줄 가로 스크롤").toBeLessThanOrEqual(r.clientW + 1);
-      expect(r.doc, "화면 가로 넘침").toBeLessThanOrEqual(0);
-      for (const i of r.items) expect(i.r.right, `${i.id} ${i.code ?? ""} 오른쪽`).toBeLessThanOrEqual(r.navR + 0.5);
-      await expect(tid(page, "chip-more")).toHaveText(`더보기 +${7 - shown}`);
-      await tid(page, "chip-more").click();
-      await expect(tid(page, "chip-box")).toBeVisible();
-      await expect(tid(page, "chip-sheet")).toHaveCount(0);
-    });
-  }
 });

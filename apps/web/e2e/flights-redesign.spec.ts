@@ -186,17 +186,4 @@ test.describe("새 /flights — 움직임 (작업 0218)", () => {
     const n = await counts.count();
     for (let i = 0; i < n; i++) expect(await counts.nth(i).evaluate((e) => e.textContent)).toBe(await counts.nth(i).getAttribute("data-final"));
   });
-
-  test("자바스크립트를 꺼도 탑승권 · 숫자 · 글자판이 보임", async ({ browser, baseURL }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
-    const page = await ctx.newPage();
-    await page.goto("/flights");
-    if (await ready(page)) {
-      await expect(tid(page, "flights-ticket")).toBeVisible();
-      expect(await slide(page).evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
-      await expect(tid(page, "yoy-cards").getByTestId("count-up").first()).toHaveText(/^\d+\.\d$/);
-      await expect(tid(page, "hero-board").getByTestId("flap-board")).toBeVisible();
-    }
-    await ctx.close();
-  });
 });

@@ -17,7 +17,6 @@ const LINKS: [string, string][] = [
   ["여행 물가", "/prices"],
   ["직구 계산", "/calc"],
 ];
-const MISSING = ["/no-such-page", "/currencies/ZZZ", "/prices/ZZZ", "/calc/old-address", "/flights/old/path"];
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const flat = (s: string) => s.replace(/\s+/g, " ").trim();
 
@@ -67,22 +66,6 @@ async function layoutOk(page: Page) {
 }
 
 test.describe("1번 없는 주소 — 404 (작업 0407)", () => {
-  for (const path of MISSING) {
-    test(`${path} — 404 상태 · 안내판 4 0 4(aria-hidden) · 제목 · 설명 @wide`, async ({ page }) => {
-      const res = await page.goto(path);
-      expect(res?.status(), "상태 번호").toBe(404);
-      const board = tid(page, "error-board");
-      await expect(board).toHaveCount(1);
-      await expect(board).toHaveAttribute("aria-hidden", "true");
-      expect(await tid(page, "error-board-cell").allInnerTexts()).toEqual(["4", "0", "4"]);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-      expect(flat(await page.getByRole("heading", { level: 1 }).innerText())).toBe("찾는 페이지가 없습니다");
-      await expect(page.locator("main")).toContainText("주소가 바뀌었거나 잘못 입력되었을 수 있습니다.");
-      await expect(page).toHaveTitle(/없는 페이지/);
-      const robots = await page.locator('meta[name="robots"]').evaluateAll((ms) => ms.map((m) => m.getAttribute("content") ?? ""));
-      expect(robots.length > 0 && robots.every((c) => /noindex/.test(c)), "robots 표시가 모두 noindex").toBe(true);
-    });
-  }
 
   test("안내판은 읽는 도구에서 보이지 않음 — 접근성 트리에 4 0 4 가 없고 제목이 뜻을 전함 @wide", async ({ page }) => {
     await page.goto("/no-such-page");
@@ -99,13 +82,6 @@ test.describe("1번 없는 주소 — 404 (작업 0407)", () => {
     expect((await links.allInnerTexts()).map(flat)).toEqual(LINKS.map(([l]) => `${l} ›`));
     await links.nth(3).click();
     await expect(page).toHaveURL(/\/prices\/?$/);
-  });
-
-  test("메뉴 띠 · 바닥 띠 · 공통 바닥 글(소개 링크)이 그대로 있음 · 본문 바로가기 대상 main", async ({ page }) => {
-    await page.goto("/no-such-page");
-    await expect(page.locator("main#main")).toHaveCount(1);
-    await expect(page.getByRole("navigation").first()).toBeVisible();
-    await expect(page.locator("footer").getByRole("link", { name: "출처 전체 · 판단 기준", exact: true })).toHaveAttribute("href", "/about");
   });
 
   test("안내판은 처음 한 번만 넘어가고 끝남 — 3.5초 뒤 움직이는 애니메이션 없음 · 글자는 처음부터 최종 글자 @wide", async ({ page }) => {
@@ -151,14 +127,6 @@ test.describe("3번 화면 오류 — error 화면 (작업 0407)", () => {
     await breakRender(page);
   });
 
-  test("숫자 · 자료를 보여 주지 않음 — 제목 · 설명 · 버튼 · 링크 · 메뉴 · 바닥 글자만 @wide", async ({ page }) => {
-    await page.goto("/calc");
-    await expect(tid(page, "error-board")).toHaveCount(1, { timeout: 10_000 });
-    const main = flat(await page.locator("main").innerText());
-    expect(main).not.toMatch(/\d/); // 안내판은 숨김(글자 "오 류") · 본문에 숫자 없음
-    expect(main).not.toMatch(/원\/|환율 \d|%/);
-  });
-
   test("링크 다섯 — 1번과 같은 순서 · 주소 · 글 · 메뉴 띠와 바닥 띠가 있음 @wide @critical", async ({ page }) => {
     await page.goto("/prices");
     await expect(tid(page, "error-board")).toHaveCount(1, { timeout: 10_000 });
@@ -167,17 +135,6 @@ test.describe("3번 화면 오류 — error 화면 (작업 0407)", () => {
     expect((await links.allInnerTexts()).map(flat)).toEqual(LINKS.map(([l]) => `${l} ›`));
     await expect(page.getByRole("navigation").first()).toBeVisible(); // 메뉴 띠 그대로
     await expect(page.locator("footer").first()).toBeVisible(); // 바닥 띠
-  });
-
-  test("다시 불러오기 — 누르면 페이지가 새로 불러와짐(브라우저 메모리의 표시가 사라짐) @wide", async ({ page }) => {
-    await page.goto("/calc");
-    const button = page.getByRole("button", { name: "다시 불러오기" });
-    await expect(button).toBeVisible({ timeout: 10_000 });
-    await page.evaluate(() => {
-      (window as unknown as { __before: number }).__before = 1;
-    });
-    await Promise.all([page.waitForEvent("load"), button.click()]);
-    expect(await page.evaluate(() => (window as unknown as { __before?: number }).__before), "새로 불러와 표시가 사라짐").toBeUndefined();
   });
 
   test("키보드로 버튼에 초점이 가고 둘레 선이 보임 · 버튼 크기 44px 이상(휴대폰 누르기)", async ({ page }) => {

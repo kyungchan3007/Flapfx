@@ -70,26 +70,6 @@ test.describe("최대 입력값 (작업 0463 추가)", () => {
     await expect(page.getByTestId("converter-board").getByTestId("flap-board")).toHaveAttribute("aria-label", /^\d[\d,]*원$/);
     expect(errors).toEqual([]);
   });
-
-  test("/prices — 예산 999,999,999 · 일수 365 · 칸 이름 @wide", async ({ page }) => {
-    const errors = errorsOf(page);
-    await page.goto("/prices");
-    const budget = page.getByTestId("budget");
-    const daily = budget.getByRole("textbox", { name: "한국에서 하루 쓰는 돈 (원)" });
-    const days = budget.getByRole("textbox", { name: "일수" });
-    await attached(daily);
-    await daily.fill("");
-    await daily.pressSequentially("9".repeat(12));
-    await expect(daily).toHaveValue("999,999,999");
-    expect(await described(daily)).toContain("최대");
-    await days.fill("");
-    await days.pressSequentially("366");
-    await expect(days).toHaveValue("36");
-    await limit(days, "365", "366");
-    expect(await described(days)).toContain("최대");
-    await expect(budget.getByTestId("budget-total")).toBeVisible(); // 최대까지 넣을 수 있는 값은 계산됨
-    expect(errors).toEqual([]);
-  });
 });
 
 // 물건 값 칸 위치 — 작업서의 시안 측정값

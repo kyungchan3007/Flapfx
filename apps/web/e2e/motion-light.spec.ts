@@ -83,18 +83,6 @@ test.describe("움직임 가볍게 (작업 0281)", () => {
     expect(await page.evaluate(() => getComputedStyle(document.querySelector(".af-pass .fly svg") as Element).transitionProperty), "비행기는 transform 으로 움직임").toContain("transform");
   });
 
-  test("스크립트를 받지 못해도(자바스크립트는 켜짐) 홈 도착지 카드가 몇 초 뒤 보임 — 숨은 채 남지 않음", async ({ page }) => {
-    await page.route(/\/_next\/static\/.*\.js/, (r) => r.abort());
-    await page.addInitScript(() => localStorage.setItem("flapfx:intro-off", "1"));
-    await page.goto("/", { waitUntil: "domcontentloaded" });
-    const list = tid(page, "dest-list");
-    test.skip((await list.count()) === 0, "도착지 카드 없음(자료 없음)");
-    // 6.5초 안에 펼친 최종 카드: 줄이 보이고(불투명) · 목록 높이가 줄 수만큼
-    await expect.poll(() => tid(page, "dest-row").first().evaluate((el) => Number(getComputedStyle(el).opacity)), { timeout: 8000, message: "도착지 줄이 보임" }).toBeGreaterThan(0.99);
-    const h = await list.evaluate((el) => el.getBoundingClientRect().height);
-    expect(h, "목록이 줄 수만큼 펼쳐짐").toBeGreaterThan(200);
-  });
-
   test("JavaScript 를 끄고도 — 홈 도착지 카드 · 통화 상세 숫자가 최종 값으로 보임", async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();

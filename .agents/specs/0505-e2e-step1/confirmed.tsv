@@ -294,7 +294,7 @@ currency-chips-mobile.spec.ts:280	옮김	0507 배치(스토리북) · 반응형:
 currency-chips-mobile.spec.ts:289	지움	같은 확인: currency-chips-mobile.spec.ts:303 만 남김
 currency-chips-mobile.spec.ts:303	지움	0507 기준 밖 · 같은 확인 짝 중 남기는 쪽
 currency-chips.spec.ts:39	지움	0507 기준 밖 · 보임/개수 (1차 읽기)
-currency-chips.spec.ts:51	지움	0507 기준 밖 · 여정 (1차 읽기)
+currency-chips.spec.ts:51	옮김	0507 컴포넌트(시계 고정) · 움직임 줄이기 확인
 currency-chips.spec.ts:77	지움	0507 기준 밖 · 여정 (1차 읽기)
 currency-chips.spec.ts:131	지움	0507 기준 밖 · 여정 (1차 읽기)
 currency-chips.spec.ts:153	옮김	컴포넌트(시계 고정) (1차 읽기)
@@ -553,7 +553,7 @@ home-bars.spec.ts:152	옮김	컴포넌트(시계 고정) (1차 읽기)
 home-bars.spec.ts:187	옮김	컴포넌트(시계 고정) (1차 읽기)
 home-bars.spec.ts:207	옮김	컴포넌트(시계 고정) (1차 읽기)
 home-bars.spec.ts:223	지움	0507 기준 밖 · 보임/개수 (1차 읽기)
-home-carousel-reduced.spec.ts:30	지움	0507 기준 밖 · 동작 (1차 읽기)
+home-carousel-reduced.spec.ts:30	옮김	0507 컴포넌트(시계 고정) · 움직임 줄이기 확인
 home-carousel-reduced.spec.ts:36	옮김	0507 컴포넌트(시계 고정) · 섞임: 움직임 줄이기: 자동 꺼짐 · 단추 이름 · 8초 뒤 같은 장
 home-carousel-reduced.spec.ts:49	옮김	화면 비교(스토리북): 붙기 전후 hero 높이와 다음 요소 위치 같음
 home-carousel-reduced.spec.ts:72	옮김	컴포넌트(시계 고정): 움직임 켜짐: 자동 켜짐 · 단추 이름 · 노란 줄 1개 · 콘솔 0
@@ -583,7 +583,7 @@ home-fix-0217.spec.ts:129	옮김	컴포넌트(시계 고정): 위에서 차례�
 home-fix-0217.spec.ts:185	옮김	컴포넌트(시계 고정): 끝나면 카드 완전히 보임, 금액 최종 값, 동그라미 ±1px
 home-fix-0217.spec.ts:219	옮김	컴포넌트(시계 고정): 다시 올라갔다 와도 숨지 않고 카운트업 안 함
 home-fix-0217.spec.ts:242	옮김	컴포넌트(시계 고정): 움직임 줄이기: 처음부터 보임 · 최종 값 · 제자리
-home-fix-0217.spec.ts:267	지움	0507 기준 밖 · 보임/개수 (1차 읽기)
+home-fix-0217.spec.ts:267	옮김	0507 컴포넌트(시계 고정) · 움직임 줄이기 확인
 home-guide.spec.ts:33	지움	문구만: hero 한 줄 · 꼬리표 · 작은 줄 글이 정해진 문장과 같음
 home-guide.spec.ts:40	지움	0507 기준 밖 · 문구: 뺀 문구 네 개가 안 보이고 해당 요소도 없음
 home-guide.spec.ts:48	지움	문구만: 서버 HTML 에 새 문구가 있고 뺀 문구는 없음
@@ -618,7 +618,7 @@ home-pill.spec.ts:311	옮김	컴포넌트(시계 고정) (1차 읽기)
 home-pill.spec.ts:332	옮김	컴포넌트(시계 고정) (1차 읽기)
 home-pill.spec.ts:347	옮김	컴포넌트(시계 고정) (1차 읽기)
 home-pill.spec.ts:373	지움	같은 확인: home-pill.spec.ts:392 만 남김
-home-pill.spec.ts:392	지움	0507 기준 밖 · 같은 확인 짝 중 남기는 쪽
+home-pill.spec.ts:392	옮김	0507 컴포넌트(시계 고정) · 움직임 줄이기 확인
 home-pill.spec.ts:414	지움	0507 기준 밖 · 보임/개수 (1차 읽기)
 home-pill.spec.ts:427	지움	0507 기준 밖 · 동작 (1차 읽기)
 home-placeholder.spec.ts:25	옮김	0507 배치(스토리북) · 반응형: 320~1600 안내 글이 한 줄에 다 보이고 글자 12px 이상
@@ -776,7 +776,7 @@ prices-route-mobile.spec.ts:44	지움	0507 기준 밖 · 보임/개수 (1차 읽
 prices-route-mobile.spec.ts:55	여정	0507 핵심 여정 · 여정 (1차 읽기)
 prices-route-mobile.spec.ts:82	접근성	0507 키보드 · 이름 · 대비 · 접근성: 줄이 button · aria-expanded · aria-controls · Enter · 스페이스로 펼침 · 접힘
 prices-route-mobile.spec.ts:99	옮김	화면 비교(스토리북): 줄 높이 44px 이상 · 줄이 칸 폭 98% 이상
-prices-route-mobile.spec.ts:107	지움	0507 기준 밖 · 여정 (1차 읽기)
+prices-route-mobile.spec.ts:107	옮김	0507 컴포넌트(시계 고정) · 움직임 줄이기 확인
 prices-route-mobile.spec.ts:145	옮김	단위 (1차 읽기)
 prices-route-mobile.spec.ts:161	지움	0507 기준 밖 · 보임/개수 (1차 읽기)
 prices-route-mobile.spec.ts:176	옮김	0507 배치(스토리북) · 반응형 (1차 읽기)
@@ -892,3 +892,12 @@ currency-chips-mobile.spec.ts	폭 줄임	8폭 → 639 480 390 320
 flights-legend.spec.ts	폭 줄임	40px 간격 33폭 → 1600 1440 1200 1100 900 880 640 600 390 320
 flights-chips.spec.ts	폭 줄임	40px 간격 33폭 → 1600 1440 1200 1100 900 880 640 600 390 320
 home-sea.spec.ts	폭 줄임	40px 간격 33폭 → 320 390 600 640 880 900 1100 1200 1440 1600
+a11y-name-match.spec.ts:18(0507)	접근성	0507 키보드 · 이름 · 대비 · / — 보이는 글과 접근 이름이 어긋난 곳 0 (axe)
+a11y-name-match.spec.ts:100(0507)	접근성	0507 키보드 · 이름 · 대비 · /flights — 달 막대 버튼의 이름이 보이는 글로 시작함 · aria-label 없음
+calc-combined.spec.ts:137(0507)	반응형	0507 0506 최소 폭 270 넘침 · 합산 가장 긴 경우(IDR 2,000,000.55 물건 5개) — 카드가 화면 안 · 마지막 글까지 카드 안
+calc-combined.spec.ts:169(0507)	옮김	0507 0506 391 이전 동작 · 배치(스토리북) · 391px — 결과 카드는 바깥에서 자름(overflow hidden) · 가장 큰 금액에도 폭 그대로 · 
+currency-chips-mobile.spec.ts:86(0507)	반응형	0507 0506 최소 폭 270 넘침 · 폭 270 · 저장 2개 → 칩 줄 안에 듦 · 보이는 칩 + 숨은 수 = 2 · 숨은 칩이 없으면 더보기 
+features.spec.ts:87(0507)	옮김	0507 배치(스토리북) · 여행 예산 — 나라를 모두 바꿔 봐도 카드 높이가 그대로 · 모든 나라에 물가 기준 연도
+home-sea.spec.ts:330(0507)	반응형	0507 0506 최소 폭 270 넘침 · 270px 두 장 — 글 · 조작이 장 밖으로 나가지 않음
+min-12.spec.ts:71(0507)	옮김	0507 배치(스토리북) · / — 보이는 글자(SVG 포함) 12px 미만 0 · 문서 가로 넘침 0
+word-cheap.spec.ts:18(0507)	옮김	0507 배치(스토리북) · 문구가 길어진 홈 12달 제목 · 도착지 판정 줄에서 가로 넘침 없음 · 제목이 화면 안

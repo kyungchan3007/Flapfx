@@ -63,29 +63,6 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
     await page.goto("/prices/JPN");
   });
 
-  test("제목 위 경로 · 오른쪽 예산 카드는 그 나라로 미리 골라 둠 @wide", async ({ page }) => {
-    await expect(tid(page, "country-crumb")).toContainText("여행 물가");
-    await expect(tid(page, "country-crumb")).toContainText("일본");
-    await expect(tid(page, "country-crumb").getByRole("link", { name: "여행 물가" })).toHaveAttribute("href", "/prices");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/일본은 한국(보다 \d+% (저렴합|비쌉)니다|과 물가가 비슷합니다)/);
-    await expect(tid(page, "budget").getByLabel("나라")).toHaveValue("JPN");
-  });
-
-  test("한 줄 답 상자는 없음 — 화면 · HTML 어디에도 \"오늘 기준 한 줄 답\" 이 없음 (작업 0397) @wide", async ({ page }) => {
-    await expect(tid(page, "country-oneline")).toHaveCount(0);
-    await expect(page.getByText("오늘 기준 한 줄 답")).toHaveCount(0);
-    await expect(tid(page, "country-facts")).toBeVisible(); // 요약 칸(0396)이 머리 구역 왼쪽 맨 아래 상자
-  });
-
-  test("다음으로 볼 것 — 카드 정확히 세 장 · 환전은 통화 상세로 · 예산은 예산 카드로 @wide", async ({ page }) => {
-    const cards = tid(page, "next-card");
-    await expect(cards).toHaveCount(3);
-    await expect(cards.nth(0).getByRole("link")).toHaveAttribute("href", "/currencies/JPY");
-    await expect(cards.nth(1)).toContainText("항공권");
-    await expect(cards.nth(2).getByRole("link")).toHaveAttribute("href", /#budget$/);
-    await expect(cards.nth(2)).toContainText("예산");
-  });
-
   test("견줘 볼 나라 — 네 곳 · 다른 나라 페이지로 이어짐 · 자기 나라 아님 · 다시 계산한 % @wide", async ({ page }) => {
     const links = tid(page, "compare-link");
     await expect(links).toHaveCount(4);
@@ -102,14 +79,6 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
     await first.click();
     await expect(page).toHaveURL(new RegExp(`${href}/?$`));
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국(보다 \d+% (저렴합|비쌉)니다|과 물가가 비슷합니다)/);
-  });
-
-  test("자주 묻는 질문 — 처음 두 개만 펼침 @wide", async ({ page }) => {
-    const items = tid(page, "faq-item");
-    expect(await items.count()).toBeGreaterThanOrEqual(2);
-    await expect(page.locator('[data-testid="faq-item"][open]')).toHaveCount(2);
-    await expect(items.nth(0)).toHaveAttribute("open", "");
-    await expect(items.nth(1)).toHaveAttribute("open", "");
   });
 
   test("가로 넘침 없음", async ({ page }) => {

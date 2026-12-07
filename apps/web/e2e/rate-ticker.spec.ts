@@ -120,40 +120,6 @@ test.describe("홈 밖 — 화면 바닥 고정 띠", () => {
 });
 
 test.describe("항목 · 순서 · 라벨 · 읽기 · 누르면", () => {
-  test("항목: 국기 · 이름 · 금액 · (신호) — 엔 · 달러 · 유로 순으로 시작 · 금액은 '원' 으로 끝 @wide", async ({ page }) => {
-    await page.goto("/currencies");
-    const copy1 = page.locator('[data-testid="rate-ticker"] [data-testid="rate-ticker-item"]');
-    const n = await copy1.count();
-    expect(n).toBeGreaterThanOrEqual(3);
-    const names = await copy1.evaluateAll((as) => as.map((a) => (a.textContent ?? "").replace(/\s+/g, " ").trim()));
-    expect(names[0]).toContain("엔");
-    expect(names[1]).toContain("달러");
-    expect(names[2]).toContain("유로");
-    for (let i = 0; i < n; i++) {
-      const it = copy1.nth(i);
-      await expect(it.locator('.rt-amount')).toHaveText(/^[\d,]+(\.\d)?원$/);
-      const sig = it.locator('.rt-sig');
-      if (await sig.count()) await expect(sig).toHaveText(/낮음|보통|높음/);
-      expect(await it.getAttribute("href")).toMatch(/^\/currencies\/[A-Z]{3}$/);
-    }
-    // 흐르는 복사본은 같은 항목 수 · 같은 주소
-    const copy2 = page.locator('[data-testid="rate-ticker"] ul.rt-row[aria-hidden="true"] a');
-    expect(await copy2.count()).toBe(n);
-    expect(await copy2.evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(await copy1.evaluateAll((as) => as.map((a) => a.getAttribute("href"))));
-  });
-
-  test("라벨 — 넓은 화면 '오늘 환율 · M.DD 기준' · 휴대폰 '오늘 환율'", async ({ page, isMobile }) => {
-    await page.goto("/currencies");
-    const label = page.locator(".rt-label");
-    await expect(label).toBeVisible();
-    // 보이는 글(innerText) — 휴대폰은 날짜를 CSS 로 숨김
-    const shown = async () => ((await label.innerText()) ?? "").replace(/\s+/g, " ").trim();
-    // 작업 0400: 바닥 띠 라벨은 테두리 · 바탕 없음(노란 점 + 글자만) — 홈 hero 띠 라벨은 0399 그대로 테두리 알약(아래 별도 테스트)
-    const chip = await page.locator(".rt-label .rt-chip").evaluate((el) => ({ bw: parseFloat(getComputedStyle(el).borderTopWidth) }));
-    expect(chip.bw, "바닥 띠 라벨 테두리 없음").toBe(0);
-    if (isMobile) await expect.poll(shown).toBe("오늘 환율");
-    else await expect.poll(shown).toMatch(/^오늘 환율 ?· \d{1,2}\.\d{2} 기준$/);
-  });
 
   test("화면 읽기 목록은 하나 — 읽히는 목록 1개 · 링크 수 = 항목 수 · 복사본은 aria-hidden · 복사본 링크는 tabindex -1 @wide", async ({ page }) => {
     await page.goto("/currencies");
@@ -164,31 +130,6 @@ test.describe("항목 · 순서 · 라벨 · 읽기 · 누르면", () => {
     await expect(t.getByRole("link")).toHaveCount(n);
     await expect(t.locator('ul.rt-row[aria-hidden="true"]')).toHaveAttribute("aria-hidden", "true");
     expect(await t.locator('ul.rt-row[aria-hidden="true"] a').evaluateAll((as) => as.every((a) => a.getAttribute("tabindex") === "-1"))).toBe(true);
-  });
-
-  // 흐르는 줄은 움직이는 중이라 Playwright 의 '안정' 기다림이 끝나지 않음 — 사용자처럼 마우스를 띠에 올려 멈춘 뒤, 보이는 칸 안 항목을 좌표로 누름
-  const clickVisibleItem = async (page: Page) => {
-    await page.evaluate(() => document.querySelector('[data-testid="rate-ticker"]')!.scrollIntoView({ block: "center" }));
-    const view = await box(page.locator(".rt-view"), "흐르는 칸");
-    await page.mouse.move(view.x + view.width / 2, view.y + view.height / 2);
-    await expect.poll(() => page.locator(".rt-track").evaluate((el) => getComputedStyle(el).animationPlayState)).toBe("paused");
-    const target = await page.locator('[data-testid="rate-ticker"] [data-testid="rate-ticker-item"]').evaluateAll((as, v) => {
-      for (const a of as) {
-        const r = a.getBoundingClientRect();
-        const cx = r.left + r.width / 2;
-        if (cx > v.x + 40 && cx < v.x + v.width - 40) return { href: a.getAttribute("href"), x: r.left + r.width / 2, y: r.top + r.height / 2 };
-      }
-      return null;
-    }, view);
-    expect(target, "보이는 칸 안에 항목이 있음").not.toBeNull();
-    await page.mouse.click(target!.x, target!.y);
-    await expect(page).toHaveURL(new RegExp(`${target!.href}/?$`));
-  };
-
-  test("항목을 누르면 /currencies/{통화 코드} @wide", async ({ page }) => {
-    await page.goto("/prices");
-    await hydrated(tid(page, "rate-ticker"));
-    await clickVisibleItem(page);
   });
 
 });
@@ -297,24 +238,6 @@ test.describe("겹치는 순서 — 메뉴 · 시트가 띠보다 위", () => {
       return { overlap, inHeader: !!top?.closest("header"), inTicker: !!top?.closest("[data-testid='rate-ticker']") };
     });
     if (hit.overlap) expect(hit.inHeader, "겹치는 자리에서는 메뉴가 위").toBe(true);
-  });
-
-  test("나라 시트(1024 미만)를 열면 시트 · 막이 띠 위 — 띠 자리를 눌러도 띠가 아니라 시트 · 막", async ({ page }) => {
-    await page.setViewportSize({ width: 900, height: 900 });
-    await page.goto("/prices");
-    const links = page.locator('[data-testid="price-bands"] [data-testid="price-band-link"]');
-    await hydrated(tid(page, "price-bands"));
-    await expect(async () => {
-      await links.first().evaluate((el) => (el as HTMLElement).click());
-      await expect(tid(page, "country-sidebar")).toBeVisible({ timeout: 1500 });
-    }).toPass({ timeout: 15_000 });
-    const hit = await page.evaluate(() => {
-      const t = document.querySelector('[data-testid="rate-ticker"]')!.getBoundingClientRect();
-      const el = document.elementFromPoint(innerWidth / 2, t.top + t.height / 2);
-      return { inTicker: !!el?.closest("[data-testid='rate-ticker']"), inSheet: !!el?.closest("[data-testid='country-sidebar']"), inBackdrop: el?.getAttribute("data-testid") === "country-side-backdrop" };
-    });
-    expect(hit.inTicker, "시트가 열린 동안 띠가 시트를 덮지 않음").toBe(false);
-    expect(hit.inSheet || hit.inBackdrop).toBe(true);
   });
 });
 

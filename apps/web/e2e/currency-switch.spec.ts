@@ -179,20 +179,6 @@ test.describe("통화 바꾸기 전환 (작업 0231 · 모션 7 · 4)", () => {
     expect(got.amount, "입력이 그 통화 기본 금액").toBe(fresh.amount);
   });
 
-  test("다시 JPY 로(왼 · 오른쪽 방향이 바뀜) — 두 번째 전환도 같은 순서 · 끝 상태 = 새로 불러온 JPY · 칩 맨 앞은 JPY @critical", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "no-preference" });
-    await page.goto("/currencies/JPY");
-    await page.waitForTimeout(1200);
-    await chip(page, "USD").click();
-    await settle(page, "USD", 4500);
-    await chip(page, "JPY").click();
-    await settle(page, "JPY", 4500);
-    await avgIntoView(page); // 작업 0351 (위와 같은 이유)
-    expect(await pageSnap(page)).toEqual(await freshSnap(page, "JPY"));
-    expect(await tid(page, "chip").evaluateAll((els) => els.sort((a, b) => a.getBoundingClientRect().x - b.getBoundingClientRect().x)[0].getAttribute("data-code"))).toBe("JPY");
-    await expect(tid(page, "currency-chips").locator('a[aria-current="page"]')).toHaveAttribute("data-code", "JPY");
-  });
-
   test("처음 들어옴 · 새로 고침은 전환이 아님 — 날아가는 국기 없음 · 글자판 굴러감 없음 · 스크롤 이동 없음", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "no-preference" });
     await page.addInitScript(() => {

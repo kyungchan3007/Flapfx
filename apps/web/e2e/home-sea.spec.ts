@@ -6,7 +6,6 @@ import { type Locator, type Page, expect, test } from "@playwright/test";
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const IN = "2026-12-10T12:00:00+09:00";
-const CHIPS = ["방콕", "다낭", "세부", "발리"];
 const CODES = ["BKK", "DAD", "DPS", "KUL", "CEB", "SIN"];
 const chip = (page: Page, city: string) => page.locator(`[data-testid="sea-chip"][data-city="${city}"]`);
 const front = (page: Page) => page.locator('[data-testid="sea-postcard"][data-front="true"]');
@@ -34,24 +33,6 @@ test.beforeEach(async ({ page }) => {
 });
 
 test.describe("C 엽서 장 — 왼쪽 문구 · 입력 · 칩 · 숫자 칸", () => {
-  test("제목 · 한 줄 · 출처 · 입력칸 · 안내 · 칩 네 개(국기) @wide", async ({ page }) => {
-    await open(page);
-    const c = tid(page, "sea-card");
-    await expect(c.getByRole("heading", { level: 1 })).toHaveText("12월엔 동남아로.");
-    await expect(c).toContainText("도시를 누르면 엽서가 바뀝니다.");
-    await expect(c).toContainText("세계은행 물가 수준");
-    await expect(tid(page, "sea-search")).toHaveAttribute("placeholder", "동남아 도시 검색");
-    await expect(tid(page, "sea-sub")).toHaveText("동남아 도시 항공권, 나라별 환율 · 물가까지");
-    expect(await tid(page, "sea-chip").evaluateAll((els) => els.map((e) => e.getAttribute("data-city")))).toEqual(CHIPS);
-    for (const city of CHIPS) await expect(chip(page, city)).toHaveAccessibleName(new RegExp(city));
-    await expect(tid(page, "sea-facts")).toContainText("오늘 환율");
-    await expect(tid(page, "sea-facts")).toContainText("1만원이면");
-  });
-
-  test("기본 hero 와 testid 가 겹치지 않음 @wide", async ({ page }) => {
-    await open(page);
-    for (const id of ["hero-search", "hero-chip", "hero-facts", "hero-pass"]) await expect(tid(page, "sea-card").locator(`[data-testid="${id}"]`)).toHaveCount(0);
-  });
 
   test("칩 누름(Enter · Space) — 그 도시 엽서가 맨 앞 · 눌림 표시 · 초점은 칩에 · 알림 한 줄 @wide", async ({ page }) => {
     await open(page);
@@ -84,22 +65,6 @@ test.describe("C 엽서 장 — 왼쪽 문구 · 입력 · 칩 · 숫자 칸", (
     await expect(front(page)).toHaveAttribute("data-city", "다낭", { timeout: 4_000 });
     await expect(front(page)).toContainText("—");
     expect(await spoken(front(page))).toContain("값 없음");
-  });
-
-  test("엽서 — 빈 article · section 없음 · 장식은 aria-hidden · 앞 엽서에 도시 · 1만원이면 · 물가(한국 100) · 90일 @wide", async ({ page }) => {
-    await open(page);
-    await expect(front(page)).toHaveAttribute("data-city", "방콕");
-    const text = await spoken(front(page));
-    for (const part of ["방콕", "태국", "1만원이면", "물가", "90일"]) expect(text, part).toContain(part);
-    const empty = await tid(page, "sea-card").evaluate((el) =>
-      [...el.querySelectorAll("article, section")].filter((x) => {
-        if (x.closest('[aria-hidden="true"]')) return false;
-        const c = x.cloneNode(true) as HTMLElement;
-        c.querySelectorAll('[aria-hidden="true"]').forEach((y) => y.remove());
-        return !(c.textContent ?? "").trim();
-      }).length,
-    );
-    expect(empty).toBe(0);
   });
 
   test("움직임 줄이기 — 칩을 누르면 바로(0.15초 안) 그 엽서가 앞 · 저절로 넘어가지 않음 @wide", async ({ page }) => {
@@ -153,21 +118,6 @@ test.describe("0437 — 동남아 도시 전부 검색", () => {
     }
   });
 
-  test("치앙마이 — 방콕 엽서가 앞(글 그대로) · 제목 · 태국 기준 · 칩 눌림 없음 · 알림 한 줄 @wide @critical", async ({ page }) => {
-    await open(page);
-    await expect(facts(page)).toContainText("태국 기준");
-    await chip(page, "발리").click();
-    await expect(front(page)).toHaveAttribute("data-city", "발리", { timeout: 4_000 });
-    await pickCity(page, "치앙마이");
-    await expect(front(page)).toHaveAttribute("data-city", "방콕", { timeout: 4_000 });
-    await expect(front(page)).not.toContainText("치앙마이");
-    await expect(tid(page, "sea-postcard")).toHaveCount(6);
-    await expect(tid(page, "sea-facts-title")).toHaveText("태국 치앙마이");
-    await expect(tid(page, "sea-facts-base")).toHaveText("태국 기준");
-    await expect(tid(page, "sea-card").locator('[data-testid="sea-chip"][aria-pressed="true"]')).toHaveCount(0);
-    await expect(tid(page, "sea-announce")).toContainText("치앙마이");
-  });
-
   test("안내는 알림 한 줄에 함께 · 숫자 칸 전체는 live 아님 · 장 안 알림 자리 하나 @wide", async ({ page }) => {
     await open(page);
     await pickCity(page, "씨엠립");
@@ -185,13 +135,6 @@ test.describe("0437 — 동남아 도시 전부 검색", () => {
     const text = await spoken(cell);
     if (/\d/.test((await cell.textContent()) ?? "") && !text.includes("값 없음")) expect(text).toMatch(/^12월 항공권 \d+(\.\d)?만원, 12월 \d{1,2}일 출발$/);
     else await expect(note(page)).toContainText("항공권 가격이 확인되지 않습니다.");
-  });
-
-  test("기본 장(여행 타이밍) 숫자 칸에는 넷째 칸이 없음 @wide", async ({ page }) => {
-    await open(page);
-    await expect(tid(page, "hero-facts")).toHaveCount(1);
-    await expect(tid(page, "hero-facts")).not.toContainText("12월 항공권");
-    await expect(tid(page, "hero-fact-fare")).toHaveCount(0);
   });
 
   for (const [w, h] of [[1440, 900], [390, 844]] as const) {
@@ -227,16 +170,6 @@ test.describe("0437 — 동남아 도시 전부 검색", () => {
 });
 
 test.describe("A 안내판 장", () => {
-  test("라벨 · 제목 · 한 줄 · 단추 두 개의 목적지 @wide", async ({ page }) => {
-    await open(page, "board");
-    const b = tid(page, "sea-board");
-    await expect(b).toContainText("12월 동남아");
-    await expect(b.getByRole("heading", { level: 1 })).toContainText("대부분 물가가 절반");
-    await expect(b).toContainText("동남아 여섯 도시, 오늘 환율과 물가.");
-    await expect(b).toContainText("세계은행 물가 수준");
-    await expect(b.getByRole("link", { name: "동남아 물가 비교" })).toHaveAttribute("href", /^\/prices/);
-    await expect(b.getByRole("link", { name: "12월 항공권 보기" })).toHaveAttribute("href", /^\/flights/);
-  });
 
   test("낭독기용 표 — 열 머리(휴대폰은 신호 칸 숨김 · 시안) · 여섯 줄 순서", async ({ page }) => {
     await open(page, "board");

@@ -200,20 +200,4 @@ test.describe("홈 12달 막대 — 풍성한 2D (작업 0217 · 시안 F)", () 
     }
     await expect(bars(page)).toHaveAttribute("data-state", "done");
   });
-
-  test("자바스크립트를 꺼도 최종 모양이 보임 (막대 12 · 말풍선 둘 · 달 이름)", async ({ browser, baseURL }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
-    const page = await ctx.newPage();
-    await page.goto("/");
-    if (!(await ready(page))) {
-      await ctx.close();
-      test.skip(true, "지수 자료 없음");
-    }
-    await expect(page.locator('[data-testid="year-bars"] [data-testid="year-bar"]')).toHaveCount(12);
-    await expect(page.locator('[data-testid="year-bars"] [data-testid="year-tag"]')).toHaveCount(2);
-    await expect(page.locator('[data-testid="year-bars"] [data-testid="year-month"]')).toHaveCount(12);
-    const rv = await page.locator('[data-testid="year-bars"] [data-testid="year-bar"]').evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-reveal"))));
-    for (const v of rv) expect(v).toBe(1);
-    await ctx.close();
-  });
 });

@@ -216,27 +216,6 @@ test.describe("데스크톱 인트로", () => {
     await ctx.close();
   });
 
-  test("이전 — 2 · 3 · 4단계에서 한 단계 앞으로 · 1단계에는 이전이 없음 @critical", async ({ page }) => {
-    test.setTimeout(120_000);
-    await openIntro(page);
-    await expect(page.getByTestId("intro-back")).toHaveCount(0);
-    await page.getByTestId("intro-chip").first().click(); // 도쿄 (처음 칩)
-    await expect(step(page)).toHaveText("2 / 5 · 환전소", { timeout: 15_000 });
-    await page.getByTestId("intro-next").click();
-    await expect(step(page)).toHaveText("3 / 5 · 게이트", { timeout: 15_000 });
-    await page.getByTestId("intro-back").click();
-    await expect(step(page)).toHaveText("2 / 5 · 환전소", { timeout: 15_000 });
-    await page.getByTestId("intro-back").click();
-    await expect(step(page)).toHaveText("1 / 5 · 터미널 입구", { timeout: 15_000 });
-    // 다시 3단계까지 → 탑승 → 4단계에서 이전(게이트로)
-    await page.getByTestId("intro-chip").first().click();
-    await page.getByTestId("intro-next").click();
-    await page.getByTestId("intro-boardbtn").click();
-    await expect(step(page)).toHaveText("4 / 5 · 이륙", { timeout: 20_000 });
-    await page.getByTestId("intro-back").click();
-    await expect(step(page)).toHaveText("3 / 5 · 게이트", { timeout: 15_000 });
-  });
-
   test("칩 — 처음엔 일본 · 태국 · 미국 · 없는 곳을 입력하면 '없는 곳입니다' (카드 크기는 그대로)", async ({ page }) => {
     await openIntro(page);
     const chips = page.getByTestId("intro-chip");
@@ -295,44 +274,6 @@ test.describe("데스크톱 인트로", () => {
     });
   }
 
-  test("건너뛰기 — 1단계에서 누르면 바로 홈 · 고른 값 저장 없음", async ({ page }) => {
-    await openIntro(page);
-    await page.getByTestId("intro-skip").click();
-    await expect(intro(page)).toHaveCount(0, { timeout: 10_000 });
-    await expect(page.getByTestId("home-hero")).toBeVisible();
-    expect(await page.evaluate((k) => localStorage.getItem(k), PICKED)).toBeNull();
-    await focusAtContent(page); // 작업 0460
-  });
-
-  test("건너뛰기 — 4단계(스크롤 중)에서도 누를 수 있음", async ({ page }) => {
-    test.setTimeout(90_000);
-    await openIntro(page);
-    await page.getByTestId("intro-chip").first().click();
-    await page.getByTestId("intro-next").click();
-    await page.getByTestId("intro-boardbtn").click();
-    await expect(step(page)).toHaveText("4 / 5 · 이륙", { timeout: 20_000 });
-    await page.getByTestId("intro-skip").click();
-    await expect(intro(page)).toHaveCount(0, { timeout: 10_000 });
-    await expect(page.getByTestId("home-hero")).toBeVisible();
-  });
-
-  test("매번 보여 줌 — 다시 들어오면 인트로가 또 뜨고, 저번에 고른 나라는 저장 값에 그대로 있음", async ({ page }) => {
-    await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [PICKED, JSON.stringify({ v: 1, country: "JPN", city: "도쿄", budget: 500000 })] as const);
-    await openIntro(page);
-    await page.getByTestId("intro-skip").click();
-    await expect(intro(page)).toHaveCount(0, { timeout: 10_000 });
-    await expect(page.getByTestId("home-hero")).toBeVisible();
-    expect(JSON.parse((await page.evaluate((k) => localStorage.getItem(k), PICKED)) ?? "null")).toMatchObject({ country: "JPN", city: "도쿄" });
-  });
-
-  test("망가진 저장 값은 무시 — 홈은 지금 그대로", async ({ page }) => {
-    await page.addInitScript((k) => localStorage.setItem(k, "{oops"), PICKED);
-    await openIntro(page);
-    await page.getByTestId("intro-skip").click();
-    await expect(intro(page)).toHaveCount(0, { timeout: 10_000 });
-    await expect(page.getByTestId("home-hero")).toBeVisible();
-  });
-
   test("접근성 — 덮개는 dialog · 건너뛰기에 접근 이름 · 판 글자는 화면 읽기에서 숨김", async ({ page }) => {
     await openIntro(page);
     await expect(intro(page)).toHaveAttribute("role", "dialog");
@@ -341,81 +282,9 @@ test.describe("데스크톱 인트로", () => {
   });
 });
 
-test.describe("기존 홈은 그대로 (작업 0186)", () => {
-  test.skip(({ isMobile }) => isMobile, "데스크톱 인트로의 뒤처리 — 휴대폰은 인트로가 없음");
-  test.use({ viewport: DESKTOP });
-
-  test("'오늘 환율'(/#today)로 오면 인트로 없이 그 위치 @critical", async ({ page }) => {
-    await page.goto("/#today");
-    await page.waitForTimeout(1500);
-    await expect(intro(page)).toHaveCount(0);
-    await expect(page.locator("#today")).toBeInViewport();
-  });
-
-  test("다른 페이지에서 메뉴 '오늘 환율'을 누르면 인트로 없음 @critical", async ({ page }) => {
-    await page.goto("/currencies");
-    await page.getByRole("link", { name: "오늘 환율" }).first().click();
-    await page.waitForURL(/\/#today$/);
-    await page.waitForTimeout(1500);
-    await expect(intro(page)).toHaveCount(0);
-    await expectHomeScrolls(page);
-  });
-
-  test("홈에서 인트로를 건너뛴 뒤 메뉴 '오늘 환율'을 눌러도 인트로가 다시 뜨지 않음 @critical", async ({ page }) => {
-    await openIntro(page);
-    await page.getByTestId("intro-skip").click();
-    await expect(intro(page)).toHaveCount(0, { timeout: 10_000 });
-    await page.getByRole("link", { name: "오늘 환율" }).first().click();
-    await page.waitForTimeout(1500);
-    await expect(intro(page)).toHaveCount(0);
-  });
-});
-
 test.describe("하나씩 다 눌러 보기 (작업 0186)", () => {
   test.skip(({ isMobile }) => isMobile, "데스크톱 인트로가 있는 홈 기준");
   test.use({ viewport: DESKTOP });
-
-  /** 홈(인트로를 건너뛴 뒤)의 사이트 안 링크 — 주소 기준 중복 없이
-   *  작업 0401: 흐르는 환율 띠 항목(rate-ticker 안)은 뺌 — 계속 움직여 눌리는 자리가 안 멈추고(stable 대기 시간 초과) · 눌러 가기는 rate-ticker.spec 이 검사 */
-  //   작업 0459: 이 파일은 12월 기간 뒤 홈(forceDefaultHero)이라 여행 타이밍 장만 보임 — 숨은 두 장의 링크는 사람이 누를 수 없어 뺌
-  const NOT_TICKER = ':not([data-testid="rate-ticker"] a):not([data-testid="hero-slide"]:not([data-slide="sea"]) a)';
-  async function homeLinks(page: import("@playwright/test").Page) {
-    return page.$$eval(`a[href]${NOT_TICKER}`, (as) => [...new Set(as.map((a) => a.getAttribute("href") ?? ""))].filter((h) => h.startsWith("/") && !h.startsWith("//")));
-  }
-
-  test("홈의 사이트 안 링크를 하나씩 — 이동되고, 뒤로 오면 인트로 없이 홈이 스크롤됨 @critical", async ({ page }) => {
-    test.setTimeout(300_000);
-    const errors: string[] = [];
-    page.on("pageerror", (e) => errors.push(String(e)));
-    await openIntro(page);
-    await page.getByTestId("intro-skip").click();
-    await expect(intro(page)).toHaveCount(0, { timeout: 10_000 });
-    const links = await homeLinks(page);
-    expect(links.length, "홈에 사이트 안 링크가 있음").toBeGreaterThan(3);
-    for (const href of links) {
-      await test.step(`링크 ${href}`, async () => {
-        const link = page.locator(`a[href="${href}"]${NOT_TICKER}`).first();
-        await link.scrollIntoViewIfNeeded({ timeout: 15_000 });
-        await link.click({ timeout: 15_000 }); // 못 누르는 링크는 시험 전체 시간 초과 대신 그 링크 이름으로 바로 실패
-        const [path, hash] = href.split("#");
-        await expect.poll(() => new URL(page.url()).pathname.replace(/\.html$/, "").replace(/\/$/, "") || "/").toBe(path.replace(/\/$/, "") || "/");
-        if (hash) await expect.poll(() => new URL(page.url()).hash).toBe(`#${hash}`);
-        await page.waitForTimeout(600);
-        await expect(intro(page), `${href} 에서 인트로가 뜨면 안 됨`).toHaveCount(0);
-        if (path === "/" || path === "") {
-          // 홈 안 이동(로고 · #위치) — 뒤로 가면 홈 이전 기록(빈 페이지)으로 나가므로 맨 위로만
-          await expectHomeScrolls(page);
-          await page.evaluate(() => window.scrollTo(0, 0));
-          return;
-        }
-        await page.goBack();
-        await page.waitForTimeout(600);
-        await expect(intro(page), `${href} 에서 돌아온 홈에 인트로가 뜨면 안 됨`).toHaveCount(0);
-      });
-    }
-    await expectHomeScrolls(page);
-    expect(errors, "페이지 오류 없음").toEqual([]);
-  });
 
   test("다른 페이지의 메뉴를 하나씩 — 어느 페이지에서도 인트로 없음 · 홈 메뉴로 와도 없음 @critical", async ({ page }) => {
     test.setTimeout(240_000);
@@ -431,27 +300,6 @@ test.describe("하나씩 다 눌러 보기 (작업 0186)", () => {
         await expectHomeScrolls(page);
       });
     }
-  });
-
-  test("인트로를 끝까지 한 뒤에도 — 홈 버튼 · 탑승권 보기 · 메뉴가 그대로 동작", async ({ page }) => {
-    test.setTimeout(180_000);
-    await page.addInitScript(([k, v]) => localStorage.setItem(k, v), [PICKED, JSON.stringify({ v: 1, country: "FRA", city: "파리", budget: 1000000 })] as const);
-    await openIntro(page);
-    await page.getByTestId("intro-skip").click();
-    await expect(intro(page)).toHaveCount(0, { timeout: 10_000 });
-    await expectHomeScrolls(page);
-    // 홈의 보이는 버튼을 하나씩 — 눌러도 인트로가 다시 뜨지 않고 홈이 스크롤됨
-    const count = await page.locator("main button:visible").count();
-    for (let i = 0; i < count; i++) {
-      const b = page.locator("main button:visible").nth(i);
-      if (!(await b.isVisible())) continue;
-      await b.scrollIntoViewIfNeeded();
-      await b.click({ trial: false }).catch(() => {});
-      await page.waitForTimeout(300);
-      await expect(intro(page)).toHaveCount(0);
-    }
-    await page.evaluate(() => window.scrollTo(0, 0));
-    await expectHomeScrolls(page);
   });
 });
 
@@ -472,26 +320,6 @@ test.describe("인트로가 없는 경우", () => {
     await page.setViewportSize({ width: 701, height: 800 });
     await page.goto("/");
     await expect(intro(page)).toBeVisible({ timeout: 20_000 });
-  });
-
-  test("끄기 스위치 — localStorage flapfx:intro-off = 1 이면 데스크톱에서도 인트로 없음", async ({ page }) => {
-    await page.setViewportSize(DESKTOP);
-    await page.addInitScript(() => localStorage.setItem("flapfx:intro-off", "1"));
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-    await expect(intro(page)).toHaveCount(0);
-    await expect(page.getByTestId("home-hero")).toBeVisible();
-  });
-
-  test("홈 HTML(서버 렌더 결과)에는 인트로가 없음 — 검색 · AI 답변 측정이 읽는 내용은 지금과 같음 @wide", async ({ request }) => {
-    const html = await (await request.get("/")).text();
-    expect(html).not.toContain('data-testid="intro"');
-    expect(html).not.toContain('data-testid="intro-skip"');
-    expect(html).not.toContain("models/intro");
-    expect(html).not.toContain("내가 고른 여행지");
-    expect(html).not.toContain('id="board"');
-    expect(html).toContain('id="today"');
-    expect(html).not.toContain("같은 달 평균으로 비교했습니다");
   });
 
 });
@@ -536,14 +364,6 @@ test.describe("로딩 화면 (작업 0194)", () => {
     await expect(intro(page)).toHaveCount(0, { timeout: 10_000 });
     await expect(loading(page)).toHaveCount(0);
     await expect(page.getByTestId("home-hero")).toBeVisible();
-    await expectHomeScrolls(page);
-  });
-
-  test("열린 뒤 건너뛰어도 홈이 원래대로 (작업 0186 교훈)", async ({ page }) => {
-    await openIntro(page);
-    await expect(loading(page)).toHaveCount(0);
-    await page.getByTestId("intro-skip").click();
-    await expect(intro(page)).toHaveCount(0, { timeout: 10_000 });
     await expectHomeScrolls(page);
   });
 

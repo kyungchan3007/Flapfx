@@ -20,7 +20,6 @@ import { tid } from "./chart-helpers";
 
 const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
 const section = (page: Page) => tid(page, "year-section");
-const num = (s: string | null) => Number((s ?? "").replace(/[^\d.]/g, ""));
 const open = async (page: Page, reduced = true) => {
   if (reduced) await page.emulateMedia({ reducedMotion: "reduce" });
   await page.goto("/");
@@ -40,26 +39,6 @@ const hit = (a: R, b: R) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < 
 
 test.describe("넓은 화면 — 막대 위 값 글 · 이번 달", () => {
   test.beforeEach(({ page }) => test.skip(isPhone(page), "넓은 화면만"));
-
-  test("값 글 12개 — 소수 한 자리 · 달 순서 · 그래프 안", async ({ page }) => {
-    await open(page);
-    const values = tid(page, "year-bars").locator('[data-testid="year-value"]');
-    const n = await values.count();
-    expect(n).toBeGreaterThan(1);
-    const texts = await values.allTextContents();
-    for (const t of texts) expect(t.trim(), "값 글").toMatch(/^\d{2,3}\.\d$/);
-    const months = await values.evaluateAll((els) => els.map((e) => Number(e.getAttribute("data-month"))));
-    expect(months).toEqual([...months].sort((a, b) => a - b));
-    const bars = await tid(page, "year-bars").locator('[data-testid="year-bar"]').count();
-    expect(n, "막대 수와 값 글 수").toBe(bars);
-    const svg = await rect(tid(page, "year-bars"));
-    for (let i = 0; i < n; i++) {
-      const r = await rect(values.nth(i));
-      expect(r.x, `${months[i]}월 왼쪽`).toBeGreaterThanOrEqual(svg.x - 1);
-      expect(r.x + r.width, `${months[i]}월 오른쪽`).toBeLessThanOrEqual(svg.x + svg.width + 1);
-      expect(r.y, `${months[i]}월 위`).toBeGreaterThanOrEqual(svg.y - 1);
-    }
-  });
 
   test("값 글은 막대 바로 위 — 가운데 맞춤 · 막대 위쪽보다 위", async ({ page }) => {
     await open(page);
@@ -125,15 +104,6 @@ test.describe("넓은 화면 — 막대 위 값 글 · 이번 달", () => {
       expect(t.x, `${t.name} 왼쪽`).toBeGreaterThanOrEqual(svg.x - 1);
       expect(t.x + t.width, `${t.name} 오른쪽`).toBeLessThanOrEqual(svg.x + svg.width + 1);
     }
-  });
-
-  test("가장 비싼 달 · 가장 저렴한 달 말풍선은 기존 그대로(톤 · 글)", async ({ page }) => {
-    await open(page);
-    const chart = tid(page, "year-bars");
-    await expect(chart.locator('[data-testid="year-tag"][data-kind="high"]')).toContainText("가장 비싼 달");
-    await expect(chart.locator('[data-testid="year-tag"][data-kind="low"]')).toContainText("가장 저렴한 달");
-    await expect(chart.locator('[data-testid="year-bar"][data-tone="high"]')).toHaveCount(1);
-    await expect(chart.locator('[data-testid="year-bar"][data-tone="low"]')).toHaveCount(1);
   });
 
 });
@@ -248,28 +218,6 @@ test.describe("휴대폰 — 가로 막대 12줄", () => {
 });
 
 test.describe("서버 첫 그림 · 자바스크립트 없음", () => {
-  test("서버 HTML 에 가로 막대와 넓은 화면 svg 가 둘 다 있음 (폭 재서 고르지 않음)", async ({ request }) => {
-    const html = await (await request.get("/")).text();
-    test.skip(!html.includes('data-testid="year-section"'), "지수 자료 없음");
-    expect(html).toContain('data-testid="year-hbars"');
-    expect(html).toContain('data-testid="year-bars"');
-    expect((html.match(/data-testid="year-hrow"/g) ?? []).length).toBeGreaterThan(1);
-  });
-
-  test.describe("JS 끄기", () => {
-    test.use({ javaScriptEnabled: false });
-    test("휴대폰 폭이면 가로 막대만 · 넓은 화면 폭이면 svg 만 보임", async ({ page }) => {
-      await page.goto("/");
-      test.skip((await section(page).count()) === 0, "지수 자료 없음");
-      if (isPhone(page)) {
-        await expect(tid(page, "year-hbars")).toBeVisible();
-        await expect(tid(page, "year-bars")).toBeHidden();
-      } else {
-        await expect(tid(page, "year-bars")).toBeVisible();
-        await expect(tid(page, "year-hbars")).toBeHidden();
-      }
-    });
-  });
 
   test("하이드레이션 뒤 구역 높이 · 가로 막대 자리가 바뀌지 않음 (JS 끈 첫 그림 = 켠 뒤)", async ({ page, browser }) => {
     const off = await browser.newContext({ javaScriptEnabled: false, viewport: page.viewportSize(), baseURL: "http://127.0.0.1:4399", userAgent: await page.evaluate(() => navigator.userAgent), isMobile: isPhone(page), hasTouch: isPhone(page), deviceScaleFactor: isPhone(page) ? 2.625 : 1 });
@@ -323,16 +271,6 @@ test.describe("요금 판 — N월 출발 실제 항공료", () => {
     const max = Math.max(...info.map((i) => i.price));
     for (const i of info) expect(i.pct, `${i.price}`).toBeCloseTo((i.price / max) * 100, 0);
     expect(info.at(-1)!.pct).toBeCloseTo(100, 0);
-  });
-
-  test("링크 — 도시 N곳 요금 모두 보기 › → /flights · 이름이 보이는 글과 같음 @wide @critical", async ({ page }) => {
-    await openPlate(page);
-    const link = tid(page, "fare-rank-link");
-    await expect(link).toHaveText(/^도시 \d+곳 요금 모두 보기 ›$/);
-    await expect(link).toHaveAttribute("href", /\/flights\/?$/);
-    const visible = ((await link.textContent()) ?? "").replace(/\s+/g, " ").trim();
-    await expect(page.getByRole("link", { name: visible, exact: true }).and(link)).toHaveCount(1);
-    expect(num(visible), "도시 수 ≥ 줄 수").toBeGreaterThanOrEqual(await tid(page, "fare-rank-row").count());
   });
 
   test("자리 — 범례 아래 · 각주 위 · 판 위 3px 선", async ({ page }) => {

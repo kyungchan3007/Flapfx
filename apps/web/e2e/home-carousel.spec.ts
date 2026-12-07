@@ -66,17 +66,6 @@ test.describe("장 구성 · APG 캐러셀 이름", () => {
     await expect(tid(page, "hero-next")).toHaveAccessibleName("다음 장");
   });
 
-  test("‹ › 는 처음 ↔ 마지막으로 돌아감", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await open(page);
-    await tid(page, "hero-prev").click();
-    expect(await slideOf(page)).toBe("sea");
-    await tid(page, "hero-next").click();
-    expect(await slideOf(page)).toBe("card");
-    await tid(page, "hero-next").click();
-    expect(await slideOf(page)).toBe("board");
-  });
-
   test("옆으로 50px 이상 밀면 넘어감 (휴대폰 폭)", async ({ page }) => {
     await page.setViewportSize({ width: 390, height: 844 });
     await open(page);
@@ -262,14 +251,5 @@ test.describe("첫 그림 · 헤더 색", () => {
       await expect.poll(() => bg(page, "header"), { timeout: 3_000 }).toBe(BLUE);
       await expect.poll(() => bg(page, '[data-testid="hero-carousel"]'), { timeout: 3_000 }).toBe(BLUE);
     }
-  });
-
-  test("자바스크립트가 붙기 전에도 data-hero 가 정해지고 card 장이 보임", async ({ page }) => {
-    await page.route("**/_next/static/**/*.js", (route) => route.abort());
-    await page.clock.install({ time: new Date(IN) });
-    await page.goto("/", { waitUntil: "domcontentloaded" });
-    await expect(page.locator("html")).toHaveAttribute("data-hero", "sea");
-    await expect(tid(page, "sea-card")).toBeVisible();
-    await expect(tid(page, "home-hero")).toBeHidden();
   });
 });

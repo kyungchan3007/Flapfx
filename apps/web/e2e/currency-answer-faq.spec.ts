@@ -49,34 +49,4 @@ test.describe("통화 상세 화면 (작업 0345 · 시안 5-new · 6-new)", () 
     const [a, low] = await Promise.all([box.boundingBox(), page.getByText("1년 최저").first().boundingBox()]);
     expect(a!.y, "한 줄 답이 1년 최저 카드 위").toBeLessThan(low!.y);
   });
-
-  test("자주 묻는 질문 — 네 문항 · 처음 두 개만 펼침 · 맨 아래 출처 줄 위", async ({ page }) => {
-    const faq = tid(page, "currency-faq");
-    await expect(faq.getByRole("heading", { level: 2 })).toContainText("자주 묻는 질문");
-    await expect(faq.locator('[data-testid="faq-item"]')).toHaveCount(4);
-    await expect(faq.locator('[data-testid="faq-item"][open]')).toHaveCount(2);
-    await expect(faq.locator('[data-testid="faq-item"]').nth(0)).toHaveAttribute("open", "");
-    await expect(faq.locator('[data-testid="faq-item"]').nth(1)).toHaveAttribute("open", "");
-    const [f, src] = await Promise.all([faq.boundingBox(), page.getByText(/예측 · 투자 조언 아님/).first().boundingBox()]);
-    expect(f!.y, "질문 구간이 출처 줄 위").toBeLessThan(src!.y);
-  });
-
-  test("물가 질문 — 펼치면 그 나라 페이지(/prices/JPN) 링크 · 누르면 나라 페이지로 @wide @critical", async ({ page }) => {
-    const item = tid(page, "faq-item").nth(2);
-    await item.locator("summary").click();
-    const link = item.locator('[data-testid="faq-link"]');
-    await expect(link).toHaveAttribute("href", "/prices/JPN");
-    await link.click();
-    await expect(page).toHaveURL(/\/prices\/JPN\/?$/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국(보다 \d+% (저렴합|비쌉)니다|과 물가가 비슷합니다)/);
-  });
-
-  test("질문을 눌러 접고 펼침 · 가로 넘침 없음", async ({ page }) => {
-    const first = tid(page, "faq-item").nth(0);
-    await first.locator("summary").click();
-    await expect(first).not.toHaveAttribute("open", "");
-    await first.locator("summary").click();
-    await expect(first).toHaveAttribute("open", "");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
-  });
 });

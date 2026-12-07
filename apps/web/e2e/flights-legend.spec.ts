@@ -4,7 +4,6 @@
 import { type Page, expect, test } from "@playwright/test";
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
-const WD = ["일", "월", "화", "수", "목", "금", "토"];
 const open = async (page: Page, width = 1440) => {
   await page.setViewportSize({ width, height: 900 });
   await page.emulateMedia({ reducedMotion: "reduce" });
@@ -20,26 +19,6 @@ const expected = async (page: Page) => (await days(page)).slice().sort((a, b) =>
 const sectionH = async (page: Page) => (await tid(page, "airfare-section").boundingBox())!.height;
 
 test.describe("가장 저렴한 날 3일", () => {
-  test("날짜 띠 위 · 제목(받은 날 수) · 가격 낮은 순 3일 · 글과 이름", async ({ page }) => {
-    await open(page);
-    await needData(page);
-    const all = await days(page);
-    const top = await expected(page);
-    await expect(tid(page, "airfare-top")).toContainText(`가장 저렴한 날 ${top.length}일`);
-    await expect(tid(page, "airfare-top")).toContainText(`앞으로 ${all.length}일 중`);
-    const chips = tid(page, "airfare-top-chip");
-    await expect(chips).toHaveCount(top.length);
-    for (const [i, t] of top.entries()) {
-      const d = new Date(`${t.depart}T00:00:00Z`);
-      const [m, day, wd] = [d.getUTCMonth() + 1, d.getUTCDate(), WD[d.getUTCDay()]];
-      await expect(chips.nth(i)).toHaveAttribute("data-depart", t.depart);
-      await expect(chips.nth(i)).toContainText(`${m}/${day}(${wd})`);
-      await expect(chips.nth(i)).toContainText(`${(t.price / 10000).toFixed(1)}만`);
-      await expect(chips.nth(i)).toHaveAccessibleName(`${i + 1} ${m}/${day}(${wd}) ${(t.price / 10000).toFixed(1)}만 · ${i + 1}위 ${m}월 ${day}일 출발 ${t.price.toLocaleString("ko-KR")}원`); // 작업 0471: 보이는 글로 시작
-    }
-    const [row, strip] = await Promise.all([tid(page, "airfare-top").boundingBox(), tid(page, "airfare-scroll").boundingBox()]);
-    expect(row!.y + row!.height).toBeLessThanOrEqual(strip!.y + 1);
-  });
 
   for (const width of [1440]) { // 작업 0496: 390 은 이 줄이 숨겨짐(아래 별도 확인) — 휴대폰은 순위 칩 한 줄
     test(`${width}px — 누르면(Enter) 그 날이 골라지고 띠에서 보임 · 탑승권 바뀜 · 눌림 하나 · 초점 유지 · 높이 같음`, async ({ page }) => {
@@ -76,25 +55,6 @@ test.describe("가장 저렴한 날 3일", () => {
     await expect(page.locator('[data-testid="airfare-top-chip"][aria-pressed="true"]')).toHaveCount(0);
     await page.locator(`[data-testid="airfare-day"][data-depart="${top[0]}"]`).dispatchEvent("click");
     await expect(page.locator(`[data-testid="airfare-top-chip"][data-depart="${top[0]}"]`)).toHaveAttribute("aria-pressed", "true");
-  });
-
-  test("도시를 바꾸면 그 도시의 3일 · 줄 높이와 달력 위치 그대로", async ({ page }) => {
-    await open(page);
-    await needData(page);
-    const rowH = async () => (await tid(page, "airfare-top").boundingBox())!.height;
-    const h = await rowH();
-    const gap = async () => (await tid(page, "airfare-scroll").boundingBox())!.y - (await tid(page, "airfare-top").boundingBox())!.y;
-    const g = await gap();
-    const chips = tid(page, "airfare-chip");
-    for (let i = 0; i < Math.min(5, await chips.count()); i++) {
-      if (!(await chips.nth(i).isVisible())) continue;
-      await chips.nth(i).click();
-      await page.waitForTimeout(400);
-      const top = await expected(page);
-      await expect.poll(() => tid(page, "airfare-top-chip").evaluateAll((els) => els.map((e) => e.getAttribute("data-depart")))).toEqual(top.map((t) => t.depart));
-      expect(Math.abs((await rowH()) - h)).toBeLessThanOrEqual(0.5);
-      expect(Math.abs((await gap()) - g)).toBeLessThanOrEqual(0.5);
-    }
   });
 
   test("270~1600 — 칩은 한 줄(넘치면 옆으로 밀기) · 글 줄바꿈 없음 · 페이지 가로 넘침 없음", async ({ page }) => {

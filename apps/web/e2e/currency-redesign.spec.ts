@@ -30,28 +30,6 @@ test.describe("새 통화 상세 — 위쪽 · 머리 (작업 0219)", () => {
     expect(photos).toEqual([]);
   });
 
-  test("위쪽 — 검색과 국기 칩 줄이 머리보다 위 · 칩은 올바른 통화 페이지 · 지금 통화 표시", async ({ page }) => {
-    await page.goto("/currencies/USD");
-    const search = await box(page, "currency-search");
-    const chips = await box(page, "currency-chips");
-    const head = await box(page, "big-rate");
-    expect(search.y).toBeLessThan(head.y);
-    expect(chips.y).toBeLessThan(head.y);
-    const links = tid(page, "currency-chips").getByRole("link");
-    const hrefs = await links.evaluateAll((els) => els.map((e) => e.getAttribute("href")));
-    // 작업 0494: 휴대폰은 한 줄에 들어가는 칩만(더보기 시트에 나머지) — 지금 통화는 첫 칸 · 칩 주소는 모두 통화 상세
-    if ((page.viewportSize()?.width ?? 0) < 640) {
-      expect(hrefs[0]).toBe("/currencies/USD");
-      for (const h of hrefs) expect(h).toMatch(/^\/currencies\/[A-Z]{3}$/);
-    } else for (const h of ["/currencies/JPY", "/currencies/USD", "/currencies/EUR", "/currencies/THB"]) expect(hrefs).toContain(h);
-    await expect(tid(page, "currency-chips").locator('a[aria-current="page"]')).toHaveCount(1);
-    await expect(tid(page, "currency-chips").locator('a[aria-current="page"]')).toHaveAttribute("href", "/currencies/USD");
-    for (let i = 0; i < (await links.count()); i++) await expect(links.nth(i).locator("svg").first()).toBeVisible(); // 국기
-    await links.filter({ hasText: "JPY" }).click();
-    await expect(page).toHaveURL(/\/currencies\/JPY\/?$/);
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("JPY");
-  });
-
   test("검색 — combobox · 후보 listbox · 키보드로 골라 이동 @wide", async ({ page }) => {
     await page.goto("/currencies/USD");
     const input = tid(page, "currency-search").getByRole("combobox", { name: "통화 검색" });
@@ -62,21 +40,6 @@ test.describe("새 통화 상세 — 위쪽 · 머리 (작업 0219)", () => {
     await expect(input).toHaveAttribute("aria-activedescendant", /.+/);
     await input.press("Enter");
     await expect(page).toHaveURL(/\/currencies\/JPY\/?$/);
-  });
-
-  test("머리 — 국기 + 이름 라벨 · '○○(코드) 환율' · 큰 환율(카운트업) · 상태 점 + 글 · 기준 글 @wide", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/currencies/USD");
-    const h1 = page.getByRole("heading", { level: 1 });
-    await expect(h1).toContainText(/\(USD\) 환율/);
-    const big = tid(page, "big-rate").getByTestId("count-up");
-    const final = (await big.getAttribute("data-final")) ?? "";
-    expect(final).toMatch(/^[\d,.]+원$/);
-    expect(await big.evaluate((e) => e.textContent)).toBe(final);
-    await expect(tid(page, "currency-detail")).toContainText(/(하위|상위) \d+% · (낮음|보통|높음)|신호를 받지 못했습니다/);
-    await expect(page.locator("#converter-note")).toContainText(/매매기준율 · \d{4}-\d{2}-\d{2} · (한국수출입은행|Frankfurter)/); // 작업 0298: 판정 설명 두 줄은 지우고 기준일 · 출처는 '실제로 바꿀 때' 카드 아래 줄에 늘 남음(FX-01)
-    // 시안의 영문 작은 라벨은 넣지 않음 (사용자 확인 전)
-    for (const en of ["BOARDING PASS", "EXCHANGE", "FROM", "TO · KRW", "USD / KRW"]) await expect(tid(page, "currency-detail")).not.toContainText(en);
   });
 });
 
@@ -229,35 +192,5 @@ test.describe("새 통화 상세 — 계산 결과 글자판 (작업 0219 사용
     await expect(board).toHaveAttribute("aria-label", "—");
     await tid(page, "converter").getByRole("textbox").first().fill("100");
     await expect(board).toHaveAttribute("aria-label", /^[\d,]+원$/);
-  });
-
-  test("자바스크립트를 꺼도 결과가 보임 (서버 첫 그림 = 최종 값) @wide", async ({ browser, baseURL }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
-    const page = await ctx.newPage();
-    await page.goto("/currencies/USD");
-    const board = page.locator('[data-testid="converter-board"] [data-testid="flap-board"]');
-    await expect(board).toHaveAttribute("aria-label", /^[\d,]+원$/);
-    expect(await page.evaluate(VISIBLE)).toBe(await board.getAttribute("aria-label"));
-    await ctx.close();
-  });
-});
-
-test.describe("새 통화 상세 — 1년 흐름 · 아래 목록 (작업 0219)", () => {
-  test("기간 탭 1개월 · 3개월 · 1년 — 누르면 aria-pressed 가 바뀜 (지금 기능 그대로) @wide", async ({ page }) => {
-    await page.goto("/currencies/USD");
-    await page.waitForLoadState("networkidle"); // 하이드레이션이 끝난 뒤 누름 — 주말에는 하이드레이션 뒤에 안내 줄(24px)이 생겨 탭이 밀리고, 하이드레이션 전 누름은 반응이 없음
-    const tabs = tid(page, "year-flow").getByRole("group", { name: "기간" });
-    await tabs.getByRole("button", { name: "1개월" }).click();
-    await expect(tabs.getByRole("button", { name: "1개월" })).toHaveAttribute("aria-pressed", "true");
-    await tabs.getByRole("button", { name: "1년" }).click();
-    await expect(tabs.getByRole("button", { name: "1년" })).toHaveAttribute("aria-pressed", "true");
-  });
-
-  test("다른 통화 목록 — 맨 아래 표는 없고 사이드바 목록의 링크가 올바른 통화 페이지 (작업 0365) @wide @critical", async ({ page }) => {
-    await page.goto("/currencies/USD");
-    await expect(tid(page, "currency-list")).toHaveCount(0);
-    const jpy = tid(page, "currency-side-list").locator('a[href^="/currencies/JPY"]');
-    await expect(jpy).toHaveCount(1);
-    await expect(tid(page, "currency-side-list").locator('a[aria-current="page"]')).toHaveAttribute("href", /\/currencies\/USD\/?$/);
   });
 });

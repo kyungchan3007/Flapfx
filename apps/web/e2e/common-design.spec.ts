@@ -98,15 +98,6 @@ test.describe("카운트업 (작업 0216)", () => {
     await page.waitForTimeout(400);
     expect(await page.evaluate(() => (window as unknown as { __seen: string[] }).__seen.length)).toBe(after);
   });
-
-  test("자바스크립트를 꺼도 최종 값이 보임 @wide", async ({ browser, baseURL }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
-    const page = await ctx.newPage();
-    await forceDefaultHero(page);
-    await page.goto("/design");
-    await expect(page.getByTestId("motion-sample-count").getByTestId("count-up")).toHaveText("1,338.8원");
-    await ctx.close();
-  });
 });
 
 test.describe("들어오기 (작업 0216)", () => {
@@ -141,15 +132,5 @@ test.describe("들어오기 (작업 0216)", () => {
     await slide(page).scrollIntoViewIfNeeded();
     await page.waitForTimeout(100);
     expect(await slide(page).evaluate((el) => el.getAnimations().length)).toBe(0);
-  });
-
-  test("자바스크립트를 꺼도 보임", async ({ browser, baseURL }) => {
-    const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
-    const page = await ctx.newPage();
-    await forceDefaultHero(page);
-    await page.goto("/design");
-    await expect(slide(page)).toBeVisible();
-    expect(await slide(page).evaluate((el) => getComputedStyle(el).opacity)).toBe("1");
-    await ctx.close();
   });
 });

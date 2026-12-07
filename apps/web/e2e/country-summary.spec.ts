@@ -28,56 +28,9 @@ const leftBottom = async (page: Page) => {
   return f.y + f.height;
 };
 const hScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
-const BAD = [/한국수출입은행이/, /30분마다/, /사이트를 새로 만들/, /자료 없음 · /, /\d{4}-\d{2}-\d{2} \d{2}:\d{2} 확인/];
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("flapfx:intro-off", "1"));
-});
-
-test.describe("일본(환율 있음) — 숫자 셋 + 90일 막대", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/prices/JPN");
-  });
-
-  test("값이 있는 칸에 \"-\" 가 없음 · 서버 첫 그림(자바스크립트 없이)에 요약 값이 들어 있음 @wide", async ({ page }) => {
-    for (const id of ["country-fact-rate", "country-fact-tenk", "country-fact-price", "country-fact-position"]) expect(((await tid(page, id).textContent()) ?? "").trim(), id).not.toBe("-");
-    const h = await (await page.request.get("/prices/JPN")).text();
-    expect(h).toContain('data-testid="country-facts"');
-    expect(h).toMatch(/90일 중 (낮은 편|보통|높은 편)/);
-  });
-
-  test("예산 카드는 그대로 — 금액이 나오고 안내 카드 없음 @wide", async ({ page }) => {
-    await expect(tid(page, "budget-total")).toBeVisible();
-    await expect(tid(page, "budget").locator('[data-testid="data-empty"]')).toHaveCount(0);
-  });
-});
-
-test.describe("베트남(환율 없음) — 물가만 + 안내 · 개발자 말 없음", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/prices/VNM");
-  });
-
-  test("요약 칸: 물가만 크게 · 환율 · 1만원이면 · 90일 칸은 그리지 않음 · 안내 한 줄 @wide", async ({ page }) => {
-    const c = tid(page, "country-facts");
-    await expect(c).toBeVisible();
-    await expect(tid(page, "country-facts-title")).toHaveText(/^베트남/);
-    await expect(tid(page, "country-fact-price")).toHaveText(/\d+% 낮음/);
-    for (const id of ["country-fact-rate", "country-fact-tenk", "country-fact-bar", "country-fact-position"]) await expect(tid(page, id), `${id} 는 그리지 않음`).toHaveCount(0);
-    await expect(tid(page, "country-facts-note")).toHaveText("베트남 환율은 아직 제공되지 않습니다");
-    const text = (await c.innerText()).trim();
-    expect(text, "빈 칸 · \"-\" 로 남기지 않음").not.toMatch(/(^|\s)-(\s|$)/);
-  });
-
-  test("예산 카드: 안내는 방문자 말 — 베트남 환율은 아직 제공되지 않습니다 · 링크 둘 · 이름표 · 개발자 문단 없음 @wide", async ({ page }) => {
-    const card = tid(page, "budget").locator('[data-testid="data-empty"]');
-    await expect(card).toBeVisible();
-    await expect(card).toContainText("베트남 환율은 아직 제공되지 않습니다");
-    await expect(card).toContainText("그동안 볼 수 있는 것");
-    expect(await card.getByRole("link").evaluateAll((as) => as.map((a) => a.getAttribute("href")))).toEqual(["/currencies", "/calc"]);
-    const all = await page.locator("main").innerText();
-    for (const re of BAD) expect(all, String(re)).not.toMatch(re);
-    expect(await page.content()).not.toContain("한국수출입은행이 오늘 값을");
-  });
 });
 
 // 높이 · 위치: 입력 · 나라 바꿈 · 로딩으로 머리 구역 높이와 아래 구역 위치가 움직이지 않음 (R4 · no-layout-shift)
@@ -234,18 +187,6 @@ test.describe("반응형 — 겹침 · 넘침 · 넓은 글꼴", () => {
 
 // 작업 0397 — 나라 물가 '오늘 기준 한 줄 답' 상자 지움: 일본 · 베트남 · 마카오 화면 · HTML 에 없음 · 지운 뒤 머리 구역 겹침 · 넘침 없음
 test.describe("한 줄 답 상자 없음 (작업 0397)", () => {
-  for (const code of ["JPN", "VNM", "MAC"]) {
-    test(`${code} — 화면 · 서버 첫 그림에 '오늘 기준 한 줄 답' · country-oneline 없음 · 머리 구역 겹침 · 가로 스크롤 없음`, async ({ page }) => {
-      const h = await (await page.request.get(`/prices/${code}`)).text();
-      expect(h.includes("오늘 기준 한 줄 답"), "HTML(RSC 자료 포함)에 한 줄 답 글이 남음: CountryView.oneLine 을 클라이언트 부품에 넘기지 않기").toBe(false);
-      expect(h.includes('data-testid="country-oneline"')).toBe(false);
-      await page.goto(`/prices/${code}`);
-      await expect(tid(page, "country-oneline")).toHaveCount(0);
-      await expect(page.getByText("오늘 기준 한 줄 답")).toHaveCount(0);
-      await expect(tid(page, "country-facts")).toBeVisible();
-      expect(await hScroll(page)).toBeLessThanOrEqual(0);
-    });
-  }
 
   test.describe("폭별 머리 구역", () => {
     test.beforeEach(({ isMobile }) => {

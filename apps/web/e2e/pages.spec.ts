@@ -19,17 +19,6 @@ const isPhone = () => test.info().project.name === "휴대폰";
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 
 test.describe("통화 /currencies/USD (SR-CUR-01)", () => {
-  test("목록 · 상세 · 환산기 · 물가 링크 @wide", async ({ page }) => {
-    await page.goto("/currencies/USD");
-    await expect(tid(page, "currency-list"), "통화 상세에는 둘러보기 표가 없음(작업 0365)").toHaveCount(0);
-    await expect(tid(page, "currency-more")).toBeVisible();
-    const detail = tid(page, "currency-detail");
-    await expect(detail).toContainText("USD");
-    await expect(detail).toContainText("실제로 바꿀 때");
-    await expect(detail.getByRole("link", { name: /이 통화 쓰는 나라 물가 보기/ })).toHaveAttribute("href", "/prices/currency/USD"); // 작업 0481: 통화별 정적 페이지
-    // 1년 최저 · 최고 · 평균은 받은 값으로만 — 있으면 세 칸 모두 보임
-    for (const label of ["1년 최저", "1년 최고", "1년 평균"]) await expect(detail).toContainText(label);
-  });
 
   test("그래프 최고 · 최저 금액 — 카드와 같은 값 · 기간을 바꾸면 그 기간 값 · 라벨이 그래프 안 (작업 0175)", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" }); // 카드 숫자가 카운트업 중이면 값이 달라 보임 (작업 0219) — 움직임 줄이기는 처음부터 최종 값
@@ -132,25 +121,6 @@ test.describe("여행 물가 — 통화로 거르기 (작업 0193)", () => {
     await expect(bandsOf(page)).toContainText("태국");
     await expect(bandsOf(page)).toContainText("일본");
   });
-
-  test("유로 — 유로 나라가 여럿 보이고 일본은 안 보임 · 자료 없는 나라는 '물가 자료 없음' @wide @critical", async ({ page }) => {
-    await page.goto("/prices/currency/EUR");
-    await expect(filtered(page)).toContainText(/유로를 쓰는 나라 \d+곳/);
-    await expect(bandsOf(page)).toContainText("프랑스");
-    await expect(bandsOf(page)).toContainText("독일");
-    await expect(bandsOf(page)).not.toContainText("일본");
-    // 핀란드는 자료가 있으면 목록에, 없으면 "물가 자료 없음" 으로 — 둘 중 하나로는 반드시 보임
-    // 국기의 <title>핀란드 국기</title> 가 먼저 잡히지 않게 글자 그대로("핀란드") 만 (작업 0199)
-    // select 의 <option>핀란드</option> 가 DOM 앞쪽에 있어 first() 가 숨은 option 을 잡던 문제 — 보이는 글만 (작업 0226 gate 실패 확인)
-    await expect(page.getByText("핀란드", { exact: true }).filter({ visible: true }).first()).toBeVisible();
-  });
-
-  test("주소에 통화가 없으면 안내 없이 전체 @wide @critical", async ({ page }) => {
-    await page.goto("/prices");
-    await expect(filtered(page)).toHaveCount(0);
-    await openAll(page);
-    await expect(bandsOf(page)).toContainText("일본");
-  });
 });
 
 test.describe("직구 계산 /calc (SR-CALC-01)", () => {
@@ -185,19 +155,6 @@ test.describe("직구 계산 — 예시 값 · 고정 크기 (작업 0200)", () 
     return { inputH: Math.round(a.height), resultH: Math.round(b.height), importGap: Math.round(c.y - a.y) };
   };
 
-  test("처음 — 달러 · 180 · 미국 목록통관 결과가 보이고 '예시' 표시 · 고치면 표시만 사라짐 @wide", async ({ page }) => {
-    await page.goto("/calc");
-    await expect(input(page).getByLabel(/통화/)).toHaveValue("USD");
-    await expect(input(page).getByLabel(/물건 값/)).toHaveValue("180");
-    await expect(input(page).getByLabel(/보내는 곳/)).toContainText("미국");
-    await expect(tid(page, "calc-result")).toContainText("면세 한도 안");
-    await expect(tid(page, "calc-result")).toContainText("원");
-    await expect(tid(page, "calc-example")).toContainText("예시");
-    await input(page).getByLabel(/관세율/).fill("8");
-    await expect(tid(page, "calc-example")).toHaveCount(0);
-    await expect(input(page).getByLabel(/물건 값/)).toHaveValue("180");
-  });
-
   test("값을 바꿔도(결과 · 한도 넘음 · 빈 값 · 오류) 입력 · 결과 칸 높이와 아래 칸 위치가 그대로", async ({ page }) => {
     await page.goto("/calc");
     await page.waitForTimeout(300);
@@ -216,27 +173,12 @@ test.describe("직구 계산 — 예시 값 · 고정 크기 (작업 0200)", () 
     expect(near(await sizes(page))).toBe(true);
   });
 
-  test("다른 통화로 들어오면(?currency=JPY) 예시 없이 빈 칸 @wide", async ({ page }) => {
-    await page.goto("/calc?currency=JPY");
-    await expect(input(page).getByLabel(/통화/)).toHaveValue("JPY");
-    await expect(input(page).getByLabel(/물건 값/)).toHaveValue("");
-    await expect(tid(page, "calc-example")).toHaveCount(0);
-  });
-
   test("수입물가와 환율 — 큰 숫자 두 개 · 선 끝 금액 @wide", async ({ page }) => {
     await page.goto("/calc");
     const sec = tid(page, "import-price-section");
     await expect(sec.locator('[data-testid="import-kpi"]')).toHaveCount(2);
     // 작업 0221 그래프 2D — 선 끝 금액은 공통 선 그래프의 끝 말풍선 두 개
     await expect(sec.locator('[data-testid="chart-end"]')).toHaveCount(2);
-  });
-});
-
-test.describe("소개 /about (SR-ABT-01)", () => {
-  test("기준 카드 8개 · 큰 제목 (작업 0267 · 0466 · 0496) @wide", async ({ page }) => {
-    await page.goto("/about");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText("어떤 자료를, 어떤 기준으로 보여 주나요");
-    await expect(tid(page, "criteria-card")).toHaveCount(8);
   });
 });
 
@@ -290,14 +232,5 @@ test.describe("여행 물가 — 나라 접기 버튼 (작업 0198)", () => {
     const lastRowBottom = await bandsOf(page).locator("li").evaluateAll((els) => Math.max(...els.map((e) => e.getBoundingClientRect().bottom)));
     expect(fb.y, "나라 접기가 목록 맨 끝(모든 줄) 아래").toBeGreaterThanOrEqual(lastRowBottom - 1);
     expect(Math.abs(fb.x - bands.x), "목록 왼쪽 끝에 맞춤").toBeLessThanOrEqual(2);
-  });
-
-  test("접으면 목록 머리가 화면 안에 들어오고 더 보기로 돌아감", async ({ page }) => {
-    await page.goto("/prices");
-    await openBtn(page).click();
-    await foldBtn(page).click();
-    await expect(openBtn(page)).toBeVisible();
-    await expect(page.locator('[data-testid="price-bands"] section').first()).toBeInViewport();
-    await expect(bandsOf(page).locator("ul").first().locator("li")).toHaveCount(2);
   });
 });

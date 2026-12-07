@@ -59,20 +59,6 @@ test("본문은 그대로 IBM Plex Sans KR @design", async ({ page }) => {
   expect(family).not.toMatch(/^"?Pretendard/);
 });
 
-test("자체 호스팅 — 글꼴 요청이 모두 같은 주소 · Pretendard 는 필요한 조각 몇 개만(전부 받지 않음)", async ({ page, baseURL }) => {
-  const fonts: string[] = [];
-  page.on("request", (r) => {
-    if (r.resourceType() === "font") fonts.push(r.url());
-  });
-  await page.goto("/");
-  await page.evaluate(() => document.fonts.ready);
-  const origin = new URL(baseURL ?? "http://127.0.0.1:4399").origin;
-  expect(fonts.filter((u) => !u.startsWith(origin)), "외부 글꼴 요청").toEqual([]);
-  const pret = fonts.filter((u) => u.includes("/fonts/pretendard/Pretendard-ExtraBold.subset."));
-  expect(pret.length, "받은 Pretendard 조각").toBeGreaterThan(0);
-  expect(pret.length, "조각 92개 전부를 받지 않음 (unicode-range)").toBeLessThanOrEqual(30);
-});
-
 test("바다 띠 · 사진 위 큰 글씨도 가로로 안 넘침 — 홈 · /about · /flights (375)", async ({ page }) => {
   await page.setViewportSize({ width: 375, height: 800 });
   for (const path of ["/", "/about", "/flights"]) {

@@ -9,7 +9,6 @@ test.beforeEach(async ({ page }) => {
 });
 
 const SUN = "rgb(247, 197, 72)"; // #F7C548
-const VERMILION = "rgb(193, 58, 34)"; // #C13A22
 const css = (el: import("@playwright/test").Locator) => el.first().evaluate((e) => ({ color: getComputedStyle(e).color, image: getComputedStyle(e).backgroundImage }));
 
 async function fillCalc(page: Page, price: string, duty?: string) {
