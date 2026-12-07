@@ -239,15 +239,15 @@ step_build_e2e() {
   fi
   has_script build && run "프로젝트 build" npm run -s build
   rm -f "$E2E_REPORT"
-  # 루트 test:e2e 는 npm -w 를 한 번 더 거쳐서 인자 앞에 -- 가 두 번 필요
+  # 루트 test:e2e 는 scripts/e2e.mjs 를 바로 부름 — 인자 앞에 -- 하나 (둘이면 e2e.mjs 가 앞의 하나를 버림 · 작업 0500)
   if [ "$SKIP_E2E" = "1" ]; then
     echo ""; echo "▶ test:e2e 건너뜀 — 판정 값(skip_e2e)이 1"
   elif has_script test:e2e; then
     if [ "$DESIGN" = "1" ]; then
       # 디자인 PR: 같은 spec 을 기능(--grep-invert · 막음) · 디자인(--grep · 막지 않음) 두 번
-      blocking_run "프로젝트 test:e2e (기능)" npm run -s test:e2e -- -- ${E2E_ARGS[@]+"${E2E_ARGS[@]}"} --grep-invert=@design
-      nonblocking_run "프로젝트 test:e2e" npm run -s test:e2e -- -- ${E2E_ARGS[@]+"${E2E_ARGS[@]}"} --grep=@design
-    elif [ "${#E2E_ARGS[@]}" -gt 0 ]; then run "프로젝트 test:e2e" npm run -s test:e2e -- -- "${E2E_ARGS[@]}"; else run "프로젝트 test:e2e" npm run -s test:e2e; fi
+      blocking_run "프로젝트 test:e2e (기능)" npm run -s test:e2e -- ${E2E_ARGS[@]+"${E2E_ARGS[@]}"} --grep-invert=@design
+      nonblocking_run "프로젝트 test:e2e" npm run -s test:e2e -- ${E2E_ARGS[@]+"${E2E_ARGS[@]}"} --grep=@design
+    elif [ "${#E2E_ARGS[@]}" -gt 0 ]; then echo ""; echo "🔁 test:e2e — build + 고른 spec · 인자 ${#E2E_ARGS[@]}개"; run "프로젝트 test:e2e" npm run -s test:e2e -- "${E2E_ARGS[@]}"; else run "프로젝트 test:e2e" npm run -s test:e2e; fi
     flaky_judge
   fi
 }
@@ -291,6 +291,11 @@ load_plan() {
   WITH_LONG="${PLAN_LONG:-0}"
   SKIP_E2E="${PLAN_SKIP_E2E:-0}"
   if [ -n "${PLAN_E2E_APPS:-}" ]; then export E2E_APPS="$PLAN_E2E_APPS"; fi
+  # 고른 프로젝트 · spec (--plan 의 e2e_args · 한 줄 JSON 배열) — build-e2e 는 decide() 를 안 불러 여기서 받음 (작업 0500)
+  if [ -n "${PLAN_E2E_ARGS:-}" ]; then
+    E2E_ARGS=()
+    while IFS= read -r a; do E2E_ARGS+=("$a"); done < <(node -e 'for (const a of JSON.parse(process.env.PLAN_E2E_ARGS)) console.log(String(a))')
+  fi
   LAYERS="${PLAN_LAYERS:-}"
   STORY_APPLIES="${PLAN_STORY:-0}"
   if [ "${PLAN_SPEC_OK:-0}" != "1" ]; then spec_fail=1; fi
@@ -322,6 +327,7 @@ design=$DESIGN
 long=$WITH_LONG
 skip_e2e=$SKIP_E2E
 e2e_apps=${E2E_APPS:-}
+e2e_args=$(node -e 'console.log(JSON.stringify(process.argv.slice(1)))' -- ${E2E_ARGS[@]+"${E2E_ARGS[@]}"})
 story=$STORY_APPLIES
 layers=$LAYERS
 spec_ok=$((1 - spec_fail))

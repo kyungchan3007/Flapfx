@@ -1578,7 +1578,7 @@ const inSandbox = (changed, fn) => {
     sb.done();
   }
 };
-const planOf = (out) => Object.fromEntries([...out.matchAll(/^(mode|design|long|skip_e2e|e2e_apps|story|layers|spec_ok|pre_ok)=(.*)$/gm)].map((m) => [m[1], m[2]]));
+const planOf = (out) => Object.fromEntries([...out.matchAll(/^(mode|design|long|skip_e2e|e2e_apps|e2e_args|story|layers|spec_ok|pre_ok)=(.*)$/gm)].map((m) => [m[1], m[2]]));
 const SRC = ["apps/web/src/a.tsx"];
 const PRE = ["spec-check", "protected"];
 
@@ -1591,7 +1591,7 @@ test("0487 인자 없음: 작업 기록 → 보호 파일 → typecheck · lint 
   });
 });
 
-test("0487 --plan: 작업 기록 · 보호 파일만 검사하고 값 아홉 개를 출력 · GITHUB_OUTPUT 에도 · 프로젝트 검사 없음", () => {
+test("0487 --plan: 작업 기록 · 보호 파일만 검사하고 값 열 개를 출력 (0500 에 e2e_args 추가) · GITHUB_OUTPUT 에도 · 프로젝트 검사 없음", () => {
   inSandbox(SRC, (sb) => {
     const dir = mkdtempSync(pathJoin(tmpdir(), "hav-out-"));
     try {
@@ -1601,7 +1601,7 @@ test("0487 --plan: 작업 기록 · 보호 파일만 검사하고 값 아홉 개
       assert.equal(r.status, 0, r.out);
       assert.deepEqual(r.calls, PRE);
       const v = planOf(r.out);
-      assert.deepEqual(Object.keys(v), ["mode", "design", "long", "skip_e2e", "e2e_apps", "story", "layers", "spec_ok", "pre_ok"]);
+      assert.deepEqual(Object.keys(v), ["mode", "design", "long", "skip_e2e", "e2e_apps", "e2e_args", "story", "layers", "spec_ok", "pre_ok"]);
       assert.deepEqual([v.mode, v.design, v.long, v.skip_e2e, v.story, v.spec_ok, v.pre_ok], ["quick", "0", "1", "0", "0", "1", "1"], "develop 도 e2e 를 돎(연결표 없는 모래판은 고르기 실패 → 전체 · 0499)");
       assert.deepEqual(planOf(fsRead(file, "utf8")), v);
       assert.doesNotMatch(r.out, /완료라고 말해도 됨/);
@@ -1745,4 +1745,117 @@ test("0487 --gate: 결과를 읽지 못하면(없음 · 빈 값 · 깨진 JSON �
       assert.doesNotMatch(r.out, /ALL PASS/);
     }
   });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 작업 0500 — PR 검사가 고른 spec 을 build-e2e 작업이 받지 못하던 버그 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
+//   원인: --plan 이 고른 spec · 프로젝트를 내지 않았고 --step build-e2e 는 decide() 를 안 불러 E2E_ARGS 가 비어 늘 전체를 돌았음
+//   [계약] --plan 은 e2e_args=<한 줄 JSON 문자열 배열> 을 냄 (e2e_apps 다음 · 전체면 []) · GITHUB_OUTPUT 에도 같은 한 줄
+//          PLAN_E2E_ARGS(그 JSON)가 있으면 load_plan 이 E2E_ARGS 로 풀어 --step build-e2e 가 test:e2e 에 넘김
+//          test:e2e 에는 npm 의 구분자 `--` 가 딱 하나 (두 번이면 playwright 가 뒤 인자를 무시함 · 같은 날 조각 옵션 버그)
+// ─────────────────────────────────────────────────────────────────────────────
+const e2eArgsOf = (out) => {
+  const m = /^e2e_args=(.*)$/m.exec(out);
+  assert.ok(m, `--plan 출력에 e2e_args 줄이 있어야 함:\n${out}`);
+  return { raw: m[1], list: JSON.parse(m[1]) };
+};
+/** --plan 출력 → --step build-e2e 가 받는 환경 (checks.yml 의 prep outputs → build-e2e env 와 같은 연결) */
+const planEnv = (out) => {
+  const v = planOf(out);
+  return { PLAN_MODE: v.mode, PLAN_DESIGN: v.design, PLAN_LONG: v.long, PLAN_SKIP_E2E: v.skip_e2e, PLAN_E2E_APPS: v.e2e_apps, PLAN_E2E_ARGS: v.e2e_args, PLAN_STORY: v.story, PLAN_LAYERS: v.layers, PLAN_SPEC_OK: v.spec_ok, PLAN_PRE_OK: v.pre_ok };
+};
+const afterE2e = (r) => r.npm.slice(r.npm.indexOf("test:e2e") + 1);
+
+test("0500 --plan: develop PR 이 고른 spec · 프로젝트를 e2e_args 한 줄 JSON 으로 냄 (GITHUB_OUTPUT 에도 같은 한 줄)", () => {
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/back-to-top/a.tsx"], base: APP_BASE }));
+  const dir = mkdtempSync(pathJoin(tmpdir(), "hav-out-"));
+  try {
+    const file = pathJoin(dir, "out");
+    writeFileSync(file, "");
+    const r = sb.run({ ...DEVELOP_PR, GITHUB_OUTPUT: file }, ["--plan"]);
+    assert.equal(r.status, 0, r.out);
+    assert.deepEqual(r.npm, [], "--plan 은 프로젝트 검사를 돌리지 않음");
+    const { raw, list } = e2eArgsOf(r.out);
+    assert.ok(!raw.includes("\n"));
+    assert.ok(list.includes("--project=넓은 화면") && list.includes("--project=휴대폰"), JSON.stringify(list));
+    assert.ok(list.includes("back-to-top.spec.ts"), JSON.stringify(list));
+    assert.ok(!list.some((x) => /home\.spec\.ts/.test(x)), "연결표 밖 spec 이 섞이면 안 됨");
+    assert.equal(e2eArgsOf(fsRead(file, "utf8")).raw, raw, "GITHUB_OUTPUT 의 값이 출력과 같아야 함");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    sb.done();
+  }
+});
+
+test("0500 연결: --plan 이 낸 값을 --step build-e2e 가 받아 고른 spec · 프로젝트만 test:e2e 에 넘김 (함수 단위가 아니라 prep → build-e2e 연결까지)", () => {
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/back-to-top/a.tsx"], base: APP_BASE }));
+  try {
+    const plan = sb.run({ ...DEVELOP_PR }, ["--plan"]);
+    assert.equal(plan.status, 0, plan.out);
+    const { list } = e2eArgsOf(plan.out);
+    // build-e2e 는 다른 환경에서 돎: 바뀐 파일을 스스로 다시 계산하지 않고 PLAN_* 만 받음 → 연결표에 안 맞는 가짜 파일 상태에서도 같아야 함
+    const step = sb.run({ ...CI_PR, ...planEnv(plan.out) }, ["--step", "build-e2e"]);
+    assert.equal(step.status, 0, step.out);
+    assert.deepEqual(step.npm.slice(0, 2), ["build", "test:e2e"], JSON.stringify(step.npm));
+    assert.deepEqual(afterE2e(step), ["--", ...list], "npm 구분자 -- 하나 + 고른 인자 그대로 (프로젝트 이름의 공백도 한 인자)");
+    assert.match(step.out, /고른 spec|build \+ 고른/, "고른 spec 으로 돈다는 줄이 로그에 남아야 함 (0500 완료 기준)");
+  } finally {
+    sb.done();
+  }
+});
+
+test("0500 연결: 전체로 도는 판정이면 e2e_args=[] · build-e2e 가 spec 인자 없이 전체 (연결표 밖 파일)", () => {
+  const sb = withMap(sandbox({ changed: ["apps/web/src/bff/proxy.ts"], base: APP_BASE }));
+  try {
+    const plan = sb.run({ ...DEVELOP_PR }, ["--plan"]);
+    assert.deepEqual(e2eArgsOf(plan.out).list, []);
+    const step = sb.run({ ...CI_PR, ...planEnv(plan.out) }, ["--step", "build-e2e"]);
+    assert.equal(step.status, 0, step.out);
+    assert.deepEqual(step.npm.slice(0, 2), ["build", "test:e2e"]);
+    assert.ok(!step.npm.some((x) => /\.spec\.ts|^--project/.test(x)), JSON.stringify(step.npm));
+  } finally {
+    sb.done();
+  }
+});
+
+test("0500 연결: PLAN_E2E_ARGS 가 없거나 비어 있으면(옛 prep) 전체 · 깨진 JSON 도 spec 을 지어내지 않고 전체", () => {
+  inSandbox(SRC, (sb) => {
+    const base = { PLAN_MODE: "quick", PLAN_LONG: "1", PLAN_SKIP_E2E: "0", PLAN_SPEC_OK: "1", PLAN_PRE_OK: "1" };
+    for (const e of [{}, { PLAN_E2E_ARGS: "" }, { PLAN_E2E_ARGS: "[]" }, { PLAN_E2E_ARGS: "{깨진" }]) {
+      const r = sb.run({ ...base, ...e }, ["--step", "build-e2e"]);
+      assert.equal(r.status, 0, `${JSON.stringify(e)} ${r.out}`);
+      assert.deepEqual(r.npm.slice(0, 2), ["build", "test:e2e"], JSON.stringify(e));
+      assert.ok(!r.npm.some((x) => /\.spec\.ts|^--project/.test(x)), `${JSON.stringify(e)} ${JSON.stringify(r.npm)}`);
+    }
+  });
+});
+
+test("0500 연결: 인자에 따옴표 · 공백 · 셸 문자가 있어도 한 인자로 그대로 (셸이 다시 쪼개지 않음)", () => {
+  inSandbox(SRC, (sb) => {
+    const args = ["--project=넓은 화면", "a b.spec.ts", "it's.spec.ts", "x;y.spec.ts"];
+    const r = sb.run({ PLAN_MODE: "quick", PLAN_LONG: "1", PLAN_SKIP_E2E: "0", PLAN_SPEC_OK: "1", PLAN_PRE_OK: "1", PLAN_E2E_ARGS: JSON.stringify(args) }, ["--step", "build-e2e"]);
+    assert.equal(r.status, 0, r.out);
+    assert.deepEqual(afterE2e(r), ["--", ...args]);
+  });
+});
+
+test("0500 인자 없이 한 번에 돌려도 test:e2e 의 구분자 -- 는 하나 (두 번이면 playwright 가 뒤 인자를 무시)", () => {
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/back-to-top/a.tsx"], base: APP_BASE }));
+  try {
+    const all = sb.run({ ...DEVELOP_PR });
+    assert.equal(all.status, 0, all.out);
+    const a = afterE2e(all);
+    assert.equal(a.filter((x) => x === "--").length, 1, JSON.stringify(a));
+    assert.equal(a[0], "--");
+    assert.ok(a.includes("back-to-top.spec.ts"));
+  } finally {
+    sb.done();
+  }
+});
+
+test("0500 checks.yml: prep 이 e2e_args 를 내보내고 build-e2e 가 PLAN_E2E_ARGS 로 받음", () => {
+  const yml = fsRead(pathJoin(REPO, ".github", "workflows", "checks.yml"), "utf8");
+  assert.match(yml, /e2e_args:\s*\$\{\{\s*steps\.plan\.outputs\.e2e_args\s*\}\}/, "prep outputs 에 e2e_args");
+  const job = yml.slice(yml.indexOf("  build-e2e:"), yml.indexOf("  storybook:"));
+  assert.match(job, /PLAN_E2E_ARGS:\s*\$\{\{\s*needs\.prep\.outputs\.e2e_args\s*\}\}/, "build-e2e env 에 PLAN_E2E_ARGS");
 });

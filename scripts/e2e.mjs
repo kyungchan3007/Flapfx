@@ -16,6 +16,7 @@ if (unknown.length) {
 }
 const APPS = picked.length ? ALL_APPS.filter((a) => picked.includes(a)) : ALL_APPS;
 const args = process.argv.slice(2);
+if (args[0] === "--") args.shift(); // `npm run test:e2e -- -- --shard=1/4` 처럼 -- 를 겹쳐 써도 뒤의 옵션이 playwright 에 닿게 (작업 0500)
 const isSpec = (a) => !a.startsWith("-") && /\.spec\.ts$/.test(a);
 const specs = args.filter(isSpec);
 const flags = args.filter((a) => !isSpec(a));
