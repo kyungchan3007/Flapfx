@@ -44,13 +44,13 @@ export function toRows(items: unknown[]): ItemRow[] {
   return rows;
 }
 
-/** 표를 통째로 바꾸는 SQL (최근 100개씩이라 작음) */
+/** 바뀐 것만 쓰는 SQL (작업 0500 · D1 하루 쓰기 한도) — 같은 번호가 같은 값이면 쓰지 않음(synced_at 은 비교 안 함) · 목록에서 사라진 번호만 지움 (마지막으로 받은 시각 한 줄은 tasks-sql.ts 가 snapshotSql 로 따로 냄) */
 export function toSql(rows: ItemRow[], syncedAt: string): string {
-  const lines = ["DELETE FROM github_items;"];
-  for (const r of rows) {
-    lines.push(
-      `INSERT INTO github_items (number, kind, task, name, url, merged_at, synced_at) VALUES (${[r.number, r.kind, r.task, r.name, r.url, r.mergedAt, syncedAt].map(sqlValue).join(", ")});`,
-    );
-  }
+  const lines = rows.map((r) => {
+    const values = [r.number, r.kind, r.task, r.name, r.url, r.mergedAt, syncedAt].map(sqlValue).join(", ");
+    const changed = ["kind", "task", "name", "url", "merged_at"].map((c) => `github_items.${c} IS NOT excluded.${c}`).join(" OR ");
+    return `INSERT INTO github_items (number, kind, task, name, url, merged_at, synced_at) VALUES (${values}) ON CONFLICT(number) DO UPDATE SET kind = excluded.kind, task = excluded.task, name = excluded.name, url = excluded.url, merged_at = excluded.merged_at, synced_at = excluded.synced_at WHERE ${changed};`;
+  });
+  lines.push(rows.length === 0 ? "DELETE FROM github_items;" : `DELETE FROM github_items WHERE number NOT IN (${rows.map((r) => sqlValue(r.number)).join(", ")});`);
   return `${lines.join("\n")}\n`;
 }
