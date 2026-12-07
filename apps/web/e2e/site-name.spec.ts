@@ -3,7 +3,7 @@
 import { expect, test } from "@playwright/test";
 
 test.describe("탭 제목 · 화면 글", () => {
-  test("404 — 탭 제목 '없는 페이지 · Flapfx'", async ({ page }) => {
+  test("404 — 탭 제목 '없는 페이지 · Flapfx' @wide", async ({ page }) => {
     const res = await page.goto("/no-such-page-0197");
     expect(res?.status()).toBe(404);
     await expect(page).toHaveTitle("없는 페이지 · Flapfx");

@@ -62,7 +62,7 @@ const scrollToWindow = (page: Page, frac: number) =>
 const waitOpen = (page: Page, ms = 6000) => expect.poll(async () => tid(page, "window-view").getAttribute("data-state"), { timeout: ms }).toBe("open");
 
 test.describe("여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · 모션 1번)", () => {
-  test("hero 바로 아래 새 구역 · 문구 · 요소 · 날개 그림 없음 · hero 그대로", async ({ page }) => {
+  test("hero 바로 아래 새 구역 · 문구 · 요소 · 날개 그림 없음 · hero 그대로 @wide", async ({ page }) => {
     await page.goto("/flights");
     await expect(tid(page, "window-section"), "새 구역").toHaveCount(1);
     const order = await page.evaluate(() => { const h = document.querySelector('[data-testid="flights-hero"]'); return [h?.nextElementSibling?.getAttribute("data-testid") ?? null, h?.nextElementSibling?.nextElementSibling?.getAttribute("data-testid") ?? null]; });
@@ -112,7 +112,7 @@ test.describe("여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · �
     await expect(page.locator("body")).toContainText("가장 비싼 달");
   });
 
-  test("달 고르기 — 글자판 · 계절 · 꼬리표 · 큰 숫자(카운트업 뒤 같은 값) · 비교 글 · 눌림 표시 · 창 설명이 함께 바뀜", async ({ page }) => {
+  test("달 고르기 — 글자판 · 계절 · 꼬리표 · 큰 숫자(카운트업 뒤 같은 값) · 비교 글 · 눌림 표시 · 창 설명이 함께 바뀜 @wide", async ({ page }) => {
     test.skip(!(await ready(page)), "지수 자료 없음");
     await waitOpen(page, 15000).catch(() => {});
     const ms = await months(page);

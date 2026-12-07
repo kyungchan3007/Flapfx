@@ -55,7 +55,7 @@ test.describe("메뉴 띠 · 로고 (작업 0216)", () => {
 const sampleText = (page: Page) => page.getByTestId("motion-sample-count").getByTestId("count-up").innerText();
 
 test.describe("카운트업 (작업 0216)", () => {
-  test("움직임 줄이기 — 처음부터 최종 값 · 화면 읽기 글은 최종 값", async ({ page }) => {
+  test("움직임 줄이기 — 처음부터 최종 값 · 화면 읽기 글은 최종 값 @wide", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/design");
     const cu = page.getByTestId("motion-sample-count").getByTestId("count-up");
@@ -99,7 +99,7 @@ test.describe("카운트업 (작업 0216)", () => {
     expect(await page.evaluate(() => (window as unknown as { __seen: string[] }).__seen.length)).toBe(after);
   });
 
-  test("자바스크립트를 꺼도 최종 값이 보임", async ({ browser, baseURL }) => {
+  test("자바스크립트를 꺼도 최종 값이 보임 @wide", async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
     const page = await ctx.newPage();
     await forceDefaultHero(page);

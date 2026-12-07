@@ -175,7 +175,7 @@ test.describe("새 /prices — 머리 제목 세 줄 (작업 0220 사용자 지�
 });
 
 test.describe("새 /prices — 예산 · 자 · 표 (작업 0220)", () => {
-  test("예산 계산 — 같은 입력 → 같은 금액 · 하루 × 일수 = 전체 · 틀린 입력은 이유", async ({ page }) => {
+  test("예산 계산 — 같은 입력 → 같은 금액 · 하루 × 일수 = 전체 · 틀린 입력은 이유 @wide", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/prices");
     test.skip(!(await ready(page)), "자료 없음");
@@ -197,7 +197,7 @@ test.describe("새 /prices — 예산 · 자 · 표 (작업 0220)", () => {
     await expect(page.locator("#budget")).toHaveCount(1);
   });
 
-  test("카운트업 — 움직임 줄이기면 처음부터 최종 · 켜면 끝나서 최종 값과 같음 (겹치지 않음)", async ({ page }) => {
+  test("카운트업 — 움직임 줄이기면 처음부터 최종 · 켜면 끝나서 최종 값과 같음 (겹치지 않음) @wide", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/prices");
     test.skip(!(await ready(page)), "자료 없음");
@@ -231,7 +231,7 @@ test.describe("새 /prices — 예산 · 자 · 표 (작업 0220)", () => {
     await expect(more).toBeVisible();
   });
 
-  test("자바스크립트를 꺼도 제목 · 예산 · 노선 · 표가 보임", async ({ browser, baseURL }) => {
+  test("자바스크립트를 꺼도 제목 · 예산 · 노선 · 표가 보임 @wide", async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
     const page = await ctx.newPage();
     await page.goto("/prices");

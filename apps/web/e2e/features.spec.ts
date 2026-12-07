@@ -30,7 +30,7 @@ for (const path of ["/", "/currencies/USD", "/prices", "/flights", "/calc", "/ab
 }
 
 // 실제로 바꿀 때 — 시안(작업 0170 · Figma 02): 외화 입력 하나 "=" 노란 원화 결과칸 · 빠른 금액 칩 (예전 원화 ↔ 외화 두 칸 계산기는 시안에 없어 바뀜 · 작업 0086)
-test("환율 계산기 — 외화를 넣으면 원화 결과가 바뀜 · 글자는 안 들어감 (작업 0086 · 0170 · 0463)", async ({ page }) => {
+test("환율 계산기 — 외화를 넣으면 원화 결과가 바뀜 · 글자는 안 들어감 (작업 0086 · 0170 · 0463) @wide", async ({ page }) => {
   await page.goto("/currencies/USD");
   const box = page.getByTestId("converter");
   const input = box.locator("input");
@@ -50,7 +50,7 @@ test("환율 계산기 — 외화를 넣으면 원화 결과가 바뀜 · 글자
   await expect(result).toHaveAttribute("aria-label", kept ?? "");
 });
 
-test("환율 계산기 — 빠른 금액 칩을 누르면 입력과 결과가 채워짐 (작업 0170)", async ({ page }) => {
+test("환율 계산기 — 빠른 금액 칩을 누르면 입력과 결과가 채워짐 (작업 0170) @wide", async ({ page }) => {
   await page.goto("/currencies/USD");
   const box = page.getByTestId("converter");
   const chips = box.getByRole("group", { name: "빠른 금액" }).getByRole("button");
@@ -62,7 +62,7 @@ test("환율 계산기 — 빠른 금액 칩을 누르면 입력과 결과가 �
 });
 
 // 흐름 기간 — 시안(작업 0170): 기간 칩 "1개월 · 3개월 · 1년" 이 그래프 아래로 · 눌린 칩이 표시되고 그래프가 그 기간으로 바뀜 (작업 0087)
-test("흐름 기간 — 칩을 누르면 그 기간이 눌림 표시되고 그래프가 바뀜 (작업 0087 · 0170)", async ({ page }) => {
+test("흐름 기간 — 칩을 누르면 그 기간이 눌림 표시되고 그래프가 바뀜 (작업 0087 · 0170) @wide", async ({ page }) => {
   await page.goto("/currencies/USD");
   const group = page.getByRole("group", { name: "기간" });
   await expect(group.getByRole("button")).toHaveText(["1개월", "3개월", "1년"]);
@@ -75,7 +75,7 @@ test("흐름 기간 — 칩을 누르면 그 기간이 눌림 표시되고 그�
   await expect(page.getByRole("img", { name: /^1년 흐름 — / })).toBeVisible();
 });
 
-test("여행 예산 — 주소의 나라가 골라지고 결과가 나옴 (작업 0088 · 0100)", async ({ page }) => {
+test("여행 예산 — 주소의 나라가 골라지고 결과가 나옴 (작업 0088 · 0100) @wide", async ({ page }) => {
   await page.goto("/prices?country=THA#budget");
   await expect(page.locator("#budget select")).toHaveValue("THA");
   // 작업 0496: 카드를 줄임 — "OO 물가는 한국보다 …" 문장 대신 한 줄 · 작업 0498: 물가 기준 연도를 되살림(TRV-01) — "물가 2024년 기준 · 하루 ≈ N THB · MM-DD 환율"
@@ -121,7 +121,7 @@ for (const width of [1440, 390]) {
 }
 
 // 여행 품목 영역(국제항공료 · 해외단체여행비 · 3D 비행기)은 /prices 에서 /flights 로 옮김 (작업 0164 · 사용자 결정 2026-11-15)
-test("메뉴 '여행 타이밍' → /flights · 여행 품목 영역은 /flights 에만 있음 (작업 0164)", async ({ page }) => {
+test("메뉴 '여행 타이밍' → /flights · 여행 품목 영역은 /flights 에만 있음 (작업 0164) @wide", async ({ page }) => {
   await page.goto("/");
   await openMenuIfCollapsed(page); // 휴대폰은 메뉴 버튼을 먼저 펼침 (작업 0168)
   await page.getByRole("banner").getByRole("navigation").getByRole("link", { name: "여행 타이밍", exact: true }).click();

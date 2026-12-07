@@ -34,7 +34,7 @@ const allText = (page: Page) =>
   });
 
 test.describe("환율 소수 둘째 자리 (작업 0287)", () => {
-  test("1개월 · 3개월 · 1년으로 바꿔도 한 화면 한 형식 · 카드 · 꼬리표 · 말풍선", async ({ page }) => {
+  test("1개월 · 3개월 · 1년으로 바꿔도 한 화면 한 형식 · 카드 · 꼬리표 · 말풍선 @wide", async ({ page }) => {
     await open(page, "/currencies/USD");
     const buttons = page.locator('[data-testid="year-flow"] button[aria-pressed]');
     const n = await buttons.count();

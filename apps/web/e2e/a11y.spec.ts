@@ -18,7 +18,7 @@ async function headings(page: Page) {
 
 test.describe("제목 구조 (작업 0213)", () => {
   for (const path of PAGES) {
-    test(`${path} — h1 하나 · 섹션 제목은 h2 · 단계를 건너뛰지 않음 · 제목 칸은 모두 제목 태그`, async ({ page }) => {
+    test(`${path} — h1 하나 · 섹션 제목은 h2 · 단계를 건너뛰지 않음 · 제목 칸은 모두 제목 태그 @wide`, async ({ page }) => {
       await page.goto(path);
       await page.waitForTimeout(300);
       const { hs, labelled } = await headings(page);

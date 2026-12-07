@@ -50,7 +50,7 @@ const settle = async (page: Page) => {
 };
 
 test.describe("고르기 모션 — 처음 모션 한 번 (작업 0393 R1)", () => {
-  test("칩 도쿄 → 방콕 → 다낭: 누를 때마다 맨 앞 장이 한 번만 사라지고 그 도시가 맨 앞", async ({ page }) => {
+  test("칩 도쿄 → 방콕 → 다낭: 누를 때마다 맨 앞 장이 한 번만 사라지고 그 도시가 맨 앞 @wide", async ({ page }) => {
     await page.goto("/");
     await settle(page);
     for (const city of ["도쿄", "방콕", "다낭"]) {
@@ -66,7 +66,7 @@ test.describe("고르기 모션 — 처음 모션 한 번 (작업 0393 R1)", () 
     }
   });
 
-  test("넘김 중 연달아 누르면 마지막 것만 — 끝난 뒤 맨 앞은 마지막으로 누른 도시 · 장은 도시당 한 장", async ({ page }) => {
+  test("넘김 중 연달아 누르면 마지막 것만 — 끝난 뒤 맨 앞은 마지막으로 누른 도시 · 장은 도시당 한 장 @wide", async ({ page }) => {
     await page.goto("/");
     await settle(page);
     await chip(page, "방콕").click();
@@ -78,7 +78,7 @@ test.describe("고르기 모션 — 처음 모션 한 번 (작업 0393 R1)", () 
     expect(new Set(cities).size).toBe(cities.length);
   });
 
-  test("고른 뒤 8초가 지나도 자동 넘김 없음 — 맨 앞은 그대로 · 사라진 장 기록 없음", async ({ page }) => {
+  test("고른 뒤 8초가 지나도 자동 넘김 없음 — 맨 앞은 그대로 · 사라진 장 기록 없음 @wide", async ({ page }) => {
     test.setTimeout(40_000);
     await page.goto("/");
     await settle(page);
@@ -92,7 +92,7 @@ test.describe("고르기 모션 — 처음 모션 한 번 (작업 0393 R1)", () 
     expect(await frontCity(page)).toBe(target);
   });
 
-  test("고른 곳 라벨 · 항공권 링크 — 고른 장에만 \"· 고른 곳\" 과 \"{도시} 항공권 날짜 보기 ›\"", async ({ page }) => {
+  test("고른 곳 라벨 · 항공권 링크 — 고른 장에만 \"· 고른 곳\" 과 \"{도시} 항공권 날짜 보기 ›\" @wide", async ({ page }) => {
     await page.goto("/");
     await settle(page);
     const target = (await frontCity(page)) === "방콕" ? "다낭" : "방콕";
@@ -107,7 +107,7 @@ test.describe("고르기 모션 — 처음 모션 한 번 (작업 0393 R1)", () 
 });
 
 test.describe("검색으로 고르기 — 네 도시 밖 (작업 0393 R1 · R3)", () => {
-  test("'뉴델리' 입력 → 제안 \"인도 뉴델리\" → Enter: 그 곳 장이 맨 앞 · 덱 밖 장은 하나 · 숫자 칸 제목 · 환율 · 1만원이면 \"-\"", async ({ page }) => {
+  test("'뉴델리' 입력 → 제안 \"인도 뉴델리\" → Enter: 그 곳 장이 맨 앞 · 덱 밖 장은 하나 · 숫자 칸 제목 · 환율 · 1만원이면 \"-\" @wide", async ({ page }) => {
     await page.goto("/");
     await settle(page);
     await typeHero(page, "뉴델리", page.getByRole("option", { name: /인도 뉴델리/ }));
@@ -127,7 +127,7 @@ test.describe("검색으로 고르기 — 네 도시 밖 (작업 0393 R1 · R3)"
     expect(await tid(page, "hero-pass").evaluateAll((els) => els.map((e) => e.getAttribute("data-city")))).not.toContain("뉴델리");
   });
 
-  test("제안 줄 클릭 · 보기 단추 · Enter 가 같은 결과 — 방콕을 입력해 세 가지로 고름", async ({ page }) => {
+  test("제안 줄 클릭 · 보기 단추 · Enter 가 같은 결과 — 방콕을 입력해 세 가지로 고름 @wide", async ({ page }) => {
     await page.goto("/");
     await settle(page);
     const done = async () => {
@@ -179,7 +179,7 @@ test.describe("검색으로 고르기 — 네 도시 밖 (작업 0393 R1 · R3)"
 });
 
 test.describe("숫자 칸 (작업 0393 R2)", () => {
-  test("안 골랐을 때 맨 앞 탑승권 도시를 따라감 · 비지 않음 · 값 있는 도시는 \"-\" 아님", async ({ page }) => {
+  test("안 골랐을 때 맨 앞 탑승권 도시를 따라감 · 비지 않음 · 값 있는 도시는 \"-\" 아님 @wide", async ({ page }) => {
     await page.goto("/");
     await settle(page);
     const city = await frontCity(page);
@@ -215,7 +215,7 @@ test.describe("숫자 칸 (작업 0393 R2)", () => {
     expect(Math.max(...heights) - Math.min(...heights), `숫자 칸 높이 ${heights.join(" · ")}`).toBeLessThanOrEqual(1);
   });
 
-  test("값이 있는 도쿄: 오늘 환율 \"원\" · 1만원이면 \"엔\" · 위치 문장 \"90일 중\" · 나라 페이지 링크 · 값을 지어내지 않음(숫자 + 단위 모양)", async ({ page }) => {
+  test("값이 있는 도쿄: 오늘 환율 \"원\" · 1만원이면 \"엔\" · 위치 문장 \"90일 중\" · 나라 페이지 링크 · 값을 지어내지 않음(숫자 + 단위 모양) @wide", async ({ page }) => {
     await page.goto("/");
     await settle(page);
     await chip(page, "도쿄").click();
@@ -231,7 +231,7 @@ test.describe("숫자 칸 (작업 0393 R2)", () => {
 });
 
 test.describe("새로고침 뒤 유지 (작업 0393 R1)", () => {
-  test("방콕을 고르고 새로고침하면 고른 곳(저장 값 · 숫자 칸 제목)이 그대로", async ({ page }) => {
+  test("방콕을 고르고 새로고침하면 고른 곳(저장 값 · 숫자 칸 제목)이 그대로 @wide", async ({ page }) => {
     await page.goto("/");
     await settle(page);
     await chip(page, "방콕").click();
@@ -324,7 +324,7 @@ test.describe("고르는 동안 원래 1번 장이 드러나지 않음 (작업 0
     for (const order of orders) for (const city of order) await pickAndCheck(page, city, () => chip(page, city).click());
   });
 
-  test("덱 밖 도시(오사카 · 뉴델리 · 뭄바이)와 칩을 섞어 고르기 — 같은 규칙", async ({ page }) => {
+  test("덱 밖 도시(오사카 · 뉴델리 · 뭄바이)와 칩을 섞어 고르기 — 같은 규칙 @wide", async ({ page }) => {
     test.setTimeout(120_000);
     await page.goto("/");
     const viaSearch = (q: string) => async () => {
@@ -411,7 +411,7 @@ test.describe("접근성 — 탑승권에 빈 구역 없음 (작업 0462)", () =
         .map((el) => `${el.tagName} ${el.getAttribute("data-city") ?? el.className}`),
     );
 
-  test("처음 · 고른 뒤 모두 빈 article 없음 · 고른 장 링크는 aria-hidden 밖", async ({ page }) => {
+  test("처음 · 고른 뒤 모두 빈 article 없음 · 고른 장 링크는 aria-hidden 밖 @wide", async ({ page }) => {
     await page.goto("/");
     await settle(page);
     expect(await emptyRegions(page), "처음").toEqual([]);

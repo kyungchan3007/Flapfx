@@ -57,7 +57,7 @@ test.describe("이름 바꾼 날 전후 비교 (작업 0205)", () => {
       .toBeGreaterThanOrEqual(-1);
   });
 
-  test("하루 평균 — 달력 날짜 수로 나눔 · 끝 날짜는 화면의 자료 기준일(브라우저 날짜 아님) · 전 기간 날짜 표시", async ({ page }) => {
+  test("하루 평균 — 달력 날짜 수로 나눔 · 끝 날짜는 화면의 자료 기준일(브라우저 날짜 아님) · 전 기간 날짜 표시 @wide", async ({ page }) => {
     await page.clock.setFixedTime(new Date("2027-03-01T12:00:00+09:00")); // 브라우저 날짜가 한참 뒤여도 후 기간 분모가 늘지 않아야 함
     await open(page, WITH_DAILY);
     const text = (await tid(page, "rename-asof").innerText()).replace(/\s+/g, " ");
@@ -75,14 +75,14 @@ test.describe("이름 바꾼 날 전후 비교 (작업 0205)", () => {
     await expect(tid(page, "rename-before-short")).toHaveCount(0);
   });
 
-  test("막대 — 같은 숫자를 글로도 · 기준일 표시", async ({ page }) => {
+  test("막대 — 같은 숫자를 글로도 · 기준일 표시 @wide", async ({ page }) => {
     await open(page, WITH_DAILY);
     const bars = tid(page, "rename-bars").first();
     // 11-18 뒤에 자료 기준일까지 날짜가 더 붙을 수 있음(예: 11-19 0회) — 끝 날짜에 기대지 않고 '11-18 1회' 뒤 · 이름 바꾼 날 표시 앞은 아무 날짜나
     await expect(bars).toHaveAttribute("aria-label", /GPTBot 날짜별 방문: 11-05 4회.*11-17 3회, 11-18 1회[^()]*\(2026-11-17 이름 바꾼 날\)/);
   });
 
-  test("유입 · 답변 · 검색 노출", async ({ page }) => {
+  test("유입 · 답변 · 검색 노출 @wide", async ({ page }) => {
     await open(page, WITH_DAILY);
     const days = await daysAfterRename(page);
     await expect(tid(page, "rename-compare").getByRole("row", { name: /ChatGPT/ })).toContainText(`하루 0회 (합계 0회)하루 ${perDay(1, days)}회 (합계 1회)`);
@@ -91,7 +91,7 @@ test.describe("이름 바꾼 날 전후 비교 (작업 0205)", () => {
     await expect(tid(page, "rename-search")).toContainText("새 속성(flapfx.com): 아직 없음 (Search Console 새 속성 등록 대기 #214)");
   });
 
-  test("새 필드가 없는 응답(API 배포 전) — 봇 · 유입 · 답변은 아직 없음 · 숫자를 만들지 않음", async ({ page }) => {
+  test("새 필드가 없는 응답(API 배포 전) — 봇 · 유입 · 답변은 아직 없음 · 숫자를 만들지 않음 @wide", async ({ page }) => {
     await open(page, BASE);
     const sec = tid(page, "rename-compare");
     await expect(sec).toBeVisible();

@@ -39,14 +39,14 @@ test.describe("일본(환율 있음) — 숫자 셋 + 90일 막대", () => {
     await page.goto("/prices/JPN");
   });
 
-  test("값이 있는 칸에 \"-\" 가 없음 · 서버 첫 그림(자바스크립트 없이)에 요약 값이 들어 있음", async ({ page }) => {
+  test("값이 있는 칸에 \"-\" 가 없음 · 서버 첫 그림(자바스크립트 없이)에 요약 값이 들어 있음 @wide", async ({ page }) => {
     for (const id of ["country-fact-rate", "country-fact-tenk", "country-fact-price", "country-fact-position"]) expect(((await tid(page, id).textContent()) ?? "").trim(), id).not.toBe("-");
     const h = await (await page.request.get("/prices/JPN")).text();
     expect(h).toContain('data-testid="country-facts"');
     expect(h).toMatch(/90일 중 (낮은 편|보통|높은 편)/);
   });
 
-  test("예산 카드는 그대로 — 금액이 나오고 안내 카드 없음", async ({ page }) => {
+  test("예산 카드는 그대로 — 금액이 나오고 안내 카드 없음 @wide", async ({ page }) => {
     await expect(tid(page, "budget-total")).toBeVisible();
     await expect(tid(page, "budget").locator('[data-testid="data-empty"]')).toHaveCount(0);
   });
@@ -57,7 +57,7 @@ test.describe("베트남(환율 없음) — 물가만 + 안내 · 개발자 말 
     await page.goto("/prices/VNM");
   });
 
-  test("요약 칸: 물가만 크게 · 환율 · 1만원이면 · 90일 칸은 그리지 않음 · 안내 한 줄", async ({ page }) => {
+  test("요약 칸: 물가만 크게 · 환율 · 1만원이면 · 90일 칸은 그리지 않음 · 안내 한 줄 @wide", async ({ page }) => {
     const c = tid(page, "country-facts");
     await expect(c).toBeVisible();
     await expect(tid(page, "country-facts-title")).toHaveText(/^베트남/);
@@ -68,7 +68,7 @@ test.describe("베트남(환율 없음) — 물가만 + 안내 · 개발자 말 
     expect(text, "빈 칸 · \"-\" 로 남기지 않음").not.toMatch(/(^|\s)-(\s|$)/);
   });
 
-  test("예산 카드: 안내는 방문자 말 — 베트남 환율은 아직 제공되지 않습니다 · 링크 둘 · 이름표 · 개발자 문단 없음", async ({ page }) => {
+  test("예산 카드: 안내는 방문자 말 — 베트남 환율은 아직 제공되지 않습니다 · 링크 둘 · 이름표 · 개발자 문단 없음 @wide", async ({ page }) => {
     const card = tid(page, "budget").locator('[data-testid="data-empty"]');
     await expect(card).toBeVisible();
     await expect(card).toContainText("베트남 환율은 아직 제공되지 않습니다");

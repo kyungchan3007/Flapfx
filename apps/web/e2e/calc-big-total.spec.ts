@@ -26,7 +26,7 @@ const val = async (page: Page, s: string) => {
 
 for (const width of [1280, 390]) {
   test.describe(`직구 큰 숫자 = 합계 (작업 0291 · ${width})`, () => {
-    test("한도 안 — 큰 숫자 = 물건 값 = 합계(지금과 같음)", async ({ page }) => {
+    test("한도 안 — 큰 숫자 = 물건 값 = 합계(지금과 같음) @wide", async ({ page }) => {
       await open(page, width);
       await set(page, "100", "");
       const big = await val(page, "big");
@@ -36,7 +36,7 @@ for (const width of [1280, 390]) {
       await expect(tid(page, "calc-tag-top")).toContainText("면세 한도 안");
     });
 
-    test("한도 초과 + 관세율 8% — 큰 숫자 = 합계(물건 값이 아님) · 합계 = 과세 가격 + 관세 + 부가세", async ({ page }) => {
+    test("한도 초과 + 관세율 8% — 큰 숫자 = 합계(물건 값이 아님) · 합계 = 과세 가격 + 관세 + 부가세 @wide", async ({ page }) => {
       await open(page, width);
       await set(page, "400", "8");
       const [big, total, price, taxable, duty, vat] = await Promise.all(["big", "total", "price", "taxable", "duty", "vat"].map((s) => val(page, s)));
@@ -47,7 +47,7 @@ for (const width of [1280, 390]) {
       expect(await slot(page, "big").first().getAttribute("data-final"), "보이는 글").toBe(`${big!.toLocaleString("en-US")}원`);
     });
 
-    test("한도 초과 + 관세율 없음(합계를 못 구함) — 지금처럼 물건 값 · 숫자를 지어내지 않음(결정 대기)", async ({ page }) => {
+    test("한도 초과 + 관세율 없음(합계를 못 구함) — 지금처럼 물건 값 · 숫자를 지어내지 않음(결정 대기) @wide", async ({ page }) => {
       await open(page, width);
       await set(page, "400", "");
       expect(await val(page, "total"), "합계 칸 없음").toBeNull();

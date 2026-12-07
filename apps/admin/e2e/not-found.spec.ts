@@ -10,7 +10,7 @@ const flat = (s: string) => s.replace(/\s+/g, " ").trim();
 
 test.describe("어드민 없는 주소 — 한국어 404 (작업 0407)", () => {
   for (const path of MISSING) {
-    test(`${path} — 404 상태 · 안내판 4 0 4(aria-hidden) · 한국어 제목 · 설명`, async ({ page }) => {
+    test(`${path} — 404 상태 · 안내판 4 0 4(aria-hidden) · 한국어 제목 · 설명 @wide`, async ({ page }) => {
       const res = await page.goto(path);
       expect(res?.status(), "상태 번호").toBe(404);
       await expect(tid(page, "error-board")).toHaveCount(1);
@@ -23,14 +23,14 @@ test.describe("어드민 없는 주소 — 한국어 404 (작업 0407)", () => {
     });
   }
 
-  test("영어 기본 화면 없음 · noindex", async ({ page }) => {
+  test("영어 기본 화면 없음 · noindex @wide", async ({ page }) => {
     await page.goto("/no-such-page");
     await expect(page.getByText(/This page could not be found|404: |could not be found/i)).toHaveCount(0);
     const robots = await page.locator('meta[name="robots"]').evaluateAll((ms) => ms.map((m) => m.getAttribute("content") ?? ""));
     expect(robots.length > 0 && robots.every((c) => /noindex/.test(c)), "robots 표시가 모두 noindex").toBe(true);
   });
 
-  test("링크는 '어드민 처음으로 ›' 하나 — 주소 / · 누르면 어드민 첫 화면", async ({ page }) => {
+  test("링크는 '어드민 처음으로 ›' 하나 — 주소 / · 누르면 어드민 첫 화면 @wide", async ({ page }) => {
     await page.goto("/no-such-page");
     const links = page.locator("main").getByRole("link");
     await expect(links).toHaveCount(1);
@@ -40,12 +40,12 @@ test.describe("어드민 없는 주소 — 한국어 404 (작업 0407)", () => {
     await expect(page).not.toHaveURL(/no-such-page/);
   });
 
-  test("안내판은 읽는 도구에서 숨고(제목이 뜻을 전함) 본문 글에 4 0 4 가 따로 없음", async ({ page }) => {
+  test("안내판은 읽는 도구에서 숨고(제목이 뜻을 전함) 본문 글에 4 0 4 가 따로 없음 @wide", async ({ page }) => {
     await page.goto("/no-such-page");
     expect(await page.locator("main :is(h1, p, a)").allInnerTexts().then((t) => t.join(" "))).not.toMatch(/\b404\b|4\s0\s4/);
   });
 
-  test("움직임 줄이기 — 넘어가는 애니메이션 없이 최종 글자", async ({ page }) => {
+  test("움직임 줄이기 — 넘어가는 애니메이션 없이 최종 글자 @wide", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/no-such-page");
     const n = await tid(page, "error-board-cell").evaluateAll((cells) => cells.flatMap((c) => c.getAnimations({ subtree: true })).filter((a) => a.playState === "running").length);

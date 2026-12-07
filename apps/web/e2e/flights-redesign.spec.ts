@@ -44,7 +44,7 @@ test.describe("새 /flights — 머리 (작업 0218)", () => {
     for (const en of ["FARE WATCH", "DEPARTURES", "FARE INDEX", "BOARDING PASS", "24 MONTHS"]) await expect(page.locator("main")).not.toContainText(en);
   });
 
-  test("글자판 값 = 실제 최신 지수 · 가장 싼 달 = 제목의 달 · 화면 읽기는 한 문장", async ({ page }) => {
+  test("글자판 값 = 실제 최신 지수 · 가장 싼 달 = 제목의 달 · 화면 읽기는 한 문장 @wide", async ({ page }) => {
     await page.goto("/flights");
     test.skip(!(await ready(page)), "자료 없음");
     const board = tid(page, "hero-board").getByTestId("flap-board");

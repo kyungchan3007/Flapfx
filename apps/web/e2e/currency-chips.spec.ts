@@ -327,7 +327,7 @@ test.describe("저장된 칩 첫 그림 깜빡임 없음 (작업 0231 · lead �
     await ctx.close();
   });
 
-  test("저장이 깨져 있어도(JSON 아님 · 코드 아님) 영영 숨지 않음 — 오류 없이 하이드레이션 뒤 기본 칩", async ({ page }) => {
+  test("저장이 깨져 있어도(JSON 아님 · 코드 아님) 영영 숨지 않음 — 오류 없이 하이드레이션 뒤 기본 칩 @wide", async ({ page }) => {
     const errors: string[] = [];
     page.on("pageerror", (e) => errors.push(String(e)));
     await page.addInitScript(([k]) => { try { window.localStorage.setItem(k as string, "{not json"); } catch {} }, [KEY]);

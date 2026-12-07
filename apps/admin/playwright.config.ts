@@ -16,7 +16,8 @@ export default defineConfig({
   },
   projects: [
     { name: "넓은 화면", use: { ...devices["Desktop Chrome"], channel: "chrome" } },
-    { name: "휴대폰", use: { ...devices["Pixel 7"], channel: "chrome" } },
+    // 작업 0505: 폭과 상관없는 확인(@wide)은 넓은 화면에서만
+    { name: "휴대폰", use: { ...devices["Pixel 7"], channel: "chrome" }, grepInvert: /@wide/ },
   ],
   webServer: { command: "node e2e/serve.mjs", url: "http://127.0.0.1:4397/log", reuseExistingServer: !process.env.CI, timeout: 20_000 },
 });

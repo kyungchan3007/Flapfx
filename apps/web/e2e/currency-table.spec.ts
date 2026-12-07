@@ -42,7 +42,7 @@ test.describe("통화 둘러보기 표 (작업 0260)", () => {
     }
   });
 
-  test("이름이 앞 · 통화 코드는 뒤(작게) — 지금은 코드가 앞이고 이름이 작음 · 단위 표기(엔 100)는 그대로", async ({ page }) => {
+  test("이름이 앞 · 통화 코드는 뒤(작게) — 지금은 코드가 앞이고 이름이 작음 · 단위 표기(엔 100)는 그대로 @wide", async ({ page }) => {
     await page.goto("/currencies");
     const row = rows(page).filter({ has: page.locator('a[href="/currencies/JPY"]') });
     await expect(row).toHaveCount(1);
@@ -154,7 +154,7 @@ test.describe("통화 둘러보기 표 (작업 0260)", () => {
     await expect(tid(page, "currency-side-list").locator('a[aria-current="page"]')).toHaveAttribute("href", /\/currencies\/JPY\/?$/);
   });
 
-  test("화면 낭독 이름에 이름 · 환율과 내린 폭이 들어감", async ({ page }) => {
+  test("화면 낭독 이름에 이름 · 환율과 내린 폭이 들어감 @wide", async ({ page }) => {
     await page.goto("/currencies");
     const n = await rows(page).count();
     let numeric = 0;

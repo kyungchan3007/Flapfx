@@ -64,7 +64,7 @@ test.describe("회사 세션 — 안내 창 없음 · 메뉴 두 개", () => {
     }
   });
 
-  test("서버 그림(자바스크립트 없이 받은 HTML) — 메뉴 링크 여섯 개 중 회사용 아닌 네 개에만 data-owner-only · 회사용 두 개(GEO · 만드는 방식)에는 없음 · gate-welcome 없음", async ({ request }) => {
+  test("서버 그림(자바스크립트 없이 받은 HTML) — 메뉴 링크 여섯 개 중 회사용 아닌 네 개에만 data-owner-only · 회사용 두 개(GEO · 만드는 방식)에는 없음 · gate-welcome 없음 @wide", async ({ request }) => {
     for (const path of ["/geo", "/how"]) {
       const html = await (await request.get(path)).text();
       const navs = [...html.matchAll(/<nav[^>]*aria-label="어드민 메뉴"[^>]*>([\s\S]*?)<\/nav>/g)].map((m) => m[1] ?? "");
@@ -467,7 +467,7 @@ test.describe("채용 담당자 안내 글 (작업 0403 추가 지시)", () => {
     }
   });
 
-  test("서버 그림(HTML) — 안내 글 두 곳(사이드 · 본문)에 원문 두 문장이 그대로 · owner 숨김은 CSS(html[data-viewer=owner])", async ({ request }) => {
+  test("서버 그림(HTML) — 안내 글 두 곳(사이드 · 본문)에 원문 두 문장이 그대로 · owner 숨김은 CSS(html[data-viewer=owner]) @wide", async ({ request }) => {
     for (const path of ["/geo", "/how"]) {
       const html = await (await request.get(path)).text();
       expect(html.split(NOTE).length - 1, `${path}: 원문이 들어 있는 곳`).toBe(2);

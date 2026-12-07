@@ -80,7 +80,7 @@ test.describe("링크 모양 하나 (작업 0292)", () => {
     expect(reached.filter((t) => t.includes("물가 보기")), "Tab 으로 닿은 숨은 링크").toEqual([]);
   });
 
-  test("링크가 있는 통화(USD)는 /prices/currency/USD(작업 0481) 로 가는 진짜 링크 · 키보드로 닿음", async ({ page }) => {
+  test("링크가 있는 통화(USD)는 /prices/currency/USD(작업 0481) 로 가는 진짜 링크 · 키보드로 닿음 @wide", async ({ page }) => {
     await goto(page, "/currencies/USD");
     test.skip((await detailLink(page).count()) === 0, "USD 에 링크 없음");
     await expect(detailLink(page)).toHaveAttribute("href", "/prices/currency/USD");

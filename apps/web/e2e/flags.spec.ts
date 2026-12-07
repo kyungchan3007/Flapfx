@@ -17,7 +17,7 @@ const noOverlap = async (flag: Locator, text: Locator) => {
 };
 
 test.describe("나라 국기 (작업 0199)", () => {
-  test("홈 도착지별 환전 타이밍 — 줄마다 svg 국기", async ({ page }) => {
+  test("홈 도착지별 환전 타이밍 — 줄마다 svg 국기 @wide", async ({ page }) => {
     await page.goto("/");
     const rows = tid(page, "dest-row");
     const n = await rows.count();
@@ -27,7 +27,7 @@ test.describe("나라 국기 (작업 0199)", () => {
     await noOverlap(rows.first().locator("svg").first(), tid(page, "dest-city").first()); // 작업 0217: 국기는 도시 이름 왼쪽
   });
 
-  test("통화 목록 — 줄마다 svg 국기 (/currencies 목록 페이지의 표 · 작업 0365)", async ({ page }) => {
+  test("통화 목록 — 줄마다 svg 국기 (/currencies 목록 페이지의 표 · 작업 0365) @wide", async ({ page }) => {
     await page.goto("/currencies");
     const items = page.getByRole("navigation", { name: "통화 목록" }).locator("li");
     const n = await items.count();
@@ -36,7 +36,7 @@ test.describe("나라 국기 (작업 0199)", () => {
     await noEmojiFlag(page);
   });
 
-  test("통화 상세 — 제목 옆 svg 국기 · 유로는 EU", async ({ page }) => {
+  test("통화 상세 — 제목 옆 svg 국기 · 유로는 EU @wide", async ({ page }) => {
     await page.goto("/currencies/JPY");
     await expect(tid(page, "currency-detail").locator("svg[role='img']").first()).toBeVisible();
     await expect(tid(page, "currency-detail").locator("title", { hasText: "국기" }).first()).toBeAttached();
@@ -45,7 +45,7 @@ test.describe("나라 국기 (작업 0199)", () => {
     await expect(tid(page, "currency-detail").locator("svg").first()).toBeVisible();
   });
 
-  test("여행 물가 — 나라 줄마다 svg 국기 · 이모지 없음", async ({ page }) => {
+  test("여행 물가 — 나라 줄마다 svg 국기 · 이모지 없음 @wide", async ({ page }) => {
     await page.goto("/prices");
     const items = tid(page, "price-bands").locator("section ul li");
     const n = await items.count();

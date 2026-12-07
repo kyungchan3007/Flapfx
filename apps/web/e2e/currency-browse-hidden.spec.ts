@@ -29,7 +29,7 @@ const hrefsIn = (h: string) => [...new Set([...h.matchAll(/href="\/currencies\/(
 
 test.describe("정적 HTML — 자바스크립트 없이 받은 첫 그림 (작업 0365)", () => {
   for (const code of CODES) {
-    test(`/currencies/${code} — 사이드바 목록 안에 /currencies/XXX 링크가 실제 통화 수(22)만큼 · ${code} 도 있음`, async ({ page }) => {
+    test(`/currencies/${code} — 사이드바 목록 안에 /currencies/XXX 링크가 실제 통화 수(22)만큼 · ${code} 도 있음 @wide`, async ({ page }) => {
       const h = await html(page, `/currencies/${code}`);
       const codes = hrefsIn(sideListHtml(h));
       expect(codes.length, "사이드바 목록 안 통화 링크 수").toBe(REAL_COUNT);
@@ -38,19 +38,19 @@ test.describe("정적 HTML — 자바스크립트 없이 받은 첫 그림 (작�
     });
   }
 
-  test("통화 상세 HTML 에는 둘러보기 표(currency-list · currency-row · 통화 목록 nav)가 없음", async ({ page }) => {
+  test("통화 상세 HTML 에는 둘러보기 표(currency-list · currency-row · 통화 목록 nav)가 없음 @wide", async ({ page }) => {
     const h = await html(page, "/currencies/MYR");
     expect(h).not.toContain('data-testid="currency-list"');
     expect(h).not.toContain('data-testid="currency-row"');
     expect(h).not.toContain('aria-label="통화 목록"');
   });
 
-  test("실제 통화 수 = /currencies 목록 페이지 표 줄 수 = 22 (숫자를 하나로 맞춤)", async ({ page }) => {
+  test("실제 통화 수 = /currencies 목록 페이지 표 줄 수 = 22 (숫자를 하나로 맞춤) @wide", async ({ page }) => {
     const h = await html(page, "/currencies");
     expect((h.match(/data-testid="currency-row"/g) ?? []).length).toBe(REAL_COUNT);
   });
 
-  test("버튼은 자바스크립트가 없으면 a[href=/currencies] (통화 목록 페이지로)", async ({ page }) => {
+  test("버튼은 자바스크립트가 없으면 a[href=/currencies] (통화 목록 페이지로) @wide", async ({ page }) => {
     const h = await html(page, "/currencies/MYR");
     const tag = h.match(/<a[^>]*data-testid="currency-more"[^>]*>/)?.[0] ?? "";
     expect(tag, "버튼 자리에 링크").not.toBe("");
@@ -120,7 +120,7 @@ test.describe("통화 상세 화면 (작업 0365)", () => {
 });
 
 test.describe("/currencies 통화 목록 페이지 — 표는 그대로 (작업 0365)", () => {
-  test("둘러보기 표(줄 22개 · 제목 '둘러보기')가 그대로 있음", async ({ page }) => {
+  test("둘러보기 표(줄 22개 · 제목 '둘러보기')가 그대로 있음 @wide", async ({ page }) => {
     await page.goto("/currencies");
     await expect(tid(page, "currency-list")).toBeVisible();
     await expect(tid(page, "currency-list")).toContainText("둘러보기");

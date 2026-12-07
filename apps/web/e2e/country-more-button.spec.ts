@@ -17,7 +17,7 @@ test.describe("나라 페이지 아래 테두리 버튼 (작업 0355 · 시안 1
     await page.goto("/prices/JPN");
   });
 
-  test("글 '다른 나라 물가도 보기 · N개 나라' · N 은 실제 나라 페이지 개수 · 링크는 /prices 그대로", async ({ page }) => {
+  test("글 '다른 나라 물가도 보기 · N개 나라' · N 은 실제 나라 페이지 개수 · 링크는 /prices 그대로 @wide", async ({ page }) => {
     const btn = tid(page, "more-countries");
     await expect(btn).toHaveCount(1);
     const n = await countryPageCount(page);
@@ -36,7 +36,7 @@ test.describe("나라 페이지 아래 테두리 버튼 (작업 0355 · 시안 1
     expect(m.h).toBeGreaterThanOrEqual(44);
   });
 
-  test("작은 밑줄 링크 '여행 물가 전체 보기' 는 없어지고 버튼으로 바뀜 · 자주 묻는 질문 뒤에 있음", async ({ page }) => {
+  test("작은 밑줄 링크 '여행 물가 전체 보기' 는 없어지고 버튼으로 바뀜 · 자주 묻는 질문 뒤에 있음 @wide", async ({ page }) => {
     await expect(page.getByRole("link", { name: "여행 물가 전체 보기" })).toHaveCount(0);
     const afterFaq = await page.evaluate(() => {
       const faq = [...document.querySelectorAll('[data-testid="faq-item"]')].pop();
@@ -46,7 +46,7 @@ test.describe("나라 페이지 아래 테두리 버튼 (작업 0355 · 시안 1
     expect(afterFaq).toBe(true);
   });
 
-  test("누르면 /prices", async ({ page }) => {
+  test("누르면 /prices @wide", async ({ page }) => {
     await tid(page, "more-countries").click();
     await expect(page).toHaveURL(/\/prices\/?$/);
   });

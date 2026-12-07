@@ -99,7 +99,7 @@ test("홈 첫 장 — 로드 직후 초점이 간 칸은 바로 보이고 · 두
   expect(log.bad).toEqual([]);
 });
 
-test("홈 첫 장 — 초점이 없으면 로드 모션은 그대로", async ({ page }) => {
+test("홈 첫 장 — 초점이 없으면 로드 모션은 그대로 @wide", async ({ page }) => {
   await page.goto("/", { waitUntil: "domcontentloaded" });
   const running = () => page.evaluate(() => document.getAnimations().filter((a) => (a as CSSAnimation).animationName === "hp-rise" && a.playState === "running").length);
   await expect.poll(running, { intervals: [10] }).toBeGreaterThan(0);

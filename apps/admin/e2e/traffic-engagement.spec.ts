@@ -27,7 +27,7 @@ const row = (page: Page, n: number) => tid(page, "traffic-engagement").locator('
 const col = async (page: Page, n: number, c: string) => ((await row(page, n).locator(`[data-col="${c}"]`).innerText()) ?? "").replace(/\s+/g, " ").trim();
 
 test.describe("어드민 유입 — 페이지별 머무름 (작업 0349 · 시안 4)", () => {
-  test("자료 있음 — 제목 · 페이지 · 페이지뷰(쉼표) · 참여율 · 이탈률 · 세션당 페이지뷰 · 받은 순서", async ({ page }) => {
+  test("자료 있음 — 제목 · 페이지 · 페이지뷰(쉼표) · 참여율 · 이탈률 · 세션당 페이지뷰 · 받은 순서 @wide", async ({ page }) => {
     await open(page, { engagement: ENGAGEMENT, baseline: BASELINE });
     await expect(tid(page, "traffic-engagement").getByRole("heading", { name: "페이지별 머무름" })).toBeVisible();
     await expect(tid(page, "traffic-engagement")).toContainText("최근 28일");
@@ -40,7 +40,7 @@ test.describe("어드민 유입 — 페이지별 머무름 (작업 0349 · 시�
     expect(await col(page, 1, "path")).toBe("/");
   });
 
-  test("기준값이 있으면 오르내림 — 오르면 + · 내리면 - · 새 페이지(기준값에 없음)는 비움", async ({ page }) => {
+  test("기준값이 있으면 오르내림 — 오르면 + · 내리면 - · 새 페이지(기준값에 없음)는 비움 @wide", async ({ page }) => {
     await open(page, { engagement: ENGAGEMENT, baseline: BASELINE });
     const d = (n: number, c: string) => row(page, n).locator(`[data-col="${c}"] [data-testid="delta"]`);
     await expect(d(0, "engagementRate")).toHaveText("+5.2%p");
@@ -52,7 +52,7 @@ test.describe("어드민 유입 — 페이지별 머무름 (작업 0349 · 시�
     await expect(tid(page, "traffic-engagement-baseline")).toContainText("기준값: 2026-10-28 ~ 2026-11-24");
   });
 
-  test("기준값이 없으면 오르내림 칸이 비어 있음 · 값은 그대로 · '기준값 없음' 안내", async ({ page }) => {
+  test("기준값이 없으면 오르내림 칸이 비어 있음 · 값은 그대로 · '기준값 없음' 안내 @wide", async ({ page }) => {
     await open(page, { engagement: ENGAGEMENT });
     await expect(tid(page, "traffic-engagement").locator('[data-testid="traffic-engagement-row"]')).toHaveCount(3);
     await expect(tid(page, "traffic-engagement").locator('[data-testid="delta"]')).toHaveCount(0);
@@ -60,7 +60,7 @@ test.describe("어드민 유입 — 페이지별 머무름 (작업 0349 · 시�
     await expect(tid(page, "traffic-engagement-baseline")).toContainText("기준값 없음");
   });
 
-  test("자료 없음 — 표 없이 '자료 없음' · 다른 표(날짜별 · 유입 경로 · 많이 본 페이지)는 그대로", async ({ page }) => {
+  test("자료 없음 — 표 없이 '자료 없음' · 다른 표(날짜별 · 유입 경로 · 많이 본 페이지)는 그대로 @wide", async ({ page }) => {
     await open(page, {}); // 예전 응답: engagement · baseline 없음
     await expect(tid(page, "traffic-engagement-empty")).toContainText("자료 없음");
     await expect(tid(page, "traffic-engagement-row")).toHaveCount(0);
@@ -69,13 +69,13 @@ test.describe("어드민 유입 — 페이지별 머무름 (작업 0349 · 시�
     await expect(tid(page, "traffic-page-row")).toHaveCount(1);
   });
 
-  test("기준값만 있고 오늘 값이 없어도 '자료 없음' (기준값으로 표를 만들지 않음)", async ({ page }) => {
+  test("기준값만 있고 오늘 값이 없어도 '자료 없음' (기준값으로 표를 만들지 않음) @wide", async ({ page }) => {
     await open(page, { engagement: null, baseline: BASELINE });
     await expect(tid(page, "traffic-engagement-empty")).toContainText("자료 없음");
     await expect(tid(page, "traffic-engagement-row")).toHaveCount(0);
   });
 
-  test("페이지 경로가 HTML 이어도 글자 그대로 (외부 데이터)", async ({ page }) => {
+  test("페이지 경로가 HTML 이어도 글자 그대로 (외부 데이터) @wide", async ({ page }) => {
     await open(page, { engagement: { ...ENGAGEMENT, pages: [pg("/<img src=x onerror=alert(1)>", 5, 0.5, 1)] } });
     expect(await col(page, 0, "path")).toBe("/<img src=x onerror=alert(1)>");
     await expect(tid(page, "traffic-engagement").locator("img")).toHaveCount(0);

@@ -28,7 +28,7 @@ const metric = (page: Page, m: string) => tid(page, "ig-account").locator(`[data
 const cell = (page: Page, mediaId: string, col: string) => tid(page, "ig-media").locator(`[data-testid="ig-media-row"][data-media-id="${mediaId}"] [data-col="${col}"]`);
 
 test.describe("알리기 — 인스타 유입 (작업 0323)", () => {
-  test("계정 칸 — 가장 최근 날 값(쉼표) · 받은 날짜 · 옛 날 값은 안 보임", async ({ page }) => {
+  test("계정 칸 — 가장 최근 날 값(쉼표) · 받은 날짜 · 옛 날 값은 안 보임 @wide", async ({ page }) => {
     await open(page, REPORT);
     await expect(tid(page, "ig-account")).toBeVisible();
     await expect(tid(page, "ig-account-day")).toContainText("2026-11-23");
@@ -39,14 +39,14 @@ test.describe("알리기 — 인스타 유입 (작업 0323)", () => {
     await expect(tid(page, "ig-account")).not.toContainText("99"); // 옛 날 도달
   });
 
-  test("팔로워 수 칸 — 가장 최근 날 값(쉼표) · 옛 날 값은 안 보임 · 작업 0375", async ({ page }) => {
+  test("팔로워 수 칸 — 가장 최근 날 값(쉼표) · 옛 날 값은 안 보임 · 작업 0375 @wide", async ({ page }) => {
     await open(page, REPORT);
     await expect(metric(page, "followers")).toHaveCount(1);
     await expect(metric(page, "followers")).toContainText("1,280");
     await expect(tid(page, "ig-account")).not.toContainText("1,111");
   });
 
-  test("팔로워 수를 받지 못한 날(null)은 빈 칸 · 받은 0 은 0 — 작업 0375", async ({ page }) => {
+  test("팔로워 수를 받지 못한 날(null)은 빈 칸 · 받은 0 은 0 — 작업 0375 @wide", async ({ page }) => {
     await open(page, { account: [{ ...ACCOUNT_NEW, followers: null }], media: [] });
     await expect(metric(page, "followers")).toHaveCount(1);
     expect(((await metric(page, "followers").innerText()) ?? "").replace(/\s+/g, ""), "받지 못한 값 칸에 숫자 · 대시가 없음").not.toMatch(/\d|[-–—]/);
@@ -55,7 +55,7 @@ test.describe("알리기 — 인스타 유입 (작업 0323)", () => {
     await expect(metric(page, "followers")).toHaveText(/(^|\D)0(\D|$)/);
   });
 
-  test("받은 0 은 0 으로 · 받지 못한 값(null)은 빈 칸 — 0 · '-' 로 채우지 않음", async ({ page }) => {
+  test("받은 0 은 0 으로 · 받지 못한 값(null)은 빈 칸 — 0 · '-' 로 채우지 않음 @wide", async ({ page }) => {
     await open(page, REPORT);
     await expect(metric(page, "profileViews")).toBeVisible();
     await expect(metric(page, "profileViews")).toHaveText(/(^|\D)0(\D|$)/); // 받은 0
@@ -65,7 +65,7 @@ test.describe("알리기 — 인스타 유입 (작업 0323)", () => {
     expect(clicks, "받지 못한 값 칸에 숫자 · 대시가 없음").not.toMatch(/\d|[-–—]/);
   });
 
-  test("게시물 표 — 게시물마다 한 줄 · 게시 날짜 · 게시물 링크 · 도달 · 좋아요 · 저장 · 공유 · 조회 · 받은 날짜 (응답 순서 = 게시 최근 순)", async ({ page }) => {
+  test("게시물 표 — 게시물마다 한 줄 · 게시 날짜 · 게시물 링크 · 도달 · 좋아요 · 저장 · 공유 · 조회 · 받은 날짜 (응답 순서 = 게시 최근 순) @wide", async ({ page }) => {
     await open(page, REPORT);
     const rows = tid(page, "ig-media").locator('[data-testid="ig-media-row"]');
     await expect(rows).toHaveCount(2);
@@ -79,7 +79,7 @@ test.describe("알리기 — 인스타 유입 (작업 0323)", () => {
     await expect(cell(page, "1790001", "saved")).toHaveText(/(^|\D)0(\D|$)/); // 받은 0
   });
 
-  test("게시물 표에서도 받지 못한 값은 빈 칸 — 공유 null · 성과 행이 없는 게시물은 전부 빈 칸(받은 날짜도)", async ({ page }) => {
+  test("게시물 표에서도 받지 못한 값은 빈 칸 — 공유 null · 성과 행이 없는 게시물은 전부 빈 칸(받은 날짜도) @wide", async ({ page }) => {
     await open(page, REPORT);
     const blank = async (id: string, col: string) => ((await cell(page, id, col).innerText()) ?? "").replace(/\s+/g, "");
     await expect(cell(page, "1790001", "shares")).toBeVisible();
@@ -91,7 +91,7 @@ test.describe("알리기 — 인스타 유입 (작업 0323)", () => {
     await expect(cell(page, "1790002", "link").locator("a")).toHaveAttribute("href", "https://www.instagram.com/p/AAAA1111/"); // 줄은 있음
   });
 
-  test("빈 응답 — 빈 목록 글만 · 계정 칸 · 표에 지어낸 숫자 없음", async ({ page }) => {
+  test("빈 응답 — 빈 목록 글만 · 계정 칸 · 표에 지어낸 숫자 없음 @wide", async ({ page }) => {
     await open(page, { account: [], media: [] });
     await expect(tid(page, "ig-empty")).toContainText("아직 받은 성과 값이 없습니다");
     await expect(tid(page, "ig-media").locator('[data-testid="ig-media-row"]')).toHaveCount(0);
@@ -107,7 +107,7 @@ test.describe("알리기 — 인스타 유입 (작업 0323)", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 
-  test("알 수 없는 모양의 응답(오류 본문 · 빈 객체)도 깨지지 않음 · 숫자를 지어내지 않음", async ({ page }) => {
+  test("알 수 없는 모양의 응답(오류 본문 · 빈 객체)도 깨지지 않음 · 숫자를 지어내지 않음 @wide", async ({ page }) => {
     await open(page, { unexpected: true });
     await expect(page.getByRole("navigation", { name: "어드민 메뉴" }).filter({ visible: true }).getByRole("link", { name: /^인스타/ })).toHaveAttribute("aria-current", "page");
     await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
@@ -132,7 +132,7 @@ test.describe("알리기 — 인스타 유입 (작업 0323)", () => {
     await expect(page).toHaveURL(/\/instagram\/?$/);
   });
 
-  test("알리기 탭에는 인스타 유입가 없음 — 성과 칸 · 표 · 안내 글이 없고 /bff/ig 를 부르지도 않음 · 소재 초안 · 광고 운영은 그대로", async ({ page }) => {
+  test("알리기 탭에는 인스타 유입가 없음 — 성과 칸 · 표 · 안내 글이 없고 /bff/ig 를 부르지도 않음 · 소재 초안 · 광고 운영은 그대로 @wide", async ({ page }) => {
     let called = 0;
     await page.route("**/bff/ig*", (route) => {
       called++;

@@ -68,7 +68,7 @@ async function layoutOk(page: Page) {
 
 test.describe("1번 없는 주소 — 404 (작업 0407)", () => {
   for (const path of MISSING) {
-    test(`${path} — 404 상태 · 안내판 4 0 4(aria-hidden) · 제목 · 설명`, async ({ page }) => {
+    test(`${path} — 404 상태 · 안내판 4 0 4(aria-hidden) · 제목 · 설명 @wide`, async ({ page }) => {
       const res = await page.goto(path);
       expect(res?.status(), "상태 번호").toBe(404);
       const board = tid(page, "error-board");
@@ -84,14 +84,14 @@ test.describe("1번 없는 주소 — 404 (작업 0407)", () => {
     });
   }
 
-  test("안내판은 읽는 도구에서 보이지 않음 — 접근성 트리에 4 0 4 가 없고 제목이 뜻을 전함", async ({ page }) => {
+  test("안내판은 읽는 도구에서 보이지 않음 — 접근성 트리에 4 0 4 가 없고 제목이 뜻을 전함 @wide", async ({ page }) => {
     await page.goto("/no-such-page");
     await expect(page.getByRole("heading", { level: 1, name: /찾는 페이지가\s*없습니다/ })).toBeVisible();
     expect(await page.locator('main :is(h1, p, a)').allInnerTexts().then((t) => t.join(" "))).not.toMatch(/\b404\b|4\s0\s4/);
     expect(await page.locator('main [aria-hidden="true"] [data-testid="error-board-cell"]').count()).toBe(3);
   });
 
-  test("링크 다섯 — 메인 영역 안 · 순서 · 주소 · 글(› 포함) · 누르면 이동", async ({ page }) => {
+  test("링크 다섯 — 메인 영역 안 · 순서 · 주소 · 글(› 포함) · 누르면 이동 @wide", async ({ page }) => {
     await page.goto("/no-such-page");
     const links = page.locator("main").getByRole("link");
     await expect(links).toHaveCount(5);
@@ -108,7 +108,7 @@ test.describe("1번 없는 주소 — 404 (작업 0407)", () => {
     await expect(page.locator("footer").getByRole("link", { name: "출처 전체 · 판단 기준", exact: true })).toHaveAttribute("href", "/about");
   });
 
-  test("안내판은 처음 한 번만 넘어가고 끝남 — 3.5초 뒤 움직이는 애니메이션 없음 · 글자는 처음부터 최종 글자", async ({ page }) => {
+  test("안내판은 처음 한 번만 넘어가고 끝남 — 3.5초 뒤 움직이는 애니메이션 없음 · 글자는 처음부터 최종 글자 @wide", async ({ page }) => {
     await page.goto("/no-such-page");
     expect(await tid(page, "error-board-cell").allInnerTexts(), "시작 직후에도 최종 글자").toEqual(["4", "0", "4"]);
     await page.waitForTimeout(3500);
@@ -118,7 +118,7 @@ test.describe("1번 없는 주소 — 404 (작업 0407)", () => {
     expect(await tid(page, "error-board-cell").allInnerTexts()).toEqual(["4", "0", "4"]);
   });
 
-  test("움직임 줄이기 — 애니메이션 없이 바로 최종 모양", async ({ page }) => {
+  test("움직임 줄이기 — 애니메이션 없이 바로 최종 모양 @wide", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/no-such-page");
     const n = await tid(page, "error-board-cell").evaluateAll((cells) => cells.flatMap((c) => c.getAnimations({ subtree: true })).filter((a) => a.playState === "running").length);
@@ -151,7 +151,7 @@ test.describe("3번 화면 오류 — error 화면 (작업 0407)", () => {
     await breakRender(page);
   });
 
-  test("숫자 · 자료를 보여 주지 않음 — 제목 · 설명 · 버튼 · 링크 · 메뉴 · 바닥 글자만", async ({ page }) => {
+  test("숫자 · 자료를 보여 주지 않음 — 제목 · 설명 · 버튼 · 링크 · 메뉴 · 바닥 글자만 @wide", async ({ page }) => {
     await page.goto("/calc");
     await expect(tid(page, "error-board")).toHaveCount(1, { timeout: 10_000 });
     const main = flat(await page.locator("main").innerText());
@@ -159,7 +159,7 @@ test.describe("3번 화면 오류 — error 화면 (작업 0407)", () => {
     expect(main).not.toMatch(/원\/|환율 \d|%/);
   });
 
-  test("링크 다섯 — 1번과 같은 순서 · 주소 · 글 · 메뉴 띠와 바닥 띠가 있음", async ({ page }) => {
+  test("링크 다섯 — 1번과 같은 순서 · 주소 · 글 · 메뉴 띠와 바닥 띠가 있음 @wide", async ({ page }) => {
     await page.goto("/prices");
     await expect(tid(page, "error-board")).toHaveCount(1, { timeout: 10_000 });
     const links = page.locator("main").getByRole("link");
@@ -169,7 +169,7 @@ test.describe("3번 화면 오류 — error 화면 (작업 0407)", () => {
     await expect(page.locator("footer").first()).toBeVisible(); // 바닥 띠
   });
 
-  test("다시 불러오기 — 누르면 페이지가 새로 불러와짐(브라우저 메모리의 표시가 사라짐)", async ({ page }) => {
+  test("다시 불러오기 — 누르면 페이지가 새로 불러와짐(브라우저 메모리의 표시가 사라짐) @wide", async ({ page }) => {
     await page.goto("/calc");
     const button = page.getByRole("button", { name: "다시 불러오기" });
     await expect(button).toBeVisible({ timeout: 10_000 });

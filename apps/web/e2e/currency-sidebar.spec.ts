@@ -62,7 +62,7 @@ test.describe("버튼 (작업 0356 · 10c-cta)", () => {
     await still(page);
   });
 
-  test("글 · 아래 줄 개수 = 실제 목록(사이드바 목록 줄) 개수 · aria-expanded 닫힘", async ({ page }) => {
+  test("글 · 아래 줄 개수 = 실제 목록(사이드바 목록 줄) 개수 · aria-expanded 닫힘 @wide", async ({ page }) => {
     await expect(more(page)).toContainText("다른 나라 통화 보기");
     const n = await sideRows(page).count();
     expect(n).toBeGreaterThan(3);
@@ -71,7 +71,7 @@ test.describe("버튼 (작업 0356 · 10c-cta)", () => {
     await expect(side(page)).toBeHidden();
   });
 
-  test("기본 국기 = 목록 앞 네 통화(사이드바 목록 앞 네 줄과 같은 순서)", async ({ page }) => {
+  test("기본 국기 = 목록 앞 네 통화(사이드바 목록 앞 네 줄과 같은 순서) @wide", async ({ page }) => {
     expect(await flagCodes(page)).toEqual((await sideCodes(page)).slice(0, 4));
   });
 
@@ -222,7 +222,7 @@ test.describe("목록 (작업 0356)", () => {
     await open(page);
   });
 
-  test("자료 · 순서 = /currencies 목록 페이지의 표와 같음(통화 · 오늘 환율 · 90일 최고보다 글)", async ({ page }) => {
+  test("자료 · 순서 = /currencies 목록 페이지의 표와 같음(통화 · 오늘 환율 · 90일 최고보다 글) @wide", async ({ page }) => {
     await page.goto("/currencies");
     await still(page);
     const tableCodesNow = await tableCodes(page);
@@ -244,7 +244,7 @@ test.describe("목록 (작업 0356)", () => {
     expect(await bg(cur)).not.toBe(await bg(other));
   });
 
-  test("줄 하나 = 줄 전체가 /currencies/코드 링크 · 국기", async ({ page }) => {
+  test("줄 하나 = 줄 전체가 /currencies/코드 링크 · 국기 @wide", async ({ page }) => {
     const n = await sideRows(page).count();
     expect(n).toBeGreaterThan(3);
     for (let i = 0; i < Math.min(n, 5); i++) {
@@ -254,7 +254,7 @@ test.describe("목록 (작업 0356)", () => {
     }
   });
 
-  test("검색 칸 — '도쿄' 를 넣으면 JPY 가 남고 줄이 줄어듦 · 없는 말이면 '찾는 통화가 없습니다'", async ({ page }) => {
+  test("검색 칸 — '도쿄' 를 넣으면 JPY 가 남고 줄이 줄어듦 · 없는 말이면 '찾는 통화가 없습니다' @wide", async ({ page }) => {
     const total = await sideRows(page).count();
     const input = side(page).getByRole("combobox");
     await expect(input).toBeVisible();
@@ -271,7 +271,7 @@ test.describe("목록 (작업 0356)", () => {
 });
 
 test.describe("통화 고르기 (작업 0356)", () => {
-  test("줄을 누르면 사이드바가 닫히고 그 통화 페이지로 바뀜 · 버튼 국기는 그 통화 하나 · 아래 줄 '고른 통화 · …'", async ({ page }) => {
+  test("줄을 누르면 사이드바가 닫히고 그 통화 페이지로 바뀜 · 버튼 국기는 그 통화 하나 · 아래 줄 '고른 통화 · …' @wide", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/currencies/USD");
     await still(page);
@@ -420,7 +420,7 @@ test.describe("움직임 줄이기 · 움직임 있음 (작업 0356)", () => {
 });
 
 test.describe("자바스크립트 없이 (작업 0356)", () => {
-  test("버튼은 /currencies 통화 목록 페이지로 가는 링크 (작업 0365 · 맨 아래 둘러보기 표가 없어짐)", async ({ browser, baseURL }) => {
+  test("버튼은 /currencies 통화 목록 페이지로 가는 링크 (작업 0365 · 맨 아래 둘러보기 표가 없어짐) @wide", async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
     const page = await ctx.newPage();
     await page.goto("/currencies/USD");

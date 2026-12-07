@@ -4,7 +4,7 @@ import { type Page, expect, test } from "@playwright/test";
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 
 test.describe("/flights 디자인 (작업 0211)", () => {
-  test("큰 문장 · 카드 — 싼 달이 같으면 한 번만 · 다르면 둘 다 (지금 자료에 따라)", async ({ page }) => {
+  test("큰 문장 · 카드 — 싼 달이 같으면 한 번만 · 다르면 둘 다 (지금 자료에 따라) @wide", async ({ page }) => {
     await page.goto("/flights");
     const h1 = ((await page.getByRole("heading", { level: 1 }).innerText()) ?? "").replace(/\s+/g, " ");
     // 작업 0218: 가장 싼 달 카드는 작은 글자판 — 화면 읽기 이름 "가장 싼 달 11월" 에서 읽음

@@ -105,7 +105,7 @@ for (const [label, reduced] of [["", false], [" · 움직임 줄이기", true]] 
       if (reduced) await page.emulateMedia({ reducedMotion: "reduce" });
     });
 
-    test(`요구 ${reduced ? "4" : "1 · 5"}: 물건 값을 바꾸면 ${reduced ? "바로 최종 값(중간 값 없음)" : "금액이 직전 값 → 새 값으로 중간 값을 지나 끝남 · 나머지 문장은 그대로 · 쉼표 · 원"}`, async ({ page }) => {
+    test(`요구 ${reduced ? "4" : "1 · 5"}: 물건 값을 바꾸면 ${reduced ? "바로 최종 값(중간 값 없음)" : "금액이 직전 값 → 새 값으로 중간 값을 지나 끝남 · 나머지 문장은 그대로 · 쉼표 · 원"} @wide`, async ({ page }) => {
       await openCalc(page);
       await setPrice(page, "1000");
       const a = num((await settle(page, CALC_H1)).split("|")[0] ?? "");
@@ -133,7 +133,7 @@ for (const [label, reduced] of [["", false], [" · 움직임 줄이기", true]] 
       }
     });
 
-    test(`요구 ${reduced ? "4" : "1"}: 값을 내려도 직전 값에서 내려감${reduced ? " (움직임 줄이기는 바로)" : ""}`, async ({ page }) => {
+    test(`요구 ${reduced ? "4" : "1"}: 값을 내려도 직전 값에서 내려감${reduced ? " (움직임 줄이기는 바로)" : ""} @wide`, async ({ page }) => {
       await openCalc(page);
       await setPrice(page, "3000");
       const a = num((await settle(page, CALC_H1)).split("|")[0] ?? "");
@@ -152,7 +152,7 @@ for (const [label, reduced] of [["", false], [" · 움직임 줄이기", true]] 
 }
 
 test.describe("직구 큰 제목 — 이어 감 · 숫자 없는 문장 · 서버 첫 그림 (작업 0321)", () => {
-  test("요구 3: 카운트 도중 또 바꾸면 그 순간 보이던 값에서 새 값으로 이어 감(튀지 않음) · 끝은 새 값", async ({ page }) => {
+  test("요구 3: 카운트 도중 또 바꾸면 그 순간 보이던 값에서 새 값으로 이어 감(튀지 않음) · 끝은 새 값 @wide", async ({ page }) => {
     await openCalc(page);
     const mapA = await finalAmount(page, "1000");
     const mapB = await finalAmount(page, "3000");
@@ -179,7 +179,7 @@ test.describe("직구 큰 제목 — 이어 감 · 숫자 없는 문장 · 서�
     expect(vals.every((v) => v >= mapC - 1 && v <= mapB + 1), "시작 값(옛 값 · 0)으로 되돌아가지 않음").toBe(true);
   });
 
-  test("요구 6: 숫자 없는 문장('관세율을 넣어 보세요')으로 바뀌면 모션 없이 바로 — 옛 금액이 줄어들지 않음", async ({ page }) => {
+  test("요구 6: 숫자 없는 문장('관세율을 넣어 보세요')으로 바뀌면 모션 없이 바로 — 옛 금액이 줄어들지 않음 @wide", async ({ page }) => {
     await openCalc(page);
     await setPrice(page, "3000");
     const a = num((await settle(page, CALC_H1)).split("|")[0] ?? "");
@@ -198,7 +198,7 @@ test.describe("직구 큰 제목 — 이어 감 · 숫자 없는 문장 · 서�
     }
   });
 
-  test("요구 4: 자바스크립트 없이도 서버가 그린 글이 최종 문장 — 자바스크립트가 켜진 끝 문장과 같음", async ({ browser, page }) => {
+  test("요구 4: 자바스크립트 없이도 서버가 그린 글이 최종 문장 — 자바스크립트가 켜진 끝 문장과 같음 @wide", async ({ browser, page }) => {
     await page.goto("/calc");
     test.skip((await page.getByTestId("calc-limit-fill").count()) === 0, "환율 자료 없음");
     await hydrated(page.locator("#price"));
@@ -239,7 +239,7 @@ const pctText = (s: string) => /(\d+)%/.exec(s)?.[1];
 
 for (const [label, reduced] of [["", false], [" · 움직임 줄이기", true]] as const) {
   test.describe(`여행 물가 큰 제목 카운트업${label} (작업 0321)`, () => {
-    test(`요구 ${reduced ? "4" : "2 · 5"}: 나라를 바꾸면 ${reduced ? "바로 최종 값" : "% 숫자만 직전 값 → 새 값 · 이름 · 높습니다/낮습니다 는 바로 · 밑줄이 다시 그어짐"}`, async ({ page }) => {
+    test(`요구 ${reduced ? "4" : "2 · 5"}: 나라를 바꾸면 ${reduced ? "바로 최종 값" : "% 숫자만 직전 값 → 새 값 · 이름 · 높습니다/낮습니다 는 바로 · 밑줄이 다시 그어짐"} @wide`, async ({ page }) => {
       if (reduced) await page.emulateMedia({ reducedMotion: "reduce" });
       await savePicked(page);
       await page.goto("/prices");
@@ -288,7 +288,7 @@ for (const [label, reduced] of [["", false], [" · 움직임 줄이기", true]] 
 }
 
 test.describe("여행 물가 큰 제목 — 서버 첫 그림 · 처음 모션 · 숫자 모양 (작업 0321)", () => {
-  test("요구 4: 자바스크립트 없이도 서버가 그린 글이 최종 문장 — 켠 끝 문장과 같음", async ({ browser, page }) => {
+  test("요구 4: 자바스크립트 없이도 서버가 그린 글이 최종 문장 — 켠 끝 문장과 같음 @wide", async ({ browser, page }) => {
     await page.goto("/prices");
     await hydrated(page.locator(PRICES_H1));
     await settle(page, PRICES_H1);
@@ -302,7 +302,7 @@ test.describe("여행 물가 큰 제목 — 서버 첫 그림 · 처음 모션 �
     expect(off).toBe(on);
   });
 
-  test("요구 7: 처음 들어올 때 노란 밑줄 모션(emph-sweep)은 그대로", async ({ page }) => {
+  test("요구 7: 처음 들어올 때 노란 밑줄 모션(emph-sweep)은 그대로 @wide", async ({ page }) => {
     await page.goto("/prices");
     await startRec(page, PRICES_H1);
     await page.evaluate(() => new Promise((r) => setTimeout(r, 800)));

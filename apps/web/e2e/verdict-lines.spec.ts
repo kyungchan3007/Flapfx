@@ -26,7 +26,7 @@ test.describe("통화 판정 줄 (작업 0298)", () => {
   // 작업 0438(#562): 답 형식은 결론 + 근거 줄 — 결론은 판정 줄과 같은 판정 · 신호가 없으면 결론 없이 근거 줄만
   const CONCLUSION: Record<string, string> = { 낮음: "네, 싼 편입니다.", 보통: "보통입니다.", 높음: "비싼 편입니다." };
   for (const code of ["USD", "JPY", "EUR"]) {
-    test(`/currencies/${code} — 자주 묻는 질문 1 의 답은 판정 줄과 같은 결론(신호 없으면 결론 없음) + 오늘 값이고 지운 설명 문장이 아님 (작업 0351)`, async ({ page }) => {
+    test(`/currencies/${code} — 자주 묻는 질문 1 의 답은 판정 줄과 같은 결론(신호 없으면 결론 없음) + 오늘 값이고 지운 설명 문장이 아님 (작업 0351) @wide`, async ({ page }) => {
       await open(page, code, 1280);
       const answer = (await page.getByTestId("faq-item").first().innerText()).replace(/\s+/g, " ");
       const signal = (await verdictText(page)).match(/(낮음|보통|높음)$/)?.[1];
