@@ -53,6 +53,7 @@
 - 뺄 목록은 release-cut.mjs 한 곳의 상수 (옛 team.md "develop 에만 두는 것" 그대로)
   - rigs/ · .claude/ · HANDOFF.md · AGENTS.md · CLAUDE.md · .agents/specs/ · .agents/orchestration/ · docs/ · storybook/
   - 작업표 · 알리기 · 측정 자료 문서: 지금 저장소의 실제 경로로 적음 · 없는 이름은 적지 않음
+  - 확인 결과(9단계 구현): 작업표 = `.agents/specs/**/task.md` · 알리기 = `docs/marketing/` · 측정 자료 문서 = `docs/geo-measurement.md` · `docs/data-health.md` — 모두 위 폴더 안이라 상수에 따로 적지 않음 (`apps/admin` 의 marketing 폴더는 코드라 대상 아님)
 - 경로 계산은 순수 함수 · git 실행부와 나눔
   - `DEV_ONLY_PATHS` (내보냄 · 폴더는 끝에 /)
   - `isDevOnly(path)` → 참/거짓
@@ -62,6 +63,7 @@
 - 단위 테스트: 빼는 경로가 release 파일 목록에 없음 · main 에 있던 것은 main 판 · 운영 코드(apps · packages · .agents/scripts · workflows) 는 develop 판 그대로 · 빈 변경이면 커밋 없음
 
 ## 계획 밖 변경 이유
+- checks.yml 은 바꾸지 않음: storybook 단계는 `storybook/` 이 없으면 건너뛰고(checks.sh `pick_layers` 의 `-d storybook`) 캐시 경로는 일부만 있어도 오류가 아님
 
 ## 위험
 - develop PR 마다 e2e 가 늘어 PR 이 느려짐 → 고른 spec 만 · 두 프로젝트 병렬 · 상한 넘으면 경고 (줄이지 않음)
