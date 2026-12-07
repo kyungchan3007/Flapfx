@@ -8,6 +8,7 @@
   - 담당에게는 prd · sdd 경로를 넘긴다 (다시 요약해서 넘기지 않는다)
   - builder 지시에 확인 일(빌드 · 단위 테스트 · e2e · 화면 비교)을 넣지 않는다 — builder 가 하는 확인은 푸시 전 타입 검사와 바꾼 파일의 lint 뿐이고, 나머지는 test 의 일이다 (2026-11-22 재발 방지)
   - test 의 보고(로컬에서 무엇을 돌렸는지)를 확인하고 PR 을 연다. PR 뒤에는 최신 커밋의 CI `gate` 결과를 [verdict.md "게이트 판정 규칙"](verdict.md) 대로 확인한 뒤에만 "확인 끝" · "통과"라고 쓴다 (미리보기 빌드 통과만 보고 통과라고 쓰지 않는다)
+  - 리뷰(작업 0502): PR 을 연 직후 review 에게 한 번 요청한다(gate 와 동시에 돎 · 대상 · 요청 방법은 아래 "review" 절). develop PR 머지 조건은 gate 통과 + 남은 "꼭 고침" 0건이다. 요청 뒤 30분이 넘도록 결과가 없으면 gate 만으로 머지하고 PR 댓글에 "리뷰 없이 머지" 한 줄을 남긴다. "권함" · "사소함"은 lead 가 반영할지 정하고 PR 댓글 한 줄로 남긴다.
   - 브랜치 흐름(작업 0244): main(운영) · develop(모으는 곳) · task/NNNN(develop 에서 땀). 작업 폴더와 브랜치는 origin/develop 에서 만들고, PR 의 base 는 develop 이다(급한 버그 같은 예외만 main). 단계마다 검사(작업 0499 · #671 · 검사표는 `.agents/specs/0499-release-flow/sdd.md`): develop PR 은 고른 spec(연결표 ∪ import 그래프 · 넓은 화면 + 휴대폰 · 막음) · develop 머지 뒤 전체 e2e(알림) · release → main PR 전체 e2e(막음). 단계를 빼서 검사가 사라지는 변경은 하지 않는다.
   - main 반영 PR(작업 0499 · #671 사용자 결정: 검사한 코드를 그대로 · 골라 올리기 그만): develop 의 한 시점을 통째로 `release/` 브랜치로 떼어 main 으로 올린다. cherry-pick 하지 않는다. 자세한 절차는 아래 공통의 "main 반영" 줄. main 반영은 사용자가 말할 때만 하고, 머지는 사용자가 바뀐 파일 · gate 결과를 확인한 뒤 한다(lead 가 gate 통과만 보고 머지하지 않는다).
   - 운영 버전(작업 0313 · `.changeset/README.md`): main 반영 PR 을 열기 전에 develop 에 변경 기록(`.changeset/*.md`)이 쌓여 있으면 develop 에서 `npm run release:version` 을 돌려 "운영 v<버전>" 커밋을 올리고, 그 커밋까지 포함한 시점을 떼어 낸다. main 에 머지되면 `release-web.yml` 이 `web-v<버전>` 태그 · GitHub 릴리스를 만든다. 쌓인 변경 기록이 없으면 버전을 올리지 않는다(자료 · 어드민만 바뀐 날).
@@ -117,6 +118,23 @@
 - 작업 흐름: 점검 기록(docs/data-health.md)은 develop 기준 PR 로 올리고, lead 가 같은 날 main 으로 보내는 반영 PR 로 나간다(develop PR → 반영 PR). 작업 폴더는 origin/develop 에서 만든다. (작업 0244)
 - 고칠 수 있는 곳: docs/data-health.md (점검 방법 · 자료별 기준 · 기록)
 
+## review (Codex · 독립 리뷰 · 세션 이름 dev-review@hav · 작업 0502)
+- 왜: 다른 자리가 모두 Claude 라 같은 눈으로 본다. 다른 모델의 독립 리뷰를 한 번 받는다.
+- 설정: runtime codex · 읽기 전용 샌드박스 · 승인 묻지 않음 (`rigs/hav/rig.template.yaml` 의 review)
+- 언제: lead 가 PR 을 연 직후 한 번
+  - 건너뜀: 문구만 바꾼 PR · geo · data 그날 자료 PR · main 반영 PR
+- 받는 것: lead 가 `rig send dev-review@hav` 로 작업 폴더(.tmp/wt-lead-NNNN) · prd · sdd 경로 · 기준 origin/develop 을 넘긴다. 읽기 전용이라 `git fetch` · `gh` 가 안 될 수 있어 lead 가 먼저 fetch 해 둔다. 요청마다 "한국어로" 를 적는다.
+- 보는 것: 정확성 · 회귀 위험 · 테스트 누락 · 완료 기준
+- 돌려주는 것: 화면에 남기고 lead 가 `rig capture dev-review@hav` 로 읽는다(rig send 를 쓸 수 없음)
+  - 지적마다: 등급(꼭 고침 / 권함 / 사소함) · `파일:줄` · 왜 · 재현 조건
+  - 지적이 없으면 "지적 없음" 한 줄
+- 판단 경계
+  - review 는 고치지 않는다(코드 · 문서 · 커밋 · 푸시 · PR 댓글 모두). 고치는 것은 담당 자리(구현 builder · 테스트 test)
+  - "꼭 고침": 동작이 틀리거나, 회귀 · 자료 손실 · 비밀값 노출이 생기거나, 완료 기준을 못 채우는 것. 남아 있으면 머지하지 않는다
+  - 지적이 맞는지 · 반영할지는 lead 가 근거를 확인하고 정한다. "꼭 고침"을 받아들이지 않으면 그 이유를 PR 댓글 한 줄로 남긴다
+  - 테스트 실행 · gate 판정은 review 의 일이 아니다(test · CI)
+- 고칠 수 있는 곳: 없음
+
 ## claude-desktop (사용자 대신 조율)
 - 팀 규칙 · 판정 규칙을 바꿀 때는 claude-desktop 이 규칙 문서(이 파일 · verdict.md · 하네스)를 직접 고쳐 PR 로 올리고, 머지된 뒤 lead 에게 "무엇이 바뀌었는지"만 알린다. 규칙 변경을 작업서로 팀에 넘기지 않는다(2026-11-22 사용자 지시).
 - 보호 파일을 바꾸면 harness-approved 라벨은 사용자가 단다.
@@ -126,7 +144,7 @@
   - 1작업 = 1브랜치 (task/NNNN-이름). 브랜치 · 작업 폴더는 origin/develop 에서 만들고, 각자 자기 범위 파일만 그 브랜치에 커밋한다 (작업 0244)
   - PR 은 lead만 연다. base 는 develop 이다(급한 버그 같은 예외만 main). 제목은 "작업 NNNN: 요약", 버그 · 보안 수정은 "작업 NNNN: 패치(버그|보안) — 요약"
   - 담당자는 kyungchan3007 로 지정한다
-  - 머지: PR 최신 커밋의 CI gate 가 통과하면 lead 가 바로 `gh pr merge --rebase` 로 머지한다. 사람의 "머지해"를 기다리지 않는다(2026-11-24 사용자 결정 · 작업 0343). 보호 파일이 바뀐 PR 은 harness-approved 라벨이 붙은 뒤 새로 돈 gate 가 통과해야 머지한다. harness-approved 라벨은 lead 가 붙이지 않는다(사용자 · claude-desktop 이 붙임)
+  - 머지: PR 최신 커밋의 CI gate 가 통과하고 남은 "꼭 고침"이 0건이면(위 "review" 절) lead 가 바로 `gh pr merge --rebase` 로 머지한다. 사람의 "머지해"를 기다리지 않는다(2026-11-24 사용자 결정 · 작업 0343). 보호 파일이 바뀐 PR 은 harness-approved 라벨이 붙은 뒤 새로 돈 gate 가 통과해야 머지한다. harness-approved 라벨은 lead 가 붙이지 않는다(사용자 · claude-desktop 이 붙임)
   - main 반영(작업 0499 · #671 · develop 통째): 사용자가 "main 반영"이라고 할 때만 한다.
     1. develop 의 최신 gate · develop 머지 뒤 전체 e2e(`develop-e2e.yml`)가 통과한 시점을 고른다. 미완성 기능은 기능 플래그(`apps/web/src/shared/flags.ts`)로 꺼져 있어야 한다
     2. `npm run release:cut` 으로 그 시점을 통째로 `release/` 브랜치로 떼어 낸다(이름에 네 자리 숫자 묶음 금지 · 작업 번호로 읽힘). cherry-pick 하지 않는다
