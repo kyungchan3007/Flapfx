@@ -742,6 +742,55 @@ test("0499 · develop-e2e.yml 은 보호 파일 (사람 승인 필요)", () => {
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
+// 작업 0499 8단계 — 전체 e2e 를 4조각으로 나눠 동시에 (develop-e2e.yml · checks.yml 의 main 대상 전체 e2e)
+//   [계약] 조각 작업: matrix shard [1, 2, 3, 4] · fail-fast: false · test:e2e 에 --shard=<번호>/4 · --reporter=blob ·
+//          조각마다 blob 보고서를 upload-artifact (blob-report-<번호>) · 한 조각이 실패해도 나머지는 끝까지
+//          합치는 작업: if: always() · download-artifact · playwright merge-reports(json) · shards-check.mjs(조각 수 · 합친 결과) · flaky.mjs 판정
+//          develop-e2e: 합치는 작업이 실패하면 텔레그램 · gate(checks.yml): 합치는 작업(e2e-merge)을 needs 에 넣어 합친 결과로 판정
+//          develop PR 의 고른 spec 은 나누지 않음
+// ─────────────────────────────────────────────────────────────────────────────
+const WF = (name) => fsRead(pathJoin(REPO, ".github", "workflows", name), "utf8");
+const shardRules = (y, label) => {
+  assert.match(y, /shard: \[1, 2, 3, 4\]/, `${label}: 4조각`);
+  assert.match(y, /fail-fast: false/, `${label}: 한 조각 실패가 다른 조각을 멈추지 않음`);
+  assert.match(y, /--shard=\$\{\{ matrix\.shard \}\}\/4/, `${label}: --shard=번호/4`);
+  assert.match(y, /--reporter=blob/, `${label}: blob 보고서`);
+  assert.match(y, /actions\/upload-artifact@/, `${label}: 조각 보고서 올림`);
+  assert.match(y, /blob-report-\$\{\{ matrix\.shard \}\}/, `${label}: 조각마다 이름이 다른 보고서`);
+  assert.match(y, /actions\/download-artifact@/, `${label}: 합치는 쪽이 내려받음`);
+  assert.match(y, /merge-reports/, `${label}: merge-reports`);
+  assert.match(y, /shards-check\.mjs/, `${label}: 조각 수 · 합친 결과 확인`);
+  assert.match(y, /if: \$?\{?\{?\s*always\(\)/, `${label}: 합치는 작업은 조각이 실패해도 돎`);
+  assert.match(y, /flaky\.mjs/, `${label}: 합친 결과로 흔들림 판정`);
+};
+
+test("0499 · develop-e2e.yml: 4조각 + 합치기 · 앞 규칙(push develop · 취소 · 텔레그램) 그대로", () => {
+  const y = WF("develop-e2e.yml");
+  shardRules(y, "develop-e2e");
+  assert.match(y, /branches: \[develop\]/);
+  assert.match(y, /workflow_dispatch:/);
+  assert.match(y, /concurrency:[\s\S]*?cancel-in-progress: true/);
+  assert.match(y, /E2E_APPS: web/);
+  assert.match(stepOf(y, "텔레그램"), /if: \$?\{?\{?\s*failure\(\)/);
+});
+
+test("0499 · develop-e2e.yml: 합친 보고서로 알림 글을 만들고 · 조각 결과가 빠지면 실패", () => {
+  const y = WF("develop-e2e.yml");
+  assert.match(y, /needs: \[?e2e\]?/, "합치는 작업은 조각 작업 뒤");
+  assert.match(y, /needs\.e2e\.result|shards-check\.mjs[^\n]*4/, "조각 작업 결과 또는 조각 수 4 를 판정에 씀");
+  assert.match(y, /e2e-failures\.mjs/);
+});
+
+test("0499 · checks.yml: main 대상 전체 e2e 도 4조각 + 합치기 · gate 는 합친 결과(e2e-merge)를 needs 에", () => {
+  const y = WF("checks.yml");
+  shardRules(y, "checks");
+  const gate = y.slice(y.search(/^ {2}gate:/m));
+  assert.match(gate, /needs: \[[^\]]*e2e-merge[^\]]*\]/, "gate 가 합친 결과를 기다림");
+  assert.match(y, /^ {2}e2e-merge:/m);
+  assert.match(y, /^ {2}e2e-shard:/m);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
 // 작업 0244 — develop 흐름 · 대상 브랜치별 e2e 고르기
 //
 // [계약] e2e-select.mjs (builder 가 만듦 · 이름 · 반환 모양을 바꾸려면 이 테스트 머리부터 고친다)
