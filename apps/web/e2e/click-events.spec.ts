@@ -8,7 +8,7 @@
 //     country_compare      견줘 볼 나라 링크 · country_all_prices  '다른 나라 물가도 보기' 버튼
 //     fx_other_open        통화 상세 '다른 나라 통화 보기' 열기 · fx_other_pick  사이드바에서 통화 줄 누름(매개변수 currency=그 통화)
 //     faq_open_prices      /prices/JPN 질문 펼침 · faq_open_currency  /currencies/USD 질문 펼침 (접는 것은 보내지 않음)
-//     empty_next           막다른 화면 '그동안 볼 수 있는 것' 링크 — 환율 없는 고정 자료 빌드 전용이라 empty-states.spec.ts 에 있음
+//     empty_next           막다른 화면 '그동안 볼 수 있는 것' 링크 — 환율 없는 고정 자료 빌드 전용이라 e2e 에서 확인하지 않음 (작업 0505)
 import { type Page, expect, test } from "@playwright/test";
 import { PROD_LAUNCH, expectClean, names, prodUrl, recordPreview, recordProd, sent } from "./click-track";
 import { forceDefaultHero } from "./default-hero";

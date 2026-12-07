@@ -8,7 +8,6 @@ import { type Page, expect, test } from "@playwright/test";
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const slot = (page: Page, s: string) => page.locator(`[data-testid="calc-result"] [data-testid="rolling-number"][data-slot="${s}"]`);
 const NOTE = "아래 금액은 물건 값입니다 · 관세율을 넣으면 합계로 바뀝니다";
-const en = (n: number) => n.toLocaleString("en-US");
 
 async function open(page: Page, width: number) {
   await page.setViewportSize({ width, height: 900 });
@@ -55,20 +54,6 @@ for (const width of [1280, 390]) {
       expect(r.overflow, "가로 넘침").toBeLessThanOrEqual(0);
     });
 
-    test("③ 큰 제목 — 한도 넘음 · 관세율 없음이면 '관세율을 넣어 보세요'(한도 초과 없음) · 다른 상태 제목은 그대로", async ({ page }) => {
-      await open(page, width);
-      const h1 = page.getByRole("heading", { level: 1 });
-      await set(page, "400", "");
-      await expect(h1).toContainText("관세율을 넣어 보세요");
-      expect(await h1.innerText(), "제목에 '한도 초과' 없음").not.toContain("한도 초과");
-      await set(page, "400", "8");
-      await expect(h1).toContainText(/세금 약 [\d,.]+((만|억|조) )?원이 붙습니다/);
-      await set(page, "100", "");
-      await expect(h1).toContainText("세금 없이 받습니다");
-      await set(page, "", "");
-      await expect(h1).toContainText("물건 값을 넣어 보세요");
-    });
-
     test("④ 상태를 바꿔도 아래 칸이 밀리지 않음 — 한도 안 · 합계 있음 · 합계 못 구함 · 빈 값에서 결과 카드 머리 높이 · 아래 칸 거리 · 입력 카드 · 가로 넘침", async ({ page }) => {
       await open(page, width);
       const rows: { top: number; below: number; input: number; overflow: number }[] = [];
@@ -93,22 +78,6 @@ for (const width of [1280, 390]) {
 // ② 휴대폰 요약 띠 — 폭 640 미만에서만 보임
 for (const width of [390, 360, 320]) {
   test.describe(`휴대폰 요약 띠 (작업 0296 · ${width})`, () => {
-    test("② 세 상태 문구 — 합계 있음 · 관세율 없음 · 한도 안(그대로) · 오류 · 빈 값은 그대로", async ({ page }) => {
-      await open(page, width);
-      const line = tid(page, "calc-summary");
-      await set(page, "400", "8");
-      const total = await val(page, "total");
-      expect(total).not.toBeNull();
-      await expect(line, "합계 있음").toHaveText(`모두 합쳐 약 ${en(total!)}원`);
-      expect(await line.innerText(), "옛 글(한도 넘음 · 세금 약)이 없음").not.toMatch(/한도 넘음|세금 약/);
-      await set(page, "400", "");
-      const price = await val(page, "price");
-      await expect(line, "관세율 없음").toHaveText(`물건 값 ${en(price!)}원 · 관세율 필요`);
-      expect(await line.innerText(), "'한도 넘음' 없음").not.toContain("한도 넘음");
-      await set(page, "100", "");
-      await expect(line, "한도 안(그대로)").toHaveText(`${en((await val(page, "price"))!)}원 · 면세 한도 안`);
-    });
-
     test("② 요약 띠는 높이 56px 고정 · 글이 잘리지 않고(긴 금액도) · 가로 넘침 없음", async ({ page }) => {
       await open(page, width);
       const line = tid(page, "calc-summary");

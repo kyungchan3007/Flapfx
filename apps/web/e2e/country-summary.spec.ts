@@ -39,22 +39,6 @@ test.describe("일본(환율 있음) — 숫자 셋 + 90일 막대", () => {
     await page.goto("/prices/JPN");
   });
 
-  test("요약 칸: 제목 일본 · 오늘 환율 · 1만원이면 · 물가 · 막대 · 위치 문장 · 안내 한 줄 없음", async ({ page }) => {
-    const c = tid(page, "country-facts");
-    await expect(c).toBeVisible();
-    await expect(tid(page, "country-facts-title")).toHaveText(/^일본/);
-    await expect(c).toContainText("오늘 기준");
-    await expect(tid(page, "country-fact-rate")).toContainText(/\d[\d,.]*원/);
-    await expect(tid(page, "country-fact-rate")).toContainText("1엔");
-    await expect(tid(page, "country-fact-tenk")).toContainText(/[\d,]+/);
-    await expect(tid(page, "country-fact-tenk")).toContainText("엔");
-    await expect(tid(page, "country-fact-price")).toHaveText(/\d+% (높음|낮음)|비슷/);
-    await expect(tid(page, "country-fact-bar")).toBeVisible();
-    await expect(tid(page, "country-fact-position")).toHaveText(/^90일 중 (낮은 편|보통|높은 편)$/);
-    await expect(tid(page, "country-facts-note")).toHaveCount(0);
-    await expect(c).not.toContainText("쌈");
-  });
-
   test("값이 있는 칸에 \"-\" 가 없음 · 서버 첫 그림(자바스크립트 없이)에 요약 값이 들어 있음", async ({ page }) => {
     for (const id of ["country-fact-rate", "country-fact-tenk", "country-fact-price", "country-fact-position"]) expect(((await tid(page, id).textContent()) ?? "").trim(), id).not.toBe("-");
     const h = await (await page.request.get("/prices/JPN")).text();
@@ -262,11 +246,6 @@ test.describe("한 줄 답 상자 없음 (작업 0397)", () => {
       expect(await hScroll(page)).toBeLessThanOrEqual(0);
     });
   }
-  test("/prices 목록 — HTML 전체(스크립트 데이터 포함)에 '오늘 기준 한 줄 답' 글자 없음", async ({ page }) => {
-    const h = await (await page.request.get("/prices")).text();
-    expect(h.includes("오늘 기준 한 줄 답"), "/prices HTML(RSC 자료 포함)에 한 줄 답 글이 남음").toBe(false);
-    expect(h.includes("country-side-answer")).toBe(false);
-  });
 
   test.describe("폭별 머리 구역", () => {
     test.beforeEach(({ isMobile }) => {

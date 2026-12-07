@@ -366,29 +366,6 @@ test.describe("직구 계산 — 숫자 굴러가기 (작업 0227 · 모션 4번
     void isPhone;
   });
 
-  test("기존 요소 그대로 — 도장 · 막대 · 내역 줄 이름 · 안내 글 · 값이 비면 '—원' 과 안내 · 다시 넣으면 정확한 값", async ({ page }) => {
-    test.skip(!(await ready(page)), "환율 자료 없음");
-    await setInputs(page, { currency: "USD", price: "100", shipping: "", duty: "" });
-    await settleAll(page, "시작");
-    const bottom = tid(page, "calc-tag-bottom");
-    for (const t of ["물건 값 (원화)", "과세 가격 (물건 값 + 국제 배송비)", "관세", "부가세 10% ((과세 가격 + 관세) × 10%)", "적용 환율", "모두 합쳐 예상", "예상 금액입니다 · 세금은 통관 때 확정"]) await expect(bottom, t).toContainText(t);
-    await expect(tid(page, "calc-limit-fill")).toHaveCount(1);
-    await expect(tid(page, "calc-tag-top").getByText(/면세 한도 안/)).toBeVisible();
-    await setInputs(page, { price: "400", duty: "" });
-    await settleAll(page, "넘음");
-    await expect(bottom).toContainText("— 관세율을 넣으면 계산"); // 관세율이 비면 합계 칸의 글 그대로
-    await expect(roll(page, "total"), "관세율이 비면 합계는 글").toHaveCount(0);
-    await setInputs(page, { price: "" });
-    await expect(tid(page, "calc-tag-top")).toContainText("—");
-    await expect(tid(page, "calc-tag-top")).toContainText("물건 값을 넣으면 면세 한도 안인지 바로 보여 드립니다"); // 값이 비면 위 칸 안내 글(기존)
-    await expect(roll(page, "big"), "빈 값에서는 '—원'").toHaveCount(0);
-    await setInputs(page, { price: "250" });
-    await expect.poll(async () => await roll(page, "big").count(), { timeout: 2000 }).toBe(1);
-    await settleAll(page, "다시");
-    const v = await values(page);
-    expect(v.big).toBe(v.price);
-  });
-
   test("콘솔 오류 · 페이지 오류 없음 (여러 번 바꿔도)", async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));

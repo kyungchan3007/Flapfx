@@ -31,23 +31,9 @@ const answerOf = (h: string): string | null => {
   const ps = [...block.matchAll(/<p[^>]*>([\s\S]*?)<\/p>/g)].map((m) => m[1].replace(/<[^>]+>/g, "").replace(/&amp;/g, "&").trim());
   return ps[1] ?? null;
 };
-const LINE = /^1년 평균(보다 \d+% (낮|높)습니다|과 거의 같습니다)\.$/; // 작업 0496: 오늘 값 · 1년 평균 값을 문장에서 뺌(값은 위 큰 숫자에)
-const NO_RECORD = /^\d*[^\s\d]+(은|는) [\d,.]+원입니다\.$/; // 1년 기록을 못 받은 통화(지어내지 않음)
 
 // ─────────────────────────────── 1) 한 줄 답
 test.describe("한 줄 답 문장 (작업 0366 · 1)", () => {
-  test("정적 HTML — 모든 통화가 \"1년 평균보다 N% 낮습니다.\" 한 문장(작업 0496 · 값은 위 큰 숫자) · 1년 최저 · 괄호 · 차이 글자 없음", async ({ page }) => {
-    await page.goto("/currencies/USD");
-    const codes = await listCodes(page);
-    expect(codes.length).toBeGreaterThan(3);
-    for (const code of codes) {
-      const t = answerOf(await html(page, `/currencies/${code}`));
-      if (t === null) continue; // 오늘 값이 없으면 상자가 없음
-      expect(t, `${code} 문장`).not.toMatch(/1년 최저|[()]|차이|낮고|높고/);
-      expect(LINE.test(t) || NO_RECORD.test(t), `${code}: ${t}`).toBe(true);
-    }
-  });
-
   // 작업 0438: 첫 답은 결론 한 줄 + 근거 목록 · 구조화 자료는 짧은 문장
   for (const code of ["USD", "JPY"]) {
     test(`자주 묻는 질문 첫 답 ${code} — 결론(있으면) + 근거 목록 · 내부 용어 없음 · 구조화 자료는 짧은 문장`, async ({ page }) => {

@@ -94,38 +94,12 @@ test.describe("탭 줄 (작업 0360)", () => {
     await expect(tid(page, "route-note")).toHaveText("구간마다 물가 낮은 두 나라 + 한국");
   });
 
-  test("한국은 늘 기준역 — 탭마다 정거장에 한국(KR · 값 100)이 있고 값 오름차순", async ({ page }) => {
-    for (const id of ["spread", "popular", "sea", "eu"]) {
-      await choose(page, id);
-      const s = await stops(page);
-      expect(s.filter((x) => x.country === "KR"), id).toHaveLength(1);
-      expect(s.find((x) => x.country === "KR")?.value, id).toBe(100);
-      const v = s.map((x) => x.value);
-      expect(v, `${id} 값 오름차순`).toEqual([...v].sort((a, b) => a - b));
-      if (!compact(page)) await expect(tid(page, "route-kr-tag")).toContainText("한국 100 기준");
-    }
-  });
-
-  test("기본(물가 차이 큰 곳) = 구간마다 물가 낮은 두 나라 + 한국: 아래 세 칸 목록 구간마다 맨 위 두 나라 + 한국", async ({ page }) => {
-    const names = await tid(page, "price-bands").locator("section").evaluateAll((secs) => secs.flatMap((s) => Array.from(s.querySelectorAll("li")).slice(0, 2).map((li) => (li as HTMLElement).innerText.split("\n")[0].trim())));
-    const s = await stops(page);
-    expect(s.filter((x) => x.country !== "KR").map((x) => x.name).sort()).toEqual([...names].sort());
-  });
-
   test("동남아 탭: 정거장은 동남아 여섯 나라 안 + 한국 · 둘 이상", async ({ page }) => {
     await choose(page, "sea");
     const c = await codes(page);
     expect(c).toContain("KR");
     expect(c.length).toBeGreaterThanOrEqual(3);
     for (const x of c.filter((k) => k !== "KR")) expect(SEA, x).toContain(x);
-  });
-
-  test("유럽 탭: 정거장은 유럽 여섯 나라 안 + 한국 (유럽 평균이 아니라 나라별)", async ({ page }) => {
-    await choose(page, "eu");
-    const c = await codes(page);
-    expect(c).toContain("KR");
-    expect(c.length).toBeGreaterThanOrEqual(3);
-    for (const x of c.filter((k) => k !== "KR")) expect(EU, x).toContain(x);
   });
 
   test("많이 가는 곳 탭: 공식 순위 앞쪽 나라들 + 한국 · 순위 밖 나라(예: 스위스)는 없음 · 최대 6곳", async ({ page }) => {

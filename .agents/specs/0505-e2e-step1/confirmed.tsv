@@ -33,7 +33,7 @@ airfare-bars.spec.ts:273	남김	보임/개수 (1차 읽기)
 airfare-bars.spec.ts:283	남김	반응형: JS 끄기: 폭에 따라 가로 막대 또는 svg 만 보임
 airfare-bars.spec.ts:296	옮김	화면 비교(스토리북) (1차 읽기)
 airfare-bars.spec.ts:319	옮김	단위: 요금 판 제목 · 줄 1~6 · 순위 1부터 · 도시 · 공항 코드 없음
-airfare-bars.spec.ts:336	지움	단위와 같은 값: fare-rank-view.test.ts
+airfare-bars.spec.ts:336	지움	단위와 같은 값: apps/web/src/features/home/timing/fare-rank-view.test.ts
 airfare-bars.spec.ts:347	옮김	단위: 막대 폭 = 가격 ÷ 최고가 · 마지막 줄 100%
 airfare-bars.spec.ts:361	남김	여정: 링크 "도시 N곳 요금 모두 보기" → /flights · 이름 같음
 airfare-bars.spec.ts:371	옮김	화면 비교(스토리북): 판 자리: 범례 아래 · 각주 위 · 위 3px 선
@@ -107,11 +107,11 @@ calc-combined.spec.ts:32	남김	섞임: 칸 이름 · 안내 원문 · 더하기
 calc-combined.spec.ts:49	지움	문구만: 서버 첫 그림 HTML 에 칸 이름 · 안내 글 들어 있음
 calc-combined.spec.ts:56	남김	보임: 국제 배송비 · 관세율 칸이 보임
 calc-combined.spec.ts:64	옮김	단위: 180+60 합계 240 · 한도 1.2 · 막대 아래 문장
-calc-combined.spec.ts:79	지움	단위와 같은 값: combined.test.ts
-calc-combined.spec.ts:86	지움	단위와 같은 값: combined.test.ts
+calc-combined.spec.ts:79	지움	단위와 같은 값: apps/web/src/features/import-calc/calculator/combined.test.ts
+calc-combined.spec.ts:86	지움	단위와 같은 값: apps/web/src/features/import-calc/calculator/combined.test.ts
 calc-combined.spec.ts:97	남김	동작: 지우면 문장 사라지고 막대 0.9 로 돌아옴
 calc-combined.spec.ts:108	옮김	단위: 다섯 개 문장 · 더하기 다섯 개에서 막힘
-calc-combined.spec.ts:124	지움	단위와 같은 값: combined.test.ts
+calc-combined.spec.ts:124	지움	단위와 같은 값: apps/web/src/features/import-calc/calculator/combined.test.ts
 calc-combined.spec.ts:131	남김	반응형: 넷 더한 상태 가로 넘침 0 · 단추 44px 이상
 calc-design.spec.ts:17	남김	반응형: 휴대폰 요약 줄 첫 화면 안 · 폼 위 · 값 바꿔도 높이 같음
 calc-design.spec.ts:40	옮김	화면 비교(스토리북): 결과 줄 위치 200→201 같음 · 아래 칸 위치 같음
@@ -122,7 +122,7 @@ calc-gap.spec.ts:27	남김	반응형: 오류가 떠도 입력 칸 높이 같음 
 calc-gap.spec.ts:53	옮김	화면 비교(스토리북): 결과 카드 최소 높이(폭 구간별) · 값 바꿔도 안 줄어듦
 calc-gap.spec.ts:76	옮김	화면 비교(스토리북): 세 구역 제목 · 선 두 줄 · 간격 같음 · 선택지 8px
 calc-redesign.spec.ts:20	남김	섞임: 가로 넘침 0 · 콘솔 오류 0 · 사진 요청 0
-calc-redesign.spec.ts:37	지움	단위와 같은 값: calc-copy.test.ts
+calc-redesign.spec.ts:37	지움	단위와 같은 값: apps/web/src/features/import-calc/calculator/calc-copy.test.ts
 calc-redesign.spec.ts:50	남김	보임: 결과 꼬리표 남색·흰 배경 · 아래 내역 · 합계 · 안내
 calc-redesign.spec.ts:68	옮김	단위: 막대 채움 0.9 · 넘으면 가득 · 값 바꿔도 카드 높이 같음
 calc-redesign.spec.ts:87	남김	동작: 보내는 곳 두 줄 선택지 · 테두리 · 화살표 키 · 한도 글 바뀜
@@ -178,7 +178,7 @@ common-design.spec.ts:136	옮김	컴포넌트(시계 고정): 움직임 켜짐 �
 common-design.spec.ts:153	남김	보임: JS 꺼도 들어오기 요소 보임 · 불투명 1
 copy-dash.spec.ts:10	지움	문구 (1차 읽기)
 copy-dash.spec.ts:19	지움	문구만: 소개 h1 끝 물음표와 접근 이름이 같은 문구
-copy-dash.spec.ts:26	지움	단위와 같은 값: calc-roll.test.ts
+copy-dash.spec.ts:26	지움	단위와 같은 값: apps/web/src/checks/calc-roll.test.ts
 copy-dash.spec.ts:46	옮김	화면 비교(스토리북): 예시가 사라지거나 값이 바뀌어도 입력 카드·아래 구간 높이 그대로
 country-more-button.spec.ts:20	남김	문구: 버튼 글 '다른 나라 물가도 보기 · N개 나라' · 링크 /prices
 country-more-button.spec.ts:29	옮김	화면 비교(스토리북): 테두리 있고 누르는 자리 높이 44px 이상
@@ -234,7 +234,7 @@ country-sidebar.spec.ts:379	옮김	컴포넌트(시계 고정): 움직임 있음
 country-sidebar.spec.ts:394	남김	반응형: 열린 채 가로 넘침 · 링크 폭 · 노선 카드 잘림 · 칸 겹침 · 버튼 44px
 country-sidebar.spec.ts:445	남김	동작: 노선 카드 자세히 보기 버튼이 같은 사이드바를 열고 닫으면 그 버튼으로 포커스
 country-sidebar.spec.ts:465	남김	여정 (1차 읽기)
-country-summary.spec.ts:42	지움	단위와 같은 값: facts.test.ts
+country-summary.spec.ts:42	지움	단위와 같은 값: apps/web/src/shared/facts/facts.test.ts
 country-summary.spec.ts:58	남김	문구: 값 칸에 '-' 없음 · 서버 HTML 에 요약 칸과 90일 문장
 country-summary.spec.ts:65	남김	보임: 일본 예산 금액 보임 · 안내 카드 없음
 country-summary.spec.ts:76	남김	문구: 베트남: 물가만 · 환율 · 1만원 · 90일 칸 없음 · 안내 한 줄
@@ -351,7 +351,7 @@ currency-search-sticky.spec.ts:253	남김	접근성 (1차 읽기)
 currency-search-sticky.spec.ts:270	남김	반응형: 붙은 뒤 가로 넘침 0 · 검색창이 화면 가로 안
 currency-search.spec.ts:30	남김	접근성: /currencies 검색 입력의 닫힌 속성 · 이름 있음 · 목록 없음
 currency-search.spec.ts:43	남김	보임: 통화 상세(USD)에도 검색 상자 · 입력칸이 보임
-currency-search.spec.ts:49	지움	단위와 같은 값: search-view.test.ts
+currency-search.spec.ts:49	지움	단위와 같은 값: apps/web/src/features/currencies/search/search-view.test.ts
 currency-search.spec.ts:65	남김	섞임: 화살표 아래 · 엔터 → JPY 상세 · 활성 줄 속성
 currency-search.spec.ts:80	남김	동작: 화살표 위 · 아래로 활성 줄이 바뀌고 되돌아옴
 currency-search.spec.ts:98	남김	여정: '달러' 제안을 누르면(휴대폰은 터치) USD 상세로 감
@@ -442,7 +442,7 @@ error-screens.spec.ts:113	옮김	컴포넌트(시계 고정): 안내판 애니�
 error-screens.spec.ts:123	옮김	컴포넌트(시계 고정): 움직임 줄이기 시 넘어가는 애니메이션 0, 최종 글자
 error-screens.spec.ts:131	옮김	컴포넌트(시계 고정) (1차 읽기)
 error-screens.spec.ts:142	남김	반응형: 404 가로 넘침 0, 안내판·제목·링크 안 겹침
-error-screens.spec.ts:157	지움	단위와 같은 값: error-board.test.ts
+error-screens.spec.ts:157	지움	단위와 같은 값: packages/ui/src/components/feedback/error-board.test.ts
 error-screens.spec.ts:174	남김	문구: /calc 오류 화면 본문에 숫자·환율 표시 없음
 error-screens.spec.ts:182	남김	여정: 오류 화면 링크 다섯 순서·글, 메뉴·바닥 띠 보임
 error-screens.spec.ts:192	남김	동작: 다시 불러오기 누르면 페이지가 새로 load 됨
@@ -641,9 +641,9 @@ home-sea.spec.ts:89	남김	문구: 엽서 글 조각 · 빈 article · section �
 home-sea.spec.ts:105	옮김	컴포넌트(시계 고정): 움직임 줄이기: 칩 누름 후 바로 전환 · 자동 넘김 없음
 home-sea.spec.ts:113	옮김	화면 비교(스토리북): 칩으로 엽서가 넘어가도 hero 높이 변화 없음
 home-sea.spec.ts:137	남김	동작: "동남아" 검색 21곳 · aria-controls · 화살표 끝까지 보임
-home-sea.spec.ts:156	지움	단위와 같은 값: sea-search.test.ts
+home-sea.spec.ts:156	지움	단위와 같은 값: apps/web/src/features/home/dec-sea/sea-search.test.ts
 home-sea.spec.ts:164	남김	여정: 치앙마이 입력 → 방콕 엽서 앞 · 태국 기준 · 칩 안 눌림
-home-sea.spec.ts:179	지움	단위와 같은 값: sea-search.test.ts
+home-sea.spec.ts:179	지움	단위와 같은 값: apps/web/src/features/home/dec-sea/sea-search.test.ts
 home-sea.spec.ts:194	남김	접근성: 안내가 알림 한 줄에 · 숫자 칸 전체는 live 아님
 home-sea.spec.ts:202	옮김	단위: 방콕 넷째 칸: 만원 · 출발일 한 묶음 또는 '—'
 home-sea.spec.ts:213	남김	보임: 기본 장 숫자 칸에 항공권 칸이 없음
@@ -660,7 +660,7 @@ home.spec.ts:12	옮김	화면 비교(스토리북) (1차 읽기)
 home.spec.ts:21	옮김	단위: 지수 없음 문구 · 있으면 N월 제목 · 막대 종류
 home.spec.ts:36	남김	여정: 도착지 네 도시 줄의 통화 상세 링크 대상
 home.spec.ts:46	남김	여정: 메뉴 '오늘 환율' → /#today · 구역이 화면 안
-home.spec.ts:54	지움	단위와 같은 값: home-redesign.test.ts
+home.spec.ts:54	지움	단위와 같은 값: apps/web/src/checks/home-redesign.test.ts
 home.spec.ts:65	옮김	화면 비교(스토리북): 넓은 화면 도착지 줄 한 줄 세 칸 · 줄 높이 130 이하
 home.spec.ts:88	지움	문구만: 도착지 상태 글이 하위 · 상위 N% 와 판정 글자 모양
 home.spec.ts:99	옮김	화면 비교(스토리북) (1차 읽기)
@@ -735,8 +735,8 @@ pages.spec.ts:137	남김	여정: /currencies/JPY 링크 → /prices/currency/JPY
 pages.spec.ts:157	남김	여정: /prices/currency/EUR 유로 나라 보임 · 일본 없음 · 핀란드 보임
 pages.spec.ts:169	지움	같은 확인: prices-currency-path.spec.ts:65 만 남김
 pages.spec.ts:174	남김	여정: /prices 주소에 통화 없으면 필터 없음 · 펼치면 일본 보임
-pages.spec.ts:189	지움	단위와 같은 값: calc-copy.test.ts
-pages.spec.ts:197	지움	단위와 같은 값: calc-copy.test.ts
+pages.spec.ts:189	지움	단위와 같은 값: apps/web/src/features/import-calc/calculator/calc-copy.test.ts
+pages.spec.ts:197	지움	단위와 같은 값: apps/web/src/features/import-calc/calculator/calc-copy.test.ts
 pages.spec.ts:204	지움	문구만: 과세환율 · 수입물가 제목 · 0 입력 시 '0보다 커야' 이유
 pages.spec.ts:212	옮김	화면 비교(스토리북): 넓은 화면 입력 왼쪽 · 수입물가 가로 전체 · 휴대폰 세로 쌓임
 pages.spec.ts:243	남김	문구: 처음 USD · 180 · 미국 · '면세 한도 안' · 예시 표시 · 고치면 사라짐
@@ -797,7 +797,7 @@ prices-route.spec.ts:345	남김	보임/개수 (1차 읽기)
 prices-tiles.spec.ts:26	남김	보임: 자릿수만큼 칸 · 앞 빈 칸 없음 · 칸 글자를 이으면 값
 prices-tiles.spec.ts:38	옮김	컴포넌트(시계 고정) (1차 읽기)
 prices-tiles.spec.ts:70	옮김	컴포넌트(시계 고정) (1차 읽기)
-rate-decimals.spec.ts:39	지움	단위와 같은 값: detail-view.test.ts
+rate-decimals.spec.ts:39	지움	단위와 같은 값: apps/web/src/features/currencies/detail/detail-view.test.ts
 rate-decimals.spec.ts:55	옮김	단위: 1 · 3개월 · 1년으로 바꿔도 같은 환율 형식 유지
 rate-decimals.spec.ts:68	옮김	단위: 큰 숫자 = 그래프 끝 말풍선 값(반올림 자리 안)
 rate-decimals.spec.ts:78	지움	문구 (1차 읽기)
@@ -827,8 +827,8 @@ rate-ticker.spec.ts:496	옮김	화면 비교(스토리북): 홈 hero 띠 높이 
 resp-audit.spec.ts:98	남김	반응형: 변형별 전 폭 점검(넘침·겹침·기둥·빈 공간)
 resp-audit.spec.ts:155	옮김	컴포넌트(시계 고정): 스크롤로 구역이 들어올 때 높이·위치 변화 없음
 route-tabs.spec.ts:85	남김	접근성: 탭 줄 role · 이름 · 탭 순서 · 첫 탭 골라짐 · 설명
-route-tabs.spec.ts:97	지움	단위와 같은 값: route-tabs.test.ts
-route-tabs.spec.ts:109	지움	단위와 같은 값: route-tabs.test.ts
+route-tabs.spec.ts:97	지움	단위와 같은 값: apps/web/src/shared/prices/route-tabs.test.ts
+route-tabs.spec.ts:109	지움	단위와 같은 값: apps/web/src/shared/prices/route-tabs.test.ts
 route-tabs.spec.ts:115	남김	여정 (1차 읽기)
 route-tabs.spec.ts:123	지움	같은 확인: route-tabs.spec.ts:115 만 남김
 route-tabs.spec.ts:131	남김	여정 (1차 읽기)
@@ -863,7 +863,7 @@ tokens.spec.ts:9	지움	문구만: shadow-board 토큰 값이 예전 그림자 �
 tokens.spec.ts:16	옮김	화면 비교(스토리북) (1차 읽기)
 verdict-lines.spec.ts:26	지움	문구만: 판정 설명 두 줄 없음 · 판정 줄 '하위 N% · 낮음' 형식
 verdict-lines.spec.ts:41	옮김	단위: FAQ 1 답의 결론이 판정 줄 신호와 같고 오늘 값 줄 있음
-verdict-lines.spec.ts:53	지움	단위와 같은 값: currency.test.ts
+verdict-lines.spec.ts:53	지움	단위와 같은 값: packages/shared/src/domain/currency.test.ts
 verdict-lines.spec.ts:61	남김	보임: 고정 아닌 통화는 셋째 줄 칸 · 보이지 않는 글 없음
 verdict-lines.spec.ts:74	옮김	화면 비교(스토리북): 판정 줄~1년 최저 거리: 고정 통화만 셋째 줄만큼 김
 verdict-lines.spec.ts:95	옮김	화면 비교(스토리북): 금액 입력이 틀려도 기준 줄 보이고 아래 칸 안 밀림

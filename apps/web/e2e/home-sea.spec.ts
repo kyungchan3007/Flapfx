@@ -153,14 +153,6 @@ test.describe("0437 — 동남아 도시 전부 검색", () => {
     }
   });
 
-  test("제안 오른쪽 공항 코드 — 확실한 곳만 · 씨엠립 · 파타야는 빈 칸", async ({ page }) => {
-    await open(page);
-    for (const [city, code] of [["치앙마이", "CNX"], ["씨엠립", ""], ["파타야", ""]]) {
-      await tid(page, "sea-search").fill(city);
-      await expect(tid(page, "sea-suggest-code").first(), city).toHaveText(code);
-    }
-  });
-
   test("치앙마이 — 방콕 엽서가 앞(글 그대로) · 제목 · 태국 기준 · 칩 눌림 없음 · 알림 한 줄", async ({ page }) => {
     await open(page);
     await expect(facts(page)).toContainText("태국 기준");
@@ -174,21 +166,6 @@ test.describe("0437 — 동남아 도시 전부 검색", () => {
     await expect(tid(page, "sea-facts-base")).toHaveText("태국 기준");
     await expect(tid(page, "sea-card").locator('[data-testid="sea-chip"][aria-pressed="true"]')).toHaveCount(0);
     await expect(tid(page, "sea-announce")).toContainText("치앙마이");
-  });
-
-  test("씨엠립 — 엽서 그대로 · 환율 · 1만원 · 항공권 '—'(값 없음) · 안내 한 줄", async ({ page }) => {
-    await open(page);
-    await chip(page, "발리").click();
-    await expect(front(page)).toHaveAttribute("data-city", "발리", { timeout: 4_000 });
-    await pickCity(page, "씨엠립");
-    await expect(front(page)).toHaveAttribute("data-city", "발리");
-    await expect(tid(page, "sea-facts-base")).toHaveText("캄보디아 기준");
-    for (const id of ["sea-fact-rate", "sea-fact-tenk", "sea-fact-fare"]) {
-      await expect(tid(page, id), id).toContainText("—");
-      await expect(tid(page, id), id).not.toContainText(/\d+(\.\d+)?(원|만원)/);
-      expect(await spoken(tid(page, id)), id).toContain("값 없음");
-    }
-    await expect(note(page)).toHaveText("환율 · 항공권 가격이 확인되지 않습니다.");
   });
 
   test("안내는 알림 한 줄에 함께 · 숫자 칸 전체는 live 아님 · 장 안 알림 자리 하나", async ({ page }) => {

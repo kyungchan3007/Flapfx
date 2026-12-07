@@ -18,8 +18,6 @@ const LINKS: [string, string][] = [
   ["직구 계산", "/calc"],
 ];
 const MISSING = ["/no-such-page", "/currencies/ZZZ", "/prices/ZZZ", "/calc/old-address", "/flights/old/path"];
-const ERR_TITLE = "네트워크가 정상적이지 않습니다";
-const ERR_LEAD = "다시 불러오거나 아래 메뉴에서 다른 화면을 이용해 주십시오.";
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const flat = (s: string) => s.replace(/\s+/g, " ").trim();
 
@@ -152,24 +150,6 @@ test.describe("3번 화면 오류 — error 화면 (작업 0407)", () => {
   test.beforeEach(async ({ page }) => {
     await breakRender(page);
   });
-
-  for (const path of ["/", "/calc", "/prices"]) {
-    test(`${path} — 화면 코드가 멈추면 원문 그대로: 안내판 오 류 · 제목 · 설명 · 버튼`, async ({ page }) => {
-      await page.goto(path);
-      const board = tid(page, "error-board");
-      await expect(board).toHaveCount(1, { timeout: 10_000 });
-      await expect(board).toHaveAttribute("aria-hidden", "true");
-      expect(await tid(page, "error-board-cell").allInnerTexts()).toEqual(["오", "류"]);
-      const h1 = page.getByRole("heading", { level: 1 });
-      await expect(h1).toHaveCount(1);
-      expect(flat(await h1.innerText())).toBe(ERR_TITLE);
-      await expect(page.locator("main")).toContainText(ERR_LEAD);
-      expect(flat(await page.locator("main p").first().innerText())).toBe(ERR_LEAD);
-      await expect(page.getByRole("button", { name: "다시 불러오기" })).toHaveCount(1);
-      // 영어 기본 화면은 사라짐
-      await expect(page.getByText(/This page couldn.t load|Application error|Reload to try again/)).toHaveCount(0);
-    });
-  }
 
   test("숫자 · 자료를 보여 주지 않음 — 제목 · 설명 · 버튼 · 링크 · 메뉴 · 바닥 글자만", async ({ page }) => {
     await page.goto("/calc");

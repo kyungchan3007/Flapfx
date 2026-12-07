@@ -370,25 +370,6 @@ test.describe("홈 도착지 카드 — 요약 알약 → 펼침 (작업 0228 ·
     expect((await snapshot(page)).pills, "끝에 보이는 알약이 남음").toBe(0);
   });
 
-  test("깜빡임 없음 — 움직임 줄이기는 처음 그려질 때부터 펼친 카드 (접힌 프레임 없음 · 보이는 알약 없음)", async ({ page }) => {
-  const INIT = RECORD.replace("(() => {", "document.addEventListener('DOMContentLoaded', () => {").replace(/\}\)\(\)\s*$/, "});");
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.setViewportSize({ width: isPhone(page) ? 412 : 1280, height: 4200 });
-    await page.addInitScript(INIT);
-    await page.goto("/");
-    test.skip(!(await hasRows(page)), "도착지 자료 없음");
-    await page.waitForTimeout(2500);
-    const fr = await stopRec(page);
-    expect(fr.length).toBeGreaterThan(20);
-    const finalH = fr[fr.length - 1].h;
-    expect(finalH).toBeGreaterThan(200);
-    for (const f of fr) {
-      expect(Math.abs(f.h - finalH), `접힌 프레임 (t=${f.t.toFixed(0)}, h ${f.h})`).toBeLessThanOrEqual(1);
-      expect(f.pill, `보이는 알약 (t=${f.t.toFixed(0)})`).toBeNull();
-      for (const [i, r] of f.rows.entries()) expect(r.op, `${i + 1}번째 줄이 처음부터 보이지 않음 (t=${f.t.toFixed(0)})`).toBeGreaterThanOrEqual(0.99);
-    }
-  });
-
   test("움직임 줄이기 — 알약 없이 처음부터 최종 카드 (높이 · 줄 · 금액 · 점 그대로, 접힘 · 투명 없음)", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     if (!isPhone(page)) await page.setViewportSize({ width: 1280, height: 720 });

@@ -86,14 +86,6 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
     await expect(cards.nth(2)).toContainText("예산");
   });
 
-  test("항공권 카드 — 가격이면 '원부터' + 받은 날 · 달력 도시가 없으면 '떠나기 싼 달' · 둘 다 없으면 '자료 없음' (가격을 지어내지 않음)", async ({ page }) => {
-    const air = tid(page, "next-card").nth(1);
-    await expect(air).toContainText(/[\d,]+원부터|떠나기 싼 달|자료 없음/);
-    const t = (await air.innerText()).replace(/\s+/g, " ");
-    if (/원부터/.test(t)) expect(t).toMatch(/\d+월 \d+일 · 1주 왕복 · \d+월 \d+일 가격/);
-    if (/떠나기 싼 달/.test(t)) expect(t).not.toMatch(/원부터/);
-  });
-
   test("견줘 볼 나라 — 네 곳 · 다른 나라 페이지로 이어짐 · 자기 나라 아님 · 다시 계산한 %", async ({ page }) => {
     const links = tid(page, "compare-link");
     await expect(links).toHaveCount(4);
@@ -126,11 +118,6 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
 });
 
 test.describe("/prices 에서 나라 페이지로 (작업 0344 · /prices 는 그대로)", () => {
-  test("/prices 는 그대로 — 큰 제목 문장은 지금과 같음", async ({ page }) => {
-    await page.goto("/prices");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국보다 \d+% 저렴합니다/);
-  });
-
   // 작업 0361: 목록의 나라 이름을 누르면 나라 페이지로 가지 않고 사이드바(좁은 폭은 시트)가 열림 — HTML 에는 /prices/XXX 링크가 그대로 남음(검색엔진용 · 자바스크립트 꺼짐) · 나라 페이지는 사이드바 맨 아래 링크로
   test("노선 카드의 나라 이름 · 목록 칩은 HTML 에 /prices/XXX 링크로 남고 · 누르면 사이드바(좁은 폭은 시트)가 열리며 · 그 안의 링크로 나라 페이지에 감", async ({ page }) => {
     await page.goto("/prices");

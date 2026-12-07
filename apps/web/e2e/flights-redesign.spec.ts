@@ -142,34 +142,6 @@ test.describe("새 /flights — 탑승권 · 한 줄 띠 (작업 0218)", () => {
     expect(mini.height, "작은 글자판 높이").toBeLessThanOrEqual(64);
   });
 
-  test("작년 대비는 알약 배지가 아니라 점 + 글 — '작년보다 ±N.N%'", async ({ page }) => {
-    await page.goto("/flights");
-    test.skip(!(await ready(page)), "자료 없음");
-    const dots = tid(page, "yoy-dot");
-    const n = await dots.count();
-    expect(n).toBeGreaterThanOrEqual(1);
-    for (let i = 0; i < n; i++) {
-      const item = dots.nth(i).locator("xpath=..");
-      await expect(item).toHaveText(/^작년보다 [+-]\d+\.\d%$|^작년 값 없음$/);
-      expect(await dots.nth(i).evaluate((el) => getComputedStyle(el).borderRadius)).not.toBe("0px"); // 둥근 점
-    }
-    await expect(page.locator('[data-testid="yoy-cards"] [class*="rounded-pill"]')).toHaveCount(0);
-  });
-
-  test("한 줄 띠 세 칸 — 최고 · 최저 · 원/달러 월평균", async ({ page }) => {
-    await page.goto("/flights");
-    test.skip(!(await ready(page)), "자료 없음");
-    await expect(tid(page, "strip-max")).toContainText(/\d{4}-\d{2} 최고/);
-    await expect(tid(page, "strip-max")).toContainText(/국제항공료 지수 \d+\.\d/);
-    await expect(tid(page, "strip-min")).toContainText(/\d{4}-\d{2} 최저/);
-    const fx = tid(page, "strip-fx");
-    if ((await fx.count()) > 0) await expect(fx).toContainText(/원\/달러 [\d,]+원/);
-    // 탑승권 아래
-    const card = await box(page, "flights-ticket");
-    const strip = await box(page, "strip-max");
-    expect(strip.y).toBeGreaterThanOrEqual(card.y + card.height - 1);
-  });
-
   test("가로 넘침 없음 · 콘솔 오류 없음 (1280 · 768 · 390)", async ({ page }) => {
     const errors: string[] = [];
     page.on("console", (m) => m.type() === "error" && errors.push(m.text()));

@@ -43,12 +43,4 @@ test.describe("그래프 눈금 글자 투명도 없음 (작업 0288)", () => {
       for (const x of t) expect(x.fill, `"${x.text}" 색(투명 아님)`).not.toMatch(/rgba\(.*,\s*0(\.\d+)?\)$/);
     });
   }
-
-  test("눈금 글자 색은 그대로(홈 · 선 그래프의 눈금이 서로 같은 계열 · 흰색 아님)", async ({ page }) => {
-    await page.goto("/flights");
-    await page.waitForLoadState("networkidle");
-    test.skip((await page.locator('svg[data-testid="line-chart"]').count()) === 0, "그래프 자료 없음");
-    const t = await ticks(page, "line-chart");
-    for (const x of t) expect(x.fill, `"${x.text}" 색`).not.toBe("rgb(255, 255, 255)");
-  });
 });

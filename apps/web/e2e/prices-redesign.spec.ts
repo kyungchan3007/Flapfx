@@ -211,31 +211,6 @@ test.describe("새 /prices — 예산 · 자 · 표 (작업 0220)", () => {
     await page2.close();
   });
 
-  test("세 칸 표 — 구간 이름 · 나라 줄에 물가 · 환율 상태 · 나라 더 보기 · 구간 사이 세로 선", async ({ page }) => {
-    await page.goto("/prices");
-    test.skip(!(await ready(page)), "자료 없음");
-    const bands = tid(page, "price-bands");
-    for (const label of ["한국보다 싼 곳", "비슷한 곳", "한국보다 비싼 곳"]) await expect(bands).toContainText(label);
-    await expect(bands).toContainText(/물가 \d+/);
-    await expect(bands.getByRole("button", { name: /나라 더 보기/ })).toBeVisible();
-    // 카드가 아니라 선으로 나눈 표 — 구간에 둥근 테두리 카드 바탕이 없음
-    const secBg = await bands.locator("section").first().evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(secBg).toBe("rgba(0, 0, 0, 0)");
-  });
-
-  test("나라 더 보기 — 누르면 펼침(aria-expanded) · 나라 접기를 누르면 다시 접힘 (작업 0220)", async ({ page }) => {
-    await page.goto("/prices");
-    test.skip(!(await ready(page)), "자료 없음");
-    await page.waitForLoadState("networkidle");
-    const more = tid(page, "price-bands").getByRole("button", { name: /^나라 더 보기 \(\d+곳\) ›$/ });
-    await expect(more).toBeVisible();
-    await more.click();
-    const fold = tid(page, "price-bands").getByRole("button", { name: "나라 접기" });
-    await expect(fold).toHaveAttribute("aria-expanded", "true");
-    await fold.click();
-    await expect(tid(page, "price-bands").getByRole("button", { name: /^나라 더 보기/ })).toBeVisible();
-  });
-
   // 작업 0250 — 링크 · 접기 모양의 정확한 값(밑줄 두께 · 알약 테두리 · sticky)은 걷어 냄(0248 · 4번이 바꿈) · 남긴 것: 더 보기가 표 아래 왼쪽에 보임 · 펴면 한 목록이 되고 접기가 보이고 눌림
   test("나라 더 보기 — 표 아래 왼쪽 · 누르면 한 목록으로 펼침 · 나라 접기가 보이고 누르면 접힘", async ({ page }) => {
     await page.goto("/prices");

@@ -34,19 +34,6 @@ test.describe("새 /calc — 머리 · 꼬리표 (작업 0221)", () => {
     await expect(page.locator('[data-testid="photo-header"]')).toHaveCount(0);
   });
 
-  test("머리 — 사진 배너 없음 · 라벨 · 큰 문장(금액은 파랑 면 위 노랑 글자 · 입력으로 바뀜) · 지금 설명 · 영문 라벨 없음", async ({ page }) => {
-    await page.goto("/calc");
-    const h1 = page.getByRole("heading", { level: 1 });
-    await expect(h1).toContainText("세금 없이 받습니다");
-    const emph = h1.locator('[data-testid="emph"]').first();
-    await expect(emph).toHaveText(/180/);
-    await expect(emph).toHaveAttribute("data-bg", "sea"); // 작업 0221 사용자 결정: 파랑 면 머리
-    await setPrice(page, "250");
-    await expect(h1).not.toContainText("세금 없이 받습니다");
-    await expect(page.locator("main")).not.toContainText("물건 값을 넣으면 면세 한도 안인지 바로 알려 드립니다"); // 작업 0496: 머리 설명 뺌(결과 칸 안내 '바로 보여 드립니다'는 그대로)
-    for (const en of ["CUSTOMS", "CUSTOMS TAG", "IMPORT PRICES", "ITEM"]) await expect(page.locator("main")).not.toContainText(en);
-  });
-
   test("결과 = 세관 꼬리표 — 위 남색 결론(도장 · 금액 · 한도 막대) · 아래 영수증 점선 내역 · 합계 · 안내", async ({ page }) => {
     await page.goto("/calc");
     await setPrice(page, "180");

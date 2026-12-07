@@ -95,14 +95,6 @@ test.describe("좁은 화면(375) — 숨긴 글은 이름에서도 빠짐", () 
     await expect(row.locator("a")).toHaveAccessibleName(new RegExp(`^${[await part("currency-name"), await part("currency-rate"), await part("currency-drop")].map(esc).join("\\s+")}\\s*·\\s*90일 최고 대비$`));
   });
 
-  test("④ 도시 더 보기 — 보이는 '+N' 으로 시작 · 뒤에 '도시 N곳 더 보기'", async ({ page }) => {
-    await open(page, "/flights", 375);
-    const more = tid(page, "airfare-more");
-    test.skip((await more.count()) === 0, "더 보기가 없는 빌드");
-    const n = (await more.innerText()).match(/\+(\d+)/)?.[1];
-    expect(n, "좁은 화면 글 '+N ▼'").toBeTruthy();
-    await expect(more).toHaveAccessibleName(new RegExp(`^\\+${n}\\s*·\\s*도시 ${n}곳 더 보기$`));
-  });
 });
 
 // 작업 0498: 창밖 달 막대 버튼 — aria-label 없이 내용이 이름 · 이름이 보이는 글("1월 127.3")로 시작(WCAG 2.5.3 보이는 글이 이름에 들어 있음)

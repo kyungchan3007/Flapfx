@@ -50,13 +50,6 @@ test.describe("메뉴 띠 · 로고 (작업 0216)", () => {
     if ((page.viewportSize()?.width ?? 0) < 640) expect(bg).toBe(BLUE);
   });
 
-  test("메뉴 링크 이름 · 순서 그대로", async ({ page }) => {
-    await page.goto("/");
-    await openMenuIfCollapsed(page);
-    const names = await page.getByRole("banner").getByRole("navigation").getByRole("link").allInnerTexts();
-    expect(names.slice(1)).toEqual(["여행 타이밍", "오늘 환율", "통화", "여행 물가", "직구 계산"]); // 작업실 · GEO 측정은 어드민으로 (작업 0302 · 어드민 틀은 admin.spec.ts)
-  });
-
 });
 
 const sampleText = (page: Page) => page.getByTestId("motion-sample-count").getByTestId("count-up").innerText();

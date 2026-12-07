@@ -27,16 +27,6 @@ test.describe("여행 물가 통화별 정적 페이지 (작업 0481)", () => {
     await expect(tid(page, "price-filter")).toHaveCount(0);
   });
 
-  test("/prices/currency/EUR — 유로 나라만 · 안내 · 전체 보기 · 준비 뒤에도 같은 요소", async ({ page }) => {
-    await page.goto("/prices/currency/EUR");
-    test.skip((await tid(page, "price-bands").count()) === 0, "물가 자료 없음");
-    await expect(tid(page, "price-filter")).toContainText(/유로를 쓰는 나라 \d+곳/);
-    await expect(tid(page, "price-filter").getByRole("link", { name: /전체 보기/ })).toHaveAttribute("href", "/prices");
-    await expect(tid(page, "price-bands")).toContainText("프랑스");
-    await expect(tid(page, "price-bands")).not.toContainText("일본");
-    for (const [sel, kept] of Object.entries(await keptAfterHydration(page, "/prices/currency/EUR"))) expect(kept, `${sel} 가 교체됨`).toBe(true);
-  });
-
   test("자바스크립트를 꺼도 /prices/currency/JPY 는 걸러진 목록 · 안내가 HTML 에 있음", async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL });
     const page = await ctx.newPage();

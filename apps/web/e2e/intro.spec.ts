@@ -345,13 +345,6 @@ test.describe("기존 홈은 그대로 (작업 0186)", () => {
   test.skip(({ isMobile }) => isMobile, "데스크톱 인트로의 뒤처리 — 휴대폰은 인트로가 없음");
   test.use({ viewport: DESKTOP });
 
-  test("건너뛴 뒤 홈이 휠로 스크롤되고 페이지 잠금이 없음", async ({ page }) => {
-    await openIntro(page);
-    await page.getByTestId("intro-skip").click();
-    await expect(intro(page)).toHaveCount(0, { timeout: 10_000 });
-    await expectHomeScrolls(page);
-  });
-
   test("'오늘 환율'(/#today)로 오면 인트로 없이 그 위치", async ({ page }) => {
     await page.goto("/#today");
     await page.waitForTimeout(1500);
@@ -501,11 +494,6 @@ test.describe("인트로가 없는 경우", () => {
     expect(html).not.toContain("같은 달 평균으로 비교했습니다");
   });
 
-  test("홈 첫 화면 설명에 '같은 달 평균으로 비교했습니다' 가 없음 (인트로를 건너뛴 뒤)", async ({ page }) => {
-    await page.setViewportSize({ width: 375, height: 800 });
-    await page.goto("/");
-    await expect(page.getByText(/같은 달 평균으로 비교했습니다/)).toHaveCount(0);
-  });
 });
 
 // 작업 0194 — 인트로 로딩 화면(시안 A · 출발 안내판이 열림): 로딩(안내판 두 줄 · 진행률 % 없음) → 3D 준비 · 첫 줄이 맞춰진 뒤 "어디로 떠나시나요?" → 안내판이 내려가며 흐려짐 + 바탕이 위 · 아래로 열림(0.9초) → 1단계

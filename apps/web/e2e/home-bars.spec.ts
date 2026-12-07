@@ -89,25 +89,6 @@ test.describe("홈 12달 막대 — 풍성한 2D (작업 0217 · 시안 F)", () 
     expect(months.map((m) => m.trim())).toEqual(Array.from({ length: 12 }, (_, i) => (isPhone(page) ? String(i + 1) : `${i + 1}월`)));
   });
 
-  test("왼쪽 눈금은 실제 지수 숫자 — '비쌈 ↑ · 쌈 ↓' 글자 없음 · 숫자가 아래서 위로 커지는 순서", async ({ page }) => {
-    await page.goto("/");
-    test.skip(!(await ready(page)), "지수 자료 없음");
-    const chart = bars(page);
-    await scrollTo(page, chart);
-    await page.waitForTimeout(5000);
-    const axis = chart.locator('[data-testid="chart-axis"]');
-    await expect(axis).not.toContainText("비쌈 ↑");
-    await expect(axis).not.toContainText("쌈 ↓");
-    await expect(axis).not.toContainText("높음 ↑"); // 작업 0276: 새 낱말로도 글자 눈금을 쓰지 않음
-    await expect(axis).not.toContainText("낮음 ↓");
-    const ticks = await axis.evaluate((g) =>
-      [...g.querySelectorAll("text")].map((t) => ({ txt: (t.textContent ?? "").trim(), y: t.getBoundingClientRect().top })).filter((t) => /^\d{2,3}(\.\d)?$/.test(t.txt)),
-    );
-    expect(ticks.length, "숫자 눈금").toBeGreaterThanOrEqual(3);
-    const byY = ticks.slice().sort((a, b) => b.y - a.y); // 아래 → 위
-    for (let i = 1; i < byY.length; i++) expect(Number(byY[i].txt), "위로 갈수록 큰 숫자").toBeGreaterThan(Number(byY[i - 1].txt));
-  });
-
   test("말풍선은 그래프 안 · 어떤 막대도 가리지 않음(위로 올려 점선으로 이음) · 글이 svg 밖으로 안 나감 · 가로 넘침 0", async ({ page }) => {
     await page.goto("/");
     test.skip(!(await ready(page)), "지수 자료 없음");

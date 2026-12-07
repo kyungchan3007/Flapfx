@@ -114,19 +114,6 @@ test.describe("휴대폰 칩 줄 — 가로 스크롤 없음 · 더보기 +N", (
     }
   });
 
-  test("넓은 글꼴이어도 가로 스크롤 · 넘침 없음 · 지금 통화는 첫 칸", async ({ page }) => {
-    const c = await pickCodes(page, 5);
-    test.skip(!c, "목록에 통화가 모자람");
-    await openWith(page, c!, 320);
-    await page.addStyleTag({ content: WIDE_FONT });
-    await page.waitForTimeout(500);
-    const r = await row(page);
-    expect(r.scrollW).toBeLessThanOrEqual(r.clientW + 1);
-    expect(r.doc).toBeLessThanOrEqual(0);
-    for (const i of r.items) expect(i.r.right).toBeLessThanOrEqual(r.navR + 0.5);
-    expect((await shownChips(page))[0].code).toBe(c![0]);
-  });
-
   test("접근 이름 — 더보기 +N · 통화 N개 더 보기 · aria-haspopup=dialog · aria-expanded", async ({ page }) => {
     const c = await pickCodes(page, 5);
     test.skip(!c, "목록에 통화가 모자람");
@@ -286,18 +273,6 @@ test.describe("휴대폰 더보기 — 바텀 시트", () => {
 
 test.describe("넓은 화면 — 칩 줄 · 더보기 상자 지금 그대로", () => {
   test.beforeEach(({ isMobile }) => test.skip(isMobile, "넓은 화면만"));
-  test("5개 + 더보기 +N · 누르면 상자(시트 아님)", async ({ page }) => {
-    const c = await pickCodes(page, 7);
-    test.skip(!c, "목록에 통화가 모자람");
-    await openWith(page, c!, 1280);
-    expect(await shownChips(page)).toHaveLength(5);
-    const more = tid(page, "chip-more");
-    await expect(more).toContainText("더보기 +2");
-    await expect(more).toHaveAccessibleName(/^더보기 \+2/);
-    await more.click();
-    await expect(tid(page, "chip-box")).toBeVisible();
-    await expect(tid(page, "chip-sheet")).toHaveCount(0);
-  });
   // 작업 0494: 넓은 화면도 칩 수 = min(5, 재서 들어가는 수) — 1024 이상은 5개 · 640 근처는 들어가는 만큼 · 넘침 없음 · 상자(시트 아님)
   for (const [w, font] of [[640, false], [768, false], [1024, false], [640, true], [768, true]] as const) {
     test(`넓은 화면 폭 ${w}${font ? " · 넓은 글꼴" : ""} — 칩 수 = min(5, 들어가는 만큼) · 넘침 없음 · 더보기 N = 숨은 수 · 상자 · 시트 없음`, async ({ page }) => {
