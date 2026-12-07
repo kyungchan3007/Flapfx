@@ -103,15 +103,16 @@ check_pre() {
 # 2) 판정 — 디자인 PR · 긴 단계를 돌릴지 · e2e 범위
 #    Quick: typecheck · lint · test   /   Full: + build · test:e2e
 #    CI 의 PR 실행은 e2e 를 PR 의 대상 브랜치(GITHUB_BASE_REF)에 따라 고름 (e2e-select.mjs · 작업 0244)
-#      main → build + 운영 사이트 전체 e2e(넓은 화면 + 휴대폰 · E2E_APPS=web)   /   develop → build 만 · e2e 없음 (작업 0295 · 사용자 결정)
+#      main → build + 운영 사이트 전체 e2e(넓은 화면 + 휴대폰 · E2E_APPS=web)
+#      develop → build + 고른 spec 을 넓은 화면 + 휴대폰으로 · 연결표 밖 · 고르기 실패는 전체 (작업 0499 · 0295 의 "build 만" 을 되돌림)
 #        어드민 e2e 는 main 과 상관없음 — admin 브랜치 push 때 .github/workflows/admin-e2e.yml 이 돎 (작업 0409 · 사용자 "메인은 운영 admin은 admin")
-#        develop 은 작업마다 고른 spec 이 20 ~ 30개 · 테스트 200 ~ 300개라 PR 마다 3 ~ 6분 → 로컬은 바꾼 spec 만 · 전체는 main PR 에서
+#        로컬은 바꾼 spec 만 · PR 은 고른 spec
 #      조용한 파일뿐이면 none → 건너뜀 (Full 이어도)
 #      GITHUB_BASE_REF 가 없으면 예전 규칙(0243): Full 은 늘 · Quick 은 화면에 영향 있는 변경일 때 전체
 #    로컬 · push(main) 은 그대로(Quick 은 e2e 없음 · Full 은 전체). 바뀐 파일은 검사 전에 한 번만 구함 (빌드가 만드는 파일이 섞이지 않게)
 WITH_LONG=0
 E2E_ARGS=()   # test:e2e 에 더 줄 인자 (고른 프로젝트 · spec) — 비면 전체
-SKIP_E2E=0    # 1 이면 build 만 돌리고 test:e2e 는 건너뜀 (대상 develop · 작업 0295)
+SKIP_E2E=0    # 1 이면 build 만 돌리고 test:e2e 는 건너뜀 (지금 1 로 만드는 가지 없음 · plan 값 자리만 남김 · 작업 0499)
 decide() {
   # main push(운영 반영 뒤) 검사도 운영 사이트 e2e 만 — 어드민은 admin 브랜치에서 (작업 0409)
   if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "push" ] && [ "${GITHUB_REF:-}" = "refs/heads/main" ]; then export E2E_APPS=web; fi
@@ -131,7 +132,7 @@ decide() {
       if [ "$GITHUB_BASE_REF" = "main" ]; then
         WITH_LONG=1; export E2E_APPS=web; echo "🔁 CI PR — e2e 고르기 실패, 운영 사이트 전체 e2e 로 돎 (어드민은 admin 브랜치 · 작업 0409)"
       else
-        WITH_LONG=1; SKIP_E2E=1; echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — e2e 고르기 실패 · 대상이 main 이 아니라 build 만 (작업 0295)"
+        WITH_LONG=1; echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — e2e 고르기 실패, 전체 e2e 로 돎 (작업 0499)"
       fi
     else
       E2E_MODE=$(SEL="$SEL" node -e 'process.stdout.write(JSON.parse(process.env.SEL).mode)')
@@ -148,8 +149,11 @@ decide() {
             echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — build + 전체 e2e (넓은 화면 · 휴대폰)"
           fi ;;
         *)
-          WITH_LONG=1; SKIP_E2E=1
-          echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — build 만 · e2e 없음(로컬은 바꾼 spec 만 · 전체 e2e 는 main 으로 가는 PR 에서) (작업 0295)" ;;
+          # selected — 고른 프로젝트(넓은 화면 · 휴대폰)와 spec 을 test:e2e 인자로 (작업 0499)
+          WITH_LONG=1
+          E2E_ARGS=()
+          while IFS= read -r a; do E2E_ARGS+=("$a"); done < <(SEL="$SEL" node -e 'const r = JSON.parse(process.env.SEL); for (const p of r.projects) console.log("--project=" + p); for (const s of r.specs) console.log(s);')
+          echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — build + 고른 spec (넓은 화면 + 휴대폰) · 인자 ${#E2E_ARGS[@]}개" ;;
       esac
     fi
   elif [ "$MODE" = "full" ]; then
@@ -198,7 +202,7 @@ step_build_e2e() {
   has_script build && run "프로젝트 build" npm run -s build
   # 루트 test:e2e 는 npm -w 를 한 번 더 거쳐서 인자 앞에 -- 가 두 번 필요
   if [ "$SKIP_E2E" = "1" ]; then
-    echo ""; echo "▶ test:e2e 건너뜀 — 대상 develop 은 build 만 (전체 e2e 는 main 으로 가는 PR 에서 · 작업 0295)"
+    echo ""; echo "▶ test:e2e 건너뜀 — 판정 값(skip_e2e)이 1"
   elif has_script test:e2e; then
     if [ "$DESIGN" = "1" ]; then
       # 디자인 PR: 같은 spec 을 기능(--grep-invert · 막음) · 디자인(--grep · 막지 않음) 두 번
