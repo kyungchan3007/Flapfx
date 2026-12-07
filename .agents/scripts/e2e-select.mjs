@@ -1,8 +1,8 @@
 // 어떤 e2e 를 돌릴까 — 바뀐 파일 · PR 대상 브랜치 · 연결표(.agents/e2e-map.json)로 고름 (작업 0244)
 //   조용한 파일뿐(e2eNeeded 가 false)  → none     (e2e 없음)
 //   대상 main                          → full     (전부 · 넓은 화면 + 휴대폰)
-//   대상 develop(그 밖)                → selected (연결표로 고른 spec · 넓은 화면만)
-//     연결표 밖 화면 파일이 있으면      → smoke    (smoke ∪ 고른 spec + 경고 줄 — 전체는 하루 마무리 PR 에서)
+//   대상 develop(그 밖)                → selected (연결표로 고른 spec · 넓은 화면 + 휴대폰)
+//     연결표 밖 화면 파일이 있으면      → full     (smoke 로 줄이지 않음 · 이유 줄에 밖 파일 · 작업 0499)
 //   파일마다 "가장 긴 접두어" 하나가 이김 · apps/(web|admin)/e2e/<이름>.spec.ts 가 바뀌면 그 spec 자신
 //   내용 판정(opts.decision · 작업 0425): { needed:false } → none · { full:true }(full-e2e 라벨) → 대상 상관없이 full · 결과에 reason 한 줄
 //   decision 이 없으면 예전처럼 파일 종류(e2eNeeded)로 판정
@@ -34,7 +34,7 @@ function specsFor(file, map) {
 /**
  * @param {string[]} files 저장소 루트 기준 바뀐 파일
  * @param {{ target: string, map: Record<string, string[]>, decision?: { needed: boolean, full: boolean, reason: string } }} opts
- * @returns {{ mode: "none"|"full"|"selected"|"smoke", specs: string[], projects: string[], warn?: string, reason?: string }}
+ * @returns {{ mode: "none"|"full"|"selected", specs: string[], projects: string[], warn?: string, reason?: string }}
  */
 export function selectE2e(files, { target, map, decision }) {
   const extra = decision ? { reason: decision.reason } : {};
@@ -49,14 +49,13 @@ export function selectE2e(files, { target, map, decision }) {
     if (specs === null) outside.push(file);
     else specs.forEach((s) => picked.add(s));
   }
-  if (outside.length === 0) return { mode: "selected", specs: [...picked].sort(), projects: [WIDE], ...extra };
-  (map.smoke ?? []).forEach((s) => picked.add(s));
+  if (outside.length === 0) return { mode: "selected", specs: [...picked].sort(), projects: [WIDE, PHONE], ...extra };
   return {
-    mode: "smoke",
-    specs: [...picked].sort(),
-    projects: [WIDE],
+    mode: "full",
+    specs: [],
+    projects: [WIDE, PHONE],
     ...extra,
-    warn: `연결표(.agents/e2e-map.json) 밖 파일이 있어 주요 spec(smoke)을 더해 돌림 — 전체는 하루 마무리 PR 에서: ${outside.join(", ")}`,
+    reason: `연결표(.agents/e2e-map.json) 밖 파일이 있어 전체 e2e 로 돎: ${outside.join(", ")}`,
   };
 }
 
