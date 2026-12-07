@@ -19,6 +19,7 @@ jobs:
       long: ${{ steps.plan.outputs.long }}
       skip_e2e: ${{ steps.plan.outputs.skip_e2e }}
       e2e_apps: ${{ steps.plan.outputs.e2e_apps }}
+      e2e_args: ${{ steps.plan.outputs.e2e_args }}
       story: ${{ steps.plan.outputs.story }}
       layers: ${{ steps.plan.outputs.layers }}
       spec_ok: ${{ steps.plan.outputs.spec_ok }}
@@ -140,6 +141,7 @@ jobs:
           # 전체 e2e(운영 사이트)는 e2e-shard · e2e-merge 가 돎 — 여기서는 build 까지만 (조각으로 나눈 e2e 를 한 번 더 돌지 않음)
           PLAN_SKIP_E2E: ${{ (needs.prep.outputs.long == '1' && needs.prep.outputs.e2e_apps == 'web') && '1' || needs.prep.outputs.skip_e2e }}
           PLAN_E2E_APPS: ${{ needs.prep.outputs.e2e_apps }}
+          PLAN_E2E_ARGS: ${{ needs.prep.outputs.e2e_args }}
           PLAN_STORY: ${{ needs.prep.outputs.story }}
           PLAN_LAYERS: ${{ needs.prep.outputs.layers }}
           PLAN_SPEC_OK: ${{ needs.prep.outputs.spec_ok }}
