@@ -24,6 +24,7 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
     // customs: 직구 면세 한도 · 과세환율 고르기 · 금액 읽기 (홈 블프 hero 와 /calc 가 함께 씀 · 기능 폴더끼리 가져오기 금지라 shared 로 · 작업 0381)
     const allowed = [
       "airfare/airfare.ts", // 작업 0483: 웹만 쓰는 파일을 @hav/shared 에서 옮김 (아래 rate · trip · seo · prices 의 같은 표시 포함)
+      "chart/line-path.ts", // 작업 0517: 선 경로 계산 (/flights 작은 선 · 통화 흐름이 함께 씀)
       "customs/customs-rate.ts",
       "customs/parse-amount.ts",
       "customs/rules.ts",
@@ -38,6 +39,8 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
       "outage/outage-notice.tsx",
       "outage/outage.ts",
       "outage/use-outage-visible.ts",
+      "seo/track-exception.ts", // 작업 0520: 브라우저 오류를 GA4 로
+      "seo/use-error-tracking.ts",
       "seo/analytics-script.tsx",
       "seo/analytics.ts",
       "seo/json-ld.tsx",
@@ -60,6 +63,7 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
       "trip/destination-search.ts",
       "prices/currency-path.ts", // 작업 0481: 통화별 물가 경로 · 통화 상세 · 워커 · 사이트맵이 함께 씀
       "rate/year-chart.tsx",
+      "sheet/use-chip-sheet.ts", // 작업 0511: 휴대폰 칩 더보기 시트 · 통화 상세와 항공 도시 칩이 함께 씀
       "signal/scale-position.ts",
       "signal/signal-maps.ts",
       "signal/signal-pin-text.ts",
@@ -80,6 +84,7 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
       "trip/use-picked-trip.ts",
       "trip/use-trip-switcher.ts",
       "site.ts",
+      "flags.ts", // 작업 0499: 기능 플래그(값 하나씩 · 처음엔 빈 목록) · 계획한 자리
     ];
     const here = files(join(SRC, "shared")).map((f) => relative(join(SRC, "shared"), f)).sort();
     expect(here).toEqual([...allowed].sort());

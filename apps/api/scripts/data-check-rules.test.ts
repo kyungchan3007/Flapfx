@@ -21,12 +21,15 @@
 //   export function summarize(issues: Issue[]): { hasProblem: boolean; counts: Record<Severity, number> }   // error · warn 이 있으면 문제(info 는 표시만 → 텔레그램 안 보냄)
 import { describe, expect, it } from "vitest";
 import {
+  D1_READ_LIMIT,
+  D1_WRITE_LIMIT,
   DEFAULT_JUMP_THRESHOLD,
   type AirfareRow,
   type FxRow,
   type IndicatorRow,
   type Issue,
   checkAirfare,
+  checkD1Usage,
   checkFx,
   checkMonthly,
   kstToday,
@@ -349,5 +352,80 @@ describe("비밀값 · 지어내기 금지", () => {
     const copy = structuredClone(rows);
     checkFx(rows, { today: TODAY_MON });
     expect(rows).toEqual(copy);
+  });
+});
+
+// 작업 0519 보탬 2 — D1 하루 사용량: 한도 대비 % · 70% 넘으면 warn · 못 받은 값은 지어내지 않고 info 한 줄
+describe("checkD1Usage", () => {
+  const info = (reads: unknown, writes: unknown) => ({ rows_read_24h: reads, rows_written_24h: writes });
+  const query = (query: string, totalRowsRead: number) => ({ query, totalRowsRead });
+  const top = [query("select * from fx_rates", 32452)];
+  const rules = (i: unknown, t: unknown) => checkD1Usage(i, t).issues.map((x) => `${x.severity}:${x.rule}`);
+
+  it("한도 상수 · 읽은 행 · 쓴 행과 한도 대비 % 글", () => {
+    expect([D1_READ_LIMIT, D1_WRITE_LIMIT]).toEqual([5_000_000, 100_000]);
+    const r = checkD1Usage(info(111_035, 865), top);
+    expect(r.lines).toEqual([
+      "- 최근 24시간 읽은 행: 111,035 (하루 한도 5,000,000 의 2.2%)",
+      "- 최근 24시간 쓴 행: 865 (하루 한도 100,000 의 0.9%)",
+      "- 많이 읽은 쿼리 (위 5개)",
+      "  - 32,452행: `select * from fx_rates`",
+    ]);
+    expect(r.issues).toEqual([]);
+  });
+  it("읽기 70% 는 아니고 넘으면 warn", () => {
+    expect(rules(info(3_500_000, 0), top)).toEqual([]);
+    expect(rules(info(3_500_001, 0), top)).toEqual(["warn:d1-reads-high"]);
+  });
+  it("쓰기 70% 는 아니고 넘으면 warn · 둘 다 넘으면 둘 다", () => {
+    expect(rules(info(0, 70_000), top)).toEqual([]);
+    expect(rules(info(0, 70_001), top)).toEqual(["warn:d1-writes-high"]);
+    expect(rules(info(4_000_000, 80_000), top)).toEqual(["warn:d1-reads-high", "warn:d1-writes-high"]);
+  });
+  it("문제 항목은 hav-db · 날짜 없음 · 한국어 글", () => {
+    for (const issue of checkD1Usage(info(4_000_000, 80_000), top).issues) {
+      expect(issue).toMatchObject({ subject: "hav-db", date: null });
+      expect(issue.message).toMatch(/[가-힣]/);
+    }
+  });
+  it("파일이 없거나 깨짐(null) → 받지 못함 글 · info 하나", () => {
+    const r = checkD1Usage(null, null);
+    expect(r.lines).toEqual(["- 최근 24시간 읽은 행: 받지 못함", "- 최근 24시간 쓴 행: 받지 못함", "- 많이 읽은 쿼리: 받지 못함"]);
+    expect(r.issues).toHaveLength(1);
+    expect(r.issues[0]).toMatchObject({ rule: "d1-usage-missing", severity: "info", subject: "hav-db", date: null });
+    expect(r.issues[0]!.message).toMatch(/^D1 사용량 받지 못함: /);
+  });
+  it("숫자가 아닌 값 · 배열이 아닌 목록은 0 으로 만들지 않음", () => {
+    for (const broken of [info("111", 865), info(undefined, 865), {}, "x", []]) {
+      expect(checkD1Usage(broken, top).lines[0]).toBe("- 최근 24시간 읽은 행: 받지 못함");
+      expect(rules(broken, top)).toEqual(["info:d1-usage-missing"]);
+    }
+    expect(checkD1Usage(info(1, 1), { error: "x" }).lines.at(-1)).toBe("- 많이 읽은 쿼리: 받지 못함");
+    expect(rules(info(1, 1), { error: "x" })).toEqual(["info:d1-usage-missing"]);
+  });
+  it("한쪽만 못 받아도 받은 쪽 경고는 남음", () => {
+    expect(rules(info(4_000_000, null), top).sort()).toEqual(["info:d1-usage-missing", "warn:d1-reads-high"]);
+  });
+  it("빈 목록은 '없음' (문제 아님)", () => {
+    const r = checkD1Usage(info(1, 1), []);
+    expect(r.lines.at(-1)).toBe("- 많이 읽은 쿼리: 없음");
+    expect(r.issues).toEqual([]);
+  });
+  it("쿼리 줄은 위 5개까지", () => {
+    const many = Array.from({ length: 7 }, (_, i) => query(`select ${i}`, 700 - i));
+    const lines = checkD1Usage(info(1, 1), many).lines.filter((l) => l.startsWith("  - "));
+    expect(lines).toHaveLength(5);
+    expect(lines[0]).toBe("  - 700행: `select 0`");
+    expect(lines[4]).toBe("  - 696행: `select 4`");
+  });
+  it("쿼리 글: 공백 정리 · 작은따옴표 안 값 가림 · backtick 제거 · 앞 80자", () => {
+    const line = (q: string) => checkD1Usage(info(1, 1), [query(q, 5)]).lines.at(-1)!;
+    expect(line("select  *\n   from `fx_rates`")).toBe("  - 5행: `select * from fx_rates`");
+    const masked = line("select * from t where a = 'secret-1' and b = 'it''s mine'");
+    expect(masked).toContain("?");
+    expect(masked).not.toMatch(/secret|mine/);
+    expect(line("x".repeat(200))).toBe(`  - 5행: \`${"x".repeat(80)}\``);
+    // 80자 경계에 걸친 따옴표 값도 새지 않음
+    expect(line(`${"y".repeat(75)} 'secret-value'`)).not.toContain("secr");
   });
 });

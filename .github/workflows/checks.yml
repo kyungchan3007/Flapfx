@@ -9,16 +9,24 @@ permissions:
   contents: read
   pull-requests: read
 # 모든 작업의 if: 라벨을 붙이거나 뗄 때는 harness-approved 일 때만 돎 (다른 라벨로 게이트가 또 도는 낭비 방지 · 작업 0243) — 그 밖 이벤트는 그대로
+# 같은 커밋에 이미 통과한 작업은 다시 돌지 않음 (작업 0513 · develop 대상 PR 만) — 라벨만 바뀐 실행은 prep 과 아직 통과하지 못한 작업만
+#   prep 의 done 목록에 있으면 건너뜀(gate 는 통과로 침) · main 대상 PR · main 푸시는 늘 전부
 jobs:
   # 작업 기록 · 보호 파일 · main 푸시 승인 · 판정 값 (npm 설치 없음)
   prep:
     if: ${{ (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') }}
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
     outputs:
+      done: ${{ steps.reuse.outputs.done }}
       mode: ${{ steps.plan.outputs.mode }}
       design: ${{ steps.plan.outputs.design }}
       long: ${{ steps.plan.outputs.long }}
       skip_e2e: ${{ steps.plan.outputs.skip_e2e }}
       e2e_apps: ${{ steps.plan.outputs.e2e_apps }}
+      e2e_args: ${{ steps.plan.outputs.e2e_args }}
       story: ${{ steps.plan.outputs.story }}
       layers: ${{ steps.plan.outputs.layers }}
       spec_ok: ${{ steps.plan.outputs.spec_ok }}
@@ -47,8 +55,19 @@ jobs:
         env:
           # 보호 파일 변경은 PR에 harness-approved 라벨을 사람이 붙였을 때만 통과 (main 푸시는 머지한 PR 의 라벨)
           ALLOW_PROTECTED: ${{ (contains(github.event.pull_request.labels.*.name, 'harness-approved') || steps.push_ok.outputs.ok == '1') && '1' || '0' }}
+      - name: 같은 커밋의 앞선 결과
+        id: reuse
+        # plan 이 실패해도(보호 파일 승인 없음) 돎
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.base_ref == 'develop' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PLAN_DESIGN: ${{ steps.plan.outputs.design }}
+        run: node .agents/scripts/reuse-jobs.mjs
   typecheck:
-    if: ${{ (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') }}
+    needs: prep
+    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && !contains(needs.prep.outputs.done, ',typecheck,') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -64,7 +83,8 @@ jobs:
       - run: if [ -f package-lock.json ]; then npm ci; fi
       - run: bash .agents/checks.sh --step typecheck
   lint:
-    if: ${{ (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') }}
+    needs: prep
+    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && !contains(needs.prep.outputs.done, ',lint,') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -80,7 +100,8 @@ jobs:
       - run: if [ -f package-lock.json ]; then npm ci; fi
       - run: bash .agents/checks.sh --step lint
   harness:
-    if: ${{ (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') }}
+    needs: prep
+    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && !contains(needs.prep.outputs.done, ',harness,') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -98,9 +119,12 @@ jobs:
   # 작업 기록 · 보호 파일이 실패해도 test 는 돎
   test:
     needs: prep
-    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') }}
+    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && !contains(needs.prep.outputs.done, ',test,') }}
     runs-on: ubuntu-latest
     steps:
+      # 같은 커밋 재사용이 읽는 표시 (reuse-jobs.mjs · 작업 0513)
+      - name: 디자인 판정값 ${{ needs.prep.outputs.design }}
+        run: 'true'
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -118,9 +142,12 @@ jobs:
           PLAN_DESIGN: ${{ needs.prep.outputs.design }}
   build-e2e:
     needs: prep
-    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && needs.prep.outputs.pre_ok == '1' && needs.prep.outputs.long == '1' }}
+    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && needs.prep.outputs.pre_ok == '1' && needs.prep.outputs.long == '1' && !contains(needs.prep.outputs.done, ',build-e2e,') }}
     runs-on: ubuntu-latest
     steps:
+      # 같은 커밋 재사용이 읽는 표시 (reuse-jobs.mjs · 작업 0513)
+      - name: 디자인 판정값 ${{ needs.prep.outputs.design }}
+        run: 'true'
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -137,15 +164,17 @@ jobs:
           PLAN_MODE: ${{ needs.prep.outputs.mode }}
           PLAN_DESIGN: ${{ needs.prep.outputs.design }}
           PLAN_LONG: ${{ needs.prep.outputs.long }}
-          PLAN_SKIP_E2E: ${{ needs.prep.outputs.skip_e2e }}
+          # 전체 e2e(운영 사이트)는 e2e-shard · e2e-merge 가 돎 — 여기서는 build 까지만 (조각으로 나눈 e2e 를 한 번 더 돌지 않음)
+          PLAN_SKIP_E2E: ${{ (needs.prep.outputs.long == '1' && needs.prep.outputs.e2e_apps == 'web') && '1' || needs.prep.outputs.skip_e2e }}
           PLAN_E2E_APPS: ${{ needs.prep.outputs.e2e_apps }}
+          PLAN_E2E_ARGS: ${{ needs.prep.outputs.e2e_args }}
           PLAN_STORY: ${{ needs.prep.outputs.story }}
           PLAN_LAYERS: ${{ needs.prep.outputs.layers }}
           PLAN_SPEC_OK: ${{ needs.prep.outputs.spec_ok }}
           PLAN_PRE_OK: ${{ needs.prep.outputs.pre_ok }}
   storybook:
     needs: prep
-    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && needs.prep.outputs.pre_ok == '1' && needs.prep.outputs.layers != '' }}
+    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && needs.prep.outputs.pre_ok == '1' && needs.prep.outputs.layers != '' && !contains(needs.prep.outputs.done, ',storybook,') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -170,9 +199,68 @@ jobs:
           PLAN_LAYERS: ${{ needs.prep.outputs.layers }}
           PLAN_SPEC_OK: ${{ needs.prep.outputs.spec_ok }}
           PLAN_PRE_OK: ${{ needs.prep.outputs.pre_ok }}
+  # 전체 e2e(main 대상 · main 푸시) 는 4조각으로 나눠 동시에 돌리고 합쳐서 판정 (작업 0499 8단계) · develop PR 의 고른 spec 은 나누지 않음(build-e2e 가 그대로)
+  e2e-shard:
+    needs: prep
+    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && needs.prep.outputs.pre_ok == '1' && needs.prep.outputs.long == '1' && needs.prep.outputs.e2e_apps == 'web' }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3, 4]
+    env:
+      E2E_APPS: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: build
+        run: npm run -s build
+      - name: 전체 e2e 조각 (운영 사이트 · 넓은 화면 + 휴대폰)
+        run: npm run -s test:e2e -- --shard=${{ matrix.shard }}/4 --reporter=blob
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: blob-report-${{ matrix.shard }}
+          path: apps/web/blob-report
+          retention-days: 3
+          if-no-files-found: error
+  e2e-merge:
+    needs: [prep, e2e-shard]
+    if: ${{ always() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && needs.prep.outputs.pre_ok == '1' && needs.prep.outputs.long == '1' && needs.prep.outputs.e2e_apps == 'web' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: blob-report-*
+          path: shards
+      - name: 조각 확인 (빠지거나 비면 실패)
+        run: node .agents/scripts/shards-check.mjs shards 4
+      - name: 조각 합치기
+        run: |
+          mkdir -p all-blobs
+          cp shards/*/*.zip all-blobs/
+          cd apps/web && PLAYWRIGHT_JSON_OUTPUT_NAME=../../merged.json npx playwright merge-reports --reporter=json ../../all-blobs
+      - name: 합친 결과 확인
+        run: node .agents/scripts/shards-check.mjs shards 4 merged.json
+      - name: 조각 작업 결과 확인
+        env:
+          SHARDS_RESULT: ${{ needs.e2e-shard.result }}
+        run: '[ "$SHARDS_RESULT" = "success" ]'
+      - name: 흔들림 판정
+        run: node .agents/scripts/flaky.mjs merged.json
   # 모두 모음 — 하나라도 실패 · 취소면 실패 · 일부러 건너뛴 작업은 통과
   gate:
-    needs: [prep, typecheck, lint, harness, test, build-e2e, storybook]
+    needs: [prep, typecheck, lint, harness, test, build-e2e, e2e-shard, e2e-merge, storybook]
     if: ${{ always() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') }}
     runs-on: ubuntu-latest
     steps:

@@ -11,7 +11,7 @@
 //   export function splitColumns<T>(rows: T[]): [T[], T[]]
 //     앞 절반(홀수면 앞이 하나 더) · 뒤 절반 · 순서 유지 · 빈 배열은 [[], []]
 import { describe, expect, it } from "vitest";
-import { dropFromHigh, dropText, rateRows, splitColumns } from "./rate-table";
+import { dropFromHigh, dropText, rateRows, splitColumns, barWidth } from "./rate-table";
 
 describe("dropFromHigh — 90일 최고보다 얼마나 낮은지 (작업 0260)", () => {
   it("(오늘 − 최고) ÷ 최고 · 0 이하의 분수", () => {
@@ -107,5 +107,19 @@ describe("splitColumns — 넓은 화면 두 단 (작업 0260)", () => {
     const [a, b] = splitColumns(rows);
     expect([a.length, b.length]).toEqual([11, 11]);
     expect([...a, ...b]).toEqual(rows);
+  });
+});
+
+// e2e currency-table "막대 길이" 에서 옮김 (작업 0510)
+describe("barWidth — 막대 길이는 내린 폭에 비례", () => {
+  it("가장 많이 내린 줄이 칸을 꽉 채우고 나머지는 비율만큼 · 최고 · 기록 없음은 0", () => {
+    const rows = rateRows([
+      { currency: "A", latest: 80, max: 100, signal: "cheap" },
+      { currency: "B", latest: 90, max: 100, signal: "normal" },
+      { currency: "C", latest: 95, max: 100, signal: "normal" },
+      { currency: "D", latest: 100, max: 100, signal: "expensive" },
+      { currency: "E", latest: null, max: null, signal: null },
+    ]);
+    expect(rows.map((r) => barWidth(r.bar, 120))).toEqual(["120.0px", "60.0px", "30.0px", "0.0px", "0.0px"]);
   });
 });

@@ -61,3 +61,13 @@ describe("국기", () => {
     expect(SEA.map((a) => AIRPORT_FLAG[a])).toEqual(["PH", "ID", "MY", "TH", "TH", "VN", "VN", "VN"]);
   });
 });
+
+// e2e flights-chips "묶음 이름" 에서 옮김 (작업 0510)
+describe("chipLayout — 받은 새 도시는 동남아 묶음에만", () => {
+  it("일부만 받았어도 동남아 도시는 받은 순서로 sea 에 · 줄 · 다른 도시에는 없음", () => {
+    const r = chipLayout([...BASE, "DPS", "HKT", "HAN"], 2, "NRT");
+    expect(r.sea).toEqual(["DPS", "HKT", "HAN"]);
+    expect([...r.row, ...r.other].filter((a) => SEA.includes(a))).toEqual([]);
+    expect(r.other.length).toBeGreaterThan(0);
+  });
+});

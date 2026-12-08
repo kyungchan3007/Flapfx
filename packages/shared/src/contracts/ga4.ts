@@ -37,6 +37,17 @@ export type HumanReport = z.infer<typeof HumanReport>;
 /** 인스타 유입 (작업 0374) — link = 리퍼러(instagram.com · l.instagram.com) · utm = utm_source=instagram · 받지 못하면 null */
 const Visits = z.object({ sessions: Count, users: Count });
 
+/** 브라우저 오류 (작업 0520) — GA4 exception 이벤트 · 최근 28일 · messages 는 문구 보고서를 못 받으면 null (맞춤 측정기준 미등록) */
+export const ErrorReport = z.object({
+  from: IsoDate,
+  to: IsoDate,
+  days: z.array(z.object({ day: IsoDate, count: Count })),
+  messages: z.array(z.object({ kind: z.string(), text: z.string(), count: Count })).nullable(),
+  paths: z.array(z.object({ path: z.string(), count: Count })),
+  yesterday: z.object({ day: IsoDate, count: Count, top: z.string().nullable() }),
+});
+export type ErrorReport = z.infer<typeof ErrorReport>;
+
 export const Ga4Report = z.object({
   /** 날짜별 · 최근 날부터 */
   daily: z.array(z.object({ day: IsoDate, users: Count, sessions: Count, pageViews: Count })),
@@ -54,5 +65,7 @@ export const Ga4Report = z.object({
   human: HumanReport.nullable().default(null),
   /** 인스타 유입 · 없으면 null · 예전 응답에는 없어서 기본값 (작업 0374) */
   instagram: z.object({ link: Visits, utm: Visits }).nullable().default(null),
+  /** 브라우저 오류 · 없으면 null · 예전 응답에는 없어서 기본값 (작업 0520) */
+  errors: ErrorReport.nullable().default(null),
 });
 export type Ga4Report = z.infer<typeof Ga4Report>;

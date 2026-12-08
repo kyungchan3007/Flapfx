@@ -25,3 +25,8 @@ describe("토큰 값 = 예전 직접 쓴 값 (작업 0215)", () => {
     expect(tokenOf("--hav-window-shade")).toBe("#f4f6f8");
   });
 });
+
+// e2e tokens "토큰이 :root 에서 읽힘" 에서 옮김 (작업 0510) — 하늘 · 창문 셋은 위에 있음 · tokenOf 는 첫 선언(:root)을 읽음
+describe("3D 장면이 쓰던 바탕 · 거품 · 해 · 핀 색 (작업 0510)", () => {
+  it.each([["--hav-surface", "#ffffff"], ["--hav-foam", "#ffffff"], ["--hav-sun", "#f7c548"], ["--hav-pin-cheap", "#2438a8"]])("%s", (name, value) => expect(tokenOf(name)).toBe(value));
+});

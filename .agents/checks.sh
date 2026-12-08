@@ -103,15 +103,16 @@ check_pre() {
 # 2) 판정 — 디자인 PR · 긴 단계를 돌릴지 · e2e 범위
 #    Quick: typecheck · lint · test   /   Full: + build · test:e2e
 #    CI 의 PR 실행은 e2e 를 PR 의 대상 브랜치(GITHUB_BASE_REF)에 따라 고름 (e2e-select.mjs · 작업 0244)
-#      main → build + 운영 사이트 전체 e2e(넓은 화면 + 휴대폰 · E2E_APPS=web)   /   develop → build 만 · e2e 없음 (작업 0295 · 사용자 결정)
+#      main → build + 운영 사이트 전체 e2e(넓은 화면 + 휴대폰 · E2E_APPS=web)
+#      develop → build + 고른 spec 을 넓은 화면 + 휴대폰으로 · 연결표 밖 · 고르기 실패는 전체 (작업 0499 · 0295 의 "build 만" 을 되돌림)
 #        어드민 e2e 는 main 과 상관없음 — admin 브랜치 push 때 .github/workflows/admin-e2e.yml 이 돎 (작업 0409 · 사용자 "메인은 운영 admin은 admin")
-#        develop 은 작업마다 고른 spec 이 20 ~ 30개 · 테스트 200 ~ 300개라 PR 마다 3 ~ 6분 → 로컬은 바꾼 spec 만 · 전체는 main PR 에서
+#        로컬은 바꾼 spec 만 · PR 은 고른 spec
 #      조용한 파일뿐이면 none → 건너뜀 (Full 이어도)
 #      GITHUB_BASE_REF 가 없으면 예전 규칙(0243): Full 은 늘 · Quick 은 화면에 영향 있는 변경일 때 전체
 #    로컬 · push(main) 은 그대로(Quick 은 e2e 없음 · Full 은 전체). 바뀐 파일은 검사 전에 한 번만 구함 (빌드가 만드는 파일이 섞이지 않게)
 WITH_LONG=0
 E2E_ARGS=()   # test:e2e 에 더 줄 인자 (고른 프로젝트 · spec) — 비면 전체
-SKIP_E2E=0    # 1 이면 build 만 돌리고 test:e2e 는 건너뜀 (대상 develop · 작업 0295)
+SKIP_E2E=0    # 1 이면 build 만 돌리고 test:e2e 는 건너뜀 (지금 1 로 만드는 가지 없음 · plan 값 자리만 남김 · 작업 0499)
 decide() {
   # main push(운영 반영 뒤) 검사도 운영 사이트 e2e 만 — 어드민은 admin 브랜치에서 (작업 0409)
   if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "push" ] && [ "${GITHUB_REF:-}" = "refs/heads/main" ]; then export E2E_APPS=web; fi
@@ -131,7 +132,7 @@ decide() {
       if [ "$GITHUB_BASE_REF" = "main" ]; then
         WITH_LONG=1; export E2E_APPS=web; echo "🔁 CI PR — e2e 고르기 실패, 운영 사이트 전체 e2e 로 돎 (어드민은 admin 브랜치 · 작업 0409)"
       else
-        WITH_LONG=1; SKIP_E2E=1; echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — e2e 고르기 실패 · 대상이 main 이 아니라 build 만 (작업 0295)"
+        WITH_LONG=1; echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — e2e 고르기 실패, 전체 e2e 로 돎 (작업 0499)"
       fi
     else
       E2E_MODE=$(SEL="$SEL" node -e 'process.stdout.write(JSON.parse(process.env.SEL).mode)')
@@ -148,8 +149,11 @@ decide() {
             echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — build + 전체 e2e (넓은 화면 · 휴대폰)"
           fi ;;
         *)
-          WITH_LONG=1; SKIP_E2E=1
-          echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — build 만 · e2e 없음(로컬은 바꾼 spec 만 · 전체 e2e 는 main 으로 가는 PR 에서) (작업 0295)" ;;
+          # selected — 고른 프로젝트(넓은 화면 · 휴대폰)와 spec 을 test:e2e 인자로 (작업 0499)
+          WITH_LONG=1
+          E2E_ARGS=()
+          while IFS= read -r a; do E2E_ARGS+=("$a"); done < <(SEL="$SEL" node -e 'const r = JSON.parse(process.env.SEL); for (const p of r.projects) console.log("--project=" + p); for (const s of r.specs) console.log(s);')
+          echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — build + 고른 spec (넓은 화면 + 휴대폰) · 인자 ${#E2E_ARGS[@]}개" ;;
       esac
     fi
   elif [ "$MODE" = "full" ]; then
@@ -175,6 +179,30 @@ pick_layers() {
 }
 
 # 3) 프로젝트 검사 — package.json 에 있는 것만 (없으면 건너뜀). 다른 언어면 여기에 명령 추가
+# 영향 패키지만 (작업 0499 4단계) — CI PR 이고 기준(origin/<대상>)이 있고 얕은 저장소가 아니고 루트 파일(의존성 · turbo · tsconfig 기준)이 안 바뀌었을 때만
+#   turbo --affected (기준은 TURBO_SCM_BASE) · 그 밖(로컬 · push · 기준 없음)은 전부 · 작업 기록 · 보호 파일 · 하네스 검사는 늘 전부
+AFFECTED_STATE=""   # "" = 아직 안 정함 · "1" = 영향 패키지만 · "0" = 전부
+affected_on() {
+  if [ -z "$AFFECTED_STATE" ]; then
+    AFFECTED_STATE=0
+    if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ] && [ -n "${GITHUB_BASE_REF:-}" ] \
+      && git rev-parse --verify -q "origin/$GITHUB_BASE_REF" > /dev/null 2>&1 \
+      && [ "$(git rev-parse --is-shallow-repository 2>/dev/null)" = "false" ]; then
+      local files
+      if files=$(node --input-type=module -e 'import { changedFiles } from "./.agents/scripts/lib.mjs"; console.log(changedFiles().join("\n"));' 2>/dev/null); then
+        if echo "$files" | grep -qE '^(package\.json|package-lock\.json|turbo\.json|packages/config/tsconfig/)'; then
+          echo "🔁 루트 파일이 바뀌어 타입 검사 · lint · 단위는 전부 돎 (영향 패키지만 보지 않음 · 작업 0499)" >&2
+        else
+          AFFECTED_STATE=1
+          export TURBO_SCM_BASE="origin/$GITHUB_BASE_REF"
+          echo "🔁 타입 검사 · lint · 단위는 영향 패키지만 (turbo --affected · 기준 $TURBO_SCM_BASE · 작업 0499)" >&2
+        fi
+      fi
+    fi
+  fi
+  [ "$AFFECTED_STATE" = "1" ]
+}
+
 step_script() {
   local s="$1"
   if has_script "$s"; then
@@ -182,9 +210,23 @@ step_script() {
       # 디자인 PR: 기능(@design 제외 · 막음) + 디자인(@design 만 · 막지 않음) 두 번 — turbo 로 vitest 에 -t 를 넘김
       run "프로젝트 test (기능)" npm run -s test -- -- -t '^(?!.*@design)'
       nonblocking_run "프로젝트 test" npm run -s test -- -- -t '@design'
+    elif [ "$s" != "build" ] && affected_on; then
+      run "프로젝트 $s (영향 패키지만)" npm run -s "$s" -- --affected
     else
       run "프로젝트 $s" npm run -s "$s"
     fi
+  fi
+}
+
+# e2e 흔들림 판정 (작업 0499 3단계) — playwright 는 재시도로 통과한 테스트를 종료 코드 0 으로 두므로 JSON 보고서(apps/web/playwright.config.ts)를 읽어
+#   격리 목록(.agents/flaky.json) 밖 flaky · 기한 지난 항목을 실패로 만듦 · e2e 를 돌렸는데 보고서가 없으면 실패(소리 없이 사라지지 않게)
+E2E_REPORT=apps/web/test-results/report.json
+flaky_judge() {
+  if [ -f "$E2E_REPORT" ]; then
+    run "e2e 흔들림 판정 (.agents/flaky.json)" node .agents/scripts/flaky.mjs "$E2E_REPORT"
+  else
+    # e2e 를 돌렸는데 보고서가 없으면 검사가 소리 없이 사라진 것 — 실패 (안 돌린 경우는 여기까지 오지 않음)
+    echo ""; echo "▶ e2e 흔들림 판정"; echo "  ❌ FAIL — playwright JSON 보고서($E2E_REPORT)가 없음 · apps/web/playwright.config.ts 의 json reporter 를 확인"; fail=1
   fi
 }
 
@@ -196,19 +238,22 @@ step_build_e2e() {
     return 0
   fi
   has_script build && run "프로젝트 build" npm run -s build
-  # 루트 test:e2e 는 npm -w 를 한 번 더 거쳐서 인자 앞에 -- 가 두 번 필요
+  rm -f "$E2E_REPORT"
+  # 루트 test:e2e 는 scripts/e2e.mjs 를 바로 부름 — 인자 앞에 -- 하나 (둘이면 e2e.mjs 가 앞의 하나를 버림 · 작업 0500)
   if [ "$SKIP_E2E" = "1" ]; then
-    echo ""; echo "▶ test:e2e 건너뜀 — 대상 develop 은 build 만 (전체 e2e 는 main 으로 가는 PR 에서 · 작업 0295)"
+    echo ""; echo "▶ test:e2e 건너뜀 — 판정 값(skip_e2e)이 1"
   elif has_script test:e2e; then
     if [ "$DESIGN" = "1" ]; then
       # 디자인 PR: 같은 spec 을 기능(--grep-invert · 막음) · 디자인(--grep · 막지 않음) 두 번
-      blocking_run "프로젝트 test:e2e (기능)" npm run -s test:e2e -- -- ${E2E_ARGS[@]+"${E2E_ARGS[@]}"} --grep-invert=@design
-      nonblocking_run "프로젝트 test:e2e" npm run -s test:e2e -- -- ${E2E_ARGS[@]+"${E2E_ARGS[@]}"} --grep=@design
-    elif [ "${#E2E_ARGS[@]}" -gt 0 ]; then run "프로젝트 test:e2e" npm run -s test:e2e -- -- "${E2E_ARGS[@]}"; else run "프로젝트 test:e2e" npm run -s test:e2e; fi
+      blocking_run "프로젝트 test:e2e (기능)" npm run -s test:e2e -- ${E2E_ARGS[@]+"${E2E_ARGS[@]}"} --grep-invert=@design
+      nonblocking_run "프로젝트 test:e2e" npm run -s test:e2e -- ${E2E_ARGS[@]+"${E2E_ARGS[@]}"} --grep=@design
+    elif [ "${#E2E_ARGS[@]}" -gt 0 ]; then echo ""; echo "🔁 test:e2e — build + 고른 spec · 인자 ${#E2E_ARGS[@]}개"; run "프로젝트 test:e2e" npm run -s test:e2e -- "${E2E_ARGS[@]}"; else run "프로젝트 test:e2e" npm run -s test:e2e; fi
+    flaky_judge
   fi
 }
 
-# 부품 검증 (작업 0455 · #550) — 바뀐 층의 스토리북만: 렌더 · play · 접근성 · 폭별 (크롬 하나)
+# 부품 검증 (작업 0455 · #550) — 바뀐 층의 스토리북만: 렌더 · play · 접근성 (크롬 하나)
+#   CI PR 은 바뀐 파일과 이어진 스토리만(--related) · 그 밖(develop 머지 · 로컬)은 층 전체 (작업 0513)
 #   storybook/ 은 따로 설치(npm ci) · 크롬이 없으면 여기서만 받음
 step_storybook() {
   [ "$STORY_APPLIES" = "1" ] || return 0
@@ -217,7 +262,9 @@ step_storybook() {
   elif [ "$pre_fail" -ne 0 ]; then
     echo ""; echo "▶ 부품 검증 건너뜀 — 작업 기록 · 보호 파일 검사가 실패해 긴 단계를 돌리지 않음"
   else
-    run "부품 검증 ($LAYERS)" bash -c '(cd storybook && npm ci && npx playwright install --with-deps chromium) && node scripts/storybook.mjs test "$@"' _ $LAYERS
+    local related=""
+    if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ]; then related="--related"; fi
+    run "부품 검증 ($LAYERS)" bash -c '(cd storybook && npm ci && npx playwright install --with-deps chromium) && node scripts/storybook.mjs test "$@"' _ $related $LAYERS
   fi
 }
 
@@ -247,6 +294,11 @@ load_plan() {
   WITH_LONG="${PLAN_LONG:-0}"
   SKIP_E2E="${PLAN_SKIP_E2E:-0}"
   if [ -n "${PLAN_E2E_APPS:-}" ]; then export E2E_APPS="$PLAN_E2E_APPS"; fi
+  # 고른 프로젝트 · spec (--plan 의 e2e_args · 한 줄 JSON 배열) — build-e2e 는 decide() 를 안 불러 여기서 받음 (작업 0500)
+  if [ -n "${PLAN_E2E_ARGS:-}" ]; then
+    E2E_ARGS=()
+    while IFS= read -r a; do E2E_ARGS+=("$a"); done < <(node -e 'for (const a of JSON.parse(process.env.PLAN_E2E_ARGS)) console.log(String(a))')
+  fi
   LAYERS="${PLAN_LAYERS:-}"
   STORY_APPLIES="${PLAN_STORY:-0}"
   if [ "${PLAN_SPEC_OK:-0}" != "1" ]; then spec_fail=1; fi
@@ -278,6 +330,7 @@ design=$DESIGN
 long=$WITH_LONG
 skip_e2e=$SKIP_E2E
 e2e_apps=${E2E_APPS:-}
+e2e_args=$(node -e 'console.log(JSON.stringify(process.argv.slice(1)))' -- ${E2E_ARGS[@]+"${E2E_ARGS[@]}"})
 story=$STORY_APPLIES
 layers=$LAYERS
 spec_ok=$((1 - spec_fail))

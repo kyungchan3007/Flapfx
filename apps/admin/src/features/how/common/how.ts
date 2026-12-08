@@ -1,4 +1,4 @@
-// "만드는 방식" 화면 자료 (작업 0303 · 시안 Version 6) — 글은 저장소 문서에서 옮김: AGENTS.md · .agents/orchestration/team.md · verdict.md · rigs/hav/rig.template.yaml · .agents/protected.txt · 훅(.agents/scripts)
+// "만드는 방식" 화면 자료 (작업 0303 · 시안 Version 6) — 글은 저장소 문서에서 옮김: AGENTS.md · .agents/orchestration/team.md · verdict.md · 팀 자리 설정(로컬) · .agents/protected.txt · 훅(.agents/scripts)
 //   규칙 · 역할이 바뀌면 이 파일도 함께 고친다 · 숫자(작업 수 등)는 여기에 쓰지 않고 빌드 때 저장소에서 셈(repo-counts/)
 import { REPO_URL } from "@hav/shared/site";
 export type NodeId = "human" | "desk" | "lead" | "builder" | "test" | "geo" | "data" | "gate" | "ship";
@@ -49,7 +49,7 @@ export const HOW_NODES: HowNode[] = [
     "kind": "계획 · 배정 · 통합",
     "model": "Opus",
     "does": [
-      "요청 원문을 request.md 에 그대로 고정하고 계획을 씁니다",
+      "작업마다 prd(무엇 · 왜) · sdd(어떻게)를 씁니다",
       "테스트 먼저 → 구현 → 확인 순서로 일을 나눠 큐에 넣습니다",
       "PR 을 열고, 최신 커밋의 CI gate 결과로만 완료를 말합니다"
     ],
@@ -59,7 +59,7 @@ export const HOW_NODES: HowNode[] = [
     ],
     "files": [
       ".agents/specs/",
-      ".agents/orchestration/TASKS.md"
+      "저장소 메인 폴더 .tmp/TASKS.md"
     ]
   },
   {
@@ -184,7 +184,7 @@ export const HOW_STEPS: { node: NodeId; text: string }[] = [
   },
   {
     "node": "lead",
-    "text": "lead 가 요청 원문을 request.md 에 그대로 고정하고, 계획과 작업 종류(새 테스트가 필요한지)를 정합니다"
+    "text": "lead 가 prd(무엇 · 왜) · sdd(어떻게)를 쓰고, 작업 종류(새 테스트가 필요한지)를 정합니다"
   },
   {
     "node": "test",
@@ -224,12 +224,12 @@ export const HOW_TOOLS: { name: string; kind: string; text: string; commands: st
     "kind": "에이전트를 한 팀으로",
     "text": "다섯 자리(lead · builder · test · geo · data)를 이름 · 역할 · 모델 · 첫 지시와 함께 한 팀으로 띄웁니다. 자리끼리 큐와 메시지로 일을 주고받습니다.",
     "commands": [
-      "rig up rigs/hav/rig.yaml",
+      "rig up rigs/hav/rig.yaml   # 팀 설정은 로컬 파일",
       "rig queue create --destination dev-lead@hav --body-file 작업서.md",
       "rig send dev-lead@hav \"task <id> is yours\"",
       "rig capture dev-test@hav    # 그 자리 화면 읽기"
     ],
-    "source": "rigs/hav/rig.template.yaml"
+    "source": ".agents/orchestration/team.md"
   },
   {
     "name": "Herdr",
@@ -242,7 +242,7 @@ export const HOW_TOOLS: { name: string; kind: string; text: string; commands: st
   }
 ];
 
-/** Herdr 모습 — 자리마다 처음 받는 지시의 첫 문장 (rigs/hav/rig.template.yaml 그대로) */
+/** Herdr 모습 — 자리마다 처음 받는 지시의 첫 문장 (팀 자리 설정(로컬)에서 옮김) */
 export const HOW_PANES: { seat: string; model: string; first: string }[] = [
   {
     "seat": "lead",
@@ -257,7 +257,7 @@ export const HOW_PANES: { seat: string; model: string; first: string }[] = [
   {
     "seat": "test",
     "model": "Sonnet",
-    "first": "당신은 hav 팀의 test다. request.md 원문의 요구마다 테스트를 하나 이상 만든다."
+    "first": "당신은 hav 팀의 test다. prd 의 요구마다 테스트를 하나 이상 만든다."
   },
   {
     "seat": "geo",
@@ -332,8 +332,8 @@ export const HOW_RULES: { cat: RuleCat; title: string; body: string; why: string
   },
   {
     "cat": "team",
-    "title": "요청 원문을 그대로 고정합니다",
-    "body": "작업마다 .agents/specs/NNNN-이름/request.md 에 사용자의 말을 그대로 붙입니다. 요약하지 않고, 담당에게도 요약 대신 이 경로를 넘깁니다.",
+    "title": "작업마다 prd · sdd 를 씁니다",
+    "body": "lead 가 작업마다 .agents/specs/NNNN-이름/ 에 prd(무엇 · 왜)와 sdd(어떻게)를 쓰고, 담당에게 그 경로를 넘깁니다.",
     "why": "전달하면서 요구가 바뀌는 일을 막습니다.",
     "source": ".agents/specs/"
   },
@@ -395,7 +395,7 @@ export const HOW_FAQ: { q: string; a: string }[] = [
   },
   {
     "q": "에이전트끼리 어떻게 말하나요?",
-    "a": "OpenRig 의 큐와 메시지로 주고받습니다. 일을 맡길 때는 작업서를 큐에 넣고 이름(dev-lead@hav)으로 알립니다. 요구는 요약하지 않고 request.md 경로로 넘깁니다."
+    "a": "OpenRig 의 큐와 메시지로 주고받습니다. 일을 맡길 때는 작업서를 큐에 넣고 이름(dev-lead@hav)으로 알립니다. 요구는 prd · sdd 경로로 넘깁니다."
   },
   {
     "q": "숫자를 지어내지 않는다는 건 어떻게 지키나요?",

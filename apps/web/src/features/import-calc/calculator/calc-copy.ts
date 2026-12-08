@@ -74,3 +74,10 @@ export const noteId = (id: string) => `${id}-max`;
 
 /** 입력칸에 붙일 속성 — 오류가 있으면 오류 글, 없고 한도 안내가 있으면 안내 글을 연결 */
 export const errorProps = (id: string, error: string | null, note: string | null = null) => (error ? { "aria-invalid": true, "aria-describedby": errorId(id) } : note ? { "aria-describedby": noteId(id) } : {});
+
+/** 금액 한 줄이 차지하는 글자 폭(em · 넓은 글꼴까지 넉넉히: 숫자 0.75 · 쉼표 0.35 · "원" 1.1) — 390 이하에서 글자 크기를 칸 폭에 맞춤 (작업 0506) */
+export function amountEm(value: number): number {
+  const text = numberText(value);
+  const digits = text.replace(/\D/g, "").length;
+  return Math.round((digits * 0.75 + (text.length - digits) * 0.35 + 1.1) * 100) / 100;
+}

@@ -6,10 +6,12 @@ import { GA_MEASUREMENT_ID } from "@/shared/site";
 import { gtagInit, gtagSrc } from "./analytics";
 import { useAnalyticsEnabled } from "./use-analytics-enabled";
 import { useClickTracking } from "./use-click-tracking";
+import { useErrorTracking } from "./use-error-tracking";
 
 export function AnalyticsScript() {
   const on = useAnalyticsEnabled();
   useClickTracking(); // 버튼 클릭 이벤트 (작업 0359) — 운영에서만 듣기
+  useErrorTracking(); // 브라우저 오류 (작업 0520)
   if (!on) return null;
   return (
     <>

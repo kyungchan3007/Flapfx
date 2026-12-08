@@ -1,5 +1,11 @@
 # @hav/shared
 
+## 1.1.0
+
+### Minor Changes
+
+- 1926636: 브라우저 오류를 GA4 로 보내고, 유입 응답에 오류 리포트(errors)를 더했습니다.
+
 ## 1.0.0
 
 ### Major Changes

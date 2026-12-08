@@ -1,7 +1,7 @@
 // 하네스 스크립트 테스트 — node --test .agents/scripts/
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { currentSpec, globToRegExp, isTestFile, matchesAny, planSection } from "./lib.mjs";
+import { currentSpec, globToRegExp, isTestFile, matchesAny, planSection, readList } from "./lib.mjs";
 import { protectedHits } from "./protected-check.mjs";
 import { outOfPlan, removedAssertions } from "./scope-check.mjs";
 import { emptyTemplate } from "./spec-check.mjs";
@@ -312,6 +312,7 @@ function sandbox({ changed = [], base = ["apps/web/src/seed.ts"] } = {}) {
   mkdirSync(pathJoin(root, ".agents", "scripts"), { recursive: true });
   mkdirSync(pathJoin(root, "bin"), { recursive: true });
   copyFileSync(pathJoin(REPO, ".agents", "checks.sh"), pathJoin(root, ".agents", "checks.sh"));
+  if (fsExists(pathJoin(REPO, ".agents", "flaky.json"))) copyFileSync(pathJoin(REPO, ".agents", "flaky.json"), pathJoin(root, ".agents", "flaky.json")); // 3단계 격리 목록 (작업 0499)
   // 게이트가 *.test.mjs 전부를 돌리므로(0452) 모래판에는 가짜 harness.test 만 둠 — 다른 테스트는 진짜 저장소가 필요
   cpSync(pathJoin(REPO, ".agents", "scripts"), pathJoin(root, ".agents", "scripts"), { recursive: true, filter: (f) => !f.endsWith(".test.mjs") });
   const stub = (name, body) => writeFileSync(pathJoin(root, ".agents", "scripts", name), `import { appendFileSync } from "node:fs";\n${body}\n`);
@@ -334,6 +335,10 @@ function sandbox({ changed = [], base = ["apps/web/src/seed.ts"] } = {}) {
       'nonblocking=0',
       'case "$joined" in *@design*) case "$joined" in *invert*|*"(?!"*) ;; *) nonblocking=1;; esac;; esac',
       'case "$joined" in *test*) if [ "$nonblocking" = "1" ]; then [ "${DESIGN_FAIL:-}" = "1" ] && exit 1; else [ "${FUNC_FAIL:-}" = "1" ] && exit 1; fi;; esac',
+      '# 0499: test:e2e 를 부르면 playwright JSON 보고서를 남김(NO_REPORT=1 이면 안 남김 · FAKE_REPORT 가 있으면 그 내용) — 보고서가 없으면 게이트가 실패해야 하므로',
+      'case "$joined" in *test:e2e*) if [ -z "${NO_REPORT:-}" ]; then mkdir -p apps/web/test-results; if [ -n "${FAKE_REPORT:-}" ]; then printf "%s" "$FAKE_REPORT" > apps/web/test-results/report.json; else echo \'{"suites":[]}\' > apps/web/test-results/report.json; fi; fi;; esac',
+      '# 0499 4단계: --affected 로 부르면 기준(TURBO_SCM_BASE)을 기록',
+      'case "$joined" in *--affected*) echo "affected:${TURBO_SCM_BASE:-}" >> "$GATE_LOG";; esac',
       "exit 0",
       "",
     ].join("\n"),
@@ -481,6 +486,311 @@ test("CI(PR) Full 은 문서만 바뀌어도 늘 build · test:e2e (Full 은 줄
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
+// 작업 0499 1단계 — develop 대상 PR 은 build 만이 아니라 고른 spec 을 실제로 돌림
+//   [계약] checks.sh decide(): 대상 develop · selected → build + test:e2e 에 고른 spec 이름을 인자로
+//          연결표 밖 파일 · 고르기 실패 → build + 전체 test:e2e(spec 인자 없음) · none → e2e 건너뜀
+//          "build 만(SKIP_E2E=1)" 가지는 develop 분기에서 없어짐
+// ─────────────────────────────────────────────────────────────────────────────
+const DEVELOP_PR = { ...CI_PR, GITHUB_BASE_REF: "develop" };
+// import 그래프(0499 2단계)가 읽을 최소 앱 — 기준 커밋에 페이지 하나 (그래프를 못 만들면 전체로 돌기 때문 · 바뀐 파일로 잡히지 않게 기준에 둠)
+const APP_BASE = ["apps/web/src/seed.ts", "apps/web/src/app/page.tsx"];
+function withMap(sb) {
+  copyFileSync(pathJoin(REPO, ".agents", "e2e-map.json"), pathJoin(sb.root, ".agents", "e2e-map.json"));
+  return sb;
+}
+const e2eArgs = (r) => r.npm.slice(r.npm.indexOf("test:e2e") + 1).join(" ");
+
+test("0499 · checks.sh 에 develop 분기 'build 만'(SKIP_E2E=1) 이 없음", () => {
+  const sh = fsRead(pathJoin(REPO, ".agents", "checks.sh"), "utf8");
+  assert.doesNotMatch(sh, /SKIP_E2E=1/, "build 만 돌리는 가지가 남아 있음");
+  assert.doesNotMatch(sh, /대상이 main 이 아니라 build 만/);
+  assert.doesNotMatch(sh, /build 만 · e2e 없음/);
+});
+
+test("0499 · 대상 develop · 연결표 안 파일 → build + 고른 spec 만 실제로 돎 (넓은 화면 + 휴대폰)", () => {
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/import-calc/a.tsx"], base: APP_BASE }));
+  try {
+    const r = sb.run({ ...DEVELOP_PR });
+    assert.equal(r.status, 0, r.out);
+    assert.deepEqual(r.npm.slice(0, 5), ["typecheck", "lint", "test", "build", "test:e2e"], JSON.stringify(r.npm));
+    const args = e2eArgs(r);
+    assert.match(args, /calc-roll\.spec\.ts/,`고른 spec 이 인자에 있어야 함: ${args}`);
+    assert.doesNotMatch(args, /home\.spec\.ts/, "연결표 밖 spec 이 섞이면 안 됨");
+    assert.doesNotMatch(r.out, /test:e2e 건너뜀/);
+    assert.match(args, /넓은 화면/, "넓은 화면 프로젝트");
+    assert.match(args, /휴대폰/, "휴대폰 프로젝트");
+  } finally {
+    sb.done();
+  }
+});
+
+test("0499 · 대상 develop · 연결표 밖 화면 파일 → 전체 e2e (spec 인자 없음)", () => {
+  const sb = withMap(sandbox({ changed: ["apps/web/src/bff/proxy.ts"], base: APP_BASE }));
+  try {
+    const r = sb.run({ ...DEVELOP_PR });
+    assert.equal(r.status, 0, r.out);
+    assert.deepEqual(r.npm.slice(0, 5), ["typecheck", "lint", "test", "build", "test:e2e"], JSON.stringify(r.npm));
+    assert.doesNotMatch(e2eArgs(r), /\.spec\.ts/, "전체이므로 spec 을 고르지 않음");
+  } finally {
+    sb.done();
+  }
+});
+
+test("0499 · 대상 develop · 고르기 실패 → 전체 e2e (build 만으로 넘어가지 않음)", () => {
+  const sb = sandbox({ changed: ["apps/web/src/features/import-calc/a.tsx"] }); // 연결표를 안 넣어 고르기가 실패
+  try {
+    const r = sb.run({ ...DEVELOP_PR });
+    assert.equal(r.status, 0, r.out);
+    assert.ok(r.npm.includes("build") && r.npm.includes("test:e2e"), JSON.stringify(r.npm));
+    assert.doesNotMatch(e2eArgs(r), /\.spec\.ts/);
+    assert.match(r.out, /고르기 실패/);
+  } finally {
+    sb.done();
+  }
+});
+
+test("0499 · 대상 develop · 조용한 파일뿐이면 e2e 도 build 도 건너뜀 (none 은 그대로)", () => {
+  const sb = withMap(sandbox({ changed: ["docs/a.md", ".agents/orchestration/team.md"], base: APP_BASE }));
+  try {
+    const r = sb.run({ ...DEVELOP_PR });
+    assert.equal(r.status, 0, r.out);
+    assert.deepEqual(r.npm, ["typecheck", "lint", "test"]);
+  } finally {
+    sb.done();
+  }
+});
+
+test("0499 · 대상 develop · 고른 spec 이 실패하면 게이트도 실패", () => {
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/import-calc/a.tsx"], base: APP_BASE }));
+  try {
+    const r = sb.run({ ...DEVELOP_PR, FUNC_FAIL: "1" });
+    assert.notEqual(r.status, 0, "고른 e2e 실패를 통과로 치면 안 됨");
+  } finally {
+    sb.done();
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 작업 0499 3단계 빈틈 — e2e 를 돌렸는데 JSON 보고서가 없으면 실패 (검사가 소리 없이 사라지지 않게) · 안 돌린 경우만 건너뜀
+// 작업 0499 4단계 — CI PR 의 typecheck · lint · test 는 turbo --affected (기준은 PR 대상 브랜치) · 못 정하면 전부
+//   [계약] checks.sh : CI(PR) 이고 기준(origin/<GITHUB_BASE_REF>)이 있고 얕은 저장소가 아니고 루트 파일이 안 바뀌었을 때만
+//          npm run -s <typecheck|lint|test> -- --affected 로 부르고 TURBO_SCM_BASE 에 기준을 줌
+//          로컬 · push · 기준 없음 · 루트 파일(package.json · package-lock.json · turbo.json · packages/config/tsconfig/**) 변경이면 지금처럼 전부
+//          작업 기록 · 보호 파일 · 하네스 검사는 늘 전부
+// ─────────────────────────────────────────────────────────────────────────────
+test("0499 · e2e 를 돌렸는데 JSON 보고서가 없으면 게이트 실패 · 이유 줄", () => {
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/import-calc/a.tsx"], base: APP_BASE }));
+  try {
+    const r = sb.run({ ...DEVELOP_PR, NO_REPORT: "1" });
+    assert.notEqual(r.status, 0, r.out);
+    assert.match(r.out, /보고서/);
+    assert.doesNotMatch(r.out, /흔들림 판정 건너뜀/, "소리 없이 건너뛰면 안 됨");
+  } finally {
+    sb.done();
+  }
+});
+
+test("0499 · e2e 를 안 돌린 경우(조용한 파일뿐)는 보고서가 없어도 통과", () => {
+  const sb = withMap(sandbox({ changed: ["docs/a.md"], base: APP_BASE }));
+  try {
+    const r = sb.run({ ...DEVELOP_PR, NO_REPORT: "1" });
+    assert.equal(r.status, 0, r.out);
+  } finally {
+    sb.done();
+  }
+});
+
+test("0499 · 보고서에 격리 목록 밖 flaky 가 있으면 게이트 실패 · 없으면 통과", () => {
+  const flakyReport = JSON.stringify({ suites: [{ specs: [{ title: "흔들", file: "e2e/zzz-not-listed.spec.ts", tests: [{ projectName: "넓은 화면", status: "flaky", results: [] }] }] }] });
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/import-calc/a.tsx"], base: APP_BASE }));
+  try {
+    const bad = sb.run({ ...DEVELOP_PR, FAKE_REPORT: flakyReport });
+    assert.notEqual(bad.status, 0, bad.out);
+    assert.match(bad.out, /zzz-not-listed\.spec\.ts/);
+    const ok = sb.run({ ...DEVELOP_PR });
+    assert.equal(ok.status, 0, ok.out);
+  } finally {
+    sb.done();
+  }
+});
+
+const AFFECTED = (task) => new RegExp(`${task} (?:-- )+--affected`);
+function affectedSandbox(changed, { develop = true } = {}) {
+  const sb = withMap(sandbox({ changed, base: APP_BASE }));
+  if (develop) spawnSync("git", ["update-ref", "refs/remotes/origin/develop", "refs/remotes/origin/main"], { cwd: sb.root }); // CI 는 origin/develop 을 받아 둠
+  return sb;
+}
+
+test("0499 · CI PR(대상 develop): typecheck · lint · test 가 --affected 로 · 기준은 origin/develop", () => {
+  const sb = affectedSandbox(["apps/web/src/features/import-calc/a.tsx"]);
+  try {
+    const r = sb.run({ ...DEVELOP_PR });
+    assert.equal(r.status, 0, r.out);
+    const joined = r.npm.join(" ");
+    for (const task of ["typecheck", "lint", "test"]) assert.match(joined, AFFECTED(task), `${task} 가 --affected: ${joined}`);
+    const bases = r.calls.filter((c) => c.startsWith("affected:"));
+    assert.equal(bases.length, 3, JSON.stringify(r.calls));
+    for (const b of bases) assert.match(b, /^affected:(origin\/develop|[0-9a-f]{7,40})$/, "기준을 TURBO_SCM_BASE 로");
+  } finally {
+    sb.done();
+  }
+});
+
+test("0499 · 로컬 · push(main) 은 전부 (--affected 없음)", () => {
+  const sb = affectedSandbox(["apps/web/src/features/import-calc/a.tsx"]);
+  try {
+    for (const env of [{}, { CI: "true", GITHUB_EVENT_NAME: "push" }]) {
+      const r = sb.run(env);
+      assert.equal(r.status, 0, r.out);
+      assert.doesNotMatch(r.npm.join(" "), /--affected/, JSON.stringify(env));
+    }
+  } finally {
+    sb.done();
+  }
+});
+
+test("0499 · 기준(origin/develop)을 못 찾으면 전부 (얕은 저장소 · 기준 브랜치 없음)", () => {
+  const sb = affectedSandbox(["apps/web/src/features/import-calc/a.tsx"], { develop: false });
+  try {
+    const r = sb.run({ ...DEVELOP_PR });
+    assert.equal(r.status, 0, r.out);
+    assert.doesNotMatch(r.npm.join(" "), /--affected/, "기준이 없는데 --affected 를 쓰면 전부 바뀐 것으로 보거나 틀림");
+    assert.deepEqual(r.npm.slice(0, 3), ["typecheck", "lint", "test"]);
+  } finally {
+    sb.done();
+  }
+});
+
+test("0499 · 루트 파일(package.json · package-lock.json · turbo.json · tsconfig 기준)이 바뀌면 전부", () => {
+  for (const root of ["package.json", "package-lock.json", "turbo.json", "packages/config/tsconfig/base.json"]) {
+    const sb = affectedSandbox(["apps/web/src/features/import-calc/a.tsx", root]);
+    try {
+      const r = sb.run({ ...DEVELOP_PR });
+      assert.equal(r.status, 0, r.out);
+      assert.doesNotMatch(r.npm.join(" "), /--affected/, root);
+    } finally {
+      sb.done();
+    }
+  }
+});
+
+test("0499 · 작업 기록 · 보호 파일 · 하네스 검사는 --affected 와 상관없이 전부", () => {
+  const sb = affectedSandbox(["apps/web/src/features/import-calc/a.tsx"]);
+  try {
+    const r = sb.run({ ...DEVELOP_PR });
+    for (const c of ["spec-check", "protected", "harness-test", "scope"]) assert.ok(r.calls.includes(c), `${c} 가 돎: ${JSON.stringify(r.calls)}`);
+    const h = sb.run({ ...DEVELOP_PR }, ["--step", "harness"]);
+    assert.ok(h.calls.includes("harness-test"), "--step harness 는 영향 패키지와 상관없이 하네스 전체");
+    assert.doesNotMatch(h.npm.join(" "), /--affected/);
+  } finally {
+    sb.done();
+  }
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 작업 0499 5단계 — develop push 때 전체 e2e (운영 사이트) · 실패하면 텔레그램 · 막지 않음
+//   [계약] .github/workflows/develop-e2e.yml : push develop · workflow_dispatch(pull_request 없음) · 같은 실행은 concurrency 로 앞 것 취소 ·
+//          build + 전체 test:e2e(E2E_APPS=web · 고르기 없음) + flaky.mjs 판정 · 텔레그램 단계는 if: failure() · continue-on-error · 비밀값은 env 로만(echo · set -x 없음) ·
+//          비밀값이 없으면 알림만 건너뜀 · 글은 e2e-failures.mjs 로(실패 spec 목록 · 실행 주소)
+// ─────────────────────────────────────────────────────────────────────────────
+const DEV_E2E = () => fsRead(pathJoin(REPO, ".github", "workflows", "develop-e2e.yml"), "utf8");
+const stepOf = (yml, name) => {
+  const parts = yml.split(/^ {6}- /m).slice(1);
+  return parts.find((p) => p.includes(name)) ?? "";
+};
+
+test("0499 · develop-e2e.yml: develop push · 손으로 실행 · PR 에는 안 돎 · 앞 실행 취소", () => {
+  const y = DEV_E2E();
+  assert.match(y, /^on:\s*\n\s+push:\s*\n\s+branches: \[develop\]/m);
+  assert.match(y, /workflow_dispatch:/);
+  assert.doesNotMatch(y, /pull_request/);
+  assert.match(y, /concurrency:[\s\S]*?cancel-in-progress: true/);
+  assert.match(y, /permissions:\s*\n\s+contents: read/);
+});
+
+test("0499 · develop-e2e.yml: build + 운영 사이트 전체 e2e (고르기 없음) + 흔들림 판정", () => {
+  const y = DEV_E2E();
+  assert.match(y, /npm ci/);
+  assert.match(y, /build/);
+  assert.match(y, /test:e2e/);
+  assert.match(y, /E2E_APPS: web/);
+  assert.doesNotMatch(y, /e2e-select|SKIP_E2E|--grep/, "전체여야 함 — 고르지 않음");
+  assert.match(y, /flaky\.mjs/);
+  assert.match(y, /fetch-depth|actions\/checkout@v4/);
+});
+
+test("0499 · develop-e2e.yml: 텔레그램은 실패일 때만 · 막지 않음 · 비밀값은 env 로만 · 로그에 안 찍음 · 없으면 건너뜀", () => {
+  const y = DEV_E2E();
+  const step = stepOf(y, "텔레그램");
+  assert.ok(step, "텔레그램 단계");
+  assert.match(step, /if: \$?\{?\{?\s*failure\(\)/, "실패일 때만");
+  assert.match(step, /continue-on-error: true/);
+  assert.match(step, /TELEGRAM_BOT_TOKEN: \$\{\{ secrets\.TELEGRAM_BOT_TOKEN \}\}/);
+  assert.match(step, /TELEGRAM_CHAT_ID: \$\{\{ secrets\.TELEGRAM_CHAT_ID \}\}/);
+  assert.match(step, /e2e-failures\.mjs/, "실패 spec 목록 글");
+  assert.match(step, /github\.run_id/, "실행 주소");
+  assert.match(step, /\[ -z "\$TELEGRAM_BOT_TOKEN" \]/, "비밀값 없으면 건너뜀");
+  assert.doesNotMatch(y, /echo[^\n]*TELEGRAM_(BOT_TOKEN|CHAT_ID)/, "비밀값을 찍지 않음");
+  assert.doesNotMatch(y, /set -x|set -o xtrace/);
+  const runLines = y.split("\n").filter((l) => !/^\s+TELEGRAM_(BOT_TOKEN|CHAT_ID):/.test(l));
+  assert.doesNotMatch(runLines.join("\n").replace(/^\s*#.*$/gm, ""), /\$\{\{ secrets\.TELEGRAM/, "비밀값은 env 줄에서만 씀");
+});
+
+test("0499 · develop-e2e.yml 은 보호 파일 (사람 승인 필요)", () => {
+  const list = readList(pathJoin(REPO, ".agents", "protected.txt"));
+  assert.ok(matchesAny(".github/workflows/develop-e2e.yml", list));
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 작업 0499 8단계 — 전체 e2e 를 4조각으로 나눠 동시에 (develop-e2e.yml · checks.yml 의 main 대상 전체 e2e)
+//   [계약] 조각 작업: matrix shard [1, 2, 3, 4] · fail-fast: false · test:e2e 에 --shard=<번호>/4 · --reporter=blob ·
+//          조각마다 blob 보고서를 upload-artifact (blob-report-<번호>) · 한 조각이 실패해도 나머지는 끝까지
+//          합치는 작업: if: always() · download-artifact · playwright merge-reports(json) · shards-check.mjs(조각 수 · 합친 결과) · flaky.mjs 판정
+//          develop-e2e: 합치는 작업이 실패하면 텔레그램 · gate(checks.yml): 합치는 작업(e2e-merge)을 needs 에 넣어 합친 결과로 판정
+//          develop PR 의 고른 spec 은 나누지 않음
+// ─────────────────────────────────────────────────────────────────────────────
+const WF = (name) => fsRead(pathJoin(REPO, ".github", "workflows", name), "utf8");
+const shardRules = (y, label) => {
+  assert.match(y, /shard: \[1, 2, 3, 4\]/, `${label}: 4조각`);
+  assert.match(y, /fail-fast: false/, `${label}: 한 조각 실패가 다른 조각을 멈추지 않음`);
+  assert.match(y, /--shard=\$\{\{ matrix\.shard \}\}\/4/, `${label}: --shard=번호/4`);
+  assert.match(y, /--reporter=blob/, `${label}: blob 보고서`);
+  assert.match(y, /actions\/upload-artifact@/, `${label}: 조각 보고서 올림`);
+  assert.match(y, /blob-report-\$\{\{ matrix\.shard \}\}/, `${label}: 조각마다 이름이 다른 보고서`);
+  assert.match(y, /actions\/download-artifact@/, `${label}: 합치는 쪽이 내려받음`);
+  assert.match(y, /merge-reports/, `${label}: merge-reports`);
+  assert.match(y, /shards-check\.mjs/, `${label}: 조각 수 · 합친 결과 확인`);
+  assert.match(y, /if: \$?\{?\{?\s*always\(\)/, `${label}: 합치는 작업은 조각이 실패해도 돎`);
+  assert.match(y, /flaky\.mjs/, `${label}: 합친 결과로 흔들림 판정`);
+};
+
+test("0499 · develop-e2e.yml: 4조각 + 합치기 · 앞 규칙(push develop · 취소 · 텔레그램) 그대로", () => {
+  const y = WF("develop-e2e.yml");
+  shardRules(y, "develop-e2e");
+  assert.match(y, /branches: \[develop\]/);
+  assert.match(y, /workflow_dispatch:/);
+  assert.match(y, /concurrency:[\s\S]*?cancel-in-progress: true/);
+  assert.match(y, /E2E_APPS: web/);
+  assert.match(stepOf(y, "텔레그램"), /if: \$?\{?\{?\s*failure\(\)/);
+});
+
+test("0499 · develop-e2e.yml: 합친 보고서로 알림 글을 만들고 · 조각 결과가 빠지면 실패", () => {
+  const y = WF("develop-e2e.yml");
+  assert.match(y, /needs: \[?e2e\]?/, "합치는 작업은 조각 작업 뒤");
+  assert.match(y, /needs\.e2e\.result|shards-check\.mjs[^\n]*4/, "조각 작업 결과 또는 조각 수 4 를 판정에 씀");
+  assert.match(y, /e2e-failures\.mjs/);
+});
+
+test("0499 · checks.yml: main 대상 전체 e2e 도 4조각 + 합치기 · gate 는 합친 결과(e2e-merge)를 needs 에", () => {
+  const y = WF("checks.yml");
+  shardRules(y, "checks");
+  const gate = y.slice(y.search(/^ {2}gate:/m));
+  assert.match(gate, /needs: \[[^\]]*e2e-merge[^\]]*\]/, "gate 가 합친 결과를 기다림");
+  assert.match(y, /^ {2}e2e-merge:/m);
+  assert.match(y, /^ {2}e2e-shard:/m);
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
 // 작업 0244 — develop 흐름 · 대상 브랜치별 e2e 고르기
 //
 // [계약] e2e-select.mjs (builder 가 만듦 · 이름 · 반환 모양을 바꾸려면 이 테스트 머리부터 고친다)
@@ -520,7 +830,7 @@ const FAKE_MAP = {
 test("연결표: e2e/*.spec.ts 가 모두 연결표에 있고, 표의 spec · smoke 는 모두 실제 파일 (작업 0244)", { skip: NO_WEB }, () => {
   const map = REAL_MAP();
   const specs = ALL_SPECS().filter((f) => f.endsWith(".spec.ts"));
-  assert.ok(specs.length >= 45, `spec 파일이 ${specs.length}개뿐 — 위치가 바뀐 건 아닌지`);
+  assert.ok(specs.length >= 22,`spec 파일이 ${specs.length}개뿐 — 위치가 바뀐 건 아닌지`);
   const listed = new Set(Object.values(map).flat());
   assert.deepEqual(specs.filter((f) => !listed.has(f)), [], "연결표에 없는 spec — 새 spec 은 연결표 한 줄까지가 작업");
   assert.deepEqual([...listed].filter((f) => !specs.includes(f)), [], "연결표에 있는데 파일이 없는 spec 이름");
@@ -581,10 +891,10 @@ test("고르기: 조용한 파일뿐이면 대상이 무엇이든 none (rigs 포
   }
 });
 
-test("고르기: 대상 develop 은 연결표 spec 만 · 넓은 화면만 (중복 없이 이름순) (작업 0244)", async () => {
+test("고르기: 대상 develop 은 연결표 spec 만 · 넓은 화면 + 휴대폰 (중복 없이 이름순) (작업 0244 · 0499)", async () => {
   const { selectE2e } = await import("./e2e-select.mjs");
   const r = selectE2e(["apps/web/src/features/home/components/a.tsx", "apps/web/src/features/home/lib/b.ts", "docs/x.md"], { target: "develop", map: FAKE_MAP });
-  assert.deepEqual(r, { mode: "selected", specs: ["home-bars.spec.ts", "home.spec.ts"], projects: [WIDE] });
+  assert.deepEqual(r, { mode: "selected", specs: ["home-bars.spec.ts", "home.spec.ts"], projects: [WIDE, PHONE] });
   assert.equal("warn" in r, false, "연결표 안이면 경고 없음");
   const two = selectE2e(["packages/ui/src/a.tsx", "apps/web/src/features/home/a.ts"], { target: "develop", map: FAKE_MAP });
   assert.deepEqual(two.specs, ["common-design.spec.ts", "home-bars.spec.ts", "home.spec.ts"]);
@@ -601,40 +911,37 @@ test("고르기: 파일마다 가장 긴 접두어가 이김 — 짧은 접두�
 test("고르기: spec 파일 자신이 바뀌면 그 spec 을 고름 · 지원 파일(helpers 등)은 연결표 밖 (작업 0244)", async () => {
   const { selectE2e } = await import("./e2e-select.mjs");
   const own = selectE2e(["apps/web/e2e/pages.spec.ts"], { target: "develop", map: FAKE_MAP });
-  assert.deepEqual(own, { mode: "selected", specs: ["pages.spec.ts"], projects: [WIDE] });
+  assert.deepEqual(own, { mode: "selected", specs: ["pages.spec.ts"], projects: [WIDE, PHONE] });
   const helper = selectE2e(["apps/web/e2e/helpers.ts"], { target: "develop", map: FAKE_MAP });
-  assert.equal(helper.mode, "smoke");
+  assert.equal(helper.mode, "full", "연결표 밖이면 전체 (작업 0499)");
 });
 
-test("고르기: 연결표 밖 화면 파일이 있으면 smoke + 경고 · 연결표로 고른 spec 은 함께 (작업 0244)", async () => {
+test("고르기: 연결표 밖 화면 파일이 있으면 전체 (smoke 로 줄이지 않음) · 두 프로젝트 (작업 0499)", async () => {
   const { selectE2e } = await import("./e2e-select.mjs");
   const out = selectE2e(["apps/web/src/features/newthing/a.tsx"], { target: "develop", map: FAKE_MAP });
-  assert.equal(out.mode, "smoke");
-  assert.deepEqual(out.specs, ["home.spec.ts", "prices-redesign.spec.ts"]);
-  assert.deepEqual(out.projects, [WIDE]);
-  assert.match(out.warn, /apps\/web\/src\/features\/newthing\/a\.tsx/, "경고에 연결표 밖 파일 이름");
+  assert.equal(out.mode, "full");
+  assert.deepEqual(out.specs, [], "전체 = specs 비어 있음");
+  assert.deepEqual(out.projects, [WIDE, PHONE]);
   const mixed = selectE2e(["apps/web/src/features/newthing/a.tsx", "apps/web/src/features/home/a.ts", "docs/a.md"], { target: "develop", map: FAKE_MAP });
-  assert.equal(mixed.mode, "smoke");
-  assert.deepEqual(mixed.specs, ["home-bars.spec.ts", "home.spec.ts", "prices-redesign.spec.ts"]);
-  assert.ok(!mixed.warn.includes("home/a.ts") && !mixed.warn.includes("docs/a.md"), "연결표 안 · 조용한 파일은 경고에 없음");
-  assert.equal(selectE2e([".github/workflows/checks.yml"], { target: "develop", map: FAKE_MAP }).mode, "smoke", "워크플로도 연결표 밖");
+  assert.equal(mixed.mode, "full", "연결표 안 파일이 섞여도 하나라도 밖이면 전체");
+  assert.equal(selectE2e([".github/workflows/checks.yml"], { target: "develop", map: FAKE_MAP }).mode, "full", "워크플로도 연결표 밖");
 });
 
 test("고르기: 접두어는 문자열 앞부분이라 비슷한 이름에 속지 않음 (작업 0244)", async () => {
   const { selectE2e } = await import("./e2e-select.mjs");
-  assert.equal(selectE2e(["apps/web/src/features/home-extra/a.tsx"], { target: "develop", map: FAKE_MAP }).mode, "smoke");
-  assert.equal(selectE2e(["xapps/web/src/features/home/a.tsx"], { target: "develop", map: FAKE_MAP }).mode, "smoke");
+  assert.equal(selectE2e(["apps/web/src/features/home-extra/a.tsx"], { target: "develop", map: FAKE_MAP }).mode, "full");
+  assert.equal(selectE2e(["xapps/web/src/features/home/a.tsx"], { target: "develop", map: FAKE_MAP }).mode, "full");
 });
 
-test("고르기: 진짜 연결표로 — 홈 · 타이밍 파일은 맞는 spec 만, 대상 develop 이면 휴대폰 없음 (작업 0244)", { skip: NO_WEB }, async () => {
+test("고르기: 진짜 연결표로 — 홈 · 타이밍 파일은 맞는 spec 만 · 넓은 화면 + 휴대폰 (작업 0244 · 0499)", { skip: NO_WEB }, async () => {
   const { selectE2e } = await import("./e2e-select.mjs");
   const map = REAL_MAP();
   const home = selectE2e(["apps/web/src/features/home/components/flap-board.tsx"], { target: "develop", map });
   assert.equal(home.mode, "selected");
   assert.ok(home.specs.includes("home.spec.ts"));
-  assert.deepEqual(home.projects, [WIDE]);
+  assert.deepEqual(home.projects, [WIDE, PHONE]);
   const flights = selectE2e(["apps/web/src/features/flights/graph/flights-graph.tsx"], { target: "develop", map });
-  assert.ok(flights.specs.includes("flights-chart.spec.ts") && !flights.specs.includes("prices-route.spec.ts"));
+  assert.ok(flights.specs.includes("flights-window.spec.ts") &&!flights.specs.includes("prices-route.spec.ts"));
   const ui = selectE2e(["packages/ui/src/components/text/a.tsx"], { target: "develop", map });
   assert.equal(ui.mode, "selected", "공용 UI 는 연결표 안 — 경고 없이 공용 spec");
   for (const s of [...home.specs, ...flights.specs, ...ui.specs]) assert.ok(ALL_SPECS().includes(s), `${s} 파일 없음`);
@@ -735,19 +1042,16 @@ test("e2e 필요 판정: rigs/ 는 조용한 파일 — 폴더 경계까지 맞�
   assert.equal(e2eNeeded(["rigs/a.yaml", "apps/web/src/a.tsx"]), true, "화면 파일과 섞이면 true");
 });
 
-test("고르기: 연결표 안 기능 파일 + 연결표 밖 공용 파일이 같이 바뀌면 '고른 spec ∪ smoke' + 경고 — smoke 만이면 바꾼 기능 spec 이 빠짐 (작업 0244)", async () => {
+test("고르기: 연결표 안 기능 파일 + 연결표 밖 공용 파일이 같이 바뀌면 전체 (smoke 로 줄이지 않음) (작업 0244 · 0499)", async () => {
   const { selectE2e } = await import("./e2e-select.mjs");
   const files = ["apps/web/src/features/flights/graph/flights-graph.tsx", "apps/web/src/bff/proxy.ts"]; // 뒤 파일은 진짜 연결표에 없는 공용 파일
   const map = REAL_MAP();
   assert.ok(!Object.keys(map).some((p) => files[1].startsWith(p)), "시험 전제: 이 파일은 연결표 밖이어야 함 (연결표에 넣었다면 다른 연결표 밖 파일로 바꿀 것)");
   const r = selectE2e(files, { target: "develop", map });
-  assert.equal(r.mode, "smoke");
-  const flights = selectE2e([files[0]], { target: "develop", map }).specs;
-  for (const s of [...flights, ...map.smoke]) assert.ok(r.specs.includes(s), `${s} 가 합집합에 없음`);
-  assert.deepEqual(r.specs, [...new Set([...flights, ...map.smoke])].sort(), "합집합 · 중복 없이 · 이름순");
-  assert.deepEqual(r.projects, [WIDE]);
-  assert.match(r.warn, /apps\/web\/src\/bff\/proxy\.ts/);
-  assert.ok(!r.warn.includes("flights-graph"), "연결표 안 파일은 경고에 없음");
+  assert.equal(r.mode, "full");
+  assert.deepEqual(r.specs, []);
+  assert.deepEqual(r.projects, [WIDE, PHONE]);
+  assert.equal(r.warn, undefined, "smoke 경고는 더는 없음");
 });
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1085,11 +1389,11 @@ test("e2e 훅: 로컬로 돌릴 수 있는 spec = 이 작업에서 바꾼 apps/w
   assert.deepEqual(changedSpecs(["apps/web/e2e-responsive/sub/x.spec.ts", "apps/web/e2e-responsivex/y.spec.ts", "apps/web/e2e-responsive/z.ts"]), [], "하위 폴더 · 이름만 비슷한 폴더 · spec 이 아닌 파일은 아님");
 });
 
-test("게이트: CI(PR) 대상 develop 은 build 만 · test:e2e 없음 — 대상 main 은 그대로 전체 (작업 0295)", () => {
+test("게이트: CI(PR) 대상 develop 은 build + 고른 spec 을 돎 (건너뛰지 않음) — 대상 main 은 그대로 전체 (작업 0295 · 0499)", () => {
   const dev = gate(["apps/web/src/features/home/components/ticket.tsx", "apps/web/src/features/home/lib/rank.ts"], { labels: [], target: "develop" });
   assert.equal(dev.status, 0, dev.out);
-  assert.deepEqual(dev.npm, ["typecheck", "lint", "test", "build"], "develop: e2e 없음");
-  assert.match(dev.out, /test:e2e 건너뜀 — 대상 develop 은 build 만/);
+  assert.deepEqual(dev.npm.slice(0, 5), ["typecheck", "lint", "test", "build", "test:e2e"], "develop: build + e2e");
+  assert.doesNotMatch(dev.out, /test:e2e 건너뜀/);
   const main = gate(["apps/web/src/features/home/components/ticket.tsx", "apps/web/src/features/home/lib/rank.ts"], { labels: [], target: "main" });
   assert.equal(main.status, 0, main.out);
   assert.ok(main.npm.includes("test:e2e"), `main: 전체 e2e 를 돎 ${main.npm}`);
@@ -1274,7 +1578,7 @@ const inSandbox = (changed, fn) => {
     sb.done();
   }
 };
-const planOf = (out) => Object.fromEntries([...out.matchAll(/^(mode|design|long|skip_e2e|e2e_apps|story|layers|spec_ok|pre_ok)=(.*)$/gm)].map((m) => [m[1], m[2]]));
+const planOf = (out) => Object.fromEntries([...out.matchAll(/^(mode|design|long|skip_e2e|e2e_apps|e2e_args|story|layers|spec_ok|pre_ok)=(.*)$/gm)].map((m) => [m[1], m[2]]));
 const SRC = ["apps/web/src/a.tsx"];
 const PRE = ["spec-check", "protected"];
 
@@ -1287,7 +1591,7 @@ test("0487 인자 없음: 작업 기록 → 보호 파일 → typecheck · lint 
   });
 });
 
-test("0487 --plan: 작업 기록 · 보호 파일만 검사하고 값 아홉 개를 출력 · GITHUB_OUTPUT 에도 · 프로젝트 검사 없음", () => {
+test("0487 --plan: 작업 기록 · 보호 파일만 검사하고 값 열 개를 출력 (0500 에 e2e_args 추가) · GITHUB_OUTPUT 에도 · 프로젝트 검사 없음", () => {
   inSandbox(SRC, (sb) => {
     const dir = mkdtempSync(pathJoin(tmpdir(), "hav-out-"));
     try {
@@ -1297,8 +1601,8 @@ test("0487 --plan: 작업 기록 · 보호 파일만 검사하고 값 아홉 개
       assert.equal(r.status, 0, r.out);
       assert.deepEqual(r.calls, PRE);
       const v = planOf(r.out);
-      assert.deepEqual(Object.keys(v), ["mode", "design", "long", "skip_e2e", "e2e_apps", "story", "layers", "spec_ok", "pre_ok"]);
-      assert.deepEqual([v.mode, v.design, v.long, v.skip_e2e, v.story, v.spec_ok, v.pre_ok], ["quick", "0", "1", "1", "0", "1", "1"], "develop 은 build 만");
+      assert.deepEqual(Object.keys(v), ["mode", "design", "long", "skip_e2e", "e2e_apps", "e2e_args", "story", "layers", "spec_ok", "pre_ok"]);
+      assert.deepEqual([v.mode, v.design, v.long, v.skip_e2e, v.story, v.spec_ok, v.pre_ok], ["quick", "0", "1", "0", "0", "1", "1"], "develop 도 e2e 를 돎(연결표 없는 모래판은 고르기 실패 → 전체 · 0499)");
       assert.deepEqual(planOf(fsRead(file, "utf8")), v);
       assert.doesNotMatch(r.out, /완료라고 말해도 됨/);
     } finally {
@@ -1441,4 +1745,117 @@ test("0487 --gate: 결과를 읽지 못하면(없음 · 빈 값 · 깨진 JSON �
       assert.doesNotMatch(r.out, /ALL PASS/);
     }
   });
+});
+
+// ─────────────────────────────────────────────────────────────────────────────
+// 작업 0500 — PR 검사가 고른 spec 을 build-e2e 작업이 받지 못하던 버그 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
+//   원인: --plan 이 고른 spec · 프로젝트를 내지 않았고 --step build-e2e 는 decide() 를 안 불러 E2E_ARGS 가 비어 늘 전체를 돌았음
+//   [계약] --plan 은 e2e_args=<한 줄 JSON 문자열 배열> 을 냄 (e2e_apps 다음 · 전체면 []) · GITHUB_OUTPUT 에도 같은 한 줄
+//          PLAN_E2E_ARGS(그 JSON)가 있으면 load_plan 이 E2E_ARGS 로 풀어 --step build-e2e 가 test:e2e 에 넘김
+//          test:e2e 에는 npm 의 구분자 `--` 가 딱 하나 (두 번이면 playwright 가 뒤 인자를 무시함 · 같은 날 조각 옵션 버그)
+// ─────────────────────────────────────────────────────────────────────────────
+const e2eArgsOf = (out) => {
+  const m = /^e2e_args=(.*)$/m.exec(out);
+  assert.ok(m, `--plan 출력에 e2e_args 줄이 있어야 함:\n${out}`);
+  return { raw: m[1], list: JSON.parse(m[1]) };
+};
+/** --plan 출력 → --step build-e2e 가 받는 환경 (checks.yml 의 prep outputs → build-e2e env 와 같은 연결) */
+const planEnv = (out) => {
+  const v = planOf(out);
+  return { PLAN_MODE: v.mode, PLAN_DESIGN: v.design, PLAN_LONG: v.long, PLAN_SKIP_E2E: v.skip_e2e, PLAN_E2E_APPS: v.e2e_apps, PLAN_E2E_ARGS: v.e2e_args, PLAN_STORY: v.story, PLAN_LAYERS: v.layers, PLAN_SPEC_OK: v.spec_ok, PLAN_PRE_OK: v.pre_ok };
+};
+const afterE2e = (r) => r.npm.slice(r.npm.indexOf("test:e2e") + 1);
+
+test("0500 --plan: develop PR 이 고른 spec · 프로젝트를 e2e_args 한 줄 JSON 으로 냄 (GITHUB_OUTPUT 에도 같은 한 줄)", () => {
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/import-calc/a.tsx"], base: APP_BASE }));
+  const dir = mkdtempSync(pathJoin(tmpdir(), "hav-out-"));
+  try {
+    const file = pathJoin(dir, "out");
+    writeFileSync(file, "");
+    const r = sb.run({ ...DEVELOP_PR, GITHUB_OUTPUT: file }, ["--plan"]);
+    assert.equal(r.status, 0, r.out);
+    assert.deepEqual(r.npm, [], "--plan 은 프로젝트 검사를 돌리지 않음");
+    const { raw, list } = e2eArgsOf(r.out);
+    assert.ok(!raw.includes("\n"));
+    assert.ok(list.includes("--project=넓은 화면") && list.includes("--project=휴대폰"), JSON.stringify(list));
+    assert.ok(list.includes("calc-roll.spec.ts"), JSON.stringify(list));
+    assert.ok(!list.some((x) => /home\.spec\.ts/.test(x)), "연결표 밖 spec 이 섞이면 안 됨");
+    assert.equal(e2eArgsOf(fsRead(file, "utf8")).raw, raw, "GITHUB_OUTPUT 의 값이 출력과 같아야 함");
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+    sb.done();
+  }
+});
+
+test("0500 연결: --plan 이 낸 값을 --step build-e2e 가 받아 고른 spec · 프로젝트만 test:e2e 에 넘김 (함수 단위가 아니라 prep → build-e2e 연결까지)", () => {
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/import-calc/a.tsx"], base: APP_BASE }));
+  try {
+    const plan = sb.run({ ...DEVELOP_PR }, ["--plan"]);
+    assert.equal(plan.status, 0, plan.out);
+    const { list } = e2eArgsOf(plan.out);
+    // build-e2e 는 다른 환경에서 돎: 바뀐 파일을 스스로 다시 계산하지 않고 PLAN_* 만 받음 → 연결표에 안 맞는 가짜 파일 상태에서도 같아야 함
+    const step = sb.run({ ...CI_PR, ...planEnv(plan.out) }, ["--step", "build-e2e"]);
+    assert.equal(step.status, 0, step.out);
+    assert.deepEqual(step.npm.slice(0, 2), ["build", "test:e2e"], JSON.stringify(step.npm));
+    assert.deepEqual(afterE2e(step), ["--", ...list], "npm 구분자 -- 하나 + 고른 인자 그대로 (프로젝트 이름의 공백도 한 인자)");
+    assert.match(step.out, /고른 spec|build \+ 고른/, "고른 spec 으로 돈다는 줄이 로그에 남아야 함 (0500 완료 기준)");
+  } finally {
+    sb.done();
+  }
+});
+
+test("0500 연결: 전체로 도는 판정이면 e2e_args=[] · build-e2e 가 spec 인자 없이 전체 (연결표 밖 파일)", () => {
+  const sb = withMap(sandbox({ changed: ["apps/web/src/bff/proxy.ts"], base: APP_BASE }));
+  try {
+    const plan = sb.run({ ...DEVELOP_PR }, ["--plan"]);
+    assert.deepEqual(e2eArgsOf(plan.out).list, []);
+    const step = sb.run({ ...CI_PR, ...planEnv(plan.out) }, ["--step", "build-e2e"]);
+    assert.equal(step.status, 0, step.out);
+    assert.deepEqual(step.npm.slice(0, 2), ["build", "test:e2e"]);
+    assert.ok(!step.npm.some((x) => /\.spec\.ts|^--project/.test(x)), JSON.stringify(step.npm));
+  } finally {
+    sb.done();
+  }
+});
+
+test("0500 연결: PLAN_E2E_ARGS 가 없거나 비어 있으면(옛 prep) 전체 · 깨진 JSON 도 spec 을 지어내지 않고 전체", () => {
+  inSandbox(SRC, (sb) => {
+    const base = { PLAN_MODE: "quick", PLAN_LONG: "1", PLAN_SKIP_E2E: "0", PLAN_SPEC_OK: "1", PLAN_PRE_OK: "1" };
+    for (const e of [{}, { PLAN_E2E_ARGS: "" }, { PLAN_E2E_ARGS: "[]" }, { PLAN_E2E_ARGS: "{깨진" }]) {
+      const r = sb.run({ ...base, ...e }, ["--step", "build-e2e"]);
+      assert.equal(r.status, 0, `${JSON.stringify(e)} ${r.out}`);
+      assert.deepEqual(r.npm.slice(0, 2), ["build", "test:e2e"], JSON.stringify(e));
+      assert.ok(!r.npm.some((x) => /\.spec\.ts|^--project/.test(x)), `${JSON.stringify(e)} ${JSON.stringify(r.npm)}`);
+    }
+  });
+});
+
+test("0500 연결: 인자에 따옴표 · 공백 · 셸 문자가 있어도 한 인자로 그대로 (셸이 다시 쪼개지 않음)", () => {
+  inSandbox(SRC, (sb) => {
+    const args = ["--project=넓은 화면", "a b.spec.ts", "it's.spec.ts", "x;y.spec.ts"];
+    const r = sb.run({ PLAN_MODE: "quick", PLAN_LONG: "1", PLAN_SKIP_E2E: "0", PLAN_SPEC_OK: "1", PLAN_PRE_OK: "1", PLAN_E2E_ARGS: JSON.stringify(args) }, ["--step", "build-e2e"]);
+    assert.equal(r.status, 0, r.out);
+    assert.deepEqual(afterE2e(r), ["--", ...args]);
+  });
+});
+
+test("0500 인자 없이 한 번에 돌려도 test:e2e 의 구분자 -- 는 하나 (두 번이면 playwright 가 뒤 인자를 무시)", () => {
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/import-calc/a.tsx"], base: APP_BASE }));
+  try {
+    const all = sb.run({ ...DEVELOP_PR });
+    assert.equal(all.status, 0, all.out);
+    const a = afterE2e(all);
+    assert.equal(a.filter((x) => x === "--").length, 1, JSON.stringify(a));
+    assert.equal(a[0], "--");
+    assert.ok(a.includes("calc-roll.spec.ts"));
+  } finally {
+    sb.done();
+  }
+});
+
+test("0500 checks.yml: prep 이 e2e_args 를 내보내고 build-e2e 가 PLAN_E2E_ARGS 로 받음", () => {
+  const yml = fsRead(pathJoin(REPO, ".github", "workflows", "checks.yml"), "utf8");
+  assert.match(yml, /e2e_args:\s*\$\{\{\s*steps\.plan\.outputs\.e2e_args\s*\}\}/, "prep outputs 에 e2e_args");
+  const job = yml.slice(yml.indexOf("  build-e2e:"), yml.indexOf("  storybook:"));
+  assert.match(job, /PLAN_E2E_ARGS:\s*\$\{\{\s*needs\.prep\.outputs\.e2e_args\s*\}\}/, "build-e2e env 에 PLAN_E2E_ARGS");
 });

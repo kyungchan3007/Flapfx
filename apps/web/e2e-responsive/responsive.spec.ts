@@ -10,7 +10,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 const PAGES = ["/", "/currencies", "/currencies/USD", "/prices", "/flights", "/calc", "/about"]; // 어드민 화면은 apps/admin (작업 0312)
-const WIDTHS = [320, 375, 768, 1280];
+const WIDTHS = [270, 375, 768, 1280]; // 최소 폭 270 (작업 0506)
 // 메뉴는 운영 메뉴 정의(shared/nav/nav-links.ts)에서 가져옴 — 지금 5개: 여행 타이밍 · 오늘 환율 · 통화 · 여행 물가 · 직구 계산 (작업실 · GEO 측정은 어드민으로 이전 · 작업 0429)
 const MENU = navLinks("home").map((link) => link.label);
 // 모바일(639px 이하)은 로고 + 메뉴 아이콘 버튼 → 눌러야 메뉴 전부가 펼쳐짐 (작업 0168 · 0164 의 320px 두 줄 감싸기를 대신) · 데스크톱은 한 줄로 바로 보임

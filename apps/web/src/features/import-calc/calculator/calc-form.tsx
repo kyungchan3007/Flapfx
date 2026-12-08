@@ -19,7 +19,7 @@ export function CalcForm({ form }: { form: ReturnType<typeof useCalcForm> }) {
   return (
     <>
       {/* 휴대폰 — 결과가 두 번째 화면이라 폼 위에 요약 한 줄 · 높이 고정(글만 바뀜) (작업 0208) */}
-      <p data-testid="calc-summary" className="mb-4 flex h-14 items-center overflow-hidden whitespace-nowrap rounded-[0.625rem] bg-pin-ink px-5 ring-1 ring-card/40 text-small leading-snug font-semibold text-sun sm:hidden">
+      <p data-testid="calc-summary" className="mb-4 flex h-14 items-center overflow-hidden whitespace-nowrap rounded-[0.625rem] bg-pin-ink px-5 ring-1 ring-card/40 text-small leading-snug font-semibold text-sun max-[320px]:px-3 max-[320px]:whitespace-normal sm:hidden">
         {summaryLine(result)}
       </p>
       {/* 입력 카드는 세 구역(물건 / 보내는 곳 / 더 정확하게 (선택)) + 구역 제목 + 구역 사이 1px 선 · 넓은 화면은 결과 카드와 같은 높이로 늘리고 남는 높이를 구역 ↔ 선 사이 네 곳에 똑같이(space-between · 최소 20px · 위아래 안쪽 여백 28px) · 구역 안 간격은 그대로 (작업 0259 · 시안 31 B안 · 0256 의 64px 방식을 바꿈) */}

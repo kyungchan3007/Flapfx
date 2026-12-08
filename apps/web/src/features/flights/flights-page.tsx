@@ -20,6 +20,7 @@ import { signalDot } from "@/shared/signal/signal-tone";
 import type { AirfareCalendar } from "@hav/shared/airfare";
 import { AirfareCalendarSection } from "./calendar/airfare-calendar";
 import { FlightsGraph } from "./graph/flights-graph";
+import { FlightsMetricList } from "./graph/metric-list";
 import { MiniBoard } from "./mini-board";
 import { WindowMonths } from "./window/window-months";
 
@@ -76,20 +77,24 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
         {/* 창밖 12달 바로 아래 새 구역 — 인천 출발 1주 왕복의 출발일별 최저가 (작업 0234) · 기존 구역은 그대로 */}
         <AirfareCalendarSection calendar={airfare} />
         {/* 표 뒤 구간 — 옅은 면(surface-2) · 절취선 끝 동그라미(홈)는 없고 점선만 (작업 0218 사용자 결정: 동그라미 없음) */}
-        <div data-testid="flights-back" className="bg-surface-2 px-4 pt-[4.5rem] pb-10 sm:px-8 sm:pt-24">
+        <div data-testid="flights-back" className="bg-surface-2 px-4 pt-12 pb-10 sm:px-8 sm:pt-24">
           <div className="mx-auto max-w-page">
             {failed && <DataEmpty kind="missing" title={FLIGHTS_FAILED.title} reason={FLIGHTS_FAILED.reason} links={FLIGHTS_FAILED.links} />}
             {ready && (
               <>
                 <SlideIn from="left">
                   <div data-testid="flights-ticket" className="relative grid rounded-[1.5rem] bg-card shadow-ticket lg:grid-cols-[minmax(0,1fr)_21rem]">
-                    <div className="min-w-0 px-5 py-6 sm:px-8 sm:py-8">
-                      <h2 className="text-[1.375rem] font-bold text-fg">항공료 · 단체여행 · 환율</h2>
-                      <div className="mt-2">
+                    <div className="min-w-0 px-5 py-6 max-[360px]:px-4 sm:px-8 sm:py-8">
+                      <h2 className="text-[1.375rem] font-bold text-fg max-[360px]:text-[1.25rem]">항공료 · 단체여행 · 환율</h2>
+                      {/* 360 미만은 겹친 그래프 · 오른쪽 칸 대신 지표 목록 (작업 0516) — 폭 나누기는 CSS 만 */}
+                      <div className="mt-2 max-[360px]:hidden">
                         {graphAir && <FlightsGraph air={graphAir} tour={tour} fx={fxMonthly} />}
                       </div>
+                      <div className="mt-2 hidden max-[360px]:block">
+                        {graphAir && <FlightsMetricList air={graphAir} tour={tour} fx={fxMonthly} cheaps={cheaps} />}
+                      </div>
                     </div>
-                    <div className="relative border-t-2 border-dashed border-line px-5 py-6 sm:px-8 sm:py-8 lg:border-t-0 lg:border-l-2">
+                    <div className="relative border-t-2 border-dashed border-line px-5 py-6 max-[360px]:hidden sm:px-8 sm:py-8 lg:border-t-0 lg:border-l-2">
                       <div data-testid="yoy-cards">
                         <h2 className="text-small font-bold text-fg">작년 대비와 가장 저렴한 달</h2>
                         <div className="mt-3 divide-y divide-line">

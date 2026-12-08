@@ -50,7 +50,7 @@ function Detail({ stop, on, extra, latestYear, signalOf, percentileOf }: { stop:
   const tone = s ? signalChipTone(s) : signalChipTone("cheap");
   return (
     <div className="mt-1 mb-4 rounded-[0.875rem] bg-surface-2 p-5 [animation:route-rise_.3s_cubic-bezier(.3,.9,.3,1)] motion-reduce:animate-none">
-      <div className="flex items-end justify-between gap-4">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div>
           <p className="m-0 text-[0.8125rem] whitespace-nowrap text-fg-2">물가 (한국 = 100)</p>
           <div role="img" aria-label={`물가 ${v} (한국 100)`} className="mt-2 inline-flex gap-1">
@@ -71,7 +71,7 @@ function Detail({ stop, on, extra, latestYear, signalOf, percentileOf }: { stop:
           )}
         </p>
       </div>
-      <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-line pt-4">
+      <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-line pt-4 max-[359px]:flex-col max-[359px]:items-start max-[359px]:gap-2">
         <p className="m-0 min-w-0 text-[0.8125rem] text-fg-2">하루 예산 · 한국 10만 원 기준</p>
         <p data-testid="route-row-budget" className="m-0 shrink-0 text-[1.75rem] whitespace-nowrap leading-none font-bold tabular-nums text-(--c)">
           약 {wonDigits(budgetWon(v))}
@@ -121,12 +121,12 @@ export function PriceRouteList({ stops, start = 0, onRemove, extras, signalOf, p
                   aria-expanded={on}
                   aria-controls={`route-more-${s.country}`}
                   onClick={() => toggle(i)}
-                  className="group flex min-h-14 w-full cursor-pointer items-center gap-3 border-0 bg-transparent p-0 text-left text-fg [-webkit-tap-highlight-color:transparent]"
+                  className="group flex min-h-14 w-full cursor-pointer items-center gap-3 max-[299px]:gap-2 border-0 bg-transparent p-0 text-left text-fg [-webkit-tap-highlight-color:transparent]"
                 >
                   <Round country={s.country} name={s.name} size="size-7" />
-                  <span className={`min-w-0 flex-1 text-[1.125rem] ${on ? "font-bold" : "font-semibold"}`}>
+                  <span className={`min-w-0 flex-1 text-[1.125rem] max-[299px]:text-[0.9375rem] ${on ? "font-bold" : "font-semibold"}`}>
                     {s.name}
-                    {s.country === "KR" && <span className="ml-2 rounded-[0.375rem] bg-sun px-2 py-0.5 align-[2px] text-[0.75rem] font-bold">기준</span>}
+                    {s.country === "KR" && <span className="ml-2 rounded-[0.375rem] bg-sun px-2 py-0.5 align-[2px] text-[0.75rem] font-bold whitespace-nowrap">기준</span>}
                   </span>
                   <span className="text-[1.375rem] font-bold tabular-nums text-(--c)">{s.value}</span>
                   <Chevron />

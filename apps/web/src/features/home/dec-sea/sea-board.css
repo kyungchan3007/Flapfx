@@ -239,6 +239,26 @@
   }
 }
 
+/* 접은 폴드(작업 0511) — 글자판 · 금액 칸을 줄여 도시 이름이 한 줄 · 오른쪽 칸이 판 안에 */
+@container sb (max-width: 319px) {
+  .sb-cols,
+  .sb-row {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 4.25rem) 2rem;
+    column-gap: 6px;
+  }
+  .sb-code {
+    gap: 2px;
+  }
+  .sb-code i {
+    width: 19px;
+    height: 28px;
+    font-size: 14px;
+  }
+  .sb-city {
+    white-space: nowrap;
+  }
+}
+
 @container sb (min-width: 900px) {
   .sb-in {
     max-width: var(--container-page);

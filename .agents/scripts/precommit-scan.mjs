@@ -1,10 +1,11 @@
 // 커밋 전 검사 (작업 0451) — 스테이징한 내용에서 비밀값 모양 · 내 PC 경로를 찾고, 올리면 안 되는 파일을 막음
 //   테스트용 가짜 값은 그 줄에 precommit-allow 표시 주석을 단다
+//   묶는 package.json 없이 스테이징한 package-lock.json 은 막음 (npm install 이 저절로 바꾼 것 · 작업 0515) · 의도한 것이면 ALLOW_LOCKFILE=1
 //   경로에서 me(예시 자리) · runner(CI 기계)는 내 PC 가 아니라 통과
 //   찾은 값은 출력하지 않는다(파일 · 줄 · 종류만)
 import { execFileSync } from "node:child_process";
 import { realpathSync } from "node:fs";
-import { basename } from "node:path";
+import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { findRawColors } from "./raw-color.mjs";
 import { barrelWarnings, structureProblems } from "./structure-rules.mjs";
@@ -42,6 +43,25 @@ export function blockedFile(path) {
   return name === ".env" || name.startsWith(".env.") || name === ".dev.vars" || name.endsWith(".pem");
 }
 
+// 루트 잠금 파일은 워크스페이스 전체를 묶음 — 루트 · apps/* · packages/* 의 package.json
+const ROOT_MANIFEST = /^(?:(?:apps|packages)\/[^/]+\/)?package\.json$/;
+
+/** 묶는 package.json 이 하나도 없이 스테이징한 잠금 파일 경로 */
+export function lockfileOnly(stagedPaths) {
+  const covered = (lock) => stagedPaths.some((p) => (lock === "package-lock.json" ? ROOT_MANIFEST.test(p) : p === join(dirname(lock), "package.json")));
+  return stagedPaths.filter((p) => basename(p) === "package-lock.json" && !covered(p));
+}
+
+const lockfileHelp = (paths) =>
+  [
+    `[커밋 전 검사] package.json 없이 잠금 파일이 섞여 커밋을 막았습니다:`,
+    ...paths.map((p) => `  ${p}`),
+    "되돌리기:",
+    `  git restore --staged ${paths.join(" ")}`,
+    `  git checkout -- ${paths.join(" ")}`,
+    "잠금 파일만 갱신하려던 커밋이면(npm audit fix 등): ALLOW_LOCKFILE=1 git commit …",
+  ].join("\n");
+
 const git = (args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 
 function main() {
@@ -55,6 +75,11 @@ function main() {
     for (const why of structureProblems(path, text)) problems.push(`${path}: ${why}`);
     for (const note of barrelWarnings(path, text)) console.warn(`(경고) ${path}: ${note}`);
     for (const f of findRawColors(text, path)) problems.push(`${f.path}:${f.line}: 색 값 ${f.value} — packages/ui/src/tokens.css 의 토큰을 쓰세요`);
+  }
+  const locks = process.env.ALLOW_LOCKFILE === "1" ? [] : lockfileOnly(files);
+  if (locks.length > 0) {
+    console.error(lockfileHelp(locks));
+    process.exitCode = 1;
   }
   if (problems.length === 0) return;
   console.error(`[커밋 전 검사] 커밋을 막았습니다:\n  ${problems.join("\n  ")}\n테스트용 가짜 값이면 그 줄에 "${ALLOW_MARK}: 이유" 주석을 답니다.`);

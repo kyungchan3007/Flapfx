@@ -4,9 +4,15 @@
 import { AdminNav } from "@/shared/nav/admin-nav";
 import { MEASURE_START } from "@/shared/site";
 import { Stamp } from "@/shared/ui/panel/panel";
+import { ErrorsBody } from "./errors-body";
 import { TrafficBody } from "./traffic-body";
+import { TrafficTabs } from "./traffic-tabs";
+import { useGa4Report } from "./use-ga4-report";
+import { TRAFFIC_TABS, useTrafficTab } from "./use-traffic-tab";
 
 export function TrafficPage() {
+  const report = useGa4Report();
+  const { tab, select, onKeyDown } = useTrafficTab();
   return (
     <AdminNav page="traffic">
       <div className="adm-top">
@@ -18,7 +24,12 @@ export function TrafficPage() {
         </div>
         <Stamp>매일 04:50 받음 · 최근 28일</Stamp>
       </div>
-      <TrafficBody />
+      <TrafficTabs tab={tab} onSelect={select} onKeyDown={onKeyDown} />
+      {TRAFFIC_TABS.map((t) => (
+        <div key={t.id} id={`traffic-panel-${t.id}`} role="tabpanel" aria-labelledby={`traffic-tab-${t.id}`} hidden={tab !== t.id} className={tab === t.id ? "flex flex-col gap-4 sm:gap-5" : undefined}>
+          {tab === t.id && (t.id === "errors" ? <ErrorsBody report={report} /> : <TrafficBody report={report} />)}
+        </div>
+      ))}
     </AdminNav>
   );
 }

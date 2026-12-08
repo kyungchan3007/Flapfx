@@ -5,6 +5,7 @@
 //   화면에 들어오면 줄이 위에서부터 차례로(약 100ms 간격) 투명 → 보임 + 살짝 위로 나타나고, 그 줄의 카운트업 · 동그라미가 같은 순간 시작 (한 번만 · 움직임 줄이기 · 서버 첫 그림 = 그대로 보임)
 //   요약 알약 펼치기(작업 0228 · 모션 13번): 카드가 화면 아래면 알약(국기들 + 요약 글)으로 접어 두었다가 윗부분이 들어오면 약 1초 동안 펼침 — 높이 · 모서리 → 줄 0.07초 간격 → 점은 가운데에서 오늘 자리로 · 금액은 90일 중간값에서 오늘 값으로(같은 시간) → 신호 글은 마지막 · 끝 상태 = 지금 운영 카드(인라인 값 · 알약 없음)
 //   서버 첫 그림 · 움직임 줄이기 · 자바스크립트 꺼짐 = 처음부터 끝 상태 · 중간값이 없으면 금액은 오늘 값 그대로(카운트업 없음 · 숫자를 지어내지 않음)
+//   319px 이하(접은 폴드)는 금액 · 상태 묶음을 도시 아래 줄로 — 도시 이름이 한 글자씩 꺾이지 않게 (작업 0511)
 //   눈금 · 판정은 사이트 신호 규칙 그대로 (최근 90일 안의 위치 · SIG-01~05) · 신호가 없으면 "신호 없음" · 줄 전체가 그 통화 상세로
 import { Flag } from "@hav/ui/data/flag";
 import { formatCount } from "@hav/ui/hooks/count/use-count-up";
@@ -29,18 +30,18 @@ function Row({ row, f, motion }: { row: DestinationRowData; f: PillFrame; motion
   const statusStyle = motion ? { opacity: f.status, transform: `translateY(${(1 - f.status) * 4}px)` } : undefined;
   const body = (
     <div data-testid="dest-row" className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-4 py-5 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1.7fr)_minmax(0,0.8fr)] sm:gap-x-8 sm:gap-y-0">
-      <div className="flex min-w-0 items-center gap-4">
+      <div className="flex min-w-0 items-center gap-4 max-[319px]:col-span-2">
         <span data-testid="dest-flag" className="shrink-0" aria-hidden={row.href ? true : undefined}>
           <Flag country={row.flag} label={row.flagLabel} className="h-7 w-[2.625rem] sm:h-8 sm:w-12" />
         </span>
         <div className="min-w-0">
-          <p data-testid="dest-city" className="text-[1.375rem] leading-tight font-bold tracking-display text-fg sm:text-[1.75rem]">
+          <p data-testid="dest-city" className="text-[1.375rem] leading-tight font-bold tracking-display break-keep text-fg sm:text-[1.75rem]">
             {row.city}
           </p>{" "}
           <p className="mt-0.5 text-small text-fg-2">{row.currencyLabel}</p>
         </div>
       </div>{" "}
-      <div className="text-right sm:col-start-3 sm:row-start-1">
+      <div className="text-right max-[319px]:col-span-2 sm:col-start-3 sm:row-start-1">
         {shown && (
           <p data-testid="dest-rate" data-final={row.rateText} data-start={row.rateStart ?? undefined} className="text-[1.375rem] leading-tight font-bold tracking-display text-fg tabular-nums sm:text-[1.75rem]">
             {shown}

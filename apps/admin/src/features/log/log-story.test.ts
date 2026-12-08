@@ -31,7 +31,7 @@ describe("작업실 — 맨 위 요약 구간", () => {
     for (const t of ["문제 정의", "외부 공공 API 연결", "사고 대응", "결과 측정"]) expect(tsx, t).not.toContain(t);
   });
 
-  // 작업 0303 (어드민): 운영자가 매일 볼 상태 · 기록을 위로 — 요약 구간은 맨 아래 (사용자 "이대로 진행" · 시안 Version 6)
+  // 작업 0303 (어드민): 운영자가 매일 볼 상태 · 기록을 위로 — 요약 구간은 맨 아래 (사용자 결정: 시안 Version 6)
   it("상태판(StatusBoard) → 실시간 기록 → 작업 흐름 → 요약 구간(맨 아래)", () => {
     const page = codeOf(read(join(SRC, "features/log/log-page.tsx")));
     const title = page.indexOf("AI 에이전트 팀이 이 사이트를 만듭니다");

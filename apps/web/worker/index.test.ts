@@ -1,4 +1,5 @@
 // 사이트 Worker 진입점 (작업 0189) — 경로 나눔 · 방문 기록 · 자산 넘김
+import { readFileSync } from "node:fs";
 import { describe, expect, it, vi } from "vitest";
 import worker, { type Env } from "./index";
 
@@ -77,5 +78,37 @@ describe("사이트 Worker (작업 0189)", () => {
     const res = await worker.fetch(new Request("https://flapfx.com/"), { ...s.env, DB: undefined }, s.ctx);
     expect(res.status).toBe(200);
     expect(s.bind).not.toHaveBeenCalled();
+  });
+});
+
+// e2e country-prices "없는 나라 코드는 404" 에서 옮김 (작업 0510) — 없는 주소는 정적 자산이 404.html 로 답하고(routes.test.ts · not_found_handling) 워커는 바꾸지 않음
+describe("없는 나라 주소는 404 (작업 0510)", () => {
+  it("/prices/XXX — 자산의 404 응답을 그대로 돌려줌", async () => {
+    const s = setup();
+    s.assets.mockResolvedValueOnce(new Response("<html>없는 페이지</html>", { status: 404 }));
+    const res = await worker.fetch(new Request("https://flapfx.com/prices/XXX"), s.env, s.ctx);
+    expect(res.status).toBe(404);
+    expect(s.assets).toHaveBeenCalledTimes(1);
+  });
+
+  it("나라 페이지는 빌드 때 고른 나라만 만듦 — 목록 밖 주소를 새로 만들지 않음", () => {
+    const page = readFileSync(new URL("../src/app/prices/[code]/page.tsx", import.meta.url), "utf8");
+    expect(page).toContain("export const dynamicParams = false;");
+    expect(page).toContain("(await loadTargets()).map((code) => ({ code }))");
+  });
+});
+
+// e2e error-screens "없는 주소 — 404 상태" 에서 옮김 (작업 0510) — 화면 글은 storybook/web/stories/errors/not-found
+describe("없는 주소는 404 상태 (작업 0510)", () => {
+  it.each(["/no-such-page", "/currencies/ZZZ", "/prices/ZZZ", "/calc/old-address", "/flights/old/path"])("%s — 자산의 404 응답을 그대로 돌려줌", async (path) => {
+    const s = setup();
+    s.assets.mockResolvedValueOnce(new Response("<html>없는 페이지</html>", { status: 404 }));
+    const res = await worker.fetch(new Request(`https://flapfx.com${path}`), s.env, s.ctx);
+    expect(res.status).toBe(404);
+    expect(s.assets).toHaveBeenCalledTimes(1);
+  });
+
+  it("통화 상세는 빌드 때 만든 통화만 — 목록 밖 주소를 새로 만들지 않음", () => {
+    expect(readFileSync(new URL("../src/app/currencies/[code]/page.tsx", import.meta.url), "utf8")).toContain("export const dynamicParams = false;");
   });
 });

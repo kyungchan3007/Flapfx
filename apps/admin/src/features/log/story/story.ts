@@ -30,7 +30,7 @@ export const STORY_STEPS: readonly StoryStep[] = [
     title: "구현 · 운영",
     bullets: [
       { text: "에이전트 팀이 계획 · 구현 · 테스트 · 검색 노출 측정으로 역할을 나눕니다.", source: ".agents/orchestration/team.md" },
-      { text: "모든 작업의 요청 원문을 그대로 보관합니다.", source: ".agents/specs/" },
+      { text: "모든 작업에 무엇 · 왜(prd)와 어떻게(sdd)를 남깁니다.", source: ".agents/specs/" },
       { text: "완료의 기준은 자동 검사 통과이고, 머지는 사람이 합니다.", source: ".agents/checks.sh" },
       { text: "작업마다 허점을 기록하고, 반복된 허점은 테스트로 막습니다.", source: ".agents/specs/" },
     ],

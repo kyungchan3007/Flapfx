@@ -7,7 +7,7 @@ import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSy
 import { join } from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
-import { blockedFile, scan } from "./precommit-scan.mjs";
+import { blockedFile, lockfileOnly, scan } from "./precommit-scan.mjs";
 
 const ROOT = fileURLToPath(new URL("../../", import.meta.url));
 const SCRIPT = fileURLToPath(new URL("./precommit-scan.mjs", import.meta.url));
@@ -62,7 +62,7 @@ const tmp = (prefix) => {
   mkdirSync(join(ROOT, ".tmp"), { recursive: true });
   return mkdtempSync(join(ROOT, ".tmp", prefix));
 };
-const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_")));
+const cleanEnv = Object.fromEntries(Object.entries(process.env).filter(([k]) => !k.startsWith("GIT_") && k !== "ALLOW_LOCKFILE"));
 
 test("CLI: 스테이징한 내용만 검사 — 비밀값 · PC 경로 · .env 는 실패, 정상은 통과, 값은 출력하지 않음", () => {
   const dir = tmp("scan-");
@@ -204,7 +204,8 @@ test("R5 정상 명령은 통과", { skip: missing(".claude/settings.json") }, (
 });
 
 test("R6 팀 규칙에 훅 안내", { skip: missing(".agents/orchestration/team.md") }, () => {
-  for (const f of [".agents/orchestration/team.md", "rigs/hav/rig.template.yaml"]) assert.match(read(f), /pre-(commit|push)/, f);
+  // rigs/ 는 git 에 없음 (작업 0503) — 로컬에 있을 때만 확인
+  for (const f of [".agents/orchestration/team.md", "rigs/hav/rig.template.yaml"].filter((f) => f.startsWith(".agents/") || existsSync(join(ROOT, f)))) assert.match(read(f), /pre-(commit|push)/, f);
   // README 는 "개발 명령 절이 있으면" 한 줄 — 지금 그 절이 없어 확인 대상 아님
 });
 
@@ -267,4 +268,43 @@ test("0455 푸시 전: storybook/ 만(문서 포함) 바뀌면 건너뜀 · 코�
     assert.equal(r.ran, false, `${files} 인데 turbo 실행`);
   }
   for (const files of [["storybook/ui/stories/a.stories.tsx", "apps/web/src/a.ts"], ["apps/web/src/storybook/a.ts"]]) assert.equal(prePush(files).ran, true, `${files}`);
+});
+
+// 작업 0515 (#695) — npm install 이 저절로 바꾼 잠금 파일이 커밋에 섞이지 않게
+test("0515 같은 폴더 package.json 없이 스테이징한 잠금 파일만 걸림", () => {
+  assert.deepEqual(lockfileOnly(["package-lock.json", "apps/web/src/a.ts"]), ["package-lock.json"]);
+  assert.deepEqual(lockfileOnly(["package.json", "package-lock.json"]), []);
+  assert.deepEqual(lockfileOnly(["storybook/package-lock.json"]), ["storybook/package-lock.json"]);
+  assert.deepEqual(lockfileOnly(["storybook/package-lock.json", "package.json", "apps/web/package.json"]), ["storybook/package-lock.json"]);
+  assert.deepEqual(lockfileOnly(["package.json", "apps/web/src/package-lock.json.md"]), []);
+  // npm workspaces: 작업 공간 의존성을 바꾸면 루트 잠금 파일만 함께 바뀜
+  for (const pkg of ["apps/web/package.json", "packages/ui/package.json"]) assert.deepEqual(lockfileOnly([pkg, "package-lock.json"]), [], pkg);
+  assert.deepEqual(lockfileOnly(["storybook/package-lock.json", "apps/web/package.json"]), ["storybook/package-lock.json"]);
+  // 작업 공간 바로 아래가 아닌 package.json 은 루트 잠금 파일의 근거가 아님
+  for (const pkg of ["storybook/package.json", "apps/web/fixtures/package.json"]) assert.deepEqual(lockfileOnly([pkg, "package-lock.json"]), ["package-lock.json"], pkg);
+});
+
+test("0515 CLI: 잠금 파일만이면 막고 되돌리는 법 안내 · package.json 함께 · ALLOW_LOCKFILE=1 은 통과", () => {
+  const dir = tmp("lock-");
+  const git = (...a) => execFileSync("git", a, { cwd: dir, env: cleanEnv, stdio: "pipe" });
+  const stage = (names, env = {}) => {
+    git("rm", "-rfq", "--cached", "--ignore-unmatch", ".");
+    for (const name of names) {
+      mkdirSync(join(dir, name, ".."), { recursive: true });
+      writeFileSync(join(dir, name), "{}\n");
+      git("add", "-f", name);
+    }
+    const r = spawnSync("node", [SCRIPT], { cwd: dir, env: { ...cleanEnv, ...env }, encoding: "utf8" });
+    return { status: r.status, out: r.stdout + r.stderr };
+  };
+  try {
+    git("init", "-q");
+    const bad = stage(["storybook/package-lock.json"]);
+    assert.notEqual(bad.status, 0);
+    for (const hint of ["git restore --staged storybook/package-lock.json", "git checkout -- storybook/package-lock.json", "ALLOW_LOCKFILE=1"]) assert.ok(bad.out.includes(hint), `${hint}\n${bad.out}`);
+    assert.equal(stage(["storybook/package.json", "storybook/package-lock.json"]).status, 0);
+    assert.equal(stage(["storybook/package-lock.json"], { ALLOW_LOCKFILE: "1" }).status, 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

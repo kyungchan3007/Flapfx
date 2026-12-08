@@ -198,3 +198,29 @@
   color: var(--hav-fg);
   white-space: nowrap;
 }
+/* 접은 폴드(319px 이하 · 작업 0511) — 이름은 한 줄을 다 쓰고 · 숫자 칸은 두 칸씩 두 줄 · 안내 글은 꺾음 · 머리 높이는 나라를 바꿔도 같음 */
+@media (max-width: 319px) {
+  .facts-hd {
+    flex-wrap: wrap;
+    align-content: center;
+    row-gap: 2px;
+    height: 48px;
+  }
+  .facts-title {
+    flex-basis: 100%;
+  }
+  .facts-st,
+  .facts-st4 {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .facts-rng .facts-miss,
+  .facts-ft span.facts-miss {
+    white-space: normal;
+    word-break: keep-all;
+  }
+  /* 두 줄이어도 막대 구간 높이(32px) 그대로 */
+  .facts-rng .facts-miss {
+    font-size: 0.75rem;
+    line-height: 16px;
+  }
+}
