@@ -21,6 +21,7 @@
   - `trackException(kind, raw)`: 서버 · 운영 주소 아님 · gtag 없음 → 아무것도 안 함 (track-click.ts 와 같은 판정 `analyticsEnabled`)
   - `fromErrorEvent(e)`: `e.filename` 이 있고 같은 출처(location.origin)가 아니면 버림 · 문구 "Script error." 버림
   - `fromRejection(e)`: reason 이 Error 면 message · 글이면 그 글 · 그 밖은 "non-error rejection"
+  - 다른 출처 판정은 `isForeign` 하나: window error 는 filename · Promise 거부는 stack 에서 message 를 뺀 뒤 첫 주소 · 우리 출처가 아니거나 확장 스킴이면 보내지 않음 · 주소가 없으면 보냄 (리뷰 꼭 고침 · 외부 태그 오류가 새던 문제)
 - `use-error-tracking.ts`: 운영일 때만 window error · unhandledrejection 듣기 (use-click-tracking.ts 와 같은 모양)
 - `analytics-script.tsx`: `useErrorTracking()` 한 줄
 - `shared/errors/use-crash-screen.ts`: 기존 console 기록 옆에 `trackException("screen", error.message)` (fatal true)
@@ -42,7 +43,8 @@
 - `features/ga4/snapshots.ts`: `ErrorData` · `parseErrors(body)` (모양이 다르면 null)
 - `features/ga4/store.ts`: 읽는 키 목록에 ga4Errors
 - `features/ga4/summary.ts`: 응답에 `errors`
-- `scripts/ga4-sync.ts`: 오류 보고서 셋을 try 로 감쌈 · 날짜 · 경로가 실패하면 저장 안 함 · 문구만 실패하면 messages null · 알림 글은 `GA4_ERROR_ALERT_FILE` 경로가 있을 때 그 파일에 씀 (표준 출력은 SQL 그대로)
+- `isErrorReport(json, dims, mets)`: 응답 모양 검사 (객체 · 요청한 차원 · 지표 이름이 헤더에 모두 있음 · rows 는 없거나 배열 · GA4 는 0건이면 rows 를 뺌) · cellsOf 는 모양이 깨져도 [] 라 정상 0건과 구분하지 못함 (리뷰 꼭 고침)
+- `scripts/ga4-sync.ts`: 오류 보고서 셋을 try 로 감쌈 · 날짜 · 경로가 실패하거나 isErrorReport 를 못 넘으면 저장 · 알림 안 함(지난 값 유지) · 문구만 그러면 messages null · 알림 글은 `GA4_ERROR_ALERT_FILE` 경로가 있을 때 그 파일에 씀 (표준 출력은 SQL 그대로)
 - GA4 Data API 의 eventName 필터는 코드에서 거름 (행이 적음 · dimensionFilter 를 쓰면 응답 모양 검사가 하나 더 늘어남)
 
 ### 워크플로 (.github/workflows/ga4-sync.yml · 보호)
