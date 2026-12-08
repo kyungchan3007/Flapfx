@@ -3,11 +3,11 @@ import "./preview.css";
 
 document.documentElement.lang = "ko";
 
-// 부품 검증은 폭을 바꿔 가며 돎 (scripts/storybook.mjs test) — 화면에서는 도구 막대로 바꿈
-const width = import.meta.env.VITE_STORY_WIDTH;
+// 폭을 정하지 않은 스토리의 기본 폭 — 다른 폭이 필요한 스토리는 globals 로 정함 (작업 0513) · 화면에서는 도구 막대로 바꿈
+const DEFAULT_WIDTH = 375;
 
 const preview: Preview = {
-  initialGlobals: width ? { viewport: { value: `w${width}`, isRotated: false } } : {},
+  initialGlobals: { viewport: { value: `w${DEFAULT_WIDTH}`, isRotated: false } },
   parameters: {
     layout: "padded",
     // 접근성 위반은 테스트 실패

@@ -8,8 +8,6 @@ import { fileURLToPath } from "node:url";
 import { changedFiles } from "./lib.mjs";
 
 export const LAYERS = ["ui", "web", "admin"];
-/** 층별 검사 폭(px) · #550 표 · web 의 270 · 390 은 작업 0508 */
-export const WIDTHS = { ui: [320, 375, 768, 1280], web: [270, 320, 375, 390, 768, 1280], admin: [375, 1280] };
 
 const OWNED = [
   ["ui", "packages/ui/"],
