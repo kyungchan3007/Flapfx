@@ -32,10 +32,19 @@
   - apps/web/src/shared/chart/line-path.test.ts (새)
   - apps/web/src/features/currencies/period-chart/period-mobile-view.test.ts (새)
   - storybook/web/stories/currencies/detail.stories.tsx (또는 기간 그래프가 있는 스토리 · 270 · 320 · 359 · 390 · 기간 바꾸기)
+- test (추가)
+  - apps/web/src/checks/role-boundary.test.ts (src/shared 허용 목록에 chart/line-path.ts 한 줄)
 - lead
   - .agents/specs/0517-currency-chart-mobile/**
 
 ## 계획 밖 변경 이유
+- apps/web/src/features/currencies/detail/currency-detail.tsx 2줄: 맨 위 단위 글("원 / 100엔")에 쓰는 통화 낱말을 기간 그래프로 넘김
+- apps/web/src/checks/role-boundary.test.ts: src/shared 에 새 폴더(chart)를 두려면 허용 목록에 한 줄 필요 (test 담당)
+
+## 구현에서 정한 것
+- 값 글은 cardRateText 대신 rateText 의 값만 (지금 "820.1원" · 세 줄 "965.51") · 단위는 맨 위 글에 한 번. cardRateText 는 100 단위 통화에 "원 / 100"이 붙어 시안과 다르고 270 에서 넘칠 수 있음
+- 거의 그대로(0.05% 미만): "1년 처음보다 거의 그대로" (기호 없음)
+- e2e-map 은 안 바꿈 (apps/web/src/shared/ 줄이 이미 포함)
 
 ## 위험
 - 0516 항공 작은 선 회귀: 공통 함수로 옮길 때 경로 글이 바뀌면 0516 스토리 · 단위가 깨짐 → 같은 결과를 내는지 기존 테스트로 확인.
