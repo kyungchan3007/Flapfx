@@ -1,6 +1,7 @@
 // 통화 상세 — 한 줄 답 · 국기 · 환전 카드 · 물가 링크 · 범위 카드 · 1년 흐름 · e2e link-one · currency-answer-faq · currency-chart 들에서 옮김 (작업 0508)
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
+import { createRoot } from "react-dom/client";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { byId, overflowX, rect, round } from "../_play/page";
 import { at, pixel } from "../_play/viewport";
@@ -193,3 +194,34 @@ export const BadAmount: Story = {
   },
 };
 export const BadAmountPhone: Story = { ...BadAmount, name: "휴대폰 · 틀린 금액에도 기준일 · 출처 줄", ...pixel };
+
+// e2e verdict-lines 에서 옮김 (작업 0510) — 판정 줄 아래 ~ '1년 최저' 덩어리 거리
+const PEGGED = ["SAR", "AED", "BHD"];
+const OTHERS = ["USD", "JPY", "EUR", "HKD", "KWD", "CNH", "DKK", "BND"];
+const verdictGaps: NonNullable<Story["play"]> = async () => {
+  await document.fonts.ready;
+  const host = byId(doc(), "gap-host");
+  const gap: Record<string, number> = {};
+  for (const code of [...OTHERS, ...PEGGED]) {
+    const back = onPath(`/currencies/${code}`)();
+    const root = createRoot(host);
+    try {
+      root.render(<CurrencyPage code={code} />);
+      await waitFor(() => expect(byId(doc(), "currency-answer")).toBeVisible());
+      // 기준일 안내 줄은 붙은 뒤 그려짐 — 두 프레임 뒤에 잼
+      await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+      await expect(overflowX(), `${code} 가로 넘침`).toBeLessThanOrEqual(0);
+      const verdict = byId(doc(), "big-rate").nextElementSibling as HTMLElement;
+      const card = [...verdict.parentElement!.children].find((c) => c !== verdict && (c as HTMLElement).innerText.includes("1년 최저"))!;
+      gap[code] = round(rect(card).top - rect(verdict).bottom);
+    } finally {
+      root.unmount();
+      back();
+    }
+  }
+  for (const code of OTHERS) await expect(Math.abs(gap[code] - gap.USD), `${code} 거리 ${gap[code]} (USD ${gap.USD})`).toBeLessThanOrEqual(1);
+  for (const code of PEGGED) await expect(gap[code] - gap.USD, `${code} 은 셋째 줄만큼 더 김`).toBeGreaterThan(14);
+};
+const hostOnly: Story["render"] = () => <div data-testid="gap-host" />;
+export const VerdictGaps: Story = { name: "판정 줄 거리 · 고정 통화만 셋째 줄만큼 김 1280", globals: at(1280), render: hostOnly, play: verdictGaps };
+export const VerdictGapsPhone: Story = { name: "판정 줄 거리 · 고정 통화만 셋째 줄만큼 김 390", globals: at(390), render: hostOnly, play: verdictGaps };

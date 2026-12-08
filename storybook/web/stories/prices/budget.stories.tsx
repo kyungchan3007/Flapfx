@@ -163,3 +163,29 @@ export const Sheet: Story = {
     await expect(h1()).toHaveTextContent("%");
   },
 };
+
+// e2e features 에서 옮김 (작업 0510)
+const everyCountry: NonNullable<Story["play"]> = async () => {
+  await ready();
+  await document.fonts.ready;
+  const select = within(id("budget")).getByRole<HTMLSelectElement>("combobox");
+  const pause = () => new Promise((r) => setTimeout(r, 80));
+  await userEvent.selectOptions(select, "THA");
+  await pause();
+  const height = rect(id("budget")).height;
+  const codes = [...select.options].map((o) => o.value);
+  await expect(codes.length).toBeGreaterThan(5);
+  let checked = 0;
+  for (const code of codes) {
+    await userEvent.selectOptions(select, code);
+    await pause();
+    // 자료가 없는 나라는 "자료 없음" 안내가 대신 나옴 — 높이 비교 대상 아님
+    if (!document.querySelector('[data-testid="budget-total"]')) continue;
+    checked++;
+    await expect(id("budget-note").textContent, `${code} 기준 연도`).toMatch(/물가 \d{4}년 기준/);
+    await expect(Math.abs(rect(id("budget")).height - height), `${code} 카드 높이`).toBeLessThanOrEqual(1);
+  }
+  await expect(checked).toBeGreaterThan(5);
+};
+export const EveryCountry: Story = { name: "나라를 모두 바꿔도 카드 높이 그대로 · 물가 기준 연도", globals: at(1280), play: everyCountry };
+export const EveryCountryPhone: Story = { name: "휴대폰 390 · 나라를 모두 바꿔도 카드 높이 그대로", globals: at(390), play: everyCountry };

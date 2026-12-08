@@ -1,5 +1,5 @@
 번호	분류	e2e 파일	테스트 이름	확인 내용	옮길 곳	새 테스트 이름	상태	격리
-1	0508 남김	a11y-first.spec.ts	홈 통화 줄 링크 이름 (작업 0432) › 펼친(final) 뒤에도 같은 이름 — 낭독기가 보는 끝 상태 값으로 고정 @wide	펼친 뒤에도 줄 링크 이름이 같음	컴포넌트		대기	
+1	0508 남김	a11y-first.spec.ts	홈 통화 줄 링크 이름 (작업 0432) › 펼친(final) 뒤에도 같은 이름 — 낭독기가 보는 끝 상태 값으로 고정 @wide	펼친 뒤에도 줄 링크 이름이 같음	컴포넌트	운영/home/도착지 알약 · 링크 접근 이름	지움	
 2	단위	airfare-bars.spec.ts	휴대폰 — 가로 막대 12줄 › 막대 채움 폭 = 20 + 위치 × 80 % — 최저 20 · 최고 100 · 값 순서와 같음	휴대폰 가로 막대 폭 = 20+위치×80 · 값 순서	단위에 이미 있음	year-bars-view.test.ts › 가장 싼 달 20 · 가장 비싼 달 100 · 가운데는 선형 / 값 순서와 폭 순서가 같음	지움	
 3	단위	airfare-bars.spec.ts	요금 판 — N월 출발 실제 항공료 › 제목 · 줄 1~6 · 순위 1부터 · 도시 · 영문 공항 코드 없음 @wide	요금 판 제목 · 순위 6줄 · 영문 코드 없음	컴포넌트	home/sections › 요금 판 글 · 순위 1부터 · 움직임 줄이기는 처음부터 최종 모양	지움	
 4	단위	airfare-bars.spec.ts	요금 판 — N월 출발 실제 항공료 › 막대 폭 = 가격 / 6곳 중 최고가 — 마지막 줄 100% · 오름차순	막대 폭 = 가격 ÷ 최고가 · 오름차순	단위에 이미 있음	fare-rank-view.test.ts › 막대 폭 = 가격 / 6곳 중 최고가 · 최고가 100	지움	
@@ -200,7 +200,7 @@
 199	0b 추가	calc-total-note.spec.ts	직구 합계 안내 (작업 0296 · 390) › ① 합계를 못 구할 때(한도 넘음 · 관세율 없음)만 안내 줄 — 합계 있음 · 한도 안 · 빈 값에는 없음 · 큰 숫자는 물건 값 @wide	합계를 못 구할 때만 안내 줄	컴포넌트	calc-values.stories.tsx › BigNumber	지움	
 200	0b 추가	country-more-button.spec.ts	나라 페이지 아래 테두리 버튼 (작업 0355 · 시안 10-A) › 가로 넘침 없음	나라 물가 화면 가로 넘침 없음	컴포넌트	page-checks.stories.tsx › Japan	지움	
 201	0b 추가	country-prices.spec.ts	나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 6-new) › 가로 넘침 없음	나라 물가 화면 가로 넘침 없음	컴포넌트	page-checks.stories.tsx › JapanPhone	지움	
-202	0b 추가	country-summary.spec.ts	높이 · 위치 고정 › 베트남 — 입력 전후 요약 칸 · 아래 구역 위치 같음 · 하이드레이션 전후도 같음	나라 입력 전후 요약 칸 · 아래 구역 위치 같음	컴포넌트		대기	
+202	0b 추가	country-summary.spec.ts	높이 · 위치 고정 › 베트남 — 입력 전후 요약 칸 · 아래 구역 위치 같음 · 하이드레이션 전후도 같음	나라 입력 전후 요약 칸 · 아래 구역 위치 같음	컴포넌트	운영/prices/나라 페이지 · 베트남 붙기 전후	지움	
 203	0b 추가	currency-chips-mobile.spec.ts	휴대폰 칩 줄 — 가로 스크롤 없음 · 더보기 +N › 폭 270 · 저장 2개 → 칩 줄 안에 듦 · 보이는 칩 + 숨은 수 = 2 · 숨은 칩이 없으면 더보기 없음	좁은 폭 칩 + 숨은 수 · 더보기 규칙	컴포넌트	storybook/web/stories/currencies/chips-motion.stories.tsx › 270 · 저장 2개	지움	
 204	0b 추가	currency-chips-mobile.spec.ts	휴대폰 칩 줄 — 가로 스크롤 없음 · 더보기 +N › 칩 줄 높이 — JS 끈 첫 그림 · 하이드레이션 뒤 · 폭 바뀐 뒤가 같음 (높이 바뀜 없음)	JS 끈 첫 그림의 칩 줄 높이	남김		남김 (JS 끈 화면)	
 205	0b 추가	currency-fixes.spec.ts	한 줄 답 상자 높이 고정 (작업 0366 · 1) › 모든 통화(문장이 가장 긴 통화 포함) — 상자 높이 · 문장 줄 수(넓은 화면 · 휴대폰 모두 1줄 · 작업 0496) · 상자에서 1년 최저 · 최고 카드까지 거리가 같음	통화 상세 한 줄 답 상자 높이 · 위치 고정	컴포넌트	currencies/side-fly.stories.tsx › AnswerBox · AnswerBoxPhone	지움	
@@ -217,7 +217,7 @@
 216	0b 추가	error-screens.spec.ts	1번 없는 주소 — 404 (작업 0407) › /flights/old/path — 404 상태 · 안내판 4 0 4(aria-hidden) · 제목 · 설명 @wide	없는 주소 안내판 404 · 제목 · 설명	컴포넌트	errors/not-found.stories.tsx › Content · worker/index.test.ts › 없는 주소는 404 상태	지움	
 217	0b 추가	error-screens.spec.ts	1번 없는 주소 — 404 (작업 0407) › /no-such-page — 404 상태 · 안내판 4 0 4(aria-hidden) · 제목 · 설명 @wide	없는 주소 안내판 404 · 제목 · 설명	컴포넌트	errors/not-found.stories.tsx › Content · worker/index.test.ts › 없는 주소는 404 상태	지움	
 218	0b 추가	error-screens.spec.ts	1번 없는 주소 — 404 (작업 0407) › /prices/ZZZ — 404 상태 · 안내판 4 0 4(aria-hidden) · 제목 · 설명 @wide	없는 주소 안내판 404 · 제목 · 설명	컴포넌트	errors/not-found.stories.tsx › Content · worker/index.test.ts › 없는 주소는 404 상태	지움	
-219	0b 추가	features.spec.ts	여행 예산 — 나라를 모두 바꿔 봐도 카드 높이가 그대로 · 모든 나라에 물가 기준 연도	나라를 바꿔도 예산 카드 높이 같음 · 기준 연도	컴포넌트		대기	
+219	0b 추가	features.spec.ts	여행 예산 — 나라를 모두 바꿔 봐도 카드 높이가 그대로 · 모든 나라에 물가 기준 연도	나라를 바꿔도 예산 카드 높이 같음 · 기준 연도	컴포넌트	운영/prices/첫 면 · 예산 · 나라를 모두 바꿔도 카드 높이	지움	
 220	0b 추가	flags.spec.ts	나라 국기 (작업 0199) › 통화 상세 — 제목 옆 svg 국기 · 유로는 EU @wide	유로 국기 svg · 이모지 국기 없음	단위	currencies/detail-marks › 제목 옆 svg 국기 · 유로 EU	지움	
 221	0b 추가	flights-chips.spec.ts	칩 줄 › 넓은 글꼴 270 · 390 · 820 · 1440 — 한 줄 · 잘림 없음	도시 칩 줄 한 줄 · 잘림 없음	컴포넌트	storybook/web/stories/flights/flights.stories.tsx › 넓은 글꼴 270·390·820·1440	지움	
 222	0b 추가	focus-reveal.spec.ts	/ — Tab 으로 간 곳은 모두 보임(투명도 1)	Tab 으로 간 곳이 보임(투명도 1 · 높이 그대로)	컴포넌트	page-checks.stories.tsx › RevealHome	지움	
@@ -278,5 +278,5 @@
 277	0b 추가	tokens.spec.ts	토큰이 :root 에서 읽힘 — 3D 장면이 쓰는 하늘 · 흰 거품 · 해 노랑 @design	토큰 값	단위	checks/token-values.test.ts › 3D 장면이 쓰던 색 · 하늘 · 창문 색 토큰	지움	
 278	0b 추가	verdict-lines.spec.ts	통화 판정 줄 (작업 0298) › /currencies/EUR — 자주 묻는 질문 1 의 답은 판정 줄과 같은 결론(신호 없으면 결론 없음) + 오늘 값이고 지운 설명 문장이 아님 (작업 0351) @wide	통화 상세 질문 1 답 = 판정 결론 · 오늘 값	단위	detail/currency-faq.test.ts › 결론 셋 · 신호 없음 · 첫 답은 지운 설명 문장이 아님	지움	
 279	0b 추가	verdict-lines.spec.ts	통화 판정 줄 (작업 0298) › /currencies/JPY — 자주 묻는 질문 1 의 답은 판정 줄과 같은 결론(신호 없으면 결론 없음) + 오늘 값이고 지운 설명 문장이 아님 (작업 0351) @wide	통화 상세 질문 1 답 = 판정 결론 · 오늘 값	단위	detail/currency-faq.test.ts › 결론 셋 · 신호 없음 · 첫 답은 지운 설명 문장이 아님	지움	
-280	0b 추가	verdict-lines.spec.ts	통화 판정 줄 (작업 0298) › 1280px — 판정 줄 아래 ~ '1년 최저' 카드 덩어리 거리: 달러 고정 통화가 아니면 서로 같고(빈 칸 없음) 고정 통화(SAR · AED · BHD)만 셋째 줄만큼 더 김 · 가로 넘침 0	판정 줄 ~ 1년 최저 카드 거리	컴포넌트		대기	
-281	0b 추가	verdict-lines.spec.ts	통화 판정 줄 (작업 0298) › 390px — 판정 줄 아래 ~ '1년 최저' 카드 덩어리 거리: 달러 고정 통화가 아니면 서로 같고(빈 칸 없음) 고정 통화(SAR · AED · BHD)만 셋째 줄만큼 더 김 · 가로 넘침 0	판정 줄 ~ 1년 최저 카드 거리	컴포넌트		대기	
+280	0b 추가	verdict-lines.spec.ts	통화 판정 줄 (작업 0298) › 1280px — 판정 줄 아래 ~ '1년 최저' 카드 덩어리 거리: 달러 고정 통화가 아니면 서로 같고(빈 칸 없음) 고정 통화(SAR · AED · BHD)만 셋째 줄만큼 더 김 · 가로 넘침 0	판정 줄 ~ 1년 최저 카드 거리	컴포넌트	운영/currencies/상세 · 판정 줄 거리 1280	지움	
+281	0b 추가	verdict-lines.spec.ts	통화 판정 줄 (작업 0298) › 390px — 판정 줄 아래 ~ '1년 최저' 카드 덩어리 거리: 달러 고정 통화가 아니면 서로 같고(빈 칸 없음) 고정 통화(SAR · AED · BHD)만 셋째 줄만큼 더 김 · 가로 넘침 0	판정 줄 ~ 1년 최저 카드 거리	컴포넌트	운영/currencies/상세 · 판정 줄 거리 390	지움	

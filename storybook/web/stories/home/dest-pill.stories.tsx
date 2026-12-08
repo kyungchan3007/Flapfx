@@ -415,3 +415,20 @@ export const Reduced: Story = {
       for (const i of rows.keys()) await expect(offPlace(i)).toBeLessThanOrEqual(1);
     }),
 };
+
+// e2e a11y-first 에서 옮김 (작업 0510)
+export const Names: Story = {
+  name: "링크 접근 이름 — 알약일 때와 펼친 뒤가 같고 비어 있지 않음",
+  play: async () =>
+    withClock(async (clock) => {
+      await fold(clock);
+      await expect(snap(0).state).toBe("pill");
+      const names = () => [...card().querySelectorAll("a")].map((a) => a.getAttribute("aria-label"));
+      const folded = names();
+      await expect(folded.length).toBeGreaterThanOrEqual(rows.length);
+      await scroll(clock, 0.1, 2800);
+      await expect(snap(0).state).toBe("final");
+      await expect(names()).toEqual(folded);
+      for (const name of folded) await expect((name ?? "").trim()).not.toBe("");
+    }),
+};

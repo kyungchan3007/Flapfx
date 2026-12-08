@@ -1,5 +1,7 @@
 // 나라 페이지 요약 칸 · 예산 카드 — e2e country-summary 에서 옮김 (작업 0508)
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { hydrateRoot } from "react-dom/client";
+import { renderToString } from "react-dom/server";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { colorIn } from "../_play/color";
 import { byId, overflowX, rect, round } from "../_play/page";
@@ -126,3 +128,30 @@ export const MoreCountries: Story = {
   },
 };
 export const TypingPhone: Story = { ...Typing, name: "휴대폰 · 일본 · 입력 · 나라 바꿈에도 자리 그대로", ...pixel };
+
+// e2e country-summary 에서 옮김 (작업 0510) — 서버 첫 그림 · 붙은 뒤 · 입력 뒤의 자리가 같음
+export const HydrateVietnam: Story = {
+  name: "베트남 · 붙기 전 → 붙고 입력한 뒤 요약 칸 · 아래 구역 자리 같음",
+  beforeEach: onPrices("/prices/VNM"),
+  render: () => <div data-testid="ssr-host" />,
+  play: async () => {
+    const host = id("ssr-host");
+    host.innerHTML = renderToString(<Country code="VNM" />);
+    await document.fonts.ready;
+    await frame();
+    const early = read();
+    const errors: string[] = [];
+    const root = hydrateRoot(host, <Country code="VNM" />, { onRecoverableError: (e) => void errors.push(String(e).slice(0, 200)) });
+    try {
+      await waitFor(() => expect(Object.keys(id("budget")).some((k) => k.startsWith("__reactFiber$"))).toBe(true));
+      await fill(daily(), "300000");
+      await fill(within(doc()).getByLabelText("일수"), "9");
+      await expect(daily()).toHaveValue("300,000");
+      await frame();
+      await same(read(), early);
+      await expect(errors).toEqual([]);
+    } finally {
+      root.unmount();
+    }
+  },
+};
