@@ -10,6 +10,7 @@ import { levels } from "../_fixtures/prices";
 import { fullMotion, reducedMedia } from "../_play/motion";
 import { byId, rect } from "../_play/page";
 import { custom } from "../_play/viewport";
+import { type Clock, withClock } from "../../../ui/stories/_play/clock";
 import { HomePage, onDefaultHero } from "./page";
 
 const data = introDataOf({
@@ -70,11 +71,45 @@ const unhurry = () => {
   if (slow) window.setTimeout = slow;
   slow = null;
 };
-const fly = async () => {
-  for (let i = 0; i < 80 && intro() && !id("intro-step").textContent!.startsWith("5 / 5"); i++) {
-    await userEvent.keyboard("{ArrowDown}");
-    await pause(60);
+/** CSS · 브라우저 애니메이션은 가짜 시계를 따르지 않아, 나타난 뒤 흐른 가짜 시간으로 맞춤 */
+const seek = (el: Element, ms: number) =>
+  el.getAnimations().forEach((a) => {
+    a.pause();
+    a.currentTime = ms;
+  });
+
+/** 4단계에서 아래 키 → 이륙 → 끝 장면을 가짜 시계로 · 실제 시간은 기다리지 않고, 그리기가 필요한 순간만 한 화면씩 */
+const flyByClock = async (clock: Clock) => {
+  const seen: { tint?: number; logoAt?: number; gone?: number; logo?: DOMRect } = {};
+  const born: { tint?: number; logo?: number } = {};
+  await clock.paint(); // 이미 예약된 실제 프레임을 흘려 이륙 계산이 가짜 시계로 넘어오게
+  for (let i = 0; i < 400 && seen.gone === undefined; i++) {
+    if (intro() && !id("intro-step").textContent!.startsWith("5 / 5")) window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
+    await clock.tick(50);
+    const now = clock.elapsed();
+    if (!intro()) {
+      seen.gone = now;
+      break;
+    }
+    const tint = find('[data-testid="intro-end-tint"]');
+    if (tint && seen.tint === undefined) {
+      born.tint ??= now;
+      await clock.paint();
+      seek(tint, now - born.tint);
+      if (Number(getComputedStyle(tint).opacity) > 0.02) seen.tint = now;
+    }
+    const logo = find('[data-testid="intro-end-logo"]');
+    if (!logo) continue;
+    if (born.logo === undefined) {
+      born.logo = seen.logoAt = now;
+      await clock.paint();
+    } else if (!seen.logo && now - born.logo >= 1100) {
+      seek(logo, now - born.logo);
+      await clock.paint();
+      seen.logo = rect(logo) as DOMRect;
+    }
   }
+  return seen;
 };
 
 export const End: Story = {
@@ -90,19 +125,14 @@ export const End: Story = {
     try {
       await toFlight();
       unhurry();
-      const seen: { tint?: number; gone?: number; logo?: DOMRect } = {};
-      const tick = () => {
-        const tint = find('[data-testid="intro-end-tint"]');
-        if (tint && seen.tint === undefined && Number(getComputedStyle(tint).opacity) > 0.02) seen.tint = performance.now();
-        const logo = find('[data-testid="intro-end-logo"]');
-        if (logo) seen.logo = rect(logo) as DOMRect;
-        if (!intro()) seen.gone = performance.now();
-        else requestAnimationFrame(tick);
-      };
-      tick();
-      await fly();
-      await waitFor(() => expect(seen.gone).toBeDefined(), { timeout: 15000 });
+      let seen: Awaited<ReturnType<typeof flyByClock>> = {};
+      await withClock(async (clock) => {
+        seen = await flyByClock(clock);
+      });
+      // 순서 — 파랑 면 → 로고 → 인트로 층 사라짐 (약 2.5초)
       await expect(seen.tint).toBeDefined();
+      await expect(seen.logoAt).toBeGreaterThan(seen.tint!);
+      await expect(seen.gone).toBeGreaterThan(seen.logoAt!);
       const seconds = (seen.gone! - seen.tint!) / 1000;
       await expect(seconds).toBeGreaterThan(2.0);
       await expect(seconds).toBeLessThan(3.4);
