@@ -8,5 +8,6 @@ export const SNAPSHOT_KEYS = {
   ga4EngagementBaseline: "ga4-page-engagement-baseline",
   ga4Clicks: "ga4-click-events",
   ga4Human: "ga4-human",
+  ga4Errors: "ga4-exceptions",
   lastSync: "tasks-last-sync", // 기록 · 이슈 · PR 목록을 마지막으로 받은 시각 한 줄 (작업 0500 · 행마다 시각을 안 바꾸므로)
 } as const;
