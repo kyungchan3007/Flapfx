@@ -42,6 +42,7 @@
 - .agents/specs/0508-e2e-step2/**
 
 ## 계획 밖 변경 이유
+- .agents/scripts/storybook-select.mjs · .agents/scripts/storybook-select.test.mjs (보호 파일 · 사용자 승인 12-07 16:5xZ) — review 꼭 고침: web 층이 apps/web/src/shared/ 만이라 features · app 만 바뀐 PR 에서 옮긴 스토리가 돌지 않음 · web 층에 apps/web/src/features/ · apps/web/src/app/ 추가 · 테스트의 features → [] 단언을 web 으로
 - storybook/tsconfig.json — 통화 구역 스토리가 features 부품을 가져오며 csstype 이 storybook · 루트 node_modules 두 벌로 갈려 타입 검사 실패(TS2322 · 제품 오류 아님) · 타입을 한 벌로 맞춤
 
 ## 위험
