@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { hydrateRoot } from "react-dom/client";
 import { renderToString } from "react-dom/server";
 import { expect, userEvent, waitFor } from "storybook/test";
+import { useEffect, useState } from "react";
 import { withClock } from "../../../ui/stories/_play/clock";
 import { fullMotion, reducedMedia } from "../_play/motion";
 import { byId, rect } from "../_play/page";
@@ -24,7 +25,17 @@ const id = (name: string) => byId(document.body, name);
 type Slide = "card" | "board" | "sea";
 const tab = (key: Slide) => document.querySelector<HTMLElement>(`[data-testid="hero-tab"][data-slide="${key}"]`)!;
 const activeSlide = () => document.querySelector<HTMLElement>('[data-testid="hero-slide"][data-active="true"]')?.dataset.slide;
-const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** 마운트 때 거는 자동 넘김 타이머까지 가짜 시계로 잡으려고 play 에서 띄움 */
+const MOUNT = "story:home-mount";
+function HomeOnCue() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const show = () => setOn(true);
+    window.addEventListener(MOUNT, show);
+    return () => window.removeEventListener(MOUNT, show);
+  }, []);
+  return on ? <HomePage /> : null;
+}
 const ready = async () => {
   await waitFor(() => expect(id("hero-carousel")).toBeVisible());
   await document.fonts.ready;
@@ -99,9 +110,12 @@ async function hydrate(host: HTMLElement) {
   const errors: string[] = [];
   const real = console.error;
   console.error = (...args: unknown[]) => void errors.push(String(args[0]).slice(0, 200));
-  const root = hydrateRoot(host, <HomePage />, { onRecoverableError: (e) => void errors.push(String(e).slice(0, 200)) });
+  let root!: ReturnType<typeof hydrateRoot>;
   try {
-    await pause(800);
+    await withClock(async (clock) => {
+      root = hydrateRoot(host, <HomePage />, { onRecoverableError: (e) => void errors.push(String(e).slice(0, 200)) });
+      await clock.advance(800, undefined, 100);
+    });
     await document.fonts.ready;
   } finally {
     console.error = real;
@@ -162,12 +176,23 @@ export const NoRateCard: Story = {
 export const ReducedChip: Story = {
   name: "움직임 줄이기 — 칩을 누르면 바로 그 엽서 · 저절로 넘어가지 않음",
   beforeEach: () => reducedMedia(true),
+  render: () => <HomeOnCue />,
   play: async () => {
-    await show("card");
-    chip("세부").click();
-    await waitFor(() => expect(front().dataset.city).toBe("세부"), { timeout: 150, interval: 10 });
-    await pause(4500);
-    await expect(front().dataset.city).toBe("세부");
+    await withClock(async (clock) => {
+      window.dispatchEvent(new Event(MOUNT));
+      await clock.tick(0);
+      tab("card").click();
+      await clock.tick(16);
+      // 누르기 전에도 저절로 넘어가지 않음
+      const first = front().dataset.city;
+      await clock.advance(4500, undefined, 100);
+      await expect(front().dataset.city).toBe(first);
+      chip("세부").click();
+      await clock.tick(16);
+      await expect(front().dataset.city).toBe("세부");
+      await clock.advance(4500, undefined, 100);
+      await expect(front().dataset.city).toBe("세부");
+    });
   },
 };
 

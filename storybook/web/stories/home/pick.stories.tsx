@@ -5,6 +5,7 @@ import { fullMotion } from "../_play/motion";
 import { byId } from "../_play/page";
 import { at } from "../_play/viewport";
 import { HomePage, onDefaultHero } from "./page";
+import { withClock } from "../../../ui/stories/_play/clock";
 
 const meta = {
   title: "운영/home/고르기",
@@ -22,7 +23,12 @@ const passes = () => [...document.querySelectorAll<HTMLElement>('[data-testid="h
 const cityAt = (slot: string) => passes().find((e) => e.dataset.s === slot)?.dataset.city;
 const front = () => cityAt("0");
 const chip = (city: string) => [...document.querySelectorAll<HTMLElement>('[data-testid="hero-chip"]')].find((e) => e.textContent!.includes(city))!;
-const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** 누른 뒤의 넘김 타이머를 가짜 시계로 — 실제 시간은 기다리지 않음 */
+const clickAndRun = (ms: number, ...cities: string[]) =>
+  withClock(async (clock) => {
+    for (const city of cities) chip(city).click();
+    await clock.advance(ms, undefined, 100);
+  });
 const settle = async () => {
   await waitFor(() => expect(front()).toBeTruthy(), { timeout: 5000 });
   await waitFor(() => expect(passes().filter((e) => e.dataset.s === "out")).toHaveLength(0), { timeout: 5000 });
@@ -63,9 +69,7 @@ export const OnceEach: Story = {
       const before = front()!;
       if (before === city) continue;
       const seen = record();
-      await userEvent.click(chip(city));
-      await waitFor(() => expect(front()).toBe(city), { timeout: 4000 });
-      await pause(1000);
+      await clickAndRun(2000, city);
       seen.stop();
       await expect(seen.outs).toEqual([before]);
       await expect(front()).toBe(city);
@@ -80,10 +84,7 @@ export const LastWins: Story = {
   beforeEach: fullMotion,
   play: async () => {
     await ready();
-    await userEvent.click(chip("방콕"));
-    await userEvent.click(chip("다낭"));
-    await waitFor(() => expect(front()).toBe("다낭"), { timeout: 5000 });
-    await pause(1500);
+    await clickAndRun(3000, "방콕", "다낭");
     await expect(front()).toBe("다낭");
     const cities = passes().map((e) => e.dataset.city);
     await expect(new Set(cities).size).toBe(cities.length);
