@@ -17,7 +17,8 @@ import { useCurrencyMore } from "./use-currency-more";
 
 // 테두리 버튼 공통 모양 규칙(OUTLINE_BOX · 0355)에 위 "실제로 바꿀 때" 카드와 같은 모서리 둥글기
 const BUTTON = `${OUTLINE_BOX} flex min-h-[4.25rem] w-full items-center justify-between gap-3 rounded-[1.5rem] px-5 py-3.5 text-left`;
-const ROW_GRID = "grid grid-cols-[1.75rem_minmax(0,1fr)_auto_4.25rem] items-center gap-x-3";
+// 360 미만(접은 폴드)은 이름이 윗줄 · 환율과 내린 폭이 아랫줄 — 이름이 줄임표로 잘리지 않게 (작업 0511)
+const ROW_GRID = "grid grid-cols-[1.75rem_minmax(0,1fr)_auto_4.25rem] items-center gap-x-3 max-[359px]:grid-cols-[1.75rem_minmax(0,1fr)_auto] max-[359px]:[&>:nth-child(2)]:col-span-2 max-[359px]:[&>:nth-child(3)]:col-start-2 max-[359px]:[&>:nth-child(3)]:text-left";
 
 export function CurrencyMore() {
   const { hydrated, open, mounted, flags, sub, date, query, setQuery, shown, btnRef, panelRef, backdropRef, onOpen, onClose, onKeyDown, onRow } = useCurrencyMore();

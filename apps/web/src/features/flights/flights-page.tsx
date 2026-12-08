@@ -76,7 +76,7 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
         {/* 창밖 12달 바로 아래 새 구역 — 인천 출발 1주 왕복의 출발일별 최저가 (작업 0234) · 기존 구역은 그대로 */}
         <AirfareCalendarSection calendar={airfare} />
         {/* 표 뒤 구간 — 옅은 면(surface-2) · 절취선 끝 동그라미(홈)는 없고 점선만 (작업 0218 사용자 결정: 동그라미 없음) */}
-        <div data-testid="flights-back" className="bg-surface-2 px-4 pt-[4.5rem] pb-10 sm:px-8 sm:pt-24">
+        <div data-testid="flights-back" className="bg-surface-2 px-4 pt-12 pb-10 sm:px-8 sm:pt-24">
           <div className="mx-auto max-w-page">
             {failed && <DataEmpty kind="missing" title={FLIGHTS_FAILED.title} reason={FLIGHTS_FAILED.reason} links={FLIGHTS_FAILED.links} />}
             {ready && (

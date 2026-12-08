@@ -10,7 +10,7 @@ import { useChipRow } from "./use-chip-row";
 import { useCurrencyPick } from "../browse/use-currency-pick";
 import { commitPick } from "./use-recent-currencies";
 import { moreLabel, moreName } from "./recent-chips";
-import { useChipSheet } from "./more-sheet/use-chip-sheet";
+import { useChipSheet } from "@/shared/sheet/use-chip-sheet";
 import { ChipMoreSheet } from "./more-sheet/chip-more-sheet";
 import { ChipMoreBox } from "./more-box/chip-more-box";
 

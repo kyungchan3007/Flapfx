@@ -3,21 +3,12 @@
 // 칩 줄 폭 재기 (작업 0494) — 칩 · 더보기 폭과 줄 폭을 재서 한 줄에 들어가는 칩 수를 정함(chip-fit.ts) · 휴대폰은 물론 640 이상도 min(5, 들어가는 수)
 //   서버 첫 그림 · 아직 못 쟀을 때는 지금처럼(5개 + 더보기) 그리고 넘치는 칩은 CSS 가 잘라 숨김 → 잰 뒤에는 칩 수만 바뀌고 줄 높이는 같음
 //   잰 칩 폭은 기억해 둠(줄에서 빠진 칩의 폭도 줄이 넓어질 때 필요) · 못 잰 칩은 잰 칩의 평균
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import { chipFit } from "./chip-fit";
 import { CHIP_MAX } from "./recent-chips";
 
 const GAP = 8; // gap-2
 const MORE_GUESS = 104;
-const QUERY = "(max-width: 639.98px)";
-
-const subscribe = (cb: () => void) => {
-  const m = window.matchMedia(QUERY);
-  m.addEventListener("change", cb);
-  return () => m.removeEventListener("change", cb);
-};
-/** 휴대폰 폭(640 미만) — 서버 첫 그림 · 하이드레이션 중에는 false */
-export const usePhone = () => useSyncExternalStore(subscribe, () => window.matchMedia(QUERY).matches, () => false);
 
 /** list = 칩 줄에 놓일 전체 순서(휴대폰은 지금 통화가 첫 칸) · 돌려주는 shown = 줄에 그릴 칩 수(못 쟀으면 null) */
 export function useChipFit(list: string[]) {
