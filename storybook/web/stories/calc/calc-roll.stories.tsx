@@ -1,6 +1,7 @@
 // 직구 숫자 굴러가기 — e2e calc-roll 에서 옮김 (작업 0510) · 띠 움직임은 멈춰 놓고 원하는 시각으로 옮겨 봄(실제 시간을 기다리지 않음)
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fireEvent, waitFor } from "storybook/test";
+import { frames } from "../../../ui/stories/_play/clock";
 import { reducedMedia } from "../_play/motion";
 import { byId, overflowX, rect } from "../_play/page";
 import { at, pixel } from "../_play/viewport";
@@ -53,9 +54,15 @@ const visible = (el: Element) =>
 /** 남은 움직임을 끝으로 보내고, 자리마다 최종 값과 정확히 같은지 */
 async function settle(c: HTMLElement) {
   const card = byId(c, "calc-result");
-  await waitFor(async () => {
+  const rolling = () => card.querySelectorAll('[data-testid="rolling-number"][data-state="rolling"]').length;
+  // waitFor 는 DOM 이 바뀔 때마다 다시 확인해, 큰 금액(띠 65개)에서 CI 시간 초과 — 프레임마다 한 번만 확인 (작업 0514)
+  for (let i = 0; i < 120; i++) {
     anims(card).forEach((a) => a.finish());
-    await expect(card.querySelectorAll('[data-testid="rolling-number"][data-state="rolling"]')).toHaveLength(0);
+    await frames();
+    if (!rolling() && !anims(card).length) break;
+  }
+  await waitFor(async () => {
+    await expect(rolling()).toBe(0);
     for (const [name, el] of roots(c)) {
       const n = Number(el.dataset.value);
       const [pre, unit] = name === "usd" ? ["$", ""] : ["", "원"];
