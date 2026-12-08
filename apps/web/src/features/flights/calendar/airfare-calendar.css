@@ -22,6 +22,10 @@
 .af-chips button,.af-chip-m{all:unset;cursor:pointer;display:inline-flex;align-items:center;gap:8px;padding:7px 15px 7px 10px;border-radius:999px;border:2px solid var(--line);background:var(--hav-foam);font-weight:700;font-size:15px;transition:background .25s,color .25s,border-color .25s}
 .af-chips button,.af-chip-m{flex:none;white-space:nowrap}
 .af-panel button{min-height:44px;box-sizing:border-box}
+/* 휴대폰 도시 시트 (작업 0511) — 화면 맨 위(portal)에 그려져 .af 밖이라 칩이 쓰는 색 이름을 다시 정함 */
+.af-sheet{--blue:var(--hav-cheap);--ink:var(--hav-fg);--sub:var(--hav-fg-2);--line:var(--hav-line);flex-direction:column;flex-wrap:nowrap;gap:16px;word-break:keep-all}
+.af-sheet .af-group p{width:100%;margin:0;font-size:13px;font-weight:700;color:var(--sub)}
+.af-sheet .af-group button{min-height:44px;box-sizing:border-box}
 .af-chips button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--hav-foam)}
 .af-chips .fl{display:block;width:24px;height:16px;border-radius:4px;overflow:hidden;box-shadow:var(--shadow-af-ring)}
 .af-chips .fl svg{display:block;width:100%;height:100%;border-radius:0}
