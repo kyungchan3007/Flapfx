@@ -46,7 +46,22 @@ export function useCityChips(airports: string[], selected: string, choose: (airp
     return () => document.removeEventListener("pointerdown", outside);
   }, [open]);
 
-  // 시트를 연 채 넓어지면 닫음 — 스크롤 잠금이 남지 않게
+  // 휴대폰 ↔ 넓은 화면이 바뀌면 판 · 시트를 모두 닫음 — 되돌아와도 판이 저절로 다시 열리지 않고 스크롤 잠금이 남지 않게
+  const [wasPhone, setWasPhone] = useState(phone);
+  /** 폭이 바뀌어 판을 닫은 횟수 — 늘면 초점을 더보기 단추로 */
+  const [droppedByWidth, setDroppedByWidth] = useState(0);
+  if (wasPhone !== phone) {
+    // 그리는 중 바뀐 것을 알아챔(공식 방식)
+    setWasPhone(phone);
+    if (open) {
+      setOpen(false);
+      setDroppedByWidth((n) => n + 1);
+    }
+  }
+  useEffect(() => {
+    if (droppedByWidth > 0) moreRef.current?.focus({ preventScroll: true });
+  }, [droppedByWidth, moreRef]);
+  // 시트를 연 채 넓어지면 닫음 — 닫힌 뒤 초점은 use-chip-sheet 가 옮김
   useEffect(() => {
     if (!phone && sheetMounted) closeSheet();
   }, [phone, sheetMounted, closeSheet]);
