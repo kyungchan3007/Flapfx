@@ -144,23 +144,24 @@ async function pickClean(target: string, pick: () => Promise<void>) {
   return true;
 }
 
-// 네 칩의 맨 앞 → 고른 곳 12가지 짝을 모두 지남 (한 스토리가 제한 시간을 넘지 않게 둘로 나눔)
-const route = (cities: string[]) => async () => {
+// 네 칩의 모든 순서(24가지) — 한 스토리가 제한 시간(15초)을 넘지 않게 첫 칩별 · 앞뒤 셋으로 나눔(여덟)
+const CHIPS = ["도쿄", "방콕", "다낭", "파리"];
+const perms = (list: string[]): string[][] => (list.length < 2 ? [list] : list.flatMap((c) => perms(list.filter((x) => x !== c)).map((rest) => [c, ...rest])));
+const orders = (first: string, half: 0 | 1): NonNullable<Story["play"]> => async () => {
   await ready();
-  await userEvent.click(chip(cities[0]));
-  await waitFor(() => expect(front()).toBe(cities[0]), { timeout: 5000 });
-  for (const city of cities.slice(1)) await expect(await pickClean(city, () => userEvent.click(chip(city)))).toBe(true);
+  const list = perms(CHIPS).filter((o) => o[0] === first).slice(half * 3, half * 3 + 3);
+  await expect(list).toHaveLength(3);
+  for (const order of list) for (const city of order) await pickClean(city, () => userEvent.click(chip(city)));
+  await expect(front()).toBe(list.at(-1)!.at(-1));
 };
-export const CoverFirst: Story = {
-  name: "칩 순서 앞 여섯 짝 · 1번 장이 드러나지 않음",
-  beforeEach: fullMotion,
-  play: route(["도쿄", "방콕", "도쿄", "다낭", "도쿄", "파리", "방콕"]),
-};
-export const CoverSecond: Story = {
-  name: "칩 순서 뒤 여섯 짝 · 1번 장이 드러나지 않음",
-  beforeEach: fullMotion,
-  play: route(["방콕", "다낭", "방콕", "파리", "다낭", "파리", "도쿄"]),
-};
+export const OrdersTokyo1: Story = { name: "도쿄부터 앞 세 순서 · 1번 장이 드러나지 않음", beforeEach: fullMotion, play: orders("도쿄", 0) };
+export const OrdersTokyo2: Story = { name: "도쿄부터 뒤 세 순서 · 1번 장이 드러나지 않음", beforeEach: fullMotion, play: orders("도쿄", 1) };
+export const OrdersBangkok1: Story = { name: "방콕부터 앞 세 순서 · 1번 장이 드러나지 않음", beforeEach: fullMotion, play: orders("방콕", 0) };
+export const OrdersBangkok2: Story = { name: "방콕부터 뒤 세 순서 · 1번 장이 드러나지 않음", beforeEach: fullMotion, play: orders("방콕", 1) };
+export const OrdersDanang1: Story = { name: "다낭부터 앞 세 순서 · 1번 장이 드러나지 않음", beforeEach: fullMotion, play: orders("다낭", 0) };
+export const OrdersDanang2: Story = { name: "다낭부터 뒤 세 순서 · 1번 장이 드러나지 않음", beforeEach: fullMotion, play: orders("다낭", 1) };
+export const OrdersParis1: Story = { name: "파리부터 앞 세 순서 · 1번 장이 드러나지 않음", beforeEach: fullMotion, play: orders("파리", 0) };
+export const OrdersParis2: Story = { name: "파리부터 뒤 세 순서 · 1번 장이 드러나지 않음", beforeEach: fullMotion, play: orders("파리", 1) };
 
 export const Outside: Story = {
   name: "덱 밖 도시와 칩을 섞어 골라도 같은 규칙",
