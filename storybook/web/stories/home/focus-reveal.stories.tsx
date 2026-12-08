@@ -1,6 +1,7 @@
 // 나타나기 모션이 있는 줄 · 칸이 투명한 채 초점을 받지 않음 · 모션은 그대로 — e2e focus-reveal 에서 옮김 (작업 0510)
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
+import { finishAnimations } from "../../../ui/stories/_play/clock";
 import { fullMotion } from "../_play/motion";
 import { byId, rect } from "../_play/page";
 import { at } from "../_play/viewport";
@@ -21,7 +22,6 @@ export default meta;
 type Story = StoryObj;
 
 const id = (name: string) => byId(document.body, name);
-const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const opacity = (el: Element) => {
   let o = 1;
   for (let a: Element | null = el; a; a = a.parentElement) o *= Number(getComputedStyle(a).opacity);
@@ -36,7 +36,7 @@ export const DestinationTab: Story = {
   name: "도착지 줄 — Tab 만으로 모든 줄에 닿고 · 보이며 · 카드 높이 그대로",
   play: async () => {
     await ready();
-    await pause(1200);
+    await finishAnimations();
     const list = id("dest-list");
     const links = [...list.querySelectorAll("a[href]")];
     await expect(links.length).toBeGreaterThan(0);
@@ -61,12 +61,15 @@ export const ScrollReveal: Story = {
   play: async () => {
     await ready();
     window.scrollTo(0, 0);
-    await pause(1200);
+    await finishAnimations();
     const link = id("year-link");
     await expect(link.getAnimations()).toHaveLength(0);
     link.scrollIntoView({ block: "center", behavior: "instant" });
     await waitFor(() => expect(link.getAnimations().length).toBeGreaterThan(0), { interval: 20 });
-    await waitFor(() => expect(Number(getComputedStyle(link).opacity)).toBe(1), { timeout: 3000 });
+    await finishAnimations(link.getAnimations());
+    await expect(Number(getComputedStyle(link).opacity)).toBe(1);
+    // 같이 나타나던 다른 칸도 끝 상태로 — 접근성 검사가 중간 색을 재지 않게
+    await finishAnimations();
   },
 };
 

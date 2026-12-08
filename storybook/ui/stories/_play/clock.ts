@@ -2,6 +2,16 @@
 //   storybook/test 에는 가짜 타이머가 없고 vitest 의 vi 는 스토리북 화면에서 못 써 직접 둠 · 끝나면 restore()
 import { hasReducedMotionListener, prefersReducedMotion } from "motion-dom";
 
+/** 화면 반영만 기다림 — 시간을 재지 않고 프레임만 넘김 (IntersectionObserver · 스타일 적용) */
+export const frames = async (n = 2) => {
+  for (let i = 0; i < n; i++) await new Promise((r) => requestAnimationFrame(r));
+};
+/** 끝이 있는 CSS · 브라우저 애니메이션을 기다리지 않고 끝 상태로 */
+export const finishAnimations = async (list: Animation[] = document.getAnimations()) => {
+  list.filter((a) => a.effect?.getComputedTiming().endTime !== Infinity).forEach((a) => a.finish());
+  await frames();
+};
+
 /** vitest 는 "움직임 줄이기"로 돌아, 이 스토리에서만 motion 의 값을 끔 */
 export function allowMotion() {
   const before = { listener: hasReducedMotionListener.current, reduce: prefersReducedMotion.current };

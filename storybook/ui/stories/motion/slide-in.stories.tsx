@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
 import { SlideIn } from "@hav/ui/motion/slide-in";
-import { allowMotion } from "../_play/clock";
+import { allowMotion, finishAnimations, frames } from "../_play/clock";
 
 const meta = { title: "범용/motion/SlideIn" } satisfies Meta;
 export default meta;
@@ -25,7 +25,6 @@ const below = () => (
     <div style={{ height: "100vh" }} />
   </>
 );
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const slide = () => document.querySelector<HTMLElement>('[data-testid="slide-in"]')!;
 const offset = () => slide().getBoundingClientRect().left - document.querySelector('[data-testid="home"]')!.getBoundingClientRect().left;
 
@@ -38,7 +37,7 @@ export const Still: Story = {
     for (let i = 0; i < 5; i++) {
       await expect(Math.abs(offset())).toBeLessThanOrEqual(1);
       await expect(slide().getAnimations()).toHaveLength(0);
-      await wait(60);
+      await frames();
     }
     window.scrollTo(0, 0);
   },
@@ -54,15 +53,15 @@ export const FromLeft: Story = {
   play: async () => {
     await waitFor(() => expect(slide()).toBeInTheDocument());
     slide().scrollIntoView();
-    await waitFor(() => expect(slide().getAnimations().length).toBeGreaterThan(0), { timeout: 3000 });
+    await waitFor(() => expect(slide().getAnimations().length).toBeGreaterThan(0));
     await expect(offset()).toBeLessThan(-1);
-    await wait(1200);
+    await finishAnimations(slide().getAnimations());
     await expect(Math.abs(offset())).toBeLessThanOrEqual(1);
     await expect(getComputedStyle(slide()).opacity).toBe("1");
     window.scrollTo(0, 0);
-    await wait(100);
+    await frames();
     slide().scrollIntoView();
-    await wait(100);
+    await frames(4);
     await expect(slide().getAnimations()).toHaveLength(0);
     window.scrollTo(0, 0);
   },

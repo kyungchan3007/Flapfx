@@ -1,7 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
 import { CountUp } from "@hav/ui/motion/count-up";
-import { allowMotion } from "../_play/clock";
+import { allowMotion, type Clock, frames, withClock } from "../_play/clock";
 
 const meta = { title: "범용/motion/CountUp" } satisfies Meta;
 export default meta;
@@ -26,8 +26,15 @@ const below = () => (
     <div style={{ height: "100vh" }} />
   </>
 );
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const el = () => document.querySelector<HTMLElement>('[data-testid="count-up"]')!;
+/** 가짜 시간을 흘림 — paint() 는 시간을 재지 않고 화면 감지 · 그리기만 넘김 */
+const run = async (clock: Clock, ms: number) => {
+  for (let t = 0; t < ms; t += 100) {
+    await clock.paint();
+    await clock.tick(100);
+  }
+  await clock.paint();
+};
 /** 글이 바뀔 때마다 적음 */
 function watch() {
   const seen = [el().textContent!];
@@ -45,7 +52,7 @@ export const Still: Story = {
     el().scrollIntoView();
     for (let i = 0; i < 5; i++) {
       await expect(el().textContent).toBe(FINAL);
-      await wait(60);
+      await frames();
     }
     await expect(el().querySelectorAll(".sr-only, [aria-hidden]")).toHaveLength(0);
     window.scrollTo(0, 0);
@@ -62,16 +69,21 @@ export const Counts: Story = {
   play: async () => {
     await waitFor(() => expect(el()).toBeInTheDocument());
     const { seen, stop } = watch();
-    el().scrollIntoView();
-    await wait(1800);
+    await withClock(async (clock) => {
+      el().scrollIntoView();
+      await run(clock, 1800);
+    });
     await expect(seen.length).toBeGreaterThan(3);
     await expect(seen.at(-1)).toBe(FINAL);
     await expect(el().textContent).toBe(FINAL);
-    window.scrollTo(0, 0);
-    await wait(100);
-    el().scrollIntoView();
-    const after = seen.length;
-    await wait(400);
+    let after = 0;
+    await withClock(async (clock) => {
+      window.scrollTo(0, 0);
+      await run(clock, 100);
+      el().scrollIntoView();
+      after = seen.length;
+      await run(clock, 400);
+    });
     await expect(seen).toHaveLength(after);
     stop();
     window.scrollTo(0, 0);
