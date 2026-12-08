@@ -13,7 +13,7 @@ type Story = StoryObj;
 const NOTE = "아래 금액은 물건 값입니다 · 관세율을 넣으면 합계로 바뀝니다";
 
 // 합계 안내 줄이 56px 칸 안 · 흰 점 없음 · 상태를 바꿔도 결과 머리 · 아래 칸 · 입력 카드가 그대로
-const stable = (longAmount: boolean): Story["play"] => async ({ canvasElement: c }) => {
+const stable: Story["play"] = async ({ canvasElement: c }) => {
   await enter(c, "400", "");
   const note = [...byId(c, "calc-tag-top").querySelectorAll("p")].find((p) => p.textContent === NOTE)!;
   const cell = rect(note.parentElement!);
@@ -30,8 +30,7 @@ const stable = (longAmount: boolean): Story["play"] => async ({ canvasElement: c
   await expect(dots).toHaveLength(0);
 
   const rows: number[][] = [];
-  // 아주 긴 금액은 넓은 화면만 — 391 이하의 같은 확인은 e2e calc-big-total 에 남김 (작업 0508 대응표)
-  const states = [["100", ""], ["400", "8"], ["400", ""], ["", ""], ...(longAmount ? [["999999", "8"]] : [])];
+  const states = [["100", ""], ["400", "8"], ["400", ""], ["", ""], ["999999", "8"]];
   for (const [price, duty] of states) {
     await enter(c, price, duty);
     const top = rect(byId(c, "calc-tag-top"));
@@ -41,8 +40,8 @@ const stable = (longAmount: boolean): Story["play"] => async ({ canvasElement: c
   for (const row of rows) for (const [i, v] of row.entries()) await expect(Math.abs(v - rows[0][i])).toBeLessThanOrEqual(1);
 };
 
-export const Wide: Story = { name: "넓은 화면 · 안내 줄과 고정 크기", globals: at(1280), play: stable(true) };
-export const Phone: Story = { name: "휴대폰 · 안내 줄과 고정 크기", globals: at(390), play: stable(false) };
+export const Wide: Story = { name: "넓은 화면 · 안내 줄과 고정 크기", globals: at(1280), play: stable };
+export const Phone: Story = { name: "휴대폰 · 안내 줄과 고정 크기", globals: at(390), play: stable };
 
 // 휴대폰 요약 띠: 높이 56px 고정 · 긴 금액도 잘리지 않음 · 가로 넘침 없음
 const summary: Story["play"] = async ({ canvasElement: c }) => {

@@ -10,3 +10,12 @@ export function allowMotion() {
     prefersReducedMotion.current = before.reduce;
   };
 }
+
+/** matchMedia 로 직접 읽는 부품용 — 이 스토리에서만 "움직임 줄이기"를 켜거나 끔 · 끝나면 되돌림 (작업 0510) */
+export function reducedMedia(reduce: boolean) {
+  const real = window.matchMedia;
+  window.matchMedia = (q: string) => real.call(window, q.includes("prefers-reduced-motion") ? (reduce ? "all" : "not all") : q);
+  return () => {
+    window.matchMedia = real;
+  };
+}

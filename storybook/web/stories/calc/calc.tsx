@@ -3,7 +3,8 @@ import { expect, userEvent, waitFor } from "storybook/test";
 import { CalcPage } from "@/features/import-calc/calc-page";
 import { customs, customsTrend, importPrice, latest, usdDays } from "../_fixtures/fx";
 
-export const Calc = () => <CalcPage latest={{ ok: true, data: latest }} customs={customs} trend={customsTrend} usdDays={usdDays} importPrice={importPrice} />;
+/** rates: 이 스토리에만 더 둘 통화 */
+export const Calc = ({ rates = [] }: { rates?: typeof latest.rates }) => <CalcPage latest={{ ok: true, data: { ...latest, rates: [...latest.rates, ...rates] } }} customs={customs} trend={customsTrend} usdDays={usdDays} importPrice={importPrice} />;
 
 const input = (root: Element, selector: string) => root.querySelector<HTMLInputElement>(selector)!;
 async function fill(el: HTMLInputElement, text: string) {
