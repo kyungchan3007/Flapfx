@@ -36,6 +36,7 @@
 - .agents/e2e-map.json
 - apps/web/src/features/** (테스트용 props 만)
 - .agents/specs/0510-e2e-step3/**
+- 보호 파일 (12-08 사용자 결정 · 이 PR 은 사용자 확인 아래 harness-approved): `.agents/scripts/harness.test.mjs`(spec 개수 하한 · flights-chart 고정 이름) · `.agents/flaky.json` · `.agents/scripts/flaky.test.mjs`(격리 목록 정리)
 
 ## 계획 밖 변경 이유
 - `apps/web/src/app/layout.tsx` · `apps/web/src/shared/nav/skip-link.tsx`(새 파일): 본문 바로가기 링크(대응표 179~185)를 스토리로 옮기려면 layout 안의 링크를 컴포넌트로 빼야 함 · 모양 · 동작 그대로 · 마크업 · 클래스 한 글자도 바꾸지 않음 · builder 담당
@@ -50,7 +51,7 @@
 - 확인을 잃음: 삭제는 옮긴 곳 통과 뒤에만 · 대응표로 하나씩 대조
 - D1: 실행 횟수 비례 구조 없음 (하루 양 0)
 
-- 보호 하네스 하한(12-08 발견): `harness.test.mjs` 연결표 검사가 spec 파일 45개 이상을 요구(위치가 바뀐 것 막는 장치) · 이 작업으로 40개 아래로 줄어 1개 실패 · CI gate 도 실패 · 보호 파일이라 사람이 하한을 마지막 spec 수에 맞춰 낮춤(PR '사람이 할 일') · 빈 spec 을 남겨 개수를 맞추지 않음
+- 보호 하네스 하한(12-08 발견): `harness.test.mjs` 연결표 검사가 spec 파일 45개 이상을 요구(위치가 바뀐 것 막는 장치) · 이 작업으로 40개 아래로 줄어 1개 실패 · CI gate 도 실패 · 하한을 마지막 spec 수에 맞춰 이 PR 에서 낮춤(12-08 사용자 결정 · 보호 파일 수정 허락) · 빈 spec 을 남겨 개수를 맞추지 않음
 
 ## 검증 계획
 - lead 확인: 끝난 뒤 e2e `--list` 전체를 기준 넷(@critical · resp-audit · 페이지 오가는 키보드 흐름 · JS 끈 화면)으로 하나씩 분류 · 기준 밖 0
@@ -66,3 +67,4 @@
 - 범위 넓힘(12-08 사용자 지시): 0505 · 0508 표에 없던 테스트도 남길 기준 밖이면 모두 옮기거나 지움 · 단계 0b 추가 · prd 목표 · 완료 기준 갱신
 - 다시 시도 41 · 149 · 161 이 처음 방법으로 안 되면 같은 식으로 단위로 바꿔 확인 · e2e 에 남기지 않음
 - 삭제 시점 바꿈(12-08 사용자 지시): 단계 3 에 몰지 않고 묶음마다 옮김 통과 → 그 묶음 e2e 삭제 · 연결표 · 대응표 '지움' · 이미 옮겨 통과한 줄(사용자 집계 132줄)도 바로 지움
+- 보호 파일을 이 PR 에서 고침(12-08 사용자 결정): 하네스 spec 하한 · flights-chart 빈 spec 과 고정 이름 · 격리 목록(flaky.json · flaky.test.mjs) · '사람이 할 일'로 넘기지 않음 · PR 본문에 파일마다 이유 한 줄 · 라벨은 claude-desktop 이 담
