@@ -26,6 +26,7 @@
 | 20 | 4 | 토큰 값 확인(tokens.spec) e2e 남김 | 색 값 검사가 스토리의 색 기대값을 막음 · 예외 목록은 보호 파일 |
 | 21 | 끝 | lead 확인: 갈림점 기준 제품 소스 변경 0 · 연결표에 없는 spec 0 · 대응표 옮김 182 · 남김 49 | PR 은 CI 없이(사용자 지시) |
 | 22 | 리뷰 | review 꼭 고침 1: 층 표 빈틈(storybook-select.mjs:14) | 보호 파일이라 낮추지 않고 사용자에게 물음 → 이 PR 에서 고침 승인 · builder 구현 · harness-approved 는 사용자 |
+| 23 | 리뷰 | 층 표 · 폭 수정(1ea4a06c) · 잠금 파일 되돌림 · 재리뷰 '지적 없음' | 꼭 고침 0 · 남은 것: 사용자 harness-approved 라벨 · 머지는 사용자 |
 
 ## 허점
 - lead 작업 폴더에서 npm install 뒤 git commit -am 으로 package-lock.json(워크스페이스 버전 숫자)이 5cee6cf8 에 섞임 · 되돌림 · 작업 폴더에서 install 하면 잠금 파일을 바로 되돌리고 -am 대신 경로를 지정해 커밋
