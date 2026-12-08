@@ -1,6 +1,7 @@
 name: "데이터 검증"
 # 작업 0497 — 환율 · 항공권 · 월 자료 D1 값을 읽기만 해서 코드로 검사하고 (키가 있으면) LLM 의견을 붙임
 #   평일 18:30 KST 예약 + 손 실행(workflow_dispatch) (작업 0519) · D1 쓰기 없음 · 비밀값은 env 로만
+#   리포트는 이슈 704 에 댓글로도 남김 (issues: write 는 이 댓글용)
 on:
   schedule:
     - cron: "30 9 * * 1-5" # 평일 18:30 KST (UTC 09:30)
@@ -8,6 +9,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: data-check
@@ -38,7 +40,8 @@ jobs:
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          node --experimental-strip-types apps/api/scripts/data-check.ts "$RUNNER_TEMP/in" "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p "$RUNNER_TEMP/out"
+          node --experimental-strip-types apps/api/scripts/data-check.ts "$RUNNER_TEMP/in" "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY" "$RUNNER_TEMP/out/report.md"
       - name: 텔레그램
         continue-on-error: true
         env:
@@ -51,3 +54,12 @@ jobs:
             --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=${text}" || echo 000)
           echo "텔레그램: HTTP $code"
           [ "$code" = "200" ]
+      - name: 이슈 704 댓글
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          r="$RUNNER_TEMP/out/report.md"
+          if [ ! -s "$r" ]; then echo "리포트 없음"; exit 1; fi
+          { echo "## $(TZ=Asia/Seoul date +%F) 데이터 검증"; echo; cat "$r"; } > "$RUNNER_TEMP/out/comment.md"
+          gh issue comment 704 --body-file "$RUNNER_TEMP/out/comment.md"
