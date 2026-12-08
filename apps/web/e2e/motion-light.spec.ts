@@ -15,22 +15,6 @@ const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 
 test.describe("움직임 가볍게 (작업 0281)", () => {
 
-  test("움직임 줄이기 — 통화 범위 카드는 움직임 없이 바로 최종 위치", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/currencies/USD");
-    const plane = tid(page, "route-plane");
-    test.skip((await plane.count()) === 0, "범위 카드 없음(자료 없음)");
-    await plane.scrollIntoViewIfNeeded();
-    await page.waitForLoadState("networkidle");
-    // 움직임을 기다리지 않고 바로(0.5초 안) 최종 위치
-    await expect
-      .poll(() => plane.evaluate((el) => { const box = (el.parentElement as HTMLElement).getBoundingClientRect(), r = el.getBoundingClientRect(); return Math.abs((r.left + r.width / 2 - box.left) / box.width - Number(el.getAttribute("data-position"))); }), { timeout: 500, intervals: [50] })
-      .toBeLessThanOrEqual(0.01);
-    // 움직임 줄이기: 전환 시간이 0(또는 0.0001초 이하로 줄임)
-    const secs = await plane.evaluate((el) => getComputedStyle(el).transitionDuration.split(",").map((x) => parseFloat(x)));
-    for (const d of secs) expect(d, "전환 시간(초)").toBeLessThanOrEqual(0.001);
-  });
-
   test("JavaScript 를 끄고도 — 홈 도착지 카드 · 통화 상세 숫자가 최종 값으로 보임", async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL, viewport: { width: 1280, height: 900 } });
     const page = await ctx.newPage();

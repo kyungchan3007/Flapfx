@@ -22,19 +22,7 @@ const scrollTo = async (page: Page, y: number) => {
   await page.evaluate((v) => window.scrollTo(0, v), y);
   await page.waitForTimeout(350);
 };
-const bar = (page: Page) => tid(page, "currency-search-bar");
 const maxScroll = (page: Page) => page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
-
-test.describe("배치 — 검색창 · 칩 줄이 지금 운영과 같은 자리 · 키보드 순서 검색 → 칩 → 본문", () => {
-
-  test("키보드 순서 — 검색 입력에서 Tab → 칩 → (칩들) → 본문 쪽", async ({ page }) => {
-    await open(page, "/currencies/JPY");
-    await tid(page, "currency-search").locator("input").focus();
-    await page.keyboard.press("Tab");
-    const inChips = await page.evaluate(() => !!document.activeElement?.closest('[data-testid="currency-chips"]'));
-    expect(inChips, "검색 다음 초점이 칩 줄").toBe(true);
-  });
-});
 
 test.describe("접근성 · 움직임", () => {
   test("붙은 동안 키보드로 입력 · 결과 이동이 됨 — Tab 으로 검색창에 닿고 입력 초점이 보임", async ({ page }) => {
@@ -49,11 +37,5 @@ test.describe("접근성 · 움직임", () => {
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/currencies\/[A-Z]{3}\/?$/, { timeout: 8000 });
-  });
-
-  test("움직임 줄이기 — 붙을 때 전환 움직임 없음", async ({ page }) => {
-    await open(page, "/currencies/JPY", true);
-    const d = await bar(page).evaluate((e) => parseFloat(getComputedStyle(e).transitionDuration) || 0);
-    expect(d, "전환 시간(움직임 줄이기 전체 규칙의 0.00001초까지 허용)").toBeLessThanOrEqual(0.001);
   });
 });
