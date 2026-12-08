@@ -50,7 +50,7 @@ function Detail({ stop, on, extra, latestYear, signalOf, percentileOf }: { stop:
   const tone = s ? signalChipTone(s) : signalChipTone("cheap");
   return (
     <div className="mt-1 mb-4 rounded-[0.875rem] bg-surface-2 p-5 [animation:route-rise_.3s_cubic-bezier(.3,.9,.3,1)] motion-reduce:animate-none">
-      <div className="flex items-end justify-between gap-4 max-[320px]:flex-col max-[320px]:items-start max-[320px]:gap-2">
+      <div className="flex flex-wrap items-end justify-between gap-x-4 gap-y-2">
         <div>
           <p className="m-0 text-[0.8125rem] whitespace-nowrap text-fg-2">물가 (한국 = 100)</p>
           <div role="img" aria-label={`물가 ${v} (한국 100)`} className="mt-2 inline-flex gap-1">
