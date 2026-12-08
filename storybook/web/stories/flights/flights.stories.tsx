@@ -344,3 +344,45 @@ export const NoIndex: Story = {
     for (const name of ["travel-graph", "yoy-cards", "flights-ticket", "window-section"]) await expect(all(name)).toHaveLength(0);
   },
 };
+
+// 스토리 안에서 화면 폭을 바꿀 수 없어, 휴대폰 조건(matchMedia)만 가짜로 바꿔 change 를 알림 (작업 0511)
+const phoneQuery = Object.assign(new EventTarget(), { matches: false });
+export const MorePaneNarrowed: Story = {
+  name: "도시 더보기 판 연 채 좁히면 닫힘 · 다시 넓혀도 안 열림",
+  ...custom(1440),
+  beforeEach: () => {
+    const real = window.matchMedia;
+    phoneQuery.matches = false;
+    window.matchMedia = ((query: string) => (query === "(max-width: 639.98px)" ? phoneQuery : real.call(window, query))) as typeof window.matchMedia;
+    return () => {
+      window.matchMedia = real;
+    };
+  },
+  play: async () => {
+    await ready();
+    id("airfare-section").scrollIntoView();
+    const more = () => id("airfare-more");
+    const panel = () => document.querySelector<HTMLElement>('[data-testid="airfare-pane"]');
+    const resize = (phone: boolean) => {
+      phoneQuery.matches = phone;
+      phoneQuery.dispatchEvent(new Event("change"));
+    };
+    const shut = async () => {
+      await waitFor(() => expect(more()).toHaveAttribute("aria-expanded", "false"));
+      await expect(panel()?.checkVisibility() ?? false).toBe(false);
+      await expect(document.querySelector('[role="dialog"]')).toBeNull();
+    };
+    await waitFor(() => expect(more()).toBeVisible());
+    await userEvent.click(more());
+    await waitFor(() => expect(panel()).toBeVisible());
+    resize(true);
+    await waitFor(() => expect(more()).toHaveAttribute("aria-haspopup", "dialog"));
+    await shut();
+    await waitFor(() => expect(more()).toHaveFocus());
+    resize(false);
+    await waitFor(() => expect(more()).not.toHaveAttribute("aria-haspopup"));
+    await shut();
+    await userEvent.click(more());
+    await waitFor(() => expect(panel()).toBeVisible());
+  },
+};
