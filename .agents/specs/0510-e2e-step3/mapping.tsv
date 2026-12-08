@@ -50,12 +50,12 @@
 49	시계 고정	currency-chart.spec.ts	통화 상세 1년 흐름 — 풍성한 2D (작업 0219 · 시안 F) › 끝 '오늘' 숫자는 카운트업 — 도중 값은 최종과 다르고 끝나면 같음 @wide	통화 그래프: '오늘' 카운트업	컴포넌트	line-chart-motion.stories.tsx › Order	지움	
 50	시계 고정	currency-chart.spec.ts	통화 상세 1년 흐름 — 풍성한 2D (작업 0219 · 시안 F) › 한 번만 — 위로 올라갔다 다시 와도 다시 그리지 않음	통화 그래프: 다시 돌지 않음	컴포넌트	line-chart-motion.stories.tsx › Order	지움	
 51	시계 고정	currency-chart.spec.ts	통화 상세 1년 흐름 — 풍성한 2D (작업 0219 · 시안 F) › 움직임 줄이기 — 처음부터 최종 모양 (done · 모든 부분 1 · 숫자 최종 값) @wide	통화 그래프: 움직임 줄이기 최종	컴포넌트	line-chart-motion.stories.tsx › Reduced	지움	
-52	시계 고정	currency-chips-mobile.spec.ts	휴대폰 더보기 — 바텀 시트 › 움직임 줄이기 — 열자마자 최종 자리(화면 아래에 붙음)	움직임 줄이기: 더보기 시트 전환 없음	컴포넌트		대기	
-53	시계 고정	currency-chips.spec.ts	고른 통화 칩 (작업 0231) › 밀림 모션 — 새 칩이 맨 앞에 붙고 나머지가 옛 자리에서 한 칸씩 미끄러지고 · 맨 끝 칩이 오른쪽으로 빠지며 사라짐 · 더보기 +1 이 나타남	칩 밀림: 새 칩 맨 앞 · 중간 프레임	컴포넌트		대기	
-54	시계 고정	currency-chips.spec.ts	고른 통화 칩 (작업 0231) › 움직임 줄이기 — 밀려 나가는 칩이 남지 않고(data-leaving 없음) 칩 자리가 바로 최종	움직임 줄이기: 칩 밀림 없음	컴포넌트		대기	
-55	시계 고정	currency-chips.spec.ts	저장된 칩 첫 그림 깜빡임 없음 (작업 0231 · lead 결정) › 저장이 있고 CPU 가 6배 느려도 — 첫 프레임부터 틀린 칩(기본 줄)이 한 번도 안 보임 · html 에 data-recent-chips · 저장 순서로 나타남 · 밀림 모션 없음	하이드레이션 전 첫 프레임(서버 HTML + 머리 스크립트 · CPU 늦춤)	옮길 방법 없음		옮길 방법 없음 · 하이드레이션 전 첫 프레임(서버 HTML + 머리 스크립트 · CPU 늦춤)	
-56	시계 고정	currency-chips.spec.ts	저장된 칩 첫 그림 깜빡임 없음 (작업 0231 · lead 결정) › 저장이 없으면(처음 방문) 숨김 없이 첫 프레임부터 기본 칩 · html 에 표시 없음	하이드레이션 전 첫 프레임(서버 HTML + 머리 스크립트 · CPU 늦춤)	옮길 방법 없음		옮길 방법 없음 · 하이드레이션 전 첫 프레임(서버 HTML + 머리 스크립트 · CPU 늦춤)	
-57	단위	currency-chips.spec.ts	저장된 칩 첫 그림 깜빡임 없음 (작업 0231 · lead 결정) › 저장이 깨져 있어도(JSON 아님 · 코드 아님) 영영 숨지 않음 — 오류 없이 하이드레이션 뒤 기본 칩 @wide	깨진 저장값에도 칩이 보임 · 오류 0	컴포넌트		대기	
+52	시계 고정	currency-chips-mobile.spec.ts	휴대폰 더보기 — 바텀 시트 › 움직임 줄이기 — 열자마자 최종 자리(화면 아래에 붙음)	움직임 줄이기: 더보기 시트 전환 없음	컴포넌트	storybook/web/stories/currencies/chips-motion.stories.tsx › 더보기 시트는 열자마자	지움	
+53	시계 고정	currency-chips.spec.ts	고른 통화 칩 (작업 0231) › 밀림 모션 — 새 칩이 맨 앞에 붙고 나머지가 옛 자리에서 한 칸씩 미끄러지고 · 맨 끝 칩이 오른쪽으로 빠지며 사라짐 · 더보기 +1 이 나타남	칩 밀림: 새 칩 맨 앞 · 중간 프레임	컴포넌트	storybook/web/stories/currencies/chips-motion.stories.tsx › 밀림	지움	
+54	시계 고정	currency-chips.spec.ts	고른 통화 칩 (작업 0231) › 움직임 줄이기 — 밀려 나가는 칩이 남지 않고(data-leaving 없음) 칩 자리가 바로 최종	움직임 줄이기: 칩 밀림 없음	컴포넌트	storybook/web/stories/currencies/chips-motion.stories.tsx › 움직임 줄이기 — 빠지는 칩 없이	지움	
+55	시계 고정	currency-chips.spec.ts	저장된 칩 첫 그림 깜빡임 없음 (작업 0231 · lead 결정) › 저장이 있고 CPU 가 6배 느려도 — 첫 프레임부터 틀린 칩(기본 줄)이 한 번도 안 보임 · html 에 data-recent-chips · 저장 순서로 나타남 · 밀림 모션 없음	하이드레이션 전 첫 프레임(서버 HTML + 머리 스크립트 · CPU 늦춤)	옮길 방법 없음	apps/web/src/features/currencies/chips/first-paint.test.ts › 저장이 있으면 · 서버 첫 HTML	지움	
+56	시계 고정	currency-chips.spec.ts	저장된 칩 첫 그림 깜빡임 없음 (작업 0231 · lead 결정) › 저장이 없으면(처음 방문) 숨김 없이 첫 프레임부터 기본 칩 · html 에 표시 없음	하이드레이션 전 첫 프레임(서버 HTML + 머리 스크립트 · CPU 늦춤)	옮길 방법 없음	apps/web/src/features/currencies/chips/first-paint.test.ts › 처음 방문	지움	
+57	단위	currency-chips.spec.ts	저장된 칩 첫 그림 깜빡임 없음 (작업 0231 · lead 결정) › 저장이 깨져 있어도(JSON 아님 · 코드 아님) 영영 숨지 않음 — 오류 없이 하이드레이션 뒤 기본 칩 @wide	깨진 저장값에도 칩이 보임 · 오류 0	컴포넌트	storybook/web/stories/currencies/chips-motion.stories.tsx › 저장이 깨져도	지움	
 58	시계 고정	currency-fixes.spec.ts	열 때 날아가는 국기 (작업 0366 · 4 · 넓은 화면 사이드바) › 목록 맨 끝 통화에서 열어도(기본 국기 줄이 목록 위로 벗어나 있음) 국기가 화면 밖 · 사이드바 밖으로 빠지지 않음 · 앉으면 목록 보이는 범위 안	국기 날기: 화면 밖으로 안 나감	컴포넌트	currencies/side-fly.stories.tsx › FromLast	지움	
 59	시계 고정	currency-fixes.spec.ts	열 때 날아가는 국기 (작업 0366 · 4 · 넓은 화면 사이드바) › 고른 통화(= 지금 통화) 국기 하나는 날아가 그 줄 국기 자리에 정확히 앉음 · 목록 보이는 범위 안	국기 날기: 줄 국기 자리에 앉음	컴포넌트	currencies/side-fly.stories.tsx › LandsOnRow	지움	
 60	시계 고정	currency-fixes.spec.ts	열 때 날아가는 국기 (작업 0366 · 4 · 넓은 화면 사이드바) › 닫을 때 — 국기 줄이 목록 보이는 범위 밖이면 날지 않음 · 날면 보이는 줄에서 시작	닫을 때: 안 보이는 줄은 안 날음	컴포넌트	currencies/side-fly.stories.tsx › Closing	지움	
@@ -201,7 +201,7 @@
 200	0b 추가	country-more-button.spec.ts	나라 페이지 아래 테두리 버튼 (작업 0355 · 시안 10-A) › 가로 넘침 없음	나라 물가 화면 가로 넘침 없음	컴포넌트	page-checks.stories.tsx › Japan	지움	
 201	0b 추가	country-prices.spec.ts	나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 6-new) › 가로 넘침 없음	나라 물가 화면 가로 넘침 없음	컴포넌트	page-checks.stories.tsx › JapanPhone	지움	
 202	0b 추가	country-summary.spec.ts	높이 · 위치 고정 › 베트남 — 입력 전후 요약 칸 · 아래 구역 위치 같음 · 하이드레이션 전후도 같음	나라 입력 전후 요약 칸 · 아래 구역 위치 같음	컴포넌트		대기	
-203	0b 추가	currency-chips-mobile.spec.ts	휴대폰 칩 줄 — 가로 스크롤 없음 · 더보기 +N › 폭 270 · 저장 2개 → 칩 줄 안에 듦 · 보이는 칩 + 숨은 수 = 2 · 숨은 칩이 없으면 더보기 없음	좁은 폭 칩 + 숨은 수 · 더보기 규칙	컴포넌트		대기	
+203	0b 추가	currency-chips-mobile.spec.ts	휴대폰 칩 줄 — 가로 스크롤 없음 · 더보기 +N › 폭 270 · 저장 2개 → 칩 줄 안에 듦 · 보이는 칩 + 숨은 수 = 2 · 숨은 칩이 없으면 더보기 없음	좁은 폭 칩 + 숨은 수 · 더보기 규칙	컴포넌트	storybook/web/stories/currencies/chips-motion.stories.tsx › 270 · 저장 2개	지움	
 204	0b 추가	currency-chips-mobile.spec.ts	휴대폰 칩 줄 — 가로 스크롤 없음 · 더보기 +N › 칩 줄 높이 — JS 끈 첫 그림 · 하이드레이션 뒤 · 폭 바뀐 뒤가 같음 (높이 바뀜 없음)	JS 끈 첫 그림의 칩 줄 높이	남김		남김 (JS 끈 화면)	
 205	0b 추가	currency-fixes.spec.ts	한 줄 답 상자 높이 고정 (작업 0366 · 1) › 모든 통화(문장이 가장 긴 통화 포함) — 상자 높이 · 문장 줄 수(넓은 화면 · 휴대폰 모두 1줄 · 작업 0496) · 상자에서 1년 최저 · 최고 카드까지 거리가 같음	통화 상세 한 줄 답 상자 높이 · 위치 고정	컴포넌트	currencies/side-fly.stories.tsx › AnswerBox · AnswerBoxPhone	지움	
 206	0b 추가	currency-fixes.spec.ts	한 줄 답 상자 높이 고정 (작업 0366 · 1) › 통화를 바꿔도(칩 · 사이드바 · 검색) 상자 높이와 1년 최저 · 최고 카드 위치가 그대로	통화 상세 한 줄 답 상자 높이 · 위치 고정	컴포넌트	currencies/side-fly.stories.tsx › AnswerBox	지움	
