@@ -44,7 +44,8 @@ describe("직구 계산 — 파랑 첫 면", () => {
     expect(c, "768 이상 한 줄 높이").toMatch(/md:min-h-\[calc\(1\.34\*clamp\(2\.25rem,4\.5vw,3\.5rem\)/);
     expect(c, "옛 sm: 접두(640 이상만) 없음").not.toMatch(/sm:min-h-\[calc\(2\.68\*/);
     expect(c, "세 줄 높이(4.02) 기본 min-h 없음").not.toMatch(/(?<![:\w-])min-h-\[calc\(4\.02\*/);
-    expect(c, "휴대폰 아래 여백 11.75rem — 제목과 요약 상자 사이 24px (작업 0511)").toMatch(/pb-\[11\.75rem\]/);
+    expect(c, "휴대폰 아래 여백 12.875rem").toMatch(/(?<![:\w\]-])pb-\[12\.875rem\]/);
+    expect(c, "359 이하(접은 폴드)만 11.75rem — 제목과 요약 상자 사이 24px (작업 0511)").toMatch(/max-\[359px\]:pb-\[11\.75rem\]/);
   });
 
   it("흰 카드(입력 · 결과)는 파랑 면 위에서 그림자 토큰으로 구분 · 휴대폰 요약 줄은 파랑 면 위에서도 보이게 가장자리 선(ring) @design", () => {

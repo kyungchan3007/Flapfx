@@ -2,7 +2,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor } from "storybook/test";
 import { byId, lines, rect, spill } from "../_play/page";
-import { at } from "../_play/viewport";
+import { at, custom } from "../_play/viewport";
 import { Country, Prices, onPrices } from "./page";
 
 const meta = {
@@ -34,9 +34,26 @@ export const DailyBudget: Story = {
     }
   },
 };
-// 지금까지는 319 이하만 두 줄이라 320 ~ 359 에서 라벨이 눌렸음 — 휴대폰 전체가 두 줄
+// 두 줄은 359 이하(접은 폴드)에서만 — 360 이상은 운영 그대로 라벨 옆에 금액 (12-08 사용자 결정 · 적용 폭 정리)
 export const DailyBudget320: Story = { ...DailyBudget, name: "320 · 하루 예산 두 줄", globals: at(320) };
-export const DailyBudget375: Story = { ...DailyBudget, name: "375 · 하루 예산 두 줄", globals: at(375) };
+export const DailyBudget359: Story = { ...DailyBudget, name: "359 · 하루 예산 두 줄", ...custom(359) };
+
+const oneRow: Story["play"] = async () => {
+  await waitFor(() => expect(byId(document.body, "route-section")).toBeVisible());
+  const amounts = () => [...document.querySelectorAll<HTMLElement>('[data-testid="route-row-budget"]')].filter((e) => e.checkVisibility());
+  await waitFor(() => expect(amounts().length).toBeGreaterThan(0));
+  for (const amount of amounts()) {
+    amount.scrollIntoView({ block: "center" });
+    const label = amount.previousElementSibling as HTMLElement;
+    await expect(label).toHaveTextContent("하루 예산");
+    await waitFor(() => expect(rect(amount).left).toBeGreaterThanOrEqual(rect(label).right - 1));
+    await expect(rect(amount).top).toBeLessThan(rect(label).bottom);
+    await expect(lines(amount)).toBe(1);
+    await expect(spill(amount.parentElement!.parentElement!)).toEqual([]);
+  }
+};
+export const DailyBudget360: Story = { name: "360 · 하루 예산 라벨 옆 금액 그대로", ...custom(360), play: oneRow };
+export const DailyBudget390: Story = { name: "390 · 하루 예산 라벨 옆 금액 그대로", globals: at(390), play: oneRow };
 
 // 숫자 칸 규칙(shared/facts)은 나라 물가 머리에도 걸림
 const countryCells = async () => {
