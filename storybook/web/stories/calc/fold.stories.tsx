@@ -1,7 +1,7 @@
 // 접은 폴드 270 폭 — 직구 제목과 요약 상자 사이 (작업 0511 · #666 12번)
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
-import { byId, rect } from "../_play/page";
+import { byId, rect, spill } from "../_play/page";
 import { at } from "../_play/viewport";
 import { Calc } from "./calc";
 
@@ -32,5 +32,41 @@ export const TitleGapWide: Story = {
   play: async () => {
     await waitFor(() => expect(document.getElementById("calc-title")).toBeVisible());
     await expect(getComputedStyle(document.getElementById("calc-title")!.closest("section")!).paddingBottom).toBe("196px");
+  },
+};
+
+export const Reaudit: Story = {
+  name: "수입 물가 지표 한 칸 · 과세환율 글자판은 상자 안 (4번)",
+  play: async () => {
+    await waitFor(() => expect(id("import-price-section")).toBeInTheDocument());
+    const kpi = [...document.querySelectorAll<HTMLElement>('[data-testid="import-kpi"]')];
+    await expect(kpi.length).toBeGreaterThan(1);
+    await expect(new Set(kpi.map((e) => Math.round(rect(e).left))).size).toBe(1);
+    for (const cell of kpi) await expect(spill(cell)).toEqual([]);
+    const [board, box] = [rect(id("customs-board")), rect(id("customs-section"))];
+    await expect(board.left).toBeGreaterThanOrEqual(box.left - 1);
+    await expect(board.right).toBeLessThanOrEqual(box.right + 1);
+  },
+};
+
+const kpiColumns = async () => {
+  await waitFor(() => expect(id("import-price-section")).toBeInTheDocument());
+  const kpi = [...document.querySelectorAll<HTMLElement>('[data-testid="import-kpi"]')];
+  return { kpi, columns: new Set(kpi.map((e) => Math.round(rect(e).left))).size };
+};
+export const Reaudit320: Story = {
+  name: "320 · 수입 물가 지표 두 칸 그대로 · 칸 안 (4번 경계)",
+  globals: at(320),
+  play: async () => {
+    const { kpi, columns } = await kpiColumns();
+    await expect(columns).toBe(2);
+    for (const cell of kpi) await expect(spill(cell)).toEqual([]);
+  },
+};
+export const ReauditWide: Story = {
+  name: "1280 · 수입 물가 지표는 세로 한 줄 그대로",
+  globals: at(1280),
+  play: async () => {
+    await expect((await kpiColumns()).columns).toBe(1);
   },
 };

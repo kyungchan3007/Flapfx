@@ -83,3 +83,26 @@ export const KoreaRow: Story = {
   },
 };
 export const KoreaRow270: Story = { ...KoreaRow, name: "270 · 한국 줄 안내 글은 카드 안", globals: at(270) };
+
+export const Names: Story = {
+  name: "노선 나라 이름 한 줄 · 묶음 목록 줄은 안 넘침 (4번)",
+  play: async () => {
+    await waitFor(() => expect(byId(document.body, "route-section")).toBeVisible());
+    const rows = [...document.querySelectorAll<HTMLElement>('[data-testid="route-row"]')].filter((e) => e.checkVisibility());
+    await expect(rows.length).toBeGreaterThan(0);
+    for (const row of rows) {
+      const name = row.querySelector<HTMLElement>("span.flex-1")!;
+      await expect(lines(name), name.textContent!).toBe(1);
+      // 국기는 원 안에서 잘라 보이는 것이 원래 모양이라 이름 · 값만 확인
+      await expect(spill(name)).toEqual([]);
+      await expect(rect(name.nextElementSibling!).right).toBeLessThanOrEqual(rect(row).right + 1);
+    }
+    // 묶음 목록은 펼치면 한 목록(price-merged)으로 합쳐짐
+    await userEvent.click(byId(document.body, "fold-bar").querySelector("button")!);
+    await waitFor(() => expect(byId(document.body, "price-merged")).toBeVisible());
+    const merged = [...byId(document.body, "price-merged").querySelectorAll<HTMLElement>("li")].filter((e) => e.checkVisibility());
+    await expect(merged.length).toBeGreaterThan(0);
+    for (const item of merged) await expect(spill(item)).toEqual([]);
+  },
+};
+export const Names320: Story = { ...Names, name: "320 · 노선 이름 · 묶음 목록 (4번 경계)", globals: at(320) };
