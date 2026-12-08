@@ -6,7 +6,7 @@ import { writeFileSync } from "node:fs";
 import { clickRows, clickSnapshot, clickSql } from "../src/features/ga4/sync/clicks.ts";
 import { CLICK_EVENTS_SINCE } from "../../../packages/shared/src/domain/click-events.ts";
 import { engagementRows, engagementSnapshot, engagementSql, rangeEndingOn } from "../src/features/ga4/sync/engagement.ts";
-import { errorAlert, errorDayRows, errorMessageRows, errorPathRows, errorSnapshot, errorSql } from "../src/features/ga4/sync/errors.ts";
+import { errorAlert, errorDayRows, errorMessageRows, errorPathRows, errorSnapshot, errorSql, isErrorReport } from "../src/features/ga4/sync/errors.ts";
 import { breakdownRows, humanRows, humanSnapshot, humanSql } from "../src/features/ga4/sync/human.ts";
 import { dailyRows, ga4Sql, pageRows, sourceRows } from "../src/features/ga4/sync/report.ts";
 import { accessToken } from "../src/shared/plain/google-auth.ts";
@@ -73,13 +73,19 @@ try {
 }
 
 // 브라우저 오류 (작업 0520) — 최근 28일 exception 이벤트 · 날짜 · 경로를 못 받으면 저장하지 않음(지난 값 유지) · 문구만 못 받으면(맞춤 측정기준 미등록) 문구를 비움
+//   응답 모양이 다른 200 도 못 받은 것으로 봄
+async function errorReport(label: string, dimensions: string[]): Promise<unknown> {
+  const json = await report(label, dimensions, ["eventCount"]);
+  if (!isErrorReport(json, dimensions)) throw new Error(`GA4 응답 모양이 다름 (${label})`);
+  return json;
+}
 let errors: ReturnType<typeof errorSnapshot> | null = null;
 try {
-  const days = errorDayRows(await report("오류 날짜별", ["date", "eventName"], ["eventCount"]));
-  const paths = errorPathRows(await report("오류 경로", ["date", "eventName", "pagePath"], ["eventCount"]));
+  const days = errorDayRows(await errorReport("오류 날짜별", ["date", "eventName"]));
+  const paths = errorPathRows(await errorReport("오류 경로", ["date", "eventName", "pagePath"]));
   let messages: ReturnType<typeof errorMessageRows> | null = null;
   try {
-    messages = errorMessageRows(await report("오류 문구", ["date", "eventName", "customEvent:error_kind", "customEvent:description"], ["eventCount"]));
+    messages = errorMessageRows(await errorReport("오류 문구", ["date", "eventName", "customEvent:error_kind", "customEvent:description"]));
   } catch (e) {
     process.stderr.write(`오류 문구 요청 실패 — ${e instanceof Error ? e.message : "알 수 없는 오류"}\n`);
   }

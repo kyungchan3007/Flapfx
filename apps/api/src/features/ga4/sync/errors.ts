@@ -2,7 +2,7 @@
 //   scripts/ga4-sync.ts 가 설치 없이 node 로 부름 → 패키지 이름(@hav/*) 가져오기 없음 · 상대 경로는 .ts 까지
 //   eventName 은 코드에서 거름 · 못 받은 값은 지어내지 않음 · 저장은 team_snapshots 의 ga4-exceptions 한 장(값이 바뀔 때만)
 import { SNAPSHOT_KEYS } from "../../../db/snapshot-keys.ts";
-import { compareText } from "../../../shared/plain/guards.ts";
+import { compareText, isRecord } from "../../../shared/plain/guards.ts";
 import { snapshotRowSql } from "../../../shared/plain/sql.ts";
 import type { ErrorData } from "../snapshots.ts";
 import { cellsOf, countOf, dayOf, textOf } from "./report.ts";
@@ -15,6 +15,12 @@ const TOP = 10;
 const MAX_MESSAGE = 100;
 const ALERT_MESSAGE = 60;
 const NOT_SET = "(not set)";
+
+const hasHeaders = (headers: unknown, wanted: string[]): boolean => Array.isArray(headers) && wanted.every((name) => headers.some((h) => isRecord(h) && h.name === name));
+
+/** 정상 응답 모양인지 — 깨진 200 응답을 0건으로 읽지 않기 위함 · GA4 는 0건이면 rows 를 뺌 */
+export const isErrorReport = (apiJson: unknown, dimensions: string[]): boolean =>
+  isRecord(apiJson) && hasHeaders(apiJson.dimensionHeaders, dimensions) && hasHeaders(apiJson.metricHeaders, ["eventCount"]) && (apiJson.rows === undefined || Array.isArray(apiJson.rows));
 
 /** exception 이벤트 행만 — 날짜 · 건수가 읽히는 것 */
 function exceptionCells(apiJson: unknown, dims: string[]) {
