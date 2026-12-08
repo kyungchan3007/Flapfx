@@ -239,7 +239,40 @@ export const TopDays: Story = {
     }
   },
 };
-export const MorePanePhone: Story = { ...MorePane, name: "390 · 도시 더보기 판 · 자리 · 키보드", ...custom(390) };
+// 640 미만은 판 대신 바텀 시트 (작업 0511) — 닫기 세 가지 · 고르기는 fold.stories 가 270 에서 확인
+export const MorePanePhone: Story = {
+  name: "390 · 도시 더보기 시트 · 키보드 · 아래 안 밀림",
+  ...custom(390),
+  play: async () => {
+    await ready();
+    id("airfare-section").scrollIntoView();
+    const more = () => id("airfare-more");
+    const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]');
+    await waitFor(() => expect(more()).toBeVisible());
+    const where = () => [rect(id("airfare-pass")).top + window.scrollY, rect(id("airfare-section")).height].map(round);
+    const before = where();
+    await expect(more()).toHaveAttribute("aria-haspopup", "dialog");
+    await expect(more()).toHaveAttribute("aria-expanded", "false");
+    more().focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(dialog()).toBeVisible());
+    await expect(more()).toHaveAttribute("aria-expanded", "true");
+    await waitFor(() => expect(Math.abs(rect(dialog()!).bottom - window.innerHeight)).toBeLessThanOrEqual(1));
+    await waitFor(() => expect(dialog()!.contains(document.activeElement)).toBe(true));
+    await userEvent.tab();
+    await expect((document.activeElement as HTMLElement).dataset.testid).toBe("airfare-pane-chip");
+    await expect(getComputedStyle(document.activeElement!).outlineStyle).not.toBe("none");
+    await expect(where()).toEqual(before);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(dialog()).toBeNull());
+    await waitFor(() => expect(more()).toHaveFocus());
+    await userEvent.keyboard(" ");
+    await waitFor(() => expect(dialog()).toBeVisible());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(dialog()).toBeNull());
+    await expect(where()).toEqual(before);
+  },
+};
 export const NamesPhone: Story = { ...Names, name: "휴대폰 · 낭독 이름 · 구역 순서", ...pixel };
 
 // 아래는 e2e flights-chips · airfare-calendar · pages 에서 옮김 (작업 0510)
