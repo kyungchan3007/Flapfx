@@ -18,9 +18,18 @@ const NOT_SET = "(not set)";
 
 const hasHeaders = (headers: unknown, wanted: string[]): boolean => Array.isArray(headers) && wanted.every((name) => headers.some((h) => isRecord(h) && h.name === name));
 
-/** 정상 응답 모양인지 — 깨진 200 응답을 0건으로 읽지 않기 위함 · GA4 는 0건이면 rows 를 뺌 */
-export const isErrorReport = (apiJson: unknown, dimensions: string[]): boolean =>
-  isRecord(apiJson) && hasHeaders(apiJson.dimensionHeaders, dimensions) && hasHeaders(apiJson.metricHeaders, ["eventCount"]) && (apiJson.rows === undefined || Array.isArray(apiJson.rows));
+/** 헤더 수만큼의 { value: 글 } 인지 */
+const isValueList = (values: unknown, headers: unknown): boolean =>
+  Array.isArray(values) && Array.isArray(headers) && values.length === headers.length && values.every((v) => isRecord(v) && typeof v.value === "string");
+
+/** 정상 응답 모양인지 — 깨진 200 응답을 0건으로 읽지 않기 위함 · GA4 는 0건이면 rows 를 뺌 · 한 행이라도 다르면 응답 전체가 거짓 */
+export function isErrorReport(apiJson: unknown, dimensions: string[]): boolean {
+  if (!isRecord(apiJson)) return false;
+  const { dimensionHeaders, metricHeaders, rows } = apiJson;
+  if (!hasHeaders(dimensionHeaders, dimensions) || !hasHeaders(metricHeaders, ["eventCount"])) return false;
+  if (rows === undefined) return true;
+  return Array.isArray(rows) && rows.every((row) => isRecord(row) && isValueList(row.dimensionValues, dimensionHeaders) && isValueList(row.metricValues, metricHeaders));
+}
 
 /** exception 이벤트 행만 — 날짜 · 건수가 읽히는 것 */
 function exceptionCells(apiJson: unknown, dims: string[]) {
