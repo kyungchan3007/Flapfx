@@ -38,9 +38,16 @@
 - storybook/*/.storybook/preview.tsx
 - storybook/*/stories/** (여러 폭이 필요한 스토리 나누기)
 - docs/architecture.md (폭 표 · '폭마다 한 번' 규칙 갱신)
+- storybook/vitest.config.ts · storybook/web/stories/calc/** · shell/scroll-stable · prices/route (0514 에서 옮겨 옴)
+- .agents/specs/0514-storybook-ci-fix/** (0514 문서 · 커밋 그대로 옮김)
 - .agents/specs/0513-develop-full-checks/**
 
 ## 계획 밖 변경 이유
+
+### 진행 방식 (12-08 보탬 3)
+- 0514(PR #693 닫음)의 커밋을 이 브랜치로 옮김 · 깨진 스토리 고침은 이 PR 의 CI 로 판정
+- 중간 푸시는 PR 없이 브랜치에만 (checks.yml 은 pull_request 계기라 CI 안 돎) · PR 은 마무리 때 한 번 열어 CI 한 번
+- side-fly 2건은 0511 이 메뉴 목록에 data-scroll-ok 를 붙여 생긴 것 · 0511 브랜치에서 이미 고침(8d271a9f) · 이 PR 에서는 develop 기준 통과만 확인
 
 ## 위험
 - 보호 파일(.github/workflows/**) → PR 에 사람 승인(harness-approved) 필요
