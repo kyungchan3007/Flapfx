@@ -20,31 +20,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
-const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
 const SEASONS = [["겨울", "깊은 눈"], ["겨울", "녹는 눈"], ["봄", "새싹"], ["봄", "벚꽃"], ["봄", "신록 · 꽃밭"], ["여름", "물 댄 논"], ["여름", "장마 비"], ["여름", "한여름 뭉게구름"], ["가을", "익는 들"], ["가을", "단풍"], ["가을", "늦가을 · 건초"], ["겨울", "첫눈 · 불 켜진 집"]];
-
-/** 덮은 비율 · 상태 · 글자판 글을 매 프레임 모음 (다른 페이지에서 클라이언트 이동으로 와도 이어서 모음) */
-const RECORD = `
-  (() => {
-    const w = window; w.__wf = []; w.__wstop = false; w.__wt0 = performance.now();
-    const tick = () => {
-      const v = document.querySelector('[data-testid="window-view"]'), s = document.querySelector('[data-testid="window-shade"]');
-      if (v && s) {
-        const a = v.getBoundingClientRect(), b = s.getBoundingClientRect();
-        const cover = a.height > 0 ? Math.max(0, Math.min(1, (Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top)) / a.height)) : null;
-        const f = document.querySelector('[data-testid="window-flap"]');
-        w.__wf.push({ t: performance.now() - w.__wt0, cover, state: v.getAttribute("data-state"), flap: f ? f.textContent.trim() : null, top: a.top, h: a.height, vh: window.innerHeight });
-      }
-      if (!w.__wstop) requestAnimationFrame(tick);
-    };
-    requestAnimationFrame(tick);
-  })()
-`;
-type Fr = { t: number; cover: number | null; state: string | null; flap: string | null; top: number; h: number; vh: number };
-const startRec = (page: Page) => page.evaluate(RECORD);
-const stopRec = (page: Page) => page.evaluate(() => { const w = window as unknown as { __wf: unknown[]; __wstop: boolean }; w.__wstop = true; return w.__wf; }) as Promise<Fr[]>;
-const INIT = RECORD.replace("(() => {", "document.addEventListener('DOMContentLoaded', () => {").replace(/\}\)\(\)\s*$/, "});");
-const visible = (f: Fr) => f.h > 0 && f.top < f.vh && f.top + f.h > 0;
 
 const ready = async (page: Page) => {
   await page.goto("/flights");
@@ -57,8 +33,6 @@ const extremes = (ms: { m: number; v: string }[]) => {
   for (const x of ms) { if (Number(x.v) < Number(low.v)) low = x; if (Number(x.v) >= Number(high.v)) high = x; }
   return { low: low.m, high: high.m };
 };
-const scrollToWindow = (page: Page, frac: number) =>
-  page.evaluate((f) => { const el = document.querySelector('[data-testid="window-view"]') as HTMLElement; window.scrollTo(0, window.scrollY + el.getBoundingClientRect().top - window.innerHeight * f); }, frac);
 const waitOpen = (page: Page, ms = 6000) => expect.poll(async () => tid(page, "window-view").getAttribute("data-state"), { timeout: ms }).toBe("open");
 
 test.describe("여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · 모션 1번)", () => {
@@ -93,125 +67,5 @@ test.describe("여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · �
       const tagShown = tag !== "" && (await mbtn.locator(".wm-tag").isVisible()); // 꼬리표는 휴대폰 가로 막대에서만 보임 · 안 보이면 이름에도 없음
       await expect(mbtn).toHaveAccessibleName(`${m}월 ${tagShown ? `${tag} ` : ""}${v} 지수`); // 작업 0498: aria-label 없이 버튼 내용이 이름 · 보이는 글 순서 그대로 + 끝에 "지수"
     }
-  });
-
-  test("서버가 그린 첫 그림부터 닫힘 — 높은 창에서 처음 프레임 덮개 가득 · 올라가기만 하고 다시 닫히지 않음 · 열린 뒤 data-state open", async ({ page }) => {
-    await page.setViewportSize({ width: isPhone(page) ? 412 : 1280, height: 4200 });
-    await page.addInitScript(INIT);
-    await page.goto("/flights");
-    test.skip((await tid(page, "window-section").count()) === 0 && (await tid(page, "flights-ticket").count()) === 0, "지수 자료 없음");
-    await page.waitForTimeout(4000);
-    const fr = (await stopRec(page)).filter((f) => f.cover !== null && visible(f));
-    expect(fr.length, "표본").toBeGreaterThan(20);
-    expect(fr[0].cover!, "첫 프레임 덮개").toBeGreaterThanOrEqual(0.95);
-    expect(fr[0].state, "첫 프레임 상태").toBe("closed");
-    for (let i = 1; i < fr.length; i++) expect(fr[i].cover!, `덮개가 다시 내려옴 (t=${fr[i].t.toFixed(0)}ms)`).toBeLessThanOrEqual(fr[i - 1].cover! + 0.02);
-    expect(fr[fr.length - 1].cover!, "열린 뒤 덮개").toBeLessThanOrEqual(0.05);
-    const openedAt = fr.find((f) => f.cover! < 0.9)?.t;
-    expect(openedAt, "올라가기 시작하지 않음").toBeDefined();
-    expect(fr.find((f) => f.cover! <= 0.05)?.t, "다 열리는 시각").toBeDefined();
-    await expect(tid(page, "window-view")).toHaveAttribute("data-state", "open");
-  });
-
-  test("화면 아래에 있다가 보이면 바로 올라감 — 올라오기 전에는 닫힌 채 · 보이면 0.6초 안에 올라가기 시작 · 1.8초 안에 열림 · 다시 닫히지 않음", async ({ page }) => {
-    if (!isPhone(page)) await page.setViewportSize({ width: 1280, height: 720 });
-    test.skip(!(await ready(page)), "지수 자료 없음");
-    await page.waitForTimeout(800);
-    expect(await tid(page, "window-view").getAttribute("data-state"), "보이기 전 상태").toBe("closed");
-    await startRec(page);
-    await page.waitForTimeout(200);
-    const t0 = await page.evaluate(() => performance.now() - (window as unknown as { __wt0: number }).__wt0);
-    await scrollToWindow(page, 0.3);
-    await page.waitForTimeout(3500);
-    const fr = (await stopRec(page)).filter((f) => f.cover !== null);
-    const before = fr.filter((f) => f.t < t0 - 20);
-    for (const f of before) expect(f.cover!, "보이기 전 덮개").toBeGreaterThanOrEqual(0.95);
-    const after = fr.filter((f) => f.t >= t0 && visible(f));
-    expect(after[0].cover!, "보이는 첫 프레임 덮개").toBeGreaterThanOrEqual(0.9);
-    const start = after.find((f) => f.cover! < 0.9)?.t;
-    expect(start, "올라가기 시작하지 않음").toBeDefined();
-    expect(start! - t0, "보인 뒤 올라가기 시작까지(ms)").toBeLessThanOrEqual(600);
-    const done = after.find((f) => f.cover! <= 0.05)?.t;
-    expect(done, "다 열리지 않음").toBeDefined();
-    expect(done! - t0, "보인 뒤 열릴 때까지(ms)").toBeLessThanOrEqual(1800);
-    for (let i = 1; i < after.length; i++) expect(after[i].cover!, `덮개가 다시 내려옴 (t=${after[i].t.toFixed(0)}ms)`).toBeLessThanOrEqual(after[i - 1].cover! + 0.02);
-  });
-
-  test("다른 페이지(홈)에서 클라이언트 이동으로 와도 닫히는 모습이 보이지 않음 — 창이 처음 나타나는 프레임부터 닫힘 · 올라가기만", async ({ page }) => {
-    await page.setViewportSize({ width: isPhone(page) ? 412 : 1280, height: isPhone(page) ? 3600 : 2600 });
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-    test.skip((await tid(page, "year-link").count()) === 0, "홈 12달 구역 없음");
-    await startRec(page);
-    await page.evaluate(() => { (window as unknown as { __spa: number }).__spa = 1; });
-    await tid(page, "year-link").click(); // 홈 12달의 '항공료 그래프 자세히 ›' = Next 링크 (클라이언트 이동 · 메뉴의 링크는 문서를 새로 불러옴)
-    await expect(page).toHaveURL(/\/flights\/?$/);
-    expect(await page.evaluate(() => (window as unknown as { __spa?: number }).__spa), "클라이언트 이동이 아니라 문서를 새로 불러옴").toBe(1);
-    await expect(page.locator("main")).toBeVisible();
-    test.skip((await tid(page, "flights-ticket").count()) === 0, "지수 자료 없음"); // 자료가 없을 때만 (새 구역이 없어서가 아님)
-    await page.waitForTimeout(3500);
-    const fr = (await stopRec(page)).filter((f) => f.cover !== null && visible(f));
-    expect(fr.length, "창이 보인 프레임").toBeGreaterThan(10);
-    expect(fr[0].cover!, "창이 처음 보이는 프레임 덮개(닫힌 채 시작)").toBeGreaterThanOrEqual(0.95);
-    for (let i = 1; i < fr.length; i++) expect(fr[i].cover!, `덮개가 다시 내려옴 — 닫히는 모습이 보임 (t=${fr[i].t.toFixed(0)}ms)`).toBeLessThanOrEqual(fr[i - 1].cover! + 0.02);
-    expect(fr[fr.length - 1].cover!, "열림").toBeLessThanOrEqual(0.05);
-  });
-
-  test("'다시 보기'만 닫혔다 열림 — 누르면 덮개가 내려오고 → 1월부터 12월까지 지나 → 가장 싼 달에서 멈춤", async ({ page }) => {
-    test.setTimeout(90000);
-    if (!isPhone(page)) await page.setViewportSize({ width: 1280, height: 900 });
-    test.skip(!(await ready(page)), "지수 자료 없음");
-    await scrollToWindow(page, 0.2);
-    await waitOpen(page, 15000);
-    await page.waitForTimeout(500);
-    const ms = await months(page);
-    const { low } = extremes(ms);
-    await startRec(page);
-    await page.waitForTimeout(400);
-    const idle = (await page.evaluate(() => (window as unknown as { __wf: Fr[] }).__wf)) as Fr[];
-    for (const f of idle) expect(f.cover!, "누르기 전에 덮개가 움직임").toBeLessThanOrEqual(0.05);
-    await tid(page, "window-replay").click();
-    await expect.poll(async () => tid(page, "window-view").getAttribute("data-state"), { timeout: 3000 }).not.toBe("open");
-    await waitOpen(page, 45000);
-    await expect(tid(page, "window-flap")).toHaveText(`${low}월`, { timeout: 5000 });
-    await page.waitForTimeout(600);
-    const fr = (await stopRec(page)).filter((f) => f.cover !== null);
-    // 덮개: 내려와 가득(닫힘) → 올라가 열림
-    const maxCover = Math.max(...fr.filter((f) => f.t > 400).map((f) => f.cover!));
-    expect(maxCover, "다시 보기에서 덮개가 눈에 띄게 내려오지 않음(시안: 닫힘 260ms 뒤 바로 올라가 가득 닫히기 전에 열림)").toBeGreaterThanOrEqual(0.7);
-    expect(fr[fr.length - 1].cover!).toBeLessThanOrEqual(0.05);
-    // 글자판 달 순서: 1월 → … → 12월 → 가장 싼 달 (연속 같은 글은 한 번으로)
-    const seen: number[] = [];
-    for (const f of fr) { const m = Number((f.flap ?? "").replace("월", "")); if (Number.isFinite(m) && m !== seen[seen.length - 1]) seen.push(m); }
-    const expected = [...ms.map((x) => x.m), ...(ms[ms.length - 1].m === low ? [] : [low])];
-    // 처음(누르기 전)에 보이던 달은 앞에 붙을 수 있으니 1월(첫 달)부터 비교
-    const from = seen.indexOf(ms[0].m, seen.length > expected.length ? 1 : 0);
-    expect(seen.slice(Math.max(0, from)), "재생 순서(글자판 달)").toEqual(expected);
-    await expect(tid(page, "window-tag")).toHaveText("가장 저렴한 달");
-    const pressed = await tid(page, "window-month").evaluateAll((els) => els.filter((e) => e.getAttribute("aria-pressed") === "true").map((e) => Number(e.getAttribute("data-month"))));
-    expect(pressed).toEqual([low]);
-  });
-
-  test("움직임 줄이기 — 처음부터 열림 · 덮개 안 내려옴 · 달 고르기 · 다시 보기는 바로 가장 싼 달", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.setViewportSize({ width: isPhone(page) ? 412 : 1280, height: 4200 });
-    await page.addInitScript(INIT);
-    await page.goto("/flights");
-    test.skip((await tid(page, "window-section").count()) === 0 && (await tid(page, "flights-ticket").count()) === 0, "지수 자료 없음");
-    await page.waitForTimeout(1500);
-    const fr = (await stopRec(page)).filter((f) => f.cover !== null && visible(f));
-    expect(fr.length).toBeGreaterThan(10);
-    for (const f of fr) expect(f.cover!, `덮개 (t=${f.t.toFixed(0)})`).toBeLessThanOrEqual(0.05); // 눈에 보이는 덮개로 확인 — 서버 그림의 data-state 속성은 하이드레이션 전에 closed 여도 됨(보이는 모양은 CSS 로 열림)
-    await expect(tid(page, "window-view")).toHaveAttribute("data-state", "open"); // 하이드레이션 뒤에는 open
-    const ms = await months(page);
-    const { low } = extremes(ms);
-    const other = ms.find((x) => x.m !== low)!;
-    await tid(page, "window-month").and(page.locator(`[data-month="${other.m}"]`)).click();
-    await expect(tid(page, "window-flap")).toHaveText(`${other.m}월`, { timeout: 300 });
-    await expect(tid(page, "window-value")).toHaveText(other.v, { timeout: 300 });
-    await tid(page, "window-replay").click();
-    await expect(tid(page, "window-flap")).toHaveText(`${low}월`, { timeout: 400 });
-    expect(await tid(page, "window-view").getAttribute("data-state")).toBe("open");
-    await expect(tid(page, "window-tag")).toHaveText("가장 저렴한 달");
   });
 });

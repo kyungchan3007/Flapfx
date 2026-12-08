@@ -6,7 +6,7 @@
 5	시계 고정	airfare-bars.spec.ts	요금 판 — N월 출발 실제 항공료 › 움직임 줄이기 — 처음부터 최종 모양(가격 글 = data-final · 막대 최종 폭)	움직임 줄이기: 요금 판 처음부터 최종	컴포넌트	home/sections › 요금 판 글 · 순위 1부터 · 움직임 줄이기는 처음부터 최종 모양	지움	
 6	시계 고정	airfare-bars.spec.ts	요금 판 — N월 출발 실제 항공료 › 모션 — 줄이 차례로 떠오르고 막대가 자람 · 끝나면 최종 모양	움직임 켬: 요금 판 막대가 자라고 줄이 보임	컴포넌트	home/sections › 요금 판 — 줄이 차례로 · 막대가 자라 최종 모양 · 구역 높이 · 아래 위치 그대로	지움	
 7	0508 남김	airfare-bars.spec.ts	높이 · 위치가 움직임으로 바뀌지 않음 › 모션이 도는 동안 구역 높이 · 아래 요소 위치가 같음	모션 중 구역 높이 · 아래 위치 고정	컴포넌트	home/sections › 요금 판 — 줄이 차례로 · 막대가 자라 최종 모양 · 구역 높이 · 아래 위치 그대로	지움	
-8	단위	airfare-calendar.spec.ts	항공권 출발일 달력 · 1280 › R10 자료 유무 — 있으면 칩 · 탑승권 · 날짜 띠 / 없으면 '아직 받지 못했습니다' 와 숫자 없음 (지어내지 않음)	항공료 자료 없음 안내 · 숫자 없음	컴포넌트		대기	
+8	단위	airfare-calendar.spec.ts	항공권 출발일 달력 · 1280 › R10 자료 유무 — 있으면 칩 · 탑승권 · 날짜 띠 / 없으면 '아직 받지 못했습니다' 와 숫자 없음 (지어내지 않음)	항공료 자료 없음 안내 · 숫자 없음	컴포넌트	storybook/web/stories/flights/flights.stories.tsx › 자료 있음 · 항공권 자료 없음	지움	
 9	0508 남김	axis-clear.spec.ts	그래프 눈금 글자 투명도 없음 (작업 0288) › 홈 12달 막대(왼쪽 눈금) — 눈금 글자의 실제 투명도가 모두 1	그래프 끝난 뒤 눈금 글 투명도 1	컴포넌트	month-bars-motion › 들어오기 전 idle · 눈금 → 1월부터 차례로 → 말풍선(높음 먼저) · 5초 안 · 한 번만 · 눈금 글자 또렷	지움	
 10	0508 남김	back-to-top.spec.ts	누름 — 맨 위로 · 움직임 줄이기 · 초점 › 누르면 부드럽게(smooth) 맨 위로 · 끝나면 초점이 본문 시작(#main) · 스크롤은 그대로 맨 위	맨 위로: smooth 스크롤 한 번 · 초점 본문	컴포넌트	shell/back-to-top › 움직임 줄이기가 아니면 smooth 로 맨 위 · 도착하면 초점이 본문 · 다시 숨음	지움	격리
 11	단위	calc-big-total.spec.ts	직구 큰 숫자 = 합계 (작업 0291 · 1280) › 한도 안 — 큰 숫자 = 물건 값 = 합계(지금과 같음) @wide	한도 안: 큰 숫자 = 물건 값 = 합계	컴포넌트	calc-values.stories.tsx › BigNumber	지움	
@@ -87,14 +87,14 @@
 86	시계 고정	flights-chart.spec.ts	/flights 그래프 — 풍성한 2D (작업 0218 · 시안 F) › 한 번만 — 위로 올라갔다 다시 와도 다시 그리지 않음(done 유지 · 모든 부분 1)	직구 그래프: 다시 돌지 않음	컴포넌트	line-chart-motion.stories.tsx › Order	지움	
 87	시계 고정	flights-chart.spec.ts	/flights 그래프 — 풍성한 2D (작업 0218 · 시안 F) › 움직임 줄이기 — 처음부터 최종 모양 (done · 모든 부분 1 · 숫자 최종 값) @wide	직구 그래프: 움직임 줄이기 최종	컴포넌트	line-chart-motion.stories.tsx › Reduced	지움	
 88	단위	flights-chips.spec.ts	더보기 판 › 묶음 이름 '다른 도시' · '동남아' — 받은 새 도시는 모두 동남아 · 받지 않은 도시는 어디에도 없음 @wide	동남아 칩 묶음 · 순서	단위	airfare-chips.test.ts › chipLayout — 받은 새 도시는 동남아 묶음에만	지움	
-89	시계 고정	flights-redesign.spec.ts	새 /flights — 움직임 (작업 0218) › 움직임 줄이기 — 탑승권 처음부터 제자리 · 숫자 처음부터 최종 값	움직임 줄이기: 탑승권 제자리 · 숫자 최종	컴포넌트		대기	격리
-90	시계 고정	flights-redesign.spec.ts	새 /flights — 움직임 (작업 0218) › 움직임 켜짐 — 탑승권이 왼쪽에서 들어와 제자리(±1px) · 끝나면 숫자 = 최종 값 · 숫자 글이 겹치지 않음	탑승권 들어오기 · 끝 숫자 최종	컴포넌트		대기	격리
+89	시계 고정	flights-redesign.spec.ts	새 /flights — 움직임 (작업 0218) › 움직임 줄이기 — 탑승권 처음부터 제자리 · 숫자 처음부터 최종 값	움직임 줄이기: 탑승권 제자리 · 숫자 최종	컴포넌트	storybook/web/stories/flights/window.stories.tsx › 움직임 줄이기 탑승권	지움	격리
+90	시계 고정	flights-redesign.spec.ts	새 /flights — 움직임 (작업 0218) › 움직임 켜짐 — 탑승권이 왼쪽에서 들어와 제자리(±1px) · 끝나면 숫자 = 최종 값 · 숫자 글이 겹치지 않음	탑승권 들어오기 · 끝 숫자 최종	컴포넌트	storybook/web/stories/flights/window.stories.tsx › 탑승권이 왼쪽에서	지움	격리
 91	단위	flights-window.spec.ts	여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · 모션 1번) › 지수 = 홈 12달 막대와 같은 값 — 가장 싼 달 · 가장 비싼 달 · 달 수 · 높낮이 순서가 홈과 같고, 값은 소수 한 자리	항공료 지수 = 홈 12달 막대와 같은 값	단위	window-months-view.test.ts › 창 지수 ↔ 홈 12달 막대	지움	격리
-92	시계 고정	flights-window.spec.ts	여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · 모션 1번) › 서버가 그린 첫 그림부터 닫힘 — 높은 창에서 처음 프레임 덮개 가득 · 올라가기만 하고 다시 닫히지 않음 · 열린 뒤 data-state open	서버 그림부터 닫힘 · 올라가기만	컴포넌트		대기	격리
-93	시계 고정	flights-window.spec.ts	여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · 모션 1번) › 화면 아래에 있다가 보이면 바로 올라감 — 올라오기 전에는 닫힌 채 · 보이면 0.6초 안에 올라가기 시작 · 1.8초 안에 열림 · 다시 닫히지 않음	창: 보이면 올라가고 다시 안 닫힘	컴포넌트		대기	격리
-94	시계 고정	flights-window.spec.ts	여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · 모션 1번) › 다른 페이지(홈)에서 클라이언트 이동으로 와도 닫히는 모습이 보이지 않음 — 창이 처음 나타나는 프레임부터 닫힘 · 올라가기만	창: 마운트 첫 프레임부터 닫힘 · 올라가기만	컴포넌트		대기	격리
-95	시계 고정	flights-window.spec.ts	여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · 모션 1번) › '다시 보기'만 닫혔다 열림 — 누르면 덮개가 내려오고 → 1월부터 12월까지 지나 → 가장 싼 달에서 멈춤	창 다시 보기: 닫힘 → 1~12월 → 가장 싼 달	컴포넌트		대기	격리
-96	시계 고정	flights-window.spec.ts	여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · 모션 1번) › 움직임 줄이기 — 처음부터 열림 · 덮개 안 내려옴 · 달 고르기 · 다시 보기는 바로 가장 싼 달	움직임 줄이기: 처음부터 열림	컴포넌트		대기	격리
+92	시계 고정	flights-window.spec.ts	여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · 모션 1번) › 서버가 그린 첫 그림부터 닫힘 — 높은 창에서 처음 프레임 덮개 가득 · 올라가기만 하고 다시 닫히지 않음 · 열린 뒤 data-state open	서버 그림부터 닫힘 · 올라가기만	컴포넌트	storybook/web/stories/flights/window.stories.tsx › 서버 첫 그림부터 닫힘	지움	격리
+93	시계 고정	flights-window.spec.ts	여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · 모션 1번) › 화면 아래에 있다가 보이면 바로 올라감 — 올라오기 전에는 닫힌 채 · 보이면 0.6초 안에 올라가기 시작 · 1.8초 안에 열림 · 다시 닫히지 않음	창: 보이면 올라가고 다시 안 닫힘	컴포넌트	storybook/web/stories/flights/window.stories.tsx › 보이면 올라감	지움	격리
+94	시계 고정	flights-window.spec.ts	여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · 모션 1번) › 다른 페이지(홈)에서 클라이언트 이동으로 와도 닫히는 모습이 보이지 않음 — 창이 처음 나타나는 프레임부터 닫힘 · 올라가기만	창: 마운트 첫 프레임부터 닫힘 · 올라가기만	컴포넌트	storybook/web/stories/flights/window.stories.tsx › 이동해 와도	지움	격리
+95	시계 고정	flights-window.spec.ts	여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · 모션 1번) › '다시 보기'만 닫혔다 열림 — 누르면 덮개가 내려오고 → 1월부터 12월까지 지나 → 가장 싼 달에서 멈춤	창 다시 보기: 닫힘 → 1~12월 → 가장 싼 달	컴포넌트	storybook/web/stories/flights/window.stories.tsx › 다시 보기만	지움	격리
+96	시계 고정	flights-window.spec.ts	여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · 모션 1번) › 움직임 줄이기 — 처음부터 열림 · 덮개 안 내려옴 · 달 고르기 · 다시 보기는 바로 가장 싼 달	움직임 줄이기: 처음부터 열림	컴포넌트	storybook/web/stories/flights/window.stories.tsx › 움직임 줄이기 처음부터 열림	지움	격리
 97	시계 고정	focus-reveal.spec.ts	마우스로 보면 나타나기 모션이 그대로 — 홈 항공료 그래프 구간	CSS 움직임: 홈 항공료 구간 나타나기	컴포넌트		대기	격리
 98	시계 고정	focus-reveal.spec.ts	홈 첫 장 — 로드 직후 초점이 간 칸은 바로 보이고 · 두 번 연달아 옮겨도 지금 초점 받은 칸은 보임	CSS 움직임: 로드 직후 초점 칸 보임	컴포넌트		대기	격리
 99	시계 고정	focus-reveal.spec.ts	홈 첫 장 — 초점이 없으면 로드 모션은 그대로 @wide	CSS 움직임: 초점 없으면 로드 모션	컴포넌트		대기	격리
@@ -146,7 +146,7 @@
 145	시계 고정	motion-light.spec.ts	움직임 가볍게 (작업 0281) › JavaScript 를 끄고도 — 홈 도착지 카드 · 통화 상세 숫자가 최종 값으로 보임	JS 끈 화면	남김		남김 · JS 끈 화면	
 146	단위	no-photos.spec.ts	/ — 사진 요청 0 · 깨진 이미지 0 · 사진 구간 없음 · 가로 넘침 없음	여러 페이지의 실제 사진 요청(네트워크) 관찰	옮길 방법 없음		옮길 방법 없음 · 여러 페이지의 실제 사진 요청(네트워크) 관찰	
 147	단위	pages.spec.ts	통화 /currencies/USD (SR-CUR-01) › 그래프 최고 · 최저 금액 — 카드와 같은 값 · 기간을 바꾸면 그 기간 값 · 라벨이 그래프 안 (작업 0175)	최고 · 최저 꼬리표 값 · 겹침 비킴	단위에 이미 있음	detail-view.test.ts › extremeDays 카드(yearStats)와 같은 값 / extreme-labels.test.ts › 겹치면 비킴	지움	
-148	단위	pages.spec.ts	여행 타이밍 /flights (SR-TRV-01) › 큰 문장 · 지수가 없으면 '준비 중' · 그래프 · 비행기 · 카드 없음 / 있으면 모두 보임 @wide	지수 없음: 그래프 · 카드 숨김	컴포넌트		대기	
+148	단위	pages.spec.ts	여행 타이밍 /flights (SR-TRV-01) › 큰 문장 · 지수가 없으면 '준비 중' · 그래프 · 비행기 · 카드 없음 / 있으면 모두 보임 @wide	지수 없음: 그래프 · 카드 숨김	컴포넌트	storybook/web/stories/flights/flights.stories.tsx › 자료 있음 · 지수 없음	지움	
 149	단위	prices-currency-path.spec.ts	여행 물가 통화별 정적 페이지 (작업 0481) › 사이트맵의 통화별 물가 주소는 모두 열리고(200) 안내가 있음 · 제목에 통화 코드 @wide	사이트맵의 통화별 주소가 모두 열림 · 제목	단위	currency-meta.test.ts › 사이트맵의 통화별 주소는 만들어지는 페이지와 같음	지움	
 150	단위	prices-redesign.spec.ts	새 /prices — 예산 · 자 · 표 (작업 0220) › 예산 계산 — 같은 입력 → 같은 금액 · 하루 × 일수 = 전체 · 틀린 입력은 이유 @wide @smoke	여행 예산: 곱 · 366 막힘 · 0 안내	컴포넌트		대기	
 151	시계 고정	prices-redesign.spec.ts	새 /prices — 예산 · 자 · 표 (작업 0220) › 카운트업 — 움직임 줄이기면 처음부터 최종 · 켜면 끝나서 최종 값과 같음 (겹치지 않음) @wide	예산 합계: 움직임 줄이기 · 끝 값	컴포넌트		대기	
@@ -185,7 +185,7 @@
 184	0b 추가	a11y.spec.ts	본문 바로가기 (작업 0213) › /nonexistent-page-0213 — 평소엔 숨김 · 첫 Tab 에서 보임 · Enter 로 main 에 초점	본문 바로가기: 평소 숨김 · Tab 보임 · Enter 로 main (한 페이지 안)	컴포넌트	page-checks.stories.tsx › SkipMissing	지움	
 185	0b 추가	a11y.spec.ts	본문 바로가기 (작업 0213) › /prices — 평소엔 숨김 · 첫 Tab 에서 보임 · Enter 로 main 에 초점	본문 바로가기: 평소 숨김 · Tab 보임 · Enter 로 main (한 페이지 안)	컴포넌트	page-checks.stories.tsx › SkipPrices	지움	
 186	0b 추가	airfare-bars.spec.ts	서버 첫 그림 · 자바스크립트 없음 › 하이드레이션 뒤 구역 높이 · 가로 막대 자리가 바뀌지 않음 (JS 끈 첫 그림 = 켠 뒤)	JS 끈 첫 그림 높이 = 켠 뒤 구역 높이	남김		남김 (JS 끈 화면)	
-187	0b 추가	airfare-calendar.spec.ts	항공권 출발일 달력 · 390 › R10 자료 유무 — 있으면 칩 · 탑승권 · 날짜 띠 / 없으면 '아직 받지 못했습니다' 와 숫자 없음 (지어내지 않음)	항공료 자료 없음 문구 · 숫자 없음	단위		대기	
+187	0b 추가	airfare-calendar.spec.ts	항공권 출발일 달력 · 390 › R10 자료 유무 — 있으면 칩 · 탑승권 · 날짜 띠 / 없으면 '아직 받지 못했습니다' 와 숫자 없음 (지어내지 않음)	항공료 자료 없음 문구 · 숫자 없음	단위	storybook/web/stories/flights/flights.stories.tsx › 자료 있음 · 390 항공권 자료 없음	지움	
 188	0b 추가	axis-clear.spec.ts	그래프 눈금 글자 투명도 없음 (작업 0288) › 여행 타이밍 선 그래프(눈금) — 눈금 글자의 실제 투명도가 모두 1	그래프 눈금 글자 실제 투명도 1	컴포넌트	line-chart-motion.stories.tsx › Order	지움	
 189	0b 추가	axis-clear.spec.ts	그래프 눈금 글자 투명도 없음 (작업 0288) › 통화 상세 1년 흐름(눈금) — 눈금 글자의 실제 투명도가 모두 1	그래프 눈금 글자 실제 투명도 1	컴포넌트	line-chart-motion.stories.tsx › Order	지움	
 190	0b 추가	back-to-top.spec.ts	누름 — 맨 위로 · 움직임 줄이기 · 초점 › 키보드: 초점을 주고 Enter 로도 맨 위 · 초점 테두리(outline 2px 이상)	맨 위로 단추: 키보드 Enter · 초점 테두리	컴포넌트	shell/back-to-top › 키보드 — 초점 고리 2px 이상 · Enter 로 맨 위	지움	
@@ -219,7 +219,7 @@
 218	0b 추가	error-screens.spec.ts	1번 없는 주소 — 404 (작업 0407) › /prices/ZZZ — 404 상태 · 안내판 4 0 4(aria-hidden) · 제목 · 설명 @wide	없는 주소 안내판 404 · 제목 · 설명	컴포넌트	errors/not-found.stories.tsx › Content · worker/index.test.ts › 없는 주소는 404 상태	지움	
 219	0b 추가	features.spec.ts	여행 예산 — 나라를 모두 바꿔 봐도 카드 높이가 그대로 · 모든 나라에 물가 기준 연도	나라를 바꿔도 예산 카드 높이 같음 · 기준 연도	컴포넌트		대기	
 220	0b 추가	flags.spec.ts	나라 국기 (작업 0199) › 통화 상세 — 제목 옆 svg 국기 · 유로는 EU @wide	유로 국기 svg · 이모지 국기 없음	단위		대기	
-221	0b 추가	flights-chips.spec.ts	칩 줄 › 넓은 글꼴 270 · 390 · 820 · 1440 — 한 줄 · 잘림 없음	도시 칩 줄 한 줄 · 잘림 없음	컴포넌트		대기	
+221	0b 추가	flights-chips.spec.ts	칩 줄 › 넓은 글꼴 270 · 390 · 820 · 1440 — 한 줄 · 잘림 없음	도시 칩 줄 한 줄 · 잘림 없음	컴포넌트	storybook/web/stories/flights/flights.stories.tsx › 넓은 글꼴 270·390·820·1440	지움	
 222	0b 추가	focus-reveal.spec.ts	/ — Tab 으로 간 곳은 모두 보임(투명도 1)	Tab 으로 간 곳이 보임(투명도 1 · 높이 그대로)	컴포넌트	page-checks.stories.tsx › RevealHome	지움	
 223	0b 추가	focus-reveal.spec.ts	/about — Tab 으로 간 곳은 모두 보임(투명도 1)	Tab 으로 간 곳이 보임(투명도 1 · 높이 그대로)	컴포넌트	page-checks.stories.tsx › RevealAbout	지움	
 224	0b 추가	focus-reveal.spec.ts	/calc — Tab 으로 간 곳은 모두 보임(투명도 1)	Tab 으로 간 곳이 보임(투명도 1 · 높이 그대로)	컴포넌트	page-checks.stories.tsx › RevealCalc	지움	

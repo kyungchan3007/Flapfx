@@ -50,20 +50,6 @@ const rowProblems = (page: Page) =>
     return bad;
   });
 
-test.describe("칩 줄", () => {
-
-  test("넓은 글꼴 270 · 390 · 820 · 1440 — 한 줄 · 잘림 없음", async ({ page }) => {
-    await open(page);
-    await page.addStyleTag({ content: `*{font-family:"Arial Black","Verdana",sans-serif !important;letter-spacing:0.02em !important}` });
-    for (const w of [270, 390, 820, 1440]) {
-      await page.setViewportSize({ width: w, height: 900 });
-      await page.waitForTimeout(250);
-      expect(await rowProblems(page), String(w)).toEqual([]);
-    }
-  });
-
-});
-
 test.describe("더보기 판", () => {
 
   test("판에서 고름 → 닫힘 · 탑승권 도시 바뀜 · 줄에 눌린 칩으로 보임(칸 수 그대로) · 초점이 사라지지 않음 @critical", async ({ page }) => {

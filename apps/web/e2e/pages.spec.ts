@@ -11,21 +11,6 @@ test.beforeEach(async ({ page }) => {
 });
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 
-test.describe("여행 타이밍 /flights (SR-TRV-01)", () => {
-  test("큰 문장 · 지수가 없으면 '준비 중' · 그래프 · 비행기 · 카드 없음 / 있으면 모두 보임 @wide", async ({ page }) => {
-    await page.goto("/flights");
-    const title = page.getByRole("heading", { level: 1 });
-    await expect(title).toBeVisible();
-    if ((await title.textContent())?.includes("준비 중")) {
-      await expect(tid(page, "travel-graph")).toHaveCount(0);
-      await expect(tid(page, "yoy-cards")).toHaveCount(0);
-    } else {
-      await expect(tid(page, "travel-graph")).toBeVisible();
-      await expect(tid(page, "travel-legend")).toContainText("국제항공료");
-    }
-  });
-});
-
 // 작업 0193 — 통화 상세의 "이 통화 쓰는 나라 물가 보기" 를 누르면 그 통화를 쓰는 나라만 보임 → 전체 보기로 돌아감 · 작업 0481: 주소는 /prices/currency/<코드> 정적 페이지
 test.describe("여행 물가 — 통화로 거르기 (작업 0193)", () => {
   const bandsOf = (page: Page) => tid(page, "price-bands");

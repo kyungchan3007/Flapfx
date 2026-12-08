@@ -238,3 +238,73 @@ export const TopDays: Story = {
 };
 export const MorePanePhone: Story = { ...MorePane, name: "390 · 도시 더보기 판 · 자리 · 키보드", ...custom(390) };
 export const NamesPhone: Story = { ...Names, name: "휴대폰 · 낭독 이름 · 구역 순서", ...pixel };
+
+// 아래는 e2e flights-chips · airfare-calendar · pages 에서 옮김 (작업 0510)
+const chipRowProblems = () => {
+  const els = [...document.querySelectorAll<HTMLElement>('[data-testid="airfare-chip"], [data-testid="airfare-more"]')].filter((e) => e.checkVisibility());
+  const bad: string[] = [];
+  if (els.length === 0) bad.push("칩 없음");
+  if (new Set(els.map((e) => Math.round((rect(e).top + rect(e).height / 2) / 4))).size > 1) bad.push("여러 줄");
+  const section = rect(id("airfare-section").querySelector(".max-w-page")!);
+  for (const e of els) {
+    const r = rect(e);
+    if (r.left < section.left - 1 || r.right > section.right + 1) bad.push(`${text(e)} 영역 밖`);
+    for (let a = e.parentElement; a; a = a.parentElement) {
+      if (getComputedStyle(a).overflowX === "visible") continue;
+      if (r.left < rect(a).left - 1 || r.right > rect(a).right + 1) bad.push(`${text(e)} 잘림`);
+      break;
+    }
+    if (e.scrollWidth > e.clientWidth + 1 && e.clientWidth > 0) bad.push(`${text(e)} 글 넘침`);
+  }
+  if (overflowX() > 0) bad.push(`페이지 가로 넘침 ${overflowX()}`);
+  return bad;
+};
+const wideFont = (width: number): Story => ({
+  name: `넓은 글꼴 ${width} — 도시 칩 한 줄 · 잘림 없음`,
+  ...custom(width),
+  play: async () => {
+    await ready();
+    const style = document.head.appendChild(document.createElement("style"));
+    style.textContent = `*{font-family:"Arial Black","Verdana",sans-serif !important;letter-spacing:0.02em !important}`;
+    try {
+      await waitFor(() => expect(chipRowProblems()).toEqual([]));
+    } finally {
+      style.remove();
+    }
+  },
+});
+export const ChipsWide270: Story = wideFont(270);
+export const ChipsWide390: Story = wideFont(390);
+export const ChipsWide820: Story = wideFont(820);
+export const ChipsWide1440: Story = wideFont(1440);
+
+export const WithData: Story = {
+  name: "자료 있음 — 큰 문장 · 그래프 · 범례 · 칩 · 탑승권 · 날짜 띠",
+  play: async () => {
+    await ready();
+    await expect(id("flights-hero")).not.toHaveTextContent("준비 중");
+    await expect(id("travel-graph")).toBeVisible();
+    await expect(id("travel-legend")).toHaveTextContent("국제항공료");
+    await expect(all("airfare-empty")).toHaveLength(0);
+    await expect(all("airfare-chip").length).toBeGreaterThan(0);
+    await expect(id("airfare-pass")).toBeVisible();
+    await expect(all("airfare-day").length).toBeGreaterThan(0);
+  },
+};
+const noAirfare: Story["play"] = async () => {
+  await ready();
+  await expect(id("airfare-empty")).toHaveTextContent("아직 받지 못했습니다");
+  for (const name of ["airfare-chip", "airfare-day", "airfare-pass"]) await expect(all(name)).toHaveLength(0);
+  await expect(id("airfare-section").textContent).not.toMatch(/\d[\d,]*원/);
+};
+export const NoAirfare: Story = { name: "항공권 자료 없음 — 안내만 · 칩 · 날짜 띠 · 숫자 없음", render: () => <FlightsPage travel={travel} fxMonthly={fxMonthly} airfare={null} />, play: noAirfare };
+export const NoAirfarePhone: Story = { ...NoAirfare, name: "390 · 항공권 자료 없음 — 안내만 · 숫자 없음", ...custom(390) };
+export const NoIndex: Story = {
+  name: "지수 없음 — '준비 중' · 그래프 · 작년 대비 카드 없음",
+  render: () => <FlightsPage travel={travel.map((t) => ({ ...t, points: null }))} fxMonthly={fxMonthly} airfare={airfare} />,
+  play: async () => {
+    await ready();
+    await expect(id("flights-hero")).toHaveTextContent("준비 중");
+    for (const name of ["travel-graph", "yoy-cards", "flights-ticket", "window-section"]) await expect(all(name)).toHaveLength(0);
+  },
+};
