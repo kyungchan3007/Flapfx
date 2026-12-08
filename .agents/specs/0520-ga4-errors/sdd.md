@@ -102,6 +102,7 @@ e2e: 새로 쓰지 않음 (새 페이지 아님 · 핵심 흐름 아님 · team.
 ## 계획 밖 변경 이유
 - apps/admin/src/features/traffic/traffic-body.tsx: 응답(report)을 prop 으로 받음 · 두 탭이 요청 한 번을 같이 쓰려면 필요
 - apps/admin/src/shared/ui/admin.css 한 줄: .adm-seg 선택 모양을 aria-selected 에도 적용 · all: unset 이라 유틸 클래스로는 안 됨
+- storybook/tsconfig.json 한 줄: "@/*" 에 apps/admin/src 를 더함 · 새 어드민 오류 탭 스토리가 @/ 로 어드민 파일을 가져와 스토리북 타입 검사가 실패함 (CI · 훅 밖 검사지만 깨진 채 두지 않음)
 
 ## 위험
 - 맞춤 측정기준 미등록: 문구 칸이 비어 보임 · 어드민에 등록 안내 문구 · 사용자에게 PR 회신 맨 위에 알림
