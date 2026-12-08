@@ -35,6 +35,7 @@
 - .agents/orchestration/verdict.md
 - scripts/storybook.mjs
 - .agents/scripts/storybook-select.mjs (보호)
+- .agents/scripts/reuse-jobs.mjs (보호 · 새 파일 · 같은 커밋 재사용 판정)
 - storybook/*/.storybook/preview.tsx
 - storybook/*/stories/** (여러 폭이 필요한 스토리 나누기)
 - docs/architecture.md (폭 표 · '폭마다 한 번' 규칙 갱신)
@@ -69,4 +70,6 @@
 - CI: PR gate · 머지 뒤 develop push 실행 한 번 성공 · 잡별 시간 기록
 
 ## 허점
--
+- 같은 커밋 재사용은 develop 대상 PR 만 · main 대상 PR 과 main 푸시는 늘 전부
+- design 라벨 상태로 통과한 test · build-e2e 는, 같은 커밋에서 design 라벨을 뗀 뒤에도 재사용될 수 있음 (디자인 테스트 실패를 막지 않은 결과)
+- 같은 커밋이면 develop 이 앞서 나가도 앞선 결과를 씀 → develop 머지 때 전체 검사가 안전망
