@@ -85,7 +85,7 @@ const screen = (key: keyof typeof SCREENS, width: 270 | 390 | 1280): Story => {
   const { render, setup, after } = SCREENS[key] as Screen;
   return {
     globals: at(width),
-    render,
+    render: () => <>{render()}</>,
     beforeEach: () => {
       const back = [fullMotion(), setup()];
       return () => back.reverse().forEach((f) => f());
