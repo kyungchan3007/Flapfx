@@ -252,7 +252,8 @@ step_build_e2e() {
   fi
 }
 
-# 부품 검증 (작업 0455 · #550) — 바뀐 층의 스토리북만: 렌더 · play · 접근성 · 폭별 (크롬 하나)
+# 부품 검증 (작업 0455 · #550) — 바뀐 층의 스토리북만: 렌더 · play · 접근성 (크롬 하나)
+#   CI PR 은 바뀐 파일과 이어진 스토리만(--related) · 그 밖(develop 머지 · 로컬)은 층 전체 (작업 0513)
 #   storybook/ 은 따로 설치(npm ci) · 크롬이 없으면 여기서만 받음
 step_storybook() {
   [ "$STORY_APPLIES" = "1" ] || return 0
@@ -261,7 +262,9 @@ step_storybook() {
   elif [ "$pre_fail" -ne 0 ]; then
     echo ""; echo "▶ 부품 검증 건너뜀 — 작업 기록 · 보호 파일 검사가 실패해 긴 단계를 돌리지 않음"
   else
-    run "부품 검증 ($LAYERS)" bash -c '(cd storybook && npm ci && npx playwright install --with-deps chromium) && node scripts/storybook.mjs test "$@"' _ $LAYERS
+    local related=""
+    if [ "${CI:-}" = "true" ] && [ "${GITHUB_EVENT_NAME:-}" = "pull_request" ]; then related="--related"; fi
+    run "부품 검증 ($LAYERS)" bash -c '(cd storybook && npm ci && npx playwright install --with-deps chromium) && node scripts/storybook.mjs test "$@"' _ $related $LAYERS
   fi
 }
 
