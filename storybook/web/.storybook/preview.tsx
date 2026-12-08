@@ -13,7 +13,7 @@ const preview: Preview = {
     // 접근성 위반은 테스트 실패
     a11y: { test: "error" },
     viewport: {
-      options: Object.fromEntries([320, 375, 768, 1280].map((w) => [`w${w}`, { name: `${w}px`, styles: { width: `${w}px`, height: "800px" } }])),
+      options: Object.fromEntries([270, 320, 375, 390, 768, 1280].map((w) => [`w${w}`, { name: `${w}px`, styles: { width: `${w}px`, height: "800px" } }])),
     },
   },
 };

@@ -57,37 +57,4 @@ test.describe("통화 판정 줄 (작업 0298)", () => {
       for (const code of PEGGED) expect(gap[code] - gap.USD, `${code} 은 셋째 줄만큼 더 긺(${gap[code]} − ${gap.USD})`).toBeGreaterThan(14);
     });
   }
-
-  for (const width of WIDTHS) {
-    test(`${width}px — 글자 · 기호를 넣어도 '매매기준율 · 날짜 · 출처' 줄이 늘 보이고 오류 글 없음 · 아래 칸이 밀리지 않음`, async ({ page }) => {
-      await open(page, "USD", width);
-      const input = page.getByTestId("converter").locator("input").first();
-      const measure = () => page.evaluate(() => {
-        const n = document.getElementById("converter-note") as HTMLElement;
-        const r = n.getBoundingClientRect();
-        const below = (n.closest('[data-testid="converter"]')?.nextElementSibling ?? n.nextElementSibling) as HTMLElement | null;
-        const alertEl = n.querySelector('[role="alert"]') as HTMLElement | null;
-        return { h: Math.round(r.height * 10) / 10, top: Math.round((r.top + scrollY) * 10) / 10, below: below ? Math.round((below.getBoundingClientRect().top + scrollY) * 10) / 10 : 0, alert: alertEl ? alertEl.innerText.trim() : "", source: (n.querySelector("p") as HTMLElement).innerText, overflow: document.documentElement.scrollWidth - document.documentElement.clientWidth };
-      });
-      await input.fill("100");
-      const ok = await measure();
-      expect(ok.source, "정상 입력의 기준일 · 출처 줄").toMatch(/매매기준율 · \d{4}-\d{2}-\d{2} · (한국수출입은행|Frankfurter)/);
-      expect(ok.alert, "정상 입력에는 오류 글 없음").toBe("");
-      // 작업 0463: 글자 · 기호는 걸러져 오류가 생기지 않음 — 걸러진 뒤 숫자가 남는 입력으로 확인
-      for (const bad of ["abc100", "-5"]) {
-        await input.fill(bad);
-        const m = await measure();
-        expect(m.source, `'${bad}' 입력에서도 기준일 · 출처 줄이 보임`).toMatch(/매매기준율 · \d{4}-\d{2}-\d{2} · (한국수출입은행|Frankfurter)/);
-        expect(m.alert, `'${bad}' 오류 글 없음`).toBe("");
-        expect(Math.abs(m.h - ok.h), `'${bad}' 안내 칸 높이 ${m.h} (정상 ${ok.h})`).toBeLessThanOrEqual(1);
-        expect(Math.abs(m.top - ok.top), `'${bad}' 안내 칸 위치`).toBeLessThanOrEqual(1);
-        expect(Math.abs(m.below - ok.below), `'${bad}' 아래 칸 위치`).toBeLessThanOrEqual(1);
-        expect(m.overflow, `'${bad}' 가로 넘침`).toBeLessThanOrEqual(0);
-      }
-      // 작업 0496: 변환기 아래 둘째 줄은 "송금으로 바꾸면 약 N원" 만(수수료 안내 문장은 뺌) — 금액이 있을 때만 보임
-      await input.fill("100");
-      await expect(page.getByTestId("converter-remit")).toContainText(/송금으로 바꾸면 약 [\d,.]+원/);
-      await expect(page.getByTestId("converter")).not.toContainText("수수료");
-    });
-  }
 });

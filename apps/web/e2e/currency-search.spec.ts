@@ -26,18 +26,6 @@ async function type(page: Page, text: string, ready: (page: Page) => Locator = (
 const isPhone = () => test.info().project.name === "휴대폰";
 
 test.describe("통화 검색 — 콤보박스", () => {
-  test("/currencies 에 검색창이 있고 닫힌 상태의 속성이 맞음 @wide", async ({ page }) => {
-    await page.goto("/currencies");
-    await expect(box(page)).toBeVisible();
-    const c = input(page);
-    await expect(c).toBeVisible();
-    await expect(c).toHaveAttribute("aria-expanded", "false");
-    await expect(c).toHaveAttribute("aria-autocomplete", "list");
-    await expect(c).not.toHaveAttribute("aria-activedescendant", /.+/);
-    await expect(page.getByRole("listbox")).toHaveCount(0);
-    // 입력칸 이름이 있어 화면 읽기 프로그램이 읽을 수 있음
-    await expect(c).toHaveAccessibleName(/\S/);
-  });
 
   test("화살표 아래 + 엔터 → /currencies/JPY · 활성 줄은 aria-activedescendant · aria-selected @wide", async ({ page }) => {
     await page.goto("/currencies");
@@ -52,24 +40,6 @@ test.describe("통화 검색 — 콤보박스", () => {
     await expect(opt).toContainText("JPY");
     await c.press("Enter");
     await page.waitForURL(/\/currencies\/JPY\/?$/);
-  });
-
-  test("화살표 위 · 아래로 활성 줄이 바뀜 (여러 제안 — 'u') @wide", async ({ page }) => {
-    await page.goto("/currencies");
-    await type(page, "u");
-    const n = await options(page).count();
-    expect(n).toBeGreaterThan(1);
-    expect(n).toBeLessThanOrEqual(8);
-    const c = input(page);
-    await c.press("ArrowDown");
-    const first = await c.getAttribute("aria-activedescendant");
-    await c.press("ArrowDown");
-    const second = await c.getAttribute("aria-activedescendant");
-    expect(first && second && first !== second).toBe(true);
-    await expect(page.locator(`[id="${second}"]`)).toHaveAttribute("aria-selected", "true");
-    await expect(page.locator(`[id="${first}"]`)).not.toHaveAttribute("aria-selected", "true");
-    await c.press("ArrowUp");
-    await expect(c).toHaveAttribute("aria-activedescendant", first!);
   });
 
   test("'zzzz' → '찾는 통화가 없습니다' + 고를 수 있는 통화 수(목록 링크 수와 같음) · 제안 줄은 없음 @wide @critical", async ({ page }) => {
@@ -93,52 +63,4 @@ test.describe("통화 검색 — 콤보박스", () => {
     else await usd.click();
     await page.waitForURL(/\/currencies\/USD\/?$/);
   });
-
-  test("Esc 로 제안이 닫힘 · 지우면 닫힘 @wide", async ({ page }) => {
-    await page.goto("/currencies");
-    await type(page, "도쿄");
-    const c = input(page);
-    await expect(c).toHaveAttribute("aria-expanded", "true");
-    await c.press("Escape");
-    await expect(c).toHaveAttribute("aria-expanded", "false");
-    await expect(page.getByRole("listbox")).toHaveCount(0);
-    await expect(c).not.toHaveAttribute("aria-activedescendant", /.+/);
-    expect(new URL(page.url()).pathname).toBe("/currencies"); // Esc 가 이동시키지 않음
-
-    await type(page, "엔");
-    await expect(c).toHaveAttribute("aria-expanded", "true");
-    await c.fill("");
-    await expect(c).toHaveAttribute("aria-expanded", "false");
-    await expect(options(page)).toHaveCount(0);
-  });
-});
-
-// 작업 0462(접근성 2차) — aria-controls 는 닫혀 있어도 실제 listbox 를 가리킴
-test("접근성 — aria-controls 는 처음 · 열림 · 결과 없음 · Esc 뒤 모두 같은 listbox · 닫힌 목록은 안 보임", async ({ page }) => {
-  await page.goto("/currencies");
-  const c = input(page);
-  await expect(c).toBeVisible();
-  const target = () =>
-    c.evaluate((el) => {
-      const id = el.getAttribute("aria-controls");
-      const list = id ? document.getElementById(id) : null;
-      return { id, role: list?.getAttribute("role") ?? null, shown: !!list && list.getClientRects().length > 0, options: list?.querySelectorAll('[role="option"]').length ?? 0 };
-    });
-  const first = await target();
-  expect(first, "처음").toMatchObject({ id: expect.stringMatching(/\S/), role: "listbox", shown: false, options: 0 });
-
-  await type(page, "도쿄");
-  await expect(c).toHaveAttribute("aria-expanded", "true");
-  const open = await target();
-  expect(open, "열림").toMatchObject({ id: first.id, role: "listbox", shown: true });
-  expect(open.options).toBeGreaterThan(0);
-
-  await c.fill("zzzz없는통화");
-  await expect(c).toHaveAttribute("aria-expanded", "false");
-  expect(await target(), "결과 없음").toEqual(first);
-
-  await type(page, "도쿄");
-  await c.press("Escape");
-  await expect(c).toHaveAttribute("aria-expanded", "false");
-  expect(await target(), "Esc 뒤").toEqual(first);
 });

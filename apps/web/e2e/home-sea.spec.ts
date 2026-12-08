@@ -26,37 +26,12 @@ const spoken = (loc: Locator) =>
     c.querySelectorAll('[aria-hidden="true"]').forEach((x) => x.remove());
     return (c.textContent ?? "").replace(/\s+/g, " ").trim();
   });
-const heroH = async (page: Page) => (await tid(page, "hero-carousel").boundingBox())?.height ?? Number.NaN;
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => localStorage.setItem("flapfx:intro-off", "1"));
 });
 
 test.describe("C 엽서 장 — 왼쪽 문구 · 입력 · 칩 · 숫자 칸", () => {
-
-  test("칩 누름(Enter · Space) — 그 도시 엽서가 맨 앞 · 눌림 표시 · 초점은 칩에 · 알림 한 줄 @wide", async ({ page }) => {
-    await open(page);
-    for (const [city, key] of [["다낭", "Enter"], ["발리", "Space"], ["방콕", "Enter"]] as const) {
-      await chip(page, city).focus();
-      await page.keyboard.press(key);
-      await expect(front(page)).toHaveAttribute("data-city", city, { timeout: 4_000 });
-      await expect(front(page)).toHaveCount(1);
-      await expect(chip(page, city)).toBeFocused();
-      await expect(chip(page, city)).toHaveAttribute("aria-pressed", "true");
-      await expect(tid(page, "sea-facts")).toContainText(city);
-      const say = tid(page, "sea-announce");
-      await expect(say).toHaveAttribute("aria-live", "polite");
-      await expect(say).toContainText(city);
-      await expect(say).toContainText("환율");
-      expect(((await say.textContent()) ?? "").length, "한 줄만").toBeLessThan(60);
-    }
-  });
-
-  test("숫자 칸 전체는 aria-live 가 아님 — 장 안의 알림 자리는 sea-announce 하나 @wide", async ({ page }) => {
-    await open(page);
-    const live = await tid(page, "sea-card").evaluate((el) => [...el.querySelectorAll('[aria-live]:not([aria-live="off"]), [role="status"]')].map((x) => x.getAttribute("data-testid")));
-    expect(live).toEqual(["sea-announce"]);
-  });
 
   test("받지 않는 통화(다낭) — 환율 자리에 숫자를 지어내지 않음 @wide", async ({ page }) => {
     await open(page);
@@ -74,57 +49,11 @@ test.describe("C 엽서 장 — 왼쪽 문구 · 입력 · 칩 · 숫자 칸", (
     await page.waitForTimeout(4_500);
     await expect(front(page)).toHaveAttribute("data-city", "세부");
   });
-
-  test("칩을 눌러 엽서가 넘어가도 hero 높이 변화 0", async ({ page }) => {
-    await open(page);
-    const before = await heroH(page);
-    for (const city of ["다낭", "세부", "발리", "방콕"]) {
-      await chip(page, city).click();
-      for (const wait of [100, 900]) {
-        await page.waitForTimeout(wait);
-        expect(Math.abs((await heroH(page)) - before), `${city} +${wait}ms`).toBeLessThanOrEqual(0.5);
-      }
-    }
-  });
 });
-
-const pickCity = async (page: Page, city: string) => {
-  await tid(page, "sea-search").fill(city);
-  await expect(page.getByRole("option", { name: new RegExp(city) }).first()).toBeVisible();
-  await tid(page, "sea-search").press("Enter");
-  await expect(tid(page, "sea-facts-title")).toContainText(city);
-  await page.waitForTimeout(900);
-};
 const facts = (page: Page) => tid(page, "sea-facts");
 const note = (page: Page) => tid(page, "sea-facts-note");
 
 test.describe("0437 — 동남아 도시 전부 검색", () => {
-  test('"동남아" → 21곳 · aria-controls · 화살표로 끝까지 가도 활성 항목이 목록 안에 보임', async ({ page }) => {
-    await open(page);
-    const input = tid(page, "sea-search");
-    await input.fill("동남아");
-    const list = tid(page, "sea-card").getByRole("listbox");
-    await expect(list.getByRole("option")).toHaveCount(21);
-    await expect(input).toHaveAttribute("aria-controls", (await list.getAttribute("id")) ?? "목록 id 없음");
-    for (let i = 0; i < 21; i++) {
-      await input.press("ArrowDown");
-      const out = await list.evaluate((el) => {
-        const a = el.querySelector('[role="option"][aria-selected="true"]');
-        if (!a) return 999;
-        const [l, r] = [el.getBoundingClientRect(), a.getBoundingClientRect()];
-        return Math.max(l.top - r.top, r.bottom - l.bottom);
-      });
-      expect(out, `${i + 1}번째`).toBeLessThanOrEqual(1);
-    }
-  });
-
-  test("안내는 알림 한 줄에 함께 · 숫자 칸 전체는 live 아님 · 장 안 알림 자리 하나 @wide", async ({ page }) => {
-    await open(page);
-    await pickCity(page, "씨엠립");
-    await expect(tid(page, "sea-announce")).toContainText("확인되지 않습니다");
-    const live = await tid(page, "sea-card").evaluate((el) => [...el.querySelectorAll('[aria-live]:not([aria-live="off"]), [role="status"], [role="alert"]')].map((x) => x.getAttribute("data-testid")));
-    expect(live).toEqual(["sea-announce"]);
-  });
 
   test("넷째 칸 — 방콕: 이름 · 값(만원 + 출발일) 한 묶음, 값이 없으면 '—' + 안내 (지어내지 않음) @wide", async ({ page }) => {
     await open(page);
@@ -140,15 +69,6 @@ test.describe("0437 — 동남아 도시 전부 검색", () => {
 
 test.describe("A 안내판 장", () => {
 
-  test("낭독기용 표 — 열 머리(휴대폰은 신호 칸 숨김 · 시안) · 여섯 줄 순서", async ({ page }) => {
-    await open(page, "board");
-    const table = tid(page, "sea-board").getByRole("table");
-    await expect(table).toHaveCount(1);
-    const narrow = (page.viewportSize()?.width ?? 0) < 700;
-    await expect(table.getByRole("columnheader")).toHaveText([/도시|도착/, /1만원이면/, /물가/, ...(narrow ? [] : [/환율/])]);
-    expect(await tid(page, "sea-board-row").evaluateAll((els) => els.map((e) => e.getAttribute("data-code")))).toEqual(CODES);
-  });
-
   test("받지 않는 통화(다낭 · 세부) '—' + '값 없음' · 물가는 숫자 또는 값 없음 @wide", async ({ page }) => {
     await open(page, "board");
     for (const code of ["DAD", "CEB"]) {
@@ -159,14 +79,6 @@ test.describe("A 안내판 장", () => {
       await expect(rate).not.toContainText(/\d/);
     }
     for (const code of CODES) await expect(page.locator(`[data-testid="sea-board-row"][data-code="${code}"]`)).toContainText(/\d|값 없음/);
-  });
-
-  test("공항 코드 글자판 장식은 낭독에서 빠짐 — 도시 이름은 한 번만 @wide", async ({ page }) => {
-    await open(page, "board");
-    // 도시 칸(줄 머리)만 — 통화 이름에 나라 이름이 들어가는 칸("싱가포르 달러")은 빼고 셈
-    const heads = tid(page, "sea-board").getByRole("rowheader");
-    await expect(heads).toHaveCount(6);
-    for (const [i, city] of ["방콕", "다낭", "발리", "쿠알라룸푸르", "세부", "싱가포르"].entries()) expect(await spoken(heads.nth(i)), city).toBe(city);
   });
 });
 const WIDE_FONT = `*{font-family:"Arial Black","Verdana",sans-serif !important;letter-spacing:0.02em !important}`;

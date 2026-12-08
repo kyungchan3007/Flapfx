@@ -7,10 +7,8 @@
 //     year-month  달 이름 (넓은 화면 '1월'… · 휴대폰 '1'…)
 //   움직임(약 2.8초 · 한 번): 눈금 → 1월부터 차례로 자람 → 5월 · 11월이 튀며 색이 들어옴 → 말풍선 톡 · 움직임 줄이기는 처음부터 최종 모양
 import { type Page, expect, test } from "@playwright/test";
-import { expectInsideViewport, expectTextsInside, reveal, scrollJustBelow, scrollTo, tid } from "./chart-helpers";
+import { reveal, scrollJustBelow, scrollTo, tid } from "./chart-helpers";
 import { hydrated } from "./helpers";
-
-const isPhone = (page: Page) => (page.viewportSize()?.width ?? 0) < 640;
 const bars = (page: Page) => tid(page, "year-bars");
 const ready = async (page: Page) => (await bars(page).count()) > 0;
 
@@ -44,32 +42,6 @@ const stop = (page: Page) =>
 test.describe("홈 12달 막대 — 풍성한 2D (작업 0217 · 시안 F)", () => {
   // 작업 0493: 휴대폰(폭 < 640)은 세로 막대 svg 가 숨고 가로 막대가 보임 — svg 그림 · 움직임 검사는 넓은 화면만 · 휴대폰 가로 막대는 airfare-bars.spec.ts
   test.skip(({ viewport }) => (viewport?.width ?? 0) < 640, "휴대폰은 가로 막대(airfare-bars.spec.ts)");
-
-  test("말풍선은 그래프 안 · 어떤 막대도 가리지 않음(위로 올려 점선으로 이음) · 글이 svg 밖으로 안 나감 · 가로 넘침 0", async ({ page }) => {
-    await page.goto("/");
-    test.skip(!(await ready(page)), "지수 자료 없음");
-    const chart = bars(page);
-    await scrollTo(page, chart);
-    await page.waitForTimeout(5000);
-    await expectInsideViewport(page, chart, "12달 막대");
-    await expectTextsInside(chart);
-    const barBoxes = await chart.locator('[data-testid="year-bar"]').evaluateAll((els) => els.map((e) => e.getBoundingClientRect()).map((r) => ({ x: r.left, y: r.top, r: r.right, b: r.bottom })));
-    for (const kind of ["high", "low"]) {
-      const t = chart.locator(`[data-testid="year-tag"][data-kind="${kind}"]`);
-      const tb = (await t.evaluate((e) => {
-        // 말풍선 본체(글 + 상자)만 — 점선 · 꼬리 선은 제외해 글 상자 기준
-        const r = (e.querySelector("text") ?? e).getBoundingClientRect();
-        return { x: r.left, y: r.top, r: r.right, b: r.bottom };
-      })) as { x: number; y: number; r: number; b: number };
-      for (const [i, b] of barBoxes.entries()) {
-        const hit = Math.min(tb.r, b.r) - Math.max(tb.x, b.x) > 1 && Math.min(tb.b, b.b) - Math.max(tb.y, b.y) > 1;
-        expect(hit, `${kind} 말풍선 글이 ${i + 1}번째 막대와 겹침`).toBe(false);
-      }
-    }
-    const h = (await chart.boundingBox())!.height;
-    expect(h, "그래프 높이(시안 380 · 휴대폰 300)").toBeGreaterThanOrEqual(isPhone(page) ? 260 : 340);
-    expect(h).toBeLessThanOrEqual(isPhone(page) ? 340 : 420);
-  });
 
   test("화면에 들어오기 전엔 시작 안 함(idle · 모든 막대 0) → 들어오면 재생 → 끝나면 done", async ({ page }) => {
     await page.goto("/");

@@ -95,19 +95,6 @@ test.describe("여행 물가 — 나라 단추로 고르는 물가 노선 (작�
     await expect(tid(page, "route-kr-tag")).toContainText("한국 100 기준");
   });
 
-  test("스크롤 고정 없음 — 판이 sticky 가 아니고 구간 높이가 화면 여러 장이 아님(내용만큼)", async ({ page }) => {
-    if (!isPhone(page)) await page.setViewportSize({ width: 1280, height: 800 });
-    test.skip(!(await ready(page)), "물가 자료 없음");
-    await stopsReady(page);
-    expect(await tid(page, "route-stage").evaluate((e) => getComputedStyle(e).position), "고정되지 않음").not.toBe("sticky");
-    // 구간(노선) 높이: 하이드레이션 · 글꼴이 자리 잡은 최종 높이가 되기를 기다림 · 넓은 화면은 화면 한 장 이하 · 휴대폰은 한 장의 1.2배 이하(여러 장이 아님)
-    //   작업 0360 · 시안대로 더해진 탭 줄 · 설명 줄(과 그 간격 24px)만큼 한도를 늘림 — 그 두 줄을 뺀 높이는 지금도 한도 안(1280×800 729px · 휴대폰 927px)이라 다른 곳이 커진 것이 아님
-    const vh = page.viewportSize()!.height;
-    const extra = (await tid(page, "route-tabs").evaluate((e) => e.getBoundingClientRect().height)) + (await tid(page, "route-note").evaluate((e) => e.getBoundingClientRect().height)) + 24;
-    const limit = (isPhone(page) ? vh * 1.2 : vh) + extra;
-    await expect.poll(async () => (await tid(page, "route-section").boundingBox())!.height, { message: `구간 높이(px) ≤ ${Math.round(limit)}`, timeout: 8000 }).toBeLessThanOrEqual(limit);
-  });
-
   test("같은 값인 이웃 나라로 옮겨도 비행기는 가만히(작업 0251) — 나라(카드 · 이름)만 바뀜", async ({ page }) => {
     test.skip(isPhone(page), "휴대폰(760 이하)은 세로 노선 — prices-route-mobile.spec.ts");
     test.skip(!(await ready(page)), "물가 자료 없음");
@@ -129,75 +116,6 @@ test.describe("여행 물가 — 나라 단추로 고르는 물가 노선 (작�
     await expect(tid(page, "route-card-name")).toHaveText(exp[k].name, { timeout: 8000 });
     await expect.poll(async () => { const b = await tid(page, "route-plane").boundingBox(); return b ? Math.abs(b.x + b.width / 2 - before) : Number.POSITIVE_INFINITY; }, { message: "끝난 뒤 비행기 위치 변화(px)", timeout: 8000 }).toBeLessThanOrEqual(1.5);
     expect(await tid(page, "route-plane").evaluate((e) => getComputedStyle(e.querySelector("svg") ?? e).transform), "좌우 뒤집힘 없음").toBe(flipBefore);
-  });
-
-  test("노선 구간 아래 간격 — 아래 세 칸 목록 구간과 넓은 화면 96px · 휴대폰 72px (다른 구간과 같음) · 굵은 선은 그대로", async ({ page }) => {
-    if (!isPhone(page)) await page.setViewportSize({ width: 1280, height: 800 });
-    test.skip(!(await ready(page)), "물가 자료 없음");
-    await stopsReady(page);
-    const want = isPhone(page) ? 72 : 96;
-    // 노선 구간 아래 끝 → 다음 구간(세 칸 목록 칸 · 위 굵은 선 포함) 위 끝 · 최종 배치까지 기다림
-    await expect
-      .poll(async () => page.evaluate(() => { const s = document.querySelector('[data-testid="route-section"]') as HTMLElement; const n = s.nextElementSibling as HTMLElement; return Math.round((n.getBoundingClientRect().top - s.getBoundingClientRect().bottom) * 10) / 10; }), { message: `노선 ↔ 아래 구간 간격(px) = ${want}`, timeout: 8000 })
-      .toBeGreaterThanOrEqual(want - 1);
-    const gap = await page.evaluate(() => { const s = document.querySelector('[data-testid="route-section"]') as HTMLElement; const n = s.nextElementSibling as HTMLElement; return n.getBoundingClientRect().top - s.getBoundingClientRect().bottom; });
-    expect(Math.abs(gap - want), `간격 ${gap}px`).toBeLessThanOrEqual(1);
-    // 굵은 선(3px)이 아래 구간 위에 그대로 있음 — 다음 칸 안(그 칸 자신 · 사이에 낀 감싸는 칸 · 목록 칸)에서 위쪽 테두리가 가장 굵은 칸을 찾음(한 겹 더 있어도 됨)
-    const line = await page.evaluate(() => {
-      const n = (document.querySelector('[data-testid="route-section"]') as HTMLElement).nextElementSibling as HTMLElement;
-      return Math.max(...[n, ...Array.from(n.querySelectorAll("*"))].map((e) => parseFloat(getComputedStyle(e as HTMLElement).borderTopWidth) || 0));
-    });
-    expect(line, "굵은 선").toBeGreaterThanOrEqual(2.5);
-  });
-
-  test("정거장 카드의 네 변 테두리(바깥 링)가 모서리까지 잘리지 않고 보임 — 카드를 자를 수 있는 모든 조상 칸이 카드 + 링 두께보다 넓음", async ({ page }) => {
-    test.skip(isPhone(page), "휴대폰(760 이하)은 세로 노선 — prices-route-mobile.spec.ts");
-    test.skip(!(await ready(page)), "물가 자료 없음");
-    await stopsReady(page);
-    await tid(page, "route-card").first().scrollIntoViewIfNeeded();
-    const measure = () =>
-      tid(page, "route-card").first().evaluate((card) => {
-        const cr = card.getBoundingClientRect();
-        const cs = getComputedStyle(card);
-        // 테두리 두께 = border 두께 또는 box-shadow 의 퍼짐(ring) 중 큰 값 (ring-1 = 1px)
-        const spreads = (cs.boxShadow.match(/\)\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+(-?[\d.]+)px\s+(-?[\d.]+)px/g) ?? []).map((m) => Number(m.trim().split(/\s+/).pop()!.replace("px", "")));
-        const ring = Math.max(0, ...spreads, parseFloat(cs.borderTopWidth), parseFloat(cs.borderBottomWidth));
-        const clippers: { top: number; bottom: number; left: number; right: number; tag: string }[] = [];
-        for (let e = card.parentElement; e && e !== document.documentElement; e = e.parentElement) {
-          const st = getComputedStyle(e);
-          if (/(hidden|clip|auto|scroll)/.test(st.overflowX + st.overflowY)) {
-            const r = e.getBoundingClientRect();
-            clippers.push({ top: r.top - (cr.top - ring), bottom: cr.bottom + ring - r.bottom, left: r.left - (cr.left - ring), right: cr.right + ring - r.right, tag: `${e.tagName.toLowerCase()}[${e.getAttribute("data-testid") ?? e.className.toString().slice(0, 30)}]` });
-          }
-        }
-        // 값이 클수록 잘림: 조상 칸 가장자리가 (카드 가장자리 ± 링)보다 안쪽으로 들어온 길이
-        const worst = Math.max(0, ...clippers.flatMap((c) => [c.top, c.bottom, c.left, c.right].map((v) => v)));
-        return { ring, worst, clippers };
-      });
-    await expect.poll(async () => (await measure()).worst, { message: "카드 네 변 + 링이 조상 칸 안에 온전히 들어감(잘리는 길이 px = 0)", timeout: 8000 }).toBeLessThanOrEqual(0.01);
-    const m = await measure();
-    expect(m.ring, "카드 테두리(링) 두께").toBeGreaterThanOrEqual(1);
-    // 카드 아래 · 양옆 1px 여유가 실제로 있음(0px 로 딱 붙어 링이 잘리던 원인 방지)
-    for (const c of m.clippers) {
-      expect(-c.bottom, `${c.tag} 아래: 칸 아래 끝 − 카드 아래 끝(링 포함) ≥ 0`).toBeGreaterThanOrEqual(-0.01);
-      expect(-c.left, `${c.tag} 왼쪽`).toBeGreaterThanOrEqual(-0.01);
-      expect(-c.right, `${c.tag} 오른쪽`).toBeGreaterThanOrEqual(-0.01);
-      expect(-c.top, `${c.tag} 위`).toBeGreaterThanOrEqual(-0.01);
-    }
-  });
-
-  test("예산 카드 아래 끝 → 노선 제목(h2) 위 끝 — 겹치지 않고(간격 > 0) 화면 높이를 바꿔도 같음", async ({ page }) => {
-    const heights = isPhone(page) ? [700, 844, 915] : [720, 900, 1300];
-    const gaps: number[] = [];
-    for (const h of heights) {
-      await page.setViewportSize({ width: isPhone(page) ? 390 : 1280, height: h });
-      if (!(await ready(page))) test.skip(true, "물가 자료 없음");
-      await stopsReady(page);
-      const g = await page.evaluate(() => (document.querySelector('[data-testid="route-title"]') as HTMLElement).getBoundingClientRect().top - (document.querySelector('[data-testid="budget"]') as HTMLElement).getBoundingClientRect().bottom);
-      gaps.push(g);
-      expect(g, `높이 ${h}: 간격 ${g}px`).toBeGreaterThan(0);
-    }
-    expect(Math.max(...gaps) - Math.min(...gaps), "화면 높이에 따라 변함").toBeLessThanOrEqual(1);
   });
 
   test("통화로 거르기(/prices/currency/EUR · 작업 0481) — 노선 정거장이 걸러진 목록의 맨 위 나라들 + 한국 @wide", async ({ page }) => {

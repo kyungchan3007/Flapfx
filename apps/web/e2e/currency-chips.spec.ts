@@ -96,25 +96,6 @@ test.describe("고른 통화 칩 (작업 0231)", () => {
     expect(await page.evaluate(() => { const w = window as unknown as { __leave: number; __stopL: boolean }; w.__stopL = true; return w.__leave; }), "빠지는 칩 프레임").toBe(0);
     expect(await rowCodes(page)).toEqual([x, "JPY", "USD", "EUR", "THB"]);
   });
-
-  test("가로 넘침 0 · 콘솔 오류 없음 — 칩 줄 · 상자 (1280 · 390)", async ({ page }) => {
-    test.skip(isPhone(page), "휴대폰은 한 줄에 들어가는 칩만 + 바텀 시트 — currency-chips-mobile.spec.ts (작업 0494)");
-    const errors: string[] = [];
-    page.on("console", (m) => m.type() === "error" && errors.push(m.text()));
-    page.on("pageerror", (e) => errors.push(String(e)));
-    await seed(page, ["GBP", "SGD", "AUD", "MYR", "CNH", "JPY", "USD"]);
-    await page.goto("/currencies/GBP");
-    await page.waitForTimeout(500);
-    test.skip(!(await hasAll(page, ["GBP", "SGD", "AUD", "MYR", "CNH", "JPY", "USD"])), "받은 통화가 모자람");
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), "닫힌 채 가로 넘침").toBeLessThanOrEqual(1);
-    await tid(page, "chip-more").click();
-    await page.waitForTimeout(600);
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth), "상자가 열린 채 가로 넘침").toBeLessThanOrEqual(1);
-    const bb = (await tid(page, "chip-box").boundingBox())!;
-    expect(bb.x + bb.width).toBeLessThanOrEqual(page.viewportSize()!.width + 1);
-    void isPhone;
-    expect(errors).toEqual([]);
-  });
 });
 
 test.describe("저장된 칩 첫 그림 깜빡임 없음 (작업 0231 · lead 결정)", () => {

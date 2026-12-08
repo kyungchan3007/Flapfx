@@ -7,9 +7,6 @@
 //       faq-link        질문 셋(물가)의 /prices/XXX 링크
 //   메타: JSON-LD FAQPage 문항 네 개 (작업 0344 의 faqLd)
 import { type Page, expect, test } from "@playwright/test";
-import { hydrated } from "./helpers";
-
-const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const html = async (page: Page, path: string) => {
   const r = await page.request.get(path);
   expect(r.status(), `${path} 가 정적 페이지로 있어야 함`).toBe(200);
@@ -32,21 +29,4 @@ test.describe("통화 상세 정적 HTML — 서버 첫 그림 (작업 0345)", (
     expect(h).toContain("12:10");
   });
 
-});
-
-test.describe("통화 상세 화면 (작업 0345 · 시안 5-new · 6-new)", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.goto("/currencies/JPY");
-    // 작업 0354: 하이드레이션이 끝나기 전에 질문(summary)을 누르면 열림 · 닫힘이 되돌려져(open 속성이 다시 붙음) CI 에서 흔들렸음 — 하이드레이션이 끝난 뒤에 상호작용
-    await page.waitForLoadState("networkidle");
-    await hydrated(tid(page, "faq-item"));
-  });
-
-  test("한 줄 답 — 날짜 라벨 · 문장 · 1년 최저 카드보다 위", async ({ page }) => {
-    const box = tid(page, "currency-answer");
-    await expect(box).toContainText(/한 줄 답 · \d{4}-\d{2}-\d{2} 기준/);
-    await expect(box).toContainText(/1년 평균(보다 \d+% (낮|높)습니다|과 거의 같습니다)\./);
-    const [a, low] = await Promise.all([box.boundingBox(), page.getByText("1년 최저").first().boundingBox()]);
-    expect(a!.y, "한 줄 답이 1년 최저 카드 위").toBeLessThan(low!.y);
-  });
 });

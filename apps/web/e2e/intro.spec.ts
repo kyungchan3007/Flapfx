@@ -170,34 +170,6 @@ test.describe("데스크톱 인트로", () => {
     await ctx.close();
   });
 
-  test("칩 — 처음엔 일본 · 태국 · 미국 · 없는 곳을 입력하면 '없는 곳입니다' (카드 크기는 그대로)", async ({ page }) => {
-    await openIntro(page);
-    const chips = page.getByTestId("intro-chip");
-    await expect(chips).toHaveCount(3);
-    await expect(chips.nth(0)).toContainText("일본");
-    await expect(chips.nth(1)).toContainText("태국");
-    await expect(chips.nth(2)).toContainText("미국");
-    // 카드(말풍선 data-intro-bubble)의 높이 · 입력칸의 카드 안 상대 위치(input.y − card.y)로 잼 — 절대 화면 y 는 등장 움직임 · 말풍선 따라가기에 흔들려 쓰지 않음 (같은 순간에 함께 잼)
-    const card = page.locator("[data-intro-bubble]");
-    await expect(card).toBeVisible();
-    await page.evaluate(() => document.fonts.ready);
-    const measure = () => page.evaluate(() => {
-      const c = document.querySelector("[data-intro-bubble]")!.getBoundingClientRect();
-      const i = document.querySelector('[data-testid="intro-search"]')!.getBoundingClientRect();
-      return { h: c.height, rel: i.y - c.y };
-    });
-    // 등장 움직임이 끝나 카드 높이가 멈출 때까지(150ms 간격 두 번 같음)
-    let prev = await measure();
-    await expect.poll(async () => { const now = await measure(); const same = Math.abs(now.h - prev.h) < 0.5; prev = now; return same; }, { timeout: 8_000, intervals: [150] }).toBe(true);
-    const before = await measure();
-    await page.getByTestId("intro-search").fill("zzzz아무데도없음");
-    await expect(page.getByTestId("intro-frow").nth(1)).toHaveAttribute("data-text", "없는 곳입니다");
-    await expect(chips).toHaveCount(0);
-    const after = await measure();
-    expect(Math.abs(after.h - before.h), "칩이 사라져도 카드 높이 그대로").toBeLessThanOrEqual(1);
-    expect(Math.abs(after.rel - before.rel), "카드 안에서 입력칸 위치 그대로").toBeLessThanOrEqual(1);
-  });
-
   // 작업 0460(접근성 2차): aria-modal 대화상자 — 초점 가두기 · 뒤 화면 inert · Esc = 건너뛰기 · 닫힌 뒤 초점
   for (const motion of ["no-preference", "reduce"] as const) {
     test(`접근성 — 열린 동안 Tab · Shift+Tab 은 인트로 안 · 뒤 화면 inert · Esc 로 닫히고 초점은 본문 (움직임 ${motion === "reduce" ? "줄이기" : "기본"})`, async ({ page }) => {
@@ -227,13 +199,6 @@ test.describe("데스크톱 인트로", () => {
       await expectHomeScrolls(page);
     });
   }
-
-  test("접근성 — 덮개는 dialog · 건너뛰기에 접근 이름 · 판 글자는 화면 읽기에서 숨김", async ({ page }) => {
-    await openIntro(page);
-    await expect(intro(page)).toHaveAttribute("role", "dialog");
-    await expect(page.getByRole("button", { name: "건너뛰기" })).toBeVisible();
-    await expect(page.getByRole("textbox", { name: "나라나 도시" })).toBeVisible();
-  });
 });
 
 // 작업 0194 — 인트로 로딩 화면(시안 A · 출발 안내판이 열림): 로딩(안내판 두 줄 · 진행률 % 없음) → 3D 준비 · 첫 줄이 맞춰진 뒤 "어디로 떠나시나요?" → 안내판이 내려가며 흐려짐 + 바탕이 위 · 아래로 열림(0.9초) → 1단계

@@ -9,15 +9,6 @@ test.beforeEach(async ({ page }) => {
   await forceDefaultHero(page);
 });
 
-test("홈 구간 순서 — hero(N월에 떠나세요.) → 도착지별 환전 타이밍 (작업 0384: 예전 탑승권 카드 구간은 없어짐)", async ({ page }) => {
-  await page.goto("/");
-  const y = async (loc: ReturnType<typeof page.locator>) => (await loc.boundingBox())?.y ?? Number.NaN;
-  // 작업 0380: 제목 위 작은 라벨 "여행 타이밍" 은 새 hero 에 없음 — hero 자체의 위치로 비교
-  const timing = await y(page.locator('[data-testid="home-hero"]'));
-  const dest = await y(page.locator("#today"));
-  expect(timing, "hero").toBeLessThan(dest);
-});
-
 test("여행 타이밍 — 지수가 없으면 '아직 받지 못했습니다' · 12달 막대 없음 / 있으면 'N월에 떠나세요.' · 12달 막대 (3D 비행기는 홈에 없음 · 작업 0217)", async ({ page }) => {
   await page.goto("/");
   const none = page.getByText("국제항공료 지수를 아직 받지 못했습니다");
@@ -39,41 +30,5 @@ test("메뉴 '오늘 환율' → 홈의 도착지별 환전 타이밍 구역(#to
   await page.getByRole("banner").getByRole("navigation").getByRole("link", { name: "오늘 환율", exact: true }).click();
   await expect(page).toHaveURL(/\/#today$/);
   await expect(page.locator("#today")).toBeInViewport();
-});
-
-// 도착지 줄 — 작업 0170 추가 요청 (사용자 결정: 시안과 같게): 데스크톱은 한 줄 세 칸 · 줄 높이 시안(90)의 절반쯤 아니라 시안 그대로 · 모바일은 눈금 없이 핀 오른쪽
-//   표시(작업 0217): data-testid="dest-row" · "dest-city" · "dest-rate" · "dest-scale" · "dest-status" · "dest-flag" · "dest-dot"
-test("도착지 줄 — 넓은 화면은 한 줄 세 칸(도시 · 눈금 · 금액)이 같은 줄 높이 안 · 줄 높이는 시안 정도 (작업 0217 · 시안 A 목록 순서)", async ({ page }) => {
-  test.skip(test.info().project.name === "휴대폰", "넓은 화면 전용");
-  await page.goto("/");
-  const rows = page.locator('[data-testid="dest-row"]');
-  await expect(rows).toHaveCount(4);
-  for (let i = 0; i < 4; i++) {
-    const row = rows.nth(i);
-    const [r, city, rate, scale] = await Promise.all(["", "dest-city", "dest-rate", "dest-scale"].map(async (id) => (id ? row.locator(`[data-testid="${id}"]`) : row).boundingBox()));
-    if (!r || !city || !rate || !scale) throw new Error(`${i + 1}번째 줄에 칸이 없음`);
-    expect(r.height, `${i + 1}번째 줄 높이`).toBeLessThanOrEqual(130); // 시안 90 + 눈금 아래 작은 끝 라벨 · 여백
-    for (const [name, b] of [["도시", city], ["환율", rate], ["눈금", scale]] as const) {
-      expect(b.y, `${i + 1}번째 ${name} 위`).toBeGreaterThanOrEqual(r.y - 1);
-      expect(b.y + b.height, `${i + 1}번째 ${name} 아래`).toBeLessThanOrEqual(r.y + r.height + 1);
-    }
-    // 가로 순서: 도시 → 환율 → 눈금 (한 줄)
-    expect(city.x).toBeLessThan(scale.x);
-    expect(scale.x).toBeLessThan(rate.x);
-    // 세로로 쌓이지 않음 — 세 칸의 가운데 높이 차이가 줄 높이 안
-    const mid = (b: { y: number; height: number }) => b.y + b.height / 2;
-    expect(Math.abs(mid(city) - mid(scale)), `${i + 1}번째 도시 · 눈금 높이`).toBeLessThanOrEqual(r.height / 2);
-  }
-});
-
-test("도착지 줄 — 휴대폰은 위에 국기 · 이름 · 금액(오른쪽), 아래에 막대 (작업 0217 · 시안 B 390)", async ({ page }) => {
-  test.skip(test.info().project.name !== "휴대폰", "휴대폰 전용");
-  await page.goto("/");
-  const row = page.locator('[data-testid="dest-row"]').first();
-  const [flag, city, rate, scale] = await Promise.all(["dest-flag", "dest-city", "dest-rate", "dest-scale"].map((id) => row.locator(`[data-testid="${id}"]`).boundingBox()));
-  if (!flag || !city || !rate || !scale) throw new Error("국기 · 도시 · 금액 · 막대가 없음");
-  expect(flag.x, "국기가 이름보다 왼쪽").toBeLessThan(city.x);
-  expect(rate.x, "금액은 이름보다 오른쪽").toBeGreaterThan(city.x + 40);
-  expect(scale.y, "막대는 아래 줄").toBeGreaterThanOrEqual(Math.max(city.y + city.height, rate.y + rate.height) - 1);
 });
 // 작업 0380: 제목 위 라벨 '여행 타이밍' 은 새 hero(시안)에 없어 라벨 위치 검사(작업 0351)는 지움

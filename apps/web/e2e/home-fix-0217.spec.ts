@@ -12,42 +12,6 @@ test.beforeEach(async ({ page }) => {
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const isPhoneProject = (page: Page) => page.context().browser() !== null && (page.viewportSize()?.width ?? 0) < 640 && test.info().project.name === "휴대폰";
 
-// ── 1 · 2 첫 화면 (작업 0380 · hero 새 모양) ───────────────────────────────────────
-// 옛 검사(설명 문장 ↔ 탑승권 카드 간격 · 카드 안판 · 97% 줄이 첫 화면 안 · 휴대폰 위 여백 48px)는 hero 가 글 왼쪽 · 탑승권 오른쪽 · 높이 약 560px 로 바뀌어 맞지 않음.
-// 모양 · 위치 · 크기는 새 테스트 없음(작업 종류 ②) — 여기서는 첫 화면에 hero 의 글 · 입력창 · 칩이 들어오고 가로로 넘치지 않는지만 본다.
-//   표시: hero-lede · hero-sub · hero-search(입력창) · hero-chip(칩 넷) — 자세한 문구는 home-guide.spec.ts
-const SCREENS = [
-  [1280, 720],
-  [1440, 900],
-  [2560, 1440],
-] as const;
-
-test.describe("홈 첫 화면 — hero 글 · 입력창 · 칩이 첫 화면 안 · 가로 넘침 0", () => {
-  for (const [width, height] of SCREENS) {
-    test(`${width}×${height} — 한 줄 · 입력창 · 작은 줄 · 칩 아래 끝이 화면 높이 안 · 가로 넘침 0 · 큰 제목이 남아 있음`, async ({ page }) => {
-      test.skip(isPhoneProject(page), "뷰포트를 직접 정하므로 넓은 화면 프로젝트에서만");
-      await page.setViewportSize({ width, height });
-      await page.goto("/");
-      await page.waitForLoadState("networkidle");
-      await page.waitForTimeout(500);
-      expect(await page.evaluate(() => window.scrollY), "스크롤 전 첫 화면").toBe(0);
-      const bottom = async (loc: ReturnType<typeof tid>, name: string) => {
-        const b = await loc.first().boundingBox();
-        if (!b) throw new Error(`${name} 가 화면에 없음`);
-        return b.y + b.height;
-      };
-      expect(await bottom(tid(page, "hero-lede"), "한 줄"), "한 줄 아래 끝").toBeLessThanOrEqual(height);
-      expect(await bottom(tid(page, "hero-search"), "입력창"), "입력창 아래 끝").toBeLessThanOrEqual(height);
-      expect(await bottom(tid(page, "hero-sub"), "작은 줄"), "작은 줄 아래 끝").toBeLessThanOrEqual(height);
-      expect(await bottom(tid(page, "hero-chip").last(), "마지막 칩"), "마지막 칩 아래 끝").toBeLessThanOrEqual(height);
-      expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), "가로 넘침").toBeLessThanOrEqual(0);
-      const h1 = page.getByRole("heading", { level: 1 });
-      await expect(h1).toBeVisible();
-      expect(await h1.evaluate((el) => parseFloat(getComputedStyle(el).fontSize)), "큰 제목 글자 크기").toBeGreaterThanOrEqual(40);
-    });
-  }
-});
-
 // ── 3 환전 카드가 차례로 나타남 ─────────────────────────────────────────────────
 // 줄(dest-row)의 실제 보임 정도 = 그 줄과 목록 사이 조상들의 opacity 곱 (카드 틀 · 줄 어느 쪽에 걸어도 같게 잼)
 const RECORD = `

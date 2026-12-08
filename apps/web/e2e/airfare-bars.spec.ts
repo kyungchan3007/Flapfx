@@ -28,110 +28,14 @@ const open = async (page: Page, reduced = true) => {
   test.skip((await section(page).count()) === 0, "지수 자료 없음");
   await section(page).scrollIntoViewIfNeeded();
 };
-const hasNow = async (page: Page) => (await tid(page, "year-legend-now").count()) > 0;
 const rect = async (loc: Locator) => {
   const b = await loc.boundingBox();
   if (!b) throw new Error("화면에 없음");
   return b;
 };
-type R = { x: number; y: number; width: number; height: number };
-const hit = (a: R, b: R) => a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height;
-
-test.describe("넓은 화면 — 막대 위 값 글 · 이번 달", () => {
-  test.beforeEach(({ page }) => test.skip(isPhone(page), "넓은 화면만"));
-
-  test("값 글은 막대 바로 위 — 가운데 맞춤 · 막대 위쪽보다 위", async ({ page }) => {
-    await open(page);
-    const chart = tid(page, "year-bars");
-    const pairs = await chart.evaluate((svg) =>
-      [...svg.querySelectorAll('[data-testid="year-value"]')].map((v) => {
-        const m = v.getAttribute("data-month");
-        const bar = svg.querySelector(`[data-testid="year-bar"][data-month="${m}"]`)!.getBoundingClientRect();
-        const r = v.getBoundingClientRect();
-        return { m, dx: Math.abs(r.left + r.width / 2 - (bar.left + bar.width / 2)), gap: bar.top - r.bottom };
-      }),
-    );
-    for (const p of pairs) {
-      expect(p.dx, `${p.m}월 가운데`).toBeLessThanOrEqual(2);
-      expect(p.gap, `${p.m}월 막대 위`).toBeGreaterThanOrEqual(-1);
-    }
-  });
-
-  test("이번 달 막대 하나 — 진한 파랑(pin-cheap) · 다른 막대는 이번 달 아님", async ({ page }) => {
-    await open(page);
-    test.skip(!(await hasNow(page)), "이번 달 지수 아직 없음");
-    const now = tid(page, "year-bars").locator('[data-testid="year-bar"][data-now="true"]');
-    await expect(now).toHaveCount(1);
-    const fill = await now.evaluate((g) => {
-      const p = [...g.querySelectorAll("path")].map((x) => x.getAttribute("fill") ?? "")[0] ?? "";
-      const m = p.match(/url\(#([^)]+)\)/);
-      if (!m) return p;
-      const stop = (g as SVGGraphicsElement).ownerSVGElement!.querySelector(`#${CSS.escape(m[1])} stop`);
-      return stop?.getAttribute("stop-color") ?? "";
-    });
-    expect(fill.replace(/\s/g, "")).toBe("var(--hav-pin-cheap)");
-    const month = Number(await now.getAttribute("data-month"));
-    expect(await tid(page, "year-legend-now").textContent()).toMatch(new RegExp(`이번 달\\(${month}월\\)`));
-  });
-
-  test('"이번 달" 말풍선 하나 · 말풍선 셋이 서로 · 값 글과 겹치지 않음', async ({ page }) => {
-    await open(page);
-    test.skip(!(await hasNow(page)), "이번 달 지수 아직 없음");
-    const chart = tid(page, "year-bars");
-    await expect(chart.locator('[data-testid="year-now"]')).toHaveCount(1);
-    await expect(chart.locator('[data-testid="year-now"]')).toContainText("이번 달");
-    const boxes = await chart.evaluate((svg) => {
-      const body = (g: Element) => {
-        const parts = [...g.querySelectorAll("rect, text")].map((e) => e.getBoundingClientRect());
-        const l = Math.min(...parts.map((r) => r.left)), t = Math.min(...parts.map((r) => r.top));
-        return { x: l, y: t, width: Math.max(...parts.map((r) => r.right)) - l, height: Math.max(...parts.map((r) => r.bottom)) - t };
-      };
-      return {
-        tags: [...svg.querySelectorAll('[data-testid="year-tag"], [data-testid="year-now"]')].map((g) => ({ name: g.getAttribute("data-kind") ?? "now", ...body(g) })),
-        values: [...svg.querySelectorAll('[data-testid="year-value"]')].map((v) => {
-          const r = v.getBoundingClientRect();
-          return { name: `${v.getAttribute("data-month")}월 값`, x: r.left, y: r.top, width: r.width, height: r.height };
-        }),
-      };
-    });
-    expect(boxes.tags).toHaveLength(3);
-    for (let i = 0; i < 3; i++) {
-      for (let j = i + 1; j < 3; j++) expect(hit(boxes.tags[i], boxes.tags[j]), `${boxes.tags[i].name} × ${boxes.tags[j].name}`).toBe(false);
-      for (const v of boxes.values) expect(hit(boxes.tags[i], v), `${boxes.tags[i].name} × ${v.name}`).toBe(false);
-    }
-    const svg = await rect(chart);
-    for (const t of boxes.tags) {
-      expect(t.x, `${t.name} 왼쪽`).toBeGreaterThanOrEqual(svg.x - 1);
-      expect(t.x + t.width, `${t.name} 오른쪽`).toBeLessThanOrEqual(svg.x + svg.width + 1);
-    }
-  });
-
-});
 
 test.describe("휴대폰 — 가로 막대 12줄", () => {
   test.beforeEach(({ page }) => test.skip(!isPhone(page), "휴대폰만"));
-
-  test("줄 12개 · 줄 높이 같음 · 막대 칸 폭 같음 · 달 · 값 글", async ({ page }) => {
-    await open(page);
-    const rows = tid(page, "year-hrow");
-    const n = await rows.count();
-    expect(n).toBe(await tid(page, "year-hrow").evaluateAll((e) => e.length));
-    expect(n).toBeGreaterThan(1);
-    const m = await rows.evaluateAll((els) =>
-      els.map((li) => {
-        const h = (id: string) => li.querySelector(`[data-testid="${id}"]`)!.getBoundingClientRect();
-        return { month: li.getAttribute("data-month"), top: h("year-hmonth").top, rowH: Math.max(h("year-hmonth").height, h("year-htrack").height, h("year-hvalue").height), track: h("year-htrack").width, trackL: h("year-htrack").left, valueL: h("year-hvalue").left, valueText: li.querySelector('[data-testid="year-hvalue"]')!.textContent, monthText: li.querySelector('[data-testid="year-hmonth"]')!.textContent };
-      }),
-    );
-    for (const r of m) expect(r.valueText?.trim(), `${r.month}월 값`).toMatch(/^\d{2,3}\.\d$/);
-    for (const r of m) expect(r.monthText?.trim(), "달 글").toBe(`${r.month}월`);
-    const tops = m.map((r) => r.top);
-    const gaps = tops.slice(1).map((t, i) => t - tops[i]);
-    for (const g of gaps) expect(Math.abs(g - gaps[0]), "줄 간격").toBeLessThanOrEqual(1);
-    for (const r of m) expect(Math.abs(r.track - m[0].track), "막대 칸 폭").toBeLessThanOrEqual(0.5);
-    for (const r of m) expect(Math.abs(r.trackL - m[0].trackL), "막대 칸 왼쪽").toBeLessThanOrEqual(0.5);
-    for (const r of m) expect(Math.abs(r.valueL - m[0].valueL), "값 글 왼쪽").toBeLessThanOrEqual(1);
-  });
 
   test("막대 채움 폭 = 20 + 위치 × 80 % — 최저 20 · 최고 100 · 값 순서와 같음", async ({ page }) => {
     await open(page);
@@ -147,49 +51,6 @@ test.describe("휴대폰 — 가로 막대 12줄", () => {
     for (const i of info) expect(i.pct, `${i.v}`).toBeCloseTo(hi === lo ? i.pct : 20 + ((i.v - lo) / (hi - lo)) * 80, 0);
     expect(Math.min(...info.map((i) => i.pct))).toBeCloseTo(20, 0);
     expect(Math.max(...info.map((i) => i.pct))).toBeCloseTo(100, 0);
-  });
-
-  test("꼬리표 — 가장 비싼 달 · 가장 저렴한 달 · 이번 달 · 값 왼쪽 같은 줄", async ({ page }) => {
-    await open(page);
-    const now = await hasNow(page);
-    const tags = tid(page, "year-htag");
-    await expect(tags).toHaveCount(now ? 3 : 2);
-    const kinds = await tags.evaluateAll((e) => e.map((x) => [x.getAttribute("data-kind"), x.textContent?.trim()]));
-    expect(Object.fromEntries(kinds)).toMatchObject({ high: "가장 비싼 달", low: "가장 저렴한 달", ...(now ? { now: "이번 달" } : {}) });
-    const geo = await tags.evaluateAll((els) =>
-      els.map((t) => {
-        const li = t.closest('[data-testid="year-hrow"]')!;
-        const tr = t.getBoundingClientRect();
-        const v = li.querySelector('[data-testid="year-hvalue"]')!.getBoundingClientRect();
-        const row = li.querySelector('[data-testid="year-hmonth"]')!.getBoundingClientRect();
-        return { kind: t.getAttribute("data-kind"), right: tr.right, valueLeft: v.left, mid: (tr.top + tr.bottom) / 2, rowTop: row.top, rowBottom: row.bottom, left: tr.left, track: li.querySelector('[data-testid="year-htrack"]')!.getBoundingClientRect().left };
-      }),
-    );
-    for (const g of geo) {
-      expect(g.right, `${g.kind} 값 왼쪽`).toBeLessThanOrEqual(g.valueLeft + 0.5);
-      expect(g.mid, `${g.kind} 같은 줄`).toBeGreaterThanOrEqual(g.rowTop - 2);
-      expect(g.mid, `${g.kind} 같은 줄`).toBeLessThanOrEqual(g.rowBottom + 2);
-      expect(g.left, `${g.kind} 막대 칸 오른쪽`).toBeGreaterThanOrEqual(g.track);
-    }
-  });
-
-  test("이번 달 줄 — data-now 하나 · 진한 파랑(pin-cheap) 채움", async ({ page }) => {
-    await open(page);
-    test.skip(!(await hasNow(page)), "이번 달 지수 아직 없음");
-    const row = tid(page, "year-hrow").and(page.locator('[data-now="true"]'));
-    await expect(row).toHaveCount(1);
-    const month = await row.getAttribute("data-month");
-    expect(await tid(page, "year-legend-now").textContent()).toMatch(new RegExp(`이번 달\\(${month}월\\)`));
-    const bg = await row.locator('[data-testid="year-hfill"]').evaluate((e) => getComputedStyle(e).backgroundColor);
-    const ref = await page.evaluate(() => {
-      const d = document.createElement("i");
-      d.style.color = "var(--hav-pin-cheap)";
-      document.body.append(d);
-      const c = getComputedStyle(d).color;
-      d.remove();
-      return c;
-    });
-    expect(bg).toBe(ref);
   });
 });
 
@@ -249,27 +110,6 @@ test.describe("요금 판 — N월 출발 실제 항공료", () => {
     expect(info.at(-1)!.pct).toBeCloseTo(100, 0);
   });
 
-  test("자리 — 범례 아래 · 각주 위 · 판 위 3px 선", async ({ page }) => {
-    await openPlate(page);
-    const legend = await rect(tid(page, "year-legend-now").or(page.locator('[data-testid="year-section"] ul').first()).first());
-    const box = await rect(plate(page));
-    const note = await rect(tid(page, "year-note"));
-    expect(box.y, "범례 아래").toBeGreaterThanOrEqual(legend.y + legend.height - 1);
-    expect(box.y + box.height, "각주 위").toBeLessThanOrEqual(note.y + 1);
-    const line = await tid(page, "fare-rank-line").boundingBox();
-    expect(line?.height).toBeCloseTo(3, 0);
-    expect(line!.y).toBeLessThanOrEqual(box.y + 3);
-  });
-
-  test("목록 구조 — ol 안 li · 목록 이름 · 칩 점은 장식 @wide", async ({ page }) => {
-    await openPlate(page);
-    const list = tid(page, "fare-rank-list");
-    expect(await list.evaluate((e) => e.tagName)).toBe("OL");
-    expect(await list.evaluate((e) => [...e.children].every((c) => c.tagName === "LI"))).toBe(true);
-    await expect(list).toHaveAccessibleName(/항공료/);
-    await expect(plate(page).locator("i[aria-hidden='true'], [aria-hidden='true']").first()).toBeAttached();
-  });
-
   test("움직임 줄이기 — 처음부터 최종 모양(가격 글 = data-final · 막대 최종 폭)", async ({ page }) => {
     await openPlate(page, true);
     const prices = tid(page, "fare-rank-price");
@@ -296,24 +136,6 @@ test.describe("요금 판 — N월 출발 실제 항공료", () => {
     expect(early, "자라는 중").toBeLessThan(done);
     const op = await tid(page, "fare-rank-row").evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
     expect(op.every((o) => o === "1")).toBe(true);
-  });
-
-  test("글자 대비 4.5:1 — 값 글 · 도시 · 가격 · 링크", async ({ page }) => {
-    await openPlate(page);
-    const targets = ["fare-rank-title", "fare-rank-city", "fare-rank-price", "fare-rank-link", "fare-rank-no"];
-    const out = await page.evaluate((ids) => {
-      const lum = (c: number[]) => { const f = c.map((v) => { const s = v / 255; return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4; }); return 0.2126 * f[0] + 0.7152 * f[1] + 0.0722 * f[2]; };
-      const parse = (s: string) => (s.match(/[\d.]+/g) ?? []).map(Number);
-      const bgOf = (el: Element) => { for (let e: Element | null = el; e; e = e.parentElement) { const c = parse(getComputedStyle(e).backgroundColor); if (c.length >= 3 && (c[3] ?? 1) > 0.95) return c; } return [255, 255, 255]; };
-      return ids.map((id) => {
-        const el = document.querySelector(`[data-testid="${id}"]`);
-        if (!el) return { id, ratio: 99 };
-        const fg = parse(getComputedStyle(el).color), bg = bgOf(el);
-        const [a, b] = [lum(fg), lum(bg)];
-        return { id, ratio: (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05) };
-      });
-    }, targets);
-    for (const o of out) expect(o.ratio, o.id).toBeGreaterThanOrEqual(4.5);
   });
 });
 

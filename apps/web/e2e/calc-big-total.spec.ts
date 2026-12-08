@@ -54,16 +54,6 @@ for (const width of [1280, 390]) {
       expect(await val(page, "big"), "큰 숫자 = 물건 값(지금 동작)").toBe(await val(page, "price"));
     });
 
-    test("카드 오른쪽 위 흰 점 없음 — 결론 카드 안에 12px 동그라미(절대 위치)가 없음", async ({ page }) => {
-      await open(page, width);
-      await set(page, "400", "8");
-      const dots = await tid(page, "calc-tag-top").evaluate((root) => Array.from(root.querySelectorAll("*")).filter((e) => {
-        const cs = getComputedStyle(e), r = e.getBoundingClientRect();
-        return cs.position === "absolute" && r.width > 0 && Math.abs(r.width - 12) < 1 && Math.abs(r.height - 12) < 1 && parseFloat(cs.borderTopLeftRadius) >= 6;
-      }).length);
-      expect(dots, "흰 점").toBe(0);
-    });
-
     test("값이 바뀌어도 아래 칸이 밀리지 않음 — 한도 안 · 합계 · 합계 못 구함 · 아주 긴 금액에서 결론 카드 높이 · 아래 칸 거리가 같음 · 가로 넘침 0", async ({ page }) => {
       await open(page, width);
       const rows: { top: number; below: number; overflow: number }[] = [];
@@ -83,14 +73,3 @@ for (const width of [1280, 390]) {
     });
   });
 }
-
-test("휴대폰 긴 금액 줄이기는 합계 기준 — 물건 값은 12자 이하여도 합계가 13자면 28px", async ({ page }) => {
-  await open(page, 390);
-  await set(page, "700000", "8"); // 물건 값 약 9.3억(12자) · 합계 약 11억(13자) — 환율에 따라 달라지므로 아래에서 조건을 확인
-  const price = await slot(page, "price").first().getAttribute("data-final");
-  const big = await slot(page, "big").first().getAttribute("data-final");
-  test.skip(!price || !big || price.length > 12 || big.length <= 12, `물건 값 ${price} · 합계 ${big} — 이 환율에서는 두 글자 수가 12 를 가르지 않음`);
-  const fs = await slot(page, "big").first().evaluate((e) => getComputedStyle(e).fontSize);
-  expect(fs, "합계(13자)에 맞춰 28px").toBe("28px");
-  expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), "가로 넘침").toBeLessThanOrEqual(0);
-});

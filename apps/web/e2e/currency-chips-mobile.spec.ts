@@ -1,15 +1,3 @@
-// 작업 0494 — 통화 상세 휴대폰 칩 줄: 가로 스크롤 없음 · "더보기 +N" · 바텀 시트 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-//   시안: .tmp/sticky-mock/s-390-cur-mk-top.png · s-390-cur-mk-sheet.png · s-320-cur-mk-top.png · s-430-cur-mk-top.png
-//   DOM 계약(builder)
-//     칩 줄 nav[data-testid=currency-chips] 안 칩 a[data-testid=chip][data-code] · 더보기 button[data-testid=chip-more]
-//       휴대폰(640 미만): 칩 줄에 가로 스크롤 없음(overflow-x 가 auto · scroll 아님) · 한 줄에 들어가는 칩만 + 끝에 "더보기 +N"(N = 숨은 칩 수 · 칩이 모두 들어가면 더보기 없음) · 지금 통화 칩이 늘 첫 칸
-//       더보기 접근 이름 "더보기 +N · 통화 N개 더 보기"(보이는 글로 시작 · 0471) · aria-haspopup="dialog" · aria-expanded(열림)
-//       넓은 화면(640 이상)은 지금 그대로: 5개 + "더보기 +N" · 누르면 상자 [data-testid=chip-box]
-//     시트 [data-testid=chip-sheet] role=dialog · 이름 = 제목 · 화면 아래에서 올라옴(휴대폰만)
-//       chip-sheet-title "통화 더 보기" · chip-sheet-close(이름 "닫기") · chip-sheet-note "최근 고른 통화 · 누르면 그 통화로 이동합니다"
-//       chip-sheet-item[data-code] 칩 줄에 보이지 않는 통화 카드(국기 · 코드 · 이름) 2열 · 누르면 시트가 닫히고 그 통화로 이동(저장 맨 앞) · chip-sheet-all 링크 "통화 전체 목록 보기 ›" → /currencies
-//       Esc · 바깥(배경) 누름 · 닫기 버튼으로 닫힘 · 초점은 시트 안에 갇힘 · 닫으면 초점이 더보기로 · 열린 동안 바탕 스크롤 잠금 · 움직임 줄이기면 처음부터 최종 자리
-import AxeBuilder from "@axe-core/playwright";
 import { type Page, expect, test } from "@playwright/test";
 import { listCodes } from "./currency-list";
 
@@ -61,18 +49,6 @@ test.describe("휴대폰 칩 줄 — 가로 스크롤 없음 · 더보기 +N", (
     else await expect(tid(page, "chip-more")).toContainText(`더보기 +${2 - shown}`);
   });
 
-  test("접근 이름 — 더보기 +N · 통화 N개 더 보기 · aria-haspopup=dialog · aria-expanded", async ({ page }) => {
-    const c = await pickCodes(page, 5);
-    test.skip(!c, "목록에 통화가 모자람");
-    await openWith(page, c!, 390);
-    const more = tid(page, "chip-more");
-    await expect(more).toHaveAccessibleName("더보기 +3 · 통화 3개 더 보기");
-    await expect(more).toHaveAttribute("aria-haspopup", "dialog");
-    await expect(more).toHaveAttribute("aria-expanded", "false");
-    await more.click();
-    await expect(more).toHaveAttribute("aria-expanded", "true");
-  });
-
   test("칩 줄 높이 — JS 끈 첫 그림 · 하이드레이션 뒤 · 폭 바뀐 뒤가 같음 (높이 바뀜 없음)", async ({ page, browser }) => {
     const c = await pickCodes(page, 5);
     test.skip(!c, "목록에 통화가 모자람");
@@ -97,63 +73,6 @@ test.describe("휴대폰 칩 줄 — 가로 스크롤 없음 · 더보기 +N", (
 
 test.describe("휴대폰 더보기 — 바텀 시트", () => {
   test.beforeEach(({ isMobile }) => test.skip(!isMobile, "휴대폰만"));
-  const open = async (page: Page, n = 5, w = 390, reduce = true) => {
-    const c = await pickCodes(page, n);
-    test.skip(!c, "목록에 통화가 모자람");
-    await openWith(page, c!, w, { reduce });
-    await tid(page, "chip-more").click();
-    await expect(tid(page, "chip-sheet")).toBeVisible();
-    return c!;
-  };
-
-  test("카드 2열 · 카드마다 국기 · 코드 · 이름 · 화면 아래에 붙음", async ({ page }) => {
-    await open(page);
-    const info = await tid(page, "chip-sheet-item").evaluateAll((els) =>
-      els.map((e) => ({ x: Math.round(e.getBoundingClientRect().left), y: Math.round(e.getBoundingClientRect().top), w: e.getBoundingClientRect().width, text: (e.textContent ?? "").replace(/\s+/g, " ").trim(), flag: !!e.querySelector("svg, img, [data-testid*=flag]") })),
-    );
-    expect(new Set(info.map((i) => i.x)).size, "2열").toBe(2);
-    expect(info[0].y).toBe(info[1].y);
-    expect(Math.abs(info[0].w - info[1].w)).toBeLessThanOrEqual(1);
-    for (const i of info) {
-      expect(i.text, "코드 · 이름(국기 대체 글이 앞에 붙을 수 있음)").toMatch(/[A-Z]{3}\s+\S/);
-      expect(i.flag, "국기").toBe(true);
-    }
-    const b = await tid(page, "chip-sheet").boundingBox();
-    expect((b?.y ?? 0) + (b?.height ?? 0), "시트가 화면 아래에 붙음").toBeGreaterThanOrEqual(799);
-  });
-
-  for (const how of ["Esc", "바깥 누름", "닫기 버튼"] as const) {
-    test(`${how} 으로 닫힘 · 초점이 더보기로`, async ({ page }) => {
-      await open(page);
-      if (how === "Esc") await page.keyboard.press("Escape");
-      else if (how === "바깥 누름") await page.mouse.click(195, 40);
-      else await tid(page, "chip-sheet-close").click();
-      await expect(tid(page, "chip-sheet")).toBeHidden();
-      await expect(tid(page, "chip-more")).toBeFocused();
-      await expect(tid(page, "chip-more")).toHaveAttribute("aria-expanded", "false");
-    });
-  }
-
-  test("초점 가둠 — Tab · Shift+Tab 을 여러 번 눌러도 시트 안", async ({ page }) => {
-    await open(page);
-    for (let i = 0; i < 12; i++) {
-      await page.keyboard.press(i % 4 === 3 ? "Shift+Tab" : "Tab");
-      expect(await page.evaluate(() => !!document.activeElement?.closest('[data-testid="chip-sheet"]')), `${i + 1}번째 키`).toBe(true);
-    }
-  });
-
-  test("키보드로 열고 닫기 — 더보기에 초점 + Enter → 열림 · Esc → 닫힘 · 초점 복귀", async ({ page }) => {
-    const c = await pickCodes(page, 5);
-    test.skip(!c, "목록에 통화가 모자람");
-    await openWith(page, c!, 390, { reduce: true });
-    await tid(page, "chip-more").focus();
-    await page.keyboard.press("Enter");
-    await expect(tid(page, "chip-sheet")).toBeVisible();
-    expect(await page.evaluate(() => !!document.activeElement?.closest('[data-testid="chip-sheet"]')), "열리면 초점이 시트 안으로").toBe(true);
-    await page.keyboard.press("Escape");
-    await expect(tid(page, "chip-sheet")).toBeHidden();
-    await expect(tid(page, "chip-more")).toBeFocused();
-  });
 
   test("움직임 줄이기 — 열자마자 최종 자리(화면 아래에 붙음)", async ({ page }) => {
     const c = await pickCodes(page, 5);
@@ -163,11 +82,5 @@ test.describe("휴대폰 더보기 — 바텀 시트", () => {
     const b = await tid(page, "chip-sheet").evaluate((e) => { const r = e.getBoundingClientRect(); return { bottom: r.bottom, vh: window.innerHeight, t: getComputedStyle(e).transitionDuration + getComputedStyle(e).animationName }; });
     expect(b.bottom).toBeGreaterThanOrEqual(b.vh - 1);
     expect(b.t, "움직임이 남음").not.toMatch(/[1-9]\d*\.?\d*m?s(?!none)|0\.[1-9]/);
-  });
-
-  test("글자 대비 4.5:1 — 제목 · 설명 · 카드 · 링크 (axe color-contrast)", async ({ page }) => {
-    await open(page);
-    const r = await new AxeBuilder({ page }).include('[data-testid="chip-sheet"]').withRules(["color-contrast", "aria-dialog-name", "label-content-name-mismatch"]).analyze();
-    expect(r.violations.flatMap((v) => v.nodes.map((n) => `${v.id}: ${n.html.slice(0, 100)}`))).toEqual([]);
   });
 });

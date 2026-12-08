@@ -1,0 +1,21 @@
+// 직구 계산 본문 + 입력 도구 (작업 0508)
+import { expect, userEvent, waitFor } from "storybook/test";
+import { CalcPage } from "@/features/import-calc/calc-page";
+import { customs, customsTrend, importPrice, latest, usdDays } from "../_fixtures/fx";
+
+export const Calc = () => <CalcPage latest={{ ok: true, data: latest }} customs={customs} trend={customsTrend} usdDays={usdDays} importPrice={importPrice} />;
+
+const input = (root: Element, selector: string) => root.querySelector<HTMLInputElement>(selector)!;
+async function fill(el: HTMLInputElement, text: string) {
+  await userEvent.clear(el);
+  if (text) await userEvent.type(el, text);
+}
+/** 통화 USD · 물건 값 · 관세율을 넣고 숫자가 멈출 때까지 기다림 */
+export async function enter(root: Element, price: string, duty = "") {
+  await userEvent.selectOptions(root.querySelector<HTMLSelectElement>("#currency")!, "USD");
+  await fill(input(root, "#price"), price);
+  await fill(input(root, "#duty"), duty);
+  await waitFor(() => expect(root.querySelectorAll('[data-testid="calc-result"] [data-testid="rolling-number"][data-state="rolling"]')).toHaveLength(0), { timeout: 8000 });
+  await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
+}
+export const slot = (root: Element, name: string) => root.querySelector<HTMLElement>(`[data-testid="calc-result"] [data-testid="rolling-number"][data-slot="${name}"]`);

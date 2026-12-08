@@ -9,8 +9,7 @@ test.beforeEach(async ({ page }) => {
 });
 
 // 작업 0217 지적: 홈은 버튼 · 시트 없이 칩 · 검색으로 바로 바꿈(작업 0384: 예전 카드가 없어져 hero 입력창 · 칩) — 시트(dialog)는 여행 물가 "다른 나라 보기"(pick-trip-other)에만 남음
-const open = (page: Page) => page.getByTestId("pick-trip-other").first(); // 작업 0384: 예전 카드(#board)가 없어져 고른 값은 저장 값으로 확인
-const savePicked = (page: Page, country = "JPN", city = "도쿄") => page.addInitScript(([c, t]) => localStorage.setItem("flapfx:picked", JSON.stringify({ v: 1, country: c, city: t, budget: 0 })), [country, city]);
+const open = (page: Page) => page.getByTestId("pick-trip-other").first();
 const dialog = (page: Page) => page.getByRole("dialog", { name: "어디로 떠나세요?" });
 // 홈 — hero 입력창에 쓰고 첫 후보를 고름 (시트 없음)
 const choose = async (page: Page, query: string, _optionText?: string) => {
@@ -19,35 +18,6 @@ const choose = async (page: Page, query: string, _optionText?: string) => {
 };
 
 test.describe("여행지 고르기 시트 (작업 0201)", () => {
-
-  test("시트 — 이름 있는 dialog · 자동완성 · 자주 가는 곳 칩 · Esc 로 닫으면 버튼으로 초점 (여행 물가 \"다른 나라 보기\") @wide", async ({ page }) => {
-    await savePicked(page);
-    await page.goto("/prices");
-    await open(page).click();
-    const d = dialog(page);
-    await expect(d).toBeVisible();
-    await expect(d).toHaveAttribute("aria-modal", "true");
-    expect(await d.getByTestId("pick-chip").count()).toBeGreaterThanOrEqual(6);
-    const box = d.getByRole("combobox", { name: "여행지 검색" });
-    await expect(box).toBeFocused();
-    await box.fill("도");
-    await expect(d.getByRole("option").first()).toContainText("도쿄");
-    await box.press("ArrowDown");
-    await expect(box).toHaveAttribute("aria-activedescendant", /.+/);
-    await page.keyboard.press("Escape");
-    await expect(d).toHaveCount(0);
-    await expect(open(page)).toBeFocused();
-  });
-
-  test("초점이 시트 안에 갇힘 — Tab 을 여러 번 눌러도 시트 밖으로 나가지 않음 @wide", async ({ page }) => {
-    await savePicked(page);
-    await page.goto("/prices");
-    await open(page).click();
-    for (let i = 0; i < 25; i++) {
-      await page.keyboard.press("Tab");
-      expect(await page.evaluate(() => !!document.activeElement?.closest('[role="dialog"]'))).toBe(true);
-    }
-  });
 
   test("여행 물가 — 고른 나라 문장 · '다른 나라 보기' 로 바꿈 @wide @critical", async ({ page }) => {
     await page.goto("/");

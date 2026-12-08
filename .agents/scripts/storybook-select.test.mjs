@@ -14,6 +14,8 @@ test("R12 층 표: 부품 폴더 → 그 층", () => {
   assert.deepEqual(selectLayers(["packages/ui/src/components/form/button.tsx"]), ["ui"]);
   assert.deepEqual(selectLayers(["packages/ui/src/styles/tokens.css"]), ["ui"]);
   assert.deepEqual(selectLayers(["apps/web/src/shared/nav/site-nav.tsx"]), ["web"]);
+  assert.deepEqual(selectLayers(["apps/web/src/features/prices/a.tsx"]), ["web"]);
+  assert.deepEqual(selectLayers(["apps/web/src/app/layout.tsx"]), ["web"]);
   assert.deepEqual(selectLayers(["apps/admin/src/shared/ui/panel/panel.tsx"]), ["admin"]);
   for (const layer of ALL) assert.deepEqual(selectLayers([`storybook/${layer}/stories/a/b.stories.tsx`]), [layer], layer);
 });
@@ -23,7 +25,7 @@ test("R12 테마 · 글꼴 파일도 그 층을 검사 (lead 결정)", () => {
   assert.deepEqual(selectLayers(["apps/web/src/app/pretendard.css"]), ["ui", "web"]);
   assert.deepEqual(selectLayers(["apps/web/public/fonts/a.woff2"]), ["ui", "web"]);
   assert.deepEqual(selectLayers(["apps/admin/src/app/globals.css"]), ["admin"]);
-  assert.deepEqual(selectLayers(["apps/web/src/app/layout.tsx", "apps/admin/src/app/page.tsx", "apps/web/public/og.png"]), []);
+  assert.deepEqual(selectLayers(["apps/admin/src/app/page.tsx", "apps/web/public/og.png"]), []);
 });
 
 test("R12 storybook/ 공통 설정 · 설치 → 셋 다", () => {
@@ -36,7 +38,7 @@ test("R12 여러 층 → 겹침 없이 ui · web · admin 순서", () => {
 
 test("R12 해당 없음 → 없음 (이름이 비슷한 폴더 · 앱의 다른 곳 포함)", () => {
   assert.deepEqual(selectLayers([]), []);
-  assert.deepEqual(selectLayers(["apps/web/src/features/prices/a.tsx", "apps/web/src/shared-other/a.ts", "apps/admin/src/shared/search/match.ts", "packages/uix/a.ts", "storybooks/a.ts", ".agents/scripts/x.mjs", "docs/architecture.md"]), []);
+  assert.deepEqual(selectLayers(["apps/web/src/shared-other/a.ts", "apps/admin/src/shared/search/match.ts", "packages/uix/a.ts", "storybooks/a.ts", ".agents/scripts/x.mjs", "docs/architecture.md"]), []);
 });
 
 test("R12 · R13 develop 대상 PR 에서만 — main 대상 · push · 로컬은 건너뜀", () => {

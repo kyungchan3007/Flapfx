@@ -64,47 +64,6 @@ const planeX = async (page: Page) => {
   return b.x + b.width / 2;
 };
 
-test.describe("탭 줄 (작업 0360)", () => {
-  test.beforeEach(async ({ page }) => {
-    await open(page);
-  });
-
-  test("탭 줄: role=tablist(이름 '노선 고르기') · 탭 이름 순서 · 첫 탭(기본 노선)이 골라져 있고 설명 한 줄 @wide", async ({ page }) => {
-    await expect(tid(page, "route-tabs")).toHaveAttribute("role", "tablist");
-    await expect(tid(page, "route-tabs")).toHaveAttribute("aria-label", "노선 고르기");
-    const tabs = await tid(page, "route-tab").evaluateAll((els) => els.map((e) => ({ id: e.getAttribute("data-tab"), sel: e.getAttribute("aria-selected"), role: e.getAttribute("role"), text: (e.textContent ?? "").replace(/\s+/g, " ").trim() })));
-    expect(tabs.map((t) => t.id)).toEqual(["spread", "popular", "sea", "eu"]);
-    expect(tabs.map((t) => t.text)).toEqual(["차이 큰 곳", "인기", "동남아", "유럽"]); // 작업 0496: 탭 글은 이름뿐(기본 표시 없음 · 기본 탭은 aria-selected 로 구분)
-    for (const t of tabs) expect(t.text, "탭 글에 기본 없음").not.toContain("기본");
-    expect(tabs.map((t) => t.sel)).toEqual(["true", "false", "false", "false"]);
-    for (const t of tabs) expect(t.role).toBe("tab");
-    await expect(tid(page, "route-note")).toHaveText("구간마다 물가 낮은 두 나라 + 한국");
-  });
-
-  test("자 눈금 범위가 노선에 맞게: 유럽은 한국이 왼쪽 끝 가까이 · 동남아는 한국이 오른쪽 · 기본(지금 범위)은 유럽보다 오른쪽 (가로 노선 전용)", async ({ page }) => {
-    test.skip(compact(page), "가로 자는 휴대폰에서 쓰지 않음(세로 노선)");
-    const krRel = async () => {
-      const [r, k] = [await box(tid(page, "route-ruler")), await box(tid(page, "route-kr-tag"))];
-      return (k.x + k.width / 2 - r.x) / r.width;
-    };
-    const base = await krRel();
-    await choose(page, "eu");
-    const eu = await krRel();
-    await choose(page, "sea");
-    const sea = await krRel();
-    expect(eu, "유럽: 한국(100)이 노선의 가장 싼 쪽이라 왼쪽 끝 가까이").toBeLessThan(0.25);
-    expect(sea, "동남아: 한국이 노선의 가장 비싼 쪽에 가까워 오른쪽 절반").toBeGreaterThan(0.5);
-    expect(base, "기본(지금 그대로 30~120 범위): 한국이 유럽 노선의 한국보다 한참 오른쪽").toBeGreaterThan(eu + 0.3);
-    // 모든 핀이 자 안
-    const r = await box(tid(page, "route-ruler"));
-    for (const p of await tid(page, "route-pin").all()) {
-      const b = await box(p);
-      expect(b.x + b.width / 2).toBeGreaterThanOrEqual(r.x - 1);
-      expect(b.x + b.width / 2).toBeLessThanOrEqual(r.x + r.width + 1);
-    }
-  });
-});
-
 test.describe("내 여행지 (작업 0360)", () => {
   test("고른 나라가 노선에 없으면 정거장으로 더하고 노란 테두리 + '내 여행지' 꼬리표 · 비행기와 카드가 그 나라로 (유럽 노선에 일본)", async ({ page }) => {
     await withPicked(page, "JPN", "도쿄");
