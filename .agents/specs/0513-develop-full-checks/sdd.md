@@ -21,8 +21,18 @@
 - 대조표: 바꾸기 전 실행 목록(층 × 폭 × 스토리 · vitest json 보고서)과 뒤 목록을 스크립트로 비교 · "폭에 따라 결과가 달라지는 확인"이 빠지지 않았는지 test 가 판정 · 표는 .tmp 에 두고 요약만 PR 본문
 - WIDTHS 는 storybook-select.mjs 에서 층 고르기에만 남기거나 정리 (보호 파일 · 사람 승인)
 
+### 반복으로 돌지 않게 (12-08 보탬 2)
+- PR 스토리북 고르기: 층 대신 스토리 단위 · vitest 의 바뀐 파일 연결 고르기(`vitest related <바뀐 파일>` 또는 `--changed <기준>`)를 스토리북 project 에 씀
+  - 층 전체로 넓히는 파일 목록(preview · .storybook/** · 전역 css · 토큰 · 글꼴 · _play 공용 · mocks)은 storybook-select.mjs 에 한곳으로
+- 라벨 이벤트: checks.yml 의 pull_request types 에서 labeled · unlabeled 일 때는 prep(보호 파일 승인 확인)만 돌고, 같은 head 커밋의 앞선 실행 결과(잡별 성공)를 gh api 로 읽어 gate 가 재사용 · 앞선 실행이 없거나 실패면 그때만 전체
+- 같은 커밋 재사용: 잡마다 시작 전에 같은 head sha · 같은 잡 이름의 성공 기록이 있으면 건너뜀 표시(성공으로 판정) · 재실행은 GitHub 의 "실패한 잡만 다시"를 씀
+- 판정 규칙이 바뀌므로 verdict.md 의 gate 설명 한 줄 갱신
+
 ## 파일 계획
 - .github/workflows/develop-e2e.yml
+- .github/workflows/checks.yml (보호 · 라벨 이벤트 · 같은 커밋 재사용)
+- .agents/checks.sh (보호 · 스토리북 고르기 인자)
+- .agents/orchestration/verdict.md
 - scripts/storybook.mjs
 - .agents/scripts/storybook-select.mjs (보호)
 - storybook/*/.storybook/preview.tsx
@@ -40,6 +50,10 @@
 
 - 폭 루프를 없애면 폭에 따라 결과가 달라지던 확인이 조용히 사라질 수 있음 → 대조표로 막음 · 애매하면 남기는 쪽
 - .husky/pre-push 가 storybook/ 만 바뀐 푸시를 건너뜀 → 이번 PR 은 CI 로만 확인
+
+- 결과 재사용이 잘못되면 실패한 커밋이 통과로 보일 수 있음 → 재사용은 같은 head sha · 같은 잡 이름 · conclusion=success 만 · 보호 파일 승인(prep)은 늘 새로 확인
+- 연결 고르기가 빠뜨리면 스토리 회귀가 PR 을 지나감 → develop 머지 때 전체 한 번이 안전망
+- 이 작업이 바꾸는 파일 대부분이 보호 파일 → PR 에 바꾼 보호 파일 목록과 이유
 
 ## 검증 계획
 - builder: 워크플로 고침 · actionlint 가 있으면 돌림 · 푸시
