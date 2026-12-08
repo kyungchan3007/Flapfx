@@ -75,7 +75,7 @@ function play() {
   const frames: { list: DOMRect; flies: { el: HTMLElement; box: DOMRect }[] }[] = [];
   for (let t = 0; t <= 1600; t += 20) {
     list.forEach((a) => (a.currentTime = t));
-    frames.push({ list: rect(document.querySelector("[data-scroll-ok]")!), flies: flies().map((el) => ({ el, box: rect(el) })) });
+    frames.push({ list: rect(id("currency-side-list")), flies: flies().map((el) => ({ el, box: rect(el) })) });
   }
   list.forEach((a) => a.finish());
   return frames;
@@ -117,7 +117,7 @@ export const FromLast: Story = {
     await expect(flags.length).toBeGreaterThan(1);
     const frames = await opened();
     await checkOnScreen(frames);
-    const box = rect(document.querySelector("[data-scroll-ok]")!);
+    const box = rect(id("currency-side-list"));
     const seen = flags.filter((c) => inside(rect(rowFlag(c)), box, 1)).length;
     await expect(Math.max(...frames.map((f) => f.flies.length))).toBeLessThanOrEqual(seen);
     for (const e of ends(frames)) await expect(inside(e.box, e.list, 3)).toBe(true);
@@ -135,7 +135,7 @@ export const LandsOnRow: Story = {
     const done = ends(frames);
     await expect(done.length).toBe(1);
     const row = rect(rowFlag(code));
-    await expect(inside(row, rect(document.querySelector("[data-scroll-ok]")!), 2)).toBe(true);
+    await expect(inside(row, rect(id("currency-side-list")), 2)).toBe(true);
     await expect(Math.abs(done[0]!.box.left - row.left)).toBeLessThanOrEqual(6);
     await expect(Math.abs(done[0]!.box.top - row.top)).toBeLessThanOrEqual(6);
     await rowFlagsShown();
