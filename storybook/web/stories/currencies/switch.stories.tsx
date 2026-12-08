@@ -53,7 +53,7 @@ function pages() {
   clearSwitch();
   const router = useRouter();
   const push = router.push;
-  router.push = ((href: string) => show(href.split("/").pop()!)) as typeof router.push;
+  router.push = ((href: string) => void show(href.split("/").pop()!)) as unknown as typeof router.push;
   const pathBack = onPath("/currencies/JPY")();
   const watchBack = watch();
   return () => {
