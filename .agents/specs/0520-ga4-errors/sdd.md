@@ -100,7 +100,8 @@ lead
 e2e: 새로 쓰지 않음 (새 페이지 아님 · 핵심 흐름 아님 · team.md 네 경우 밖)
 
 ## 계획 밖 변경 이유
-<!-- 경고가 뜬 파일과 이유: - path/to/file — 이유 -->
+- apps/admin/src/features/traffic/traffic-body.tsx: 응답(report)을 prop 으로 받음 · 두 탭이 요청 한 번을 같이 쓰려면 필요
+- apps/admin/src/shared/ui/admin.css 한 줄: .adm-seg 선택 모양을 aria-selected 에도 적용 · all: unset 이라 유틸 클래스로는 안 됨
 
 ## 위험
 - 맞춤 측정기준 미등록: 문구 칸이 비어 보임 · 어드민에 등록 안내 문구 · 사용자에게 PR 회신 맨 위에 알림
@@ -119,4 +120,8 @@ e2e: 새로 쓰지 않음 (새 페이지 아님 · 핵심 흐름 아님 · team.
 - 운영 이벤트 확인은 main 반영 뒤 (미리보기는 GA4 를 끔)
 
 ## 계획과 달라진 점
-<!-- 구현하며 바뀐 결정과 이유 (끝나고 채움) -->
+- 문구 속 이메일도 '(email)' 로 가림 (개인정보)
+- 확장 프로그램 stack 에서 나온 Promise 거부는 보내지 않음 (다른 출처 오류와 같은 이유)
+- GA4 가 '(not set)' 으로 준 문구 행은 버림 (맞춤 측정기준 등록 전 자료)
+- 공개 Actions 요약에는 오류 건수도 남기지 않고 '받음 · 없음'만
+- 버전 등급 안 (머지 전 사용자 확인): web patch · api minor(응답 칸 추가) · shared minor(계약 추가)
