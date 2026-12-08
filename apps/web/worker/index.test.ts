@@ -97,3 +97,18 @@ describe("없는 나라 주소는 404 (작업 0510)", () => {
     expect(page).toContain("(await loadTargets()).map((code) => ({ code }))");
   });
 });
+
+// e2e error-screens "없는 주소 — 404 상태" 에서 옮김 (작업 0510) — 화면 글은 storybook/web/stories/errors/not-found
+describe("없는 주소는 404 상태 (작업 0510)", () => {
+  it.each(["/no-such-page", "/currencies/ZZZ", "/prices/ZZZ", "/calc/old-address", "/flights/old/path"])("%s — 자산의 404 응답을 그대로 돌려줌", async (path) => {
+    const s = setup();
+    s.assets.mockResolvedValueOnce(new Response("<html>없는 페이지</html>", { status: 404 }));
+    const res = await worker.fetch(new Request(`https://flapfx.com${path}`), s.env, s.ctx);
+    expect(res.status).toBe(404);
+    expect(s.assets).toHaveBeenCalledTimes(1);
+  });
+
+  it("통화 상세는 빌드 때 만든 통화만 — 목록 밖 주소를 새로 만들지 않음", () => {
+    expect(readFileSync(new URL("../src/app/currencies/[code]/page.tsx", import.meta.url), "utf8")).toContain("export const dynamicParams = false;");
+  });
+});
