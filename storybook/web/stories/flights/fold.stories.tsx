@@ -87,33 +87,55 @@ export const CitySheetChoose: Story = {
 // 시트를 연 채로 끝냄 — 대비 · 대화 상자 이름은 스토리 axe 가 확인
 export const CitySheetOpen: Story = { name: "도시 더보기 시트 열림 · 대비와 이름", play: openSheet };
 
+const legendItems = async () => {
+  await ready();
+  const box = id("airfare-legend");
+  box.scrollIntoView({ block: "center" });
+  const items = [...box.querySelectorAll("li")];
+  await expect(items.length).toBeGreaterThanOrEqual(3);
+  return { box, items };
+};
+const distinct = (values: number[]) => new Set(values.map((v) => Math.round(v))).size;
+
 export const Legend: Story = {
-  name: "달력 범례 · 숫자 판 · 글자 안 꺾임",
+  name: "달력 범례 · 숫자 판 · 글자 안 꺾임 · 두 칸씩 두 줄",
   play: async () => {
-    await ready();
-    const box = id("airfare-legend");
-    box.scrollIntoView({ block: "center" });
-    const items = [...box.querySelectorAll("li")];
-    await expect(items.length).toBeGreaterThan(0);
+    const { box, items } = await legendItems();
     for (const item of items) await expect(lines(item), item.textContent!).toBe(1);
     for (const sample of all("airfare-sample")) await expect(lines(sample), sample.textContent!).toBeLessThanOrEqual(1);
+    await expect(distinct(items.map((e) => rect(e).left))).toBe(2);
+    await expect(distinct(items.map((e) => rect(e).top))).toBe(2);
     await expect(spill(box)).toEqual([]);
+  },
+};
+export const LegendWide: Story = {
+  name: "1280 · 달력 범례 한 줄 그대로",
+  globals: at(1280),
+  play: async () => {
+    const { items } = await legendItems();
+    await expect(distinct(items.map((e) => rect(e).top))).toBe(1);
   },
 };
 
 export const Calendar: Story = {
-  name: "세로 달력 · '오늘' 한 줄 · 좌우 여백 같음",
+  name: "세로 달력 · '오늘' 한 줄 · 줄 안 좌우 여백 같음",
   play: async () => {
     await ready();
-    const days = () => all("airfare-day").filter((d) => d.checkVisibility() && rect(d).width > 0);
-    await waitFor(() => expect(days().length).toBeGreaterThan(0));
-    days()[0].scrollIntoView({ block: "center" });
-    const today = [...days()[0].querySelectorAll<HTMLElement>("*")].find((e) => e.children.length === 0 && e.textContent!.trim() === "오늘")!;
-    await expect(today).toBeVisible();
+    // 달력은 가장 저렴한 날이 있는 쪽으로 가로로 넘겨져 있어, 화면 안에 보이는 줄로 잼
+    const shown = () => all("airfare-day").filter((d) => d.checkVisibility() && rect(d).width > 0 && rect(d).left >= 0 && rect(d).right <= window.innerWidth);
+    await waitFor(() => expect(shown().length).toBeGreaterThan(0));
+    shown()[0].scrollIntoView({ block: "center", inline: "nearest" });
+    for (const day of shown()) {
+      const row = rect(day);
+      const parts = [...day.children].map(rect).filter((r) => r.width > 0);
+      const [left, right] = [Math.min(...parts.map((r) => r.left)) - row.left, row.right - Math.max(...parts.map((r) => r.right))];
+      await expect(Math.abs(left - right), `${left} · ${right}`).toBeLessThanOrEqual(2);
+      await expect(spill(day)).toEqual([]);
+    }
+    // '오늘' 줄이 다른 쪽에 있어도 글 줄 수는 그려진 그대로 잼
+    const today = all("airfare-day-wd").find((e) => e.textContent!.trim() === "오늘")!;
+    await expect(today).toBeDefined();
     await expect(lines(today)).toBe(1);
-    await expect(spill(days()[0])).toEqual([]);
-    const first = rect(days()[0]);
-    await expect(Math.abs(first.left - (document.documentElement.clientWidth - first.right))).toBeLessThanOrEqual(1);
     await expect(overflowX()).toBeLessThanOrEqual(0);
   },
 };
