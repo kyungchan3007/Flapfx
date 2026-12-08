@@ -34,3 +34,6 @@ export const DailyBudget: Story = {
     }
   },
 };
+// 지금까지는 319 이하만 두 줄이라 320 ~ 359 에서 라벨이 눌렸음 — 휴대폰 전체가 두 줄
+export const DailyBudget320: Story = { ...DailyBudget, name: "320 · 하루 예산 두 줄", globals: at(320) };
+export const DailyBudget375: Story = { ...DailyBudget, name: "375 · 하루 예산 두 줄", globals: at(375) };

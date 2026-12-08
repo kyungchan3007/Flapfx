@@ -117,3 +117,25 @@ export const Calendar: Story = {
     await expect(overflowX()).toBeLessThanOrEqual(0);
   },
 };
+
+/** 달력 구역의 마지막 글 아래끝에서 그래프 카드 위끝까지 */
+const gap = () => {
+  const bottoms = [...id("airfare-section").querySelectorAll<HTMLElement>("*")]
+    .filter((e) => e.checkVisibility({ checkVisibilityCSS: true }) && rect(e).height > 1 && e.children.length === 0 && e.textContent!.trim())
+    .map((e) => rect(e).bottom);
+  return rect(id("flights-ticket")).top - Math.max(...bottoms);
+};
+const space = (want: number): Story["play"] => async () => {
+  await ready();
+  await waitFor(() => expect(id("flights-ticket")).toBeInTheDocument());
+  await waitFor(() => expect(Math.abs(gap() - want)).toBeLessThanOrEqual(4));
+};
+export const SectionGap: Story = { name: "달력 안내 글 ~ 그래프 카드 간격 96 @design", play: space(96) };
+export const SectionGapWide: Story = {
+  name: "1280 · 그래프 카드 위 여백 96 그대로 @design",
+  globals: at(1280),
+  play: async () => {
+    await ready();
+    await expect(getComputedStyle(id("flights-back")).paddingTop).toBe("96px");
+  },
+};

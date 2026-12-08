@@ -97,3 +97,38 @@ export const FactsWide: Story = {
     await expect(distinct(cells().map((e) => rect(e).top))).toBe(1);
   },
 };
+
+const rows = async () => {
+  await waitFor(() => expect(id("dest-list")).toBeInTheDocument());
+  id("dest-list").scrollIntoView();
+  await waitFor(() => expect(id("dest-list")).toHaveAttribute("data-state", "final"), { timeout: 8000 });
+  return [...document.querySelectorAll<HTMLElement>('[data-testid="dest-row"]')].map((row) => {
+    const city = row.querySelector<HTMLElement>('[data-testid="dest-city"]')!;
+    const rate = row.querySelector<HTMLElement>('[data-testid="dest-rate"]')!;
+    return { row, city, name: city.parentElement!.parentElement!, money: rate.parentElement! };
+  });
+};
+
+export const Destinations: Story = {
+  name: "환전 타이밍 줄 · 도시 이름 한 줄 · 금액 묶음은 아래 줄",
+  play: async () => {
+    const list = await rows();
+    await expect(list.length).toBeGreaterThan(0);
+    for (const { row, city, name, money } of list) {
+      await expect(lines(city), city.textContent!).toBe(1);
+      await expect(rect(money).top).toBeGreaterThanOrEqual(rect(name).bottom - 1);
+      await expect(spill(row)).toEqual([]);
+    }
+  },
+};
+
+export const DestinationsWide: Story = {
+  name: "1280 · 환전 타이밍 줄은 한 줄 배치 그대로",
+  globals: at(1280),
+  play: async () => {
+    for (const { name, money } of await rows()) {
+      await expect(rect(money).top).toBeLessThan(rect(name).bottom);
+      await expect(rect(money).left).toBeGreaterThan(rect(name).right);
+    }
+  },
+};
