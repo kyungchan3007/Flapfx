@@ -29,7 +29,7 @@ export const DailyBudget: Story = {
       await expect(label).toHaveTextContent("하루 예산");
       await waitFor(() => expect(rect(amount).top).toBeGreaterThanOrEqual(rect(label).bottom - 1));
       await expect(lines(amount)).toBe(1);
-      await expect(spill(card)).toEqual([]);
+      await expect(spill(card), `카드 오른쪽 ${rect(card).right} · 비율 글 오른쪽 ${rect(card.querySelector('[data-testid="route-row-pct"]')!).right}`).toEqual([]);
       await expect(rect(card).right).toBeLessThanOrEqual(window.innerWidth + 0.5);
     }
   },
