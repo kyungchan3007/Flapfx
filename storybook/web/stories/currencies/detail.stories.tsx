@@ -3,8 +3,8 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { byId, overflowX, rect, round } from "../_play/page";
-import { at, pixel } from "../_play/viewport";
+import { byId, lines, overflowX, rect, round, spill } from "../_play/page";
+import { at, custom, pixel } from "../_play/viewport";
 import { CurrencyPage, onPath } from "./page";
 
 const meta = {
@@ -225,3 +225,98 @@ const verdictGaps: NonNullable<Story["play"]> = async () => {
 const hostOnly: Story["render"] = () => <div data-testid="gap-host" />;
 export const VerdictGaps: Story = { name: "판정 줄 거리 · 고정 통화만 셋째 줄만큼 김 1280", globals: at(1280), render: hostOnly, play: verdictGaps };
 export const VerdictGapsPhone: Story = { name: "판정 줄 거리 · 고정 통화만 셋째 줄만큼 김 390", globals: at(390), render: hostOnly, play: verdictGaps };
+
+// 360 미만: 선 위 글자를 걷고 값을 선 아래 글로 (작업 0517 · #699)
+const flowBox = () => byId(doc(), "year-flow");
+const mobile = () => byId(flowBox(), "period-mobile");
+const visible = (name: string) => document.querySelector(`[data-testid="year-flow"] [data-testid="${name}"]`)?.checkVisibility() ?? false;
+const period = (name: string) => within(within(flowBox()).getByRole("group", { name: "기간" })).getByRole("button", { name });
+/** 넓은 글꼴 — 글자 폭이 큰 기기에서도 넘치지 않는지 */
+function widerFont() {
+  const style = document.head.appendChild(Object.assign(document.createElement("style"), { textContent: '*{font-family:"Arial Black","Verdana",sans-serif !important;letter-spacing:0.02em !important}' }));
+  return () => style.remove();
+}
+/** 글 조각끼리 겹친 쌍 */
+function overlaps(box: Element) {
+  const walker = document.createTreeWalker(box, NodeFilter.SHOW_TEXT);
+  const parts: { text: string; r: DOMRect }[] = [];
+  for (let node = walker.nextNode(); node; node = walker.nextNode()) {
+    const text = node.textContent?.trim();
+    if (!text || !node.parentElement?.checkVisibility() || rect(node.parentElement).width <= 1) continue;
+    const range = document.createRange();
+    range.selectNodeContents(node);
+    parts.push(...[...range.getClientRects()].filter((r) => r.width > 0).map((r) => ({ text, r })));
+  }
+  return parts.flatMap((a, i) => parts.slice(i + 1).filter((b) => a.r.left < b.r.right - 1 && b.r.left < a.r.right - 1 && a.r.top < b.r.bottom - 2 && b.r.top < a.r.bottom - 2).map((b) => `${a.text} × ${b.text}`));
+}
+async function mobileFits() {
+  await ready();
+  const box = mobile();
+  await expect(box).toBeVisible();
+  await expect(visible("line-chart")).toBe(false);
+  await expect(box).toHaveTextContent("일별 매매기준율");
+  await expect(box).toHaveTextContent(/지금 · \d{2}-\d{2}/);
+  await expect(box).toHaveTextContent(/처음보다 [+-]\d+\.\d%|거의 그대로/);
+  const stats = byId(box, "period-mobile-stats");
+  await expect(stats.innerText.replace(/\s+/g, " ")).toMatch(/최고 .*\d.*평균 .*\d.*최저 .*\d/);
+  // 선 · 점 그림은 꾸밈
+  const drawings = [...box.querySelectorAll("svg")];
+  await expect(drawings.length).toBeGreaterThanOrEqual(1);
+  for (const svg of drawings) await expect(svg.closest('[aria-hidden="true"]')).not.toBeNull();
+  await waitFor(() => expect(spill(flowBox())).toEqual([]));
+  // 줄을 꺾지 않는 글은 상자는 안에 있어도 글자가 넘칠 수 있음 (그림만 든 칸은 점이 가장자리에 걸침)
+  const clipped = [...flowBox().querySelectorAll<HTMLElement>("h2, p, li, div, dl, dt, dd, span")].filter((e) => e.textContent?.trim() && e.checkVisibility() && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1).map((e) => e.textContent);
+  await expect(clipped).toEqual([]);
+  await expect(overlaps(box)).toEqual([]);
+  await expect(overflowX()).toBeLessThanOrEqual(0);
+}
+const narrow = (width: number, code: string, wide = false): Story => ({
+  name: `${width}${wide ? " 넓은 글꼴" : ""} · ${code} 흐름 · 선 아래 값 글 · 겹침 · 넘침 없음`,
+  ...custom(width),
+  beforeEach: () => {
+    const back = onPath(`/currencies/${code}`)();
+    const font = wide ? widerFont() : null;
+    return () => {
+      font?.();
+      back();
+    };
+  },
+  render: () => <CurrencyPage code={code} />,
+  play: mobileFits,
+});
+export const FlowNarrow270: Story = narrow(270, "USD");
+export const FlowNarrow320: Story = narrow(320, "JPY");
+export const FlowNarrow359: Story = narrow(359, "USD");
+export const FlowNarrowWideUsd: Story = narrow(270, "USD", true);
+export const FlowNarrowWideJpy: Story = narrow(270, "JPY", true);
+export const FlowNarrowHeight: Story = {
+  name: "360 미만 · 기간 · 폭을 바꿔도 흐름 칸 높이 같음",
+  ...custom(359),
+  play: async () => {
+    await mobileFits();
+    const section = flowBox();
+    const full = rect(section).width;
+    const heights: number[] = [];
+    // 화면 폭 270 · 320 · 359 일 때의 칸 폭 (좌우 여백은 그대로)
+    for (const screen of [270, 320, 359]) {
+      section.style.width = `${full - (359 - screen)}px`;
+      for (const name of ["1개월", "3개월", "1년"]) {
+        await userEvent.click(period(name));
+        await waitFor(() => expect(period(name)).toHaveAttribute("aria-pressed", "true"));
+        await expect(mobile()).toHaveTextContent(new RegExp(`${name} 처음보다|거의 그대로`));
+        for (const row of mobile().querySelectorAll("p")) await expect(lines(row), row.textContent ?? "").toBe(1);
+        heights.push(Math.round(rect(mobile()).height));
+      }
+    }
+    section.style.width = "";
+    await expect(new Set(heights).size, heights.join(" · ")).toBe(1);
+  },
+};
+async function graphKept() {
+  await ready();
+  await expect(visible("line-chart")).toBe(true);
+  await expect(visible("period-mobile")).toBe(false);
+  await expect(overflowX()).toBeLessThanOrEqual(0);
+}
+export const FlowGraph360: Story = { name: "360 · 흐름 그래프 그대로 · 좁은 화면 칸 없음", ...custom(360), play: graphKept };
+export const FlowGraph390: Story = { name: "390 · 흐름 그래프 그대로 · 좁은 화면 칸 없음", globals: at(390), play: graphKept };
