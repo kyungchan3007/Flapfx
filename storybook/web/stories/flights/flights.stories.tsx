@@ -6,7 +6,7 @@ import { setPathname } from "../../mocks/next-navigation";
 import { airfare, fxMonthly, travel } from "../_fixtures/flights";
 import { frames } from "../../../ui/stories/_play/clock";
 import { colorIn } from "../_play/color";
-import { byId, overflowX, rect, round } from "../_play/page";
+import { byId, lines, overflowX, rect, round, spill } from "../_play/page";
 import { at, custom, pixel } from "../_play/viewport";
 
 const meta = {
@@ -386,3 +386,72 @@ export const MorePaneNarrowed: Story = {
     await waitFor(() => expect(panel()).toBeVisible());
   },
 };
+
+// 360 미만: 겹친 그래프 대신 지표 목록 (작업 0516 · #698)
+const rows = () => all("metric-row");
+const shown = (name: string) => document.querySelector(`[data-testid="${name}"]`)?.checkVisibility() ?? false;
+/** 넓은 글꼴 — 글자 폭이 큰 기기에서도 넘치지 않는지 */
+function widerText() {
+  const style = document.head.appendChild(Object.assign(document.createElement("style"), { textContent: '*{font-family:"Arial Black","Verdana",sans-serif !important;letter-spacing:0.02em !important}' }));
+  return () => style.remove();
+}
+async function listFits() {
+  await ready();
+  const ticket = id("flights-ticket");
+  const list = byId(ticket, "metric-list");
+  await expect(list).toBeVisible();
+  await expect(shown("travel-graph")).toBe(false);
+  await expect(shown("yoy-cards")).toBe(false);
+  await expect(rows()).toHaveLength(3);
+  await waitFor(() => expect(spill(ticket)).toEqual([]));
+  // 줄을 꺾지 않는 글은 상자는 안에 있어도 글자가 넘칠 수 있음
+  const clipped = [...ticket.querySelectorAll<HTMLElement>("h2, p, li, div")].filter((e) => e.checkVisibility() && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1).map(text);
+  await expect(clipped).toEqual([]);
+  await expect(overflowX()).toBeLessThanOrEqual(0);
+}
+const list: Story["play"] = async () => {
+  await listFits();
+  const [air, tour, fx] = rows();
+  // 고정 자료의 마지막 달(2026-11) 값과 작년 같은 달 대비
+  for (const [row, texts] of [[air, ["국제항공료", "11월", "123.4", "▲ 작년보다 +3.0%"]], [tour, ["해외단체여행비", "115.4", "▲ 작년보다 +3.2%"]], [fx, ["원/달러", "11월 평균", "1,490원", "최근 2년 흐름"]]] as const)
+    for (const t of texts) await expect(row).toHaveTextContent(t);
+  await expect(text(fx)).not.toContain("작년");
+  await expect(text(id("metric-list"))).not.toMatch(/최고|최저(?!가)/);
+  // 작은 선은 꾸밈 그림 — 낭독에서 뺌
+  for (const row of rows()) await expect(row.querySelector("svg")!.closest('[aria-hidden="true"]')).not.toBeNull();
+  // 숫자판은 넓은 화면 숫자판의 첫 달 하나 · 판 전체를 한 문장으로 읽음
+  const first = byId(id("yoy-cards"), "cheap-board").querySelector("[aria-label]")!.getAttribute("aria-label")!.match(/\d+월/)![0];
+  const board = id("metric-cheap-board").querySelector("[aria-label]")!.getAttribute("aria-label")!;
+  await expect(board.match(/\d+월/g)).toEqual([first]);
+};
+export const List270: Story = { name: "270 · 지표 목록 · 넘침 없음", globals: at(270), play: list };
+export const List320: Story = { name: "320 · 지표 목록 · 넘침 없음", ...custom(320), play: list };
+export const List359: Story = { name: "359 · 지표 목록 · 넘침 없음", ...custom(359), play: list };
+export const ListWideFont: Story = { name: "270 넓은 글꼴 · 목록 넘침 없음 · 이름 한 줄", globals: at(270), beforeEach: widerText, play: listFits };
+export const ListHeight: Story = {
+  name: "360 미만 · 폭이 바뀌어도 목록 카드 높이 같음",
+  ...custom(359),
+  play: async () => {
+    await listFits();
+    const ticket = id("flights-ticket");
+    // 화면 폭 270 · 320 · 359 일 때의 카드 폭 (좌우 여백 16px)
+    const heights: number[] = [];
+    for (const screen of [270, 320, 359]) {
+      ticket.style.width = `${screen - 32}px`;
+      await waitFor(() => expect(round(rect(ticket).width)).toBe(screen - 32));
+      for (const row of rows()) await expect(lines(row.querySelector("p")!)).toBe(1);
+      heights.push(Math.round(rect(ticket).height));
+    }
+    ticket.style.width = "";
+    await expect(new Set(heights).size).toBe(1);
+  },
+};
+async function graphKept() {
+  await ready();
+  await expect(shown("travel-graph")).toBe(true);
+  await expect(shown("yoy-cards")).toBe(true);
+  await expect(shown("metric-list")).toBe(false);
+  await expect(overflowX()).toBeLessThanOrEqual(0);
+}
+export const Graph360: Story = { name: "360 · 그래프 · 오른쪽 칸 그대로 · 목록 없음", ...custom(360), play: graphKept };
+export const Graph390: Story = { name: "390 · 그래프 · 오른쪽 칸 그대로 · 목록 없음", globals: at(390), play: graphKept };
