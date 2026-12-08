@@ -3,6 +3,7 @@
 import { monthIndex } from "@hav/shared/date";
 import { numberText } from "@hav/shared/format";
 import type { Signal } from "@hav/shared/signal";
+import { linePath } from "@/shared/chart/line-path";
 import { yoyCard } from "../flights-copy";
 import type { IndexPoint } from "../travel-index";
 import type { SeriesId } from "./flights-graph-view";
@@ -15,19 +16,13 @@ const SPARK_MONTHS = 24;
 export const SPARK_BOX = { width: 100, height: 36 } as const;
 
 const sorted = (points: IndexPoint[]) => [...points].sort((a, b) => a.period.localeCompare(b.period));
-const round = (v: number) => Math.round(v * 10) / 10;
 
 /** 최근 24개월(받은 만큼) 값의 SVG 경로 — SPARK_BOX 안에 맞춤 · 빠진 달은 끊음 · 값이 하나 이하면 빈 글 */
 export function sparkPath(points: IndexPoint[]): string {
   const all = sorted(points).map((p) => ({ x: monthIndex(p.period), v: p.value }));
   const recent = all.filter((p) => p.x > (all.at(-1)?.x ?? 0) - SPARK_MONTHS);
   if (recent.length < 2) return "";
-  const from = recent[0]!.x;
-  const span = recent.at(-1)!.x - from || 1;
-  const min = Math.min(...recent.map((p) => p.v));
-  const range = Math.max(...recent.map((p) => p.v)) - min;
-  const y = (v: number) => (range === 0 ? SPARK_BOX.height / 2 : SPARK_BOX.height - ((v - min) / range) * SPARK_BOX.height);
-  return recent.map((p, i) => `${i > 0 && p.x - recent[i - 1]!.x === 1 ? "L" : "M"}${round(((p.x - from) / span) * SPARK_BOX.width)},${round(y(p.v))}`).join("");
+  return linePath(recent, { ...SPARK_BOX, breakGaps: true }).path;
 }
 
 const CHANGE: Record<Signal, { kind: MetricChange["kind"]; mark: string }> = {
