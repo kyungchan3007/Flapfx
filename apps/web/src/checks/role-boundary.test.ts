@@ -39,6 +39,8 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
       "outage/outage-notice.tsx",
       "outage/outage.ts",
       "outage/use-outage-visible.ts",
+      "seo/track-exception.ts", // 작업 0520: 브라우저 오류를 GA4 로
+      "seo/use-error-tracking.ts",
       "seo/analytics-script.tsx",
       "seo/analytics.ts",
       "seo/json-ld.tsx",
