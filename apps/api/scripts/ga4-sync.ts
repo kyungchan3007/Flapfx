@@ -2,9 +2,11 @@
 //   GSC_SERVICE_ACCOUNT_JSON=... node --experimental-strip-types apps/api/scripts/ga4-sync.ts > .tmp/ga4.sql
 //   Search Console 과 같은 서비스 계정 키를 씀(scope 만 analytics.readonly) · 최근 28일을 매일 다시 읽어 덮어씀(GA4 는 며칠 뒤 값이 바뀜)
 //   403(권한 없음 · Data API 꺼짐)이면 요약에 남기고 실패 — 값을 지어내지 않음
+import { writeFileSync } from "node:fs";
 import { clickRows, clickSnapshot, clickSql } from "../src/features/ga4/sync/clicks.ts";
 import { CLICK_EVENTS_SINCE } from "../../../packages/shared/src/domain/click-events.ts";
 import { engagementRows, engagementSnapshot, engagementSql, rangeEndingOn } from "../src/features/ga4/sync/engagement.ts";
+import { errorAlert, errorDayRows, errorMessageRows, errorPathRows, errorSnapshot, errorSql } from "../src/features/ga4/sync/errors.ts";
 import { breakdownRows, humanRows, humanSnapshot, humanSql } from "../src/features/ga4/sync/human.ts";
 import { dailyRows, ga4Sql, pageRows, sourceRows } from "../src/features/ga4/sync/report.ts";
 import { accessToken } from "../src/shared/plain/google-auth.ts";
@@ -70,5 +72,23 @@ try {
   process.stderr.write(`사람 판별 요청 실패 — ${e instanceof Error ? e.message : "알 수 없는 오류"}\n`);
 }
 
-process.stderr.write(`GA4 날짜 ${daily.length}줄 · 유입 경로 ${sources.length}줄 · 페이지 ${pages.length}줄 · 머무름 ${current ? `${current.pages.length}쪽` : "없음"} · 기준값 ${baseline ? `${baseline.pages.length}쪽` : "없음"} · 버튼 클릭 ${clicks ? `${clicks.events.length}종` : "없음"} · 사람 판별 ${human ? `${human.days.length}일` : "없음"}\n`);
-process.stdout.write(`${[ga4Sql({ daily, sources, pages }), engagementSql(current, new Date().toISOString(), baseline), clickSql(clicks, new Date().toISOString()), humanSql(human, new Date().toISOString())].filter(Boolean).join("\n")}\n`);
+// 브라우저 오류 (작업 0520) — 최근 28일 exception 이벤트 · 날짜 · 경로를 못 받으면 저장하지 않음(지난 값 유지) · 문구만 못 받으면(맞춤 측정기준 미등록) 문구를 비움
+let errors: ReturnType<typeof errorSnapshot> | null = null;
+try {
+  const days = errorDayRows(await report("오류 날짜별", ["date", "eventName"], ["eventCount"]));
+  const paths = errorPathRows(await report("오류 경로", ["date", "eventName", "pagePath"], ["eventCount"]));
+  let messages: ReturnType<typeof errorMessageRows> | null = null;
+  try {
+    messages = errorMessageRows(await report("오류 문구", ["date", "eventName", "customEvent:error_kind", "customEvent:description"], ["eventCount"]));
+  } catch (e) {
+    process.stderr.write(`오류 문구 요청 실패 — ${e instanceof Error ? e.message : "알 수 없는 오류"}\n`);
+  }
+  errors = errorSnapshot(days, paths, messages, rangeEndingOn(yesterday), yesterday);
+} catch (e) {
+  process.stderr.write(`오류 수 요청 실패 — ${e instanceof Error ? e.message : "알 수 없는 오류"}\n`);
+}
+// 알림 글은 파일로만 — 표준 출력(SQL) · 표준 오류(공개 Actions 요약)에 문구 · 건수를 남기지 않음
+if (process.env.GA4_ERROR_ALERT_FILE) writeFileSync(process.env.GA4_ERROR_ALERT_FILE, errorAlert(errors));
+
+process.stderr.write(`GA4 날짜 ${daily.length}줄 · 유입 경로 ${sources.length}줄 · 페이지 ${pages.length}줄 · 머무름 ${current ? `${current.pages.length}쪽` : "없음"} · 기준값 ${baseline ? `${baseline.pages.length}쪽` : "없음"} · 버튼 클릭 ${clicks ? `${clicks.events.length}종` : "없음"} · 사람 판별 ${human ? `${human.days.length}일` : "없음"} · 오류 보고 ${errors ? "받음" : "없음"}\n`);
+process.stdout.write(`${[ga4Sql({ daily, sources, pages }), engagementSql(current, new Date().toISOString(), baseline), clickSql(clicks, new Date().toISOString()), humanSql(human, new Date().toISOString()), errorSql(errors, new Date().toISOString())].filter(Boolean).join("\n")}\n`);
