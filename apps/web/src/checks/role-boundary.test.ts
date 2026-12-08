@@ -24,6 +24,7 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
     // customs: 직구 면세 한도 · 과세환율 고르기 · 금액 읽기 (홈 블프 hero 와 /calc 가 함께 씀 · 기능 폴더끼리 가져오기 금지라 shared 로 · 작업 0381)
     const allowed = [
       "airfare/airfare.ts", // 작업 0483: 웹만 쓰는 파일을 @hav/shared 에서 옮김 (아래 rate · trip · seo · prices 의 같은 표시 포함)
+      "chart/line-path.ts", // 작업 0517: 선 경로 계산 (/flights 작은 선 · 통화 흐름이 함께 씀)
       "customs/customs-rate.ts",
       "customs/parse-amount.ts",
       "customs/rules.ts",
