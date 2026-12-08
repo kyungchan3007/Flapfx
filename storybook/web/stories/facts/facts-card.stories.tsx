@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import type { Facts } from "@/shared/facts/facts";
 import { FactsCard } from "@/shared/facts/facts-card";
+import { at } from "../_play/viewport";
 
 const meta = {
   title: "운영/facts/FactsCard",
@@ -32,3 +33,8 @@ export const Missing: Story = {
   name: "오류",
   render: () => <FactsCard id="country" facts={missing} note="환율을 받지 못했습니다" />,
 };
+
+// 폭에 따라 배치가 달라지는 곳은 경계 폭 스토리를 따로 둠 — 실행기가 폭을 돌지 않음 (작업 0513)
+export const Default270: Story = { ...Default, name: "기본 · 270", globals: at(270) };
+export const Default1280: Story = { ...Default, name: "기본 · 1280", globals: at(1280) };
+export const Missing1280: Story = { ...Missing, name: "오류 · 1280", globals: at(1280) };

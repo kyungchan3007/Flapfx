@@ -26,6 +26,8 @@ const ready = () => waitFor(() => expect(byId(doc(), "currency-chips")).toBeVisi
 const inSheet = () => Boolean(document.activeElement?.closest('[data-testid="chip-sheet"]'));
 async function open() {
   await ready();
+  // 더보기는 칩 폭을 잰 뒤에 생길 수 있어 기다림 (작업 0513)
+  await waitFor(() => expect(more()).toBeVisible());
   await userEvent.click(more());
   await waitFor(() => expect(sheet()).toBeVisible());
 }

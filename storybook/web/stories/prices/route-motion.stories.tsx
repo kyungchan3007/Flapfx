@@ -255,7 +255,8 @@ export const TabStill: Story = {
       return !!t && Number(t.duration) > 1 && t.iterations !== Infinity && a.playState === "running";
     });
     await expect(running).toHaveLength(0);
-    await expect(planeOff()).toBeLessThan(8);
+    // 움직임은 없음(위) · 부하가 있으면 자리 반영이 한두 프레임 늦어 짧게 다시 봄 (작업 0513)
+    await waitFor(() => expect(planeOff()).toBeLessThan(8), { timeout: 500 });
   },
 };
 

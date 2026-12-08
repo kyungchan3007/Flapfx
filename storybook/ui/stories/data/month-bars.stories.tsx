@@ -23,3 +23,7 @@ export const NowAndValues: Story = {
   name: "이번 달 · 값 글 (좁은 폭은 가로 막대)",
   render: () => <MonthBars aria="월별 항공료 지수 · 12월이 이번 달" ticks={ticks} highText="가장 비싼 달" lowText="가장 저렴한 달" nowText="이번 달" bars={withValues()} />,
 };
+
+// 폭에 따라 배치가 달라지는 곳은 경계 폭 스토리를 따로 둠 — 실행기가 폭을 돌지 않음 (작업 0513)
+export const Default1280: Story = { ...Default, name: "기본 · 1280", globals: { viewport: { value: "w1280", isRotated: false } } };
+export const NowAndValues1280: Story = { ...NowAndValues, name: "이번 달 · 값 글 (좁은 폭은 가로 막대) · 1280", globals: { viewport: { value: "w1280", isRotated: false } } };

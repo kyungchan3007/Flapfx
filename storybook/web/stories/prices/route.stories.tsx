@@ -1,7 +1,6 @@
 // 물가 노선 · 탭 · 세 칸 목록 — e2e prices-route · prices-route-mobile · route-tabs · pages 에서 옮김 (작업 0508)
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { frames } from "../../../ui/stories/_play/clock";
 import { colorIn } from "../_play/color";
 import { byId, overflowX, rect } from "../_play/page";
 import { at, pixel } from "../_play/viewport";
@@ -159,9 +158,8 @@ export const Fold: Story = {
     await userEvent.click(more);
     const fold = await waitFor(foldButton);
     // 같은 단추의 모양만 바뀜 — "움직임 줄이기" CSS 의 0.01ms 전환이 끝난 다음 프레임부터 새 값 (작업 0514)
-    await frames();
+    await waitFor(() => expect(parseFloat(getComputedStyle(fold).borderTopWidth)).toBeGreaterThanOrEqual(2));
     await expect(rect(fold).height).toBeGreaterThanOrEqual(44);
-    await expect(parseFloat(getComputedStyle(fold).borderTopWidth)).toBeGreaterThanOrEqual(2);
     await expect(parseFloat(getComputedStyle(fold).borderTopLeftRadius)).toBeGreaterThanOrEqual(20);
     fold.focus();
     await expect(getComputedStyle(fold).outlineStyle).not.toBe("none");

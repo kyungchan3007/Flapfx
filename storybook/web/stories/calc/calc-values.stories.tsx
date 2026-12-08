@@ -192,3 +192,8 @@ export const Combined270: Story = {
     await whole(c);
   },
 };
+
+// 폭에 따라 배치가 달라지는 곳은 경계 폭 스토리를 따로 둠 — 실행기가 폭을 돌지 않음 (작업 0513)
+export const BigNumber1280: Story = { ...BigNumber, name: "큰 숫자 = 합계 · 합계를 못 구하면 물건 값 · 그때만 안내 줄 · 1280", globals: at(1280) };
+export const Combined1280: Story = { ...Combined, name: "$180 + $60 → 합계 문장은 결과 카드 안 막대 아래 · 1280", globals: at(1280) };
+export const LimitBar1280: Story = { ...LimitBar, name: "한도 막대 = 물건 값 / 한도 · 값을 바꿔도 카드 높이 같음 · 1280", globals: at(1280) };
