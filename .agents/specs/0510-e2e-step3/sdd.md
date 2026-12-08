@@ -38,6 +38,8 @@
 - .agents/specs/0510-e2e-step3/**
 
 ## 계획 밖 변경 이유
+- `apps/web/src/app/layout.tsx` · `apps/web/src/shared/nav/skip-link.tsx`(새 파일): 본문 바로가기 링크(대응표 179~185)를 스토리로 옮기려면 layout 안의 링크를 컴포넌트로 빼야 함 · 모양 · 동작 그대로 · 마크업 · 클래스 한 글자도 바꾸지 않음 · builder 담당
+  - 자리는 test 제안 shared/shell 대신 이미 있는 shared/nav (새 폴더 늘리지 않음)
 
 ## 위험
 - 층 고르기 빈틈(0508 과 같음): features 스토리가 기능 화면만 바뀐 PR 에서 안 돎 · 0508 사람이 할 일과 같음
