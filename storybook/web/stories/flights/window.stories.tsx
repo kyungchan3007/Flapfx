@@ -6,7 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, userEvent, waitFor } from "storybook/test";
 import { FlightsPage } from "@/features/flights/flights-page";
 import { setPathname } from "../../mocks/next-navigation";
-import { withClock } from "../../../ui/stories/_play/clock";
+import { withClock, type Clock, finishAnimations, frames as nextFrames } from "../../../ui/stories/_play/clock";
 import { airfare, fxMonthly, travel } from "../_fixtures/flights";
 import { fullMotion } from "../_play/motion";
 import { byId, rect } from "../_play/page";
@@ -55,20 +55,29 @@ const visible = () => {
   return r.height > 0 && r.top < window.innerHeight && r.bottom > 0;
 };
 type Frame = { t: number; cover: number; state: string | undefined; visible: boolean };
-/** 매 프레임 덮개를 적음 — 창이 아직 없으면 건너뜀 */
-function record() {
+/**
+ * 가짜 시간을 50ms 씩 흘리며 덮개를 적음 — 덮개의 CSS 전환은 가짜 시계를 따르지 않아 같은 시간으로 맞춤
+ *   paint() 는 시간을 재지 않고 화면 감지 · 스타일 적용만 넘김
+ */
+function recorder(clock: Clock) {
   const frames: Frame[] = [];
-  const t0 = performance.now();
-  let on = true;
-  const tick = () => {
-    if (!on) return;
-    if (document.querySelector('[data-testid="window-view"]')) frames.push({ t: performance.now() - t0, cover: cover(), state: view().dataset.state, visible: visible() });
-    requestAnimationFrame(tick);
+  const born = new Map<Animation, number>();
+  const note = () => frames.push({ t: clock.elapsed(), cover: cover(), state: view().dataset.state, visible: visible() });
+  const run = async (ms: number) => {
+    for (let t = 0; t < ms; t += 50) {
+      await clock.tick(50);
+      await clock.paint();
+      if (!document.querySelector('[data-testid="window-view"]')) continue;
+      for (const a of id("window-shade").getAnimations()) {
+        if (!born.has(a)) born.set(a, clock.elapsed());
+        a.pause();
+        a.currentTime = clock.elapsed() - born.get(a)!;
+      }
+      note();
+    }
   };
-  requestAnimationFrame(tick);
-  return { frames, now: () => performance.now() - t0, stop: () => ((on = false), frames) };
+  return { frames, note, run };
 }
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 const opened = () => waitFor(() => expect(view().dataset.state === "open" && cover() <= 0.05).toBe(true), { timeout: 8000 });
 async function onlyRises(frames: Frame[]) {
   for (let i = 1; i < frames.length; i++) await expect(frames[i].cover).toBeLessThanOrEqual(frames[i - 1].cover + 0.02);
@@ -77,19 +86,26 @@ const months = () => [...document.querySelectorAll<HTMLElement>('[data-testid="w
 const lowest = () => months().reduce((a, b) => (Number(b.v) < Number(a.v) ? b : a)).m;
 const pressed = () => [...document.querySelectorAll<HTMLElement>('[data-testid="window-month"][aria-pressed="true"]')].map((m) => Number(m.dataset.month));
 
-const mountedLater: Story["play"] = async () => {
-  const rec = record();
-  window.dispatchEvent(new Event(MOUNT));
-  await waitFor(() => expect(view()).toBeInTheDocument());
-  await opened();
-  await wait(200);
-  const frames = rec.stop().filter((f) => f.visible);
-  await expect(frames.length).toBeGreaterThan(10);
-  await expect(frames[0].cover).toBeGreaterThanOrEqual(0.95);
-  await expect(frames[0].state).toBe("closed");
-  await onlyRises(frames);
-  await expect(frames.at(-1)!.cover).toBeLessThanOrEqual(0.05);
-};
+const mountedLater: Story["play"] = () =>
+  withClock(async (clock) => {
+    const rec = recorder(clock);
+    // 첫 그림은 창이 DOM 에 들어오는 순간에 적음 (화면 감지가 전달되기 전)
+    const first = new MutationObserver(() => {
+      if (!document.querySelector('[data-testid="window-view"]')) return;
+      rec.note();
+      first.disconnect();
+    });
+    first.observe(document.body, { childList: true, subtree: true });
+    window.dispatchEvent(new Event(MOUNT));
+    await rec.run(4000);
+    const frames = rec.frames.filter((f) => f.visible);
+    await expect(frames.length).toBeGreaterThan(10);
+    await expect(frames[0].cover).toBeGreaterThanOrEqual(0.95);
+    await expect(frames[0].state).toBe("closed");
+    await onlyRises(frames);
+    await expect(frames.at(-1)!.state).toBe("open");
+    await expect(frames.at(-1)!.cover).toBeLessThanOrEqual(0.05);
+  });
 
 export const FirstFrame: Story = {
   name: "서버 첫 그림부터 닫힘 — 처음 보이는 프레임 덮개 가득 · 올라가기만",
@@ -110,21 +126,22 @@ export const WhenSeen: Story = {
   play: async () => {
     await waitFor(() => expect(view()).toBeInTheDocument());
     await expect(visible()).toBe(false);
-    await wait(800);
-    await expect(view()).toHaveAttribute("data-state", "closed");
-    await expect(cover()).toBeGreaterThanOrEqual(0.95);
-    const rec = record();
-    await wait(100);
-    const t0 = rec.now();
-    window.scrollTo(0, window.scrollY + rect(view()).top - window.innerHeight * 0.3);
-    await wait(2200);
-    const after = rec.stop().filter((f) => f.t >= t0 && f.visible);
-    await expect(after[0].cover).toBeGreaterThanOrEqual(0.9);
-    const start = after.find((f) => f.cover < 0.9);
-    const done = after.find((f) => f.cover <= 0.05);
-    await expect(start!.t - t0).toBeLessThanOrEqual(600);
-    await expect(done!.t - t0).toBeLessThanOrEqual(1800);
-    await onlyRises(after);
+    await withClock(async (clock) => {
+      const rec = recorder(clock);
+      await rec.run(800);
+      await expect(view()).toHaveAttribute("data-state", "closed");
+      await expect(cover()).toBeGreaterThanOrEqual(0.95);
+      const t0 = clock.elapsed();
+      window.scrollTo(0, window.scrollY + rect(view()).top - window.innerHeight * 0.3);
+      await rec.run(2200);
+      const after = rec.frames.filter((f) => f.t > t0 && f.visible);
+      await expect(after[0].cover).toBeGreaterThanOrEqual(0.9);
+      const start = after.find((f) => f.cover < 0.9);
+      const done = after.find((f) => f.cover <= 0.05);
+      await expect(start!.t - t0).toBeLessThanOrEqual(600);
+      await expect(done!.t - t0).toBeLessThanOrEqual(1800);
+      await onlyRises(after);
+    });
   },
 };
 
@@ -144,7 +161,7 @@ export const Replay: Story = {
     await waitFor(() => expect(view()).toBeInTheDocument());
     window.scrollTo(0, window.scrollY + rect(view()).top - window.innerHeight * 0.2);
     await opened();
-    await wait(400);
+    await finishAnimations(id("window-shade").getAnimations());
     await expect(cover()).toBeLessThanOrEqual(0.05);
     const all = months().map((x) => x.m);
     const low = lowest();
@@ -179,13 +196,14 @@ export const Reduced: Story = {
   ...custom(1280, 4200),
   render: () => <Later />,
   play: async () => {
-    const rec = record();
-    window.dispatchEvent(new Event(MOUNT));
-    await waitFor(() => expect(view()).toBeInTheDocument());
-    await wait(600);
-    const frames = rec.stop().filter((f) => f.visible);
-    await expect(frames.length).toBeGreaterThan(10);
-    await expect(Math.max(...frames.map((f) => f.cover))).toBeLessThanOrEqual(0.05);
+    await withClock(async (clock) => {
+      const rec = recorder(clock);
+      window.dispatchEvent(new Event(MOUNT));
+      await rec.run(600);
+      const frames = rec.frames.filter((f) => f.visible);
+      await expect(frames.length).toBeGreaterThan(10);
+      await expect(Math.max(...frames.map((f) => f.cover))).toBeLessThanOrEqual(0.05);
+    });
     await expect(view()).toHaveAttribute("data-state", "open");
     const low = lowest();
     const other = months().find((x) => x.m !== low)!;
@@ -214,7 +232,7 @@ export const TicketStill: Story = {
       await expect(slide().getAnimations()).toHaveLength(0);
       await expect(counts().length).toBeGreaterThanOrEqual(2);
       await finals();
-      await wait(60);
+      await nextFrames();
     }
   },
 };
