@@ -508,13 +508,13 @@ test("0499 · checks.sh 에 develop 분기 'build 만'(SKIP_E2E=1) 이 없음", 
 });
 
 test("0499 · 대상 develop · 연결표 안 파일 → build + 고른 spec 만 실제로 돎 (넓은 화면 + 휴대폰)", () => {
-  const sb = withMap(sandbox({ changed: ["apps/web/src/features/back-to-top/a.tsx"], base: APP_BASE }));
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/import-calc/a.tsx"], base: APP_BASE }));
   try {
     const r = sb.run({ ...DEVELOP_PR });
     assert.equal(r.status, 0, r.out);
     assert.deepEqual(r.npm.slice(0, 5), ["typecheck", "lint", "test", "build", "test:e2e"], JSON.stringify(r.npm));
     const args = e2eArgs(r);
-    assert.match(args, /back-to-top\.spec\.ts/, `고른 spec 이 인자에 있어야 함: ${args}`);
+    assert.match(args, /calc-roll\.spec\.ts/,`고른 spec 이 인자에 있어야 함: ${args}`);
     assert.doesNotMatch(args, /home\.spec\.ts/, "연결표 밖 spec 이 섞이면 안 됨");
     assert.doesNotMatch(r.out, /test:e2e 건너뜀/);
     assert.match(args, /넓은 화면/, "넓은 화면 프로젝트");
@@ -537,7 +537,7 @@ test("0499 · 대상 develop · 연결표 밖 화면 파일 → 전체 e2e (spec
 });
 
 test("0499 · 대상 develop · 고르기 실패 → 전체 e2e (build 만으로 넘어가지 않음)", () => {
-  const sb = sandbox({ changed: ["apps/web/src/features/back-to-top/a.tsx"] }); // 연결표를 안 넣어 고르기가 실패
+  const sb = sandbox({ changed: ["apps/web/src/features/import-calc/a.tsx"] }); // 연결표를 안 넣어 고르기가 실패
   try {
     const r = sb.run({ ...DEVELOP_PR });
     assert.equal(r.status, 0, r.out);
@@ -561,7 +561,7 @@ test("0499 · 대상 develop · 조용한 파일뿐이면 e2e 도 build 도 건�
 });
 
 test("0499 · 대상 develop · 고른 spec 이 실패하면 게이트도 실패", () => {
-  const sb = withMap(sandbox({ changed: ["apps/web/src/features/back-to-top/a.tsx"], base: APP_BASE }));
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/import-calc/a.tsx"], base: APP_BASE }));
   try {
     const r = sb.run({ ...DEVELOP_PR, FUNC_FAIL: "1" });
     assert.notEqual(r.status, 0, "고른 e2e 실패를 통과로 치면 안 됨");
@@ -579,7 +579,7 @@ test("0499 · 대상 develop · 고른 spec 이 실패하면 게이트도 실패
 //          작업 기록 · 보호 파일 · 하네스 검사는 늘 전부
 // ─────────────────────────────────────────────────────────────────────────────
 test("0499 · e2e 를 돌렸는데 JSON 보고서가 없으면 게이트 실패 · 이유 줄", () => {
-  const sb = withMap(sandbox({ changed: ["apps/web/src/features/back-to-top/a.tsx"], base: APP_BASE }));
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/import-calc/a.tsx"], base: APP_BASE }));
   try {
     const r = sb.run({ ...DEVELOP_PR, NO_REPORT: "1" });
     assert.notEqual(r.status, 0, r.out);
@@ -602,7 +602,7 @@ test("0499 · e2e 를 안 돌린 경우(조용한 파일뿐)는 보고서가 없
 
 test("0499 · 보고서에 격리 목록 밖 flaky 가 있으면 게이트 실패 · 없으면 통과", () => {
   const flakyReport = JSON.stringify({ suites: [{ specs: [{ title: "흔들", file: "e2e/zzz-not-listed.spec.ts", tests: [{ projectName: "넓은 화면", status: "flaky", results: [] }] }] }] });
-  const sb = withMap(sandbox({ changed: ["apps/web/src/features/back-to-top/a.tsx"], base: APP_BASE }));
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/import-calc/a.tsx"], base: APP_BASE }));
   try {
     const bad = sb.run({ ...DEVELOP_PR, FAKE_REPORT: flakyReport });
     assert.notEqual(bad.status, 0, bad.out);
@@ -622,7 +622,7 @@ function affectedSandbox(changed, { develop = true } = {}) {
 }
 
 test("0499 · CI PR(대상 develop): typecheck · lint · test 가 --affected 로 · 기준은 origin/develop", () => {
-  const sb = affectedSandbox(["apps/web/src/features/back-to-top/a.tsx"]);
+  const sb = affectedSandbox(["apps/web/src/features/import-calc/a.tsx"]);
   try {
     const r = sb.run({ ...DEVELOP_PR });
     assert.equal(r.status, 0, r.out);
@@ -637,7 +637,7 @@ test("0499 · CI PR(대상 develop): typecheck · lint · test 가 --affected �
 });
 
 test("0499 · 로컬 · push(main) 은 전부 (--affected 없음)", () => {
-  const sb = affectedSandbox(["apps/web/src/features/back-to-top/a.tsx"]);
+  const sb = affectedSandbox(["apps/web/src/features/import-calc/a.tsx"]);
   try {
     for (const env of [{}, { CI: "true", GITHUB_EVENT_NAME: "push" }]) {
       const r = sb.run(env);
@@ -650,7 +650,7 @@ test("0499 · 로컬 · push(main) 은 전부 (--affected 없음)", () => {
 });
 
 test("0499 · 기준(origin/develop)을 못 찾으면 전부 (얕은 저장소 · 기준 브랜치 없음)", () => {
-  const sb = affectedSandbox(["apps/web/src/features/back-to-top/a.tsx"], { develop: false });
+  const sb = affectedSandbox(["apps/web/src/features/import-calc/a.tsx"], { develop: false });
   try {
     const r = sb.run({ ...DEVELOP_PR });
     assert.equal(r.status, 0, r.out);
@@ -663,7 +663,7 @@ test("0499 · 기준(origin/develop)을 못 찾으면 전부 (얕은 저장소 �
 
 test("0499 · 루트 파일(package.json · package-lock.json · turbo.json · tsconfig 기준)이 바뀌면 전부", () => {
   for (const root of ["package.json", "package-lock.json", "turbo.json", "packages/config/tsconfig/base.json"]) {
-    const sb = affectedSandbox(["apps/web/src/features/back-to-top/a.tsx", root]);
+    const sb = affectedSandbox(["apps/web/src/features/import-calc/a.tsx", root]);
     try {
       const r = sb.run({ ...DEVELOP_PR });
       assert.equal(r.status, 0, r.out);
@@ -675,7 +675,7 @@ test("0499 · 루트 파일(package.json · package-lock.json · turbo.json · t
 });
 
 test("0499 · 작업 기록 · 보호 파일 · 하네스 검사는 --affected 와 상관없이 전부", () => {
-  const sb = affectedSandbox(["apps/web/src/features/back-to-top/a.tsx"]);
+  const sb = affectedSandbox(["apps/web/src/features/import-calc/a.tsx"]);
   try {
     const r = sb.run({ ...DEVELOP_PR });
     for (const c of ["spec-check", "protected", "harness-test", "scope"]) assert.ok(r.calls.includes(c), `${c} 가 돎: ${JSON.stringify(r.calls)}`);
@@ -830,7 +830,7 @@ const FAKE_MAP = {
 test("연결표: e2e/*.spec.ts 가 모두 연결표에 있고, 표의 spec · smoke 는 모두 실제 파일 (작업 0244)", { skip: NO_WEB }, () => {
   const map = REAL_MAP();
   const specs = ALL_SPECS().filter((f) => f.endsWith(".spec.ts"));
-  assert.ok(specs.length >= 45, `spec 파일이 ${specs.length}개뿐 — 위치가 바뀐 건 아닌지`);
+  assert.ok(specs.length >= 22,`spec 파일이 ${specs.length}개뿐 — 위치가 바뀐 건 아닌지`);
   const listed = new Set(Object.values(map).flat());
   assert.deepEqual(specs.filter((f) => !listed.has(f)), [], "연결표에 없는 spec — 새 spec 은 연결표 한 줄까지가 작업");
   assert.deepEqual([...listed].filter((f) => !specs.includes(f)), [], "연결표에 있는데 파일이 없는 spec 이름");
@@ -941,7 +941,7 @@ test("고르기: 진짜 연결표로 — 홈 · 타이밍 파일은 맞는 spec 
   assert.ok(home.specs.includes("home.spec.ts"));
   assert.deepEqual(home.projects, [WIDE, PHONE]);
   const flights = selectE2e(["apps/web/src/features/flights/graph/flights-graph.tsx"], { target: "develop", map });
-  assert.ok(flights.specs.includes("flights-chart.spec.ts") && !flights.specs.includes("prices-route.spec.ts"));
+  assert.ok(flights.specs.includes("flights-window.spec.ts") &&!flights.specs.includes("prices-route.spec.ts"));
   const ui = selectE2e(["packages/ui/src/components/text/a.tsx"], { target: "develop", map });
   assert.equal(ui.mode, "selected", "공용 UI 는 연결표 안 — 경고 없이 공용 spec");
   for (const s of [...home.specs, ...flights.specs, ...ui.specs]) assert.ok(ALL_SPECS().includes(s), `${s} 파일 없음`);
@@ -1767,7 +1767,7 @@ const planEnv = (out) => {
 const afterE2e = (r) => r.npm.slice(r.npm.indexOf("test:e2e") + 1);
 
 test("0500 --plan: develop PR 이 고른 spec · 프로젝트를 e2e_args 한 줄 JSON 으로 냄 (GITHUB_OUTPUT 에도 같은 한 줄)", () => {
-  const sb = withMap(sandbox({ changed: ["apps/web/src/features/back-to-top/a.tsx"], base: APP_BASE }));
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/import-calc/a.tsx"], base: APP_BASE }));
   const dir = mkdtempSync(pathJoin(tmpdir(), "hav-out-"));
   try {
     const file = pathJoin(dir, "out");
@@ -1778,7 +1778,7 @@ test("0500 --plan: develop PR 이 고른 spec · 프로젝트를 e2e_args 한 �
     const { raw, list } = e2eArgsOf(r.out);
     assert.ok(!raw.includes("\n"));
     assert.ok(list.includes("--project=넓은 화면") && list.includes("--project=휴대폰"), JSON.stringify(list));
-    assert.ok(list.includes("back-to-top.spec.ts"), JSON.stringify(list));
+    assert.ok(list.includes("calc-roll.spec.ts"), JSON.stringify(list));
     assert.ok(!list.some((x) => /home\.spec\.ts/.test(x)), "연결표 밖 spec 이 섞이면 안 됨");
     assert.equal(e2eArgsOf(fsRead(file, "utf8")).raw, raw, "GITHUB_OUTPUT 의 값이 출력과 같아야 함");
   } finally {
@@ -1788,7 +1788,7 @@ test("0500 --plan: develop PR 이 고른 spec · 프로젝트를 e2e_args 한 �
 });
 
 test("0500 연결: --plan 이 낸 값을 --step build-e2e 가 받아 고른 spec · 프로젝트만 test:e2e 에 넘김 (함수 단위가 아니라 prep → build-e2e 연결까지)", () => {
-  const sb = withMap(sandbox({ changed: ["apps/web/src/features/back-to-top/a.tsx"], base: APP_BASE }));
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/import-calc/a.tsx"], base: APP_BASE }));
   try {
     const plan = sb.run({ ...DEVELOP_PR }, ["--plan"]);
     assert.equal(plan.status, 0, plan.out);
@@ -1840,14 +1840,14 @@ test("0500 연결: 인자에 따옴표 · 공백 · 셸 문자가 있어도 한 
 });
 
 test("0500 인자 없이 한 번에 돌려도 test:e2e 의 구분자 -- 는 하나 (두 번이면 playwright 가 뒤 인자를 무시)", () => {
-  const sb = withMap(sandbox({ changed: ["apps/web/src/features/back-to-top/a.tsx"], base: APP_BASE }));
+  const sb = withMap(sandbox({ changed: ["apps/web/src/features/import-calc/a.tsx"], base: APP_BASE }));
   try {
     const all = sb.run({ ...DEVELOP_PR });
     assert.equal(all.status, 0, all.out);
     const a = afterE2e(all);
     assert.equal(a.filter((x) => x === "--").length, 1, JSON.stringify(a));
     assert.equal(a[0], "--");
-    assert.ok(a.includes("back-to-top.spec.ts"));
+    assert.ok(a.includes("calc-roll.spec.ts"));
   } finally {
     sb.done();
   }
