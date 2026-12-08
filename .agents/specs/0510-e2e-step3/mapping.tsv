@@ -8,7 +8,7 @@
 7	0508 남김	airfare-bars.spec.ts	높이 · 위치가 움직임으로 바뀌지 않음 › 모션이 도는 동안 구역 높이 · 아래 요소 위치가 같음	모션 중 구역 높이 · 아래 위치 고정	컴포넌트	home/sections › 요금 판 — 줄이 차례로 · 막대가 자라 최종 모양 · 구역 높이 · 아래 위치 그대로	지움	
 8	단위	airfare-calendar.spec.ts	항공권 출발일 달력 · 1280 › R10 자료 유무 — 있으면 칩 · 탑승권 · 날짜 띠 / 없으면 '아직 받지 못했습니다' 와 숫자 없음 (지어내지 않음)	항공료 자료 없음 안내 · 숫자 없음	컴포넌트		대기	
 9	0508 남김	axis-clear.spec.ts	그래프 눈금 글자 투명도 없음 (작업 0288) › 홈 12달 막대(왼쪽 눈금) — 눈금 글자의 실제 투명도가 모두 1	그래프 끝난 뒤 눈금 글 투명도 1	컴포넌트	month-bars-motion › 들어오기 전 idle · 눈금 → 1월부터 차례로 → 말풍선(높음 먼저) · 5초 안 · 한 번만 · 눈금 글자 또렷	지움	
-10	0508 남김	back-to-top.spec.ts	누름 — 맨 위로 · 움직임 줄이기 · 초점 › 누르면 부드럽게(smooth) 맨 위로 · 끝나면 초점이 본문 시작(#main) · 스크롤은 그대로 맨 위	맨 위로: smooth 스크롤 한 번 · 초점 본문	컴포넌트		대기	격리
+10	0508 남김	back-to-top.spec.ts	누름 — 맨 위로 · 움직임 줄이기 · 초점 › 누르면 부드럽게(smooth) 맨 위로 · 끝나면 초점이 본문 시작(#main) · 스크롤은 그대로 맨 위	맨 위로: smooth 스크롤 한 번 · 초점 본문	컴포넌트	shell/back-to-top › 움직임 줄이기가 아니면 smooth 로 맨 위 · 도착하면 초점이 본문 · 다시 숨음	지움	격리
 11	단위	calc-big-total.spec.ts	직구 큰 숫자 = 합계 (작업 0291 · 1280) › 한도 안 — 큰 숫자 = 물건 값 = 합계(지금과 같음) @wide	한도 안: 큰 숫자 = 물건 값 = 합계	컴포넌트	calc-values.stories.tsx › BigNumber	지움	
 12	단위	calc-big-total.spec.ts	직구 큰 숫자 = 합계 (작업 0291 · 1280) › 한도 초과 + 관세율 8% — 큰 숫자 = 합계(물건 값이 아님) · 합계 = 과세 가격 + 관세 + 부가세 @wide	한도 넘음 · 관세율 있음: 큰 숫자 = 합계	컴포넌트	calc-values.stories.tsx › BigNumber	지움	
 13	단위	calc-big-total.spec.ts	직구 큰 숫자 = 합계 (작업 0291 · 1280) › 한도 초과 + 관세율 없음(합계를 못 구함) — 지금처럼 물건 값 · 숫자를 지어내지 않음(결정 대기) @wide	한도 넘음 · 관세율 없음: 큰 숫자 = 물건 값	컴포넌트	calc-values.stories.tsx › BigNumber	지움	
@@ -42,8 +42,8 @@
 41	단위	country-prices.spec.ts	나라 페이지 정적 HTML — 서버 첫 그림 (작업 0344) › 물가 자료가 없는 나라(표에 없는 코드)는 페이지가 없음 (지어내지 않음) @wide	없는 나라 주소는 404	단위	worker/index.test.ts › 없는 나라 주소는 404	지움	
 42	단위	country-prices.spec.ts	나라 페이지 정적 HTML — 서버 첫 그림 (작업 0344) › sitemap 에 /prices/JPN 이 들어감 @wide	사이트맵에 나라 물가 주소	단위에 이미 있음	sitemap-entries.test.ts › 나라별 여행 물가 /prices/[code] — 받은 나라 코드마다 한 줄	지움	
 43	단위	country-prices.spec.ts	나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 6-new) › 견줘 볼 나라 — 네 곳 · 다른 나라 페이지로 이어짐 · 자기 나라 아님 · 다시 계산한 % @wide	견줘 볼 나라 4곳: 주소 모양 · 서로 다름	단위	country-view.test.ts › 견줘 볼 나라 — 링크 주소	지움	
-44	시계 고정	country-sidebar.spec.ts	접근성 · 움직임 (작업 0361) › 움직임 줄이기: 누르자마자 최종 크기로 열림(1ms 넘는 진행 중 움직임 없음) · 닫으면 바로	움직임 줄이기: 나라 사이드바 움직임 0	컴포넌트		대기	
-45	시계 고정	country-sidebar.spec.ts	접근성 · 움직임 (작업 0361) › 움직임 있음: 열린 뒤 2초 안에 내용이 보이고 닫으면 2초 안에 사라지며 포커스가 누른 링크로 (모양은 @design)	나라 사이드바 열고 닫기 · 초점 복귀	컴포넌트		대기	
+44	시계 고정	country-sidebar.spec.ts	접근성 · 움직임 (작업 0361) › 움직임 줄이기: 누르자마자 최종 크기로 열림(1ms 넘는 진행 중 움직임 없음) · 닫으면 바로	움직임 줄이기: 나라 사이드바 움직임 0	컴포넌트	prices/side › 움직임 줄이기 — 열자마자 최종 크기 · 닫으면 바로	지움	
+45	시계 고정	country-sidebar.spec.ts	접근성 · 움직임 (작업 0361) › 움직임 있음: 열린 뒤 2초 안에 내용이 보이고 닫으면 2초 안에 사라지며 포커스가 누른 링크로 (모양은 @design)	나라 사이드바 열고 닫기 · 초점 복귀	컴포넌트	prices/side › 움직임 있음 — 2초 안에 내용이 보이고 · 닫으면 2초 안에 사라지며 누른 링크로 초점	지움	
 46	단위	currency-answer-faq.spec.ts	통화 상세 정적 HTML — 서버 첫 그림 (작업 0345) › /currencies/JPY — 한 줄 답 · 질문 넷 · FAQPage 가 자바스크립트 없이 들어 있음 @wide	JS 끈 화면(서버 HTML 의 한 줄 답 · 질문)	남김		남김 · JS 끈 화면(서버 HTML 의 한 줄 답 · 질문)	
 47	시계 고정	currency-chart.spec.ts	통화 상세 1년 흐름 — 풍성한 2D (작업 0219 · 시안 F) › 화면에 들어오기 전엔 시작 안 함(idle · 0) → 들어오면 재생 → 끝나면 done	통화 그래프: idle → done	컴포넌트	line-chart-motion.stories.tsx › Order	지움	
 48	시계 고정	currency-chart.spec.ts	통화 상세 1년 흐름 — 풍성한 2D (작업 0219 · 시안 F) › 순서 — 눈금 → 선 왼쪽부터 → 최고/최저 점 → 색 면 → 끝 점 → 말풍선 → 숫자 카운트업	통화 그래프: 등장 순서	컴포넌트	line-chart-motion.stories.tsx › Order	지움	
@@ -67,10 +67,10 @@
 66	시계 고정	currency-redesign.spec.ts	새 통화 상세 — 계산 결과 글자판 (작업 0219 사용자 지적 → 작업 0231: 0227 굴러가는 숫자 글자판으로) › 금액을 바꾸면 굴러서 새 값 — 굴러가는 칸이 있고(data-moving) 중간 글을 거침 · 끝 값 = 계산 값 · 같은 입력 → 같은 값 @wide	금액 바꾸면 글자판 굴림	컴포넌트	currencies/converter.stories.tsx › Roll	지움	
 67	단위	currency-redesign.spec.ts	새 통화 상세 — 계산 결과 글자판 (작업 0219 사용자 지적 → 작업 0231: 0227 굴러가는 숫자 글자판으로) › 틀린 입력은 '—' · 화면 읽기(aria-label)는 늘 최종 값 한 문장 @wide	틀린 입력: 빈칸 · 판 "—"	컴포넌트	currencies/converter.stories.tsx › BadInput	지움	
 68	시계 고정	currency-search-sticky.spec.ts	접근성 · 움직임 › 움직임 줄이기 — 붙을 때 전환 움직임 없음	움직임 줄이기: 검색 바 전환 없음	컴포넌트		대기	
-69	단위	currency-sidebar.spec.ts	버튼 (작업 0356 · 10c-cta) › 기본 국기 = 목록 앞 네 통화(사이드바 목록 앞 네 줄과 같은 순서) @wide	더보기 단추 국기 = 목록 앞 네 줄	컴포넌트		대기	
+69	단위	currency-sidebar.spec.ts	버튼 (작업 0356 · 10c-cta) › 기본 국기 = 목록 앞 네 통화(사이드바 목록 앞 네 줄과 같은 순서) @wide	더보기 단추 국기 = 목록 앞 네 줄	컴포넌트	currencies/side-panel › 버튼의 국기 = 목록 앞 네 통화 순서	지움	
 70	단위	currency-sidebar.spec.ts	목록 (작업 0356) › 자료 · 순서 = /currencies 목록 페이지의 표와 같음(통화 · 오늘 환율 · 90일 최고보다 글) @wide	사이드바 목록 = 통화 표(순서 · 이름 · 환율 · 내린 글)	단위	more-view.test.ts › sideRows — 둘러보기 표와 같은 순서 · 같은 글	지움	
-71	시계 고정	currency-sidebar.spec.ts	움직임 줄이기 · 움직임 있음 (작업 0356) › 움직임 줄이기: 누르자마자 최종 크기로 열림(진행 중인 움직임 없음)	움직임 줄이기: 통화 사이드바 움직임 0	컴포넌트		대기	
-72	시계 고정	currency-sidebar.spec.ts	움직임 줄이기 · 움직임 있음 (작업 0356) › 움직임 있음: 열린 뒤 2초 안에 목록이 보이고 닫으면 2초 안에 사라짐 (모양은 @design)	통화 사이드바 열고 닫기 · 초점 복귀	컴포넌트		대기	
+71	시계 고정	currency-sidebar.spec.ts	움직임 줄이기 · 움직임 있음 (작업 0356) › 움직임 줄이기: 누르자마자 최종 크기로 열림(진행 중인 움직임 없음)	움직임 줄이기: 통화 사이드바 움직임 0	컴포넌트	currencies/side-panel › 움직임 줄이기 — 열자마자 최종 크기(진행 중 움직임 없음)	지움	
+72	시계 고정	currency-sidebar.spec.ts	움직임 줄이기 · 움직임 있음 (작업 0356) › 움직임 있음: 열린 뒤 2초 안에 목록이 보이고 닫으면 2초 안에 사라짐 (모양은 @design)	통화 사이드바 열고 닫기 · 초점 복귀	컴포넌트	currencies/side-panel › 움직임 있음 — 2초 안에 목록이 보이고 · 닫으면 2초 안에 사라짐	지움	
 73	시계 고정	currency-switch.spec.ts	통화 바꾸기 전환 (작업 0231 · 모션 7 · 4) › 칩에서 고르면(환율 자리가 이미 보임) 올라가지 않고 — 국기가 칩에서 제목 옆 국기 자리까지 포물선으로 날아가고 → 글이 바뀜 → 큰 환율 · 최저가 직전 값에서 카운트업(끝 = 새 값)	칩에서 바꾼 통화: 국기 포물선 · 카운트업(전환 기억을 심음)	컴포넌트		대기	
 74	시계 고정	currency-switch.spec.ts	통화 바꾸기 전환 (작업 0231 · 모션 7 · 4) › '실제로 바꿀 때' — 글자판이 굴러가고(data-moving) 끝 글 · 입력 · 빠른 금액이 그 통화 · 끝 상태 전체가 그 통화 페이지를 새로 불러온 것과 같음 · 물가 링크 · 그래프	전환 기억이 있으면 글자판 굴림 · 끝 상태 같음	컴포넌트		대기	
 75	시계 고정	currency-switch.spec.ts	통화 바꾸기 전환 (작업 0231 · 모션 7 · 4) › 처음 들어옴 · 새로 고침은 전환이 아님 — 날아가는 국기 없음 · 글자판 굴러감 없음 · 스크롤 이동 없음	전환 기억이 없으면 국기 날기 · 굴림 없음	컴포넌트		대기	
@@ -188,7 +188,7 @@
 187	0b 추가	airfare-calendar.spec.ts	항공권 출발일 달력 · 390 › R10 자료 유무 — 있으면 칩 · 탑승권 · 날짜 띠 / 없으면 '아직 받지 못했습니다' 와 숫자 없음 (지어내지 않음)	항공료 자료 없음 문구 · 숫자 없음	단위		대기	
 188	0b 추가	axis-clear.spec.ts	그래프 눈금 글자 투명도 없음 (작업 0288) › 여행 타이밍 선 그래프(눈금) — 눈금 글자의 실제 투명도가 모두 1	그래프 눈금 글자 실제 투명도 1	컴포넌트	line-chart-motion.stories.tsx › Order	지움	
 189	0b 추가	axis-clear.spec.ts	그래프 눈금 글자 투명도 없음 (작업 0288) › 통화 상세 1년 흐름(눈금) — 눈금 글자의 실제 투명도가 모두 1	그래프 눈금 글자 실제 투명도 1	컴포넌트	line-chart-motion.stories.tsx › Order	지움	
-190	0b 추가	back-to-top.spec.ts	누름 — 맨 위로 · 움직임 줄이기 · 초점 › 키보드: 초점을 주고 Enter 로도 맨 위 · 초점 테두리(outline 2px 이상)	맨 위로 단추: 키보드 Enter · 초점 테두리	컴포넌트		대기	
+190	0b 추가	back-to-top.spec.ts	누름 — 맨 위로 · 움직임 줄이기 · 초점 › 키보드: 초점을 주고 Enter 로도 맨 위 · 초점 테두리(outline 2px 이상)	맨 위로 단추: 키보드 Enter · 초점 테두리	컴포넌트	shell/back-to-top › 키보드 — 초점 고리 2px 이상 · Enter 로 맨 위	지움	
 191	0b 추가	calc-big-total.spec.ts	직구 큰 숫자 = 합계 (작업 0291 · 390) › 한도 안 — 큰 숫자 = 물건 값 = 합계(지금과 같음) @wide	큰 숫자 = 합계 · 물건 값 규칙	컴포넌트	calc-values.stories.tsx › BigNumber	지움	
 192	0b 추가	calc-big-total.spec.ts	직구 큰 숫자 = 합계 (작업 0291 · 390) › 한도 초과 + 관세율 8% — 큰 숫자 = 합계(물건 값이 아님) · 합계 = 과세 가격 + 관세 + 부가세 @wide	큰 숫자 = 합계 · 물건 값 규칙	컴포넌트	calc-values.stories.tsx › BigNumber	지움	
 193	0b 추가	calc-big-total.spec.ts	직구 큰 숫자 = 합계 (작업 0291 · 390) › 한도 초과 + 관세율 없음(합계를 못 구함) — 지금처럼 물건 값 · 숫자를 지어내지 않음(결정 대기) @wide	큰 숫자 = 합계 · 물건 값 규칙	컴포넌트	calc-values.stories.tsx › BigNumber	지움	
@@ -210,7 +210,7 @@
 209	0b 추가	currency-search-sticky.spec.ts	배치 — 검색창 · 칩 줄이 지금 운영과 같은 자리 · 키보드 순서 검색 → 칩 → 본문 › 키보드 순서 — 검색 입력에서 Tab → 칩 → (칩들) → 본문 쪽	검색 입력 Tab 다음 초점이 칩 줄	컴포넌트		대기	
 210	0b 추가	currency-search-sticky.spec.ts	접근성 · 움직임 › 붙은 동안 키보드로 입력 · 결과 이동이 됨 — Tab 으로 검색창에 닿고 입력 초점이 보임	검색 키보드로 통화 상세 이동	남김		남김 (페이지 오가는 키보드 흐름)	
 211	0b 추가	currency-search.spec.ts	통화 검색 — 콤보박스 › 화살표 아래 + 엔터 → /currencies/JPY · 활성 줄은 aria-activedescendant · aria-selected @wide	검색 키보드로 통화 상세 이동	남김		남김 (페이지 오가는 키보드 흐름)	
-212	0b 추가	currency-sidebar.spec.ts	스크롤 1 — 키보드 · 터치로도 뒤 화면이 안 움직임 (작업 0356) › 사이드바 안(목록 밖)에 포커스가 있을 때 스페이스 · 화살표 · PageDown · End 를 눌러도 페이지 scrollY 그대로	사이드바 키 입력 때 뒤 화면 스크롤 그대로	컴포넌트		대기	
+212	0b 추가	currency-sidebar.spec.ts	스크롤 1 — 키보드 · 터치로도 뒤 화면이 안 움직임 (작업 0356) › 사이드바 안(목록 밖)에 포커스가 있을 때 스페이스 · 화살표 · PageDown · End 를 눌러도 페이지 scrollY 그대로	사이드바 키 입력 때 뒤 화면 스크롤 그대로	컴포넌트	currencies/side-panel › 패널 안에서 스페이스 · 화살표 · PageDown · End 를 눌러도 뒤 화면 그대로	지움	
 213	0b 추가	currency-table.spec.ts	통화 둘러보기 표 (작업 0260) › 지금 보는 통화 줄은 표시됨(aria-current) · 줄을 누르면 그 통화 상세로	지금 통화 줄 aria-current · 줄 누르면 상세	컴포넌트		대기	
 214	0b 추가	error-screens.spec.ts	1번 없는 주소 — 404 (작업 0407) › /calc/old-address — 404 상태 · 안내판 4 0 4(aria-hidden) · 제목 · 설명 @wide	없는 주소 안내판 404 · 제목 · 설명	컴포넌트	errors/not-found.stories.tsx › Content · worker/index.test.ts › 없는 주소는 404 상태	지움	
 215	0b 추가	error-screens.spec.ts	1번 없는 주소 — 404 (작업 0407) › /currencies/ZZZ — 404 상태 · 안내판 4 0 4(aria-hidden) · 제목 · 설명 @wide	없는 주소 안내판 404 · 제목 · 설명	컴포넌트	errors/not-found.stories.tsx › Content · worker/index.test.ts › 없는 주소는 404 상태	지움	

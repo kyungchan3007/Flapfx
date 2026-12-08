@@ -1,6 +1,7 @@
 // 나라 사이드바 · 시트 — e2e country-sidebar 에서 옮김 (작업 0508)
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor } from "storybook/test";
+import { fullMotion } from "../_play/motion";
 import { byId, overflowX, rect } from "../_play/page";
 import { custom } from "../_play/viewport";
 import { Prices, onPrices } from "./page";
@@ -132,3 +133,30 @@ export const Edge1023: Story = {
 };
 export const Sheet375: Story = { ...Sheet, name: "375 시트 · 78% · 막 · 바깥 닫힘", ...custom(375) };
 export const FromRoute375: Story = { ...FromRoute, name: "375 · 노선 카드 버튼으로 열기 · 초점 복귀", ...custom(375) };
+
+// e2e country-sidebar 에서 옮김 (작업 0510)
+const moving = () => document.getAnimations().filter((a) => a.playState === "running" && Number(a.effect!.getComputedTiming().duration) > 1 && a.effect!.getComputedTiming().iterations !== Infinity);
+export const OpenReduced: Story = {
+  name: "움직임 줄이기 — 열자마자 최종 크기 · 닫으면 바로",
+  play: async () => {
+    await openAt(1);
+    await expect(moving()).toHaveLength(0);
+    await expect(Math.abs(rect(side()).width - 420)).toBeLessThanOrEqual(1);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(shown()).toBe(false), { timeout: 300 });
+  },
+};
+export const OpenMoving: Story = {
+  name: "움직임 있음 — 2초 안에 내용이 보이고 · 닫으면 2초 안에 사라지며 누른 링크로 초점",
+  beforeEach: () => {
+    const back = [fullMotion(), onPrices("/prices")()];
+    return () => back.reverse().forEach((f) => f?.());
+  },
+  play: async () => {
+    const link = await openAt(1);
+    await waitFor(() => expect(id("country-side-crumb")).toBeVisible(), { timeout: 2000 });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(shown()).toBe(false), { timeout: 2000 });
+    await waitFor(() => expect(link).toHaveFocus());
+  },
+};
