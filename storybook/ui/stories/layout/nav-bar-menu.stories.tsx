@@ -114,6 +114,20 @@ export const Lock: Story = {
   },
 };
 
+export const TabOut: Story = {
+  name: "270 · 키보드 초점이 메뉴 밖으로 나가면 닫힘 · 잠금 풀림",
+  ...fold,
+  play: async () => {
+    await open();
+    const last = [...menu().querySelectorAll("a")].at(-1)!;
+    last.focus();
+    await userEvent.tab();
+    await closed();
+    await expect(document.activeElement).toBe(document.querySelector('[data-testid="drop-nav"]'));
+    await waitFor(() => expect(blocked()).toBe(false));
+  },
+};
+
 export const Shape: Story = {
   name: "270 · 메뉴 판 아래 모서리 둥글게 · 그림자 · 뒤 화면 어둡게 @design",
   ...fold,
