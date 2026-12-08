@@ -7,43 +7,12 @@ declare global {
   }
 }
 
-const PAGES = ["/", "/currencies", "/currencies/USD", "/prices", "/flights", "/calc", "/about"];
-
 const open = async (page: Page, path: string) => {
   await page.goto(path);
   await page.waitForLoadState("networkidle");
   await page.evaluate(() => document.fonts.ready);
   await page.waitForTimeout(1200); // 첫 화면 로드 모션(hero hp-rise · 0.7초)은 이 작업 대상(화면에 들어올 때) 밖
 };
-/** Tab 으로 한 바퀴 — 초점이 간 순간 조상까지 곱한 투명도가 1 이 아닌 것 */
-const walk = async (page: Page) => {
-  await page.evaluate(() => (window.__seen = new WeakSet<Element>()));
-  const faded: string[] = [];
-  for (let i = 0; i < 220; i++) {
-    await page.keyboard.press("Tab");
-    const f = await page.evaluate(() => {
-      const e = document.activeElement as HTMLElement | null;
-      if (!e || e === document.body) return { end: false, faded: null };
-      if (window.__seen.has(e)) return { end: true, faded: null };
-      window.__seen.add(e);
-      if (e.matches('input[type="radio"], input[type="checkbox"]') && getComputedStyle(e).opacity === "0") return { end: false, faded: null }; // 일부러 감춘 입력(라벨이 보임)
-      let o = 1;
-      for (let a: Element | null = e; a; a = a.parentElement) o *= Number(getComputedStyle(a).opacity);
-      return { end: false, faded: o < 0.99 ? `${e.dataset.testid ?? e.tagName} "${(e.getAttribute("aria-label") ?? e.textContent ?? "").trim().slice(0, 30)}" ${o.toFixed(2)}` : null };
-    });
-    if (f.end) break;
-    if (f.faded) faded.push(f.faded);
-  }
-  return faded;
-};
-
-for (const path of PAGES) {
-  test(`${path} — Tab 으로 간 곳은 모두 보임(투명도 1)`, async ({ page }) => {
-    test.setTimeout(60_000);
-    await open(page, path);
-    expect(await walk(page)).toEqual([]);
-  });
-}
 
 test("홈 도착지 줄 — 맨 위에서 Tab 만으로 모든 줄에 닿고 · 보이며 · 카드 높이 그대로", async ({ page }) => {
   test.setTimeout(60_000);

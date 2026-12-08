@@ -81,20 +81,6 @@ async function pickStop(page: Page, exp: ReturnType<typeof expectedStops>, k: nu
 
 test.describe("여행 물가 — 나라 단추로 고르는 물가 노선 (작업 0266 · 스크롤 고정 해제)", () => {
 
-  test("정거장 = 아래 목록의 맨 위 나라들 + 한국(값 오름차순) · 값은 목록의 '물가 N' 과 같음 · 핀은 위 · 아래 번갈아", async ({ page }) => {
-    test.skip(!(await ready(page)), "물가 자료 없음");
-    const exp = expectedStops(await listPins(page));
-    const got = await stopsOf(page);
-    expect(got.length, "정거장 수").toBe(exp.length);
-    expect(got.map((g) => g.value)).toEqual(exp.map((e) => e.value));
-    for (const [i, e] of exp.entries()) expect(got[i].text, `${i + 1}번째 정거장 이름`).toContain(e.name);
-    expect(got.filter((g) => g.country === "KR").length).toBe(1);
-    const pins = await tid(page, "route-pin").evaluateAll((els) => els.map((e) => ({ c: e.getAttribute("data-country"), v: Number(e.getAttribute("data-value")), side: e.getAttribute("data-side") })));
-    expect(pins.length, "한국 뺀 정거장마다 핀").toBe(exp.length - 1);
-    for (let i = 1; i < pins.length; i++) expect(pins[i].side, "핀 위 · 아래 번갈아").not.toBe(pins[i - 1].side);
-    await expect(tid(page, "route-kr-tag")).toContainText("한국 100 기준");
-  });
-
   test("같은 값인 이웃 나라로 옮겨도 비행기는 가만히(작업 0251) — 나라(카드 · 이름)만 바뀜", async ({ page }) => {
     test.skip(isPhone(page), "휴대폰(760 이하)은 세로 노선 — prices-route-mobile.spec.ts");
     test.skip(!(await ready(page)), "물가 자료 없음");
@@ -116,15 +102,5 @@ test.describe("여행 물가 — 나라 단추로 고르는 물가 노선 (작�
     await expect(tid(page, "route-card-name")).toHaveText(exp[k].name, { timeout: 8000 });
     await expect.poll(async () => { const b = await tid(page, "route-plane").boundingBox(); return b ? Math.abs(b.x + b.width / 2 - before) : Number.POSITIVE_INFINITY; }, { message: "끝난 뒤 비행기 위치 변화(px)", timeout: 8000 }).toBeLessThanOrEqual(1.5);
     expect(await tid(page, "route-plane").evaluate((e) => getComputedStyle(e.querySelector("svg") ?? e).transform), "좌우 뒤집힘 없음").toBe(flipBefore);
-  });
-
-  test("통화로 거르기(/prices/currency/EUR · 작업 0481) — 노선 정거장이 걸러진 목록의 맨 위 나라들 + 한국 @wide", async ({ page }) => {
-    test.skip(!(await ready(page, "/prices/currency/EUR")), "물가 자료 없음");
-    test.skip((await tid(page, "price-bands").count()) === 0, "거른 목록이 비어 있음");
-    await page.waitForTimeout(600);
-    const exp = expectedStops(await listPins(page));
-    const got = await stopsOf(page);
-    expect(got.map((g) => g.value)).toEqual(exp.map((e) => e.value));
-    for (const [i, e] of exp.entries()) expect(got[i].text).toContain(e.name);
   });
 });

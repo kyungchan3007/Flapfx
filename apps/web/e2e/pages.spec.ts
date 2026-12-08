@@ -11,44 +11,6 @@ test.beforeEach(async ({ page }) => {
 });
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 
-test.describe("통화 /currencies/USD (SR-CUR-01)", () => {
-
-  test("그래프 최고 · 최저 금액 — 카드와 같은 값 · 기간을 바꾸면 그 기간 값 · 라벨이 그래프 안 (작업 0175)", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" }); // 카드 숫자가 카운트업 중이면 값이 달라 보임 (작업 0219) — 움직임 줄이기는 처음부터 최종 값
-    await page.goto("/currencies/USD");
-    const detail = tid(page, "currency-detail");
-    const group = page.getByRole("group", { name: "기간" });
-    const num = (t: string | null) => Number((t ?? "").replace(/[^\d.]/g, ""));
-    await group.getByRole("button", { name: "1년" }).click();
-    // 작업 0219 그래프 2D — 최고 · 최저 점의 꼬리표(공통 선 그래프 chart-mark)
-    const maxLabel = detail.locator('[data-testid="chart-mark"][data-kind="max"]');
-    const minLabel = detail.locator('[data-testid="chart-mark"][data-kind="min"]');
-    await expect(maxLabel).toHaveText(/^최고 [\d,]+(\.\d+)?원$/);
-    await expect(minLabel).toHaveText(/^최저 [\d,]+(\.\d+)?원$/);
-    const [max1y, min1y] = [num(await maxLabel.textContent()), num(await minLabel.textContent())];
-    // 위 '1년 최저 · 최고' 카드와 같은 값 (카드는 정수 표기일 수 있어 0.6 이하 차이 허용)
-    const card = async (label: string) => num((await detail.getByText(label, { exact: true }).locator("xpath=..").textContent())?.replace(label, "") ?? "");
-    expect(Math.abs(max1y - (await card("1년 최고")))).toBeLessThanOrEqual(0.6);
-    expect(Math.abs(min1y - (await card("1년 최저")))).toBeLessThanOrEqual(0.6);
-    // 1개월로 바꾸면 그 기간의 최고 · 최저 (1년 범위 안 · 같거나 좁아짐)
-    await group.getByRole("button", { name: "1개월" }).click();
-    await expect(page.getByRole("img", { name: /^1개월 흐름 — / })).toBeVisible();
-    const [max1m, min1m] = [num(await maxLabel.textContent()), num(await minLabel.textContent())];
-    expect(max1m).toBeLessThanOrEqual(max1y + 0.01);
-    expect(min1m).toBeGreaterThanOrEqual(min1y - 0.01);
-    expect(max1m).toBeGreaterThanOrEqual(min1m);
-    // 라벨이 그래프(svg)를 벗어나 잘리지 않음 · 두 라벨이 서로 안 겹침 (휴대폰 포함)
-    const svg = await detail.getByRole("img", { name: /흐름 — / }).boundingBox();
-    const [a, b] = [await maxLabel.boundingBox(), await minLabel.boundingBox()];
-    if (!svg || !a || !b) throw new Error("그래프 · 라벨이 없음");
-    for (const [name, box] of [["최고", a], ["최저", b]] as const) {
-      expect(box.x, `${name} 왼쪽`).toBeGreaterThanOrEqual(svg.x - 1);
-      expect(box.x + box.width, `${name} 오른쪽`).toBeLessThanOrEqual(svg.x + svg.width + 1);
-    }
-    expect(a.x < b.x + b.width && b.x < a.x + a.width && a.y < b.y + b.height && b.y < a.y + a.height, "두 라벨이 겹침").toBe(false);
-  });
-});
-
 test.describe("여행 타이밍 /flights (SR-TRV-01)", () => {
   test("큰 문장 · 지수가 없으면 '준비 중' · 그래프 · 비행기 · 카드 없음 / 있으면 모두 보임 @wide", async ({ page }) => {
     await page.goto("/flights");

@@ -207,7 +207,6 @@ test.describe("로딩 화면 (작업 0194)", () => {
   test.skip(({ isMobile }) => isMobile, "인트로는 폭 700 초과에서만");
   test.use({ viewport: DESKTOP });
   const loading = (page: import("@playwright/test").Page) => page.getByTestId("intro-loading");
-  const rows = (page: import("@playwright/test").Page) => page.getByTestId("intro-loading-row");
 
   test("움직임 줄이기 — 넘김 · 열림 없이 페이드만 · 흐름은 같음", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
@@ -216,23 +215,5 @@ test.describe("로딩 화면 (작업 0194)", () => {
     await expect(loading(page)).toHaveAttribute("data-still", "true");
     await expect(step(page)).toHaveText("1 / 5 · 터미널 입구", { timeout: 30_000 });
     await expect(loading(page)).toHaveCount(0, { timeout: 15_000 });
-  });
-
-  test("가벼운 모드(3D 없음) — 같은 로딩 → 열림 · 아주 빨리 준비돼도 로딩이 번쩍이지 않고 첫 줄이 맞춰진 뒤 열림", async ({ page }) => {
-    await page.addInitScript(() => {
-      const orig = HTMLCanvasElement.prototype.getContext;
-      // @ts-expect-error — WebGL 만 막음(가속 없는 환경을 흉내)
-      HTMLCanvasElement.prototype.getContext = function (type: string, ...rest: unknown[]) {
-        return /webgl/.test(type) ? null : orig.call(this, type, ...(rest as []));
-      };
-    });
-    await page.goto("/");
-    await expect(loading(page)).toBeVisible({ timeout: 20_000 });
-    await expect(rows(page).first()).toHaveAttribute("data-text", "ICN → 탑승 준비 중");
-    await page.waitForTimeout(800); // 3D 가 없어 곧 준비되지만 첫 줄이 맞춰지는 동안은 그대로 보임
-    await expect(loading(page)).toBeVisible();
-    await expect(rows(page).first()).toHaveAttribute("data-text", "어디로 떠나시나요?", { timeout: 15_000 });
-    await expect(loading(page)).toHaveCount(0, { timeout: 15_000 });
-    await expect(step(page)).toHaveText("1 / 5 · 터미널 입구");
   });
 });

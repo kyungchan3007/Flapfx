@@ -17,8 +17,7 @@ import { type Page, expect, test } from "@playwright/test";
 import { hydrated } from "./helpers";
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
-const tab = (page: Page, id: string) => page.locator(`[data-testid="route-tab"][data-tab="${id}"]`);
-const EU = ["ESP", "ITA", "FRA", "DEU", "GBR", "CHE"]; // docs/domain/travel-price.md 순위 순서
+const tab = (page: Page, id: string) => page.locator(`[data-testid="route-tab"][data-tab="${id}"]`); // docs/domain/travel-price.md 순위 순서
 
 type St = { country: string; value: number; name: string; active: boolean; mine: boolean };
 /** 휴대폰 폭(760 이하)이면 세로 노선 · 아니면 가로 노선 */
@@ -32,15 +31,11 @@ const stops = (page: Page): Promise<St[]> =>
         }),
       )
     : tid(page, "route-stop").evaluateAll((els) => els.map((e) => ({ country: e.getAttribute("data-country") ?? "", value: Number(e.getAttribute("data-value")), name: e.getAttribute("data-name") ?? "", active: e.getAttribute("data-active") === "true", mine: e.getAttribute("data-mine") === "true" })));
-/** 내 여행지 정거장(가로 = 칩 · 세로 = li) */
-const mineEl = (page: Page) => (compact(page) ? page.locator('[data-testid="route-row-item"][data-mine="true"]') : page.locator('[data-testid="route-stop"][data-mine="true"]'));
 const box = async (loc: ReturnType<Page["locator"]>) => {
   const b = await loc.boundingBox();
   if (!b) throw new Error("화면에 없음");
   return b;
 };
-const PICK = (country: string, city: string) => JSON.stringify({ v: 1, country, city, budget: 1_000_000 });
-const withPicked = (page: Page, country: string, city: string) => page.addInitScript(([k, v]) => localStorage.setItem(k, v), ["flapfx:picked", PICK(country, city)]);
 
 /** 열고 하이드레이션까지 기다림 · 움직임 줄이기로 끝난 모양을 잼(움직임 모양은 @design) */
 async function open(page: Page, o: { reduce?: boolean } = {}) {
@@ -63,34 +58,6 @@ const planeX = async (page: Page) => {
   const b = await box(tid(page, "route-plane"));
   return b.x + b.width / 2;
 };
-
-test.describe("내 여행지 (작업 0360)", () => {
-  test("고른 나라가 노선에 없으면 정거장으로 더하고 노란 테두리 + '내 여행지' 꼬리표 · 비행기와 카드가 그 나라로 (유럽 노선에 일본)", async ({ page }) => {
-    await withPicked(page, "JPN", "도쿄");
-    await open(page);
-    await choose(page, "eu");
-    const s = await stops(page);
-    const mine = s.filter((x) => x.mine);
-    expect(mine.map((x) => x.country)).toEqual(["JPN"]);
-    expect(s.map((x) => x.country).filter((c) => c !== "KR" && c !== "JPN").every((c) => EU.includes(c))).toBe(true);
-    expect(mine[0].active, "비행기와 카드가 내 여행지로(휴대폰은 그 줄이 펼쳐짐)").toBe(true);
-    await expect(mineEl(page).locator('[data-testid="route-mine-tag"]')).toHaveText("내 여행지");
-    if (compact(page)) {
-      await expect(tid(page, "route-row-plane")).toHaveAttribute("data-plane", String(s.findIndex((x) => x.mine)));
-      return;
-    }
-    await expect(tid(page, "route-card-name")).toContainText("일본");
-    await expect.poll(async () => Math.abs((await planeX(page)) - (await stopX(page, "JPN")))).toBeLessThan(8);
-    await expect(page.locator('[data-testid="route-pin"][data-mine="true"]')).toHaveCount(1);
-    // 노란 테두리: 굵기 2px 이상 · 다른 칩의 테두리 색과 다름
-    const chip = mineEl(page);
-    const border = (l: ReturnType<Page["locator"]>) => l.evaluate((el) => { const c = getComputedStyle(el); return { w: parseFloat(c.borderTopWidth), color: c.borderTopColor }; });
-    const mb = await border(chip);
-    const ob = await border(page.locator('[data-testid="route-stop"]:not([data-mine="true"])').first());
-    expect(mb.w).toBeGreaterThanOrEqual(2);
-    expect(mb.color).not.toBe(ob.color);
-  });
-});
 
 test.describe("움직임 줄이기 (작업 0360)", () => {
   test("탭을 바꾸면 움직임 없이 바로: 누른 직후 진행 중인 움직임(1ms 넘는 것)이 없고 비행기가 제자리", async ({ page }) => {

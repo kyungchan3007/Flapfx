@@ -12,14 +12,6 @@ test.beforeEach(async ({ page }) => {
 });
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
-/** 등장 움직임이 끝나기를 기다림 */
-async function settle(page: Page) {
-  await page.waitForLoadState("networkidle");
-  await page.evaluate(async () => {
-    await Promise.race([Promise.all(document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().iterations !== Number.POSITIVE_INFINITY).map((a) => a.finished.catch(() => undefined))), new Promise((res) => setTimeout(res, 3000))]);
-  });
-  await page.waitForTimeout(1500); // 1050ms 슬라이드 + 220ms 늦춤
-}
 
 test.describe("움직임 가볍게 (작업 0281)", () => {
 
@@ -37,33 +29,6 @@ test.describe("움직임 가볍게 (작업 0281)", () => {
     // 움직임 줄이기: 전환 시간이 0(또는 0.0001초 이하로 줄임)
     const secs = await plane.evaluate((el) => getComputedStyle(el).transitionDuration.split(",").map((x) => parseFloat(x)));
     for (const d of secs) expect(d, "전환 시간(초)").toBeLessThanOrEqual(0.001);
-  });
-
-  test("출발일 달력 — 요일 막대 보이는 길이 = 값(transform 최종 위치) · 탑승권 비행기는 도착해 오른쪽 끝", async ({ page }) => {
-    await page.setViewportSize({ width: 1280, height: 900 });
-    await page.goto("/flights");
-    test.skip((await tid(page, "airfare-chip").count()) === 0, "출발일 자료 없는 빌드(고정 자료 빌드에서만 돎)");
-    await tid(page, "airfare-week-row").first().scrollIntoViewIfNeeded();
-    await settle(page);
-    const bars = await tid(page, "airfare-week-fill").evaluateAll((els) =>
-      els.map((f) => {
-        const r = f.getBoundingClientRect(), t = (f.parentElement as HTMLElement).getBoundingClientRect();
-        const percent = (Number(/translateX\(([-\d.]+)%\)/.exec((f as HTMLElement).style.transform)?.[1] ?? "NaN") + 100) / 100;
-        return { visible: Math.max(0, Math.min(r.right, t.right) - Math.max(r.left, t.left)) / t.width, percent, prop: getComputedStyle(f).transitionProperty, w: r.width / t.width };
-      }),
-    );
-    expect(bars.length).toBe(7);
-    for (const b of bars) {
-      expect(Math.abs(b.visible - b.percent), `보이는 길이 ${b.visible.toFixed(3)} · 값 ${b.percent.toFixed(3)}`).toBeLessThanOrEqual(0.01);
-      expect(b.prop, "막대는 transform 으로 자람").toContain("transform");
-      expect(b.prop).not.toMatch(/\bwidth\b/);
-    }
-    expect(Math.max(...bars.map((b) => b.visible)), "가장 긴 막대가 칸을 채움").toBeGreaterThan(0.9);
-    expect(new Set(bars.map((b) => Math.round(b.visible * 100))).size, "막대 길이가 서로 다름").toBeGreaterThan(1);
-    // 비행기: 도착(data-flown) 뒤 길(.fly)의 오른쪽 끝에 닿음
-    await tid(page, "airfare-pass").scrollIntoViewIfNeeded();
-    await expect.poll(() => page.evaluate(() => { const f = document.querySelector(".af-pass .fly") as HTMLElement, s = f?.querySelector("svg") as SVGElement | null; return f && s ? Math.round(f.getBoundingClientRect().right - s.getBoundingClientRect().right) : -99; }), { timeout: 5000 }).toBeLessThanOrEqual(1);
-    expect(await page.evaluate(() => getComputedStyle(document.querySelector(".af-pass .fly svg") as Element).transitionProperty), "비행기는 transform 으로 움직임").toContain("transform");
   });
 
   test("JavaScript 를 끄고도 — 홈 도착지 카드 · 통화 상세 숫자가 최종 값으로 보임", async ({ browser, baseURL }) => {

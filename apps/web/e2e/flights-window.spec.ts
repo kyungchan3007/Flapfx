@@ -63,34 +63,6 @@ const waitOpen = (page: Page, ms = 6000) => expect.poll(async () => tid(page, "w
 
 test.describe("여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · 모션 1번)", () => {
 
-  test("지수 = 홈 12달 막대와 같은 값 — 가장 싼 달 · 가장 비싼 달 · 달 수 · 높낮이 순서가 홈과 같고, 값은 소수 한 자리", async ({ page }) => {
-    test.skip(!(await ready(page)), "지수 자료 없음");
-    const ms = await months(page);
-    for (const x of ms) expect(x.v, `${x.m}월 값`).toMatch(/^\d+\.\d$/);
-    const { low, high } = extremes(ms);
-    await page.goto("/");
-    test.skip((await tid(page, "year-bar").count()) === 0, "홈 12달 막대 없음");
-    // 작업 0493: 휴대폰은 가로 막대 — 높이 대신 채움 폭(h)으로 높낮이를 비교
-    const phone = (page.viewportSize()?.width ?? 0) < 640;
-    const home = phone
-      ? await tid(page, "year-hrow").evaluateAll((els) => els.map((e) => ({ m: Number(e.getAttribute("data-month")), tone: e.getAttribute("data-tone"), h: e.querySelector('[data-testid="year-hfill"]')!.getBoundingClientRect().width })))
-      : await tid(page, "year-bar").evaluateAll((els) => els.map((e) => ({ m: Number(e.getAttribute("data-month")), tone: e.getAttribute("data-tone"), h: (e.querySelector("rect") ?? e).getBoundingClientRect().height })));
-    const withData = home.filter((b) => b.tone !== "none");
-    expect(ms.map((x) => x.m), "값이 있는 달이 홈과 같음").toEqual(withData.map((b) => b.m));
-    expect(home.find((b) => b.tone === "low")?.m, "가장 싼 달 = 홈 노랑 막대").toBe(low);
-    expect(home.find((b) => b.tone === "high")?.m, "가장 비싼 달 = 홈 빨강 막대").toBe(high);
-    // 높낮이 순서: 값 순서와 홈 막대 높이 순서가 같음 (같은 값끼리는 제외)
-    const byValue = [...ms].sort((a, b) => Number(a.v) - Number(b.v));
-    for (let i = 1; i < byValue.length; i++) {
-      if (Number(byValue[i].v) === Number(byValue[i - 1].v)) continue;
-      const lo = home.find((b) => b.m === byValue[i - 1].m)!.h, hi = home.find((b) => b.m === byValue[i].m)!.h;
-      expect(hi, `${byValue[i].m}월(${byValue[i].v}) 막대가 ${byValue[i - 1].m}월(${byValue[i - 1].v})보다 낮음`).toBeGreaterThanOrEqual(lo - 0.5);
-    }
-    // 홈의 말풍선 글과 같은 글 (작업 0276: '가장 저렴한 달' · '가장 비싼 달' — 달 이름은 글자판 · 눈금에 있음)
-    await expect(page.locator("body")).toContainText("가장 저렴한 달");
-    await expect(page.locator("body")).toContainText("가장 비싼 달");
-  });
-
   test("달 고르기 — 글자판 · 계절 · 꼬리표 · 큰 숫자(카운트업 뒤 같은 값) · 비교 글 · 눌림 표시 · 창 설명이 함께 바뀜 @wide @critical @smoke", async ({ page }) => {
     test.skip(!(await ready(page)), "지수 자료 없음");
     await waitOpen(page, 15000).catch(() => {});

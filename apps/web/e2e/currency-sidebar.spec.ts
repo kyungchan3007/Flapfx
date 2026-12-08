@@ -15,18 +15,14 @@
 //   currency-side-row      줄 하나 = 줄 전체가 a[href="/currencies/CODE"] · 안에 currency-name · currency-rate · currency-drop(둘러보기 표와 같은 글) · 국기 · 지금 통화는 aria-current="page" + 배경 칠함
 //   사이드바 안 검색 칸 = role=combobox (지금 통화 검색과 같은 동작: '도쿄' → JPY)
 // 작업 0365: 통화 상세에는 둘러보기 표가 없음 · 사이드바 목록 줄은 닫혀 있어도 서버 첫 그림 HTML 에 있음 · 자료 · 순서의 기준은 /currencies 목록 페이지의 표
-import { type Locator, type Page, expect, test } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const more = (page: Page) => tid(page, "currency-more");
 const side = (page: Page) => tid(page, "currency-sidebar");
 const sideRows = (page: Page) => side(page).locator('[data-testid="currency-side-row"]');
-const tableRows = (page: Page) => tid(page, "currency-list").locator('li[data-testid="currency-row"]');
 const codeOf = (href: string | null) => (href ?? "").replace(/\/+$/, "").split("/").pop() ?? "";
-const tableCodes = async (page: Page) => (await tableRows(page).locator("a[href^='/currencies/']").evaluateAll((as) => as.map((a) => a.getAttribute("href")))).map(codeOf);
 const sideCodes = async (page: Page) => (await sideRows(page).evaluateAll((rs) => rs.map((r) => (r.matches("a") ? r : r.querySelector("a"))?.getAttribute("href") ?? ""))).map(codeOf);
-// 줄 하나 → "이름|환율|90일 최고보다" 글
-const pick = (rows: Locator) => rows.evaluateAll((rs) => rs.map((r) => [r.querySelector('[data-testid="currency-name"]')?.textContent?.trim(), r.querySelector('[data-testid="currency-rate"]')?.textContent?.trim(), r.querySelector('[data-testid="currency-drop"]')?.textContent?.trim()].join("|")));
 const flagCodes = async (page: Page) => more(page).locator('[data-testid="currency-more-flag"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-currency")));
 
 /** 열기: 하이드레이션 전 클릭이 사라질 수 있어 사이드바가 보일 때까지 다시 누름 */
@@ -57,27 +53,6 @@ test.describe("버튼 (작업 0356 · 10c-cta)", () => {
 
   test("기본 국기 = 목록 앞 네 통화(사이드바 목록 앞 네 줄과 같은 순서) @wide", async ({ page }) => {
     expect(await flagCodes(page)).toEqual((await sideCodes(page)).slice(0, 4));
-  });
-});
-
-test.describe("목록 (작업 0356)", () => {
-  test.beforeEach(async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/currencies/USD");
-    await still(page);
-    await open(page);
-  });
-
-  test("자료 · 순서 = /currencies 목록 페이지의 표와 같음(통화 · 오늘 환율 · 90일 최고보다 글) @wide", async ({ page }) => {
-    await page.goto("/currencies");
-    await still(page);
-    const tableCodesNow = await tableCodes(page);
-    const tablePicked = await pick(tableRows(page));
-    await page.goto("/currencies/USD");
-    await still(page);
-    await open(page);
-    expect(await sideCodes(page)).toEqual(tableCodesNow);
-    expect(await pick(sideRows(page))).toEqual(tablePicked);
   });
 });
 

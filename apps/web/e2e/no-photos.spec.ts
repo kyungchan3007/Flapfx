@@ -8,7 +8,7 @@ test.beforeEach(async ({ page }) => {
   await forceDefaultHero(page);
 });
 
-const PATHS = ["/", "/flights", "/prices", "/currencies/USD", "/calc", "/about"]; // 어드민은 apps/admin/e2e/basics.spec.ts (작업 0312)
+const PATHS = ["/"]; // 나머지 화면은 스토리 page-checks 로 옮김 (작업 0510) · 어드민은 apps/admin/e2e/basics.spec.ts (작업 0312)
 
 for (const path of PATHS) {
   test(`${path} — 사진 요청 0 · 깨진 이미지 0 · 사진 구간 없음 · 가로 넘침 없음`, async ({ page }) => {

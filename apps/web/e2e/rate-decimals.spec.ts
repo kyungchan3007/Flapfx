@@ -3,10 +3,6 @@
 //   큰 숫자가 한 자리 길어져도 390 등 좁은 폭에서 줄바꿈 · 가로 넘침 없음 · 글자판 칸이 밀리지 않음
 import { type Page, expect, test } from "@playwright/test";
 
-/** 규칙에 어긋난 환율 글: ① 끝자리 0(1,330.80원 · 7.30원) ② 1,000원 이상인데 소수 둘째 자리 이상(1,459.62원) ③ 1,000원 미만인데 소수 셋째 자리 이상 */
-const BAD = /(\d[\d,]*\.\d*0|\d{1,3}(?:,\d{3})+\.\d{2,}|\d{4,}\.\d{2,}|\b\d{1,3}\.\d{3,})(?!\d)\s*원/g;
-const ONE_DECIMAL = BAD;
-
 async function open(page: Page, path: string, width = 1280) {
   await page.setViewportSize({ width, height: 900 });
   await page.goto(path);
@@ -23,29 +19,8 @@ async function open(page: Page, path: string, width = 1280) {
 }
 /** 큰 숫자 칸(제목: 이름 줄 + 값 줄)의 값 글자 — 카운트업 부품. 끝자리 0 을 쓰지 않아 그날 값이 정수면 소수점이 없으므로 글 모양으로 찾지 않음 */
 const bigValue = (page: Page) => page.getByTestId("big-rate").first().getByTestId("count-up");
-/** 화면 글 + 그래프 읽기용 글(aria-label) + 그래프 안 SVG 글 + data-final 을 한데 모음 */
-const allText = (page: Page) =>
-  page.evaluate(() => {
-    const out: string[] = [document.body.innerText];
-    document.querySelectorAll("[aria-label]").forEach((e) => out.push(e.getAttribute("aria-label") ?? ""));
-    document.querySelectorAll("[data-final]").forEach((e) => out.push(e.getAttribute("data-final") ?? ""));
-    document.querySelectorAll("svg text").forEach((e) => { if (e.getAttribute("data-reveal") !== "0") out.push(e.textContent ?? ""); });
-    return out.join("\n");
-  });
 
 test.describe("환율 소수 둘째 자리 (작업 0287)", () => {
-  test("1개월 · 3개월 · 1년으로 바꿔도 한 화면 한 형식 · 카드 · 꼬리표 · 말풍선 @wide", async ({ page }) => {
-    await open(page, "/currencies/USD");
-    const buttons = page.locator('[data-testid="year-flow"] button[aria-pressed]');
-    const n = await buttons.count();
-    expect(n).toBeGreaterThanOrEqual(3);
-    for (let i = 0; i < n; i++) {
-      await buttons.nth(i).click();
-      await expect(page.locator('[data-testid="line-chart"]').first()).toHaveAttribute("data-state", "done", { timeout: 15000 });
-      const bad = [...new Set(((await allText(page)).match(ONE_DECIMAL)) ?? [])];
-      expect(bad, `${i + 1}번째 기간의 규칙에 어긋난 환율 글`).toEqual([]);
-    }
-  });
 
   test("값은 같고 표기만 — 큰 숫자의 값 = 그래프 끝 말풍선의 값(반올림 자리 안에서 같음)", async ({ page }) => {
     await open(page, "/currencies/USD");

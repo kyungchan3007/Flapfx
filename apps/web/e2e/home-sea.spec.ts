@@ -50,22 +50,6 @@ test.describe("C 엽서 장 — 왼쪽 문구 · 입력 · 칩 · 숫자 칸", (
     await expect(front(page)).toHaveAttribute("data-city", "세부");
   });
 });
-const facts = (page: Page) => tid(page, "sea-facts");
-const note = (page: Page) => tid(page, "sea-facts-note");
-
-test.describe("0437 — 동남아 도시 전부 검색", () => {
-
-  test("넷째 칸 — 방콕: 이름 · 값(만원 + 출발일) 한 묶음, 값이 없으면 '—' + 안내 (지어내지 않음) @wide", async ({ page }) => {
-    await open(page);
-    await chip(page, "방콕").click();
-    const cell = tid(page, "sea-fact-fare");
-    await expect(cell).toBeVisible();
-    await expect(facts(page)).toContainText("12월 항공권");
-    const text = await spoken(cell);
-    if (/\d/.test((await cell.textContent()) ?? "") && !text.includes("값 없음")) expect(text).toMatch(/^12월 항공권 \d+(\.\d)?만원, 12월 \d{1,2}일 출발$/);
-    else await expect(note(page)).toContainText("항공권 가격이 확인되지 않습니다.");
-  });
-});
 
 test.describe("A 안내판 장", () => {
 

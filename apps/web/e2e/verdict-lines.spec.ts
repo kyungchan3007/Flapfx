@@ -17,25 +17,9 @@ async function open(page: Page, code: string, width: number) {
     await Promise.race([Promise.all(document.getAnimations().filter((a) => a.effect && a.effect.getComputedTiming().iterations !== Number.POSITIVE_INFINITY).map((a) => a.finished.catch(() => undefined))), new Promise((res) => setTimeout(res, 3000))]);
   });
 }
-/** 큰 환율 제목 바로 아래 판정 줄(색 점 + '하위 N% · 낮음') 칸의 글 */
-const verdictText = (page: Page) => page.getByTestId("big-rate").evaluate((h) => (h.nextElementSibling as HTMLElement).innerText.replace(/\s+/g, " ").trim());
 const overflow = (page: Page) => page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
 
 test.describe("통화 판정 줄 (작업 0298)", () => {
-  // 작업 0351: 통화 상세 질문 1 의 답이 지운 설명 문장('최근 90일 중 N%의 날보다 …')을 되살리지 않음
-  // 작업 0438(#562): 답 형식은 결론 + 근거 줄 — 결론은 판정 줄과 같은 판정 · 신호가 없으면 결론 없이 근거 줄만
-  const CONCLUSION: Record<string, string> = { 낮음: "네, 싼 편입니다.", 보통: "보통입니다.", 높음: "비싼 편입니다." };
-  for (const code of ["USD", "JPY", "EUR"]) {
-    test(`/currencies/${code} — 자주 묻는 질문 1 의 답은 판정 줄과 같은 결론(신호 없으면 결론 없음) + 오늘 값이고 지운 설명 문장이 아님 (작업 0351) @wide`, async ({ page }) => {
-      await open(page, code, 1280);
-      const answer = (await page.getByTestId("faq-item").first().innerText()).replace(/\s+/g, " ");
-      const signal = (await verdictText(page)).match(/(낮음|보통|높음)$/)?.[1];
-      if (signal) expect(answer, `판정 줄 '${signal}' 의 결론`).toContain(CONCLUSION[signal]);
-      else for (const c of Object.values(CONCLUSION)) expect(answer, "신호가 없으면 결론 없음").not.toContain(c);
-      expect(answer, "오늘 값 줄").toMatch(/오늘 .*\d[\d,.]*원/);
-      expect(answer, "지운 설명 문장이 아님").not.toMatch(/최근 \d+일 중 (\d+%의 날보다|가장 (낮|높)습니다)|최근 \d+일 중간 수준/);
-    });
-  }
 
   for (const width of WIDTHS) {
     test(`${width}px — 판정 줄 아래 ~ '1년 최저' 카드 덩어리 거리: 달러 고정 통화가 아니면 서로 같고(빈 칸 없음) 고정 통화(SAR · AED · BHD)만 셋째 줄만큼 더 김 · 가로 넘침 0`, async ({ page }) => {

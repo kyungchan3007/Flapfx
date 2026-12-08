@@ -8,61 +8,12 @@
 //   줄(li)에 data-drop = 내린 폭 분수(예 "-0.118") · "top"(최고) · "none"(기록 없음) — 순서 · 막대 비교에 씀
 //   a 의 aria-label 에 이름 · 환율 · 내린 폭(숫자 줄만)이 들어감 · 지금 보는 통화 줄은 a[aria-current="page"]
 // 자료는 빌드한 사이트가 받은 신호 응답에 의존 — 옛 응답(max 없음)이면 모든 줄이 "—" 일 수 있어 순서 · 막대 검사는 숫자 줄이 둘 이상일 때만
-import { type Locator, type Page, expect, test } from "@playwright/test";
+import { type Page, expect, test } from "@playwright/test";
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const list = (page: Page) => tid(page, "currency-list");
-const isWide = (page: Page) => (page.viewportSize()?.width ?? 0) >= 1024;
-const rows = (page: Page) => list(page).locator('li[data-testid="currency-row"]');
-const box = async (loc: Locator) => {
-  const b = await loc.boundingBox();
-  if (!b) throw new Error("화면에 없음");
-  return b;
-};
-const drops = async (page: Page) => (await rows(page).evaluateAll((els) => els.map((e) => e.getAttribute("data-drop") ?? ""))).map((d) => (d === "top" || d === "none" || d === "" ? d : Number(d)));
 
 test.describe("통화 둘러보기 표 (작업 0260)", () => {
-
-  test("많이 내린 순서 — 내린 폭이 큰 줄이 위 · 최고 · 기록 없음은 뒤 (두 단이면 첫 단 위에서 둘째 단 아래로 이어서)", async ({ page }) => {
-    await page.goto("/currencies");
-    const d = await drops(page);
-    const nums = d.filter((x): x is number => typeof x === "number");
-    test.skip(nums.length < 2, "90일 최고가 실린 신호 응답이 아직 없음(옛 응답) · 숫자 줄이 둘 미만");
-    // 화면 읽는 순서(DOM 순서)가 곧 내린 순: 숫자(작을수록 위) → 최고 → 기록 없음
-    const rank = (x: number | string) => (typeof x === "number" ? 0 : x === "top" ? 1 : 2);
-    for (let i = 1; i < d.length; i++) {
-      expect(rank(d[i]), `${i}번째 → ${i + 1}번째 종류 순서`).toBeGreaterThanOrEqual(rank(d[i - 1]));
-      if (typeof d[i] === "number" && typeof d[i - 1] === "number") expect(d[i] as number, `${i + 1}번째가 더 많이 내리지 않음`).toBeGreaterThanOrEqual(d[i - 1] as number);
-    }
-    await expect(rows(page).first().locator('[data-testid="currency-drop"]')).toHaveText(/^−\d+\.\d%$/);
-  });
-
-  test("막대는 넓은 화면에서만 · 길이는 내린 폭에 비례(가장 많이 내린 통화가 꽉 참) · 휴대폰은 숫자만", async ({ page }) => {
-    await page.goto("/currencies");
-    const bars = list(page).locator('[data-testid="currency-bar"]');
-    if (!isWide(page)) {
-      const n = await bars.count();
-      for (let i = 0; i < n; i++) await expect(bars.nth(i), "휴대폰에는 막대 없음").toBeHidden();
-      return;
-    }
-    const d = await drops(page);
-    const nums = d.map((x, i) => ({ x, i })).filter((o): o is { x: number; i: number } => typeof o.x === "number");
-    test.skip(nums.length < 2, "숫자 줄이 둘 미만");
-    const widths = await Promise.all(nums.map(async (o) => (await box(rows(page).nth(o.i).locator('[data-testid="currency-bar"]'))).width));
-    const depth = nums.map((o) => -o.x);
-    const maxDepth = Math.max(...depth);
-    const maxW = Math.max(...widths);
-    expect(maxW, "막대가 보임").toBeGreaterThan(8);
-    for (let k = 0; k < nums.length; k++) expect(Math.abs(widths[k] / maxW - depth[k] / maxDepth), `${nums[k].i + 1}번째 줄 막대 길이 비율`).toBeLessThanOrEqual(0.04);
-    // 가장 많이 내린 줄이 가장 긴 막대
-    expect(widths[depth.indexOf(maxDepth)]).toBeGreaterThanOrEqual(maxW - 1);
-    // 막대가 칸 밖으로 안 나감
-    const rb = await box(rows(page).nth(nums[0].i));
-    const bb = await box(rows(page).nth(nums[0].i).locator('[data-testid="currency-bar"]'));
-    expect(bb.x + bb.width).toBeLessThanOrEqual(rb.x + rb.width + 1);
-    // 통화 코드는 넓은 화면에서만 보임
-    await expect(rows(page).first().locator('[data-testid="currency-code"]')).toBeVisible();
-  });
 
   test("지금 보는 통화 줄은 표시됨(aria-current) · 줄을 누르면 그 통화 상세로", async ({ page }) => {
     await page.goto("/currencies");

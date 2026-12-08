@@ -35,7 +35,7 @@ const onRoute = (path: string) => () => {
 };
 const SCREENS = {
   home: { render: () => <HomePage />, setup: onDefaultHero },
-  about: { render: () => <AboutPage />, setup: onRoute("/about") },
+  about: { render: () => <AboutPage {...({} as Parameters<typeof AboutPage>[0])} />, setup: onRoute("/about") },
   calc: { render: () => <Calc />, setup: onRoute("/calc") },
   currencies: { render: () => <CurrencyPage code="USD" list />, setup: onPath("/currencies") },
   usd: { render: () => <CurrencyPage code="USD" />, setup: onPath("/currencies/USD") },
@@ -196,10 +196,17 @@ export const FlightsNames: Story = screen("flights", "휴대폰 · 타이밍 이
 export const PricesNames: Story = screen("prices", "휴대폰 · 물가 이름", base([names]), phone);
 export const JapanPhone: Story = screen("japan", "휴대폰 · 나라 물가 넘침 없음", base([async () => expect(overflowX()).toBeLessThanOrEqual(0)]), { globals: at(390) });
 
+/** 아직 나타나는 중인 글이 옅은 채로 대비 검사에 걸리지 않게 — 화면을 끝까지 훑고 남은 움직임을 끝냄 */
+const finishReveal = async () => {
+  for (let y = 0; y <= document.documentElement.scrollHeight; y += window.innerHeight / 2) {
+    window.scrollTo(0, y);
+    await new Promise((r) => setTimeout(r, 60));
+  }
+  await new Promise((r) => setTimeout(r, 1200));
+  for (const a of document.getAnimations()) if (a.effect!.getComputedTiming().iterations !== Infinity) a.finish();
+};
 const moving = (key: keyof typeof SCREENS, name: string): Story => ({
-  ...screen(key, `${name} — Tab 으로 간 곳은 모두 보임`, base([revealed])),
-  // 아직 나타나기 전인 구간은 옅은 채라 대비 검사는 위 스토리(줄이기)에서
-  parameters: { a11y: { test: "off" } },
+  ...screen(key, `${name} — Tab 으로 간 곳은 모두 보임`, base([revealed, finishReveal])),
   beforeEach: () => {
     const back = [fullMotion(), SCREENS[key].setup()];
     return () => back.reverse().forEach((f) => f());
@@ -299,7 +306,6 @@ const covered = (height: number) => async () => {
 };
 const ticker = (key: keyof typeof SCREENS, name: string, width: 390 | 1280): Story => ({
   ...screen(key, `${name} — 바닥 띠 ${width}`, covered(width === 390 ? 38 : 40), { globals: at(width) }),
-  parameters: { a11y: { config: { rules: [{ id: "color-contrast", enabled: false }] } } },
   render: () => (
     <>
       {SCREENS[key].render()}
