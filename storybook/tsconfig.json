@@ -5,7 +5,7 @@
     "types": ["vite/client", "node"],
     "paths": {
       "csstype": ["../node_modules/csstype"],
-      "@/*": ["../apps/web/src/*"],
+      "@/*": ["../apps/web/src/*", "../apps/admin/src/*"],
       "@hav/ui/lib/*": ["../packages/ui/src/lib/*"],
       "@hav/ui/hooks/*": ["../packages/ui/src/hooks/*"],
       "@hav/ui/*": ["../packages/ui/src/components/*"]
