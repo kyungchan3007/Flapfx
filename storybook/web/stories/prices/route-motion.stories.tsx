@@ -1,6 +1,6 @@
 // 물가 노선 · 예산 계산의 동작 · 움직임 — e2e prices-redesign · prices-route · prices-route-mobile · prices-tiles · route-tabs 에서 옮김 (작업 0510)
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor } from "storybook/test";
+import { expect, fireEvent, userEvent, waitFor } from "storybook/test";
 import { PricePage } from "@/features/prices/price-page";
 import { levels, side, signalsOk } from "../_fixtures/prices";
 import { fullMotion, reducedMedia } from "../_play/motion";
@@ -51,10 +51,9 @@ export const Budget: Story = {
     await waitFor(() => expect(num(countUp().dataset.final!)).toBe(day * 4));
     await fill(days, "2");
     await waitFor(() => expect(num(countUp().dataset.final!)).toBe(day * 2));
-    // 한도(365)를 넘기는 글자는 받지 않고 안내
-    await userEvent.type(days, "55");
-    await userEvent.type(days, "5");
-    await expect(num(days.value)).toBeLessThanOrEqual(365);
+    // 한도(365)를 넘는 값은 한 번에 넣어도 받지 않고 안내
+    await fireEvent.change(days, { target: { value: "366" } });
+    await expect(days).toHaveValue("2");
     await expect(card).toHaveTextContent("최대 365까지");
     await fill(days, "0");
     await expect(card).toHaveTextContent("일수는 1 ~ 365일");
