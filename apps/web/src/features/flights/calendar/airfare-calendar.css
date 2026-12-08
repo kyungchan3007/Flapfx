@@ -102,7 +102,7 @@
 @media (max-width:900px){.af-card{grid-template-columns:1fr;padding:20px;border-radius:24px}}
 /* 휴대폰(640 이하)에서만 바깥 테두리 카드를 없앰 — 탑승권 · 날짜 판이 구간 좌우 여백 선에 바로 닿음 · 641~900(한 단 태블릿)은 카드 그대로 · 넓은 화면(두 단)은 그대로 (작업 0263 · 시안 34 A안) */
 @media (max-width:640px){.af-card{border:0;background:none;padding:0}}
-@media (max-width:640px){.af{padding-top:48px;padding-bottom:64px}.af-track{--n:7}.af-stage{padding:14px 10px;border-radius:14px}.af-bar{padding:0 4px}.af-strip{padding:5px 4px;border-radius:14px}.af-d .dt{font-size:18px}.af-d .pr{font-size:12px}.af-legend{padding:0 4px}.af-cheap{padding:0 4px}.af-head{font-size:18px}}
+@media (max-width:640px){.af{padding-top:48px;padding-bottom:48px}.af-track{--n:7}.af-stage{padding:14px 10px;border-radius:14px}.af-bar{padding:0 4px}.af-strip{padding:5px 4px;border-radius:14px}.af-d .dt{font-size:18px}.af-d .pr{font-size:12px}.af-legend{padding:0 4px}.af-cheap{padding:0 4px}.af-head{font-size:18px}}
 
 /* 가장 싼 출발 탑승권 — 처음 한 번 왼쪽에서 미끄러져 들어옴 (사이트 탑승권 모양 · 파인 동그라미 없음) */
 .af-pass{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--hav-foam)}
@@ -191,6 +191,7 @@
   /* 가장 싼 날 칩 줄 · 순위 글은 휴대폰에서 뺌 */
   .af-cheap{display:none}
   .af-legend ul{flex-wrap:nowrap;gap:6px 10px}
+  .af-legend li,.af-sample,.af-d .wd{white-space:nowrap}
   .af-head.af-m{font-size:18px}
   .af-head.af-m small{display:block;font-family:var(--font-sans);font-size:13px;font-weight:600;letter-spacing:0;color:var(--sub);white-space:nowrap}
   .af-head.af-m em{display:block;font-size:22px;line-height:1.3;white-space:nowrap}
@@ -199,8 +200,17 @@
 
 /* 세로 달력 새 달 줄 (작업 0496 추가 3) — 1일 줄만 "1월 1일 금" · 나머지는 "30 수" · 날짜 칸을 고정 폭으로 두어 막대 · 가격 칸이 밀리지 않음 */
 @media (max-width:639.98px){
-  .af-d{grid-template-columns:3.25rem 1.25rem minmax(0,1fr) 3.25rem;column-gap:6px}
+  .af-d{grid-template-columns:3.25rem 1.75rem minmax(0,1fr) 3.25rem;column-gap:6px}
   .af-d .dt[data-mo]::before{content:attr(data-mo) " ";font-size:12px;font-weight:600;color:var(--sub)}
   .af-d .dt[data-mo]::after{content:"일";font-size:12px;font-weight:600;color:var(--sub)}
   .af-d .dt{white-space:nowrap}
+}
+
+/* 접은 폴드(359 이하 · 작업 0511) — 날짜는 왼쪽 맞춤이라 좌우 여백이 같음 · 새 달 줄은 "1월" 위 "1일" 두 줄 · 범례는 두 칸씩 두 줄(도시를 바꿔도 높이 같음) */
+@media (max-width:359.98px){
+  .af-d{grid-template-columns:2.25rem 1.75rem minmax(0,1fr) auto;padding:0 8px}
+  .af-d .dt{text-align:left}
+  .af-d .dt[data-mo]::before{content:attr(data-mo);display:block;line-height:1.2}
+  .af-d .pr{min-width:2.5rem}
+  .af-legend ul{display:grid;grid-template-columns:repeat(2,max-content);justify-content:space-between}
 }
