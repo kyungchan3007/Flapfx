@@ -1,7 +1,8 @@
 // 공항 인트로 — 끝 장면 · 움직임 줄이기 · 키보드 가두기. e2e intro 에서 옮김 (작업 0510)
 //   검사 브라우저는 그래픽 가속이 없어 3D 없는 가벼운 배경으로 흐름만 돔
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor } from "storybook/test";
+import { useEffect, useState } from "react";
+import { expect } from "storybook/test";
 import { Intro } from "@/features/intro/intro";
 import { introDataOf } from "@/features/intro/state/intro-data";
 import { latestAll, signalList } from "../_fixtures/currencies";
@@ -20,6 +21,18 @@ const data = introDataOf({
   levels: { ok: true, data: levels },
 });
 
+/** 인트로는 마운트하며 로딩 타이머를 걸어서, play 가 가짜 시계를 둔 뒤에 띄움 */
+const MOUNT = "story:intro-mount";
+function IntroOnCue() {
+  const [on, setOn] = useState(false);
+  useEffect(() => {
+    const show = () => setOn(true);
+    window.addEventListener(MOUNT, show);
+    return () => window.removeEventListener(MOUNT, show);
+  }, []);
+  return on ? <Intro data={data} /> : null;
+}
+
 const meta = {
   title: "운영/home/인트로",
   globals: custom(1440).globals,
@@ -28,7 +41,7 @@ const meta = {
   render: () => (
     <>
       <HomePage />
-      <Intro data={data} />
+      <IntroOnCue />
     </>
   ),
 } satisfies Meta;
@@ -39,37 +52,45 @@ type Story = StoryObj;
 const id = (name: string) => byId(document.body, name);
 const find = (selector: string) => document.querySelector<HTMLElement>(selector);
 const intro = () => find('[data-testid="intro"]');
-const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
-const step = (text: string, timeout = 8000) => waitFor(() => expect(id("intro-step")).toHaveTextContent(text), { timeout });
-const open = async () => {
-  await waitFor(() => expect(intro()).not.toBeNull());
-  await step("1 / 5 · 터미널 입구");
-  await waitFor(() => expect(find('[data-testid="intro-loading"]')).toBeNull(), { timeout: 8000 });
+const stepIs = (text: string) => !!intro() && id("intro-step").textContent!.includes(text);
+/** 조건이 될 때까지 가짜 시간만 흘림 (실제 시간은 기다리지 않음) */
+const until = async (clock: Clock, done: () => boolean, what: string) => {
+  for (let i = 0; i < 400 && !done(); i++) await clock.tick(50);
+  if (!done()) throw new Error(`가짜 20초 안에 되지 않음: ${what}`);
 };
-const click = async (name: string) => {
-  await waitFor(() => expect(id(name)).toBeVisible(), { timeout: 5000 });
-  await userEvent.click(id(name));
+const arrowDown = () => window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
+const mount = async (clock: Clock) => {
+  window.dispatchEvent(new Event(MOUNT));
+  await clock.tick(0);
+};
+/** 인트로를 띄우고 로딩이 끝나 1단계가 될 때까지 */
+const open = async (clock: Clock) => {
+  await mount(clock);
+  await until(clock, () => stepIs("1 / 5 · 터미널 입구") && !find('[data-testid="intro-loading"]'), "1단계");
+};
+/** userEvent 는 가짜 시계에서 멈춰, 입력 · 누르기는 DOM 으로 직접 */
+const type = async (clock: Clock, el: HTMLInputElement, text: string) => {
+  Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, "value")!.set!.call(el, text);
+  el.dispatchEvent(new Event("input", { bubbles: true }));
+  await clock.tick(50);
+};
+const press = async (clock: Clock, name: string) => {
+  await until(clock, () => !!document.querySelector(`[data-testid="${name}"]`), name);
+  await expect(id(name).closest("[inert]")).toBeNull();
+  id(name).click();
+  await clock.tick(50);
 };
 /** 파리를 찾아 4단계(이륙)까지 */
-const toFlight = async () => {
-  await open();
-  await userEvent.type(id("intro-search"), "파리{Enter}");
-  await step("2 / 5 · 환전소");
-  await click("intro-next");
-  await step("3 / 5 · 게이트");
-  await click("intro-boardbtn");
-  await step("4 / 5 · 이륙");
-};
-/** 로딩 · 탑승권 출력처럼 확인 대상이 아닌 기다림만 10배 빠르게 — 끝 장면 전에 되돌림 */
-let slow: typeof window.setTimeout | null = null;
-const hurry = () => {
-  const real = (slow = window.setTimeout);
-  window.setTimeout = ((fn: () => void, ms?: number) => real.call(window, fn, (ms ?? 0) / 10)) as unknown as typeof window.setTimeout;
-  return unhurry;
-};
-const unhurry = () => {
-  if (slow) window.setTimeout = slow;
-  slow = null;
+const toFlight = async (clock: Clock) => {
+  await open(clock);
+  const search = id("intro-search") as HTMLInputElement;
+  await type(clock, search, "파리");
+  search.form!.requestSubmit();
+  await until(clock, () => stepIs("2 / 5 · 환전소"), "2단계");
+  await press(clock, "intro-next");
+  await until(clock, () => stepIs("3 / 5 · 게이트"), "3단계");
+  await press(clock, "intro-boardbtn");
+  await until(clock, () => stepIs("4 / 5 · 이륙"), "4단계");
 };
 /** CSS · 브라우저 애니메이션은 가짜 시계를 따르지 않아, 나타난 뒤 흐른 가짜 시간으로 맞춤 */
 const seek = (el: Element, ms: number) =>
@@ -78,13 +99,12 @@ const seek = (el: Element, ms: number) =>
     a.currentTime = ms;
   });
 
-/** 4단계에서 아래 키 → 이륙 → 끝 장면을 가짜 시계로 · 실제 시간은 기다리지 않고, 그리기가 필요한 순간만 한 화면씩 */
+/** 4단계에서 아래 키 → 이륙 → 끝 장면 · paint() 는 시간을 재지 않고, 애니메이션 값이 화면에 그려지도록 프레임만 넘김 */
 const flyByClock = async (clock: Clock) => {
   const seen: { tint?: number; logoAt?: number; gone?: number; logo?: DOMRect } = {};
   const born: { tint?: number; logo?: number } = {};
-  await clock.paint(); // 이미 예약된 실제 프레임을 흘려 이륙 계산이 가짜 시계로 넘어오게
   for (let i = 0; i < 400 && seen.gone === undefined; i++) {
-    if (intro() && !id("intro-step").textContent!.startsWith("5 / 5")) window.dispatchEvent(new KeyboardEvent("keydown", { key: "ArrowDown" }));
+    if (intro() && !stepIs("5 / 5")) arrowDown();
     await clock.tick(50);
     const now = clock.elapsed();
     if (!intro()) {
@@ -114,19 +134,15 @@ const flyByClock = async (clock: Clock) => {
 
 export const End: Story = {
   name: "끝 장면 — 파랑 면 → 로고가 메뉴 로고 자리로(±2px) → 약 2.5초 뒤 새 홈 · 사진 · 오류 없음",
-  beforeEach: () => {
-    const back = [fullMotion(), hurry()];
-    return () => back.reverse().forEach((f) => f());
-  },
+  beforeEach: fullMotion,
   play: async () => {
     const errors: string[] = [];
     const real = console.error;
     console.error = (...args: unknown[]) => void errors.push(String(args[0]).slice(0, 200));
     try {
-      await toFlight();
-      unhurry();
       let seen: Awaited<ReturnType<typeof flyByClock>> = {};
       await withClock(async (clock) => {
+        await toFlight(clock);
         seen = await flyByClock(clock);
       });
       // 순서 — 파랑 면 → 로고 → 인트로 층 사라짐 (약 2.5초)
@@ -159,11 +175,17 @@ export const EndReduced: Story = {
       if (find('[data-testid="intro-end-tint"], [data-testid="intro-end-logo"]')) drawn = true;
     });
     watch.observe(document.body, { childList: true, subtree: true });
-    await toFlight();
-    for (let i = 0; i < 80 && intro(); i++) {
-      await userEvent.keyboard("{ArrowDown}");
-      await pause(60);
-    }
+    await withClock(async (clock) => {
+      await toFlight(clock);
+      await until(
+        clock,
+        () => {
+          if (intro()) arrowDown();
+          return !intro();
+        },
+        "인트로 닫힘",
+      );
+    });
     watch.disconnect();
     await expect(intro()).toBeNull();
     await expect(id("home-hero")).toBeVisible();
@@ -175,8 +197,11 @@ export const LoadingReduced: Story = {
   name: "움직임 줄이기 — 로딩 화면은 넘김 · 열림 없이 페이드만 · 흐름은 같음",
   beforeEach: () => reducedMedia(true),
   play: async () => {
-    await waitFor(() => expect(id("intro-loading")).toHaveAttribute("data-still", "true"));
-    await open();
+    await withClock(async (clock) => {
+      await mount(clock);
+      await expect(id("intro-loading")).toHaveAttribute("data-still", "true");
+      await until(clock, () => stepIs("1 / 5 · 터미널 입구") && !find('[data-testid="intro-loading"]'), "1단계");
+    });
   },
 };
 
@@ -200,21 +225,28 @@ const keyboardTrap: NonNullable<Story["play"]> = async () => {
     }
     return seen;
   };
-  await open();
-  await waitFor(() => expect(id("intro-search")).toHaveFocus(), { timeout: 3000 });
+  // 로딩 · 포커스 지연 · 닫힘은 가짜 시계로, Tab 은 실제 키 입력이라 시계를 되돌린 뒤
+  await withClock(async (clock) => {
+    await open(clock);
+    await until(clock, () => document.activeElement === id("intro-search"), "검색칸 포커스");
+  });
   await expect(inert()).toEqual({ header: true, "main#main": true, footer: true, '[data-testid="intro"]': false });
   for (const shift of [false, true]) {
     const seen = await stops(shift);
     await expect(seen.filter((x) => x.startsWith("밖:"))).toEqual([]);
     await expect(seen).toEqual(expect.arrayContaining(["intro-skip", "intro-search", "intro-chip"]));
   }
-  await userEvent.click(document.querySelectorAll<HTMLElement>('[data-testid="intro-chip"]')[0]);
-  await waitFor(() => expect(id("intro-budget")).toHaveFocus(), { timeout: 5000 });
+  await withClock(async (clock) => {
+    document.querySelectorAll<HTMLElement>('[data-testid="intro-chip"]')[0].click();
+    await until(clock, () => !!find('[data-testid="intro-budget"]') && document.activeElement === id("intro-budget"), "예산칸 포커스");
+  });
   for (const shift of [false, true]) await expect((await stops(shift)).filter((x) => x.startsWith("밖:"))).toEqual([]);
-  await keyboard.keyboard("{Escape}");
-  await waitFor(() => expect(intro()).toBeNull(), { timeout: 5000 });
+  await withClock(async (clock) => {
+    document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await until(clock, () => !intro(), "Esc 로 닫힘");
+  });
   await expect(JSON.parse(localStorage.getItem("flapfx:picked") ?? "null")).toMatchObject({ country: "JPN" });
-  await waitFor(() => expect(document.activeElement?.matches('main#main, [data-testid="home-hero"] form.hp-ask input')).toBe(true), { timeout: 5000 });
+  await expect(document.activeElement?.matches('main#main, [data-testid="home-hero"] form.hp-ask input')).toBe(true);
   await expect(inert()).toEqual({ header: false, "main#main": false, footer: false, '[data-testid="intro"]': "없음" });
   await expect(document.documentElement.style.overflow).not.toBe("hidden");
 };
