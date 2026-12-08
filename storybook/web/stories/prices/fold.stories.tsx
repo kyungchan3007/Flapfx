@@ -1,6 +1,6 @@
 // 접은 폴드 270 폭 — 노선 카드 하루 예산 (작업 0511 · #666 11번)
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, waitFor } from "storybook/test";
+import { expect, userEvent, waitFor } from "storybook/test";
 import { byId, lines, rect, spill } from "../_play/page";
 import { at } from "../_play/viewport";
 import { Country, Prices, onPrices } from "./page";
@@ -65,3 +65,21 @@ export const CountryFactsWide: Story = {
     await expect((await countryCells()).tops).toBe(1);
   },
 };
+
+// 한국 줄의 긴 글 "기준이 되는 나라입니다" 도 카드 안 — 들어가지 않으면 아랫줄
+export const KoreaRow: Story = {
+  name: "375 · 한국 줄 안내 글은 카드 안",
+  globals: at(375),
+  play: async () => {
+    await waitFor(() => expect(byId(document.body, "route-section")).toBeVisible());
+    const row = document.querySelector<HTMLElement>('[data-testid="route-row"][data-country="KR"]')!;
+    row.scrollIntoView({ block: "center" });
+    if (row.getAttribute("aria-expanded") !== "true") await userEvent.click(row);
+    const more = document.getElementById(row.getAttribute("aria-controls")!)!;
+    await waitFor(() => expect(more).toBeVisible());
+    const note = byId(more, "route-row-pct");
+    await expect(note).toHaveTextContent("기준이 되는 나라입니다");
+    await waitFor(() => expect(spill(more.firstElementChild!)).toEqual([]));
+  },
+};
+export const KoreaRow270: Story = { ...KoreaRow, name: "270 · 한국 줄 안내 글은 카드 안", globals: at(270) };
