@@ -53,6 +53,31 @@ describe("isErrorReport — 깨진 200 응답을 0건으로 읽지 않음", () =
     expect(isErrorReport({ ...ok, rows: "x" }, DAY)).toBe(false);
     expect(isErrorReport({ ...ok, rows: null }, DAY)).toBe(false);
   });
+  it("행 모양이 다르면 거름 · 정상 행만 있어야 통과", () => {
+    const head = api(DAY, []);
+    const dims = [{ value: "20261207" }, { value: "exception" }];
+    const mets = [{ value: "3" }];
+    const good = { dimensionValues: dims, metricValues: mets };
+    const check = (...rows: unknown[]) => isErrorReport({ ...head, rows }, DAY);
+    expect(check(good, good)).toBe(true);
+    const bad: unknown[] = [
+      {},
+      null,
+      "x",
+      { dimensionValues: dims.slice(0, 1), metricValues: mets },
+      { metricValues: mets },
+      { dimensionValues: dims },
+      { dimensionValues: dims, metricValues: [] },
+      { dimensionValues: [dims[0], {}], metricValues: mets },
+      { dimensionValues: [dims[0], { value: 7 }], metricValues: mets },
+      { dimensionValues: dims, metricValues: [{ value: 3 }] },
+      { dimensionValues: dims, metricValues: [null] },
+    ];
+    for (const row of bad) {
+      expect(check(row), JSON.stringify(row)).toBe(false);
+      expect(check(good, row), `정상 행 뒤 ${JSON.stringify(row)}`).toBe(false);
+    }
+  });
 });
 
 describe("errorSnapshot", () => {
