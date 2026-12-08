@@ -20,7 +20,7 @@
 | 14 | 막힘 | 하네스 shared 부품 수 13 · 대비 예외는 fixed-ticker 파일 하나 · spec 하한 45 | SkipLink → features/skip-link (back-to-top 과 같은 자리) · 띠 모션 스토리를 fixed-ticker 로 합침(예외가 FixedTicker 스토리 5개에 걸림 · #551) · 하한은 사용자 결정으로 이 PR 에서 낮춤 |
 | 15 | 121 | test 가 24가지 순서를 12짝으로 줄임 → lead 가 되돌림 | 12짝은 선택 이력에 따라 겹친 장 순서가 달라지는 경우를 못 봄 · 스토리 8개(3순서씩)로 나눠 24가지 전부 |
 | 16 | 3 | test 마무리: 7줄 · 보호 파일(하한 45 → 22 · 빈 spec 6 · 격리 5) · 연결표 빈 목록 채움 | 전 546 tests / 69 files → 후 54 tests / 22 files · 대응표 지움 272 · 남김 9 |
-| 17 | lead 확인 | 남은 54개를 기준 넷으로 하나씩 나눔 · 제품 소스 변경 확인 | @critical 37 · resp-audit 11 · JS 끈 화면 8 · 키보드 흐름 4 (겹침 있음) · 기준 밖 0 · 제품 소스는 layout.tsx · skip-link.tsx 뿐 |
+| 17 | lead 확인 | 남은 54개를 기준 넷으로 하나씩 나눔 · 제품 소스 변경 확인 | @critical 29 · resp-audit 11 · JS 끈 화면 10 · 키보드 흐름 4 (합 54) · 기준 밖 0 · 제품 소스는 layout.tsx · skip-link.tsx 뿐 |
 
 ## 허점
 - test 자리가 7~10분마다 컨텍스트 60% 에 닿아 교대 8번 · 처음 읽기에 30% 넘게 씀 → 인계 때 남은 줄만 거르는 명령을 줌
