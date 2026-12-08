@@ -191,7 +191,7 @@ storybook/                    npm 워크스페이스 밖 · 설치 한 벌(packa
 ### 부품 검증: develop 대상 PR · 바뀐 파일과 이어진 스토리만 · 머지 막음
 | 바뀐 곳 | 도는 스토리북 층 |
 | --- | --- |
-| `packages/ui/` | ui |
+| `packages/ui/` · `packages/shared/` | 셋 다 |
 | `apps/web/src/{shared,features,app}/` | web |
 | `apps/web/src/app/pretendard.css` · `apps/web/public/fonts/` | ui · web |
 | `apps/admin/src/shared/ui/` · `apps/admin/src/app/globals.css` | admin |
@@ -199,7 +199,7 @@ storybook/                    npm 워크스페이스 밖 · 설치 한 벌(packa
 | `storybook/` 공통 설정 | 셋 다 |
 
 - 고른 층 안에서는 바뀐 파일과 import 로 이어진 스토리만 (`vitest related`)
-- 층 전체: css(전역 스타일 · 토큰) · 글꼴 · 스토리북 설정(`.storybook`) · 공용 mock · 스토리 공용(`stories/_*`) · 지운 파일
+- 층 전체: css(전역 스타일 · 토큰) · 글꼴 · 스토리북 설정(`.storybook`) · 공용 mock · 스토리 공용(`stories/_*`) · 공용 패키지의 `package.json` · 지운 파일
 - develop 머지 뒤에는 ui · web 전체 (`develop-e2e.yml`) · admin 층은 대상 아님
 - 표의 원본은 `.agents/scripts/storybook-select.mjs` · 크롬 하나
 

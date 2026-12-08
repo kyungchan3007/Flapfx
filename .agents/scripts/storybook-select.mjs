@@ -1,5 +1,6 @@
 // 부품 검증 대상 고르기 (작업 0455 · #550) — 바뀐 파일 → 스토리북 층(ui · web · admin) · 게이트(checks.sh)가 부름
-//   packages/ui/ → ui · apps/web/src/{shared,features,app}/ → web · apps/admin/src/shared/ui/ → admin · storybook/<층>/ → 그 층
+//   공용 패키지는 쓰는 층까지: packages/ui/ · packages/shared/ → 셋 다 (edge · config 는 스토리가 불러오지 않음 · 작업 0513)
+//   apps/web/src/{shared,features,app}/ → web · apps/admin/src/shared/ui/ → admin · storybook/<층>/ → 그 층
 //   테마로 불러오는 앱 파일(전역 스타일 · Pretendard) → 그것을 쓰는 층
 //   storybook/ 의 그 밖(설치 · 공용 설정) → 셋 다 · 문서(*.md)는 빼고 · 해당 없으면 빈 목록
 //   PR 에서는 고른 층 안에서도 바뀐 파일과 import 로 이어진 스토리만 (relatedFiles · 작업 0513)
@@ -11,7 +12,8 @@ import { changedFiles } from "./lib.mjs";
 export const LAYERS = ["ui", "web", "admin"];
 
 const OWNED = [
-  ["ui", "packages/ui/"],
+  // 공용 패키지 — 층 안에서는 relatedFiles 가 이어진 스토리로 좁힘
+  ...["packages/ui/", "packages/shared/"].flatMap((prefix) => LAYERS.map((layer) => [layer, prefix])),
   ["web", "apps/web/src/shared/"],
   ["web", "apps/web/src/features/"],
   ["web", "apps/web/src/app/"],
@@ -47,6 +49,7 @@ const WIDEN = [
   /^storybook\/(ui|web|admin)\/stories\/_/, // 스토리 공용 (_play · _fixtures)
   /\.css$/, // 전역 스타일 · 토큰 · @import 로만 이어진 css
   /^apps\/web\/public\/fonts\//,
+  /^packages\/[^/]+\/package\.json$/, // exports 가 바뀌면 연결이 달라짐
 ];
 
 /**
