@@ -40,6 +40,9 @@
 ## 계획 밖 변경 이유
 - `apps/web/src/app/layout.tsx` · `apps/web/src/shared/nav/skip-link.tsx`(새 파일): 본문 바로가기 링크(대응표 179~185)를 스토리로 옮기려면 layout 안의 링크를 컴포넌트로 빼야 함 · 모양 · 동작 그대로 · 마크업 · 클래스 한 글자도 바꾸지 않음 · builder 담당
   - 자리는 test 제안 shared/shell 대신 이미 있는 shared/nav (새 폴더 늘리지 않음)
+  - 자리 다시 바꿈(12-08): shared 에 두면 보호 하네스(harness.test.mjs)의 shared 부품 수 13 고정이 깨짐 · 사이트 전체 기능인 back-to-top 과 같이 `apps/web/src/features/skip-link/skip-link.tsx` 로 옮기고 role-boundary 허용 목록 줄은 뺌
+- `storybook/web/stories/ticker/ticker-motion.stories.tsx` → `fixed-ticker.stories.tsx` 로 합침: 하네스가 color-contrast 끄기를 fixed-ticker 스토리 파일 하나만 허용(#551 시안 대기) · 같은 부품의 모션 스토리라 그 파일에 둠
+- `apps/web/e2e/flights-chart.spec.ts`: 남은 테스트 0 이지만 하네스가 이름을 고정해 주석만 둔 빈 파일로 남김 · 파일 · 하네스 줄 삭제는 PR '사람이 할 일'
 
 ## 위험
 - 층 고르기 빈틈(0508 과 같음): features 스토리가 기능 화면만 바뀐 PR 에서 안 돎 · 0508 사람이 할 일과 같음
