@@ -10,6 +10,7 @@
   - 검사 단계의 `tee` 가 리포트(마크다운 · 스크립트 표준 출력)를 `$RUNNER_TEMP/out/report.md` 에도 쓰게 함 (스크립트는 안 바꿈)
   - 새 단계 "이슈 #704 댓글": 첫 줄 `## $(TZ=Asia/Seoul date +%F) 데이터 검증` + 빈 줄 + report.md → `gh issue comment 704 --body-file` · `GH_TOKEN: ${{ github.token }}` · `continue-on-error: true`
   - permissions 에 `issues: write` 추가 (contents: read 그대로)
+- 검사 단계에 `shell: bash` (pipefail): 지금은 `| tee` 때문에 data-check.ts 가 죽어도 단계가 성공으로 보임 → 덜 된 리포트가 #704 에 올라가지 않게 (원래부터 있던 문제 · 같은 파일 한 줄)
 - 나머지(동시 실행 · 읽기 단계 · 텔레그램)는 바꾸지 않음
 
 ## 파일 계획
