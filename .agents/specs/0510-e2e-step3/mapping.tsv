@@ -12,11 +12,11 @@
 11	단위	calc-big-total.spec.ts	직구 큰 숫자 = 합계 (작업 0291 · 1280) › 한도 안 — 큰 숫자 = 물건 값 = 합계(지금과 같음) @wide	한도 안: 큰 숫자 = 물건 값 = 합계	컴포넌트		대기	
 12	단위	calc-big-total.spec.ts	직구 큰 숫자 = 합계 (작업 0291 · 1280) › 한도 초과 + 관세율 8% — 큰 숫자 = 합계(물건 값이 아님) · 합계 = 과세 가격 + 관세 + 부가세 @wide	한도 넘음 · 관세율 있음: 큰 숫자 = 합계	컴포넌트		대기	
 13	단위	calc-big-total.spec.ts	직구 큰 숫자 = 합계 (작업 0291 · 1280) › 한도 초과 + 관세율 없음(합계를 못 구함) — 지금처럼 물건 값 · 숫자를 지어내지 않음(결정 대기) @wide	한도 넘음 · 관세율 없음: 큰 숫자 = 물건 값	컴포넌트		대기	
-14	시계 고정	calc-chart.spec.ts	직구 수입물가 그래프 — 풍성한 2D (작업 0221 · 시안 F) › 화면에 들어오기 전엔 시작 안 함(idle · 0) → 들어오면 재생 → 끝나면 done	선 그래프: 들어오기 전 idle → playing → done	컴포넌트		대기	
-15	시계 고정	calc-chart.spec.ts	직구 수입물가 그래프 — 풍성한 2D (작업 0221 · 시안 F) › 순서 — 눈금 → 선 왼쪽부터(수입물가 먼저 · 원/달러 뒤) → 색 면 → 끝 점 → 말풍선 → 숫자 카운트업	선 그래프: 눈금 → 선 → 끝 점 → 말풍선 → 카운트업 순서	컴포넌트		대기	
-16	시계 고정	calc-chart.spec.ts	직구 수입물가 그래프 — 풍성한 2D (작업 0221 · 시안 F) › 끝 숫자 둘은 카운트업 — 도중 값은 최종과 다르고 끝나면 같음 @wide	선 그래프: 끝 숫자 카운트업 → data-final	컴포넌트		대기	
-17	시계 고정	calc-chart.spec.ts	직구 수입물가 그래프 — 풍성한 2D (작업 0221 · 시안 F) › 한 번만 — 위로 올라갔다 다시 와도 다시 그리지 않음	선 그래프: 다시 들어와도 그대로	컴포넌트		대기	
-18	시계 고정	calc-chart.spec.ts	직구 수입물가 그래프 — 풍성한 2D (작업 0221 · 시안 F) › 움직임 줄이기 — 처음부터 최종 모양 @wide	선 그래프: 움직임 줄이기 처음부터 최종	컴포넌트		대기	
+14	시계 고정	calc-chart.spec.ts	직구 수입물가 그래프 — 풍성한 2D (작업 0221 · 시안 F) › 화면에 들어오기 전엔 시작 안 함(idle · 0) → 들어오면 재생 → 끝나면 done	선 그래프: 들어오기 전 idle → playing → done	컴포넌트	line-chart-motion.stories.tsx › Order	옮김	
+15	시계 고정	calc-chart.spec.ts	직구 수입물가 그래프 — 풍성한 2D (작업 0221 · 시안 F) › 순서 — 눈금 → 선 왼쪽부터(수입물가 먼저 · 원/달러 뒤) → 색 면 → 끝 점 → 말풍선 → 숫자 카운트업	선 그래프: 눈금 → 선 → 끝 점 → 말풍선 → 카운트업 순서	컴포넌트	line-chart-motion.stories.tsx › Order	옮김	
+16	시계 고정	calc-chart.spec.ts	직구 수입물가 그래프 — 풍성한 2D (작업 0221 · 시안 F) › 끝 숫자 둘은 카운트업 — 도중 값은 최종과 다르고 끝나면 같음 @wide	선 그래프: 끝 숫자 카운트업 → data-final	컴포넌트	line-chart-motion.stories.tsx › Order	옮김	
+17	시계 고정	calc-chart.spec.ts	직구 수입물가 그래프 — 풍성한 2D (작업 0221 · 시안 F) › 한 번만 — 위로 올라갔다 다시 와도 다시 그리지 않음	선 그래프: 다시 들어와도 그대로	컴포넌트	line-chart-motion.stories.tsx › Order	옮김	
+18	시계 고정	calc-chart.spec.ts	직구 수입물가 그래프 — 풍성한 2D (작업 0221 · 시안 F) › 움직임 줄이기 — 처음부터 최종 모양 @wide	선 그래프: 움직임 줄이기 처음부터 최종	컴포넌트	line-chart-motion.stories.tsx › Reduced	옮김	
 19	단위	calc-combined.spec.ts	물건 더하기 · 지우기 · 합계 문장 (작업 0350 · 시안 7-new) › $180 예시 + $60 더하기 → 합계 $240 · 한도 $200 넘음 · 막대 아래 문장 시안 그대로	물건 두 개 합계 문장 · 막대 아래	컴포넌트		대기	
 20	단위	calc-combined.spec.ts	물건 더하기 · 지우기 · 합계 문장 (작업 0350 · 시안 7-new) › 물건 셋 · 다섯 — 문장의 개수 말 · 더하기는 다섯 개까지(더한 물건 4개) 뒤에는 더 못 더함 @wide	물건 다섯 개 상한 · 더하기 막힘	컴포넌트		대기	
 21	단위	calc-redesign.spec.ts	새 /calc — 머리 · 꼬리표 (작업 0221) › 한도 막대 — 채움 = 물건 값 / 한도 (180 → 0.9 · 넘으면 가득) · 값을 바꿔도 카드 높이 같음	한도 막대 비율 · 카드 높이 고정	컴포넌트		대기	
@@ -45,11 +45,11 @@
 44	시계 고정	country-sidebar.spec.ts	접근성 · 움직임 (작업 0361) › 움직임 줄이기: 누르자마자 최종 크기로 열림(1ms 넘는 진행 중 움직임 없음) · 닫으면 바로	움직임 줄이기: 나라 사이드바 움직임 0	컴포넌트		대기	
 45	시계 고정	country-sidebar.spec.ts	접근성 · 움직임 (작업 0361) › 움직임 있음: 열린 뒤 2초 안에 내용이 보이고 닫으면 2초 안에 사라지며 포커스가 누른 링크로 (모양은 @design)	나라 사이드바 열고 닫기 · 초점 복귀	컴포넌트		대기	
 46	단위	currency-answer-faq.spec.ts	통화 상세 정적 HTML — 서버 첫 그림 (작업 0345) › /currencies/JPY — 한 줄 답 · 질문 넷 · FAQPage 가 자바스크립트 없이 들어 있음 @wide	JS 끈 화면(서버 HTML 의 한 줄 답 · 질문)	남김		남김 · JS 끈 화면(서버 HTML 의 한 줄 답 · 질문)	
-47	시계 고정	currency-chart.spec.ts	통화 상세 1년 흐름 — 풍성한 2D (작업 0219 · 시안 F) › 화면에 들어오기 전엔 시작 안 함(idle · 0) → 들어오면 재생 → 끝나면 done	통화 그래프: idle → done	컴포넌트		대기	
-48	시계 고정	currency-chart.spec.ts	통화 상세 1년 흐름 — 풍성한 2D (작업 0219 · 시안 F) › 순서 — 눈금 → 선 왼쪽부터 → 최고/최저 점 → 색 면 → 끝 점 → 말풍선 → 숫자 카운트업	통화 그래프: 등장 순서	컴포넌트		대기	
-49	시계 고정	currency-chart.spec.ts	통화 상세 1년 흐름 — 풍성한 2D (작업 0219 · 시안 F) › 끝 '오늘' 숫자는 카운트업 — 도중 값은 최종과 다르고 끝나면 같음 @wide	통화 그래프: '오늘' 카운트업	컴포넌트		대기	
-50	시계 고정	currency-chart.spec.ts	통화 상세 1년 흐름 — 풍성한 2D (작업 0219 · 시안 F) › 한 번만 — 위로 올라갔다 다시 와도 다시 그리지 않음	통화 그래프: 다시 돌지 않음	컴포넌트		대기	
-51	시계 고정	currency-chart.spec.ts	통화 상세 1년 흐름 — 풍성한 2D (작업 0219 · 시안 F) › 움직임 줄이기 — 처음부터 최종 모양 (done · 모든 부분 1 · 숫자 최종 값) @wide	통화 그래프: 움직임 줄이기 최종	컴포넌트		대기	
+47	시계 고정	currency-chart.spec.ts	통화 상세 1년 흐름 — 풍성한 2D (작업 0219 · 시안 F) › 화면에 들어오기 전엔 시작 안 함(idle · 0) → 들어오면 재생 → 끝나면 done	통화 그래프: idle → done	컴포넌트	line-chart-motion.stories.tsx › Order	옮김	
+48	시계 고정	currency-chart.spec.ts	통화 상세 1년 흐름 — 풍성한 2D (작업 0219 · 시안 F) › 순서 — 눈금 → 선 왼쪽부터 → 최고/최저 점 → 색 면 → 끝 점 → 말풍선 → 숫자 카운트업	통화 그래프: 등장 순서	컴포넌트	line-chart-motion.stories.tsx › Order	옮김	
+49	시계 고정	currency-chart.spec.ts	통화 상세 1년 흐름 — 풍성한 2D (작업 0219 · 시안 F) › 끝 '오늘' 숫자는 카운트업 — 도중 값은 최종과 다르고 끝나면 같음 @wide	통화 그래프: '오늘' 카운트업	컴포넌트	line-chart-motion.stories.tsx › Order	옮김	
+50	시계 고정	currency-chart.spec.ts	통화 상세 1년 흐름 — 풍성한 2D (작업 0219 · 시안 F) › 한 번만 — 위로 올라갔다 다시 와도 다시 그리지 않음	통화 그래프: 다시 돌지 않음	컴포넌트	line-chart-motion.stories.tsx › Order	옮김	
+51	시계 고정	currency-chart.spec.ts	통화 상세 1년 흐름 — 풍성한 2D (작업 0219 · 시안 F) › 움직임 줄이기 — 처음부터 최종 모양 (done · 모든 부분 1 · 숫자 최종 값) @wide	통화 그래프: 움직임 줄이기 최종	컴포넌트	line-chart-motion.stories.tsx › Reduced	옮김	
 52	시계 고정	currency-chips-mobile.spec.ts	휴대폰 더보기 — 바텀 시트 › 움직임 줄이기 — 열자마자 최종 자리(화면 아래에 붙음)	움직임 줄이기: 더보기 시트 전환 없음	컴포넌트		대기	
 53	시계 고정	currency-chips.spec.ts	고른 통화 칩 (작업 0231) › 밀림 모션 — 새 칩이 맨 앞에 붙고 나머지가 옛 자리에서 한 칸씩 미끄러지고 · 맨 끝 칩이 오른쪽으로 빠지며 사라짐 · 더보기 +1 이 나타남	칩 밀림: 새 칩 맨 앞 · 중간 프레임	컴포넌트		대기	
 54	시계 고정	currency-chips.spec.ts	고른 통화 칩 (작업 0231) › 움직임 줄이기 — 밀려 나가는 칩이 남지 않고(data-leaving 없음) 칩 자리가 바로 최종	움직임 줄이기: 칩 밀림 없음	컴포넌트		대기	
@@ -81,11 +81,11 @@
 80	시계 고정	error-screens.spec.ts	1번 없는 주소 — 404 (작업 0407) › 안내판은 처음 한 번만 넘어가고 끝남 — 3.5초 뒤 움직이는 애니메이션 없음 · 글자는 처음부터 최종 글자 @wide	CSS 움직임: 안내판이 3.5초 안에 끝남	컴포넌트		대기	
 81	시계 고정	error-screens.spec.ts	1번 없는 주소 — 404 (작업 0407) › 움직임 줄이기 — 애니메이션 없이 바로 최종 모양 @wide	움직임 줄이기: 안내판 애니메이션 0	컴포넌트		대기	
 82	시계 고정	error-screens.spec.ts	1번 없는 주소 — 404 (작업 0407) › 넘어가는 동안 제목 · 링크 위치가 움직이지 않음 (칸 크기 고정)	CSS 움직임: 넘어가는 동안 위치 고정	컴포넌트		대기	
-83	시계 고정	flights-chart.spec.ts	/flights 그래프 — 풍성한 2D (작업 0218 · 시안 F) › 화면에 들어오기 전엔 시작 안 함(idle · 모든 부분 0) → 들어오면 재생 → 끝나면 done	항공료 그래프: idle → done	컴포넌트		대기	
-84	시계 고정	flights-chart.spec.ts	/flights 그래프 — 풍성한 2D (작업 0218 · 시안 F) › 순서 — 눈금 → 선 왼쪽부터 → 최고/최저 점 → 색 면 → 끝 점 → 말풍선 → 숫자 카운트업	항공료 그래프: 등장 순서	컴포넌트		대기	
-85	시계 고정	flights-chart.spec.ts	/flights 그래프 — 풍성한 2D (작업 0218 · 시안 F) › 끝 말풍선 숫자는 0 에서 시작하지 않고 카운트업 — 도중 값은 최종 값과 다르고 끝나면 같음 @wide	직구 그래프: 끝 말풍선 카운트업	컴포넌트		대기	
-86	시계 고정	flights-chart.spec.ts	/flights 그래프 — 풍성한 2D (작업 0218 · 시안 F) › 한 번만 — 위로 올라갔다 다시 와도 다시 그리지 않음(done 유지 · 모든 부분 1)	직구 그래프: 다시 돌지 않음	컴포넌트		대기	
-87	시계 고정	flights-chart.spec.ts	/flights 그래프 — 풍성한 2D (작업 0218 · 시안 F) › 움직임 줄이기 — 처음부터 최종 모양 (done · 모든 부분 1 · 숫자 최종 값) @wide	직구 그래프: 움직임 줄이기 최종	컴포넌트		대기	
+83	시계 고정	flights-chart.spec.ts	/flights 그래프 — 풍성한 2D (작업 0218 · 시안 F) › 화면에 들어오기 전엔 시작 안 함(idle · 모든 부분 0) → 들어오면 재생 → 끝나면 done	항공료 그래프: idle → done	컴포넌트	line-chart-motion.stories.tsx › Order	옮김	
+84	시계 고정	flights-chart.spec.ts	/flights 그래프 — 풍성한 2D (작업 0218 · 시안 F) › 순서 — 눈금 → 선 왼쪽부터 → 최고/최저 점 → 색 면 → 끝 점 → 말풍선 → 숫자 카운트업	항공료 그래프: 등장 순서	컴포넌트	line-chart-motion.stories.tsx › Order	옮김	
+85	시계 고정	flights-chart.spec.ts	/flights 그래프 — 풍성한 2D (작업 0218 · 시안 F) › 끝 말풍선 숫자는 0 에서 시작하지 않고 카운트업 — 도중 값은 최종 값과 다르고 끝나면 같음 @wide	직구 그래프: 끝 말풍선 카운트업	컴포넌트	line-chart-motion.stories.tsx › Order	옮김	
+86	시계 고정	flights-chart.spec.ts	/flights 그래프 — 풍성한 2D (작업 0218 · 시안 F) › 한 번만 — 위로 올라갔다 다시 와도 다시 그리지 않음(done 유지 · 모든 부분 1)	직구 그래프: 다시 돌지 않음	컴포넌트	line-chart-motion.stories.tsx › Order	옮김	
+87	시계 고정	flights-chart.spec.ts	/flights 그래프 — 풍성한 2D (작업 0218 · 시안 F) › 움직임 줄이기 — 처음부터 최종 모양 (done · 모든 부분 1 · 숫자 최종 값) @wide	직구 그래프: 움직임 줄이기 최종	컴포넌트	line-chart-motion.stories.tsx › Reduced	옮김	
 88	단위	flights-chips.spec.ts	더보기 판 › 묶음 이름 '다른 도시' · '동남아' — 받은 새 도시는 모두 동남아 · 받지 않은 도시는 어디에도 없음 @wide	동남아 칩 묶음 · 순서	단위	airfare-chips.test.ts › chipLayout — 받은 새 도시는 동남아 묶음에만	옮김	
 89	시계 고정	flights-redesign.spec.ts	새 /flights — 움직임 (작업 0218) › 움직임 줄이기 — 탑승권 처음부터 제자리 · 숫자 처음부터 최종 값	움직임 줄이기: 탑승권 제자리 · 숫자 최종	컴포넌트		대기	격리
 90	시계 고정	flights-redesign.spec.ts	새 /flights — 움직임 (작업 0218) › 움직임 켜짐 — 탑승권이 왼쪽에서 들어와 제자리(±1px) · 끝나면 숫자 = 최종 값 · 숫자 글이 겹치지 않음	탑승권 들어오기 · 끝 숫자 최종	컴포넌트		대기	격리
