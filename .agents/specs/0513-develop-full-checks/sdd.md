@@ -44,6 +44,8 @@
 - .agents/specs/0513-develop-full-checks/**
 
 ## 계획 밖 변경 이유
+- .agents/scripts/reuse-jobs.test.mjs · storybook-select.test.mjs (보호): 재사용 · 연결 고르기가 틀리면 실패한 커밋이 통과로 보이거나 회귀가 지나가 검사를 더함
+- storybook/web/stories 의 scroll-stable · flights · chips-motion · calc-total: 층 전체를 한 번에 돌 때 실패하던 확인의 준비 · 기다림 보정 (확인하는 조건은 그대로)
 
 ### 진행 방식 (12-08 보탬 3)
 - 0514(PR #693 닫음)의 커밋을 이 브랜치로 옮김 · 깨진 스토리 고침은 이 PR 의 CI 로 판정
