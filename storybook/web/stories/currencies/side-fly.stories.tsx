@@ -4,7 +4,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState } from "react";
 import { expect, userEvent, waitFor } from "storybook/test";
 import { setPathname } from "../../mocks/next-navigation";
-import { allowMotion } from "../../../ui/stories/_play/clock";
+import { allowMotion, withClock } from "../../../ui/stories/_play/clock";
 import { BrowseLayout } from "@/features/currencies/browse/browse-layout";
 import { CurrencyDetail } from "@/features/currencies/detail/currency-detail";
 import { changes, codes, detailOf, latestAll, signalList } from "../_fixtures/currencies";
@@ -142,12 +142,23 @@ export const LandsOnRow: Story = {
   },
 };
 
+/** 열기 — 다시 열기를 막는 타이머(720ms)가 가짜 시계에 걸리게 해 실제 시간을 기다리지 않고 앞당겨 풂 */
+async function openedByClock() {
+  id("currency-more").scrollIntoView({ block: "center" });
+  await withClock(async (clock) => {
+    id("currency-more").click();
+    await clock.advance(800);
+  });
+  await waitFor(() => expect(id("currency-sidebar")).toBeVisible());
+  moving().forEach((a) => a.finish());
+  await waitFor(() => expect(flies()).toHaveLength(0));
+}
 export const Closing: Story = {
   name: "닫을 때 — 보이는 줄에서만 돌아가고 목록 밖 줄이면 날지 않음",
   play: async () => {
     const code = order().filter((c) => c !== "USD").at(-1)!;
     await show(code);
-    await opened();
+    await openedByClock();
     // 줄이 보이는 채로 닫기 — 처음 자리는 목록 안
     const seen = await close();
     await checkOnScreen(seen);
@@ -157,8 +168,7 @@ export const Closing: Story = {
     await rowFlagsShown();
     // 줄을 목록 보이는 범위 밖으로 두고 닫기
     await waitFor(() => expect(id("currency-more")).toHaveAttribute("aria-expanded", "false"));
-    await new Promise((r) => setTimeout(r, 750));
-    await opened();
+    await openedByClock();
     id("currency-side-list").scrollTop = 0;
     await expect(inside(rect(rowFlag(code)), rect(id("currency-side-list")), 1)).toBe(false);
     const hidden = await close();

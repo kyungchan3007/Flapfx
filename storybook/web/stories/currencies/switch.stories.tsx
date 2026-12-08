@@ -110,8 +110,11 @@ const snap = () => ({
 });
 /** 평균 · 최저 · 최고는 화면에 들어올 때 셈 — 보이게 한 뒤 세는 시간(1초 + 0.22초 기다림)보다 길게 두고, 최종 값에 닿으면 끝 상태를 읽음 */
 async function settled() {
-  id("route-avg").scrollIntoView({ block: "center" });
-  await new Promise((r) => setTimeout(r, 2000));
+  await withClock(async (clock) => {
+    id("route-avg").scrollIntoView({ block: "center" });
+    await clock.paint();
+    await clock.advance(2000);
+  });
   await waitFor(
     async () => {
       await expect(movingCells()).toBe(0);
@@ -193,13 +196,17 @@ export const FirstVisit: Story = {
   name: "처음 들어옴은 전환이 아님 — 날아가는 국기 · 굴러감 · 스크롤 이동 없음",
   beforeEach: withMotion,
   play: async () => {
-    await new Promise((r) => setTimeout(r, 1200));
-    await expect(seen).toEqual({ fly: 0, moving: 0 });
-    await expect(window.scrollY).toBe(0);
-    clearSwitch();
-    show("USD", true);
-    await new Promise((r) => setTimeout(r, 1200));
-    await expect(seen).toEqual({ fly: 0, moving: 0 });
+    // 가짜 시계 안에서 새로 올려, 첫 화면의 기다림 · 셈이 모두 앞당긴 시간 안에 일어나게 함
+    await withClock(async (clock) => {
+      for (const code of ["JPY", "USD"]) {
+        clearSwitch();
+        show(code, true);
+        await clock.paint();
+        await clock.advance(1200);
+        await expect(seen).toEqual({ fly: 0, moving: 0 });
+        await expect(window.scrollY).toBe(0);
+      }
+    });
   },
 };
 
