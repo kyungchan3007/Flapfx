@@ -37,6 +37,7 @@ jobs:
           npx wrangler d1 execute hav-db --remote --json --command "SELECT airport, fetched_on AS fetchedOn, depart, return_date AS returnDate, price FROM airfare_calendar WHERE fetched_on >= date('now','-7 day')" > "$d/airfare.json"
           npx wrangler d1 execute hav-db --remote --json --command "SELECT series, period, value, source FROM indicator_points WHERE length(period) = 7 AND period >= strftime('%Y-%m','now','-6 month')" > "$d/monthly.json"
       - name: 검사 · 리포트
+        shell: bash # -eo pipefail: 스크립트 실패가 tee 에 가려지지 않음 (문제 발견은 정상 종료)
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
