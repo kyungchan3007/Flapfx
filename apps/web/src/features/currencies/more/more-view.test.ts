@@ -52,7 +52,7 @@ describe("sideRows — 둘러보기 표와 같은 순서 · 같은 글", () => {
   ] as unknown as Parameters<typeof sideRows>[0];
   it("순서 · 내린 글 = rateRows · 이름 = 표 이름 · 환율 글 그대로(없으면 —)", () => {
     const side = sideRows(items);
-    expect(side.map((r) => [r.currency, r.text])).toEqual(rateRows(items).map((r) => [r.currency, r.text]));
+    expect(side.map((r) => [r.currency, r.text])).toEqual(rateRows(items.map((i) => ({ currency: i.currency, latest: i.latest, max: i.max, signal: i.signal }))).map((r) => [r.currency, r.text]));
     expect(side.map((r) => r.currency)).toEqual(["JPY", "USD", "EUR"]);
     expect(side.map((r) => r.name)).toEqual([currencyListLabel("JPY", 100), currencyListLabel("USD", 1), currencyListLabel("EUR", 1)]);
     expect(side.map((r) => r.rate)).toEqual(["846.76원", "1,324.3원", "—"]);
