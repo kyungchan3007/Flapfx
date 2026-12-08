@@ -1,6 +1,6 @@
 // 커밋 전 검사 (작업 0451) — 스테이징한 내용에서 비밀값 모양 · 내 PC 경로를 찾고, 올리면 안 되는 파일을 막음
 //   테스트용 가짜 값은 그 줄에 precommit-allow 표시 주석을 단다
-//   package.json 없이 스테이징한 package-lock.json 은 막음 (npm install 이 저절로 바꾼 것 · 작업 0515) · 의도한 것이면 ALLOW_LOCKFILE=1
+//   묶는 package.json 없이 스테이징한 package-lock.json 은 막음 (npm install 이 저절로 바꾼 것 · 작업 0515) · 의도한 것이면 ALLOW_LOCKFILE=1
 //   경로에서 me(예시 자리) · runner(CI 기계)는 내 PC 가 아니라 통과
 //   찾은 값은 출력하지 않는다(파일 · 줄 · 종류만)
 import { execFileSync } from "node:child_process";
@@ -43,10 +43,13 @@ export function blockedFile(path) {
   return name === ".env" || name.startsWith(".env.") || name === ".dev.vars" || name.endsWith(".pem");
 }
 
-/** 같은 폴더의 package.json 없이 스테이징한 잠금 파일 경로 */
+// 루트 잠금 파일은 워크스페이스 전체를 묶음 — 루트 · apps/* · packages/* 의 package.json
+const ROOT_MANIFEST = /^(?:(?:apps|packages)\/[^/]+\/)?package\.json$/;
+
+/** 묶는 package.json 이 하나도 없이 스테이징한 잠금 파일 경로 */
 export function lockfileOnly(stagedPaths) {
-  const staged = new Set(stagedPaths);
-  return stagedPaths.filter((p) => basename(p) === "package-lock.json" && !staged.has(join(dirname(p), "package.json")));
+  const covered = (lock) => stagedPaths.some((p) => (lock === "package-lock.json" ? ROOT_MANIFEST.test(p) : p === join(dirname(lock), "package.json")));
+  return stagedPaths.filter((p) => basename(p) === "package-lock.json" && !covered(p));
 }
 
 const lockfileHelp = (paths) =>
