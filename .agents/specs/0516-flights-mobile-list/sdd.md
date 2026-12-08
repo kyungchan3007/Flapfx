@@ -3,15 +3,15 @@
 > 요구사항: [prd.md](prd.md) · 시안: 메인 폴더 `.tmp/handoff-flights-mobile/mock.png` · `mock.html` (git 밖)
 
 ## 접근
-- 화면 폭 나누기는 CSS 만 쓴다 (0511 과 같은 `max-[359px]:` 변형). JS 로 폭을 재지 않는다 → 정적 빌드 · 첫 화면에서 높이가 흔들리지 않음.
-  - 지금 그래프 묶음(`FlightsGraph`)과 오른쪽 칸(`yoy-cards`)은 `max-[359px]:hidden`.
-  - 새 목록(`FlightsMetricList`)은 `hidden max-[359px]:block`. 360 이상 DOM 모양 · 클래스는 그대로라 넓은 화면 변화 없음.
+- 화면 폭 나누기는 CSS 만 쓴다 (`max-[360px]:` 변형 · Tailwind 4 의 `max-[Npx]` 는 width < N 이라 `max-[359px]` 로는 359 폭이 빠짐 · builder 컴파일 확인). JS 로 폭을 재지 않는다 → 정적 빌드 · 첫 화면에서 높이가 흔들리지 않음.
+  - 지금 그래프 묶음(`FlightsGraph`)과 오른쪽 칸(`yoy-cards`)은 `max-[360px]:hidden` (오른쪽 칸은 `yoy-cards` 를 감싼 칸째 숨겨 빈 점선 칸이 남지 않게).
+  - 새 목록(`FlightsMetricList`)은 `hidden max-[360px]:block`. 360 이상 DOM 모양 · 클래스는 그대로라 넓은 화면 변화 없음.
 - 목록 줄 계산은 순수 함수 `metric-list-view.ts` 에 둔다 (tsx 에 로직 없음 · 코드 구조 기준).
   - 입력: 국제항공료 · 해외단체여행비 지수(`air` · `tour`) · 원/달러 월평균(`fxMonthly`) · 가장 저렴한 달 카드(`cheaps`).
   - 줄: `{ id, name, value, change: { kind: "up" | "down" | "flat" | "none", text } | null, note?, spark: string(경로) }`
     - air · tour: 이름 · 달 · 값은 기존 `yoyCard` · `latestNumbers` 와 같은 값을 쓴다 (계산을 새로 만들지 않음 · 같은 기준선 `YOY_EDGE`).
     - 오름 = "▲ 작년보다 +N.N%" · 내림 = "▼ 작년보다 -N.N%" · 기준 안 = 기호 없이 글자만 · 작년 값 없음 = "작년 값 없음".
-    - fx: 이름 "원/달러 · N월 평균" · 값 `fxText`(1,323원) · change 없음 · note "최근 2년 흐름".
+    - fx: 이름 "원/달러 · N월 평균" · 값 "1,323원" (fxText 는 앞에 "원/달러"가 붙어 쓰지 않음) · change 없음 · note "최근 2년 흐름".
     - 자료가 없는 지표는 줄 없음.
   - 작은 선: 최근 24개월(받은 만큼) 값을 0~100 × 0~36 상자로 정규화한 SVG 경로 문자열. 값이 하나 이하면 선 없음.
   - 숫자판: 좁은 화면은 `cheaps` 의 첫 달만 ("3월" · 두 칸). 라벨 · 안내 글은 `cheaps.label` · `cheaps.note` 그대로.
@@ -50,4 +50,4 @@
 - lead: PR 최신 커밋 gate · 미리보기 /flights 270 · 320 · 359 · 390
 
 ## 허점
--
+- 0511 에서 쓴 `max-[359px]` 11곳은 359 폭을 빼먹음 (Tailwind 4: width < 359). 0511 sdd 는 "360 미만"이 목표였으므로 따로 고칠 거리 · 이번 작업 범위 밖.
