@@ -95,9 +95,9 @@
 94	시계 고정	flights-window.spec.ts	여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · 모션 1번) › 다른 페이지(홈)에서 클라이언트 이동으로 와도 닫히는 모습이 보이지 않음 — 창이 처음 나타나는 프레임부터 닫힘 · 올라가기만	창: 마운트 첫 프레임부터 닫힘 · 올라가기만	컴포넌트	storybook/web/stories/flights/window.stories.tsx › 이동해 와도	지움	격리
 95	시계 고정	flights-window.spec.ts	여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · 모션 1번) › '다시 보기'만 닫혔다 열림 — 누르면 덮개가 내려오고 → 1월부터 12월까지 지나 → 가장 싼 달에서 멈춤	창 다시 보기: 닫힘 → 1~12월 → 가장 싼 달	컴포넌트	storybook/web/stories/flights/window.stories.tsx › 다시 보기만	지움	격리
 96	시계 고정	flights-window.spec.ts	여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · 모션 1번) › 움직임 줄이기 — 처음부터 열림 · 덮개 안 내려옴 · 달 고르기 · 다시 보기는 바로 가장 싼 달	움직임 줄이기: 처음부터 열림	컴포넌트	storybook/web/stories/flights/window.stories.tsx › 움직임 줄이기 처음부터 열림	지움	격리
-97	시계 고정	focus-reveal.spec.ts	마우스로 보면 나타나기 모션이 그대로 — 홈 항공료 그래프 구간	CSS 움직임: 홈 항공료 구간 나타나기	컴포넌트		대기	격리
-98	시계 고정	focus-reveal.spec.ts	홈 첫 장 — 로드 직후 초점이 간 칸은 바로 보이고 · 두 번 연달아 옮겨도 지금 초점 받은 칸은 보임	CSS 움직임: 로드 직후 초점 칸 보임	컴포넌트		대기	격리
-99	시계 고정	focus-reveal.spec.ts	홈 첫 장 — 초점이 없으면 로드 모션은 그대로 @wide	CSS 움직임: 초점 없으면 로드 모션	컴포넌트		대기	격리
+97	시계 고정	focus-reveal.spec.ts	마우스로 보면 나타나기 모션이 그대로 — 홈 항공료 그래프 구간	CSS 움직임: 홈 항공료 구간 나타나기	컴포넌트	운영/home/나타나기 · 초점 · 스크롤 나타나기	지움	격리
+98	시계 고정	focus-reveal.spec.ts	홈 첫 장 — 로드 직후 초점이 간 칸은 바로 보이고 · 두 번 연달아 옮겨도 지금 초점 받은 칸은 보임	CSS 움직임: 로드 직후 초점 칸 보임	컴포넌트	운영/home/나타나기 · 초점 · 로드 중 초점	지움	격리
+99	시계 고정	focus-reveal.spec.ts	홈 첫 장 — 초점이 없으면 로드 모션은 그대로 @wide	CSS 움직임: 초점 없으면 로드 모션	컴포넌트	운영/home/나타나기 · 초점 · 로드 모션 유지	지움	격리
 100	시계 고정	headline-countup.spec.ts	직구 큰 제목 카운트업 (작업 0321) › 요구 1 · 5: 물건 값을 바꾸면 금액이 직전 값 → 새 값으로 중간 값을 지나 끝남 · 나머지 문장은 그대로 · 쉼표 · 원 @wide	직구 제목 카운트: 직전 값 → 새 값	컴포넌트	calc-headline.stories.tsx › Up	지움	
 101	시계 고정	headline-countup.spec.ts	직구 큰 제목 카운트업 (작업 0321) › 요구 1: 값을 내려도 직전 값에서 내려감 @wide	직구 제목 카운트: 내려가기	컴포넌트	calc-headline.stories.tsx › Down	지움	
 102	시계 고정	headline-countup.spec.ts	직구 큰 제목 — 이어 감 · 숫자 없는 문장 · 서버 첫 그림 (작업 0321) › 요구 3: 카운트 도중 또 바꾸면 그 순간 보이던 값에서 새 값으로 이어 감(튀지 않음) · 끝은 새 값 @wide	카운트 도중 새 값 이어 감	컴포넌트	calc-headline.stories.tsx › Interrupted	지움	
@@ -227,7 +227,7 @@
 226	0b 추가	focus-reveal.spec.ts	/currencies/USD — Tab 으로 간 곳은 모두 보임(투명도 1)	Tab 으로 간 곳이 보임(투명도 1 · 높이 그대로)	컴포넌트	page-checks.stories.tsx › RevealUsd	지움	
 227	0b 추가	focus-reveal.spec.ts	/flights — Tab 으로 간 곳은 모두 보임(투명도 1)	Tab 으로 간 곳이 보임(투명도 1 · 높이 그대로)	컴포넌트	page-checks.stories.tsx › RevealFlights	지움	
 228	0b 추가	focus-reveal.spec.ts	/prices — Tab 으로 간 곳은 모두 보임(투명도 1)	Tab 으로 간 곳이 보임(투명도 1 · 높이 그대로)	컴포넌트	page-checks.stories.tsx › RevealPrices	지움	
-229	0b 추가	focus-reveal.spec.ts	홈 도착지 줄 — 맨 위에서 Tab 만으로 모든 줄에 닿고 · 보이며 · 카드 높이 그대로	Tab 으로 간 곳이 보임(투명도 1 · 높이 그대로)	컴포넌트		대기	
+229	0b 추가	focus-reveal.spec.ts	홈 도착지 줄 — 맨 위에서 Tab 만으로 모든 줄에 닿고 · 보이며 · 카드 높이 그대로	Tab 으로 간 곳이 보임(투명도 1 · 높이 그대로)	컴포넌트	운영/home/나타나기 · 초점 · 도착지 줄 Tab	지움	
 230	0b 추가	focus-ring.spec.ts	키보드 초점 고리 (작업 0269 → 0271) › / — Tab 으로 가는 모든 요소에 고리가 있음(none 아님 · 2px · 간격 2px 또는 안쪽 -4px) · 색은 밝은 면 파랑 · 파란 · 남색 면 흰색	초점 고리 두께 · 간격 · 색 · 마우스 클릭엔 없음	컴포넌트	page-checks.stories.tsx › Home	지움	
 231	0b 추가	focus-ring.spec.ts	키보드 초점 고리 (작업 0269 → 0271) › /about — Tab 으로 가는 모든 요소에 고리가 있음(none 아님 · 2px · 간격 2px 또는 안쪽 -4px) · 색은 밝은 면 파랑 · 파란 · 남색 면 흰색	초점 고리 두께 · 간격 · 색 · 마우스 클릭엔 없음	컴포넌트	page-checks.stories.tsx › About	지움	
 232	0b 추가	focus-ring.spec.ts	키보드 초점 고리 (작업 0269 → 0271) › /calc — Tab 으로 가는 모든 요소에 고리가 있음(none 아님 · 2px · 간격 2px 또는 안쪽 -4px) · 색은 밝은 면 파랑 · 파란 · 남색 면 흰색	초점 고리 두께 · 간격 · 색 · 마우스 클릭엔 없음	컴포넌트	page-checks.stories.tsx › CalcScreen	지움	
