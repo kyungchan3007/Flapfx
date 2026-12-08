@@ -2,6 +2,14 @@
 
 공통 UI(packages/ui) 변경 기록: 버전은 Changesets 로 올린다 (`.changeset/README.md`)
 
+## 1.1.1
+
+### 수정
+
+- c51aef3: 상단 메뉴(@hav/ui NavBar) 휴대폰 메뉴 판: 아래 모서리 둥글게 · 그림자 · 뒤 화면 어둡게 · 바깥 누르기로 닫기 · 열린 동안 스크롤 막기.
+- Updated dependencies [1926636]
+  - @hav/shared@1.1.0
+
 ## 1.1.0
 
 ### 기능

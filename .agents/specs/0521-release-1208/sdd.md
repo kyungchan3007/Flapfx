@@ -28,7 +28,10 @@
 - .agents/specs/0521-release-1208/**
 
 ## 계획 밖 변경 이유
-<!-- 경고가 뜬 파일과 이유: - path/to/file — 이유 -->
+- 없음
+
+## 계획과 달라진 점
+- package-lock.json: release:version 이 잠금 파일을 고치지 않아 `npm install --package-lock-only` 로 맞춤 (리뷰 꼭 고침) · 버전 숫자 5줄만 · 지난 반영(1.9.0)부터 이미 어긋나 있던 web · api · shared · ui · edge 를 함께 맞춤
 
 ## 위험
 - 합침 커밋을 rebase 머지하면 기록 정리가 사라짐 → merge 로 머지
