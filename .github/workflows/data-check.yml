@@ -36,6 +36,9 @@ jobs:
           npx wrangler d1 execute hav-db --remote --json --command "SELECT date, currency, unit, base_rate AS baseRate, source FROM fx_rates WHERE date >= date('now','-10 day') ORDER BY currency, date" > "$d/fx.json"
           npx wrangler d1 execute hav-db --remote --json --command "SELECT airport, fetched_on AS fetchedOn, depart, return_date AS returnDate, price FROM airfare_calendar WHERE fetched_on >= date('now','-7 day')" > "$d/airfare.json"
           npx wrangler d1 execute hav-db --remote --json --command "SELECT series, period, value, source FROM indicator_points WHERE length(period) = 7 AND period >= strftime('%Y-%m','now','-6 month')" > "$d/monthly.json"
+          # D1 사용량 — 못 받아도 계속 (리포트에 "받지 못함")
+          npx wrangler d1 info hav-db --json > "$d/d1-info.json" || true
+          npx wrangler d1 insights hav-db --sort-by reads --limit 5 --json > "$d/d1-top.json" || true
       - name: 검사 · 리포트
         shell: bash # -eo pipefail: 스크립트 실패가 tee 에 가려지지 않음 (문제 발견은 정상 종료)
         env:
