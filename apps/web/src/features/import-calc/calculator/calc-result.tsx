@@ -36,9 +36,9 @@ export function CalcResult({ result: r, rate, source, dutyRate, combinedSentence
             {/* 합계를 못 구할 때만(한도 넘음 · 관세율 없음) 큰 숫자가 물건 값임을 알림 — 같은 h-14 칸 안이라 아래 줄이 밀리지 않음 (작업 0296) */}
             {r?.ok && r.over && r.tax?.total == null && <p className="mt-0.5 text-[0.75rem] leading-[1.2] text-foam">아래 금액은 물건 값입니다 · 관세율을 넣으면 합계로 바뀝니다</p>}
           </div>
-          {/* 390 이하는 글자만 줄고 줄 높이는 지금 값 그대로 — 아래 칸이 움직이지 않게 (작업 0506) */}
+          {/* 390 이하는 금액 길이와 상관없이 줄 높이 하나(45px) · 긴 금액은 글자만 줄고 세로 가운데 — 아래 칸이 움직이지 않게 (작업 0506 · 0509) */}
           <p
-            className={`mt-2 font-display text-[clamp(2.25rem,6vw,3.5rem)] leading-tight font-extrabold tracking-display text-foam tabular-nums ${r?.ok ? `${FIT} ${longBig ? "max-[391px]:h-[2.1875rem]" : "max-[391px]:h-[2.8125rem]"}` : ""}`}
+            className={`mt-2 font-display text-[clamp(2.25rem,6vw,3.5rem)] leading-tight font-extrabold tracking-display text-foam tabular-nums ${r?.ok ? `${FIT} max-[391px]:h-[2.8125rem] ${longBig ? "max-[391px]:flex max-[391px]:items-center" : ""}` : ""}`}
             style={r?.ok ? fitVars(big, longBig ? "1.75rem" : "2.25rem") : undefined}
           >
             {/* 긴 금액(열두 글자 넘음)은 휴대폰에서 글자를 줄여 한 줄 — 줄이 바뀌어 카드가 커지지 않게 (작업 0208 lead 리뷰) */}
