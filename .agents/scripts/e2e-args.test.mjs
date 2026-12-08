@@ -52,11 +52,19 @@ test("e2e.mjs: '--' 가 없어도 같음 (지금 쓰는 모양이 깨지지 않�
 });
 
 test("e2e.mjs: spec 이름과 함께 — spec 은 앱 안에서만 · 맨 앞 '--' 는 버림", () => {
-  const { got } = runE2e(["--", "back-to-top.spec.ts", "--repeat-each=2"]);
-  assert.deepEqual(got, ["playwright", "test", "back-to-top.spec.ts", "--repeat-each=2"]);
+  const { got } = runE2e(["--", "home.spec.ts", "--repeat-each=2"]);
+  assert.deepEqual(got, ["playwright", "test", "home.spec.ts", "--repeat-each=2"]);
 });
 
 test("e2e.mjs: '--' 뒤에 온 것은 playwright 에 그대로 (맨 앞 하나만 버림 · 가운데 '--' 는 보존)", () => {
   const { got } = runE2e(["--", "--grep=a", "--", "extra"]);
   assert.deepEqual(got, ["playwright", "test", "--grep=a", "--", "extra"]);
+});
+
+// 작업 0512 — spec 이 하나도 없는 앱은 playwright 를 부르지 않음 (부르면 "No tests found" 로 실패)
+// 지금 어드민 e2e 폴더에 spec 이 없는 상태 기준 — 어드민 spec 을 다시 만들면 이 검사도 함께 고침
+test("e2e.mjs: spec 이 없는 앱(어드민)은 인자 없이 돌려도 playwright 를 부르지 않고 종료 코드 0", () => {
+  const { status, got } = runE2e([], { E2E_APPS: "admin" });
+  assert.deepEqual(got, []);
+  assert.equal(status, 0);
 });
