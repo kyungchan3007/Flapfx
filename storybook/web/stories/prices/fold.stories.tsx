@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
 import { byId, lines, rect, spill } from "../_play/page";
 import { at } from "../_play/viewport";
-import { Prices, onPrices } from "./page";
+import { Country, Prices, onPrices } from "./page";
 
 const meta = {
   title: "운영/prices/접은 폴드 270",
@@ -37,3 +37,31 @@ export const DailyBudget: Story = {
 // 지금까지는 319 이하만 두 줄이라 320 ~ 359 에서 라벨이 눌렸음 — 휴대폰 전체가 두 줄
 export const DailyBudget320: Story = { ...DailyBudget, name: "320 · 하루 예산 두 줄", globals: at(320) };
 export const DailyBudget375: Story = { ...DailyBudget, name: "375 · 하루 예산 두 줄", globals: at(375) };
+
+// 숫자 칸 규칙(shared/facts)은 나라 물가 머리에도 걸림
+const countryCells = async () => {
+  await waitFor(() => expect(byId(document.body, "country-facts")).toBeVisible());
+  const box = byId(document.body, "country-facts");
+  const grid = box.querySelector(".facts-st")!;
+  const cells = [...grid.children] as HTMLElement[];
+  return { box, tops: new Set(cells.map((e) => Math.round(rect(e).top))).size };
+};
+const inJapan = { beforeEach: onPrices("/prices/JPN"), render: () => <Country code="JPN" /> };
+
+export const CountryFacts: Story = {
+  name: "나라 물가 숫자 칸 · 카드 안 · 두 줄",
+  ...inJapan,
+  play: async () => {
+    const { box, tops } = await countryCells();
+    await expect(spill(box)).toEqual([]);
+    await expect(tops).toBe(2);
+  },
+};
+export const CountryFactsWide: Story = {
+  name: "1280 · 나라 물가 숫자 칸 한 줄 그대로",
+  ...inJapan,
+  globals: at(1280),
+  play: async () => {
+    await expect((await countryCells()).tops).toBe(1);
+  },
+};

@@ -117,7 +117,8 @@ export const Destinations: Story = {
     for (const { row, city, name, money } of list) {
       await expect(lines(city), city.textContent!).toBe(1);
       await expect(rect(money).top).toBeGreaterThanOrEqual(rect(name).bottom - 1);
-      await expect(spill(row)).toEqual([]);
+      // 눈금 끝의 점은 줄 밖에 걸치는 것이 원래 모양 — 두 글 묶음만 확인
+      for (const box of [name, money]) await expect([...spill(box), rect(box).right > rect(row).right + 1 ? "줄 밖" : null].filter(Boolean)).toEqual([]);
     }
   },
 };
