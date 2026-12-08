@@ -4,12 +4,12 @@
 //   빌드 때 받은 1년치를 화면에서 자르기만 함 (다시 받지 않음) · 기간 탭 기능은 그대로 (6개월 칩은 화면에서 뺌) · 점은 모두 받은 실제 일별 값
 import { LineChart } from "@hav/ui/data/line-chart";
 import { CHIP_PERIODS, periodChartView } from "./period-chart-view";
+import { PeriodMobile } from "./period-mobile";
 import { usePeriodChart } from "./use-period-chart";
 
-export function PeriodChart({ rates, unit = 1, unitText, lastTone }: { rates: { date: string; baseRate: number }[]; unit?: number; unitText: string; lastTone?: "cheap" | "normal" | "expensive" | null }) {
-  const { id, setId, period, shown } = usePeriodChart(rates);
+export function PeriodChart({ rates, unit = 1, unitText, unitWord = "", lastTone }: { rates: { date: string; baseRate: number }[]; unit?: number; unitText: string; /** 100 단위 통화의 낱말("엔") — 좁은 화면 단위 글 */ unitWord?: string; lastTone?: "cheap" | "normal" | "expensive" | null }) {
+  const { id, setId, period, shown, mobile, gradientId } = usePeriodChart(rates, unit, `${unitText}${unitWord}`);
   const v = periodChartView(shown, period.label, unit);
-  void unitText; // 읽기용 글 · 끝 말풍선 단위는 rateText 가 만듦 (옛 호출 자리 유지)
   void lastTone; // 판정 색은 그래프 끝 말풍선 대신 위 카드가 보임 (시안 F: 끝 말풍선은 울트라마린)
   return (
     <section data-testid="year-flow" aria-labelledby="year-flow-title">
@@ -31,7 +31,8 @@ export function PeriodChart({ rates, unit = 1, unitText, lastTone }: { rates: { 
           ))}
         </div>
       </div>
-      <div data-testid="period-chart" className="mt-4">
+      {/* 360 미만은 겹친 글자 대신 좁은 화면 모양 (작업 0517) — 폭 나누기는 CSS 만 */}
+      <div data-testid="period-chart" className={`mt-4 ${mobile ? "max-[360px]:hidden" : ""}`}>
         {v ? (
           <LineChart
             // 기간을 바꾸면 새로 그림(움직임은 처음 한 번만 — 기간이 바뀐 뒤에는 바로 최종 모양)
@@ -51,6 +52,7 @@ export function PeriodChart({ rates, unit = 1, unitText, lastTone }: { rates: { 
           <p className="border-t-2 border-line py-6 text-sm text-fg-2">{period.label} 흐름을 그릴 기록이 모자랍니다</p>
         )}
       </div>
+      {mobile && <PeriodMobile view={mobile} gradientId={gradientId} className="mt-4 hidden max-[360px]:block" />}
     </section>
   );
 }

@@ -20,6 +20,7 @@ import { PeriodChart } from "../period-chart/period-chart";
 import { RangeCard } from "./range/range-card";
 import { SwitchFade } from "../switch/switch-fade";
 import { FaqList } from "@hav/ui/data/faq-list";
+import { unitName } from "./currency-faq";
 import { detailFaq } from "./detail-faq";
 import { currencyListName, yearStats } from "./detail-view";
 import { bigRate } from "./range/redesign";
@@ -104,7 +105,7 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null }: D
       </div>
 
       <SwitchFade code={code} delay={300} className="mt-12 block">
-        {history.ok ? <PeriodChart rates={days} unit={rate.unit} unitText={t.unit} lastTone={s?.signal ?? null} /> : <p className="py-6 text-sm text-fg-2">1년 기록을 받지 못했습니다</p>}
+        {history.ok ? <PeriodChart rates={days} unit={rate.unit} unitText={t.unit} unitWord={rate.unit === 1 ? "" : unitName(code)} lastTone={s?.signal ?? null} /> : <p className="py-6 text-sm text-fg-2">1년 기록을 받지 못했습니다</p>}
       </SwitchFade>
 
       {/* 링크가 없는 통화도 안 보이는 같은 링크로 자리를 잡아 아래 구간 간격이 같음 (작업 0292) */}
