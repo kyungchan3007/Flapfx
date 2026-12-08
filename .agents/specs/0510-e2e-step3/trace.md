@@ -15,5 +15,14 @@
 | 9 | 1 | 스토리에서 vi.useFakeTimers 못 씀 → rAF · performance · setTimeout 가짜 시계 도우미 | sdd 접근 1 과 다름 · 끝에 달라진 점에 |
 | 10 | 1 · 2 | test 교대 뒤 이어 감: 제목 카운트 · 404 · 도착지 알약 · 국기 날기 · 통화 상세 글자판 · 색 토큰 · 첫 답 (대응표 대기 96) | 첫 그림부터 봐야 하는 모션은 시계를 세운 뒤 부품을 올리는 방식 · 알약 시간표를 바꿔 실패하는지 한 번 확인 · 컨텍스트 66% 에서 인계 |
 | 11 | 1 · 3 | test: 옮긴 e2e 를 묶음마다 삭제 (546 → 212) · 막대 · 도착지 카드 · 요금 판 · 맨 위로 · 옆 패널 이행 · 하네스 막힘(SkipLink 자리 · 띠 대비 예외) 정리 | 점검 스토리의 접근성 끄기 둘을 뺌 · flights-chart 는 보호 검사 때문에 빈 파일로 남김 · claude-desktop 지시로 인계 |
+| 12 | 0b | 사용자 지시로 범위 넓힘: 남길 기준 밖 e2e 전부 · 대응표 168 → 281행 | 0505 · 0508 표에 없던 spec(rate-ticker · a11y · intro 등)도 기준 넷으로 다시 나눔 |
+| 13 | 결정 | 사용자 답: 옮길 방법 없음(55 · 56 · 146)은 단위로 바꿔 확인 · 삭제를 묶음마다로 | 질문 목록 0 · 단계 3 에 몰지 않음 |
+| 14 | 막힘 | 하네스 shared 부품 수 13 · 대비 예외는 fixed-ticker 파일 하나 · spec 하한 45 | SkipLink → features/skip-link (back-to-top 과 같은 자리) · 띠 모션 스토리를 fixed-ticker 로 합침(예외가 FixedTicker 스토리 5개에 걸림 · #551) · 하한은 사용자 결정으로 이 PR 에서 낮춤 |
+| 15 | 121 | test 가 24가지 순서를 12짝으로 줄임 → lead 가 되돌림 | 12짝은 선택 이력에 따라 겹친 장 순서가 달라지는 경우를 못 봄 · 스토리 8개(3순서씩)로 나눠 24가지 전부 |
+| 16 | 3 | test 마무리: 7줄 · 보호 파일(하한 45 → 22 · 빈 spec 6 · 격리 5) · 연결표 빈 목록 채움 | 전 546 tests / 69 files → 후 54 tests / 22 files · 대응표 지움 272 · 남김 9 |
+| 17 | lead 확인 | 남은 54개를 기준 넷으로 하나씩 나눔 · 제품 소스 변경 확인 | @critical 37 · resp-audit 11 · JS 끈 화면 8 · 키보드 흐름 4 (겹침 있음) · 기준 밖 0 · 제품 소스는 layout.tsx · skip-link.tsx 뿐 |
 
 ## 허점
+- test 자리가 7~10분마다 컨텍스트 60% 에 닿아 교대 8번 · 처음 읽기에 30% 넘게 씀 → 인계 때 남은 줄만 거르는 명령을 줌
+- remaining 목록을 .txt 로 써 .gitignore(.agents/specs/**/*.txt)에 걸림 · add -f 대신 remaining.md 로 바꿈
+- 남은 spec 중 고친 5개(country-pick · features · flights-chips · rate-ticker · resp-audit)는 로컬에서 돌리지 않음(바뀐 것은 테스트 삭제 · import · 도우미 줄)

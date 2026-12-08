@@ -68,3 +68,8 @@
 - 다시 시도 41 · 149 · 161 이 처음 방법으로 안 되면 같은 식으로 단위로 바꿔 확인 · e2e 에 남기지 않음
 - 삭제 시점 바꿈(12-08 사용자 지시): 단계 3 에 몰지 않고 묶음마다 옮김 통과 → 그 묶음 e2e 삭제 · 연결표 · 대응표 '지움' · 이미 옮겨 통과한 줄(사용자 집계 132줄)도 바로 지움
 - 보호 파일을 이 PR 에서 고침(12-08 사용자 결정): 하네스 spec 하한 · flights-chart 빈 spec 과 고정 이름 · 격리 목록(flaky.json · flaky.test.mjs) · '사람이 할 일'로 넘기지 않음 · PR 본문에 파일마다 이유 한 줄 · 라벨은 claude-desktop 이 담
+- 121 칩 순서 24가지: 스토리 한 개 15초 제한 → 3순서씩 스토리 8개로 나눔
+- 164 반복문 전체 → 새 스토리 shell/scroll-stable (화면 15종 × 270 · 390 · 1280)
+- 146 → 새 단위 apps/web/src/features/home/no-photos.test.ts · 55 · 56 → apps/web/src/features/currencies/chips/first-paint.test.ts
+- 연결표: spec 이 빠져 목록이 빈 경로(intro · back-to-top · flights/graph)는 page-load 등으로 채움(하네스가 빈 목록 금지) · 하네스의 back-to-top 예시는 import-calc/calc-roll 로 바꿈
+- 남은 목록은 remaining.md (.txt 는 .gitignore 대상)
