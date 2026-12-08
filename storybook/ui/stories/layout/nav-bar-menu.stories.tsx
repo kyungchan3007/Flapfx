@@ -128,6 +128,27 @@ export const TabOut: Story = {
   },
 };
 
+// 스토리 안에서 화면 폭을 바꿀 수 없어, 넓은 화면 조건(matchMedia)만 가짜로 바꿔 change 를 알림
+export const Widened: Story = {
+  name: "270 · 넓은 화면이 되면 닫힘 · 잠금 풀림",
+  ...fold,
+  play: async () => {
+    const real = window.matchMedia;
+    const wide = Object.assign(new EventTarget(), { matches: false });
+    window.matchMedia = ((query: string) => (query.includes("min-width: 40rem") ? wide : real.call(window, query))) as typeof window.matchMedia;
+    try {
+      await open();
+      await waitFor(() => expect(blocked()).toBe(true));
+      wide.matches = true;
+      wide.dispatchEvent(new Event("change"));
+      await closed();
+      await waitFor(() => expect(blocked()).toBe(false));
+    } finally {
+      window.matchMedia = real;
+    }
+  },
+};
+
 export const Shape: Story = {
   name: "270 · 메뉴 판 아래 모서리 둥글게 · 그림자 · 뒤 화면 어둡게 @design",
   ...fold,
