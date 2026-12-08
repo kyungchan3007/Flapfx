@@ -53,9 +53,10 @@ const meta = {
   parameters: { layout: "fullscreen" },
   globals: at(1280),
   render: () => <Later below="1600px" />,
-  beforeEach: () => {
+  beforeEach: ({ parameters }) => {
     window.scrollTo(0, 0);
-    const back = [allowMotion(), cssMotion()];
+    // vitest 는 "움직임 줄이기"로 돎 — reduced 스토리만 그대로 둠
+    const back = parameters.reduced ? [] : [allowMotion(), cssMotion()];
     return () => {
       back.reverse().forEach((f) => f());
       window.scrollTo(0, 0);
@@ -337,5 +338,80 @@ export const NoFlash: Story = {
       }
       await expect(fr.at(-1)!.state).toBe("final");
       await expect(fr.at(-1)!.pill).toBeNull();
+    }),
+};
+
+/** 점 가운데가 오늘 위치(data-position)에서 벗어난 거리(px) */
+const offPlace = (i: number) => {
+  const dot = all("dest-dot")[i]!;
+  const track = dot.parentElement!.getBoundingClientRect();
+  const d = dot.getBoundingClientRect();
+  return Math.abs(d.x + d.width / 2 - (track.x + track.width * Number(dot.getAttribute("data-position"))));
+};
+
+// e2e home-fix-0217 · home-redesign 에서 옮김 (작업 0510)
+export const Journey: Story = {
+  name: "들어오기 전 투명 → 차례로 나타나며 금액 · 점이 같이 움직임 → 오늘 값 · 제자리 → 다시 와도 그대로",
+  play: async () =>
+    withClock(async (clock) => {
+      await fold(clock);
+      await clock.advance(1200);
+      for (const r of snap(0).rows) await expect(r.op).toBeLessThan(0.05);
+
+      const fr = await scroll(clock, 0.1, 3500);
+      const end = fr.at(-1)!;
+      const shown = rows.map((_, i) => fr.find((f) => f.rows[i]!.op > 0.05)!.t);
+      await expect(shown.every((t, i) => i === 0 || t >= shown[i - 1]!)).toBe(true);
+      const gap = (shown.at(-1)! - shown[0]!) / (rows.length - 1);
+      await expect(gap).toBeGreaterThanOrEqual(35);
+      await expect(gap).toBeLessThanOrEqual(250);
+      await expect(fr.some((f) => f.rows[0]!.op > 0.1 && f.rows[0]!.op < 0.9)).toBe(true);
+      let moved = 0;
+      for (const [i, row] of rows.entries()) {
+        const first = fr.find((f) => f.t === shown[i])!.rows[i]!;
+        if (row.rateStart !== null) {
+          await expect(first.text).not.toBe(row.rateText);
+          await expect(new Set(fr.map((f) => f.rows[i]!.text)).size).toBeGreaterThan(3);
+        } else await expect(first.text).toBe(row.rateText);
+        if (Math.abs(row.position! - 0.5) >= 0.15) {
+          moved++;
+          await expect(Math.abs(first.dot - end.rows[i]!.dot)).toBeGreaterThan(0.5);
+        }
+        await expect(end.rows[i]!.op).toBeGreaterThanOrEqual(0.99);
+        await expect(end.rows[i]!.text).toBe(row.rateText);
+        await expect(end.rows[i]!.text).toMatch(/^[\d,.]+원$/);
+        await expect(offPlace(i)).toBeLessThanOrEqual(1);
+      }
+      await expect(moved).toBeGreaterThanOrEqual(1);
+
+      window.scrollTo(0, 0);
+      await clock.paint();
+      await clock.advance(500);
+      for (const f of await scroll(clock, 0.1, 1500))
+        for (const [i, row] of rows.entries()) {
+          await expect(f.rows[i]!.op).toBeGreaterThanOrEqual(0.99);
+          await expect(f.rows[i]!.text).toBe(row.rateText);
+        }
+    }),
+};
+
+export const Reduced: Story = {
+  name: "움직임 줄이기 — 처음부터 모두 보임 · 금액 오늘 값 · 점 제자리",
+  parameters: { reduced: true },
+  render: () => <Later below="0px" />,
+  play: async () =>
+    withClock(async (clock) => {
+      await mount(clock);
+      const frames: Frame[] = [snap(0)];
+      await clock.advance(1500, (t) => frames.push(snap(t)));
+      for (const f of frames) {
+        await expect(f.state).toBe("final");
+        for (const [i, row] of rows.entries()) {
+          await expect(f.rows[i]!.op).toBeGreaterThanOrEqual(0.99);
+          await expect(f.rows[i]!.text).toBe(row.rateText);
+          await expect(Math.abs(f.rows[i]!.dot - frames[0]!.rows[i]!.dot)).toBeLessThanOrEqual(0.5);
+        }
+      }
+      for (const i of rows.keys()) await expect(offPlace(i)).toBeLessThanOrEqual(1);
     }),
 };
