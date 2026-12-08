@@ -3,8 +3,9 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import axe from "axe-core";
 import type { ReactNode } from "react";
-import { expect, userEvent } from "storybook/test";
+import { expect, userEvent, waitFor } from "storybook/test";
 import NotFound from "@/app/not-found";
+import { SkipLink } from "@/shared/nav/skip-link";
 import { AboutPage } from "@/features/about/about-page";
 import { FlightsPage } from "@/features/flights/flights-page";
 import { setPathname } from "../../mocks/next-navigation";
@@ -223,3 +224,46 @@ export const FootFlights = foot("flights", "여행 타이밍");
 export const FootPrices = foot("prices", "여행 물가");
 export const FootCalc = foot("calc", "직구");
 export const FootMissing = foot("missing", "없는 주소");
+
+// 본문 바로가기 — 평소엔 숨김 · 첫 Tab 에서 보임 · Enter 로 main 에 초점
+const skip = (key: keyof typeof SCREENS, name: string): Story => ({
+  ...screen(key, `${name} — 본문 바로가기`, async () => {
+    await settle();
+    const link = [...document.querySelectorAll("a")].find((a) => a.textContent === "본문 바로가기")!;
+    const box = () => link.getBoundingClientRect();
+    await expect(box().width <= 1 && box().height <= 1).toBe(true);
+    (document.activeElement as HTMLElement | null)?.blur();
+    await userEvent.tab();
+    await expect(link).toHaveFocus();
+    await expect(box().width > 40 && box().height > 20).toBe(true);
+    // 테스트 화면의 기준 주소 때문에 실제 이동은 문서를 새로 엶 — Enter 가 낸 누름을 받아 같은 문서의 조각 이동으로 바꿈
+    await expect(link.getAttribute("href")).toBe("#main");
+    link.addEventListener("click", (e) => {
+      e.preventDefault();
+      location.hash = link.getAttribute("href")!;
+    }, { once: true });
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect([document.activeElement?.tagName, document.activeElement?.id]).toEqual(["MAIN", "main"]));
+    await expect(document.querySelectorAll("main")).toHaveLength(1);
+  }),
+  render: () => (
+    <>
+      <SkipLink />
+      {SCREENS[key].render()}
+    </>
+  ),
+  beforeEach: () => {
+    const back = SCREENS[key].setup();
+    return () => {
+      history.replaceState(null, "", location.pathname + location.search);
+      back();
+    };
+  },
+});
+export const SkipHome = skip("home", "홈");
+export const SkipAbout = skip("about", "소개");
+export const SkipCalc = skip("calc", "직구");
+export const SkipUsd = skip("usd", "통화 상세");
+export const SkipFlights = skip("flights", "여행 타이밍");
+export const SkipMissing = skip("missing", "없는 주소");
+export const SkipPrices = skip("prices", "여행 물가");

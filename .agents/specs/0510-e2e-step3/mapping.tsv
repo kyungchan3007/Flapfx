@@ -177,13 +177,13 @@
 176	0b 추가	a11y.spec.ts	제목 구조 (작업 0213) › /currencies/USD — h1 하나 · 섹션 제목은 h2 · 단계를 건너뛰지 않음 · 제목 칸은 모두 제목 태그 @wide	화면별 제목 하나 · 단계 건너뜀 없음 · 제목 태그	컴포넌트	page-checks.stories.tsx › Usd	옮김	
 177	0b 추가	a11y.spec.ts	제목 구조 (작업 0213) › /flights — h1 하나 · 섹션 제목은 h2 · 단계를 건너뛰지 않음 · 제목 칸은 모두 제목 태그 @wide	화면별 제목 하나 · 단계 건너뜀 없음 · 제목 태그	컴포넌트	page-checks.stories.tsx › Flights	옮김	
 178	0b 추가	a11y.spec.ts	제목 구조 (작업 0213) › /prices — h1 하나 · 섹션 제목은 h2 · 단계를 건너뛰지 않음 · 제목 칸은 모두 제목 태그 @wide	화면별 제목 하나 · 단계 건너뜀 없음 · 제목 태그	컴포넌트	page-checks.stories.tsx › PricesScreen	옮김	
-179	0b 추가	a11y.spec.ts	본문 바로가기 (작업 0213) › / — 평소엔 숨김 · 첫 Tab 에서 보임 · Enter 로 main 에 초점	본문 바로가기: 평소 숨김 · Tab 보임 · Enter 로 main (한 페이지 안)	컴포넌트		대기	
-180	0b 추가	a11y.spec.ts	본문 바로가기 (작업 0213) › /about — 평소엔 숨김 · 첫 Tab 에서 보임 · Enter 로 main 에 초점	본문 바로가기: 평소 숨김 · Tab 보임 · Enter 로 main (한 페이지 안)	컴포넌트		대기	
-181	0b 추가	a11y.spec.ts	본문 바로가기 (작업 0213) › /calc — 평소엔 숨김 · 첫 Tab 에서 보임 · Enter 로 main 에 초점	본문 바로가기: 평소 숨김 · Tab 보임 · Enter 로 main (한 페이지 안)	컴포넌트		대기	
-182	0b 추가	a11y.spec.ts	본문 바로가기 (작업 0213) › /currencies/USD — 평소엔 숨김 · 첫 Tab 에서 보임 · Enter 로 main 에 초점	본문 바로가기: 평소 숨김 · Tab 보임 · Enter 로 main (한 페이지 안)	컴포넌트		대기	
-183	0b 추가	a11y.spec.ts	본문 바로가기 (작업 0213) › /flights — 평소엔 숨김 · 첫 Tab 에서 보임 · Enter 로 main 에 초점	본문 바로가기: 평소 숨김 · Tab 보임 · Enter 로 main (한 페이지 안)	컴포넌트		대기	
-184	0b 추가	a11y.spec.ts	본문 바로가기 (작업 0213) › /nonexistent-page-0213 — 평소엔 숨김 · 첫 Tab 에서 보임 · Enter 로 main 에 초점	본문 바로가기: 평소 숨김 · Tab 보임 · Enter 로 main (한 페이지 안)	컴포넌트		대기	
-185	0b 추가	a11y.spec.ts	본문 바로가기 (작업 0213) › /prices — 평소엔 숨김 · 첫 Tab 에서 보임 · Enter 로 main 에 초점	본문 바로가기: 평소 숨김 · Tab 보임 · Enter 로 main (한 페이지 안)	컴포넌트		대기	
+179	0b 추가	a11y.spec.ts	본문 바로가기 (작업 0213) › / — 평소엔 숨김 · 첫 Tab 에서 보임 · Enter 로 main 에 초점	본문 바로가기: 평소 숨김 · Tab 보임 · Enter 로 main (한 페이지 안)	컴포넌트	page-checks.stories.tsx › SkipHome	옮김	
+180	0b 추가	a11y.spec.ts	본문 바로가기 (작업 0213) › /about — 평소엔 숨김 · 첫 Tab 에서 보임 · Enter 로 main 에 초점	본문 바로가기: 평소 숨김 · Tab 보임 · Enter 로 main (한 페이지 안)	컴포넌트	page-checks.stories.tsx › SkipAbout	옮김	
+181	0b 추가	a11y.spec.ts	본문 바로가기 (작업 0213) › /calc — 평소엔 숨김 · 첫 Tab 에서 보임 · Enter 로 main 에 초점	본문 바로가기: 평소 숨김 · Tab 보임 · Enter 로 main (한 페이지 안)	컴포넌트	page-checks.stories.tsx › SkipCalc	옮김	
+182	0b 추가	a11y.spec.ts	본문 바로가기 (작업 0213) › /currencies/USD — 평소엔 숨김 · 첫 Tab 에서 보임 · Enter 로 main 에 초점	본문 바로가기: 평소 숨김 · Tab 보임 · Enter 로 main (한 페이지 안)	컴포넌트	page-checks.stories.tsx › SkipUsd	옮김	
+183	0b 추가	a11y.spec.ts	본문 바로가기 (작업 0213) › /flights — 평소엔 숨김 · 첫 Tab 에서 보임 · Enter 로 main 에 초점	본문 바로가기: 평소 숨김 · Tab 보임 · Enter 로 main (한 페이지 안)	컴포넌트	page-checks.stories.tsx › SkipFlights	옮김	
+184	0b 추가	a11y.spec.ts	본문 바로가기 (작업 0213) › /nonexistent-page-0213 — 평소엔 숨김 · 첫 Tab 에서 보임 · Enter 로 main 에 초점	본문 바로가기: 평소 숨김 · Tab 보임 · Enter 로 main (한 페이지 안)	컴포넌트	page-checks.stories.tsx › SkipMissing	옮김	
+185	0b 추가	a11y.spec.ts	본문 바로가기 (작업 0213) › /prices — 평소엔 숨김 · 첫 Tab 에서 보임 · Enter 로 main 에 초점	본문 바로가기: 평소 숨김 · Tab 보임 · Enter 로 main (한 페이지 안)	컴포넌트	page-checks.stories.tsx › SkipPrices	옮김	
 186	0b 추가	airfare-bars.spec.ts	서버 첫 그림 · 자바스크립트 없음 › 하이드레이션 뒤 구역 높이 · 가로 막대 자리가 바뀌지 않음 (JS 끈 첫 그림 = 켠 뒤)	JS 끈 첫 그림 높이 = 켠 뒤 구역 높이	남김		남김 (JS 끈 화면)	
 187	0b 추가	airfare-calendar.spec.ts	항공권 출발일 달력 · 390 › R10 자료 유무 — 있으면 칩 · 탑승권 · 날짜 띠 / 없으면 '아직 받지 못했습니다' 와 숫자 없음 (지어내지 않음)	항공료 자료 없음 문구 · 숫자 없음	단위		대기	
 188	0b 추가	axis-clear.spec.ts	그래프 눈금 글자 투명도 없음 (작업 0288) › 여행 타이밍 선 그래프(눈금) — 눈금 글자의 실제 투명도가 모두 1	그래프 눈금 글자 실제 투명도 1	컴포넌트		대기	
