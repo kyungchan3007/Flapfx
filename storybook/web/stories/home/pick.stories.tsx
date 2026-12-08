@@ -30,19 +30,14 @@ const clickAndRun = (ms: number, ...cities: string[]) =>
     await clock.advance(ms, undefined, 100);
   });
 const settle = async () => {
-  await waitFor(() => expect(front()).toBeTruthy(), { timeout: 5000 });
-  await waitFor(() => expect(passes().filter((e) => e.dataset.s === "out")).toHaveLength(0), { timeout: 5000 });
+  await waitFor(() => expect(front()).toBeTruthy());
+  await waitFor(() => expect(passes().filter((e) => e.dataset.s === "out")).toHaveLength(0));
 };
 const ready = async () => {
   await waitFor(() => expect(id("home-hero")).toBeVisible());
   await document.fonts.ready;
   await settle();
 };
-const search = async (q: string) => {
-  await userEvent.clear(id("hero-search"));
-  await userEvent.type(id("hero-search"), `${q}{Enter}`);
-};
-
 /** 장의 자리(data-s)가 바뀔 때마다 모든 장의 자리를 적음 */
 function record() {
   const log: Record<string, string>[] = [];
@@ -93,46 +88,67 @@ export const LastWins: Story = {
 
 type Sample = { out: boolean; zero: string[]; stack: { city: string; op: number }[] };
 
-/** 50ms 마다 탑승권 묶음 가운데 점에 겹친 장을 위에서 아래로 적음 */
-function sample() {
+const passAnimations = () => document.getAnimations().filter((x) => (x.effect as KeyframeEffect | null)?.target?.closest(".hp-passes") && x.effect!.getComputedTiming().endTime !== Infinity);
+
+/** 지금 탑승권 묶음 가운데 점에 겹친 장을 위에서 아래로 */
+function shot(): Sample {
+  const box = document.querySelector(".hp-float")!;
+  let f = box.getBoundingClientRect();
+  const cy = f.top + f.height / 2;
+  if (cy < 0 || cy > innerHeight) {
+    window.scrollBy(0, cy - innerHeight / 2);
+    f = box.getBoundingClientRect();
+  }
+  const stack = document
+    .elementsFromPoint(f.left + f.width / 2, f.top + f.height / 2)
+    .map((e) => e.closest<HTMLElement>('[data-testid="hero-pass"]'))
+    .filter((e, i, a): e is HTMLElement => !!e && a.indexOf(e) === i)
+    .map((e) => ({ city: e.dataset.city!, op: parseFloat(getComputedStyle(e).opacity) }));
+  return { out: passes().some((e) => e.dataset.s === "out"), zero: passes().filter((e) => e.dataset.s === "0").map((e) => e.dataset.city!), stack };
+}
+
+/**
+ * 고른 뒤 가짜 시간을 50ms 씩 밀며 걸음마다 겹침을 적음 — 기계 속도와 상관없이 같은 걸음
+ *   CSS 전환은 가짜 시계를 따르지 않아 같은 시간으로 맞춤 · paint() 는 시간을 재지 않고 스타일 적용만 넘김
+ */
+async function sampled(target: string, pick: () => void) {
   const hit = document.head.appendChild(document.createElement("style"));
   hit.textContent = ".hp-passes, .hp-pass { pointer-events: auto !important; }";
   const rows: Sample[] = [];
-  const timer = setInterval(() => {
-    const box = document.querySelector(".hp-float")!;
-    let f = box.getBoundingClientRect();
-    const cy = f.top + f.height / 2;
-    if (cy < 0 || cy > innerHeight) {
-      window.scrollBy(0, cy - innerHeight / 2);
-      f = box.getBoundingClientRect();
-    }
-    const stack = document
-      .elementsFromPoint(f.left + f.width / 2, f.top + f.height / 2)
-      .map((e) => e.closest<HTMLElement>('[data-testid="hero-pass"]'))
-      .filter((e, i, a): e is HTMLElement => !!e && a.indexOf(e) === i)
-      .map((e) => ({ city: e.dataset.city!, op: parseFloat(getComputedStyle(e).opacity) }));
-    rows.push({ out: passes().some((e) => e.dataset.s === "out"), zero: passes().filter((e) => e.dataset.s === "0").map((e) => e.dataset.city!), stack });
-  }, 50);
-  return () => {
-    clearInterval(timer);
+  try {
+    await withClock(async (clock) => {
+      const born = new Map<Animation, number>();
+      pick();
+      for (let t = 0; t < 4000; t += 50) {
+        await clock.tick(50);
+        await clock.paint();
+        for (const x of passAnimations()) {
+          if (!born.has(x)) born.set(x, clock.elapsed());
+          x.pause();
+          x.currentTime = clock.elapsed() - born.get(x)!;
+        }
+        rows.push(shot());
+        if (front() === target && !rows.at(-1)!.out) break;
+      }
+      passAnimations().forEach((x) => x.finish());
+      await clock.paint();
+    });
+  } finally {
     hit.remove();
-    return rows;
-  };
+  }
+  return rows;
 }
 
 /** 한 번 고르는 동안 원래 1번 장이 맨 앞으로 드러나지 않음 */
-async function pickClean(target: string, pick: () => Promise<void>) {
-  await settle();
+async function pickClean(target: string, pick: () => void) {
   const a = front()!;
   if (a === target) return false;
   const why = `${a} · ${cityAt("1")} → ${target}`;
   const seen = record();
-  const stop = sample();
-  await pick();
-  await waitFor(() => expect(front()).toBe(target), { timeout: 4000 });
-  await settle();
-  const samples = stop();
+  const samples = await sampled(target, pick);
   seen.stop();
+  await expect(front(), why).toBe(target);
+  await expect(passes().filter((e) => e.dataset.s === "out"), why).toHaveLength(0);
   const leaving = seen.log.find((m) => m[a] === "out");
   await expect(["1", "next"], why).toContain(leaving?.[target]);
   const zeros = [...seen.log.flatMap((m) => Object.keys(m).filter((c) => m[c] === "0")), ...samples.flatMap((s) => s.zero)];
@@ -152,7 +168,7 @@ const orders = (first: string, half: 0 | 1): NonNullable<Story["play"]> => async
   await ready();
   const list = perms(CHIPS).filter((o) => o[0] === first).slice(half * 3, half * 3 + 3);
   await expect(list).toHaveLength(3);
-  for (const order of list) for (const city of order) await pickClean(city, () => userEvent.click(chip(city)));
+  for (const order of list) for (const city of order) await pickClean(city, () => chip(city).click());
   await expect(front()).toBe(list.at(-1)!.at(-1));
 };
 export const OrdersTokyo1: Story = { name: "도쿄부터 앞 세 순서 · 1번 장이 드러나지 않음", beforeEach: fullMotion, play: orders("도쿄", 0) };
@@ -170,7 +186,14 @@ export const Outside: Story = {
   play: async () => {
     await ready();
     for (const [city, typed] of [["오사카", true], ["도쿄", false], ["뉴델리", true], ["뭄바이", true], ["다낭", false], ["오사카", true], ["방콕", false]] as const)
-      await pickClean(city, () => (typed ? search(city) : userEvent.click(chip(city))));
+    {
+      if (typed) {
+        // 글자는 시계 밖에서 실제로 치고, 넘김 타이머가 걸리는 제출만 가짜 시계 안에서
+        await userEvent.clear(id("hero-search"));
+        await userEvent.type(id("hero-search"), city);
+      }
+      await pickClean(city, () => (typed ? (id("hero-search") as HTMLInputElement).form!.requestSubmit() : chip(city).click()));
+    }
     await expect(front()).toBe("방콕");
   },
 };

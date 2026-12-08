@@ -236,13 +236,14 @@ const keyboardTrap: NonNullable<Story["play"]> = async () => {
     await expect(seen.filter((x) => x.startsWith("밖:"))).toEqual([]);
     await expect(seen).toEqual(expect.arrayContaining(["intro-skip", "intro-search", "intro-chip"]));
   }
+  // 누르기 · Esc 는 실제 입력(vitest/browser 는 페이지 타이머를 쓰지 않아 가짜 시계 안에서도 됨)
   await withClock(async (clock) => {
-    document.querySelectorAll<HTMLElement>('[data-testid="intro-chip"]')[0].click();
+    await keyboard.click(document.querySelectorAll<HTMLElement>('[data-testid="intro-chip"]')[0]);
     await until(clock, () => !!find('[data-testid="intro-budget"]') && document.activeElement === id("intro-budget"), "예산칸 포커스");
   });
   for (const shift of [false, true]) await expect((await stops(shift)).filter((x) => x.startsWith("밖:"))).toEqual([]);
   await withClock(async (clock) => {
-    document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", { key: "Escape", bubbles: true }));
+    await keyboard.keyboard("{Escape}");
     await until(clock, () => !intro(), "Esc 로 닫힘");
   });
   await expect(JSON.parse(localStorage.getItem("flapfx:picked") ?? "null")).toMatchObject({ country: "JPN" });
