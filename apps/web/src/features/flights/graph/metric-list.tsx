@@ -40,8 +40,9 @@ export function FlightsMetricList({ air, tour, fx, cheaps }: { air: IndexPoint[]
       {cheap && (
         <div className="border-t border-dashed border-line pt-4">
           <p className="text-small whitespace-nowrap text-fg-2">{cheap.label}</p>
-          <div className="mt-2 flex items-center gap-2.5">
-            <div data-testid="metric-cheap-board" className="shrink-0">
+          {/* 한 줄이면 270 넓은 글꼴에서 넘침 → 늘 두 줄(flex-wrap 은 폭마다 높이가 달라짐) */}
+          <div className="mt-2 flex flex-col items-start gap-1.5">
+            <div data-testid="metric-cheap-board">
               <MiniBoard text={cheap.value} label={`가장 저렴한 달 ${cheap.value}`} />
             </div>
             <p className="text-small whitespace-nowrap text-fg-2">{cheap.note}</p>
