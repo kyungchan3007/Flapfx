@@ -14,7 +14,8 @@ import { useCurrencyPick } from "./use-currency-pick";
 import { commitPick } from "../chips/use-recent-currencies";
 
 const BAR_PX = 96;
-const GRID = "grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-4 lg:grid-cols-[minmax(0,1fr)_6.5rem_11.5rem]";
+// 360 미만(접은 폴드)은 이름이 윗줄 전체 · 환율과 내린 폭이 아랫줄 — 이름이 줄임표로 잘리지 않게 (작업 0511)
+const GRID = "grid grid-cols-[minmax(0,1fr)_auto_auto] items-center gap-x-4 max-[359px]:grid-cols-[minmax(0,1fr)_auto] max-[359px]:[&>:first-child]:col-span-2 max-[359px]:[&>:nth-child(2)]:text-left lg:grid-cols-[minmax(0,1fr)_6.5rem_11.5rem]";
 
 function Head({ hiddenOnPhone }: { hiddenOnPhone: boolean }) {
   return (

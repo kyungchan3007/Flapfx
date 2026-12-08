@@ -239,7 +239,40 @@ export const TopDays: Story = {
     }
   },
 };
-export const MorePanePhone: Story = { ...MorePane, name: "390 · 도시 더보기 판 · 자리 · 키보드", ...custom(390) };
+// 640 미만은 판 대신 바텀 시트 (작업 0511) — 닫기 세 가지 · 고르기는 fold.stories 가 270 에서 확인
+export const MorePanePhone: Story = {
+  name: "390 · 도시 더보기 시트 · 키보드 · 아래 안 밀림",
+  ...custom(390),
+  play: async () => {
+    await ready();
+    id("airfare-section").scrollIntoView();
+    const more = () => id("airfare-more");
+    const dialog = () => document.querySelector<HTMLElement>('[role="dialog"]');
+    await waitFor(() => expect(more()).toBeVisible());
+    const where = () => [rect(id("airfare-pass")).top + window.scrollY, rect(id("airfare-section")).height].map(round);
+    const before = where();
+    await expect(more()).toHaveAttribute("aria-haspopup", "dialog");
+    await expect(more()).toHaveAttribute("aria-expanded", "false");
+    more().focus();
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(dialog()).toBeVisible());
+    await expect(more()).toHaveAttribute("aria-expanded", "true");
+    await waitFor(() => expect(Math.abs(rect(dialog()!).bottom - window.innerHeight)).toBeLessThanOrEqual(1));
+    await waitFor(() => expect(dialog()!.contains(document.activeElement)).toBe(true));
+    await userEvent.tab();
+    await expect((document.activeElement as HTMLElement).dataset.testid).toBe("airfare-pane-chip");
+    await expect(getComputedStyle(document.activeElement!).outlineStyle).not.toBe("none");
+    await expect(where()).toEqual(before);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(dialog()).toBeNull());
+    await waitFor(() => expect(more()).toHaveFocus());
+    await userEvent.keyboard(" ");
+    await waitFor(() => expect(dialog()).toBeVisible());
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(dialog()).toBeNull());
+    await expect(where()).toEqual(before);
+  },
+};
 export const NamesPhone: Story = { ...Names, name: "휴대폰 · 낭독 이름 · 구역 순서", ...pixel };
 
 // 아래는 e2e flights-chips · airfare-calendar · pages 에서 옮김 (작업 0510)
@@ -309,5 +342,47 @@ export const NoIndex: Story = {
     await ready();
     await expect(id("flights-hero")).toHaveTextContent("준비 중");
     for (const name of ["travel-graph", "yoy-cards", "flights-ticket", "window-section"]) await expect(all(name)).toHaveLength(0);
+  },
+};
+
+// 스토리 안에서 화면 폭을 바꿀 수 없어, 휴대폰 조건(matchMedia)만 가짜로 바꿔 change 를 알림 (작업 0511)
+const phoneQuery = Object.assign(new EventTarget(), { matches: false });
+export const MorePaneNarrowed: Story = {
+  name: "도시 더보기 판 연 채 좁히면 닫힘 · 다시 넓혀도 안 열림",
+  ...custom(1440),
+  beforeEach: () => {
+    const real = window.matchMedia;
+    phoneQuery.matches = false;
+    window.matchMedia = ((query: string) => (query === "(max-width: 639.98px)" ? phoneQuery : real.call(window, query))) as typeof window.matchMedia;
+    return () => {
+      window.matchMedia = real;
+    };
+  },
+  play: async () => {
+    await ready();
+    id("airfare-section").scrollIntoView();
+    const more = () => id("airfare-more");
+    const panel = () => document.querySelector<HTMLElement>('[data-testid="airfare-pane"]');
+    const resize = (phone: boolean) => {
+      phoneQuery.matches = phone;
+      phoneQuery.dispatchEvent(new Event("change"));
+    };
+    const shut = async () => {
+      await waitFor(() => expect(more()).toHaveAttribute("aria-expanded", "false"));
+      await expect(panel()?.checkVisibility() ?? false).toBe(false);
+      await expect(document.querySelector('[role="dialog"]')).toBeNull();
+    };
+    await waitFor(() => expect(more()).toBeVisible());
+    await userEvent.click(more());
+    await waitFor(() => expect(panel()).toBeVisible());
+    resize(true);
+    await waitFor(() => expect(more()).toHaveAttribute("aria-haspopup", "dialog"));
+    await shut();
+    await waitFor(() => expect(more()).toHaveFocus());
+    resize(false);
+    await waitFor(() => expect(more()).not.toHaveAttribute("aria-haspopup"));
+    await shut();
+    await userEvent.click(more());
+    await waitFor(() => expect(panel()).toBeVisible());
   },
 };

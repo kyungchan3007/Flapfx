@@ -60,6 +60,7 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
       "trip/destination-search.ts",
       "prices/currency-path.ts", // 작업 0481: 통화별 물가 경로 · 통화 상세 · 워커 · 사이트맵이 함께 씀
       "rate/year-chart.tsx",
+      "sheet/use-chip-sheet.ts", // 작업 0511: 휴대폰 칩 더보기 시트 · 통화 상세와 항공 도시 칩이 함께 씀
       "signal/scale-position.ts",
       "signal/signal-maps.ts",
       "signal/signal-pin-text.ts",

@@ -5,7 +5,8 @@
 import { useReducedMotion } from "motion/react";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { chipRow, phoneRow, visibleChips } from "./recent-chips";
-import { useChipFit, usePhone } from "./use-chip-fit";
+import { usePhone } from "@/shared/sheet/use-chip-sheet";
+import { useChipFit } from "./use-chip-fit";
 import { useChipFlip } from "./use-chip-flip";
 import { useCurrentCode } from "../browse/use-currency-list";
 import { useRecentCurrencies } from "./use-recent-currencies";

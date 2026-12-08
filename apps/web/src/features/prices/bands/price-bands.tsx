@@ -34,7 +34,7 @@ function CountryRow({ r, signalOf, percentileOf, latestYear, order }: { r: Row; 
   const signal = r.currency ? signalOf[r.currency] : null;
   const side = useSideContext();
   return (
-    <li className="flex break-inside-avoid items-center justify-between gap-3 border-b border-line py-3">
+    <li className="flex break-inside-avoid items-center justify-between gap-3 border-b border-line py-3 max-[319px]:flex-wrap">
       <span className="flex min-w-0 items-center gap-3">
         <Flag country={TRAVEL_COUNTRIES[r.country]?.flag ?? null} label={`${r.name} 국기`} className="h-4 w-6 shrink-0" />
         <span className="min-w-0">

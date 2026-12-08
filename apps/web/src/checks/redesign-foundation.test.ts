@@ -141,7 +141,8 @@ describe("장식을 걷어 냄 (R9) — 등장 효과 · 오로라 글자 · 그
     const GRAPH_PARTS = ["line-chart.tsx", "month-bars.tsx", "ruler-chart.tsx"];
     // 작업 0250 — 그림자 예외(사용자 결정): 여행지 고르기 팝업(pick-trip.tsx) 구분을 위한 그림자 · 국기 옅은 테두리(flag.tsx · 0249 · 18번 · 흰 바탕에서 흰 부분이 사라지지 않게)
     // 작업 0370 — 그림자 예외(사용자 결정): 사이드바 · 바텀 시트(side-panel.tsx)의 본문과 구분되는 경계 그림자
-    const SHADOW_OK = ["pick-trip.tsx", "flag.tsx", "side-panel.tsx"];
+    // 작업 0511 — 그림자 예외(사용자 결정 #666): 휴대폰 메뉴 판(nav-bar.tsx)이 본문과 구분되는 그림자
+    const SHADOW_OK = ["pick-trip.tsx", "flag.tsx", "side-panel.tsx", "nav-bar.tsx"];
     const bad = sources(join(UI_SRC, "components"))
       .filter((f) => {
         if (GRAPH_PARTS.some((g) => f.endsWith(g))) return false;

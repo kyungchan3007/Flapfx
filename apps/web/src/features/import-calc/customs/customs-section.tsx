@@ -21,9 +21,9 @@ export function CustomsSection({ points, bank }: { points: Point[] | null; bank:
       ) : (
         <>
           <div className="mt-3 flex flex-wrap items-center gap-x-5 gap-y-3 text-[1.125rem] font-semibold text-fg">
-            <span className="flex flex-wrap items-center gap-x-3 gap-y-1">
+            <span className="flex max-w-full min-w-0 flex-wrap items-center gap-x-3 gap-y-1">
               관세청
-              <span data-testid="customs-board" className="whitespace-nowrap">
+              <span data-testid="customs-board" className="max-w-full min-w-0 whitespace-nowrap">
                 <CustomsBoard text={numberText(v.latest.value, { maximumFractionDigits: 2 })} label={`관세청 과세환율 ${won(v.latest.value)}`} />
               </span>
             </span>
