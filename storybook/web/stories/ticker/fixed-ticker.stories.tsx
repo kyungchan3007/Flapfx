@@ -51,6 +51,12 @@ export const Default: Story = {
   render: () => <FixedTicker items={items} date="12.03" />,
   play: fixedShape(40),
 };
+export const Phone: Story = {
+  ...Default,
+  name: "휴대폰 · 높이 38",
+  globals: at(390),
+  play: fixedShape(38),
+};
 export const Empty: Story = {
   name: "빈 값",
   render: () => <FixedTicker items={[]} date={null} />,

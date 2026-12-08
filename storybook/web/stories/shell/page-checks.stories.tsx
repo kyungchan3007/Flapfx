@@ -5,6 +5,9 @@ import axe from "axe-core";
 import type { ReactNode } from "react";
 import { expect, userEvent, waitFor } from "storybook/test";
 import NotFound from "@/app/not-found";
+import { FixedTicker } from "@/shared/ticker/fixed-ticker";
+import type { TickerItem } from "@/shared/ticker/ticker";
+import { renderToStaticMarkup } from "react-dom/server";
 import { SkipLink } from "@/shared/nav/skip-link";
 import { AboutPage } from "@/features/about/about-page";
 import { FlightsPage } from "@/features/flights/flights-page";
@@ -267,3 +270,56 @@ export const SkipUsd = skip("usd", "통화 상세");
 export const SkipFlights = skip("flights", "여행 타이밍");
 export const SkipMissing = skip("missing", "없는 주소");
 export const SkipPrices = skip("prices", "여행 물가");
+
+// 바닥 고정 띠 — 맨 위 · 중간 · 맨 아래에서 바닥에 붙고 마지막 내용을 가리지 않음 · 첫 그림부터 여백 · 글꼴 뒤에도 안 움직임
+const items: TickerItem[] = [
+  { code: "JPY", href: "#jpy", flag: "JP", name: "일본 엔 100", amount: "912원", signal: "cheap", signalText: "낮음" },
+  { code: "USD", href: "#usd", flag: "US", name: "미국 달러", amount: "1,385원", signal: "expensive", signalText: "높음" },
+];
+const covered = (height: number) => async () => {
+  await expect(renderToStaticMarkup(<FixedTicker items={items} date="12.03" />)).toMatch(/rt-spacer[\s\S]*data-testid="rate-ticker"/);
+  const read = () => {
+    const t = document.querySelector('[data-testid="rate-ticker"]')!.getBoundingClientRect();
+    return [document.querySelector(".rt-spacer")!.getBoundingClientRect().height, t.height, t.bottom, document.querySelector("main")!.getBoundingClientRect().top + window.scrollY];
+  };
+  const early = read();
+  await expect(early[0]).toBeGreaterThan(30);
+  await settle();
+  for (const [i, v] of read().entries()) await expect(Math.abs(v - early[i])).toBeLessThanOrEqual(1);
+  const end = document.documentElement.scrollHeight - window.innerHeight;
+  for (const y of [0, end / 2, end]) {
+    window.scrollTo(0, y);
+    const t = document.querySelector('[data-testid="rate-ticker"]')!;
+    await expect(getComputedStyle(t).position).toBe("fixed");
+    await expect(Math.abs(t.getBoundingClientRect().bottom - window.innerHeight)).toBeLessThanOrEqual(1);
+    await expect(Math.abs(t.getBoundingClientRect().height - height)).toBeLessThanOrEqual(1);
+  }
+  const last = document.querySelector("footer") ?? document.querySelector("main")!;
+  await expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(document.querySelector('[data-testid="rate-ticker"]')!.getBoundingClientRect().top + 1);
+};
+const ticker = (key: keyof typeof SCREENS, name: string, width: 390 | 1280): Story => ({
+  ...screen(key, `${name} — 바닥 띠 ${width}`, covered(width === 390 ? 38 : 40), { globals: at(width) }),
+  parameters: { a11y: { config: { rules: [{ id: "color-contrast", enabled: false }] } } },
+  render: () => (
+    <>
+      {SCREENS[key].render()}
+      <FixedTicker items={items} date="12.03" />
+    </>
+  ),
+});
+export const TickerMissing = ticker("missing", "없는 주소", 1280);
+export const TickerAbout = ticker("about", "소개", 1280);
+export const TickerCalc = ticker("calc", "직구", 1280);
+export const TickerCurrencies = ticker("currencies", "통화 둘러보기", 1280);
+export const TickerUsd = ticker("usd", "통화 상세", 1280);
+export const TickerFlights = ticker("flights", "여행 타이밍", 1280);
+export const TickerPrices = ticker("prices", "여행 물가", 1280);
+export const TickerJapan = ticker("japan", "나라 물가", 1280);
+export const TickerMissingPhone = ticker("missing", "없는 주소", 390);
+export const TickerAboutPhone = ticker("about", "소개", 390);
+export const TickerCalcPhone = ticker("calc", "직구", 390);
+export const TickerCurrenciesPhone = ticker("currencies", "통화 둘러보기", 390);
+export const TickerUsdPhone = ticker("usd", "통화 상세", 390);
+export const TickerFlightsPhone = ticker("flights", "여행 타이밍", 390);
+export const TickerPricesPhone = ticker("prices", "여행 물가", 390);
+export const TickerJapanPhone = ticker("japan", "나라 물가", 390);

@@ -158,9 +158,9 @@
 157	시계 고정	prices-tiles.spec.ts	물가 글자판 칸 수 변화 (작업 0285 · 5번) › 연속으로 빠르게 두 번 눌러도 — 남는 칸 없이 마지막 값의 칸 수 · 글자로 정리됨	빠른 연속 누름 뒤 옛 칸 없음	컴포넌트		대기	
 158	단위	rate-decimals.spec.ts	환율 소수 둘째 자리 (작업 0287) › 1개월 · 3개월 · 1년으로 바꿔도 한 화면 한 형식 · 카드 · 꼬리표 · 말풍선 @wide	환율 끝자리 · 자릿수 규칙	단위에 이미 있음	currency.test.ts › 환율 표시 FX-04	단위에 이미 있음	
 159	단위	rate-decimals.spec.ts	환율 소수 둘째 자리 (작업 0287) › 값은 같고 표기만 — 큰 숫자의 값 = 그래프 끝 말풍선의 값(반올림 자리 안에서 같음)	큰 환율 = 그래프 끝 값	컴포넌트		대기	
-160	시계 고정	rate-ticker.spec.ts	움직임 › 흐름 — 같은 줄을 두 번 이어 왼쪽으로 · 약 초당 40px(30~55px) · 줄이 끝에서 끊기지 않음(한 바퀴 뒤에도 위치가 되돌아옴)	CSS 움직임: 환율 띠 속도 · 한 바퀴	컴포넌트		대기	
-161	시계 고정	rate-ticker.spec.ts	움직임 › 마우스를 올리면 멈춤 · 떼면 다시 흐름	마우스 :hover 는 스토리의 합성 입력으로 만들 수 없음	옮길 방법 없음		옮길 방법 없음 · 마우스 :hover 는 스토리의 합성 입력으로 만들 수 없음	
-162	시계 고정	rate-ticker.spec.ts	움직임 › 움직임 줄이기 — 흐르지 않고 가로 스크롤만(첫 항목부터)	움직임 줄이기: 환율 띠 가로 스크롤	컴포넌트		대기	
+160	시계 고정	rate-ticker.spec.ts	움직임 › 흐름 — 같은 줄을 두 번 이어 왼쪽으로 · 약 초당 40px(30~55px) · 줄이 끝에서 끊기지 않음(한 바퀴 뒤에도 위치가 되돌아옴)	CSS 움직임: 환율 띠 속도 · 한 바퀴	컴포넌트	ticker-motion.stories.tsx › Flow	옮김	
+161	시계 고정	rate-ticker.spec.ts	움직임 › 마우스를 올리면 멈춤 · 떼면 다시 흐름	마우스 :hover 는 스토리의 합성 입력으로 만들 수 없음	컴포넌트	ticker-motion.stories.tsx › Hover (실제 마우스 · vitest)	옮김	
+162	시계 고정	rate-ticker.spec.ts	움직임 › 움직임 줄이기 — 흐르지 않고 가로 스크롤만(첫 항목부터)	움직임 줄이기: 환율 띠 가로 스크롤	컴포넌트	ticker-motion.stories.tsx › Reduced	옮김	
 163	시계 고정	rate-ticker.spec.ts	움직임 › 자바스크립트 꺼짐 — 서버 첫 그림에 띠 · 흐르지 않고 가로 스크롤	JS 끈 화면	남김		남김 · JS 끈 화면	
 164	시계 고정	resp-audit.spec.ts	home-sea · e 스크롤로 들어올 때 높이 · 구역 위치 변화 없음 (270 · 390 · 1280)	홈 sea 높이 · 구역 위치 고정(270 · 390 · 1280)	컴포넌트		대기	
 165	단위	route-tabs.spec.ts	내 여행지 (작업 0360) › 고른 나라가 노선에 없으면 정거장으로 더하고 노란 테두리 + '내 여행지' 꼬리표 · 비행기와 카드가 그 나라로 (유럽 노선에 일본)	노선에 없는 내 여행지를 더함	단위에 이미 있음	route-tabs.test.ts › 노선에 없는 나라는 정거장으로 더함 / route-ui.test.ts › 내 여행지가 더해지면 mine true	단위에 이미 있음	
@@ -186,9 +186,9 @@
 185	0b 추가	a11y.spec.ts	본문 바로가기 (작업 0213) › /prices — 평소엔 숨김 · 첫 Tab 에서 보임 · Enter 로 main 에 초점	본문 바로가기: 평소 숨김 · Tab 보임 · Enter 로 main (한 페이지 안)	컴포넌트	page-checks.stories.tsx › SkipPrices	옮김	
 186	0b 추가	airfare-bars.spec.ts	서버 첫 그림 · 자바스크립트 없음 › 하이드레이션 뒤 구역 높이 · 가로 막대 자리가 바뀌지 않음 (JS 끈 첫 그림 = 켠 뒤)	JS 끈 첫 그림 높이 = 켠 뒤 구역 높이	남김		남김 (JS 끈 화면)	
 187	0b 추가	airfare-calendar.spec.ts	항공권 출발일 달력 · 390 › R10 자료 유무 — 있으면 칩 · 탑승권 · 날짜 띠 / 없으면 '아직 받지 못했습니다' 와 숫자 없음 (지어내지 않음)	항공료 자료 없음 문구 · 숫자 없음	단위		대기	
-188	0b 추가	axis-clear.spec.ts	그래프 눈금 글자 투명도 없음 (작업 0288) › 여행 타이밍 선 그래프(눈금) — 눈금 글자의 실제 투명도가 모두 1	그래프 눈금 글자 실제 투명도 1	컴포넌트		대기	
-189	0b 추가	axis-clear.spec.ts	그래프 눈금 글자 투명도 없음 (작업 0288) › 통화 상세 1년 흐름(눈금) — 눈금 글자의 실제 투명도가 모두 1	그래프 눈금 글자 실제 투명도 1	컴포넌트		대기	
-190	0b 추가	back-to-top.spec.ts	누름 — 맨 위로 · 움직임 줄이기 · 초점 › 키보드: 초점을 주고 Enter 로도 맨 위 · 초점 테두리(outline 2px 이상)	그래프 눈금 글자 실제 투명도 1	컴포넌트		대기	
+188	0b 추가	axis-clear.spec.ts	그래프 눈금 글자 투명도 없음 (작업 0288) › 여행 타이밍 선 그래프(눈금) — 눈금 글자의 실제 투명도가 모두 1	그래프 눈금 글자 실제 투명도 1	컴포넌트	line-chart-motion.stories.tsx › Order	옮김	
+189	0b 추가	axis-clear.spec.ts	그래프 눈금 글자 투명도 없음 (작업 0288) › 통화 상세 1년 흐름(눈금) — 눈금 글자의 실제 투명도가 모두 1	그래프 눈금 글자 실제 투명도 1	컴포넌트	line-chart-motion.stories.tsx › Order	옮김	
+190	0b 추가	back-to-top.spec.ts	누름 — 맨 위로 · 움직임 줄이기 · 초점 › 키보드: 초점을 주고 Enter 로도 맨 위 · 초점 테두리(outline 2px 이상)	맨 위로 단추: 키보드 Enter · 초점 테두리	컴포넌트		대기	
 191	0b 추가	calc-big-total.spec.ts	직구 큰 숫자 = 합계 (작업 0291 · 390) › 한도 안 — 큰 숫자 = 물건 값 = 합계(지금과 같음) @wide	큰 숫자 = 합계 · 물건 값 규칙	컴포넌트	calc-values.stories.tsx › BigNumber	옮김	
 192	0b 추가	calc-big-total.spec.ts	직구 큰 숫자 = 합계 (작업 0291 · 390) › 한도 초과 + 관세율 8% — 큰 숫자 = 합계(물건 값이 아님) · 합계 = 과세 가격 + 관세 + 부가세 @wide	큰 숫자 = 합계 · 물건 값 규칙	컴포넌트	calc-values.stories.tsx › BigNumber	옮김	
 193	0b 추가	calc-big-total.spec.ts	직구 큰 숫자 = 합계 (작업 0291 · 390) › 한도 초과 + 관세율 없음(합계를 못 구함) — 지금처럼 물건 값 · 숫자를 지어내지 않음(결정 대기) @wide	큰 숫자 = 합계 · 물건 값 규칙	컴포넌트	calc-values.stories.tsx › BigNumber	옮김	
@@ -255,26 +255,26 @@
 254	0b 추가	no-photos.spec.ts	/currencies/USD — 사진 요청 0 · 깨진 이미지 0 · 사진 구간 없음 · 가로 넘침 없음	화면별 사진 요청 0 · 깨진 이미지 0 · 가로 넘침 0	컴포넌트	page-checks.stories.tsx › Usd	옮김	
 255	0b 추가	no-photos.spec.ts	/flights — 사진 요청 0 · 깨진 이미지 0 · 사진 구간 없음 · 가로 넘침 없음	화면별 사진 요청 0 · 깨진 이미지 0 · 가로 넘침 0	컴포넌트	page-checks.stories.tsx › Flights	옮김	
 256	0b 추가	no-photos.spec.ts	/prices — 사진 요청 0 · 깨진 이미지 0 · 사진 구간 없음 · 가로 넘침 없음	화면별 사진 요청 0 · 깨진 이미지 0 · 가로 넘침 0	컴포넌트	page-checks.stories.tsx › PricesScreen	옮김	
-257	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /__no_such_page__ — 맨 위 · 중간 · 맨 아래에서 bottom 0 · 높이 40(휴대폰 38) · 맨 아래에서 바닥 출처 띠 · 마지막 내용을 안 가림	바닥 띠 고정 · 높이 40 · 내용 안 가림	컴포넌트		대기	
-258	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /about — 맨 위 · 중간 · 맨 아래에서 bottom 0 · 높이 40(휴대폰 38) · 맨 아래에서 바닥 출처 띠 · 마지막 내용을 안 가림	바닥 띠 고정 · 높이 40 · 내용 안 가림	컴포넌트		대기	
-259	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /calc — 맨 위 · 중간 · 맨 아래에서 bottom 0 · 높이 40(휴대폰 38) · 맨 아래에서 바닥 출처 띠 · 마지막 내용을 안 가림	바닥 띠 고정 · 높이 40 · 내용 안 가림	컴포넌트		대기	
-260	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /currencies — 맨 위 · 중간 · 맨 아래에서 bottom 0 · 높이 40(휴대폰 38) · 맨 아래에서 바닥 출처 띠 · 마지막 내용을 안 가림	바닥 띠 고정 · 높이 40 · 내용 안 가림	컴포넌트		대기	
-261	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /currencies/USD — 맨 위 · 중간 · 맨 아래에서 bottom 0 · 높이 40(휴대폰 38) · 맨 아래에서 바닥 출처 띠 · 마지막 내용을 안 가림	바닥 띠 고정 · 높이 40 · 내용 안 가림	컴포넌트		대기	
-262	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /flights — 맨 위 · 중간 · 맨 아래에서 bottom 0 · 높이 40(휴대폰 38) · 맨 아래에서 바닥 출처 띠 · 마지막 내용을 안 가림	바닥 띠 고정 · 높이 40 · 내용 안 가림	컴포넌트		대기	
-263	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /prices — 맨 위 · 중간 · 맨 아래에서 bottom 0 · 높이 40(휴대폰 38) · 맨 아래에서 바닥 출처 띠 · 마지막 내용을 안 가림	바닥 띠 고정 · 높이 40 · 내용 안 가림	컴포넌트		대기	
-264	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /prices/JPN — 맨 위 · 중간 · 맨 아래에서 bottom 0 · 높이 40(휴대폰 38) · 맨 아래에서 바닥 출처 띠 · 마지막 내용을 안 가림	바닥 띠 고정 · 높이 40 · 내용 안 가림	컴포넌트		대기	
-265	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /__no_such_page__ — 띠가 붙을 때 · 글꼴 로딩 뒤에도 띠 자리(아래 여백)와 본문 위치가 움직이지 않음(서버 첫 그림부터 여백 확보)	바닥 띠가 붙을 때 본문 안 움직임 · 대비 기록	컴포넌트		대기	
-266	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /about — 띠가 붙을 때 · 글꼴 로딩 뒤에도 띠 자리(아래 여백)와 본문 위치가 움직이지 않음(서버 첫 그림부터 여백 확보)	바닥 띠가 붙을 때 본문 안 움직임 · 대비 기록	컴포넌트		대기	
-267	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /calc — 띠가 붙을 때 · 글꼴 로딩 뒤에도 띠 자리(아래 여백)와 본문 위치가 움직이지 않음(서버 첫 그림부터 여백 확보)	바닥 띠가 붙을 때 본문 안 움직임 · 대비 기록	컴포넌트		대기	
-268	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /currencies — 띠가 붙을 때 · 글꼴 로딩 뒤에도 띠 자리(아래 여백)와 본문 위치가 움직이지 않음(서버 첫 그림부터 여백 확보)	바닥 띠가 붙을 때 본문 안 움직임 · 대비 기록	컴포넌트		대기	
-269	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /currencies/USD — 띠가 붙을 때 · 글꼴 로딩 뒤에도 띠 자리(아래 여백)와 본문 위치가 움직이지 않음(서버 첫 그림부터 여백 확보)	바닥 띠가 붙을 때 본문 안 움직임 · 대비 기록	컴포넌트		대기	
-270	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /flights — 띠가 붙을 때 · 글꼴 로딩 뒤에도 띠 자리(아래 여백)와 본문 위치가 움직이지 않음(서버 첫 그림부터 여백 확보)	바닥 띠가 붙을 때 본문 안 움직임 · 대비 기록	컴포넌트		대기	
-271	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /prices — 띠가 붙을 때 · 글꼴 로딩 뒤에도 띠 자리(아래 여백)와 본문 위치가 움직이지 않음(서버 첫 그림부터 여백 확보)	바닥 띠가 붙을 때 본문 안 움직임 · 대비 기록	컴포넌트		대기	
-272	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /prices/JPN — 띠가 붙을 때 · 글꼴 로딩 뒤에도 띠 자리(아래 여백)와 본문 위치가 움직이지 않음(서버 첫 그림부터 여백 확보)	바닥 띠가 붙을 때 본문 안 움직임 · 대비 기록	컴포넌트		대기	
-273	0b 추가	rate-ticker.spec.ts	글자 대비 기록 › 홈 밖 바닥 띠 — 흰 본문 위 · 파란 머리 위(맨 위 · 중간 · 맨 아래) 글자 대비 값을 .tmp/ticker-contrast.json 에 기록	바닥 띠가 붙을 때 본문 안 움직임 · 대비 기록	컴포넌트		대기	
-274	0b 추가	rate-ticker.spec.ts	작업 0400 — 바닥 띠 모양 › /calc — 높이 40(휴대폰 38) · 윗선 1px · 바탕 · 라벨 테두리 없음 · 글자 크기 · 금액 흰색	바닥 띠 모양	컴포넌트		대기	
-275	0b 추가	rate-ticker.spec.ts	작업 0400 — 바닥 띠 모양 › /currencies — 높이 40(휴대폰 38) · 윗선 1px · 바탕 · 라벨 테두리 없음 · 글자 크기 · 금액 흰색	바닥 띠 모양	컴포넌트		대기	
-276	0b 추가	rate-ticker.spec.ts	작업 0400 — 바닥 띠 모양 › /prices/JPN — 높이 40(휴대폰 38) · 윗선 1px · 바탕 · 라벨 테두리 없음 · 글자 크기 · 금액 흰색	바닥 띠 모양	컴포넌트		대기	
+257	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /__no_such_page__ — 맨 위 · 중간 · 맨 아래에서 bottom 0 · 높이 40(휴대폰 38) · 맨 아래에서 바닥 출처 띠 · 마지막 내용을 안 가림	바닥 띠 고정 · 높이 40 · 내용 안 가림	컴포넌트	page-checks.stories.tsx › TickerMissing · TickerMissingPhone	옮김	
+258	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /about — 맨 위 · 중간 · 맨 아래에서 bottom 0 · 높이 40(휴대폰 38) · 맨 아래에서 바닥 출처 띠 · 마지막 내용을 안 가림	바닥 띠 고정 · 높이 40 · 내용 안 가림	컴포넌트	page-checks.stories.tsx › TickerAbout · TickerAboutPhone	옮김	
+259	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /calc — 맨 위 · 중간 · 맨 아래에서 bottom 0 · 높이 40(휴대폰 38) · 맨 아래에서 바닥 출처 띠 · 마지막 내용을 안 가림	바닥 띠 고정 · 높이 40 · 내용 안 가림	컴포넌트	page-checks.stories.tsx › TickerCalc · TickerCalcPhone	옮김	
+260	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /currencies — 맨 위 · 중간 · 맨 아래에서 bottom 0 · 높이 40(휴대폰 38) · 맨 아래에서 바닥 출처 띠 · 마지막 내용을 안 가림	바닥 띠 고정 · 높이 40 · 내용 안 가림	컴포넌트	page-checks.stories.tsx › TickerCurrencies · TickerCurrenciesPhone	옮김	
+261	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /currencies/USD — 맨 위 · 중간 · 맨 아래에서 bottom 0 · 높이 40(휴대폰 38) · 맨 아래에서 바닥 출처 띠 · 마지막 내용을 안 가림	바닥 띠 고정 · 높이 40 · 내용 안 가림	컴포넌트	page-checks.stories.tsx › TickerUsd · TickerUsdPhone	옮김	
+262	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /flights — 맨 위 · 중간 · 맨 아래에서 bottom 0 · 높이 40(휴대폰 38) · 맨 아래에서 바닥 출처 띠 · 마지막 내용을 안 가림	바닥 띠 고정 · 높이 40 · 내용 안 가림	컴포넌트	page-checks.stories.tsx › TickerFlights · TickerFlightsPhone	옮김	
+263	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /prices — 맨 위 · 중간 · 맨 아래에서 bottom 0 · 높이 40(휴대폰 38) · 맨 아래에서 바닥 출처 띠 · 마지막 내용을 안 가림	바닥 띠 고정 · 높이 40 · 내용 안 가림	컴포넌트	page-checks.stories.tsx › TickerPrices · TickerPricesPhone	옮김	
+264	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /prices/JPN — 맨 위 · 중간 · 맨 아래에서 bottom 0 · 높이 40(휴대폰 38) · 맨 아래에서 바닥 출처 띠 · 마지막 내용을 안 가림	바닥 띠 고정 · 높이 40 · 내용 안 가림	컴포넌트	page-checks.stories.tsx › TickerJapan · TickerJapanPhone	옮김	
+265	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /__no_such_page__ — 띠가 붙을 때 · 글꼴 로딩 뒤에도 띠 자리(아래 여백)와 본문 위치가 움직이지 않음(서버 첫 그림부터 여백 확보)	바닥 띠가 붙을 때 본문 안 움직임 · 대비 기록	컴포넌트	page-checks.stories.tsx › TickerMissing · TickerMissingPhone	옮김	
+266	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /about — 띠가 붙을 때 · 글꼴 로딩 뒤에도 띠 자리(아래 여백)와 본문 위치가 움직이지 않음(서버 첫 그림부터 여백 확보)	바닥 띠가 붙을 때 본문 안 움직임 · 대비 기록	컴포넌트	page-checks.stories.tsx › TickerAbout · TickerAboutPhone	옮김	
+267	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /calc — 띠가 붙을 때 · 글꼴 로딩 뒤에도 띠 자리(아래 여백)와 본문 위치가 움직이지 않음(서버 첫 그림부터 여백 확보)	바닥 띠가 붙을 때 본문 안 움직임 · 대비 기록	컴포넌트	page-checks.stories.tsx › TickerCalc · TickerCalcPhone	옮김	
+268	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /currencies — 띠가 붙을 때 · 글꼴 로딩 뒤에도 띠 자리(아래 여백)와 본문 위치가 움직이지 않음(서버 첫 그림부터 여백 확보)	바닥 띠가 붙을 때 본문 안 움직임 · 대비 기록	컴포넌트	page-checks.stories.tsx › TickerCurrencies · TickerCurrenciesPhone	옮김	
+269	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /currencies/USD — 띠가 붙을 때 · 글꼴 로딩 뒤에도 띠 자리(아래 여백)와 본문 위치가 움직이지 않음(서버 첫 그림부터 여백 확보)	바닥 띠가 붙을 때 본문 안 움직임 · 대비 기록	컴포넌트	page-checks.stories.tsx › TickerUsd · TickerUsdPhone	옮김	
+270	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /flights — 띠가 붙을 때 · 글꼴 로딩 뒤에도 띠 자리(아래 여백)와 본문 위치가 움직이지 않음(서버 첫 그림부터 여백 확보)	바닥 띠가 붙을 때 본문 안 움직임 · 대비 기록	컴포넌트	page-checks.stories.tsx › TickerFlights · TickerFlightsPhone	옮김	
+271	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /prices — 띠가 붙을 때 · 글꼴 로딩 뒤에도 띠 자리(아래 여백)와 본문 위치가 움직이지 않음(서버 첫 그림부터 여백 확보)	바닥 띠가 붙을 때 본문 안 움직임 · 대비 기록	컴포넌트	page-checks.stories.tsx › TickerPrices · TickerPricesPhone	옮김	
+272	0b 추가	rate-ticker.spec.ts	홈 밖 — 화면 바닥 고정 띠 › /prices/JPN — 띠가 붙을 때 · 글꼴 로딩 뒤에도 띠 자리(아래 여백)와 본문 위치가 움직이지 않음(서버 첫 그림부터 여백 확보)	바닥 띠가 붙을 때 본문 안 움직임 · 대비 기록	컴포넌트	page-checks.stories.tsx › TickerJapan · TickerJapanPhone	옮김	
+273	0b 추가	rate-ticker.spec.ts	글자 대비 기록 › 홈 밖 바닥 띠 — 흰 본문 위 · 파란 머리 위(맨 위 · 중간 · 맨 아래) 글자 대비 값을 .tmp/ticker-contrast.json 에 기록	바닥 띠 대비 값 기록(판정 없음) · 지움	컴포넌트	없음 — 판정 없이 대비 값만 파일에 기록하던 테스트	옮김	
+274	0b 추가	rate-ticker.spec.ts	작업 0400 — 바닥 띠 모양 › /calc — 높이 40(휴대폰 38) · 윗선 1px · 바탕 · 라벨 테두리 없음 · 글자 크기 · 금액 흰색	바닥 띠 모양	컴포넌트	fixed-ticker.stories.tsx › Default · Phone	옮김	
+275	0b 추가	rate-ticker.spec.ts	작업 0400 — 바닥 띠 모양 › /currencies — 높이 40(휴대폰 38) · 윗선 1px · 바탕 · 라벨 테두리 없음 · 글자 크기 · 금액 흰색	바닥 띠 모양	컴포넌트	fixed-ticker.stories.tsx › Default · Phone	옮김	
+276	0b 추가	rate-ticker.spec.ts	작업 0400 — 바닥 띠 모양 › /prices/JPN — 높이 40(휴대폰 38) · 윗선 1px · 바탕 · 라벨 테두리 없음 · 글자 크기 · 금액 흰색	바닥 띠 모양	컴포넌트	fixed-ticker.stories.tsx › Default · Phone	옮김	
 277	0b 추가	tokens.spec.ts	토큰이 :root 에서 읽힘 — 3D 장면이 쓰는 하늘 · 흰 거품 · 해 노랑 @design	토큰 값	단위		대기	
 278	0b 추가	verdict-lines.spec.ts	통화 판정 줄 (작업 0298) › /currencies/EUR — 자주 묻는 질문 1 의 답은 판정 줄과 같은 결론(신호 없으면 결론 없음) + 오늘 값이고 지운 설명 문장이 아님 (작업 0351) @wide	통화 상세 질문 1 답 = 판정 결론 · 오늘 값	단위		대기	
 279	0b 추가	verdict-lines.spec.ts	통화 판정 줄 (작업 0298) › /currencies/JPY — 자주 묻는 질문 1 의 답은 판정 줄과 같은 결론(신호 없으면 결론 없음) + 오늘 값이고 지운 설명 문장이 아님 (작업 0351) @wide	통화 상세 질문 1 답 = 판정 결론 · 오늘 값	단위		대기	
