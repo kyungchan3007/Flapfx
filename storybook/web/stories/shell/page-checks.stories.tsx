@@ -8,7 +8,7 @@ import NotFound from "@/app/not-found";
 import { FixedTicker } from "@/shared/ticker/fixed-ticker";
 import type { TickerItem } from "@/shared/ticker/ticker";
 import { renderToStaticMarkup } from "react-dom/server";
-import { SkipLink } from "@/shared/nav/skip-link";
+import { SkipLink } from "@/features/skip-link/skip-link";
 import { AboutPage } from "@/features/about/about-page";
 import { FlightsPage } from "@/features/flights/flights-page";
 import { setPathname } from "../../mocks/next-navigation";

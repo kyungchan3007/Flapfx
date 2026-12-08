@@ -1,7 +1,7 @@
 // 본문 바로가기 (작업 0510) — 평소엔 숨김 · 첫 Tab 에서 보임 · 화면마다의 확인은 shell/page-checks
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent } from "storybook/test";
-import { SkipLink } from "@/shared/nav/skip-link";
+import { SkipLink } from "@/features/skip-link/skip-link";
 
 const meta = { title: "운영/nav/SkipLink", component: SkipLink } satisfies Meta<typeof SkipLink>;
 export default meta;
