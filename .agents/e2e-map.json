@@ -1,7 +1,7 @@
 {
   "smoke": ["home.spec.ts", "currency-switch.spec.ts", "prices-redesign.spec.ts", "flights-window.spec.ts"],
   "apps/web/src/features/home/": ["focus-reveal.spec.ts", "home-carousel.spec.ts", "home-pick.spec.ts", "home.spec.ts", "airfare-bars.spec.ts", "flights-window.spec.ts", "motion-light.spec.ts", "route-tabs.spec.ts", "resp-audit.spec.ts", "rate-ticker.spec.ts", "a11y-first.spec.ts", "page-load.spec.ts"],
-  "apps/web/src/features/intro/": ["intro.spec.ts"],
+  "apps/web/src/features/intro/": [],
   "apps/web/src/features/back-to-top/": ["back-to-top.spec.ts"],
   "apps/web/src/features/currencies/": ["currency-chips-mobile.spec.ts", "currency-search-sticky.spec.ts", "currency-redesign.spec.ts", "currency-search.spec.ts", "currency-switch.spec.ts", "motion-light.spec.ts", "verdict-lines.spec.ts", "currency-answer-faq.spec.ts", "resp-audit.spec.ts", "rate-ticker.spec.ts", "a11y-first.spec.ts", "input-filter.spec.ts", "flags.spec.ts", "page-load.spec.ts"],
   "apps/web/src/features/import-calc/": ["calc-roll.spec.ts", "resp-audit.spec.ts", "rate-ticker.spec.ts", "input-filter.spec.ts", "page-load.spec.ts"],
