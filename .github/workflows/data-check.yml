@@ -1,11 +1,15 @@
 name: "데이터 검증"
 # 작업 0497 — 환율 · 항공권 · 월 자료 D1 값을 읽기만 해서 코드로 검사하고 (키가 있으면) LLM 의견을 붙임
-#   손으로만 실행(workflow_dispatch) · 예약 없음 · D1 쓰기 없음 · 비밀값은 env 로만
+#   평일 18:30 KST 예약 + 손 실행(workflow_dispatch) (작업 0519) · D1 쓰기 없음 · 비밀값은 env 로만
+#   리포트는 이슈 704 에 댓글로도 남김 (issues: write 는 이 댓글용)
 on:
+  schedule:
+    - cron: "30 9 * * 1-5" # 평일 18:30 KST (UTC 09:30)
   workflow_dispatch:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: data-check
@@ -32,11 +36,16 @@ jobs:
           npx wrangler d1 execute hav-db --remote --json --command "SELECT date, currency, unit, base_rate AS baseRate, source FROM fx_rates WHERE date >= date('now','-10 day') ORDER BY currency, date" > "$d/fx.json"
           npx wrangler d1 execute hav-db --remote --json --command "SELECT airport, fetched_on AS fetchedOn, depart, return_date AS returnDate, price FROM airfare_calendar WHERE fetched_on >= date('now','-7 day')" > "$d/airfare.json"
           npx wrangler d1 execute hav-db --remote --json --command "SELECT series, period, value, source FROM indicator_points WHERE length(period) = 7 AND period >= strftime('%Y-%m','now','-6 month')" > "$d/monthly.json"
+          # D1 사용량 — 못 받아도 계속 (리포트에 "받지 못함")
+          npx wrangler d1 info hav-db --json > "$d/d1-info.json" || true
+          npx wrangler d1 insights hav-db --sort-by reads --limit 5 --json > "$d/d1-top.json" || true
       - name: 검사 · 리포트
+        shell: bash # -eo pipefail: 스크립트 실패가 tee 에 가려지지 않음 (문제 발견은 정상 종료)
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
         run: |
-          node --experimental-strip-types apps/api/scripts/data-check.ts "$RUNNER_TEMP/in" "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY"
+          mkdir -p "$RUNNER_TEMP/out"
+          node --experimental-strip-types apps/api/scripts/data-check.ts "$RUNNER_TEMP/in" "$RUNNER_TEMP/out" | tee -a "$GITHUB_STEP_SUMMARY" "$RUNNER_TEMP/out/report.md"
       - name: 텔레그램
         continue-on-error: true
         env:
@@ -49,3 +58,12 @@ jobs:
             --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=${text}" || echo 000)
           echo "텔레그램: HTTP $code"
           [ "$code" = "200" ]
+      - name: 이슈 704 댓글
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          r="$RUNNER_TEMP/out/report.md"
+          if [ ! -s "$r" ]; then echo "리포트 없음"; exit 1; fi
+          { echo "## $(TZ=Asia/Seoul date +%F) 데이터 검증"; echo; cat "$r"; } > "$RUNNER_TEMP/out/comment.md"
+          gh issue comment 704 --body-file "$RUNNER_TEMP/out/comment.md"
