@@ -275,8 +275,8 @@
 274	0b 추가	rate-ticker.spec.ts	작업 0400 — 바닥 띠 모양 › /calc — 높이 40(휴대폰 38) · 윗선 1px · 바탕 · 라벨 테두리 없음 · 글자 크기 · 금액 흰색	바닥 띠 모양	컴포넌트	fixed-ticker.stories.tsx › Default · Phone	옮김	
 275	0b 추가	rate-ticker.spec.ts	작업 0400 — 바닥 띠 모양 › /currencies — 높이 40(휴대폰 38) · 윗선 1px · 바탕 · 라벨 테두리 없음 · 글자 크기 · 금액 흰색	바닥 띠 모양	컴포넌트	fixed-ticker.stories.tsx › Default · Phone	옮김	
 276	0b 추가	rate-ticker.spec.ts	작업 0400 — 바닥 띠 모양 › /prices/JPN — 높이 40(휴대폰 38) · 윗선 1px · 바탕 · 라벨 테두리 없음 · 글자 크기 · 금액 흰색	바닥 띠 모양	컴포넌트	fixed-ticker.stories.tsx › Default · Phone	옮김	
-277	0b 추가	tokens.spec.ts	토큰이 :root 에서 읽힘 — 3D 장면이 쓰는 하늘 · 흰 거품 · 해 노랑 @design	토큰 값	단위		대기	
-278	0b 추가	verdict-lines.spec.ts	통화 판정 줄 (작업 0298) › /currencies/EUR — 자주 묻는 질문 1 의 답은 판정 줄과 같은 결론(신호 없으면 결론 없음) + 오늘 값이고 지운 설명 문장이 아님 (작업 0351) @wide	통화 상세 질문 1 답 = 판정 결론 · 오늘 값	단위		대기	
-279	0b 추가	verdict-lines.spec.ts	통화 판정 줄 (작업 0298) › /currencies/JPY — 자주 묻는 질문 1 의 답은 판정 줄과 같은 결론(신호 없으면 결론 없음) + 오늘 값이고 지운 설명 문장이 아님 (작업 0351) @wide	통화 상세 질문 1 답 = 판정 결론 · 오늘 값	단위		대기	
+277	0b 추가	tokens.spec.ts	토큰이 :root 에서 읽힘 — 3D 장면이 쓰는 하늘 · 흰 거품 · 해 노랑 @design	토큰 값	단위	checks/token-values.test.ts › 3D 장면이 쓰던 색 · 하늘 · 창문 색 토큰	옮김	
+278	0b 추가	verdict-lines.spec.ts	통화 판정 줄 (작업 0298) › /currencies/EUR — 자주 묻는 질문 1 의 답은 판정 줄과 같은 결론(신호 없으면 결론 없음) + 오늘 값이고 지운 설명 문장이 아님 (작업 0351) @wide	통화 상세 질문 1 답 = 판정 결론 · 오늘 값	단위	detail/currency-faq.test.ts › 결론 셋 · 신호 없음 · 첫 답은 지운 설명 문장이 아님	옮김	
+279	0b 추가	verdict-lines.spec.ts	통화 판정 줄 (작업 0298) › /currencies/JPY — 자주 묻는 질문 1 의 답은 판정 줄과 같은 결론(신호 없으면 결론 없음) + 오늘 값이고 지운 설명 문장이 아님 (작업 0351) @wide	통화 상세 질문 1 답 = 판정 결론 · 오늘 값	단위	detail/currency-faq.test.ts › 결론 셋 · 신호 없음 · 첫 답은 지운 설명 문장이 아님	옮김	
 280	0b 추가	verdict-lines.spec.ts	통화 판정 줄 (작업 0298) › 1280px — 판정 줄 아래 ~ '1년 최저' 카드 덩어리 거리: 달러 고정 통화가 아니면 서로 같고(빈 칸 없음) 고정 통화(SAR · AED · BHD)만 셋째 줄만큼 더 김 · 가로 넘침 0	판정 줄 ~ 1년 최저 카드 거리	컴포넌트		대기	
 281	0b 추가	verdict-lines.spec.ts	통화 판정 줄 (작업 0298) › 390px — 판정 줄 아래 ~ '1년 최저' 카드 덩어리 거리: 달러 고정 통화가 아니면 서로 같고(빈 칸 없음) 고정 통화(SAR · AED · BHD)만 셋째 줄만큼 더 김 · 가로 넘침 0	판정 줄 ~ 1년 최저 카드 거리	컴포넌트		대기	

@@ -231,3 +231,13 @@ describe("첫 답의 결론 = 판정 줄의 판정", () => {
     for (const c of Object.values(RESULT)) expect(first(null).a).not.toContain(c);
   });
 });
+
+// e2e verdict-lines "질문 1 의 답" 에서 옮김 (작업 0510) — 결론 셋 · 신호 없음 · 오늘 값 줄은 위 0438 묶음에 있음
+describe("첫 답은 지운 설명 문장이 아님 (작업 0351 · 0510)", () => {
+  it.each(["cheap", "normal", "expensive", null] as const)("신호 %s — 문장 · 근거 줄 어디에도 옛 설명이 없음", (signal) => {
+    const first = currencyFaq({ code: "JPY", name: "엔", rate: { baseRate: 912.3, unit: 100, date: "2026-12-03" }, stats: { min: 880, avg: 950 }, signal, country: null })[0];
+    const text = JSON.stringify([first.a, first.answer]);
+    expect(text).toMatch(/오늘 .*\d[\d,.]*원/);
+    expect(text).not.toMatch(/최근 \d+일 중 (\d+%의 날보다|가장 (낮|높)습니다)|최근 \d+일 중간 수준/);
+  });
+});
