@@ -35,6 +35,7 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
       "facts/facts.ts",
       "nav/nav-links.ts",
       "nav/site-nav.tsx",
+      "nav/skip-link.tsx",
       "outage/outage-notice.tsx",
       "outage/outage.ts",
       "outage/use-outage-visible.ts",
