@@ -4,6 +4,7 @@ import { expect, userEvent, waitFor } from "storybook/test";
 import { FlightsPage } from "@/features/flights/flights-page";
 import { setPathname } from "../../mocks/next-navigation";
 import { airfare, fxMonthly, travel } from "../_fixtures/flights";
+import { frames } from "../../../ui/stories/_play/clock";
 import { colorIn } from "../_play/color";
 import { byId, overflowX, rect, round } from "../_play/page";
 import { at, custom, pixel } from "../_play/viewport";
@@ -218,6 +219,8 @@ export const TopDays: Story = {
   play: async () => {
     await ready();
     id("airfare-section").scrollIntoView();
+    // 달력은 화면에 처음 들어온 것을 감지하면 가장 싼 날로 자리를 잡음 — 늦게 오면 고른 자리를 덮으므로 감지가 끝난 뒤 조작 (작업 0513)
+    await frames(3);
     await waitFor(() => expect(all("airfare-top-chip")).toHaveLength(3));
     const before = rect(id("airfare-section")).height;
     for (const chip of all("airfare-top-chip").reverse()) {

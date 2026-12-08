@@ -129,11 +129,12 @@ export const BrokenStore: Story = {
 export const SheetReduced: Story = {
   name: "움직임 줄이기 — 더보기 시트는 열자마자 화면 아래",
   globals: at(390),
+  // 저장값은 렌더 전에 정함 — play 안에서 바꾸면 그려진 칩 줄과 어긋날 수 있음 (작업 0513)
+  beforeEach: onPath("/currencies/JPY", codes.slice(0, 5)),
   play: async () => {
-    onPath("/currencies/JPY", codes.slice(0, 5))();
     await ready();
     await userEvent.click(await waitFor(() => byId(doc(), "chip-more")));
-    const sheet = await waitFor(() => byId(doc(), "chip-sheet"));
+    const sheet = await waitFor(() => byId(doc(), "chip-sheet"), { timeout: 5000 });
     await expect(rect(sheet).bottom).toBeGreaterThanOrEqual(window.innerHeight - 1);
     const moving = document.getAnimations().filter((a) => Number(a.effect?.getComputedTiming().activeDuration ?? 0) > 1);
     await expect(moving).toEqual([]);
