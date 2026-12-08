@@ -50,19 +50,21 @@ jobs:
         run: |
           labels=$(gh api "repos/${{ github.repository }}/commits/${{ github.sha }}/pulls" --jq '[.[] | select(.merged_at != null) | .labels[].name] | join(",")' || echo "")
           case ",$labels," in *,harness-approved,*) echo "ok=1" >> "$GITHUB_OUTPUT"; echo "머지한 PR 에 harness-approved 있음" ;; *) echo "ok=0" >> "$GITHUB_OUTPUT"; echo "머지한 PR 승인 라벨 없음 ($labels)" ;; esac
-      - name: 같은 커밋의 앞선 결과
-        id: reuse
-        if: github.event_name == 'pull_request' && github.base_ref == 'develop'
-        continue-on-error: true
-        env:
-          GH_TOKEN: ${{ github.token }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: node .agents/scripts/reuse-jobs.mjs
       - id: plan
         run: bash .agents/checks.sh --plan
         env:
           # 보호 파일 변경은 PR에 harness-approved 라벨을 사람이 붙였을 때만 통과 (main 푸시는 머지한 PR 의 라벨)
           ALLOW_PROTECTED: ${{ (contains(github.event.pull_request.labels.*.name, 'harness-approved') || steps.push_ok.outputs.ok == '1') && '1' || '0' }}
+      - name: 같은 커밋의 앞선 결과
+        id: reuse
+        # plan 이 실패해도(보호 파일 승인 없음) 돎
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.base_ref == 'develop' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PLAN_DESIGN: ${{ steps.plan.outputs.design }}
+        run: node .agents/scripts/reuse-jobs.mjs
   typecheck:
     needs: prep
     if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && !contains(needs.prep.outputs.done, ',typecheck,') }}
@@ -120,6 +122,9 @@ jobs:
     if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && !contains(needs.prep.outputs.done, ',test,') }}
     runs-on: ubuntu-latest
     steps:
+      # 같은 커밋 재사용이 읽는 표시 (reuse-jobs.mjs · 작업 0513)
+      - name: 디자인 판정값 ${{ needs.prep.outputs.design }}
+        run: 'true'
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -140,6 +145,9 @@ jobs:
     if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && needs.prep.outputs.pre_ok == '1' && needs.prep.outputs.long == '1' && !contains(needs.prep.outputs.done, ',build-e2e,') }}
     runs-on: ubuntu-latest
     steps:
+      # 같은 커밋 재사용이 읽는 표시 (reuse-jobs.mjs · 작업 0513)
+      - name: 디자인 판정값 ${{ needs.prep.outputs.design }}
+        run: 'true'
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
