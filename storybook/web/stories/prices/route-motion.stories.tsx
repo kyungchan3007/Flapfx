@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fireEvent, userEvent, waitFor } from "storybook/test";
 import { PricePage } from "@/features/prices/price-page";
 import { levels, side, signalsOk } from "../_fixtures/prices";
+import { type Clock, withClock } from "../../../ui/stories/_play/clock";
 import { fullMotion, reducedMedia } from "../_play/motion";
 import { byId, rect } from "../_play/page";
 import { at, custom } from "../_play/viewport";
@@ -21,7 +22,13 @@ type Story = StoryObj;
 
 const id = (name: string) => byId(document.body, name);
 const all = (name: string) => [...document.querySelectorAll<HTMLElement>(`[data-testid="${name}"]`)];
-const pause = (ms: number) => new Promise((r) => setTimeout(r, ms));
+/** 가짜 시간을 흘림 (실제 시간은 기다리지 않음) */
+const run = (clock: Clock, ms: number) => clock.advance(ms, undefined, 50);
+/** userEvent 는 가짜 시계에서 멈춰 직접 누름 */
+const tap = async (clock: Clock, stop: HTMLElement) => {
+  stop.querySelector("button")!.click();
+  await clock.tick(16);
+};
 const ready = async () => {
   await waitFor(() => expect(id("route-section")).toBeVisible());
   await document.fonts.ready;
@@ -76,8 +83,15 @@ export const CountMoving: Story = {
   beforeEach: also(fullMotion),
   play: async () => {
     await ready();
-    countUp().scrollIntoView({ block: "center" });
-    await pause(2000);
+    await withClock(async (clock) => {
+      countUp().scrollIntoView({ block: "center" });
+      // paint() 는 시간을 재지 않고 화면 감지 · 그리기만 넘김
+      for (let t = 0; t < 2000; t += 100) {
+        await clock.paint();
+        await clock.tick(100);
+      }
+      await clock.paint();
+    });
     await expect(countUp().textContent).toBe(countUp().dataset.final);
   },
 };
@@ -102,7 +116,6 @@ export const Bars: Story = {
 };
 
 const stops = () => all("route-stop");
-const press = (stop: HTMLElement) => userEvent.click(stop.querySelector("button")!);
 const planeX = () => rect(id("route-plane")).left + rect(id("route-plane")).width / 2;
 
 // 한국보다 싼 나라를 모두 같은 값으로 — 값이 같은 이웃 나라가 반드시 생김
@@ -119,19 +132,24 @@ export const SameValue: Story = {
     await expect(k).toBeGreaterThan(0);
     const name = (i: number) => stops()[i].dataset.name!;
     stops()[k - 1].scrollIntoView({ block: "center" });
-    await press(stops()[k - 1]);
-    await waitFor(() => expect(id("route-card-name")).toHaveTextContent(name(k - 1)), { timeout: 5000 });
-    await pause(1500);
-    const before = planeX();
     const flip = () => getComputedStyle(id("route-plane").querySelector("svg") ?? id("route-plane")).transform;
-    const flipped = flip();
-    await press(stops()[k]);
-    for (let i = 0; i < 8; i++) {
-      const plane = document.querySelector('[data-testid="route-plane"]');
-      if (plane) await expect(Math.abs(planeX() - before)).toBeLessThanOrEqual(1.5);
-      await pause(100);
-    }
-    await waitFor(() => expect(id("route-card-name")).toHaveTextContent(name(k)), { timeout: 5000 });
+    let before = 0;
+    let flipped = "";
+    await withClock(async (clock) => {
+      await tap(clock, stops()[k - 1]);
+      await run(clock, 2500);
+      await expect(id("route-card-name")).toHaveTextContent(name(k - 1));
+      before = planeX();
+      flipped = flip();
+      await tap(clock, stops()[k]);
+      for (let i = 0; i < 8; i++) {
+        const plane = document.querySelector('[data-testid="route-plane"]');
+        if (plane) await expect(Math.abs(planeX() - before)).toBeLessThanOrEqual(1.5);
+        await run(clock, 100);
+      }
+      await run(clock, 2000);
+      await expect(id("route-card-name")).toHaveTextContent(name(k));
+    });
     await expect(Math.abs(planeX() - before)).toBeLessThanOrEqual(1.5);
     await expect(flip()).toBe(flipped);
   },
@@ -167,29 +185,32 @@ export const Tiles: Story = {
   beforeEach: also(fullMotion),
   play: async () => {
     const { values, two, three } = await digits();
-    await press(stops()[two]);
-    await waitFor(() => expect(geom().text).toBe(String(values[two])), { timeout: 5000 });
-    await pause(500);
-    const base = geom();
-    const same = async (g: ReturnType<typeof geom>) => {
-      await expect(Math.abs(g.pct - base.pct)).toBeLessThanOrEqual(0.5);
-      await expect(Math.abs(g.height - base.height)).toBeLessThanOrEqual(1);
-      await expect(Math.abs(g.top - base.top)).toBeLessThanOrEqual(1);
-    };
-    for (const to of [three, two]) {
-      await press(stops()[to]);
-      for (let i = 0; i < 15; i++) {
-        const g = geom();
-        await same(g);
-        await expect(g.tiles).toBeGreaterThanOrEqual(2);
-        await expect(g.tiles).toBeLessThanOrEqual(3);
-        await pause(100);
+    await withClock(async (clock) => {
+      await tap(clock, stops()[two]);
+      await run(clock, 2500);
+      await expect(geom().text).toBe(String(values[two]));
+      const base = geom();
+      const same = async (g: ReturnType<typeof geom>) => {
+        await expect(Math.abs(g.pct - base.pct)).toBeLessThanOrEqual(0.5);
+        await expect(Math.abs(g.height - base.height)).toBeLessThanOrEqual(1);
+        await expect(Math.abs(g.top - base.top)).toBeLessThanOrEqual(1);
+      };
+      for (const to of [three, two]) {
+        await tap(clock, stops()[to]);
+        for (let i = 0; i < 15; i++) {
+          const g = geom();
+          await same(g);
+          await expect(g.tiles).toBeGreaterThanOrEqual(2);
+          await expect(g.tiles).toBeLessThanOrEqual(3);
+          await run(clock, 100);
+        }
+        await run(clock, 1000);
+        await expect(geom().text).toBe(String(values[to]));
+        await expect(geom().tiles).toBe(String(values[to]).length);
+        await expect(geom().label).toBe(`물가 ${values[to]} (한국 100)`);
+        await same(geom());
       }
-      await waitFor(() => expect(geom().text).toBe(String(values[to])), { timeout: 5000 });
-      await expect(geom().tiles).toBe(String(values[to]).length);
-      await expect(geom().label).toBe(`물가 ${values[to]} (한국 100)`);
-      await same(geom());
-    }
+    });
   },
 };
 
@@ -198,13 +219,14 @@ export const TilesTwice: Story = {
   beforeEach: also(fullMotion),
   play: async () => {
     const { values, two, three } = await digits();
-    await press(stops()[three]);
-    await press(stops()[two]);
-    const want = `${String(values[two]).length}:${values[two]}`;
-    await waitFor(() => expect(`${geom().tiles}:${geom().text}`).toBe(want), { timeout: 8000 });
-    await pause(600);
-    await expect(geom().tiles).toBe(String(values[two]).length);
-    await pause(600);
+    await withClock(async (clock) => {
+      await tap(clock, stops()[three]);
+      await tap(clock, stops()[two]);
+      await run(clock, 3000);
+      await expect(`${geom().tiles}:${geom().text}`).toBe(`${String(values[two]).length}:${values[two]}`);
+      await run(clock, 600);
+      await expect(geom().tiles).toBe(String(values[two]).length);
+    });
     finishAll();
   },
 };
