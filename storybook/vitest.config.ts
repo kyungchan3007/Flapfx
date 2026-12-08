@@ -9,7 +9,8 @@ const layer = (name: string) => ({
   plugins: [storybookTest({ configDir: fileURLToPath(new URL(`./${name}/.storybook`, import.meta.url)) })],
   test: {
     name,
-    browser: { enabled: true, headless: true, provider: playwright({ contextOptions: { reducedMotion: "reduce" as const } }), instances: [{ browser: "chromium" as const }] },
+    // 글꼴 힌팅 끔 — 리눅스(CI) 크롬은 힌팅으로 글자 폭이 달라져 맥에서 한 줄인 문장이 꺾임 (작업 0514)
+    browser: { enabled: true, headless: true, provider: playwright({ launchOptions: { args: ["--font-render-hinting=none"] }, contextOptions: { reducedMotion: "reduce" as const } }), instances: [{ browser: "chromium" as const }] },
   },
 });
 

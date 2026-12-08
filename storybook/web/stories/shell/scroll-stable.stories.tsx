@@ -87,6 +87,9 @@ const stable = (after?: Screen["after"]) => () =>
     await expect(document.querySelector("main")).not.toBeNull();
     window.scrollTo(0, 0);
     await elapse(clock, 300);
+    // 처음 그린 뒤 늦게 받는 글꼴 조각까지 반영된 다음에 처음 자리를 잼 (작업 0514)
+    await document.fonts.ready;
+    await clock.paint();
     const before = snap();
     await expect(before.h).toBeGreaterThan(200);
     for (let y = 0; y < before.h; y += 450) {
