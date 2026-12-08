@@ -15,7 +15,7 @@
   - test: 0 ~ 3 전부 (테스트 파일 · 스토리 play · e2e · 연결표)
   - builder: test 요청 때만 · 스토리북 mock · 설정 · 부품을 따로 띄우려고 꼭 필요한 props · 일을 받으면 `.tmp/recap-builder.md` 먼저
 - 테스트 먼저 원칙: 옮기기라 FAIL 단계 없음 · "옮긴 곳 통과 → e2e 삭제" 순서
-- 브랜치: 0508 이 지운 e2e 와 대응표 위에서 해야 해 `task/0508-e2e-step2` 에서 땀 (origin/develop 규칙의 예외) · PR base 는 0508 머지 전에는 `task/0508-e2e-step2`, 머지 뒤 develop 으로 바꿈
+- 브랜치: 처음엔 0508 위에서 땀 · #689 머지(12-08 04:29Z) 뒤 origin/develop 위로 옮김(8eaf6856) · PR base develop
 
 ## 대안 · 트레이드오프
 - apps/web vitest 에 브라우저 · jsdom 환경 추가: 설정 · 의존성(lockfile · 보호)이 늘어남 · 스토리북 vitest 가 이미 브라우저 모드라 그쪽을 씀
@@ -38,7 +38,6 @@
 ## 계획 밖 변경 이유
 
 ## 위험
-- 0508 위에 쌓음: 0508 이 리뷰로 바뀌면 이 브랜치도 rebase 해야 함
 - 층 고르기 빈틈(0508 과 같음): features 스토리가 기능 화면만 바뀐 PR 에서 안 돎 · 0508 사람이 할 일과 같음
 - 가짜 타이머가 motion 라이브러리의 requestAnimationFrame 을 못 멈출 수 있음 · 그때는 움직임 줄이기 상태로 끝 모양만 보고 순서는 남김
 - 확인을 잃음: 삭제는 옮긴 곳 통과 뒤에만 · 대응표로 하나씩 대조
