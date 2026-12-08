@@ -65,3 +65,8 @@
 - 테스트 값 고침(test): calc-blue.test.ts 직구 휴대폰 아래 여백 · redesign-foundation.test.ts SHADOW_OK 에 nav-bar.tsx(#666 1번 그림자 · 사용자 결정) · role-boundary.test.ts shared 허용 목록에 sheet/use-chip-sheet.ts
 - 11번 윗줄은 320 미만 규칙 대신 flex-wrap (정확히 320 에서 넘침이 남아서)
 - 흔들림 후보 2(이번 변경 전후 같음): currencies/chips-motion '밀림' · chips '시트 열림' 이 로컬에서 각각 한 번 실패 뒤 반복 통과 · CI 에서 나오면 따로 원인 확인
+- 적용 폭 정리 (12-08 사용자 결정)
+  - 1번 메뉴 판 · 7번 칩 더보기 바텀 시트: 휴대폰 전체 그대로
+  - 11번 하루 예산 두 줄: max-sm → max-[359px] (다른 좁은 폭 규칙과 같은 구간 · 360 이상은 운영 그대로)
+  - 12번 직구 제목 아래 여백 42 → 24px: max-[359px] 에서만 (기본 pb-[12.875rem] 되돌림)
+  - 스토리: 390 은 원래 모양(하루 예산 한 줄 · 직구 여백 42px) 단언
