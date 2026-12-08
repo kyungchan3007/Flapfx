@@ -169,7 +169,7 @@ export const Smooth: Story = {
     // 요청한 모양만 적고 이동은 바로 — 부드러운 스크롤이 흐르는 실제 시간을 기다리지 않음
     window.scrollTo = ((o: ScrollToOptions) => {
       calls.push(o);
-      real.call(window, { top: o.top, behavior: "instant" });
+      real.bind(window)({ top: o.top, behavior: "instant" });
     }) as typeof window.scrollTo;
     try {
       await userEvent.click(btn());
