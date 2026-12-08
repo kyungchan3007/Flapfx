@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { expect } from "storybook/test";
 import NotFound from "@/app/not-found";
 import { AboutPage } from "@/features/about/about-page";
+import { clearSwitch } from "@/features/currencies/switch/switch-memory";
 import { FlightsPage } from "@/features/flights/flights-page";
 import { setPathname } from "../../mocks/next-navigation";
 import { Calc } from "../calc/calc";
@@ -87,6 +88,9 @@ const stable = (after?: Screen["after"]) => () =>
     await expect(document.querySelector("main")).not.toBeNull();
     window.scrollTo(0, 0);
     await elapse(clock, 300);
+    // 처음 그린 뒤 늦게 받는 글꼴 조각까지 반영된 다음에 처음 자리를 잼 (작업 0514)
+    await document.fonts.ready;
+    await clock.paint();
     const before = snap();
     await expect(before.h).toBeGreaterThan(200);
     for (let y = 0; y < before.h; y += 450) {
@@ -107,6 +111,8 @@ const screen = (key: keyof typeof SCREENS, width: 270 | 390 | 1280): Story => {
     globals: at(width),
     render: () => <OnCue>{render}</OnCue>,
     beforeEach: () => {
+      // 앞 스토리의 통화 전환 기억(10초)이 남으면 첫 숫자가 직전 통화 값에서 시작해 270 에서 두 줄이 됨 (작업 0513)
+      clearSwitch();
       const back = [fullMotion(), setup()];
       return () => back.reverse().forEach((f) => f());
     },

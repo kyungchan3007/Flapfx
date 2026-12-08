@@ -1,11 +1,11 @@
 // 직구 큰 숫자 · 안내 줄 · 합산 · 한도 막대 · 과세환율 — e2e calc-big-total · calc-total-note · calc-combined · calc-redesign 에서 옮김 (작업 0510)
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, within } from "storybook/test";
+import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
 import { allowMotion } from "../_play/motion";
 import { byId, rect } from "../_play/page";
 import { rate } from "../_fixtures/fx";
 import { at } from "../_play/viewport";
-import { withClock } from "../../../ui/stories/_play/clock";
+import { finishAnimations, withClock } from "../../../ui/stories/_play/clock";
 import { Calc, enter, slot } from "./calc";
 
 const meta = { title: "운영/calc/값", parameters: { layout: "fullscreen" }, render: () => <Calc /> } satisfies Meta;
@@ -112,15 +112,18 @@ export const LimitBar: Story = {
 export const ImportCountUp: Story = {
   name: "수입물가 카운트업 — 끝 글자 = 최종 값",
   beforeEach: allowMotion,
-  play: ({ canvasElement: c }) =>
-    withClock(async (clock) => {
+  play: async ({ canvasElement: c }) => {
+    await withClock(async (clock) => {
       const counts = () => [...byId(c, "import-price-section").querySelectorAll<HTMLElement>('[data-testid="import-kpi"] [data-testid="count-up"]')];
       await expect(counts().length).toBeGreaterThan(0);
       counts()[0].scrollIntoView({ block: "center" });
       await clock.paint();
       await clock.advance(2000, undefined, 32);
       for (const el of counts()) await expect(el.textContent).toBe(el.dataset.final);
-    }),
+    });
+    // 나타나기 전환(브라우저 애니메이션)은 가짜 시계로 흐르지 않음 — 끝낸 뒤 접근성(대비) 검사를 받음 (작업 0514)
+    await finishAnimations();
+  },
 };
 
 export const CustomsBoard: Story = {
@@ -166,8 +169,12 @@ export const Longest270: Story = {
   globals: at(270),
   beforeEach: wideFont,
   play: async ({ canvasElement: c }) => {
-    await enter(c, "9999999999", "100");
-    await whole(c);
+    // 잘림만 보므로 한 글자씩 치지 않고 값을 한 번에 넣음 — 270 은 글자마다 다시 그리는 시간이 길어 CI 에서 시간 초과 (작업 0514)
+    await userEvent.selectOptions(c.querySelector<HTMLSelectElement>("#currency")!, "USD");
+    await fireEvent.input(c.querySelector("#price")!, { target: { value: "9999999999" } });
+    await fireEvent.input(c.querySelector("#duty")!, { target: { value: "100" } });
+    // 숫자 굴림이 끝날 때까지 다시 확인
+    await waitFor(() => whole(c), { timeout: 8000 });
   },
 };
 
@@ -185,3 +192,8 @@ export const Combined270: Story = {
     await whole(c);
   },
 };
+
+// 폭에 따라 배치가 달라지는 곳은 경계 폭 스토리를 따로 둠 — 실행기가 폭을 돌지 않음 (작업 0513)
+export const BigNumber1280: Story = { ...BigNumber, name: "큰 숫자 = 합계 · 합계를 못 구하면 물건 값 · 그때만 안내 줄 · 1280", globals: at(1280) };
+export const Combined1280: Story = { ...Combined, name: "$180 + $60 → 합계 문장은 결과 카드 안 막대 아래 · 1280", globals: at(1280) };
+export const LimitBar1280: Story = { ...LimitBar, name: "한도 막대 = 물건 값 / 한도 · 값을 바꿔도 카드 높이 같음 · 1280", globals: at(1280) };

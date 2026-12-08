@@ -9,11 +9,18 @@ permissions:
   contents: read
   pull-requests: read
 # 모든 작업의 if: 라벨을 붙이거나 뗄 때는 harness-approved 일 때만 돎 (다른 라벨로 게이트가 또 도는 낭비 방지 · 작업 0243) — 그 밖 이벤트는 그대로
+# 같은 커밋에 이미 통과한 작업은 다시 돌지 않음 (작업 0513 · develop 대상 PR 만) — 라벨만 바뀐 실행은 prep 과 아직 통과하지 못한 작업만
+#   prep 의 done 목록에 있으면 건너뜀(gate 는 통과로 침) · main 대상 PR · main 푸시는 늘 전부
 jobs:
   # 작업 기록 · 보호 파일 · main 푸시 승인 · 판정 값 (npm 설치 없음)
   prep:
     if: ${{ (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') }}
+    permissions:
+      contents: read
+      pull-requests: read
+      actions: read
     outputs:
+      done: ${{ steps.reuse.outputs.done }}
       mode: ${{ steps.plan.outputs.mode }}
       design: ${{ steps.plan.outputs.design }}
       long: ${{ steps.plan.outputs.long }}
@@ -48,8 +55,19 @@ jobs:
         env:
           # 보호 파일 변경은 PR에 harness-approved 라벨을 사람이 붙였을 때만 통과 (main 푸시는 머지한 PR 의 라벨)
           ALLOW_PROTECTED: ${{ (contains(github.event.pull_request.labels.*.name, 'harness-approved') || steps.push_ok.outputs.ok == '1') && '1' || '0' }}
+      - name: 같은 커밋의 앞선 결과
+        id: reuse
+        # plan 이 실패해도(보호 파일 승인 없음) 돎
+        if: ${{ !cancelled() && github.event_name == 'pull_request' && github.base_ref == 'develop' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          PLAN_DESIGN: ${{ steps.plan.outputs.design }}
+        run: node .agents/scripts/reuse-jobs.mjs
   typecheck:
-    if: ${{ (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') }}
+    needs: prep
+    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && !contains(needs.prep.outputs.done, ',typecheck,') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -65,7 +83,8 @@ jobs:
       - run: if [ -f package-lock.json ]; then npm ci; fi
       - run: bash .agents/checks.sh --step typecheck
   lint:
-    if: ${{ (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') }}
+    needs: prep
+    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && !contains(needs.prep.outputs.done, ',lint,') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -81,7 +100,8 @@ jobs:
       - run: if [ -f package-lock.json ]; then npm ci; fi
       - run: bash .agents/checks.sh --step lint
   harness:
-    if: ${{ (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') }}
+    needs: prep
+    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && !contains(needs.prep.outputs.done, ',harness,') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
@@ -99,9 +119,12 @@ jobs:
   # 작업 기록 · 보호 파일이 실패해도 test 는 돎
   test:
     needs: prep
-    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') }}
+    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && !contains(needs.prep.outputs.done, ',test,') }}
     runs-on: ubuntu-latest
     steps:
+      # 같은 커밋 재사용이 읽는 표시 (reuse-jobs.mjs · 작업 0513)
+      - name: 디자인 판정값 ${{ needs.prep.outputs.design }}
+        run: 'true'
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -119,9 +142,12 @@ jobs:
           PLAN_DESIGN: ${{ needs.prep.outputs.design }}
   build-e2e:
     needs: prep
-    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && needs.prep.outputs.pre_ok == '1' && needs.prep.outputs.long == '1' }}
+    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && needs.prep.outputs.pre_ok == '1' && needs.prep.outputs.long == '1' && !contains(needs.prep.outputs.done, ',build-e2e,') }}
     runs-on: ubuntu-latest
     steps:
+      # 같은 커밋 재사용이 읽는 표시 (reuse-jobs.mjs · 작업 0513)
+      - name: 디자인 판정값 ${{ needs.prep.outputs.design }}
+        run: 'true'
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -148,7 +174,7 @@ jobs:
           PLAN_PRE_OK: ${{ needs.prep.outputs.pre_ok }}
   storybook:
     needs: prep
-    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && needs.prep.outputs.pre_ok == '1' && needs.prep.outputs.layers != '' }}
+    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && needs.prep.outputs.pre_ok == '1' && needs.prep.outputs.layers != '' && !contains(needs.prep.outputs.done, ',storybook,') }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4

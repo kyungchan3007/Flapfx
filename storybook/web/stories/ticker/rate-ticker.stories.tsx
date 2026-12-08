@@ -99,3 +99,6 @@ export const MenuAbove: Story = {
     await expect(top?.closest("header")).toBe(header);
   },
 };
+
+// 폭에 따라 배치가 달라지는 곳은 경계 폭 스토리를 따로 둠 — 실행기가 폭을 돌지 않음 (작업 0513)
+export const Flowing1280: Story = { ...Flowing, name: "흐르는 중 · 읽는 목록 하나 · 초점이면 멈춤 · 1280", globals: at(1280) };

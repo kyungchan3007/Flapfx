@@ -1,6 +1,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, within } from "storybook/test";
 import { PickTrip } from "@/shared/trip/pick-trip";
+import { at } from "../_play/viewport";
 
 const meta = { title: "운영/trip/PickTrip" } satisfies Meta;
 export default meta;
@@ -22,3 +23,6 @@ export const Open: Story = {
     await expect(c.getByRole("status")).toBeVisible();
   },
 };
+
+// 폭에 따라 배치가 달라지는 곳은 경계 폭 스토리를 따로 둠 — 실행기가 폭을 돌지 않음 (작업 0513)
+export const Open1280: Story = { ...Open, name: "열림 · 1280", globals: at(1280) };

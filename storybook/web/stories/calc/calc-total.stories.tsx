@@ -1,6 +1,6 @@
 // 직구 합계 · 안내 줄 · 요약 띠 — e2e calc-total-note · calc-big-total 에서 옮김 (작업 0508)
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect } from "storybook/test";
+import { expect, waitFor } from "storybook/test";
 import { byId, overflowX, rect, round } from "../_play/page";
 import { at } from "../_play/viewport";
 import { Calc, enter, slot } from "./calc";
@@ -66,7 +66,7 @@ export const LongTotal: Story = {
     // 고정 환율(1,390원)이라 물건 값은 12자 이하 · 합계는 13자
     await expect(slot(c, "price")!.dataset.final!.length).toBeLessThanOrEqual(12);
     await expect(slot(c, "big")!.dataset.final!.length).toBeGreaterThan(12);
-    await expect(getComputedStyle(slot(c, "big")!).fontSize).toBe("28px");
+    await waitFor(() => expect(getComputedStyle(slot(c, "big")!).fontSize).toBe("28px"));
     await expect(overflowX()).toBeLessThanOrEqual(0);
   },
 };

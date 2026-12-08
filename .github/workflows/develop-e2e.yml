@@ -1,8 +1,10 @@
-name: "develop 전체 e2e"
+name: "develop 전체 검사"
 # 작업 0499 — develop 에 머지된 뒤 build + 운영 사이트 전체 e2e (넓은 화면 + 휴대폰) · 실패하면 텔레그램으로 알림만 (막지 않음)
 #   전체 e2e 를 4조각으로 나눠 동시에 돌리고 blob 보고서를 합쳐 하나로 판정 (조각이 빠지거나 합친 결과가 비면 실패)
 #   PR 은 고른 spec 만 돌고, 여기서 develop 통째 조합을 한 번 더 확인함 → main 반영 PR 에서는 이미 돈 조합
 #   흔들림은 격리 목록(.agents/flaky.json) 밖이면 실패로 침 · 비밀값은 env 로만 · 로그에 찍지 않음
+# 작업 0513 — 스토리북 전체(ui · web) · 단위 전체 · 타입 검사 · lint 전체를 e2e 조각과 나란히 (서로 기다리지 않음)
+#   PR 은 바뀐 것에 걸린 범위만 돌므로 여기가 통째로 한 번 도는 때
 on:
   push:
     branches: [develop]
@@ -84,6 +86,90 @@ jobs:
         run: |
           if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "텔레그램 설정 없음"; exit 0; fi
           text="$(node .agents/scripts/e2e-failures.mjs merged.json "$RUN_URL")"
+          code=$(curl -sS -o /dev/null -w '%{http_code}' "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=${text}" || echo 000)
+          echo "텔레그램: HTTP $code"
+          [ "$code" = "200" ]
+  storybook-full:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            storybook/package-lock.json
+      - run: npm ci
+      - name: 스토리북 전체 (ui · web · 접근성 포함)
+        run: bash .agents/checks.sh --step storybook
+        env:
+          PLAN_MODE: full
+          PLAN_STORY: "1"
+          PLAN_LAYERS: ui web
+          PLAN_SPEC_OK: "1"
+          PLAN_PRE_OK: "1"
+      - name: 텔레그램 알림
+        if: failure()
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "텔레그램 설정 없음"; exit 0; fi
+          text="develop 스토리북 전체 실패 · $RUN_URL"
+          code=$(curl -sS -o /dev/null -w '%{http_code}' "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=${text}" || echo 000)
+          echo "텔레그램: HTTP $code"
+          [ "$code" = "200" ]
+  unit-full:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 단위 테스트 전체
+        run: npx turbo run test
+      - name: 텔레그램 알림
+        if: failure()
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "텔레그램 설정 없음"; exit 0; fi
+          text="develop 단위 테스트 전체 실패 · $RUN_URL"
+          code=$(curl -sS -o /dev/null -w '%{http_code}' "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=${text}" || echo 000)
+          echo "텔레그램: HTTP $code"
+          [ "$code" = "200" ]
+  static-full:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: 타입 검사 · lint 전체
+        run: npx turbo run typecheck lint
+      - name: 텔레그램 알림
+        if: failure()
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "텔레그램 설정 없음"; exit 0; fi
+          text="develop 타입 검사 · lint 전체 실패 · $RUN_URL"
           code=$(curl -sS -o /dev/null -w '%{http_code}' "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=${text}" || echo 000)
           echo "텔레그램: HTTP $code"

@@ -157,8 +157,9 @@ export const Fold: Story = {
     await expect(getComputedStyle(more).outlineStyle).not.toBe("none");
     await userEvent.click(more);
     const fold = await waitFor(foldButton);
+    // 같은 단추의 모양만 바뀜 — "움직임 줄이기" CSS 의 0.01ms 전환이 끝난 다음 프레임부터 새 값 (작업 0514)
+    await waitFor(() => expect(parseFloat(getComputedStyle(fold).borderTopWidth)).toBeGreaterThanOrEqual(2));
     await expect(rect(fold).height).toBeGreaterThanOrEqual(44);
-    await expect(parseFloat(getComputedStyle(fold).borderTopWidth)).toBeGreaterThanOrEqual(2);
     await expect(parseFloat(getComputedStyle(fold).borderTopLeftRadius)).toBeGreaterThanOrEqual(20);
     fold.focus();
     await expect(getComputedStyle(fold).outlineStyle).not.toBe("none");

@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import NotFound, { metadata } from "@/app/not-found";
 import { cssMotion } from "../_play/motion";
+import { at } from "../_play/viewport";
 
 const meta = { title: "운영/errors/없는 주소", parameters: { layout: "fullscreen" }, render: () => <NotFound /> } satisfies Meta;
 export default meta;
@@ -64,3 +65,7 @@ export const Reduced: Story = {
     await expect(chars(c)).toEqual(["4", "0", "4"]);
   },
 };
+
+// 폭에 따라 배치가 달라지는 곳은 경계 폭 스토리를 따로 둠 — 실행기가 폭을 돌지 않음 (작업 0513)
+export const Content1280: Story = { ...Content, name: "안내판 4 0 4(장식) · 제목 하나 · 설명 · 검색 제외 · 1280", globals: at(1280) };
+export const FlipOnce1280: Story = { ...FlipOnce, name: "처음 한 번만 넘어가고 3.5초 안에 끝남 · 넘어가는 동안 제목 · 링크 자리 고정 · 1280", globals: at(1280) };

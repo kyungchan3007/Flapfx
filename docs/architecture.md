@@ -188,17 +188,29 @@ storybook/                    npm 워크스페이스 밖 · 설치 한 벌(packa
 - 명령: `npm run storybook:ui | storybook:web | storybook:admin` · 검사 `npm run storybook:test` (처음 한 번 `cd storybook && npm ci`)
 - 접근성 위반은 실패 · 규칙을 끄지 않고 부품을 고침 (예외 한 곳: 바닥 환율 띠 `color-contrast` · #551 시안 대기)
 
-### 부품 검증: develop 대상 PR · 바뀐 층만 · 머지 막음
-| 바뀐 곳 | 도는 스토리북 | 폭(px) |
-| --- | --- | --- |
-| `packages/ui/` | ui | 320 · 375 · 768 · 1280 |
-| `apps/web/src/shared/` · `apps/web/src/app/globals.css` | web | 320 · 375 · 768 · 1280 |
-| `apps/web/src/app/pretendard.css` · `apps/web/public/fonts/` | ui · web | 위와 같음 |
-| `apps/admin/src/shared/ui/` · `apps/admin/src/app/globals.css` | admin | 375 · 1280 |
-| `storybook/<층>/` | 그 층 | 위와 같음 |
-| `storybook/` 공통 설정 | 셋 다 | 위와 같음 |
+### 부품 검증: develop 대상 PR · 바뀐 파일과 이어진 스토리만 · 머지 막음
+| 바뀐 곳 | 도는 스토리북 층 |
+| --- | --- |
+| `packages/ui/` · `packages/shared/` | 셋 다 |
+| `apps/web/src/{shared,features,app}/` | web |
+| `apps/web/src/app/pretendard.css` · `apps/web/public/fonts/` | ui · web |
+| `apps/admin/src/shared/ui/` · `apps/admin/src/app/globals.css` | admin |
+| `storybook/<층>/` | 그 층 |
+| `storybook/` 공통 설정 | 셋 다 |
 
-- 표의 원본은 `.agents/scripts/storybook-select.mjs` · 폭마다 검사를 한 번씩 · 크롬 하나
+- 고른 층 안에서는 바뀐 파일과 import 로 이어진 스토리만 (`vitest related`)
+- 층 전체: css(전역 스타일 · 토큰) · 글꼴 · 스토리북 설정(`.storybook`) · 공용 mock · 스토리 공용(`stories/_*`) · 공용 패키지의 `package.json` · 지운 파일
+- develop 머지 뒤에는 ui · web 전체 (`develop-e2e.yml`) · admin 층은 대상 아님
+- 표의 원본은 `.agents/scripts/storybook-select.mjs` · 크롬 하나
+
+| 층 | 기본 폭(px) |
+| --- | --- |
+| ui | 375 |
+| web | 390 |
+| admin | 375 |
+
+- 층마다 한 번만 실행 · 폭을 정하지 않은 스토리는 기본 폭 하나
+- 다른 폭이 필요한 확인은 스토리가 `globals` 로 폭을 정함 (경계 폭마다 스토리 하나)
 - `storybook/` 만 바뀐 변경은 운영 e2e 불필요(`quiet-paths.mjs`) · 푸시 전 검사에서도 뺌
 
 ### 브랜치 · 승격
@@ -211,7 +223,7 @@ storybook/                    npm 워크스페이스 밖 · 설치 한 벌(packa
 - 단계마다 검사 · 단계를 빼서 검사가 사라지는 변경 금지 (검사표 원문: `.agents/specs/0499-release-flow/sdd.md`)
   - 로컬: 단위 · 타입 검사 · lint(훅) · 새로 쓰거나 고친 spec 만
   - develop PR: 고른 spec(연결표 `.agents/e2e-map.json` ∪ import 그래프) · 넓은 화면 + 휴대폰 · 막음 · 공통 파일 · 고르기 실패면 전체
-  - develop 머지 뒤: 전체 e2e(`develop-e2e.yml`) · 실패하면 텔레그램
+  - develop 머지 뒤: 전체 e2e · 스토리북 · 단위 · 타입 검사 · lint 전체(`develop-e2e.yml`) · 실패하면 텔레그램
   - release → main PR: 운영 사이트 전체 e2e · 막음
   - main: 배포 · 버전 태그 · GitHub 릴리스
 - 영향 범위: Turborepo `--affected` 로 타입 검사 · lint · 단위 · 빌드를 영향 패키지만 (Nx · Bazel 은 쓰지 않음)
