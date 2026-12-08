@@ -4,7 +4,9 @@
 
 ## 접근
 - `.agents/scripts/precommit-scan.mjs` 에 순수 함수 `lockfileOnly(stagedPaths)` 를 더함
-  - 스테이징 목록에서 이름이 package-lock.json 인 경로마다 같은 폴더의 package.json 이 목록에 있는지 봄 · 없으면 걸림 목록에
+  - 스테이징 목록에서 이름이 package-lock.json 인 경로마다 그 잠금 파일이 묶는 package.json 이 목록에 있는지 봄 · 없으면 걸림 목록에
+  - 루트 package-lock.json: 루트 · apps/*/package.json · packages/*/package.json 중 하나 (워크스페이스 · 앱이나 패키지 의존성을 바꾸면 루트 잠금만 바뀜)
+  - 그 밖: 같은 폴더 package.json
 - 본 실행부: 걸리면 경로와 되돌리는 방법 두 줄(`git restore --staged <경로>` · `git checkout -- <경로>`)과 우회(`ALLOW_LOCKFILE=1 git commit …`)를 찍고 종료 코드 1
 - 스테이징 목록은 지금 스크립트가 이미 읽는 방식을 그대로 씀
 
@@ -22,7 +24,7 @@
 
 ## 검증 계획
 - builder: lockfileOnly · 실행부 · 바꾼 파일 lint · 푸시
-- test: precommit-scan.test.mjs 에 경우 넷(잠금만 → 걸림 · package.json 함께 → 통과 · storybook 잠금만 → 걸림 · 다른 폴더 package.json 만 함께 → 걸림) · 로컬은 그 테스트 파일만
+- test: precommit-scan.test.mjs 에 경우 넷(루트 잠금만 → 걸림 · 루트 잠금 + apps/web/package.json → 통과 · storybook 잠금만 → 걸림 · storybook 잠금 + apps/web/package.json 만 → 걸림 · ALLOW_LOCKFILE=1 → 통과) · 로컬은 그 테스트 파일만
 - CI: PR gate
 
 ## 허점
