@@ -121,10 +121,10 @@ export function PriceRouteList({ stops, start = 0, onRemove, extras, signalOf, p
                   aria-expanded={on}
                   aria-controls={`route-more-${s.country}`}
                   onClick={() => toggle(i)}
-                  className="group flex min-h-14 w-full cursor-pointer items-center gap-3 border-0 bg-transparent p-0 text-left text-fg [-webkit-tap-highlight-color:transparent]"
+                  className="group flex min-h-14 w-full cursor-pointer items-center gap-3 max-[299px]:gap-2 border-0 bg-transparent p-0 text-left text-fg [-webkit-tap-highlight-color:transparent]"
                 >
                   <Round country={s.country} name={s.name} size="size-7" />
-                  <span className={`min-w-0 flex-1 text-[1.125rem] ${on ? "font-bold" : "font-semibold"}`}>
+                  <span className={`min-w-0 flex-1 text-[1.125rem] max-[299px]:text-[0.9375rem] ${on ? "font-bold" : "font-semibold"}`}>
                     {s.name}
                     {s.country === "KR" && <span className="ml-2 rounded-[0.375rem] bg-sun px-2 py-0.5 align-[2px] text-[0.75rem] font-bold whitespace-nowrap">기준</span>}
                   </span>

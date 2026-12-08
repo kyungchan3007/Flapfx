@@ -38,7 +38,7 @@ function Kpis({ rows }: { rows: { period: string; fx: number | null; price: numb
     { key: "fx", label: "원/달러", k: k.fx, digits: () => 0, suffix: "원", delta: (n) => `${signed(n, 0)}원` },
   ];
   return (
-    <div className="mt-6 grid grid-cols-2 gap-3 lg:grid-cols-1">
+    <div className="mt-6 grid grid-cols-2 gap-3 max-[319px]:grid-cols-1 lg:grid-cols-1">
       {items.map((i) => {
         if (!i.k) return null;
         const tone = deltaTone(i.k.delta);
