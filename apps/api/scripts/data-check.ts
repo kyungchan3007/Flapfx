@@ -1,6 +1,7 @@
 // GitHub Actions(data-check.yml)가 부름: D1 에서 읽은 JSON → 코드 검사 → (키 있으면) LLM 한마디 → 마크다운 리포트(표준 출력)
 //   node --experimental-strip-types apps/api/scripts/data-check.ts <입력 폴더> <출력 폴더>
 //   입력 폴더: fx.json · airfare.json · monthly.json (wrangler d1 execute --json 출력 또는 행 배열)
+//     d1-info.json · d1-top.json (wrangler d1 info · insights --json · 없거나 깨지면 "받지 못함") — D1 사용량은 LLM 에 넘기지 않음
 //   출력 폴더: summary.txt(텔레그램 글) · has-problem(true | false)
 // 키 · 토큰은 환경 변수로만 읽고 출력하지 않음 · LLM 응답은 리포트에 인용으로만 붙임(실행 흐름에 쓰지 않음)
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
@@ -11,6 +12,7 @@ import {
   type IndicatorRow,
   type Issue,
   checkAirfare,
+  checkD1Usage,
   checkFx,
   checkMonthly,
   kstToday,
@@ -29,13 +31,24 @@ function readRows<T>(name: string): T[] {
   return parsed as T[];
 }
 
+/** 못 받아도 검사는 계속 */
+function readOptional(name: string): unknown {
+  try {
+    return JSON.parse(readFileSync(join(inDir, name), "utf8"));
+  } catch {
+    return null;
+  }
+}
+
 const today = kstToday(new Date());
 const fxRows = readRows<FxRow>("fx.json");
 const airRows = readRows<AirfareRow>("airfare.json");
 const monthlyRows = readRows<IndicatorRow>("monthly.json");
 
 const issues: Issue[] = [...checkFx(fxRows, { today }), ...checkAirfare(airRows), ...checkMonthly(monthlyRows, { today })];
-const { hasProblem, counts } = summarize(issues);
+const d1 = checkD1Usage(readOptional("d1-info.json"), readOptional("d1-top.json"));
+const allIssues = [...issues, ...d1.issues];
+const { hasProblem, counts } = summarize(allIssues);
 
 const ICON: Record<Issue["severity"], string> = { error: "오류", warn: "주의", info: "참고" };
 const line = (i: Issue) => `- [${ICON[i.severity]}] ${i.message}`;
@@ -96,14 +109,17 @@ const report = [
   `- 읽은 행: 환율 ${fxRows.length} · 항공권 ${airRows.length} · 월 자료 ${monthlyRows.length}`,
   "",
   "## 코드 검사",
-  ...(issues.length ? issues.map(line) : ["- 이상 없음"]),
+  ...(allIssues.length ? allIssues.map(line) : ["- 이상 없음"]),
+  "",
+  "## D1 사용량",
+  ...d1.lines,
   "",
   "## LLM 의견",
   ...(note ? note.split("\n").map((l) => `> ${l}`) : ["- 건너뜀 (키 없음 또는 호출 실패)"]),
   "",
 ].join("\n");
 
-const shown = issues.filter((i) => i.severity !== "info");
+const shown = allIssues.filter((i) => i.severity !== "info");
 const telegram = hasProblem
   ? [`데이터 검증 ${today}: 문제 ${shown.length}건`, ...shown.slice(0, 10).map(line), ...(shown.length > 10 ? [`... 외 ${shown.length - 10}건`] : [])].join("\n")
   : `데이터 검증 ${today}: 이상 없음`;

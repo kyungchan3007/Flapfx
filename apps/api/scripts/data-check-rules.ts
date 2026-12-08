@@ -1,7 +1,7 @@
 // 작업 0497 — 데이터 검증 코드 검사 규칙 (순수 함수 · 입출력만 · 읽기 · 네트워크 없음)
 // 행 모양은 src/db/schema.ts 의 열 그대로 · D1 을 JSON 으로 읽으면 빈 값은 null
 export type Severity = "error" | "warn" | "info";
-export type RuleId = "fx-missing" | "fx-zero" | "fx-empty" | "fx-jump" | "fx-fallback" | "airfare-stuck" | "monthly-missing";
+export type RuleId = "fx-missing" | "fx-zero" | "fx-empty" | "fx-jump" | "fx-fallback" | "airfare-stuck" | "monthly-missing" | "d1-reads-high" | "d1-writes-high" | "d1-usage-missing";
 export type Issue = {
   rule: RuleId;
   severity: Severity;
@@ -137,6 +137,56 @@ export function checkMonthly(rows: IndicatorRow[], opts: { today: string; lagMon
     }
   }
   return issues;
+}
+
+/** D1 무료 요금제 하루 한도(행) */
+export const D1_READ_LIMIT = 5_000_000;
+export const D1_WRITE_LIMIT = 100_000;
+const D1_WARN_RATIO = 0.7;
+
+const field = (v: unknown, key: string): unknown => (typeof v === "object" && v !== null ? (v as Record<string, unknown>)[key] : undefined);
+const count = (v: unknown): number | null => (typeof v === "number" && Number.isFinite(v) && v >= 0 ? v : null);
+const grouped = (n: number) => n.toLocaleString("en-US");
+/** 공개 이슈에 올라가는 글 — 따옴표 안 값은 가리고 · 코드 표시를 깨는 문자는 빼고 앞 80자 */
+const queryText = (q: string) => q.replace(/'[^']*('|$)/g, "'?'").replaceAll("`", "").replace(/\s+/g, " ").trim().slice(0, 80);
+
+/** D1 사용량 — info 는 `wrangler d1 info --json`, top 은 `d1 insights --json` · 못 받은 값은 "받지 못함"(지어내지 않음) */
+export function checkD1Usage(info: unknown, top: unknown): { lines: string[]; issues: Issue[] } {
+  const lines: string[] = [];
+  const issues: Issue[] = [];
+  const missing: string[] = [];
+  const base = { subject: "hav-db", date: null };
+  const usage = [
+    { name: "읽은 행", key: "rows_read_24h", limit: D1_READ_LIMIT, rule: "d1-reads-high" },
+    { name: "쓴 행", key: "rows_written_24h", limit: D1_WRITE_LIMIT, rule: "d1-writes-high" },
+  ] as const;
+  for (const { name, key, limit, rule } of usage) {
+    const rows = count(field(info, key));
+    if (rows === null) {
+      missing.push(name);
+      lines.push(`- 최근 24시간 ${name}: 받지 못함`);
+      continue;
+    }
+    const pct = Math.round((rows / limit) * 1000) / 10;
+    const text = `최근 24시간 ${name}: ${grouped(rows)} (하루 한도 ${grouped(limit)} 의 ${pct}%)`;
+    lines.push(`- ${text}`);
+    if (rows > limit * D1_WARN_RATIO) issues.push({ ...base, rule, severity: "warn", message: `D1 ${text} · ${D1_WARN_RATIO * 100}% 를 넘었습니다.` });
+  }
+  if (!Array.isArray(top)) {
+    missing.push("많이 읽은 쿼리");
+    lines.push("- 많이 읽은 쿼리: 받지 못함");
+  } else if (top.length === 0) {
+    lines.push("- 많이 읽은 쿼리: 없음");
+  } else {
+    lines.push("- 많이 읽은 쿼리 (위 5개)");
+    for (const item of top.slice(0, 5)) {
+      const query = field(item, "query");
+      const rows = count(field(item, "totalRowsRead"));
+      lines.push(`  - ${rows === null ? "받지 못함" : `${grouped(rows)}행`}: \`${typeof query === "string" ? queryText(query) : "받지 못함"}\``);
+    }
+  }
+  if (missing.length) issues.push({ ...base, rule: "d1-usage-missing", severity: "info", message: `D1 사용량 받지 못함: ${missing.join(" · ")}` });
+  return { lines, issues };
 }
 
 export function summarize(issues: Issue[]): { hasProblem: boolean; counts: Record<Severity, number> } {
