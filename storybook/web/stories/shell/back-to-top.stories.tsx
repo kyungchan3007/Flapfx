@@ -6,6 +6,7 @@ import { FixedTicker } from "@/shared/ticker/fixed-ticker";
 import type { TickerItem } from "@/shared/ticker/ticker";
 import { CurrencyPage, onPath } from "../currencies/page";
 import { HomePage, onHome } from "../home/page";
+import { finishAnimations, frames } from "../../../ui/stories/_play/clock";
 import { fullMotion } from "../_play/motion";
 import { byId, rect } from "../_play/page";
 import { at, pixel } from "../_play/viewport";
@@ -31,10 +32,9 @@ type Story = StoryObj;
 type Play = NonNullable<Story["play"]>;
 
 const btn = () => byId(document.body, "back-to-top") as HTMLButtonElement;
-const frames = () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150))));
 const setY = async (y: number) => {
   document.scrollingElement!.scrollTop = y;
-  await frames();
+  await frames(4);
 };
 const shown = (on: boolean) => waitFor(() => expect(btn()).toHaveAttribute("data-visible", String(on)));
 const opaque = () => waitFor(() => expect(getComputedStyle(btn()).opacity).toBe("1"));
@@ -133,7 +133,8 @@ const still: Play = async () => {
   await setY(Math.floor(half) - 2);
   await shown(false);
   // 접힌 구역 · 늦게 그리는 그래프가 자리를 잡은 뒤 잼
-  await new Promise((r) => setTimeout(r, 1500));
+  await finishAnimations();
+  await frames(4);
   const before = dims();
   await setY(Math.ceil(half) + 2);
   await shown(true);
@@ -142,7 +143,7 @@ const still: Play = async () => {
   const snap = () => [...document.querySelectorAll("header, main, h1, footer, section, [data-testid='rate-ticker']")].map((el) => [rect(el).top, rect(el).left, rect(el).width, rect(el).height]);
   const withButton = snap();
   btn().style.display = "none";
-  await frames();
+  await frames(4);
   const without = snap();
   btn().style.display = "";
   await expect(without).toHaveLength(withButton.length);
@@ -178,7 +179,7 @@ export const Smooth: Story = {
     }
     await expect(calls).toEqual([expect.objectContaining({ top: 0, behavior: "smooth" })]);
     await waitFor(() => expect(document.activeElement).toBe(document.querySelector("#main") ?? document.querySelector("h1")));
-    await frames();
+    await frames(4);
     await expect(Math.round(window.scrollY)).toBe(0);
     await shown(false);
   },

@@ -15,6 +15,7 @@ import { setPathname } from "../../mocks/next-navigation";
 import { Calc } from "../calc/calc";
 import { CurrencyPage, onPath } from "../currencies/page";
 import { airfare, fxMonthly, travel } from "../_fixtures/flights";
+import { finishAnimations, frames } from "../../../ui/stories/_play/clock";
 import { colorIn } from "../_play/color";
 import { HomePage, onDefaultHero } from "../home/page";
 import { fullMotion } from "../_play/motion";
@@ -200,10 +201,9 @@ export const JapanPhone: Story = screen("japan", "휴대폰 · 나라 물가 넘
 const finishReveal = async () => {
   for (let y = 0; y <= document.documentElement.scrollHeight; y += window.innerHeight / 2) {
     window.scrollTo(0, y);
-    await new Promise((r) => setTimeout(r, 60));
+    await frames(4);
   }
-  await new Promise((r) => setTimeout(r, 1200));
-  for (const a of document.getAnimations()) if (a.effect!.getComputedTiming().iterations !== Infinity) a.finish();
+  await finishAnimations();
 };
 const moving = (key: keyof typeof SCREENS, name: string): Story => ({
   ...screen(key, `${name} — Tab 으로 간 곳은 모두 보임`, base([revealed, finishReveal])),
