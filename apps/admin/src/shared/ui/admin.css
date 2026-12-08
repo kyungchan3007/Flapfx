@@ -154,7 +154,7 @@ html:not([data-viewer="owner"]) [data-owner-only] { display: none; }
 .adm-search input::-webkit-search-cancel-button { -webkit-appearance: none; }
 .adm-seg { display: inline-flex; background: var(--a-sunk); border-radius: 8px; padding: 2px; gap: 2px; }
 .adm-seg button { all: unset; cursor: pointer; height: 28px; padding: 0 10px; border-radius: 6px; font-size: 12px; font-weight: 500; color: var(--a-sub); display: inline-flex; align-items: center; }
-.adm-seg button[aria-pressed="true"] { background: var(--a-panel); color: var(--a-ink); box-shadow: 0 0 0 1px var(--a-line), 0 1px 2px var(--a-shade-06); }
+.adm-seg button[aria-pressed="true"], .adm-seg button[aria-selected="true"] { background: var(--a-panel); color: var(--a-ink); box-shadow: 0 0 0 1px var(--a-line), 0 1px 2px var(--a-shade-06); }
 .adm-count { font-size: 12px; color: var(--a-mute); font-variant-numeric: tabular-nums; }
 .adm-btn { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 8px; height: 30px; padding: 0 10px; border-radius: 8px; border: 1px solid var(--a-line2); font-size: 12px; color: var(--a-sub); background: var(--a-panel); white-space: nowrap; }
 .adm-btn:hover { border-color: var(--a-shade-24); color: var(--a-ink); }

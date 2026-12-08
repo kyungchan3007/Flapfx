@@ -1,6 +1,7 @@
 name: "수집 · 유입 기록 (GA4)"
 # GA4 방문 · 유입 경로 · 페이지를 D1 에 저장 → 어드민 유입 화면 (작업 0324)
 #   Search Console 과 같은 서비스 계정 키(GSC_SERVICE_ACCOUNT_JSON · 사람이 등록한 비밀값)를 씀 · 없으면 건너뜀 · 키 · 토큰은 출력하지 않음
+#   브라우저 오류(작업 0520): 어제 1건 이상이면 텔레그램 한 줄 · 오류 문구는 로그 · 단계 요약에 남기지 않음
 on:
   schedule:
     - cron: "50 19 * * *" # 한국 04:50
@@ -42,6 +43,7 @@ jobs:
         if: steps.secrets.outputs.ok == 'true'
         env:
           GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
+          GA4_ERROR_ALERT_FILE: .tmp/ga4-error-alert.txt
         run: |
           mkdir -p .tmp
           node --experimental-strip-types apps/api/scripts/ga4-sync.ts > .tmp/ga4.sql 2>> "$GITHUB_STEP_SUMMARY"
@@ -51,3 +53,17 @@ jobs:
         run: npx wrangler d1 execute hav-db --remote --file ../../.tmp/ga4.sql --yes
         env:
           CI: "1"
+      - name: 오류 알림
+        if: steps.secrets.outputs.ok == 'true'
+        continue-on-error: true
+        env:
+          TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
+          TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
+        run: |
+          f=.tmp/ga4-error-alert.txt
+          if [ ! -s "$f" ]; then echo "알릴 오류 없음"; exit 0; fi
+          if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "텔레그램 설정 없음"; exit 0; fi
+          code=$(curl -sS -o /dev/null -w '%{http_code}' "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
+            --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text@$f" || echo 000)
+          echo "텔레그램: HTTP $code"
+          [ "$code" = "200" ]

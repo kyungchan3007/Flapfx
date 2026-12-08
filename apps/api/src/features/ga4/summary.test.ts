@@ -18,7 +18,7 @@ const p = (day: string, path: string, views: number) => ({ day, path, views });
 describe("GET /ga4 응답 — 날짜별 (작업 0324)", () => {
   it("빈 D1 이면 빈 목록 · 계약 모양", () => {
     const r = ga4Report([], [], []);
-    expect(r).toEqual({ daily: [], sources: [], pages: [], engagement: null, baseline: null, clicks: null, human: null, instagram: null });
+    expect(r).toEqual({ daily: [], sources: [], pages: [], engagement: null, baseline: null, clicks: null, human: null, instagram: null, errors: null });
     expect(Ga4Report.parse(r)).toBeTruthy();
   });
 
@@ -88,5 +88,29 @@ describe("GET /ga4 응답 — 페이지별 기간 합 (작업 0324)", () => {
   it("행에 날짜를 싣지 않음(기간 합) · 경로와 조회 수만", () => {
     const r = ga4Report([], [], [p("2026-11-23", "/", 1)]);
     expect(Object.keys(r.pages[0] ?? {}).sort()).toEqual(["path", "views"]);
+  });
+});
+
+describe("GET /ga4 응답 — 브라우저 오류 (작업 0520)", () => {
+  const errors = {
+    from: "2026-11-10",
+    to: "2026-12-07",
+    days: [{ day: "2026-12-07", count: 3 }],
+    messages: [{ kind: "rejection", text: "Failed to fetch", count: 3 }],
+    paths: [{ path: "/calc", count: 3 }],
+    yesterday: { day: "2026-12-07", count: 3, top: "Failed to fetch" },
+  };
+  const of = (body: string) => ga4Report([], [], [], [{ key: "ga4-exceptions", body }]);
+
+  it("저장된 한 장(ga4-exceptions)을 errors 칸으로", () => {
+    const r = of(JSON.stringify(errors));
+    expect(r.errors).toEqual(errors);
+    expect(Ga4Report.parse(r)).toBeTruthy();
+    expect(of(JSON.stringify({ ...errors, messages: null })).errors?.messages).toBeNull();
+  });
+  it("깨졌거나 모양이 다르면 null (지어내지 않음)", () => {
+    for (const body of ["{", "null", "{}", JSON.stringify({ ...errors, days: "x" }), JSON.stringify({ ...errors, paths: [{ path: 1, count: 1 }] }), JSON.stringify({ ...errors, yesterday: null })]) {
+      expect(of(body).errors, body).toBeNull();
+    }
   });
 });

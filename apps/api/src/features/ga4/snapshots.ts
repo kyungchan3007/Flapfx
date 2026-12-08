@@ -12,6 +12,15 @@ export type HumanDay = { day: string; users: number; sessions: number; engagedSe
 export type HumanGroup = { name: string; users: number; sessions: number; engagedSessions: number | null };
 export type HumanData = { from: string; to: string; days: HumanDay[]; devices: HumanGroup[]; countries: HumanGroup[] };
 
+export type ErrorData = {
+  from: string;
+  to: string;
+  days: { day: string; count: number }[];
+  messages: { kind: string; text: string; count: number }[] | null;
+  paths: { path: string; count: number }[];
+  yesterday: { day: string; count: number; top: string | null };
+};
+
 const isRate = (v: unknown): v is number => typeof v === "number" && v >= 0 && v <= 1;
 const isCountOrNull = (v: unknown): v is number | null => v === null || isCount(v);
 const isSeconds = (v: unknown): v is number | null => v === null || (typeof v === "number" && Number.isFinite(v) && v >= 0);
@@ -56,6 +65,26 @@ function groupsOf(v: unknown): HumanGroup[] | null {
     out.push({ name: g.name, users: g.users, sessions: g.sessions, engagedSessions: g.engagedSessions });
   }
   return out;
+}
+
+/** 목록의 모든 줄이 모양에 맞을 때만 */
+const listOf = <T>(v: unknown, row: (x: Record<string, unknown>) => T | null): T[] | null => {
+  if (!Array.isArray(v)) return null;
+  const out = v.map((x) => (isRecord(x) ? row(x) : null));
+  return out.every((x) => x !== null) ? (out as T[]) : null;
+};
+
+/** 브라우저 오류 한 장 */
+export function parseErrors(body: string): ErrorData | null {
+  const j = jsonOf(body);
+  if (!isRecord(j) || !isDay(j.from) || !isDay(j.to) || !isRecord(j.yesterday)) return null;
+  const { day, count, top } = j.yesterday;
+  if (!isDay(day) || !isCount(count) || !(top === null || typeof top === "string")) return null;
+  const days = listOf(j.days, (d) => (isDay(d.day) && isCount(d.count) ? { day: d.day, count: d.count } : null));
+  const paths = listOf(j.paths, (p) => (typeof p.path === "string" && isCount(p.count) ? { path: p.path, count: p.count } : null));
+  const messages = j.messages === null ? null : listOf(j.messages, (m) => (typeof m.kind === "string" && typeof m.text === "string" && isCount(m.count) ? { kind: m.kind, text: m.text, count: m.count } : null));
+  if (!days || !paths || (j.messages !== null && !messages)) return null;
+  return { from: j.from, to: j.to, days, messages, paths, yesterday: { day, count, top } };
 }
 
 /** 사람 판별 값 한 장 */
