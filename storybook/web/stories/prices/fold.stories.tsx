@@ -34,9 +34,9 @@ export const DailyBudget: Story = {
     }
   },
 };
-// 두 줄은 359 이하(접은 폴드)에서만 — 360 이상은 운영 그대로 라벨 옆에 금액 (12-08 사용자 결정 · 적용 폭 정리)
+// 두 줄은 359 미만(접은 폴드 · max-[359px])에서만 — 360 이상은 운영 그대로 라벨 옆에 금액 (12-08 사용자 결정 · 적용 폭 정리)
 export const DailyBudget320: Story = { ...DailyBudget, name: "320 · 하루 예산 두 줄", globals: at(320) };
-export const DailyBudget359: Story = { ...DailyBudget, name: "359 · 하루 예산 두 줄", ...custom(359) };
+export const DailyBudget358: Story = { ...DailyBudget, name: "358 · 하루 예산 두 줄", ...custom(358) };
 
 const oneRow: Story["play"] = async () => {
   await waitFor(() => expect(byId(document.body, "route-section")).toBeVisible());

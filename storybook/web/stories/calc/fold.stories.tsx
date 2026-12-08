@@ -17,14 +17,14 @@ type Story = StoryObj;
 
 const id = (name: string) => byId(document.body, name);
 
-// 24px 는 359 이하(접은 폴드)에서만 · 360 이상은 운영 그대로 42px (12-08 사용자 결정 · 적용 폭 정리)
+// 24px 는 359 미만(접은 폴드 · max-[359px])에서만 · 360 이상은 운영 그대로 42px (12-08 사용자 결정 · 적용 폭 정리)
 const titleGap = (want: number): Story["play"] => async () => {
   await waitFor(() => expect(id("calc-summary")).toBeVisible());
   const title = document.getElementById("calc-title")!;
   await waitFor(() => expect(Math.abs(rect(id("calc-summary")).top - rect(title).bottom - want)).toBeLessThanOrEqual(3));
 };
 export const TitleGap: Story = { name: "제목 아래끝 ~ 요약 상자 24 @design", play: titleGap(24) };
-export const TitleGap359: Story = { name: "359 · 제목 아래끝 ~ 요약 상자 24 @design", ...custom(359), play: titleGap(24) };
+export const TitleGap358: Story = { name: "358 · 제목 아래끝 ~ 요약 상자 24 @design", ...custom(358), play: titleGap(24) };
 export const TitleGap360: Story = { name: "360 · 제목 아래끝 ~ 요약 상자 42 그대로 @design", ...custom(360), play: titleGap(42) };
 export const TitleGap390: Story = { name: "390 · 제목 아래끝 ~ 요약 상자 42 그대로 @design", globals: at(390), play: titleGap(42) };
 
