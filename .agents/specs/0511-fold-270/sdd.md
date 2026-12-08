@@ -61,3 +61,7 @@
 - 남긴 것
   - 이용 안내의 긴 괄호 글: 괄호 앞 줄바꿈이라 그대로
   - 물가 320 폭 환율 기준일이 붙임표에서 줄바꿈: 270 에는 없음 · 문구 고정
+- 7번 시트 훅 use-chip-sheet(+usePhone)를 features/currencies/chips/more-sheet 에서 apps/web/src/shared/sheet 로 옮김 · 화면 부품(.tsx)은 각 feature 에 둠(보호 하네스 shared 부품 수 13) · 항공은 features/flights/calendar/city-sheet.tsx
+- 테스트 값 고침(test): calc-blue.test.ts 직구 휴대폰 아래 여백 · redesign-foundation.test.ts SHADOW_OK 에 nav-bar.tsx(#666 1번 그림자 · 사용자 결정) · role-boundary.test.ts shared 허용 목록에 sheet/use-chip-sheet.ts
+- 11번 윗줄은 320 미만 규칙 대신 flex-wrap (정확히 320 에서 넘침이 남아서)
+- 흔들림 후보 2(이번 변경 전후 같음): currencies/chips-motion '밀림' · chips '시트 열림' 이 로컬에서 각각 한 번 실패 뒤 반복 통과 · CI 에서 나오면 따로 원인 확인
