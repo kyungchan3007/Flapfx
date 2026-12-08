@@ -208,3 +208,15 @@ describe("다른 나라 물가도 보기 버튼 글 (작업 0355)", () => {
     expect(moreCountriesText(b.length)).toBe("다른 나라 물가도 보기 · 3개 나라");
   });
 });
+
+// e2e country-prices "견줘 볼 나라" 에서 옮김 (작업 0510) — 화면의 링크 주소는 compare-list 가 countryPath(country) 로 만듦
+describe("견줘 볼 나라 — 링크 주소", () => {
+  it("네 곳 · 주소는 /prices/<코드> · 자기 나라 아님 · 서로 다름", () => {
+    const rows = ["JPN", "VNM", "THA", "CHN", "HKG", "SGP", "USA"].map((country, i) => ({ country, relative: 0.5 + i * 0.1 }));
+    const hrefs = compareCountries("JPN", rows).map((c) => countryPath(c.country));
+    expect(hrefs).toHaveLength(4);
+    for (const h of hrefs) expect(h).toMatch(/^\/prices\/[A-Z]{3}$/);
+    expect(hrefs).not.toContain(countryPath("JPN"));
+    expect(new Set(hrefs).size).toBe(4);
+  });
+});

@@ -1,6 +1,7 @@
 // 붙는 검색창 — e2e currency-search-sticky 에서 옮김 (작업 0508)
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { frames } from "../../../ui/stories/_play/clock";
 import { colorIn, contrast } from "../_play/color";
 import { byId, rect } from "../_play/page";
 import { at, custom, pixel } from "../_play/viewport";
@@ -13,10 +14,9 @@ type Story = StoryObj;
 type Play = NonNullable<Story["play"]>;
 
 const bar = (c: Element) => byId(c, "currency-search-bar");
-const pause = () => new Promise((r) => setTimeout(r, 350));
 const scrollTo = async (y: number) => {
   window.scrollTo(0, y);
-  await pause();
+  await frames(4);
 };
 /** 메뉴 띠 높이(px) — --hav-nav-h 를 실제 길이로 */
 const navHeight = () => {
@@ -29,7 +29,7 @@ const navHeight = () => {
 const ready = async (c: Element) => {
   await document.fonts.ready;
   await waitFor(() => expect(byId(c, "currency-search")).toBeVisible());
-  await pause();
+  await frames(4);
   await expect(document.documentElement.scrollHeight - window.innerHeight).toBeGreaterThanOrEqual(700);
 };
 const style = (c: Element) => {
@@ -124,3 +124,22 @@ export const Row1024: Story = {
   },
 };
 export const Row1440: Story = { ...Row1024, name: "1440 · 검색과 칩 한 줄 · 영역 이름", ...custom(1440) };
+
+// 아래는 e2e currency-search-sticky 에서 옮김 (작업 0510)
+export const NoMotion: Story = {
+  name: "움직임 줄이기 — 붙을 때 전환 움직임 없음",
+  play: async ({ canvasElement: c }) => {
+    await ready(c);
+    // vitest 는 움직임 줄이기로 돎 — 전체 규칙의 0.00001초까지 허용
+    await expect(parseFloat(getComputedStyle(bar(c)).transitionDuration) || 0).toBeLessThanOrEqual(0.001);
+  },
+};
+export const TabOrder: Story = {
+  name: "키보드 순서 — 검색 입력 다음 Tab 은 칩 줄",
+  play: async ({ canvasElement: c }) => {
+    await ready(c);
+    byId(c, "currency-search").querySelector("input")!.focus();
+    await userEvent.tab();
+    await expect(Boolean(document.activeElement?.closest('[data-testid="currency-chips"]'))).toBe(true);
+  },
+};

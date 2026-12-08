@@ -14,6 +14,7 @@
 // 주소는 작업 0344 의 countryPath(code) = "/prices/JPN"
 import { describe, expect, it } from "vitest";
 import { answerLine, bigAmount, currencyFaq, faqCountry, unitName } from "./currency-faq";
+import { pinBasis } from "../../../shared/signal/signal-pin-text";
 
 const JPY = { baseRate: 846.76, unit: 100, date: "2026-11-24" };
 const STATS = { min: 833.45, avg: 912.92 };
@@ -211,5 +212,32 @@ describe("첫 답 — 결론 · 근거 줄 · 구조화 데이터용 짧은 문�
   it("내부 용어 없음 · 나눠 그리는 답은 첫 문항만", () => {
     expect(JSON.stringify(first())).not.toMatch(/신호|하위|상위|백분위/);
     expect(currencyFaq(USD).slice(1).every((i) => i.answer === undefined)).toBe(true);
+  });
+});
+
+// e2e verdict-lines "자주 묻는 질문 1 의 답은 판정 줄과 같은 결론" 에서 옮김 (작업 0510)
+describe("첫 답의 결론 = 판정 줄의 판정", () => {
+  const RESULT: Record<string, string> = { 낮음: "네, 싼 편입니다.", 보통: "보통입니다.", 높음: "비싼 편입니다." };
+  const first = (signal: "cheap" | "normal" | "expensive" | null) => currencyFaq({ code: "JPY", name: "엔화", rate: JPY, stats: STATS, signal, country: null })[0];
+  it.each(["cheap", "normal", "expensive"] as const)("%s — 판정 줄 끝 낱말과 같은 결론 · 오늘 값 · 지운 설명 문장 없음", (signal) => {
+    const conclusion = RESULT[pinBasis(signal, 0.12).split(" · ").at(-1)!];
+    const { a, answer } = first(signal);
+    expect(answer?.verdict).toBe(conclusion);
+    expect(a).toContain(conclusion);
+    expect(a).toMatch(/오늘 .*\d[\d,.]*원/);
+    expect(a).not.toMatch(/최근 \d+일 중 (\d+%의 날보다|가장 (낮|높)습니다)|최근 \d+일 중간 수준/);
+  });
+  it("신호가 없으면 결론 없음", () => {
+    for (const c of Object.values(RESULT)) expect(first(null).a).not.toContain(c);
+  });
+});
+
+// e2e verdict-lines "질문 1 의 답" 에서 옮김 (작업 0510) — 결론 셋 · 신호 없음 · 오늘 값 줄은 위 0438 묶음에 있음
+describe("첫 답은 지운 설명 문장이 아님 (작업 0351 · 0510)", () => {
+  it.each(["cheap", "normal", "expensive", null] as const)("신호 %s — 문장 · 근거 줄 어디에도 옛 설명이 없음", (signal) => {
+    const first = currencyFaq({ code: "JPY", name: "엔", rate: { baseRate: 912.3, unit: 100, date: "2026-12-03" }, stats: { min: 880, avg: 950 }, signal, country: null })[0];
+    const text = JSON.stringify([first.a, first.answer]);
+    expect(text).toMatch(/오늘 .*\d[\d,.]*원/);
+    expect(text).not.toMatch(/최근 \d+일 중 (\d+%의 날보다|가장 (낮|높)습니다)|최근 \d+일 중간 수준/);
   });
 });

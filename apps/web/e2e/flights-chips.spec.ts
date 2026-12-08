@@ -5,14 +5,12 @@
 //   builder 표시: airfare-chip(줄) · airfare-more · airfare-pane · airfare-pane-chip
 import { type Page, expect, test } from "@playwright/test";
 
-const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
-const SEA = ["CEB", "DPS", "KUL", "HKT", "CNX", "HAN", "SGN", "CXR"]; // 동남아 추가 공항(화면 순서) — 받은 것만 화면에 나옴
+const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`); // 동남아 추가 공항(화면 순서) — 받은 것만 화면에 나옴
 const more = (page: Page) => tid(page, "airfare-more");
 const pane = (page: Page) => tid(page, "airfare-pane");
 const paneChip = (page: Page, a: string) => page.locator(`[data-testid="airfare-pane-chip"][data-airport="${a}"]`);
 const rowAirports = (page: Page) => tid(page, "airfare-chip").evaluateAll((els) => els.filter((e) => e.checkVisibility()).map((e) => e.getAttribute("data-airport")!));
 const paneAirports = (page: Page) => tid(page, "airfare-pane-chip").evaluateAll((els) => els.map((e) => e.getAttribute("data-airport")!));
-const hasSea = async (page: Page) => (await paneChip(page, "CEB").count()) + (await page.locator('[data-testid="airfare-chip"][data-airport="CEB"]').count()) > 0;
 
 const open = async (page: Page, width = 1440) => {
   await page.setViewportSize({ width, height: 900 });
@@ -52,39 +50,7 @@ const rowProblems = (page: Page) =>
     return bad;
   });
 
-test.describe("칩 줄", () => {
-
-  test("넓은 글꼴 270 · 390 · 820 · 1440 — 한 줄 · 잘림 없음", async ({ page }) => {
-    await open(page);
-    await page.addStyleTag({ content: `*{font-family:"Arial Black","Verdana",sans-serif !important;letter-spacing:0.02em !important}` });
-    for (const w of [270, 390, 820, 1440]) {
-      await page.setViewportSize({ width: w, height: 900 });
-      await page.waitForTimeout(250);
-      expect(await rowProblems(page), String(w)).toEqual([]);
-    }
-  });
-
-});
-
 test.describe("더보기 판", () => {
-
-  test("묶음 이름 '다른 도시' · '동남아' — 받은 새 도시는 모두 동남아 · 받지 않은 도시는 어디에도 없음 @wide", async ({ page }) => {
-    await open(page, 390);
-    test.skip(!(await hasSea(page)) && !(await more(page).isVisible()), "판에 넣을 도시가 없는 빌드");
-    await openPane(page);
-    const group = (name: string) => pane(page).getByRole("group", { name, exact: true });
-    await expect(group("다른 도시")).toBeVisible();
-    await expect(pane(page)).not.toContainText("동남아 도시 더");
-    // 받은 공항은 빌드 자료마다 다름 — 화면에 있는 칩을 기준으로: 새 도시는 전부 "동남아" 묶음에(화면 순서), "다른 도시" · 칩 줄에는 없음
-    const codes = (name: string) => group(name).locator('[data-testid="airfare-pane-chip"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-airport")!));
-    const other = await codes("다른 도시");
-    expect(other.length).toBeGreaterThan(0);
-    expect(other.filter((c) => SEA.includes(c))).toEqual([]);
-    expect((await rowAirports(page)).filter((c) => SEA.includes(c))).toEqual([]);
-    const received = (await paneAirports(page)).filter((c) => SEA.includes(c));
-    test.skip(received.length === 0, "새 도시 자료가 없는 빌드");
-    expect(await codes("동남아")).toEqual(SEA.filter((c) => received.includes(c)));
-  });
 
   test("판에서 고름 → 닫힘 · 탑승권 도시 바뀜 · 줄에 눌린 칩으로 보임(칸 수 그대로) · 초점이 사라지지 않음 @critical", async ({ page }) => {
     for (const w of [1440, 390]) {

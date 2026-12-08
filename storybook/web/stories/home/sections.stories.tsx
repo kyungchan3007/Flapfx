@@ -2,7 +2,8 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
 import { colorIn, contrast } from "../_play/color";
-import { allowMotion } from "../_play/motion";
+import { withClock } from "../../../ui/stories/_play/clock";
+import { allowMotion, fullMotion } from "../_play/motion";
 import { byId, overflowX, rect } from "../_play/page";
 import { at, pixel } from "../_play/viewport";
 import { HomePage, onHome } from "./page";
@@ -239,3 +240,77 @@ export const DestinationsPhone: Story = {
   },
 };
 export const FarePlatePhone: Story = { ...FarePlate, name: "휴대폰 · 요금 판 자리 · 목록 구조 · 대비", ...pixel };
+
+// e2e airfare-bars 에서 옮김 (작업 0510 · 멈춘 시계)
+const plateRows = () => all("fare-rank-row");
+const priceDone = () => all("fare-rank-price").every((p) => p.textContent!.trim() === p.dataset.final);
+const barRatio = (i: number) => rect(byId(plateRows()[i]!, "fare-rank-bar")).width / rect(byId(plateRows()[i]!, "fare-rank-track")).width;
+const sectionBox = () => {
+  const s = id("year-section");
+  return { h: rect(s).height, below: s.nextElementSibling ? rect(s.nextElementSibling).top - rect(s).top : 0 };
+};
+
+export const FarePlateReduced: Story = {
+  name: "요금 판 글 · 순위 1부터 · 움직임 줄이기는 처음부터 최종 모양",
+  play: async () => {
+    await ready();
+    id("fare-rank").scrollIntoView({ block: "center" });
+    await expect(id("fare-rank-title").textContent).toMatch(/^\d{1,2}월 출발 실제 항공료$/);
+    await expect(plateRows().length).toBeGreaterThanOrEqual(1);
+    await expect(plateRows().length).toBeLessThanOrEqual(6);
+    for (const [i, row] of plateRows().entries()) {
+      await expect(row.dataset.rank).toBe(String(i + 1));
+      await expect(byId(row, "fare-rank-no").textContent!.trim()).toBe(String(i + 1));
+      await expect(byId(row, "fare-rank-city").firstChild!.textContent!.trim()).toMatch(/^[가-힣 ]+$/);
+      await expect(getComputedStyle(row).opacity).toBe("1");
+    }
+    await expect(id("fare-rank").innerText).not.toMatch(/\b[A-Z]{3}\b/);
+    await expect(id("fare-rank").innerText).not.toContain("→");
+    await expect(priceDone()).toBe(true);
+    // 가장 비싼(마지막) 줄의 막대는 처음부터 칸 가득
+    await expect(barRatio(plateRows().length - 1)).toBeGreaterThan(0.99);
+  },
+};
+
+export const FarePlateMotion: Story = {
+  name: "요금 판 — 줄이 차례로 · 막대가 자라 최종 모양 · 구역 높이 · 아래 위치 그대로",
+  beforeEach: fullMotion,
+  play: async () =>
+    withClock(async (clock) => {
+      await clock.paint();
+      await clock.advance(200);
+      const before = sectionBox();
+      await expect(id("fare-rank")).toHaveAttribute("data-phase", "wait");
+      id("fare-rank-list").scrollIntoView({ block: "center" });
+      await clock.paint();
+      await expect(id("fare-rank")).toHaveAttribute("data-phase", "run");
+      const bar = byId(plateRows()[0]!, "fare-rank-bar");
+      // CSS 움직임은 시계가 멈춰도 흐르므로 직접 세워 시각을 옮김
+      // 끝없이 깜빡이는 점은 뺌
+      const anims = id("fare-rank").getAnimations({ subtree: true }).filter((a) => a.effect!.getComputedTiming().iterations !== Infinity);
+      await expect(anims.length).toBeGreaterThan(0);
+      const seek = async (ms: number) => {
+        for (const a of anims) {
+          a.pause();
+          a.currentTime = ms;
+        }
+        await clock.paint();
+      };
+      await seek(120);
+      const early = rect(bar).width;
+      const op = () => plateRows().map((r) => Number(getComputedStyle(r).opacity));
+      const mid = op();
+      await expect(mid[0]!).toBeGreaterThan(mid.at(-1)!);
+      await expect(sectionBox()).toEqual(before);
+      for (const a of anims) a.finish();
+      await clock.advance(4000);
+      await expect(early).toBeLessThan(rect(bar).width);
+      await expect(op().every((o) => o === 1)).toBe(true);
+      await expect(priceDone()).toBe(true);
+      await expect(Math.abs(sectionBox().h - before.h)).toBeLessThanOrEqual(1);
+      await expect(Math.abs(sectionBox().below - before.below)).toBeLessThanOrEqual(1);
+      // 남은 나타나기(실제 시간으로 도는 것)를 끝낸 뒤 접근성 검사
+      for (const a of document.getAnimations()) if (a.effect!.getComputedTiming().iterations !== Infinity) a.finish();
+      await clock.paint();
+    }),
+};

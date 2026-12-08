@@ -8,13 +8,10 @@
 //     ul.rt-row  항목 줄 — 읽히는 목록은 aria-hidden 이 없는 첫 줄 하나 · 두 번째(복사본)는 aria-hidden="true" · 복사본 링크 tabindex -1
 //     [data-testid="rate-ticker-item"]  읽히는 줄의 항목 링크(a · href="/currencies/{코드}") — 안에 국기 · .rt-name · .rt-amount(금액) · .rt-sig(점 + 글 · 신호가 없으면 없음)
 //   띠가 붙을 때 페이지 위치가 움직이지 않게 처음부터 아래 여백 확보 · 띠 글자 대비는 값을 기록만(.tmp/ticker-contrast.json · 4.5 미만이면 lead 에게)
-import { mkdirSync, writeFileSync } from "node:fs";
-import { resolve } from "node:path";
-import { type Locator, type Page, expect, test } from "@playwright/test";
-import { hydrated } from "./helpers";
+
+import { type Page, expect, test } from "@playwright/test";
 
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
-const OTHER = ["/currencies", "/currencies/USD", "/prices", "/prices/JPN", "/calc", "/flights", "/about", "/__no_such_page__"];
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -24,119 +21,7 @@ test.beforeEach(async ({ page }) => {
   });
 });
 
-const barH = (isMobile: boolean) => (isMobile ? 38 : 40);
-const box = async (loc: Locator, name: string) => {
-  const b = await loc.first().boundingBox();
-  if (!b) throw new Error(`${name} 가 화면에 없음`);
-  return b;
-};
-const scrollTo = async (page: Page, where: "top" | "mid" | "bottom") => {
-  await page.evaluate((w) => {
-    const max = document.documentElement.scrollHeight - innerHeight;
-    window.scrollTo(0, w === "top" ? 0 : w === "mid" ? Math.floor(max / 2) : max);
-  }, where);
-  await page.evaluate(() => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 120)))));
-};
-
-test.describe("홈 밖 — 화면 바닥 고정 띠", () => {
-  for (const path of OTHER) {
-    test(`${path} — 맨 위 · 중간 · 맨 아래에서 bottom 0 · 높이 40(휴대폰 38) · 맨 아래에서 바닥 출처 띠 · 마지막 내용을 안 가림`, async ({ page, isMobile }) => {
-      await page.goto(path);
-      const t = tid(page, "rate-ticker");
-      await expect(t).toHaveCount(1);
-      await expect(t).toHaveAttribute("data-variant", "fixed");
-      expect(await t.evaluate((el) => getComputedStyle(el).position)).toBe("fixed");
-      for (const where of ["top", "mid", "bottom"] as const) {
-        await scrollTo(page, where);
-        const b = await box(t, `띠(${where})`);
-        const vh = page.viewportSize()!.height;
-        expect(Math.abs(b.y + b.height - vh), `${where}: 화면 바닥(bottom 0)`).toBeLessThanOrEqual(1);
-        expect(Math.abs(b.height - barH(isMobile)), `${where}: 높이`).toBeLessThanOrEqual(1);
-      }
-      // 맨 아래: 마지막 내용(바닥 출처 띠 footer 또는 main 끝)이 띠 위
-      await scrollTo(page, "bottom");
-      const last = await page.evaluate(() => {
-        const f = document.querySelector("footer");
-        const el = f ?? document.querySelector("main") ?? document.body;
-        return el.getBoundingClientRect().bottom;
-      });
-      const tb = await box(t, "띠");
-      expect(last, "마지막 내용 아래 끝이 띠 위").toBeLessThanOrEqual(tb.y + 1);
-    });
-
-    test(`${path} — 띠가 붙을 때 · 글꼴 로딩 뒤에도 띠 자리(아래 여백)와 본문 위치가 움직이지 않음(서버 첫 그림부터 여백 확보)`, async ({ page }) => {
-      await page.goto(path, { waitUntil: "domcontentloaded" });
-      const read = () =>
-        page.evaluate(() => {
-          const sp = document.querySelector(".rt-spacer")?.getBoundingClientRect().height ?? -1;
-          const t = document.querySelector('[data-testid="rate-ticker"]')?.getBoundingClientRect();
-          return { spacer: sp, tickerH: t?.height ?? -1, tickerBottom: t ? t.bottom : -1, top: document.querySelector("main")?.getBoundingClientRect().top ?? 0 };
-        });
-      await page.evaluate(() => document.fonts.ready.then(() => undefined));
-      const early = await read();
-      expect(early.spacer, "서버 첫 그림에 여백이 이미 있음").toBeGreaterThan(30);
-      await hydrated(tid(page, "rate-ticker"));
-      await page.waitForTimeout(1200);
-      const late = await read();
-      expect(Math.abs(late.spacer - early.spacer), "띠 아래 여백").toBeLessThanOrEqual(1);
-      expect(Math.abs(late.tickerH - early.tickerH), "띠 높이").toBeLessThanOrEqual(1);
-      expect(Math.abs(late.tickerBottom - early.tickerBottom), "띠 위치").toBeLessThanOrEqual(1);
-      expect(Math.abs(late.top - early.top), "본문 위치").toBeLessThanOrEqual(1);
-    });
-  }
-});
-
 test.describe("움직임", () => {
-  const x = (page: Page) => page.locator(".rt-track").evaluate((el) => new DOMMatrix(getComputedStyle(el).transform).m41);
-
-  test("흐름 — 같은 줄을 두 번 이어 왼쪽으로 · 약 초당 40px(30~55px) · 줄이 끝에서 끊기지 않음(한 바퀴 뒤에도 위치가 되돌아옴)", async ({ page }) => {
-    await page.goto("/currencies");
-    await hydrated(tid(page, "rate-ticker"));
-    const track = page.locator(".rt-track");
-    expect(await track.evaluate((el) => getComputedStyle(el).animationName), "애니메이션이 있음").not.toBe("none");
-    const a = await x(page);
-    await page.waitForTimeout(1000);
-    const b = await x(page);
-    expect(a - b, "1초에 왼쪽으로 움직인 px").toBeGreaterThan(30);
-    expect(a - b).toBeLessThan(55);
-    // 같은 줄 두 번 — 트랙 폭이 한 복사본 폭의 두 배
-    const [w1, w2, wt] = await track.evaluate((el) => [...el.querySelectorAll("ul.rt-row")].map((c) => c.getBoundingClientRect().width).concat(el.getBoundingClientRect().width));
-    expect(Math.abs(w1 - w2), "두 복사본 폭이 같음").toBeLessThanOrEqual(1);
-    expect(wt).toBeGreaterThanOrEqual(w1 + w2 - 2);
-  });
-
-  test("마우스를 올리면 멈춤 · 떼면 다시 흐름", async ({ page }) => {
-    await page.goto("/currencies");
-    await hydrated(tid(page, "rate-ticker"));
-    const t = tid(page, "rate-ticker");
-    const track = page.locator(".rt-track");
-    const b = await box(t, "띠");
-    await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2);
-    await expect.poll(() => track.evaluate((el) => getComputedStyle(el).animationPlayState)).toBe("paused");
-    const a = await x(page);
-    await page.waitForTimeout(600);
-    expect(Math.abs((await x(page)) - a), "멈춘 동안 움직이지 않음").toBeLessThanOrEqual(1);
-    await page.mouse.move(b.x + b.width / 2, 5);
-    await expect.poll(() => track.evaluate((el) => getComputedStyle(el).animationPlayState)).toBe("running");
-  });
-
-  test("움직임 줄이기 — 흐르지 않고 가로 스크롤만(첫 항목부터)", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/currencies");
-    await hydrated(tid(page, "rate-ticker"));
-    const track = page.locator(".rt-track");
-    expect(await track.evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
-    const a = await x(page);
-    await page.waitForTimeout(700);
-    expect(Math.abs((await x(page)) - a)).toBeLessThanOrEqual(0.5);
-    const scroll = await page.locator(".rt-view").evaluate((el) => {
-      const s = getComputedStyle(el);
-      return { ox: s.overflowX, sw: el.scrollWidth, cw: el.clientWidth, left: el.scrollLeft };
-    });
-    expect(["auto", "scroll"]).toContain(scroll.ox);
-    expect(scroll.sw, "항목이 띠보다 길어 가로로 밀어 볼 수 있음").toBeGreaterThan(scroll.cw);
-    expect(scroll.left, "처음에는 첫 항목부터").toBe(0);
-  });
 
   test("자바스크립트 꺼짐 — 서버 첫 그림에 띠 · 흐르지 않고 가로 스크롤", async ({ browser, baseURL }) => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL: baseURL ?? undefined });
@@ -152,103 +37,4 @@ test.describe("움직임", () => {
     expect(s.left).toBe(0);
     await ctx.close();
   });
-});
-
-// 글자 대비 — 값은 기록만(lead 요청 · 실패 아님 · 흰 본문 위 4.5 는 바탕 투명도 약 .65 이상이 필요해 사용자 결정 대기 — 지금은 허용 범위 최대 .42 까지만 올림). 띠 뒤 배경을 띠를 숨긴 채 찍어 평균색을 구하고 띠 바탕(rgba(24,36,100,.36))을 얹은 색과 흰 글자의 대비를 잼(blur · saturate 는 무시한 근사)
-test.describe("글자 대비 기록", () => {
-  test("홈 밖 바닥 띠 — 흰 본문 위 · 파란 머리 위(맨 위 · 중간 · 맨 아래) 글자 대비 값을 .tmp/ticker-contrast.json 에 기록", async ({ page, isMobile }) => {
-    test.setTimeout(180_000);
-    const rows: { path: string; where: string; viewport: string; contrast: number }[] = [];
-    for (const path of ["/prices/JPN", "/currencies", "/calc", "/about"]) {
-      await page.goto(path);
-      await hydrated(tid(page, "rate-ticker"));
-      for (const where of ["top", "mid", "bottom"] as const) {
-        await scrollTo(page, where);
-        const b = await box(tid(page, "rate-ticker"), "띠");
-        await tid(page, "rate-ticker").evaluate((el) => ((el as HTMLElement).style.visibility = "hidden"));
-        const shot = await page.screenshot({ clip: { x: b.x, y: b.y, width: b.width, height: b.height } });
-        await tid(page, "rate-ticker").evaluate((el) => ((el as HTMLElement).style.visibility = ""));
-        const contrast = await page.evaluate(async (b64) => {
-          const img = new Image();
-          img.src = `data:image/png;base64,${b64}`;
-          await img.decode();
-          const c = document.createElement("canvas");
-          c.width = img.width;
-          c.height = img.height;
-          const g = c.getContext("2d")!;
-          g.drawImage(img, 0, 0);
-          const lum = (r: number, gg: number, bb: number) => {
-            const f = (v: number) => {
-              const s = v / 255;
-              return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
-            };
-            return 0.2126 * f(r) + 0.7152 * f(gg) + 0.0722 * f(bb);
-          };
-          let worst = 21;
-          const cols = 8;
-          for (let i = 0; i < cols; i++) {
-            const d = g.getImageData(Math.floor((i * c.width) / cols), 0, Math.max(1, Math.floor(c.width / cols)), c.height).data;
-            let r = 0, gg = 0, bb = 0, n = 0;
-            for (let p = 0; p < d.length; p += 4) { r += d[p]; gg += d[p + 1]; bb += d[p + 2]; n++; }
-            r /= n; gg /= n; bb /= n;
-            const a = 0.18; // 띠 바탕 rgba(24,36,100,.18) 을 뒤 색 위에 얹음
-            const L = lum(a * 24 + (1 - a) * r, a * 36 + (1 - a) * gg, a * 100 + (1 - a) * bb);
-            worst = Math.min(worst, (1 + 0.05) / (L + 0.05)); // 흰 글자(L=1) 대비
-          }
-          return Math.round(worst * 100) / 100;
-        }, shot.toString("base64"));
-        rows.push({ path, where, viewport: isMobile ? "휴대폰" : "넓은 화면", contrast });
-      }
-    }
-    const dir = resolve(process.cwd(), "../../.tmp");
-    mkdirSync(dir, { recursive: true });
-    writeFileSync(`${dir}/ticker-contrast-${isMobile ? "mobile" : "desktop"}.json`, JSON.stringify(rows, null, 1));
-    test.info().annotations.push({ type: "대비(흰 글자 · 최소)", description: JSON.stringify(rows.map((r) => `${r.path}@${r.where}=${r.contrast}`)) });
-    for (const r of rows) expect(r.contrast, `${r.path} ${r.where}`).toBeGreaterThan(1); // 기록용 — 판정은 lead
-  });
-});
-
-// 작업 0400 — 바닥 띠 모양(홈 밖 · data-variant="fixed") · 홈 hero 띠는 그대로 · 흰 금액 대비는 사용자 선택이라 위 "글자 대비 기록"에서 기록만
-test.describe("작업 0400 — 바닥 띠 모양", () => {
-  const NAVY = "rgb(22, 36, 110)";
-
-  for (const path of ["/currencies", "/prices/JPN", "/calc"]) {
-    test(`${path} — 높이 40(휴대폰 38) · 윗선 1px · 바탕 · 라벨 테두리 없음 · 글자 크기 · 금액 흰색`, async ({ page, isMobile }) => {
-      await page.goto(path);
-      const t = tid(page, "rate-ticker");
-      await hydrated(t);
-      const b = await box(t, "띠");
-      expect(Math.abs(b.height - (isMobile ? 38 : 40)), "높이").toBeLessThanOrEqual(1);
-      const st = await t.evaluate((el) => {
-        const cs = getComputedStyle(el);
-        const q = (sel: string) => {
-          const e = el.querySelector(sel) as HTMLElement | null;
-          if (!e) return null;
-          const c = getComputedStyle(e);
-          return { color: c.color, size: parseFloat(c.fontSize), weight: Number(c.fontWeight), bw: c.borderTopWidth, bs: c.borderTopStyle, bg: c.backgroundColor };
-        };
-        return {
-          bt: cs.borderTopWidth, bs: cs.borderTopStyle, bg: cs.backgroundColor, ts: cs.textShadow,
-          chip: q(".rt-chip"), label: q(".rt-label"), name: q(".rt-name"), amount: q(".rt-amount"), sig: q(".rt-sig"),
-          small: [...el.querySelectorAll(".rt-label, .rt-chip, .rt-name, .rt-amount, .rt-sig")].filter((e) => (e.textContent ?? "").trim() && parseFloat(getComputedStyle(e).fontSize) < 12).length,
-        };
-      });
-      expect(st.bt, "윗선 두께").toBe("1px");
-      expect(st.bs, "윗선 모양").toBe("solid");
-      expect(st.bg, "바탕").toMatch(/rgba\(24, 36, 100, 0?\.18\)/);
-      expect(st.ts === "none" || st.ts === "", "띠 글자 그림자 없음").toBe(true);
-      expect(st.chip, "라벨 .rt-chip").not.toBeNull();
-      expect(st.chip!.bw === "0px" || st.chip!.bs === "none", "라벨 테두리 없음").toBe(true);
-      expect(["rgba(0, 0, 0, 0)", "transparent"], "라벨 바탕 없음").toContain(st.chip!.bg);
-      expect(st.chip!.size, "라벨 12px").toBeGreaterThanOrEqual(12);
-      expect(st.chip!.color, "라벨 남색").toBe(NAVY);
-      expect(st.name!.size, "통화 이름 12.5px").toBeCloseTo(12.5, 1);
-      expect(st.name!.weight).toBe(500);
-      expect(st.name!.color).toBe(NAVY);
-      expect(st.amount!.size, "금액 13px").toBeCloseTo(13, 1);
-      expect(st.amount!.weight).toBe(700);
-      expect(st.amount!.color, "금액 흰색(사용자 선택)").toBe("rgb(255, 255, 255)");
-      expect(st.small, "12px 미만 글자 없음").toBe(0);
-    });
-  }
 });

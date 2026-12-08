@@ -3,6 +3,7 @@ import { IBM_Plex_Sans_KR } from "next/font/google";
 import { NAVER_SITE_VERIFICATION, SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "@/shared/site";
 import { AnalyticsScript } from "@/shared/seo/analytics-script";
 import { verificationOther } from "@/shared/seo/verification";
+import { SkipLink } from "@/features/skip-link/skip-link";
 import { heroScript } from "@/features/home/dec-sea/sea-period";
 import { outageActive } from "@/shared/outage/outage";
 import { OutageNotice } from "@/shared/outage/outage-notice";
@@ -45,13 +46,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <script dangerouslySetInnerHTML={{ __html: heroScript() }} />
       </head>
       <body className="bg-surface text-fg">
-        {/* 본문 바로가기 — 평소엔 숨김 · 첫 Tab 에서 보이고 누르면 main 으로 (작업 0213) */}
-        <a
-          href="#main"
-          className="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-[100] focus:rounded-pill focus:border-2 focus:border-cheap focus:bg-card focus:px-5 focus:py-2.5 focus:text-body focus:font-semibold focus:text-cheap"
-        >
-          본문 바로가기
-        </a>
+        <SkipLink />
         {/* 장애 안내 — 모든 페이지 맨 위 (빌드 때 끝난 시각이면 안 넣음) */}
         <OutageNotice show={outageActive()} />
         {children}

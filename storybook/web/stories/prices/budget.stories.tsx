@@ -1,6 +1,7 @@
 // 여행 물가 첫 면 · 예산 카드 — e2e prices-redesign · headline-countup · country-pick · a11y-name-match 에서 옮김 (작업 0508)
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { frames, withClock } from "../../../ui/stories/_play/clock";
 import { byId, overflowX, rect } from "../_play/page";
 import { at, pixel } from "../_play/viewport";
 import { Prices, onPrices } from "./page";
@@ -147,8 +148,10 @@ export const Sheet: Story = {
       await userEvent.tab();
       await expect(Boolean(document.activeElement?.closest('[role="dialog"]'))).toBe(true);
     }
-    await userEvent.click(within(dialog()!).getAllByTestId("pick-chip")[1]);
-    await new Promise((r) => setTimeout(r, 300));
+    await withClock(async (clock) => {
+      within(dialog()!).getAllByTestId("pick-chip")[1].click();
+      await clock.advance(300, undefined, 50);
+    });
     // 나라를 바꾸는 도중에도 숫자는 고정폭
     const walker = document.createTreeWalker(h1(), NodeFilter.SHOW_TEXT);
     let seen = 0;
@@ -163,3 +166,28 @@ export const Sheet: Story = {
     await expect(h1()).toHaveTextContent("%");
   },
 };
+
+// e2e features 에서 옮김 (작업 0510)
+const everyCountry: NonNullable<Story["play"]> = async () => {
+  await ready();
+  await document.fonts.ready;
+  const select = within(id("budget")).getByRole<HTMLSelectElement>("combobox");
+  await userEvent.selectOptions(select, "THA");
+  await frames();
+  const height = rect(id("budget")).height;
+  const codes = [...select.options].map((o) => o.value);
+  await expect(codes.length).toBeGreaterThan(5);
+  let checked = 0;
+  for (const code of codes) {
+    await userEvent.selectOptions(select, code);
+    await frames();
+    // 자료가 없는 나라는 "자료 없음" 안내가 대신 나옴 — 높이 비교 대상 아님
+    if (!document.querySelector('[data-testid="budget-total"]')) continue;
+    checked++;
+    await expect(id("budget-note").textContent, `${code} 기준 연도`).toMatch(/물가 \d{4}년 기준/);
+    await expect(Math.abs(rect(id("budget")).height - height), `${code} 카드 높이`).toBeLessThanOrEqual(1);
+  }
+  await expect(checked).toBeGreaterThan(5);
+};
+export const EveryCountry: Story = { name: "나라를 모두 바꿔도 카드 높이 그대로 · 물가 기준 연도", globals: at(1280), play: everyCountry };
+export const EveryCountryPhone: Story = { name: "휴대폰 390 · 나라를 모두 바꿔도 카드 높이 그대로", globals: at(390), play: everyCountry };

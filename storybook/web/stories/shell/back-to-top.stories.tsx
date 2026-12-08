@@ -6,6 +6,8 @@ import { FixedTicker } from "@/shared/ticker/fixed-ticker";
 import type { TickerItem } from "@/shared/ticker/ticker";
 import { CurrencyPage, onPath } from "../currencies/page";
 import { HomePage, onHome } from "../home/page";
+import { finishAnimations, frames } from "../../../ui/stories/_play/clock";
+import { fullMotion } from "../_play/motion";
 import { byId, rect } from "../_play/page";
 import { at, pixel } from "../_play/viewport";
 
@@ -30,10 +32,9 @@ type Story = StoryObj;
 type Play = NonNullable<Story["play"]>;
 
 const btn = () => byId(document.body, "back-to-top") as HTMLButtonElement;
-const frames = () => new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => setTimeout(r, 150))));
 const setY = async (y: number) => {
   document.scrollingElement!.scrollTop = y;
-  await frames();
+  await frames(4);
 };
 const shown = (on: boolean) => waitFor(() => expect(btn()).toHaveAttribute("data-visible", String(on)));
 const opaque = () => waitFor(() => expect(getComputedStyle(btn()).opacity).toBe("1"));
@@ -132,7 +133,8 @@ const still: Play = async () => {
   await setY(Math.floor(half) - 2);
   await shown(false);
   // 접힌 구역 · 늦게 그리는 그래프가 자리를 잡은 뒤 잼
-  await new Promise((r) => setTimeout(r, 1500));
+  await finishAnimations();
+  await frames(4);
   const before = dims();
   await setY(Math.ceil(half) + 2);
   await shown(true);
@@ -141,7 +143,7 @@ const still: Play = async () => {
   const snap = () => [...document.querySelectorAll("header, main, h1, footer, section, [data-testid='rate-ticker']")].map((el) => [rect(el).top, rect(el).left, rect(el).width, rect(el).height]);
   const withButton = snap();
   btn().style.display = "none";
-  await frames();
+  await frames(4);
   const without = snap();
   btn().style.display = "";
   await expect(without).toHaveLength(withButton.length);
@@ -153,3 +155,48 @@ export const AppearPhone: Story = { name: "휴대폰 · 맨 위 숨김 · 반 �
 export const ReducedPhone: Story = { ...Reduced, name: "휴대폰 · 움직임 줄이기 · 맨 위 · 초점", ...pixel };
 export const StillPhone: Story = { name: "휴대폰 · 통화 상세 · 다른 요소 그대로", ...pixel, play: still };
 export const StillHomePhone: Story = { ...StillHome, name: "휴대폰 · 홈 · 다른 요소 그대로", ...pixel };
+
+// e2e back-to-top 에서 옮김 (작업 0510)
+export const Smooth: Story = {
+  name: "움직임 줄이기가 아니면 smooth 로 맨 위 · 도착하면 초점이 본문 · 다시 숨음",
+  beforeEach: () => {
+    const back = [fullMotion(), onPath("/currencies/USD")()];
+    return () => back.reverse().forEach((f) => f?.());
+  },
+  play: async () => {
+    await down();
+    const real = window.scrollTo;
+    const calls: ScrollToOptions[] = [];
+    // 요청한 모양만 적고 이동은 바로 — 부드러운 스크롤이 흐르는 실제 시간을 기다리지 않음
+    window.scrollTo = ((o: ScrollToOptions) => {
+      calls.push(o);
+      real.bind(window)({ top: o.top, behavior: "instant" });
+    }) as typeof window.scrollTo;
+    try {
+      await userEvent.click(btn());
+    } finally {
+      window.scrollTo = real;
+    }
+    await expect(calls).toEqual([expect.objectContaining({ top: 0, behavior: "smooth" })]);
+    await waitFor(() => expect(document.activeElement).toBe(document.querySelector("#main") ?? document.querySelector("h1")));
+    await frames(4);
+    await expect(Math.round(window.scrollY)).toBe(0);
+    await shown(false);
+  },
+};
+
+export const Keyboard: Story = {
+  name: "키보드 — 초점 고리 2px 이상 · Enter 로 맨 위",
+  play: async () => {
+    await down();
+    btn().focus();
+    await userEvent.tab({ shift: true });
+    await userEvent.tab();
+    await expect(btn()).toHaveFocus();
+    const ring = getComputedStyle(btn());
+    await expect(ring.outlineStyle).not.toBe("none");
+    await expect(parseFloat(ring.outlineWidth)).toBeGreaterThanOrEqual(2);
+    await userEvent.keyboard("{Enter}");
+    await waitFor(() => expect(Math.round(window.scrollY)).toBe(0));
+  },
+};

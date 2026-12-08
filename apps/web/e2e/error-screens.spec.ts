@@ -17,7 +17,6 @@ const LINKS: [string, string][] = [
   ["여행 물가", "/prices"],
   ["직구 계산", "/calc"],
 ];
-const MISSING = ["/no-such-page", "/currencies/ZZZ", "/prices/ZZZ", "/calc/old-address", "/flights/old/path"];
 const tid = (page: Page, id: string) => page.locator(`[data-testid="${id}"]`);
 const flat = (s: string) => s.replace(/\s+/g, " ").trim();
 
@@ -37,22 +36,6 @@ async function breakRender(page: Page) {
 }
 
 test.describe("1번 없는 주소 — 404 (작업 0407)", () => {
-  for (const path of MISSING) {
-    test(`${path} — 404 상태 · 안내판 4 0 4(aria-hidden) · 제목 · 설명 @wide`, async ({ page }) => {
-      const res = await page.goto(path);
-      expect(res?.status(), "상태 번호").toBe(404);
-      const board = tid(page, "error-board");
-      await expect(board).toHaveCount(1);
-      await expect(board).toHaveAttribute("aria-hidden", "true");
-      expect(await tid(page, "error-board-cell").allInnerTexts()).toEqual(["4", "0", "4"]);
-      await expect(page.getByRole("heading", { level: 1 })).toHaveCount(1);
-      expect(flat(await page.getByRole("heading", { level: 1 }).innerText())).toBe("찾는 페이지가 없습니다");
-      await expect(page.locator("main")).toContainText("주소가 바뀌었거나 잘못 입력되었을 수 있습니다.");
-      await expect(page).toHaveTitle(/없는 페이지/);
-      const robots = await page.locator('meta[name="robots"]').evaluateAll((ms) => ms.map((m) => m.getAttribute("content") ?? ""));
-      expect(robots.length > 0 && robots.every((c) => /noindex/.test(c)), "robots 표시가 모두 noindex").toBe(true);
-    });
-  }
 
   test("링크 다섯 — 메인 영역 안 · 순서 · 주소 · 글(› 포함) · 누르면 이동 @wide @critical", async ({ page }) => {
     await page.goto("/no-such-page");
@@ -62,34 +45,6 @@ test.describe("1번 없는 주소 — 404 (작업 0407)", () => {
     expect((await links.allInnerTexts()).map(flat)).toEqual(LINKS.map(([l]) => `${l} ›`));
     await links.nth(3).click();
     await expect(page).toHaveURL(/\/prices\/?$/);
-  });
-
-  test("안내판은 처음 한 번만 넘어가고 끝남 — 3.5초 뒤 움직이는 애니메이션 없음 · 글자는 처음부터 최종 글자 @wide", async ({ page }) => {
-    await page.goto("/no-such-page");
-    expect(await tid(page, "error-board-cell").allInnerTexts(), "시작 직후에도 최종 글자").toEqual(["4", "0", "4"]);
-    await page.waitForTimeout(3500);
-    // 바닥 환율 띠(.rt-track)는 원래 끝없이 흐르므로 안내판 안의 애니메이션만 봄
-    const running = await tid(page, "error-board").evaluate((el) => el.getAnimations({ subtree: true }).filter((a) => a.playState === "running").length);
-    expect(running, "안내판 애니메이션이 끝남").toBe(0);
-    expect(await tid(page, "error-board-cell").allInnerTexts()).toEqual(["4", "0", "4"]);
-  });
-
-  test("움직임 줄이기 — 애니메이션 없이 바로 최종 모양 @wide", async ({ page }) => {
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await page.goto("/no-such-page");
-    const n = await tid(page, "error-board-cell").evaluateAll((cells) => cells.flatMap((c) => c.getAnimations({ subtree: true })).filter((a) => a.playState === "running").length);
-    expect(n, "넘어가는 애니메이션 없음").toBe(0);
-    expect(await tid(page, "error-board-cell").allInnerTexts()).toEqual(["4", "0", "4"]);
-  });
-
-  test("넘어가는 동안 제목 · 링크 위치가 움직이지 않음 (칸 크기 고정)", async ({ page }) => {
-    await page.goto("/no-such-page");
-    const at = () => page.evaluate(() => [document.querySelector("main h1"), ...document.querySelectorAll("main a")].map((e) => Math.round((e!.getBoundingClientRect().top + scrollY) * 10) / 10));
-    const first = await at();
-    for (const ms of [300, 700, 1500, 3000]) {
-      await page.waitForTimeout(ms);
-      expect(await at(), `${ms}ms 뒤`).toEqual(first);
-    }
   });
 });
 

@@ -1,11 +1,10 @@
-// 작업 0398 — 반응형 점검 · 작업 0507 에서 줄임 (270 · 390 페이지 넘침(a) / e 동적 변화 전후 높이 · 위치)
+// 작업 0398 — 반응형 점검 · 작업 0507 에서 줄임 (270 · 390 페이지 넘침(a)) · 스크롤 전후 높이 · 위치는 스토리 scroll-stable (작업 0510)
 //   넘침: 페이지마다 대표 1개(홈 · /currencies · /currencies/JPY · /prices · /prices/VNM · /prices/currency/EUR · /flights · /calc · /about · /design · 404) × 넓은 글꼴
 //   폭을 직접 맞추므로 넓은 화면 프로젝트에서만 돎
 //   RESP_AUDIT_LIST=1 이면 실패 없이 목록(.tmp/resp-audit/list-*.json) · 문제 폭 캡처(.tmp/resp-audit/shots)만 남김 — 평소에는 하나라도 있으면 실패
 import { mkdirSync, writeFileSync } from "node:fs";
 import { resolve } from "node:path";
 import { type Page, expect, test } from "@playwright/test";
-import { forceDefaultHero } from "./default-hero";
 import { type Violation, auditDom } from "./resp-audit-check";
 
 const LIST = process.env.RESP_AUDIT_LIST === "1";
@@ -31,28 +30,10 @@ const VARIANTS: Variant[] = [
       });
     },
   },
-  { name: "home-default", path: "/", prep: forceDefaultHero },
-  {
-    name: "home-default-picked",
-    path: "/",
-    settleMs: 700, // 도착지 알약 · 펼침 움직임이 끝난 최종 상태에서 잼(움직이는 동안의 겹침은 설계상)
-    prep: forceDefaultHero,
-    after: async (page) => {
-      await expect(async () => {
-        await page.locator('[data-testid="hero-chip"]').filter({ hasText: "방콕" }).first().click();
-        await expect(page.locator('[data-testid="hero-pass"][data-s="0"]')).toHaveAttribute("data-city", "방콕", { timeout: 2000 });
-      }).toPass({ timeout: 30_000 });
-      await page.waitForTimeout(1200);
-    },
-  },
   { name: "currencies", path: "/currencies" },
-  { name: "currency-USD", path: "/currencies/USD" },
   { name: "currency-JPY", path: "/currencies/JPY" },
   { name: "prices", path: "/prices" },
-  { name: "prices-JPN", path: "/prices/JPN" },
   { name: "prices-VNM", path: "/prices/VNM" },
-  { name: "prices-FRA", path: "/prices/FRA" },
-  { name: "prices-MAC", path: "/prices/MAC" },
   { name: "flights", path: "/flights" },
   { name: "calc", path: "/calc" },
   { name: "about", path: "/about" },
@@ -135,56 +116,5 @@ for (const v of OVERFLOW_PAGES.filter((x) => !ONLY || ONLY.test(x.name))) {
       return;
     }
     expect(rows.map((r) => `${r.item} ${r.key} · ${r.widths}px · 최대 ${r.max}`), `${v.name} 270 · 390 넘침`).toEqual([]);
-  });
-}
-
-// e — 동적 변화: 스크롤로 구역이 화면에 들어오는 동안 문서 높이 · 구역 위치가 변하지 않음(첫 페이지 section.today 435 → 984 같은 것)
-for (const v of VARIANTS.filter((x) => !ONLY || ONLY.test(x.name))) {
-  test(`${v.name} · e 스크롤로 들어올 때 높이 · 구역 위치 변화 없음 (270 · 390 · 1280)`, async ({ page }) => {
-    test.setTimeout(180_000);
-    await page.addInitScript(() => {
-      try {
-        localStorage.setItem("flapfx:intro-off", "1");
-      } catch {}
-    });
-    await v.prep?.(page);
-    const rows: string[] = [];
-    for (const w of [270, 390, 1280]) {
-      // 폭마다 그 폭에서 새로 열어 잼(폭을 바꾸며 다시 맞추는 지연 흐름과 섞이지 않게 · 사용자는 한 폭에서 열어 스크롤함)
-      await page.setViewportSize({ width: w, height: 900 });
-      await page.goto(v.path, { waitUntil: "load" });
-      await page.waitForLoadState("networkidle").catch(() => {});
-      await page.waitForTimeout(800);
-      // 글꼴 로딩 중(document.fonts.status=loading) 첫 그림 전 제목 줄 수 변화는 실패가 아니라 기록 밖(lead 결정 · 막는 방법이 빈 띠 · 기기별 값 · 브랜드 글꼴 손실 중 하나) — 글꼴이 준비된 뒤 값끼리 비교
-      await page.evaluate(() => document.fonts.ready.then(() => undefined));
-      if (v.after) await v.after(page);
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await settle(page);
-      const snap = () =>
-        page.evaluate(() => ({
-          h: document.documentElement.scrollHeight,
-          tops: [...document.querySelectorAll("main section, main > div > section")].map((s) => Math.round(s.getBoundingClientRect().top + window.scrollY)),
-        }));
-      const before = await snap();
-      const total = before.h;
-      for (let y = 0; y < total; y += 450) {
-        await page.evaluate((yy) => window.scrollTo(0, yy), y);
-        await page.waitForTimeout(140);
-      }
-      await page.waitForTimeout(900);
-      await page.evaluate(() => window.scrollTo(0, 0));
-      await settle(page);
-      const after = await snap();
-      if (Math.abs(after.h - before.h) > 1) rows.push(`${w}px 문서 높이 ${before.h} → ${after.h}`);
-      before.tops.forEach((t, i) => {
-        if (after.tops[i] !== undefined && Math.abs(after.tops[i] - t) > 1) rows.push(`${w}px 구역 ${i} 위치 ${t} → ${after.tops[i]}`);
-      });
-    }
-    if (LIST) {
-      mkdirSync(OUT, { recursive: true });
-      writeFileSync(`${OUT}/list-e-${v.name}.json`, JSON.stringify(rows.map((r) => ({ page: v.name, item: "e", key: r })), null, 1));
-      return;
-    }
-    expect(rows, `${v.name} 스크롤 전후 높이 · 위치`).toEqual([]);
   });
 }

@@ -9,7 +9,9 @@
 //   export const DEFAULT_FLAGS = 4
 //   export function buttonFlags(codes: string[], picked: string | null): string[]          // 고른 게 없으면 목록 앞 네 개 · 고르면 그 하나 · 목록이 네 개보다 적으면 있는 만큼 · 고른 코드가 목록에 없으면 기본(앞 네 개)
 import { describe, expect, it } from "vitest";
-import { DEFAULT_FLAGS, MORE_TITLE, buttonFlags, moreSubText, pickedSubText } from "./more-view";
+import { DEFAULT_FLAGS, MORE_TITLE, buttonFlags, moreSubText, pickedSubText, sideRows } from "./more-view";
+import { rateRows } from "../browse/rate-table";
+import { currencyListLabel } from "../detail/detail-view";
 
 describe("버튼 글 (작업 0356)", () => {
   it("제목 · 아래 줄 — 개수는 받은 숫자 그대로", () => {
@@ -38,5 +40,22 @@ describe("버튼 국기 (작업 0356)", () => {
     expect(buttonFlags(["JPY", "USD"], null)).toEqual(["JPY", "USD"]);
     expect(buttonFlags(codes, "XXX")).toEqual(["JPY", "USD", "EUR", "CNY"]);
     expect(buttonFlags([], null)).toEqual([]);
+  });
+});
+
+// e2e currency-sidebar "/currencies 표와 같음" 에서 옮김 (작업 0510) — 표(currency-table)는 rateRows 순서 · currencyListLabel(코드, 단위) · 받은 환율 글을 씀
+describe("sideRows — 둘러보기 표와 같은 순서 · 같은 글", () => {
+  const items = [
+    { currency: "USD", latest: 90, max: 100, signal: "normal", unit: 1, rate: "1,324.3원" },
+    { currency: "JPY", latest: 8, max: 10, signal: "cheap", unit: 100, rate: "846.76원" },
+    { currency: "EUR", latest: null, max: null, signal: null },
+  ] as unknown as Parameters<typeof sideRows>[0];
+  it("순서 · 내린 글 = rateRows · 이름 = 표 이름 · 환율 글 그대로(없으면 —)", () => {
+    const side = sideRows(items);
+    expect(side.map((r) => [r.currency, r.text])).toEqual(rateRows(items.map((i) => ({ currency: i.currency, latest: i.latest, max: i.max, signal: i.signal }))).map((r) => [r.currency, r.text]));
+    expect(side.map((r) => r.currency)).toEqual(["JPY", "USD", "EUR"]);
+    expect(side.map((r) => r.name)).toEqual([currencyListLabel("JPY", 100), currencyListLabel("USD", 1), currencyListLabel("EUR", 1)]);
+    expect(side.map((r) => r.rate)).toEqual(["846.76원", "1,324.3원", "—"]);
+    expect(side.map((r) => r.text)).toEqual(["−20.0%", "−10.0%", "—"]);
   });
 });

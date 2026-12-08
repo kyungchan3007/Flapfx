@@ -18,6 +18,8 @@
 //   export function playSequence(months: number[], lowest: number): number[]  // 달을 작은 순서로 · 끝에 가장 싼 달에서 멈춤: [1..12, 11] · 가장 싼 달이 마지막이면 그대로 [1..12]
 import { describe, expect, it } from "vitest";
 import { SEASONS, flapChars, playSequence, seasonOf, windowMonths } from "./window-months-view";
+import { travelTiming } from "../../home/timing/travel-timing";
+import { yearBars } from "../../home/timing/year-bars-view";
 
 // 달마다 평균이 정확히 TARGET 이 되는 기록 — 2024-12 ~ 2026-10 (홈과 같은 23개월 · 12월은 2개 · 11월은 1개) · 두 값이면 ±2 로 나눠 평균을 맞춤
 const TARGET = [127.34, 122.26, 121.94, 129.31, 138.7, 136.5, 136.7, 136.2, 133.8, 134.2, 119.8, 122.4];
@@ -127,5 +129,21 @@ describe("playSequence — 다시 보기 재생 순서 (1월부터 12월까지 �
   });
   it("받은 달만", () => {
     expect(playSequence([2, 5, 9], 5)).toEqual([2, 5, 9, 5]);
+  });
+});
+
+// e2e flights-window "지수 = 홈 12달 막대와 같은 값" 에서 옮김 (작업 0510)
+describe("창 지수 ↔ 홈 12달 막대 — 같은 자료면 같은 값", () => {
+  it.each([["12달", TARGET], ["빠진 달 있음", TARGET.map((v, i) => (i === 2 || i === 6 ? null : v))]])("%s — 달 · 값 · 가장 싼 달 · 가장 비싼 달 · 높낮이 순서", (_, targets) => {
+    const points = fixture(targets as (number | null)[]);
+    const w = windowMonths(points)!;
+    const bars = yearBars(travelTiming(points)).filter((b) => b.tone !== "none");
+    expect(w.months.map((m) => m.month)).toEqual(bars.map((b) => b.month));
+    expect(w.months.map((m) => m.text)).toEqual(bars.map((b) => b.value));
+    for (const m of w.months) expect(m.text).toMatch(/^\d+\.\d$/);
+    expect(bars.find((b) => b.tone === "low")?.month).toBe(w.lowest);
+    expect(bars.find((b) => b.tone === "high")?.month).toBe(w.highest);
+    const byValue = [...w.months].sort((a, b) => a.avg - b.avg).map((m) => m.month);
+    for (const key of ["heightPct", "widthPct"] as const) expect([...bars].sort((a, b) => a[key]! - b[key]!).map((b) => b.month)).toEqual(byValue);
   });
 });

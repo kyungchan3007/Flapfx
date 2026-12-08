@@ -1,6 +1,7 @@
 // 통화 "다른 나라 통화 보기" 버튼 · 패널 — e2e currency-sidebar · currency-browse-hidden 에서 옮김 (작업 0508)
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { fullMotion } from "../_play/motion";
 import { byId, overflowX, rect } from "../_play/page";
 import { pixel, at } from "../_play/viewport";
 import { codes } from "../_fixtures/currencies";
@@ -117,3 +118,61 @@ const pageEnd: Play = async () => {
 };
 export const PageEnd: Story = { name: "페이지 끝은 질문 → 출처", beforeEach: onPath("/currencies/MYR"), render: () => <CurrencyPage code="MYR" />, play: pageEnd };
 export const PageEndPhone: Story = { ...PageEnd, name: "페이지 끝 · 휴대폰", ...pixel };
+
+// e2e currency-sidebar 에서 옮김 (작업 0510)
+const codeOf = (href: string | null) => (href ?? "").replace(/\/+$/, "").split("/").pop();
+export const Flags: Story = {
+  name: "버튼의 국기 = 목록 앞 네 통화 순서",
+  play: async () => {
+    const flags = [...button().querySelectorAll('[data-testid="currency-more-flag"]')].map((e) => e.getAttribute("data-currency"));
+    await open();
+    const rows = [...panel().querySelectorAll('[data-testid="currency-side-row"]')].map((r) => codeOf((r.matches("a") ? r : r.querySelector("a"))!.getAttribute("href")));
+    await expect(flags).toHaveLength(4);
+    await expect(flags).toEqual(rows.slice(0, 4));
+  },
+};
+
+const moving = () => document.getAnimations().filter((a) => a.playState === "running" && Number(a.effect!.getComputedTiming().duration) > 1 && a.effect!.getComputedTiming().iterations !== Infinity);
+export const OpenReduced: Story = {
+  name: "움직임 줄이기 — 열자마자 최종 크기(진행 중 움직임 없음)",
+  play: async () => {
+    await open();
+    await expect(moving()).toHaveLength(0);
+    await expect(Math.abs(rect(panel()).width - 440)).toBeLessThanOrEqual(1);
+  },
+};
+export const OpenMoving: Story = {
+  name: "움직임 있음 — 2초 안에 목록이 보이고 · 닫으면 2초 안에 사라짐",
+  beforeEach: () => {
+    const back = [fullMotion(), onPath("/currencies/USD")()];
+    return () => back.reverse().forEach((f) => f?.());
+  },
+  play: async () => {
+    await open();
+    await waitFor(() => expect(byId(doc(), "currency-side-list")).toBeVisible(), { timeout: 2000 });
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(panel()).not.toBeVisible(), { timeout: 2000 });
+  },
+};
+
+export const KeysKeepScroll: Story = {
+  name: "패널 안에서 스페이스 · 화살표 · PageDown · End 를 눌러도 뒤 화면 그대로",
+  play: async () => {
+    window.scrollTo(0, 240);
+    const y0 = window.scrollY;
+    await expect(y0).toBeGreaterThan(0);
+    button().click();
+    await waitFor(() => expect(panel()).toBeVisible());
+    await userEvent.click(byId(doc(), "currency-side-hint"));
+    // 가짜 키는 브라우저 기본 스크롤을 내지 않으므로, 눌린 키가 막혔는지(preventDefault)와 위치를 함께 봄
+    for (const key of [" ", "ArrowDown", "PageDown", "End", "ArrowUp", "PageUp"]) {
+      const e = new KeyboardEvent("keydown", { key, bubbles: true, cancelable: true });
+      (document.activeElement ?? panel()).dispatchEvent(e);
+      await expect([key, e.defaultPrevented]).toEqual([key, true]);
+      await expect(window.scrollY).toBe(y0);
+    }
+    await userEvent.keyboard("{Escape}");
+    await closed();
+    await expect(window.scrollY).toBe(y0);
+  },
+};

@@ -1,7 +1,7 @@
 // 구역 스토리용 고정 환율 · 지수 — 화면 확인에만 쓰는 값
 import type { FxLatest, FxRate } from "@hav/shared/fx";
 
-const rate = (currency: string, unit: number, baseRate: number): FxRate => ({ date: "2026-12-04", currency, unit, baseRate, ttb: baseRate * 0.99, tts: baseRate * 1.01, source: "koreaexim", fetchedAt: "2026-12-04T09:00:00Z" });
+export const rate = (currency: string, unit: number, baseRate: number): FxRate => ({ date: "2026-12-04", currency, unit, baseRate, ttb: baseRate * 0.99, tts: baseRate * 1.01, source: "koreaexim", fetchedAt: "2026-12-04T09:00:00Z" });
 
 export const latest: FxLatest = { date: "2026-12-04", rates: [rate("USD", 1, 1385), rate("JPY", 100, 912), rate("EUR", 1, 1510), rate("CNH", 1, 191), rate("GBP", 1, 1750)] };
 

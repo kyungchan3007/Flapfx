@@ -81,3 +81,13 @@ describe("틀린 입력은 계산하지 않고 이유 (IMP-05)", () => {
     expect(parseAmount("-3")).toBeNaN();
   });
 });
+
+// e2e calc-roll "세금이 붙는 경우" 에서 옮김 (작업 0510)
+describe("미국 목록통관 한도 넘음 — 달러 300 + 배송 10 · 관세 13%", () => {
+  it("과세 = (물건 값 + 배송비) × 환율 · 관세 13% · 부가세 10% · 합계 = 셋의 합 · $ 금액 = 비율 × 한도", () => {
+    const r = calc({ ...base, price: "300", shipping: "10", dutyRate: "13" }, RATES);
+    expect(r).toMatchObject({ ok: true, over: true, priceKrw: 420_000, priceUsd: 300, limitUsd: 200, tax: { taxableKrw: 434_000, duty: 56_420, vat: 49_042, total: 539_462 } });
+    if (!r.ok) return;
+    expect(r.ratio * r.limitUsd).toBeCloseTo(r.priceUsd, 6);
+  });
+});

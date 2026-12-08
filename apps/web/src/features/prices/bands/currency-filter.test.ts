@@ -4,6 +4,7 @@ import { type PriceLevels } from "@hav/shared/prices";
 import { travelBands } from "@hav/shared/travel";
 import { describe, expect, it } from "vitest";
 import { currencyFilter } from "./currency-filter";
+import { routeStops } from "../route/price-route-view";
 
 const rowOf = (country: string, relative: number) => ({ country, year: 2024, level: relative * 100, relative, source: "wb" });
 // 유로 나라 중 핀란드(FIN)만 자료 없음 · 일본 · 미국 · 괌(USD · 자료 없음) · 마카오(통화 없음)
@@ -61,5 +62,19 @@ describe("currencyFilter", () => {
       expect(empty.bands).toEqual([]);
       expect(empty.noData).toContain("FIN");
     }
+  });
+});
+
+// e2e prices-route "통화로 거르기" 에서 옮김 (작업 0510)
+describe("통화별 물가 노선 — 정거장은 걸러진 목록의 맨 위 나라들 + 한국", () => {
+  it("유로: 구간마다 맨 위 두 나라 + 한국 · 값 순서 · 다른 통화 나라 없음", () => {
+    const r = filter("EUR");
+    if (r.kind !== "filtered") throw new Error("거른 목록이 아님");
+    const top = r.bands.flatMap((b) => b.rows.slice(0, 2));
+    const stops = routeStops(r.bands);
+    const expected = [...top.map((x) => ({ name: x.name, value: Math.round(x.relative * 100) })), { name: "한국", value: 100 }].sort((a, b) => a.value - b.value);
+    expect(stops.map((s) => s.value)).toEqual(expected.map((e) => e.value));
+    expect(stops.map((s) => s.name).sort()).toEqual(expected.map((e) => e.name).sort());
+    expect(stops.map((s) => s.name)).not.toContain("일본");
   });
 });

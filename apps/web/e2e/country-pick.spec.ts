@@ -12,7 +12,7 @@ test.beforeEach(async ({ page }) => {
 const open = (page: Page) => page.getByTestId("pick-trip-other").first();
 const dialog = (page: Page) => page.getByRole("dialog", { name: "어디로 떠나세요?" });
 // 홈 — hero 입력창에 쓰고 첫 후보를 고름 (시트 없음)
-const choose = async (page: Page, query: string, _optionText?: string) => {
+const choose = async (page: Page, query: string) => {
   await typeHero(page, query); // 작업 0394: 하이드레이션 전 입력이 사라지지 않게
   await page.getByRole("option").first().click();
 };
@@ -21,20 +21,13 @@ test.describe("여행지 고르기 시트 (작업 0201)", () => {
 
   test("여행 물가 — 고른 나라 문장 · '다른 나라 보기' 로 바꿈 @wide @critical", async ({ page }) => {
     await page.goto("/");
-    await choose(page, "도쿄", "도쿄");
+    await choose(page, "도쿄");
     await page.goto("/prices");
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/^일본은 한국보다 \d+% (비쌉|저렴합)니다$/);
     await page.getByTestId("pick-trip-other").click();
     await dialog(page).getByRole("combobox", { name: "여행지 검색" }).fill("방콕");
     await dialog(page).getByRole("option", { name: /방콕/ }).first().click();
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/^태국은 한국보다 \d+% (비쌉|저렴합)니다$/);
-  });
-
-  test("여행 물가 — 두바이처럼 자료가 없으면 지금 문장 @wide", async ({ page }) => {
-    await page.goto("/");
-    await choose(page, "두바이", "두바이");
-    await page.goto("/prices");
-    await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국보다 \d+% (저렴합|비쌉)니다/);
   });
   test("여행 물가 — 자료 없는 대만(타이베이 · TWN)을 고르면 선택은 저장 · 반영되고, 대만 물가 숫자 없이 기본 문장 @wide @critical", async ({ page }) => {
     await page.goto("/prices");

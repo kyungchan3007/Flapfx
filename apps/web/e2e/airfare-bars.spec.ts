@@ -34,26 +34,6 @@ const rect = async (loc: Locator) => {
   return b;
 };
 
-test.describe("휴대폰 — 가로 막대 12줄", () => {
-  test.beforeEach(({ page }) => test.skip(!isPhone(page), "휴대폰만"));
-
-  test("막대 채움 폭 = 20 + 위치 × 80 % — 최저 20 · 최고 100 · 값 순서와 같음", async ({ page }) => {
-    await open(page);
-    const info = await tid(page, "year-hrow").evaluateAll((els) =>
-      els.map((li) => {
-        const t = li.querySelector('[data-testid="year-htrack"]')!.getBoundingClientRect().width;
-        const f = li.querySelector('[data-testid="year-hfill"]')!.getBoundingClientRect().width;
-        return { v: Number(li.querySelector('[data-testid="year-hvalue"]')!.textContent), pct: (f / t) * 100 };
-      }),
-    );
-    const lo = Math.min(...info.map((i) => i.v));
-    const hi = Math.max(...info.map((i) => i.v));
-    for (const i of info) expect(i.pct, `${i.v}`).toBeCloseTo(hi === lo ? i.pct : 20 + ((i.v - lo) / (hi - lo)) * 80, 0);
-    expect(Math.min(...info.map((i) => i.pct))).toBeCloseTo(20, 0);
-    expect(Math.max(...info.map((i) => i.pct))).toBeCloseTo(100, 0);
-  });
-});
-
 test.describe("서버 첫 그림 · 자바스크립트 없음", () => {
 
   test("하이드레이션 뒤 구역 높이 · 가로 막대 자리가 바뀌지 않음 (JS 끈 첫 그림 = 켠 뒤)", async ({ page, browser }) => {
@@ -68,94 +48,5 @@ test.describe("서버 첫 그림 · 자바스크립트 없음", () => {
     const after = { h: (await rect(section(page))).height, hb: isPhone(page) ? (await rect(tid(page, "year-hbars"))).height : null };
     expect(Math.abs(after.h - first.h), "구역 높이").toBeLessThanOrEqual(2);
     if (first.hb !== null && after.hb !== null) expect(Math.abs(after.hb - first.hb), "가로 막대 높이").toBeLessThanOrEqual(1);
-  });
-});
-
-test.describe("요금 판 — N월 출발 실제 항공료", () => {
-  const plate = (page: Page) => tid(page, "fare-rank");
-  const openPlate = async (page: Page, reduced = true) => {
-    await open(page, reduced);
-    test.skip((await plate(page).count()) === 0, "달력 자료 없음 · 이번 달 출발 없음 · 판을 그리지 않음");
-    await plate(page).scrollIntoViewIfNeeded();
-  };
-
-  test("제목 · 줄 1~6 · 순위 1부터 · 도시 · 영문 공항 코드 없음 @wide", async ({ page }) => {
-    await openPlate(page);
-    await expect(tid(page, "fare-rank-title")).toHaveText(/^\d{1,2}월 출발 실제 항공료$/);
-    const rows = tid(page, "fare-rank-row");
-    const n = await rows.count();
-    expect(n).toBeGreaterThanOrEqual(1);
-    expect(n).toBeLessThanOrEqual(6);
-    const info = await rows.evaluateAll((els) => els.map((r) => ({ rank: r.getAttribute("data-rank"), no: r.querySelector('[data-testid="fare-rank-no"]')?.textContent?.trim(), city: r.querySelector('[data-testid="fare-rank-city"]')?.textContent?.trim() })));
-    info.forEach((r, i) => {
-      expect(r.rank).toBe(String(i + 1));
-      expect(r.no).toBe(String(i + 1));
-      expect(r.city, "도시").toMatch(/^[가-힣 ]+$/);
-    });
-    expect(await plate(page).innerText(), "영문 공항 코드").not.toMatch(/\b[A-Z]{3}\b/);
-    expect(await plate(page).innerText()).not.toContain("→");
-  });
-
-  test("막대 폭 = 가격 / 6곳 중 최고가 — 마지막 줄 100% · 오름차순", async ({ page }) => {
-    await openPlate(page);
-    const info = await tid(page, "fare-rank-row").evaluateAll((els) =>
-      els.map((r) => {
-        const t = r.querySelector('[data-testid="fare-rank-track"]')!.getBoundingClientRect().width;
-        const b = r.querySelector('[data-testid="fare-rank-bar"]')!.getBoundingClientRect().width;
-        return { price: Number((r.querySelector('[data-testid="fare-rank-price"]')!.textContent ?? "").replace(/[^\d.]/g, "")), pct: (b / t) * 100 };
-      }),
-    );
-    const max = Math.max(...info.map((i) => i.price));
-    for (const i of info) expect(i.pct, `${i.price}`).toBeCloseTo((i.price / max) * 100, 0);
-    expect(info.at(-1)!.pct).toBeCloseTo(100, 0);
-  });
-
-  test("움직임 줄이기 — 처음부터 최종 모양(가격 글 = data-final · 막대 최종 폭)", async ({ page }) => {
-    await openPlate(page, true);
-    const prices = tid(page, "fare-rank-price");
-    const n = await prices.count();
-    for (let i = 0; i < n; i++) {
-      const p = prices.nth(i);
-      expect(((await p.textContent()) ?? "").trim()).toBe(((await p.getAttribute("data-final")) ?? "").trim());
-    }
-    const last = tid(page, "fare-rank-row").last();
-    const w = await last.evaluate((r) => r.querySelector('[data-testid="fare-rank-bar"]')!.getBoundingClientRect().width / r.querySelector('[data-testid="fare-rank-track"]')!.getBoundingClientRect().width);
-    expect(w).toBeGreaterThan(0.99);
-    const op = await tid(page, "fare-rank-row").evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
-    expect(op.every((o) => o === "1")).toBe(true);
-  });
-
-  test("모션 — 줄이 차례로 떠오르고 막대가 자람 · 끝나면 최종 모양", async ({ page }) => {
-    await openPlate(page, false);
-    await page.reload();
-    await page.waitForLoadState("networkidle");
-    await plate(page).scrollIntoViewIfNeeded();
-    const early = await tid(page, "fare-rank-bar").first().evaluate((e) => e.getBoundingClientRect().width);
-    await page.waitForTimeout(3500);
-    const done = await tid(page, "fare-rank-bar").first().evaluate((e) => e.getBoundingClientRect().width);
-    expect(early, "자라는 중").toBeLessThan(done);
-    const op = await tid(page, "fare-rank-row").evaluateAll((els) => els.map((e) => getComputedStyle(e).opacity));
-    expect(op.every((o) => o === "1")).toBe(true);
-  });
-});
-
-test.describe("높이 · 위치가 움직임으로 바뀌지 않음", () => {
-  test("모션이 도는 동안 구역 높이 · 아래 요소 위치가 같음", async ({ page }) => {
-    await page.goto("/");
-    await page.waitForLoadState("networkidle");
-    await page.evaluate(() => document.fonts.ready);
-    test.skip((await section(page).count()) === 0, "지수 자료 없음");
-    await section(page).scrollIntoViewIfNeeded();
-    const samples: { h: number; below: number }[] = [];
-    for (let i = 0; i < 30; i++) {
-      samples.push(await page.evaluate(() => {
-        const s = document.querySelector('[data-testid="year-section"]')!;
-        const nx = s.nextElementSibling;
-        return { h: s.getBoundingClientRect().height, below: nx ? nx.getBoundingClientRect().top + window.scrollY - s.getBoundingClientRect().top - window.scrollY : 0 };
-      }));
-      await page.waitForTimeout(150);
-    }
-    expect(Math.max(...samples.map((s) => s.h)) - Math.min(...samples.map((s) => s.h)), "구역 높이").toBeLessThanOrEqual(1);
-    expect(Math.max(...samples.map((s) => s.below)) - Math.min(...samples.map((s) => s.below)), "아래 요소 자리").toBeLessThanOrEqual(1);
   });
 });

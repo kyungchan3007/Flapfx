@@ -37,39 +37,11 @@ test.describe("나라 페이지 정적 HTML — 서버 첫 그림 (작업 0344)"
     // 화면의 문항과 구조화 자료의 문항이 같음
     for (const q of faq!.mainEntity!) expect(h).toContain(q.name.replace(/&/g, "&amp;"));
   });
-
-  test("/prices/MAC — 마카오(통화 없음): 제목 문장은 있고 한 줄 답 상자 없음 · 환전 문항은 없음 @wide", async ({ page }) => {
-    const h = await html(page, "/prices/MAC");
-    expect(h).toMatch(/마카오(는|은) 한국/);
-    expect(h.includes('data-testid="country-oneline"')).toBe(false);
-    expect(h.includes("오늘 기준 한 줄 답"), "HTML(RSC 자료 포함)에 한 줄 답 글이 남음: CountryView.oneLine 을 클라이언트 부품에 넘기지 않기").toBe(false);
-    const faq = ldTypes(h).find((d) => d["@type"] === "FAQPage");
-    expect(faq?.mainEntity?.some((q) => q.name.includes("환전"))).toBeFalsy();
-  });
-
-  test("물가 자료가 없는 나라(표에 없는 코드)는 페이지가 없음 (지어내지 않음) @wide", async ({ page }) => {
-    expect((await page.request.get("/prices/XXX")).status()).toBe(404);
-    // 소문자(/prices/jpn)는 여기서 보지 않음: 맥 파일 시스템은 대소문자를 구분하지 않아 정적 서버가 JPN.html 을 내줌 (Cloudflare Pages 에서는 404)
-  });
-
-  test("sitemap 에 /prices/JPN 이 들어감 @wide", async ({ page }) => {
-    expect(await html(page, "/sitemap.xml")).toMatch(/<loc>https?:\/\/[^<]+\/prices\/JPN<\/loc>/);
-  });
 });
 
 test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 6-new)", () => {
   test.beforeEach(async ({ page }) => {
     await page.goto("/prices/JPN");
-  });
-
-  test("견줘 볼 나라 — 네 곳 · 다른 나라 페이지로 이어짐 · 자기 나라 아님 · 다시 계산한 % @wide", async ({ page }) => {
-    const links = tid(page, "compare-link");
-    await expect(links).toHaveCount(4);
-    const hrefs = await links.evaluateAll((as) => as.map((a) => a.getAttribute("href")));
-    for (const h of hrefs) expect(h).toMatch(/^\/prices\/[A-Z]{3}$/);
-    expect(hrefs).not.toContain("/prices/JPN");
-    expect(new Set(hrefs).size).toBe(4);
-    for (const t of await links.allInnerTexts()) expect(t).toMatch(/일본(보다 \d+% (쌈|비쌈)|과 거의 같음)/);
   });
 
   test("견줘 볼 나라를 누르면 그 나라 페이지 @wide @critical", async ({ page }) => {
@@ -78,9 +50,5 @@ test.describe("나라 페이지 화면 (작업 0344 · 시안 1-new · 2-new · 
     await first.click();
     await expect(page).toHaveURL(new RegExp(`${href}/?$`));
     await expect(page.getByRole("heading", { level: 1 })).toContainText(/한국(보다 \d+% (저렴합|비쌉)니다|과 물가가 비슷합니다)/);
-  });
-
-  test("가로 넘침 없음", async ({ page }) => {
-    expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBeLessThanOrEqual(0);
   });
 });
