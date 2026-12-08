@@ -1,7 +1,7 @@
 // 작업 0520 — GA4 exception 보고서 → 행 → 한 장(ga4-exceptions) → SQL · 알림 글
 import { describe, expect, it } from "vitest";
 import { parseErrors } from "../snapshots";
-import { errorAlert, errorDayRows, errorMessageRows, errorPathRows, errorSnapshot, errorSql } from "./errors";
+import { errorAlert, errorDayRows, errorMessageRows, errorPathRows, errorSnapshot, errorSql, isErrorReport } from "./errors";
 
 const api = (dims: string[], rows: string[][]) => ({
   dimensionHeaders: dims.map((name) => ({ name })),
@@ -30,6 +30,28 @@ describe("보고서 → 행", () => {
   });
   it("모양이 다른 응답은 빈 배열", () => {
     for (const bad of GARBAGE) for (const f of [errorDayRows, errorPathRows, errorMessageRows]) expect(f(bad)).toEqual([]);
+  });
+});
+
+describe("isErrorReport — 깨진 200 응답을 0건으로 읽지 않음", () => {
+  it("정상 응답 · rows 가 빠진 0건은 통과", () => {
+    for (const dims of [DAY, PATH, MSG]) {
+      expect(isErrorReport(api(dims, []), dims)).toBe(true);
+      const zero: Record<string, unknown> = api(dims, []);
+      delete zero.rows;
+      expect(isErrorReport(zero, dims)).toBe(true);
+    }
+    expect(isErrorReport(api(DAY, [["20261207", "exception", "3"]]), DAY)).toBe(true);
+  });
+  it("모양이 다른 응답 · 요청한 차원 · 지표가 빠진 응답은 거름", () => {
+    for (const bad of GARBAGE) expect(isErrorReport(bad, DAY), JSON.stringify(bad)).toBe(false);
+    const ok = api(DAY, []);
+    expect(isErrorReport(ok, PATH)).toBe(false);
+    expect(isErrorReport({ ...ok, dimensionHeaders: undefined }, DAY)).toBe(false);
+    expect(isErrorReport({ ...ok, metricHeaders: [] }, DAY)).toBe(false);
+    expect(isErrorReport({ ...ok, metricHeaders: [{ name: "sessions" }] }, DAY)).toBe(false);
+    expect(isErrorReport({ ...ok, rows: "x" }, DAY)).toBe(false);
+    expect(isErrorReport({ ...ok, rows: null }, DAY)).toBe(false);
   });
 });
 

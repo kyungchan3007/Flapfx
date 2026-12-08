@@ -102,6 +102,27 @@ describe("fromErrorEvent · fromRejection — 우리 코드 오류만", () => {
     const ext = Object.assign(new Error("from ext"), { stack: "Error: from ext\n at chrome-extension://abc/x.js:1:1" });
     expect(m.fromRejection({ reason: ext })).toBeNull();
   });
+  it("거부 이유: stack 첫 주소가 다른 출처면 버림 · 우리 출처 · 주소 없음은 남김", () => {
+    stage();
+    const from = (stack: string | undefined, message = "boom") => m.fromRejection({ reason: Object.assign(new Error(message), { stack }) });
+    const OURS = "https://flapfx.com/_next/a.js:1:1";
+    const THEIRS = "https://www.googletagmanager.com/gtag/js:1:1";
+    // Chrome 모양 · Firefox · Safari 모양
+    expect(from(`Error: boom\n    at run (${THEIRS})`)).toBeNull();
+    expect(from(`run@${THEIRS}`)).toBeNull();
+    expect(from("Error: boom\n    at https://flapfx.com.evil.com/a.js:1:1")).toBeNull();
+    expect(from("Error: boom\n    at moz-extension://abc/x.js:1:1")).toBeNull();
+    expect(from(`Error: boom\n    at run (${OURS})`)).toBe("boom");
+    // 맨 처음 난 곳으로 판정
+    expect(from(`Error: boom\n    at a (${OURS})\n    at b (${THEIRS})`)).toBe("boom");
+    expect(from(`Error: boom\n    at a (${THEIRS})\n    at b (${OURS})`)).toBeNull();
+    expect(from("Error: boom\n    at <anonymous>")).toBe("boom");
+    expect(from(undefined)).toBe("boom");
+    // 문구 속 외부 주소는 판정에 쓰지 않음
+    const message = "fetch https://api.other.test/rates failed";
+    expect(from(`Error: ${message}\n    at run (${OURS})`, message)).toBe(message);
+    expect(from(`Error: ${message}`, message)).toBe(message);
+  });
 });
 
 describe("오류 화면", () => {
