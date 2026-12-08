@@ -43,15 +43,27 @@ const originOf = (url: string): string | null => {
   }
 };
 
+/** 다른 출처(확장 · 외부 태그)의 주소 · 읽지 못하는 주소 포함 */
+const isForeign = (url: string): boolean => originOf(url) !== window.location.origin;
+
+const SCRIPT_ADDRESS = /(?:https?|[a-z-]*extension):\/\/[^\s()]+/i;
+
 /** window error → 보낼 문구 · 다른 출처 스크립트(확장 · 외부 태그) · "Script error." 는 null */
 export function fromErrorEvent(e: { message: string; filename?: string }): string | null {
-  if (e.filename && originOf(e.filename) !== window.location.origin) return null;
+  if (e.filename && isForeign(e.filename)) return null;
   return /^script error\.?$/i.test(e.message) ? null : e.message;
 }
 
-/** unhandledrejection → 보낼 문구 · 확장 프로그램에서 난 것은 null */
+/** Error 의 stack 이 확장 · 다른 출처에서 시작했는지 · 주소가 없으면 아님 — 문구 속 주소는 판정에서 뺌 */
+function fromOutside({ stack = "", message }: Error): boolean {
+  if (stack.includes("extension://")) return true;
+  const address = SCRIPT_ADDRESS.exec(stack.replace(message, ""))?.[0];
+  return address !== undefined && isForeign(address);
+}
+
+/** unhandledrejection → 보낼 문구 · 확장 프로그램 · 다른 출처에서 난 것은 null */
 export function fromRejection(e: { reason: unknown }): string | null {
   const { reason } = e;
-  if (reason instanceof Error) return reason.stack?.includes("extension://") ? null : reason.message;
+  if (reason instanceof Error) return fromOutside(reason) ? null : reason.message;
   return typeof reason === "string" ? reason : "non-error rejection";
 }
