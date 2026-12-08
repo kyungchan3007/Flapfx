@@ -42,12 +42,13 @@
 - .agents/specs/0508-e2e-step2/**
 
 ## 계획 밖 변경 이유
-- .agents/scripts/storybook-select.mjs · .agents/scripts/storybook-select.test.mjs (보호 파일 · 사용자 승인 12-07 16:5xZ) — review 꼭 고침: web 층이 apps/web/src/shared/ 만이라 features · app 만 바뀐 PR 에서 옮긴 스토리가 돌지 않음 · web 층에 apps/web/src/features/ · apps/web/src/app/ 추가 · 테스트의 features → [] 단언을 web 으로
+- .agents/scripts/storybook-select.mjs · .agents/scripts/storybook-select.test.mjs (보호 파일 · 사용자 승인 12-07 16:5xZ) — review 꼭 고침: web 층이 apps/web/src/shared/ 만이라 features · app 만 바뀐 PR 에서 옮긴 스토리가 돌지 않음 · web 층에 apps/web/src/features/ · apps/web/src/app/ 추가 · 테스트의 features → [] 단언을 web 으로 · WIDTHS web 에 270 · 390 추가(사용자 보탬 12-08 04:01Z) · web 부품 검증 폭 4 → 6 · app/layout.tsx → [] 단언은 새 규칙과 어긋나 뺌
+- docs/architecture.md 층 · 폭 표는 옛 내용으로 남음 · 이 작업 범위 밖 · 따로 고침
 - storybook/tsconfig.json — 통화 구역 스토리가 features 부품을 가져오며 csstype 이 storybook · 루트 node_modules 두 벌로 갈려 타입 검사 실패(TS2322 · 제품 오류 아님) · 타입을 한 벌로 맞춤
 
 ## 위험
-- 층 고르기 빈틈: `storybook-select.mjs`(보호)는 `apps/web/src/shared/` 만 web 층으로 본다. `apps/web/src/features/**` 부품 스토리는 그 부품만 바뀐 PR 에서 돌지 않는다 → 옮긴 확인이 develop PR 에서 빠짐 · PR 본문 "사람이 할 일": web 층에 `apps/web/src/features/` 추가
-- 폭 표: 같은 파일의 WIDTHS(web 320 · 375 · 768 · 1280)에 270 · 390 이 없다 · 스토리 globals 로 덮어 해결하되 폭마다 같은 스토리가 반복 실행됨 · "사람이 할 일"에 WIDTHS 정리 제안
+- 층 고르기 빈틈: `storybook-select.mjs`(보호)는 `apps/web/src/shared/` 만 web 층으로 본다. `apps/web/src/features/**` 부품 스토리는 그 부품만 바뀐 PR 에서 돌지 않는다 → 리뷰 꼭 고침 · 사용자 승인으로 이 PR 에서 해결(1ea4a06c)
+- 폭 표: 같은 파일의 WIDTHS(web 320 · 375 · 768 · 1280)에 270 · 390 이 없다 · 사용자 보탬으로 이 PR 에서 270 · 390 추가(1ea4a06c) · 처음 이 폭에서 도는 스토리가 CI 에서 실패할 수 있음
 - 확인을 잃음: e2e 를 먼저 지우면 확인이 사라진다 · 스토리 통과 확인 뒤에만 지우고 대응표로 하나씩 대조
 - 부품이 페이지 자료 · 레이아웃(부모 폭 · 컨테이너 쿼리)에 기대는 확인은 스토리에서 값이 달라질 수 있다 · 스토리에 같은 폭 틀을 감싸고, 재현 못 하면 남김
 - 작업량이 커서 한 세션에 끝나지 않을 수 있다 · 단계 단위로 커밋 · 푸시 · 컨텍스트 70% 넘으면 끊고 RECAP
