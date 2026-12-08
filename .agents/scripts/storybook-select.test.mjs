@@ -11,8 +11,8 @@ const REPO = join(dirname(fileURLToPath(import.meta.url)), "..", "..");
 const ALL = ["ui", "web", "admin"];
 
 test("R12 층 표: 부품 폴더 → 그 층", () => {
-  assert.deepEqual(selectLayers(["packages/ui/src/components/form/button.tsx"]), ["ui"]);
-  assert.deepEqual(selectLayers(["packages/ui/src/styles/tokens.css"]), ["ui"]);
+  assert.deepEqual(selectLayers(["packages/ui/src/components/form/button.tsx"]), ALL);
+  assert.deepEqual(selectLayers(["packages/ui/src/styles/tokens.css"]), ALL);
   assert.deepEqual(selectLayers(["apps/web/src/shared/nav/site-nav.tsx"]), ["web"]);
   assert.deepEqual(selectLayers(["apps/web/src/features/prices/a.tsx"]), ["web"]);
   assert.deepEqual(selectLayers(["apps/web/src/app/layout.tsx"]), ["web"]);
@@ -33,7 +33,7 @@ test("R12 storybook/ 공통 설정 · 설치 → 셋 다", () => {
 });
 
 test("R12 여러 층 → 겹침 없이 ui · web · admin 순서", () => {
-  assert.deepEqual(selectLayers(["apps/admin/src/shared/ui/bars/bars.tsx", "packages/ui/src/lib/a.ts", "packages/ui/src/lib/b.ts"]), ["ui", "admin"]);
+  assert.deepEqual(selectLayers(["apps/admin/src/shared/ui/bars/bars.tsx", "apps/web/src/shared/a.ts", "apps/web/src/features/b.ts"]), ["web", "admin"]);
 });
 
 test("R12 해당 없음 → 없음 (이름이 비슷한 폴더 · 앱의 다른 곳 포함)", () => {
@@ -90,4 +90,22 @@ test("작업 0513 연결 고르기: 다른 층의 전역 파일은 이 층을 �
   const files = ["apps/admin/src/app/globals.css", "apps/web/src/shared/a.tsx"];
   assert.deepEqual(relatedFiles("web", files, there), files);
   assert.equal(relatedFiles("admin", files, there), null);
+});
+
+// 리뷰 꼭 고침 (PR #696) — 공용 패키지를 쓰는 층이 빠지면 그 층의 회귀가 PR 을 지나감
+test("작업 0513 공용 패키지: packages/ui → ui · web · admin · 연결 고르기에도 그 파일이 넘어감", () => {
+  const f = "packages/ui/src/components/form/button.tsx";
+  assert.deepEqual(selectLayers([f]), ALL);
+  for (const layer of ALL) assert.deepEqual(relatedFiles(layer, [f], there), [f], layer);
+  const css = "packages/ui/src/styles/tokens.css";
+  for (const layer of ALL) assert.equal(relatedFiles(layer, [css], there), null, layer);
+});
+
+test("작업 0513 공용 패키지: packages/shared → 셋 다 · package.json 은 층 전체", () => {
+  assert.deepEqual(selectLayers(["packages/shared/src/api.ts"]), ALL);
+  for (const f of ["packages/ui/package.json", "packages/shared/package.json"]) for (const layer of ALL) assert.equal(relatedFiles(layer, [f], there), null, `${layer} ${f}`);
+});
+
+test("작업 0513 공용 패키지: 스토리가 불러오지 않는 패키지 · 이름이 비슷한 폴더는 안 고름", () => {
+  assert.deepEqual(selectLayers(["packages/edge/src/a.ts", "packages/config/tsconfig.json", "packages/sharedx/a.ts", "packages/uix/a.ts"]), []);
 });
