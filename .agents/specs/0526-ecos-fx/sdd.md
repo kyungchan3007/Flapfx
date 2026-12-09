@@ -68,6 +68,8 @@
 - 바닥 띠 출처 글 `RATE_SOURCE_LABEL`: "한국수출입은행 · 한국은행 ECOS(베트남 동 · 필리핀 페소 · 대만 달러) · 해외 중앙은행 공개 환율(받지 못한 날)" 로 고침 ("예비" · "Frankfurter" 글자 없이 · 사용자 결정 2번과 같은 원칙) · `packages/shared/src/domain/currency.ts` · currency 테스트
 - 17:30 이후 ECOS 예비 판정은 이번 실행에서 수출입은행을 먼저 처리한 뒤의 상태로 본다 (같은 실행에서 수출입은행을 막 받은 경우도 영업일로 확인됨 → 예비 채움) · 그 경우 테스트 하나 더
 - 상태 화면(status.ts) ECOS 실패: 범위 밖 그대로
+- builder 가 찾은 허점: ECOS 세 통화 중 일부만 받아도 그날 ecos 값 있음으로 봐 빠진 통화를 다시 안 받음 → ECOS 는 세 통화가 모두 있어야 있음으로 판정 · 17:30 뒤 예비는 빠진 통화만 (test · builder 합친 뒤 고침)
+- 순서: builder · test 가 동시에 끝나 서로 푸시가 막힘(실패 테스트 · 옛 테스트) → test 가 builder 커밋을 자기 테스트 위에 합쳐 테스트를 맞춘 뒤 푸시
 
 ## 파일 계획
 - builder
@@ -97,6 +99,11 @@
   - .agents/specs/0526-ecos-fx/**
 
 ## 계획 밖 변경 이유
+- packages/shared/src/domain/currency.ts: `OFFICIAL_RATE_SOURCES` · `ECOS_CURRENCIES` 상수를 shared 에 둠 (signal 이 fx 기능 폴더를 가져올 수 없음 · test 계약의 official.ts 대신) · `RATE_SOURCE_LABEL` 문구 · PHP 이름
+- apps/api/src/features/fx/sources/frankfurter.ts: `NOTICE_UNIT` 에 VND 100 (예비도 100동 단위로 저장 · FX-04)
+- store `lastFxRunAt` 이 `ecos-fx` 실행도 봄 (메우기 20분 간격)
+- apps/web currencies/converter/convert.ts 주석
+- 범위 밖으로 남김: apps/admin 상태 화면(run-summary · status-text · focus-data 가 `koreaexim` 판정 · ecos-fx 실행이 안 보임) · apps/api/scripts/data-check-rules.ts(22개 기준 규칙) · status.ts
 
 ## 위험
 - 실행 기록 source: 지표 수집이 이미 `"ecos"` 를 씀 · 월간 채우기(`fillMonthly`) · 상태 화면이 source 로 판정할 수 있어 환율 쪽은 `"ecos-fx"` 로 분리.
