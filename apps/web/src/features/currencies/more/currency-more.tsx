@@ -85,7 +85,7 @@ export function CurrencyMore() {
           </div>
           <ul id="currency-side-list" data-testid="currency-side-list" data-scroll-ok className="min-h-0 flex-1 overflow-y-auto px-5 pb-4 [overscroll-behavior:contain] sm:px-6">
             {shown.map((r) => (
-              <li key={r.currency}>
+              <li key={r.currency} className="border-b border-line">
                 <Link
                   href={`/currencies/${r.currency}`}
                   scroll={false}
@@ -95,7 +95,7 @@ export function CurrencyMore() {
                   data-track-currency={r.currency}
                   aria-current={r.current ? "page" : undefined}
                   onClick={(e) => void onRow(r.currency, e)}
-                  className={`${ROW_GRID} rounded-[0.5rem] border-b border-line px-2 py-2.5 hover:bg-surface-2 aria-[current=page]:bg-surface-2`}
+                  className={`${ROW_GRID} rounded-[0.5rem] px-2 py-2.5 hover:bg-surface-2 aria-[current=page]:bg-surface-2`}
                 >
                   <span data-fly-to={r.currency} className="block">
                     <CurrencyFlag currency={r.currency} className="h-[1.1875rem] w-7 rounded-[3px]" />
