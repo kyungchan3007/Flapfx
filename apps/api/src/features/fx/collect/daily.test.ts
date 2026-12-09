@@ -64,7 +64,7 @@ function deps(opts: Opts = {}) {
     calls.push(`${init?.method ?? "GET"} frankfurter`);
     return new Response(JSON.stringify(["USD", "VND", "PHP", "TWD"].map((quote) => ({ date: "2026-10-30", base: "KRW", quote, rate: 0.001 }))));
   };
-  const hasSourceRates = async (_date: string, source: string) => (source === "koreaexim" ? opts.exim === "has" : (opts.ecosHas ?? false));
+  const hasSourceRates = async (_date: string, source: string) => (source === "koreaexim" ? opts.exim === "has" : (opts.ecosHas ?? false)) || saved.some((s) => s.source === source); // 이번 실행에서 저장한 값도 상태에 반영
   return {
     calls,
     saved,
@@ -179,6 +179,14 @@ describe("ECOS 마지막 실패 날만 세 통화를 예비로 (작업 0526 · �
     const r = await dailyFx("2026-10-30", true, t.d);
     expect(r).toMatchObject({ ecos: { status: "error" }, rebuild: "not-needed" });
     expect(t.count("GET frankfurter")).toBe(0);
+  });
+
+  it("같은 실행에서 수출입은행을 막 받은 경우도 — 수출입은행을 먼저 처리한 뒤 상태로 봄 → ECOS 가 실패하면 세 통화 예비 (lead 결정 b)", async () => {
+    const t = deps({ ecosMode: 525, now: LATE, hook: HOOK }); // 시작할 때는 둘 다 없음
+    const r = await dailyFx("2026-10-30", true, t.d);
+    expect(r).toMatchObject({ koreaexim: { status: "ok", rows: 1 }, ecos: { status: "ok", source: "ecos-fx→frankfurter", rows: 3 }, rebuild: "requested" });
+    expect(t.saved.filter((s) => s.source === "frankfurter").map((s) => s.currency).sort()).toEqual(["PHP", "TWD", "VND"]);
+    expect(t.calls.indexOf("GET koreaexim")).toBeLessThan(t.calls.indexOf("GET frankfurter"));
   });
 
   it("17:40 에 ECOS 가 값을 주면 예비는 부르지 않음", async () => {
