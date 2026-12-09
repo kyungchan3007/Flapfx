@@ -8,6 +8,10 @@ on:
 permissions:
   contents: read
   pull-requests: read
+# 같은 PR 에 푸시가 이어지면 앞 실행을 취소 (작업 0530) · main 푸시와 종류 라벨 이벤트는 실행마다 따로 묶여 아무것도 취소하지 않음 · harness-approved 라벨은 앞 실행을 취소
+concurrency:
+  group: ${{ github.workflow }}-${{ (github.event_name != 'pull_request' || (contains(fromJSON('["labeled","unlabeled"]'), github.event.action) && github.event.label.name != 'harness-approved')) && github.run_id || github.event.pull_request.number }}
+  cancel-in-progress: true
 # 모든 작업의 if: 라벨을 붙이거나 뗄 때는 harness-approved 일 때만 돎 (다른 라벨로 게이트가 또 도는 낭비 방지 · 작업 0243) — 그 밖 이벤트는 그대로
 # 같은 커밋에 이미 통과한 작업은 다시 돌지 않음 (작업 0513 · develop 대상 PR 만) — 라벨만 바뀐 실행은 prep 과 아직 통과하지 못한 작업만
 #   prep 의 done 목록에 있으면 건너뜀(gate 는 통과로 침) · main 대상 PR · main 푸시는 늘 전부
@@ -230,7 +234,7 @@ jobs:
           if-no-files-found: error
   e2e-merge:
     needs: [prep, e2e-shard]
-    if: ${{ always() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && needs.prep.outputs.pre_ok == '1' && needs.prep.outputs.long == '1' && needs.prep.outputs.e2e_apps == 'web' }}
+    if: ${{ !cancelled() && (!contains(fromJSON('["labeled","unlabeled"]'), github.event.action) || github.event.label.name == 'harness-approved') && needs.prep.outputs.pre_ok == '1' && needs.prep.outputs.long == '1' && needs.prep.outputs.e2e_apps == 'web' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
