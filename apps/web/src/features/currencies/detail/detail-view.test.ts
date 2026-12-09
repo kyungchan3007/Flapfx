@@ -57,8 +57,12 @@ describe("detailLine — 오늘 환율 옆 한 줄 (90일 백분위 · 기준일
     expect(detailLine({ ...base, signal: "normal", percentile: 0.5 })).toBe("최근 90일 중간 수준 · 2026-11-13 한국수출입은행");
   });
 
-  it("예비 출처(Frankfurter)면 그 사실을 씀", () => {
-    expect(detailLine({ ...base, signal: "cheap", percentile: 0.2, source: "frankfurter" })).toBe("최근 90일 중 80%의 날보다 낮음 · 2026-11-13 Frankfurter (예비)");
+  it("예비 출처면 \"해외 중앙은행 공개 환율\" (예비 글자 없이 · 작업 0526)", () => {
+    expect(detailLine({ ...base, signal: "cheap", percentile: 0.2, source: "frankfurter" })).toBe("최근 90일 중 80%의 날보다 낮음 · 2026-11-13 해외 중앙은행 공개 환율");
+  });
+
+  it("ECOS 출처면 \"한국은행 ECOS\" (작업 0526 · 출처 타입 ecos)", () => {
+    expect(detailLine({ ...base, signal: "normal", percentile: 0.5, source: "ecos" })).toBe("최근 90일 중간 수준 · 2026-11-13 한국은행 ECOS");
   });
 
   it("신호가 없으면 '신호를 내지 않았습니다' 문장 (숫자를 만들지 않음)", () => {
