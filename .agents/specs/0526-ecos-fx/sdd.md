@@ -57,6 +57,18 @@
 ### 변경 기록
 - `@hav/api` · `@hav/shared` · `@hav/web` (등급은 머지 전 사용자 확인 · lead 안: api minor · shared minor · web minor).
 
+## test 가 정한 계약 (테스트 먼저 · 3381e538 · lead 받아들임)
+- `DailyResult = { skipped: true } | { skipped: false, date, koreaexim: CollectResult | null, ecos: CollectResult | null, rebuild }` (null = 그 출처 건너뜀) · `DailyDeps.hasSourceRates(date, source)` · `ecosKey` · 예약 기록은 출처별 둘 · 한쪽 error 면 warn
+- `features/fx/sources/official.ts`: `OFFICIAL_SOURCES` · `ECOS_CURRENCIES` · `ecos-fx.ts`: `ECOS_FX_ITEMS` · `parseEcosFx(body, fetchedAt)` · `fetchEcosFx(date, key, fetcher, now)` (항목마다 요청 하나 · 키 없으면 no-key · SourceName 에 `ecos-fx`)
+- `collectEcosDay(store, date, { ecosKey, fetcher, now, fallback })` · `RateStore.officialCurrencies(source)`
+- ensure 의 예비 날 복구: `deps.fallbackCurrencies(date)` 로 출처 고름 (세 통화면 ECOS · 나머지면 수출입은행)
+- `backfillFx(store, { ecosKey, koreaeximKey, fetcher, now }) → { ecos, koreaexim }` (줄 수) · ECOS 한 요청 건수 한도 300 이상(1년이 100건 넘음) · `POST /fx/backfill` adminToken
+
+## lead 결정 (test 질문 · 12-09 06:20Z)
+- 바닥 띠 출처 글 `RATE_SOURCE_LABEL`: "한국수출입은행 · 한국은행 ECOS(베트남 동 · 필리핀 페소 · 대만 달러) · 해외 중앙은행 공개 환율(받지 못한 날)" 로 고침 ("예비" · "Frankfurter" 글자 없이 · 사용자 결정 2번과 같은 원칙) · `packages/shared/src/domain/currency.ts` · currency 테스트
+- 17:30 이후 ECOS 예비 판정은 이번 실행에서 수출입은행을 먼저 처리한 뒤의 상태로 본다 (같은 실행에서 수출입은행을 막 받은 경우도 영업일로 확인됨 → 예비 채움) · 그 경우 테스트 하나 더
+- 상태 화면(status.ts) ECOS 실패: 범위 밖 그대로
+
 ## 파일 계획
 - builder
   - apps/api/src/shared/collect/ecos-client.ts (새)
