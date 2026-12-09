@@ -124,7 +124,7 @@ export function rateText(rate: Pick<FxRate, "baseRate" | "unit">): { value: stri
 }
 
 /** 환율 출처 이름 하나 — 환율을 쓰는 다섯 페이지(홈 · 통화 · 직구 · 여행 물가 · 여행 타이밍) 바닥 띠가 같이 씀 (작업 0299 · 0526 · 공식 값을 받지 못한 날은 해외 중앙은행 공개 환율을 씀 · docs/domain/fx.md) */
-export const RATE_SOURCE_LABEL = "한국수출입은행 · 한국은행 ECOS · 해외 중앙은행 공개 환율(공식 값을 받지 못한 날)";
+export const RATE_SOURCE_LABEL = "한국수출입은행 · 한국은행 ECOS(베트남 동 · 필리핀 페소 · 대만 달러) · 해외 중앙은행 공개 환율(받지 못한 날)";
 
 /** 환율 출처 한 줄 — 꼬리말 · 소개가 같이 씀 (작업 0115) */
 export const SOURCE_NOTE = `환율: ${RATE_SOURCE_LABEL}`;
