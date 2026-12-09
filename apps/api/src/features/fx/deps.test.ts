@@ -28,13 +28,25 @@ describe("환율 수집 준비물 (작업 0526)", () => {
 });
 
 describe("hasSourceRates (작업 0526)", () => {
-  it("그 날짜 · 그 출처 한 줄만 읽음 · 줄이 있으면 true", async () => {
+  it("koreaexim · frankfurter — 그 날짜 · 그 출처 한 줄만 읽음 · 줄이 있으면 true", async () => {
     const t = fakeD1({ x: 1 });
-    expect(await hasSourceRates(t.d1, "2026-12-09", "ecos")).toBe(true);
+    expect(await hasSourceRates(t.d1, "2026-12-09", "koreaexim")).toBe(true);
     const q = t.calls.findLast((c) => c.binds.length > 0)!;
     expect(q.sql).toMatch(/limit 1/i);
-    expect(q.binds).toEqual(["2026-12-09", "ecos"]);
+    expect(q.binds).toEqual(["2026-12-09", "koreaexim"]);
     expect(await hasSourceRates(fakeD1(null).d1, "2026-12-09", "koreaexim")).toBe(false);
+  });
+
+  it("ecos — 그 날 줄이 세 개 이상이어야 true (일부만 받은 날은 다시 받음 · count 로 판정)", async () => {
+    const t = fakeD1({ n: 3 });
+    expect(await hasSourceRates(t.d1, "2026-12-09", "ecos")).toBe(true);
+    const q = t.calls.findLast((c) => c.binds.length > 0)!;
+    expect(q.sql).toMatch(/count\(/i);
+    expect(q.sql).toMatch(/source = 'ecos'/i);
+    expect(q.binds).toEqual(["2026-12-09"]);
+    expect(await hasSourceRates(fakeD1({ n: 4 }).d1, "2026-12-09", "ecos")).toBe(true);
+    for (const n of [2, 1, 0]) expect(await hasSourceRates(fakeD1({ n }).d1, "2026-12-09", "ecos"), `n=${n}`).toBe(false);
+    expect(await hasSourceRates(fakeD1(null).d1, "2026-12-09", "ecos")).toBe(false);
   });
 });
 

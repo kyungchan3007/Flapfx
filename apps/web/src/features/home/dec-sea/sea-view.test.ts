@@ -19,6 +19,7 @@ const signals = [
   { currency: "IDR", percentile: 0.5 },
   { currency: "MYR", percentile: 0.9 },
   { currency: "VND", percentile: 0.1 },
+  { currency: "PHP", percentile: 0.3 },
 ];
 const levels = {
   rows: [
@@ -63,10 +64,10 @@ describe("값", () => {
     expect(row("DAD").tenKUnit).toBe("동");
     expect(row("DAD").band).not.toBeNull();
   });
-  it("통화가 정해지지 않은 세부(필리핀 PHL)는 환율 · 신호 모두 null · 물가는 있으면 보임", () => {
-    expect(row("CEB").tenKValue).toBeNull();
-    expect(row("CEB").tenKUnit).toBeNull();
-    expect(row("CEB").band).toBeNull();
+  it("세부(필리핀 PHP)도 이제 한국은행 ECOS 통화 — 환율 · 신호를 씀 (작업 0526: 여행 통화 PHL → PHP)", () => {
+    expect(row("CEB").tenKValue).toBe("417");
+    expect(row("CEB").tenKUnit).toBe("페소");
+    expect(row("CEB").band).not.toBeNull();
     expect(row("DAD").price).toBe(46);
   });
   it("물가(한국 100) — 가장 최근 해 · 없으면 null", () => {
