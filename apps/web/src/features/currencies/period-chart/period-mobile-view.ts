@@ -1,4 +1,4 @@
-// 환율 흐름 좁은 화면(360 미만) 값 (작업 0517 · #699) · 순수 함수 — 선 위 글자 대신 아래 글로 보임
+// 환율 흐름 휴대폰(640 미만) 값 (작업 0517 · #699) · 순수 함수 — 선 위 글자 대신 아래 글로 보임
 // 값은 받은 일별 값과 넓은 화면이 쓰는 같은 계산만 (평균 · 최고 · 최저 날 · 처음 대비 변화) · 기록이 없으면 null
 import { rateText } from "@hav/shared/currency";
 import { linePath } from "@/shared/chart/line-path";
