@@ -31,8 +31,8 @@ export function PeriodChart({ rates, unit = 1, unitText, unitWord = "", lastTone
           ))}
         </div>
       </div>
-      {/* 360 미만은 겹친 글자 대신 좁은 화면 모양 (작업 0517) — 폭 나누기는 CSS 만 */}
-      <div data-testid="period-chart" className={`mt-4 ${mobile ? "max-[360px]:hidden" : ""}`}>
+      {/* 640 미만(휴대폰)은 겹친 글자 대신 휴대폰 모양 (작업 0517 · 0523) — 폭 나누기는 CSS 만 */}
+      <div data-testid="period-chart" className={`mt-4 ${mobile ? "max-sm:hidden" : ""}`}>
         {v ? (
           <LineChart
             // 기간을 바꾸면 새로 그림(움직임은 처음 한 번만 — 기간이 바뀐 뒤에는 바로 최종 모양)
@@ -52,7 +52,7 @@ export function PeriodChart({ rates, unit = 1, unitText, unitWord = "", lastTone
           <p className="border-t-2 border-line py-6 text-sm text-fg-2">{period.label} 흐름을 그릴 기록이 모자랍니다</p>
         )}
       </div>
-      {mobile && <PeriodMobile view={mobile} gradientId={gradientId} className="mt-4 hidden max-[360px]:block" />}
+      {mobile && <PeriodMobile view={mobile} gradientId={gradientId} className="mt-4 hidden max-sm:block" />}
     </section>
   );
 }

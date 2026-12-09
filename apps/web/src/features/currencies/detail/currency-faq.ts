@@ -84,7 +84,7 @@ function cheapAnswer(code: string, rate: Rate, stats: Stats | null, signal: Sign
 }
 
 const NONE = "자료 없음";
-const SCHEDULE = "평일 12시 이후 수출입은행 값을 받습니다. 못 받으면 12:10 ~ 17:40 에 30분마다 다시 시도하고, 주말 · 공휴일은 직전 영업일 값입니다.";
+const SCHEDULE = "평일 12시 이후 수출입은행 값을 받습니다. 베트남 동 · 필리핀 페소 · 대만 달러는 한국은행 ECOS 값을 받습니다. 못 받으면 12:10 ~ 17:40 에 30분마다 다시 시도하고, 주말 · 공휴일은 직전 영업일 값입니다.";
 
 /** 자주 묻는 질문 — 지금 싼 편인가 · 큰 금액은 원화로 얼마 · 쓰는 나라 물가 · 환율은 언제 바뀌나 · 처음 두 개 펼침 · 쓰는 나라가 여행지 표에 없으면 물가 질문만 뺌 */
 export function currencyFaq(p: { code: string; name: string; rate: Rate | null; stats: Stats | null; signal: Signal | null; country: FaqCountry | null }): CurrencyFaqItem[] {

@@ -12,7 +12,7 @@ export const fxRates = sqliteTable(
     baseRate: real("base_rate").notNull(), // 매매기준율 (unit 당 원)
     ttb: real("ttb"), // 송금 받을 때 — 출처에 없으면 null
     tts: real("tts"), // 송금 보낼 때 — 출처에 없으면 null
-    source: text("source", { enum: ["koreaexim", "frankfurter"] }).notNull(), // FX-01
+    source: text("source", { enum: ["koreaexim", "ecos", "frankfurter"] }).notNull(), // FX-01
     fetchedAt: text("fetched_at").notNull(),
   },
   // (통화, 날짜) 색인 — 기본 키(날짜, 통화)로는 "한 통화의 1년" 을 찾을 때 1년치 모든 통화를 읽어서 D1 하루 읽기 한도를 넘겼음 (작업 0077)

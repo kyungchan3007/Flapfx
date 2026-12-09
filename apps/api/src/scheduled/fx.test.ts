@@ -15,7 +15,8 @@ import worker from "../index";
 import { dailyFx } from "../features/fx/collect/daily";
 import { collectCustomsRates } from "../features/indicators/collect";
 
-const FX_OK = { skipped: false, date: "2026-11-18", status: "ok", source: "koreaexim", rows: 22, message: null, rebuild: "no-hook" };
+// 작업 0526: 결과가 출처별 둘(koreaexim · ecos) — daily.test.ts 의 DailyResult
+const FX_OK = { skipped: false, date: "2026-11-18", koreaexim: { date: "2026-11-18", status: "ok", source: "koreaexim", rows: 22, message: null }, ecos: { date: "2026-11-18", status: "ok", source: "ecos-fx", rows: 3, message: null }, rebuild: "no-hook" };
 const env = { DB: {} as D1Database, KOREAEXIM_KEY: "fx-key", KCS_KEY: "kcs-key" } as unknown as Env;
 type Env = Parameters<NonNullable<typeof worker.scheduled>>[1];
 
@@ -74,5 +75,32 @@ describe("다시 하는 회차 · 매달 회차", () => {
     for (const cron of [CRON.fxRetry1, CRON.fxRetry2]) await fire(cron);
     expect(dailyFx).toHaveBeenCalledTimes(2);
     expect(collectCustomsRates).not.toHaveBeenCalled();
+  });
+});
+
+// 작업 0526 — 예약 기록에 출처별 결과 (builder: handler.ts fxFields · 어느 한쪽이 error 면 warn)
+describe("환율 예약 기록은 출처별 (작업 0526)", () => {
+  const logged = () => [...vi.mocked(console.log).mock.calls, ...vi.mocked(console.warn).mock.calls].map((c) => String(c[0])).find((l) => l.includes('"fx_scheduled"')) ?? "";
+
+  it("기록 한 줄에 수출입은행 · ECOS 결과가 따로 들어감 (줄 수 · 출처 이름)", async () => {
+    await fire(CRON.fxDaily);
+    const line = logged();
+    expect(line).toContain('"koreaexim"');
+    expect(line).toContain('"ecos"');
+    expect(line).toContain('"rows":22');
+    expect(line).toContain('"rows":3');
+    expect(line).toContain("ecos-fx");
+  });
+
+  it("ECOS 만 실패해도 warn 단계로 남김 (수출입은행은 ok)", async () => {
+    vi.mocked(dailyFx).mockResolvedValue({ ...FX_OK, ecos: { ...FX_OK.ecos, status: "error", rows: 0, message: "ecos-fx http-500: HTTP 500" } } as never);
+    await fire(CRON.fxDaily);
+    const warned = vi.mocked(console.warn).mock.calls.map((c) => String(c[0])).some((l) => l.includes('"fx_scheduled"'));
+    expect(warned).toBe(true);
+  });
+
+  it("새 줄이 있을 때만 다시 빌드 요청이 있었다고 기록 → 건너뜀 결과도 던지지 않음", async () => {
+    vi.mocked(dailyFx).mockResolvedValue({ skipped: true } as never);
+    await expect(fire(CRON.fxRetry1)).resolves.toBeUndefined();
   });
 });

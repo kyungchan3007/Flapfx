@@ -2,7 +2,7 @@
 //   "데이터 없음"이 아니라 "실패"를 알렸을 때 · code 는 짧은 기계용 이유(http-500 · shape · result-3 …)
 //   수집 메시지 "출처 이유: 글" 을 쓰는 쪽(sourceMessage)과 읽는 쪽(sourceCode · 사이트 상태 화면)이 이 파일 하나에 있음
 
-export type SourceName = "koreaexim" | "frankfurter" | "worldbank" | "kcs" | "kosis" | "ecos" | "serpapi";
+export type SourceName = "koreaexim" | "frankfurter" | "worldbank" | "kcs" | "kosis" | "ecos" | "ecos-fx" | "serpapi";
 
 /** 실행 기록 메시지 앞머리(`${name}: ${message}`)가 예전과 같게 출처별 이름을 유지 — koreaexim · frankfurter 는 예전에도 이름을 쓰지 않음 */
 const NAMES: Partial<Record<SourceName, string>> = { kcs: "KcsError", kosis: "KosisError", ecos: "EcosError", serpapi: "AirfareError" };

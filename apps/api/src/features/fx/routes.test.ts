@@ -21,6 +21,16 @@ describe("POST /fx/collect (관리용)", () => {
   });
 });
 
+describe("POST /fx/backfill (관리용 · 작업 0526)", () => {
+  it("ADMIN_TOKEN 이 없으면 경로가 없는 것처럼 404", async () => {
+    expect((await app.request("/fx/backfill", { method: "POST" }, env())).status).toBe(404);
+  });
+  it("토큰이 없거나 틀리면 401 (수집 · 저장에 닿기 전)", async () => {
+    expect((await app.request("/fx/backfill", { method: "POST" }, env({ ADMIN_TOKEN: "t0ken" }))).status).toBe(401);
+    expect((await app.request("/fx/backfill", { method: "POST", headers: { authorization: "Bearer nope" } }, env({ ADMIN_TOKEN: "t0ken" }))).status).toBe(401);
+  });
+});
+
 describe("GET /fx/:currency/history 입력 검증", () => {
   it("days 범위 밖 → 400", async () => {
     expect((await app.request("/fx/USD/history?days=0", {}, env())).status).toBe(400);

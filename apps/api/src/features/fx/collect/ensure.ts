@@ -2,8 +2,10 @@
 //   2026-10-30 12:00 · 13:30 · 15:00 예약이 모두 돌지 않음 (15:00 전후 실시간 기록에 예약 이벤트 없음 · 직전 배포 없음)
 //   누구나 부를 수 있어서: 평일 · 한국 11:30 뒤에만 · 마지막 수집 시작 20분 안이면 안 함 · 오늘 공식 값이 있으면 오늘은 안 함
 //   오늘이 끝났으면 지난 14일 중 예비 값으로 남은 날을 하루씩 공식 값으로 덮음 · 다시 빌드 안 함 (다음 빌드에 반영 · 작업 0121)
+//   작업 0526: 예비 값으로 남은 통화를 출처별로 — 수출입은행 22개 · ECOS 3개 중 그 날 예비 줄이 있는 쪽만 다시 받음
+import { ECOS_CURRENCIES } from "@hav/shared/currency";
 import { kstDate, kstNow } from "@hav/shared/date";
-import { collectDay } from "./collect";
+import { collectDay, collectEcosDay } from "./collect";
 import type { DailyDeps, DailyResult } from "./daily";
 import { dailyFx } from "./daily";
 
@@ -11,7 +13,14 @@ export const ENSURE_GAP_MS = 20 * 60_000;
 
 export type EnsureResult = { done: false; why: "weekend" | "too-early" | "recent-run" } | ({ done: true } & DailyResult);
 
-export async function ensureToday(deps: DailyDeps & { lastRunAt: () => Promise<string | null>; fallbackDate?: (today: string) => Promise<string | null> }, now: Date = new Date()): Promise<EnsureResult> {
+export type EnsureDeps = DailyDeps & {
+  lastRunAt: () => Promise<string | null>;
+  fallbackDate?: (today: string) => Promise<string | null>;
+  /** 그 날짜에 예비 값으로 남은 통화 — 없으면 수출입은행만 다시 받음 */
+  fallbackCurrencies?: (date: string) => Promise<string[]>;
+};
+
+export async function ensureToday(deps: EnsureDeps, now: Date = new Date()): Promise<EnsureResult> {
   const k = kstNow(now);
   const day = k.getUTCDay();
   if (day === 0 || day === 6) return { done: false, why: "weekend" };
@@ -23,6 +32,11 @@ export async function ensureToday(deps: DailyDeps & { lastRunAt: () => Promise<s
   if (!r.skipped) return { done: true, ...r };
   const past = await deps.fallbackDate?.(today);
   if (!past) return { done: true, ...r };
-  const c = await collectDay(deps.store, past, { koreaeximKey: deps.koreaeximKey, fetcher: deps.fetcher, now: deps.now, fallback: false });
-  return { done: true, ...c, skipped: false, rebuild: "not-needed" };
+  const left = new Set((await deps.fallbackCurrencies?.(past)) ?? []);
+  const mine = new Set<string>(ECOS_CURRENCIES);
+  const needKoreaexim = left.size === 0 || [...left].some((c) => !mine.has(c));
+  const needEcos = [...left].some((c) => mine.has(c));
+  const koreaexim = needKoreaexim ? await collectDay(deps.store, past, { koreaeximKey: deps.koreaeximKey, fetcher: deps.fetcher, now: deps.now, fallback: false }) : null;
+  const ecos = needEcos ? await collectEcosDay(deps.store, past, { ecosKey: deps.ecosKey, fetcher: deps.fetcher, now: deps.now, fallback: false }) : null;
+  return { done: true, skipped: false, date: past, koreaexim, ecos, rebuild: "not-needed" };
 }

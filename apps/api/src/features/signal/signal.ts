@@ -1,6 +1,7 @@
 // 지금 살 때인가 — 최근 90일 안에서 오늘 값의 위치 (예측 아님 · SIG-01)
 //   백분위 = 최근 90일 중 오늘보다 낮았던 날의 비율 · 아래 30% 싼 편 · 위 30% 비싼 편 (사용자 결정: 추천 값)
 
+import { OFFICIAL_RATE_SOURCES } from "@hav/shared/currency";
 import type { Point, Signal, SignalResult, SignalRule } from "@hav/shared/signal";
 import { isWeekendDay } from "../../shared/plain/date";
 import { median } from "../../shared/plain/stats";
@@ -59,10 +60,10 @@ export const perUnit = (r: { baseRate: number; unit: number }) => r.baseRate / r
 
 /**
  * 저장된 환율(통화 · 날짜순) → 통화별 신호
- * 공식 값이 있는 통화만 — 2026-09-15 예비 출처에서 들어온 통화 147개가 "자료 부족" 으로 남아 있었음 (FX-03 · 작업 0098)
+ * 공식(수출입은행 · ECOS) 값이 있는 통화만 — 2026-09-15 예비 출처에서 들어온 통화 147개가 "자료 부족" 으로 남아 있었음 (FX-03 · 작업 0098)
  */
 export function signalsByCurrency(rows: { currency: string; date: string; baseRate: number; unit: number; source: string }[]) {
-  const official = new Set(rows.filter((r) => r.source === "koreaexim").map((r) => r.currency));
+  const official = new Set(rows.filter((r) => (OFFICIAL_RATE_SOURCES as readonly string[]).includes(r.source)).map((r) => r.currency));
   const byCurrency = new Map<string, Point[]>();
   for (const r of rows) if (official.has(r.currency)) byCurrency.set(r.currency, [...(byCurrency.get(r.currency) ?? []), { date: r.date, value: perUnit(r) }]);
   return [...byCurrency].map(([currency, points]) => {

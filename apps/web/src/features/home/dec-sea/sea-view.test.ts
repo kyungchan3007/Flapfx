@@ -19,6 +19,7 @@ const signals = [
   { currency: "IDR", percentile: 0.5 },
   { currency: "MYR", percentile: 0.9 },
   { currency: "VND", percentile: 0.1 },
+  { currency: "PHP", percentile: 0.3 },
 ];
 const levels = {
   rows: [
@@ -58,12 +59,15 @@ describe("값", () => {
     expect(row("KUL").tenKValue).toBe("31.3");
     expect(row("DPS").tenKValue).not.toBeNull(); // 100 루피아 단위 고시
   });
-  it("받지 않는 통화(다낭 · 세부)는 환율 · 신호 모두 null · 물가는 있으면 보임", () => {
-    for (const code of ["DAD", "CEB"]) {
-      expect(row(code).tenKValue, code).toBeNull();
-      expect(row(code).tenKUnit, code).toBeNull();
-      expect(row(code).band, code).toBeNull();
-    }
+  it("다낭(VND)은 이제 한국은행 ECOS 로 받는 통화 — 목록의 환율 · 신호를 씀 (작업 0526)", () => {
+    expect(row("DAD").tenKValue).toBe("200,000");
+    expect(row("DAD").tenKUnit).toBe("동");
+    expect(row("DAD").band).not.toBeNull();
+  });
+  it("세부(필리핀 PHP)도 이제 한국은행 ECOS 통화 — 환율 · 신호를 씀 (작업 0526: 여행 통화 PHL → PHP)", () => {
+    expect(row("CEB").tenKValue).toBe("417");
+    expect(row("CEB").tenKUnit).toBe("페소");
+    expect(row("CEB").band).not.toBeNull();
     expect(row("DAD").price).toBe(46);
   });
   it("물가(한국 100) — 가장 최근 해 · 없으면 null", () => {

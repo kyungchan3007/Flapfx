@@ -81,6 +81,25 @@ describe("신호 목록은 공식 값이 있는 통화만 (작업 0128)", () => 
   });
 });
 
+describe("공식 출처에 ECOS 포함 — 세 통화 신호 (작업 0526)", () => {
+  const row = (currency: string, date: string, source: string, unit = 1) => ({ currency, date, baseRate: 1000, unit, source });
+  it("ECOS 값이 있는 통화(VND)는 신호 목록에 들어감 · 예비 출처에만 있는 통화는 여전히 뺌", () => {
+    const r = signalsByCurrency([row("VND", "2026-12-08", "ecos", 100), row("VND", "2026-12-09", "ecos", 100), row("AFN", "2026-12-09", "frankfurter")]);
+    expect(r.map((s) => s.currency)).toEqual(["VND"]);
+    expect(r[0].latest?.date).toBe("2026-12-09");
+  });
+  it("ECOS 통화의 예비(frankfurter) 값도 공식 값이 하나라도 있으면 계산에 씀", () => {
+    const r = signalsByCurrency([row("PHP", "2026-12-08", "frankfurter"), row("PHP", "2026-12-09", "ecos")]);
+    expect(r.map((s) => s.currency)).toEqual(["PHP"]);
+    expect(r[0].latest?.date).toBe("2026-12-09");
+  });
+  it("공식 출처 목록 상수 OFFICIAL_RATE_SOURCES = [koreaexim, ecos] · ECOS_CURRENCIES = [VND, PHP, TWD] (@hav/shared/currency)", async () => {
+    const m = await import("@hav/shared/currency");
+    expect(m.OFFICIAL_RATE_SOURCES).toEqual(["koreaexim", "ecos"]);
+    expect([...m.ECOS_CURRENCIES]).toEqual(["VND", "PHP", "TWD"]);
+  });
+});
+
 // 작업 0228 — 90일 중간값 median (홈 도착지 카드의 카운트업 시작 값) · 테스트 먼저 (구현 전에는 FAIL 이 정상)
 //   computeSignal 결과 · 목록 줄(signalsByCurrency)에 median: number | null — 단위는 latest.value 와 같은 1 외화당 원(perUnit)
 //   창 안 값(inWindow) 중간값 · 값 2개 이상일 때 · 짝수면 가운데 두 값의 평균 · 값이 없거나 1개면 null · 추가 D1 읽기 없음(이미 읽은 값으로 계산)

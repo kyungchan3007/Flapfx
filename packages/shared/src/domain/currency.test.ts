@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CURRENCIES, RATE_SOURCE_LABEL, SOURCE_NOTE, USD_PEGGED, currencyFlag, currencyName, currencySymbol, groupByRegion, headline, matchCurrency, pegText, percentileText, rangeOf, rateText, sampleText, toUnit , currencyListName } from "./currency";
+import { CURRENCIES, RATE_SOURCE_LABEL, SOURCE_NAME, SOURCE_NOTE, USD_PEGGED, currencyFlag, currencyName, currencySymbol, groupByRegion, headline, matchCurrency, pegText, percentileText, rangeOf, rateText, sampleText, toUnit , currencyListName } from "./currency";
 
 // 배포한 API 가 2026-10-28 에 준 22개
 const LIVE = ["AED", "AUD", "BHD", "BND", "CAD", "CHF", "CNH", "DKK", "EUR", "GBP", "HKD", "IDR", "JPY", "KWD", "MYR", "NOK", "NZD", "SAR", "SEK", "SGD", "THB", "USD"].map((currency) => ({ currency }));
@@ -151,10 +151,21 @@ describe("달러에 고정된 통화 · 셋째 줄 (작업 0289)", () => {
 
 // 작업 0299 — 바닥 띠 환율 출처 문구는 공용 상수 하나(다섯 페이지가 같이 씀) · 수출입은행 값을 받지 못한 날은 Frankfurter 값을 씀(docs/domain/fx.md)
 describe("환율 출처 문구 (작업 0299)", () => {
-  it("RATE_SOURCE_LABEL = '한국수출입은행 · Frankfurter(수출입은행 값을 받지 못한 날)' · SOURCE_NOTE 는 그 앞에 '환율: ' 만 붙임", () => {
-    expect(RATE_SOURCE_LABEL).toBe("한국수출입은행 · Frankfurter(수출입은행 값을 받지 못한 날)");
+  it("RATE_SOURCE_LABEL = '한국수출입은행 · 한국은행 ECOS(베트남 동 · 필리핀 페소 · 대만 달러) · 해외 중앙은행 공개 환율(받지 못한 날)' (작업 0526 · lead 결정 a) · SOURCE_NOTE 는 그 앞에 '환율: ' 만 붙임", () => {
+    expect(RATE_SOURCE_LABEL).toBe("한국수출입은행 · 한국은행 ECOS(베트남 동 · 필리핀 페소 · 대만 달러) · 해외 중앙은행 공개 환율(받지 못한 날)");
     expect(SOURCE_NOTE).toBe(`환율: ${RATE_SOURCE_LABEL}`);
     expect(SOURCE_NOTE, "옛 괄호 표기는 없음").not.toContain("(예비:");
+    expect(RATE_SOURCE_LABEL, "Frankfurter · 예비 글자 없음").not.toMatch(/Frankfurter|예비/);
+  });
+});
+
+// 작업 0526 — 출처 표시 이름: 세 가지(수출입은행 · ECOS · 예비) · 예비는 "예비" 글자 없이 (사용자 결정 12-09)
+describe("환율 출처 표시 이름 SOURCE_NAME (작업 0526)", () => {
+  it("koreaexim · ecos · frankfurter 세 가지 그대로", () => {
+    expect(SOURCE_NAME).toEqual({ koreaexim: "한국수출입은행", ecos: "한국은행 ECOS", frankfurter: "해외 중앙은행 공개 환율" });
+  });
+  it("'Frankfurter' · '예비' 글자가 없음 (방문자에게 보이는 글)", () => {
+    for (const v of Object.values(SOURCE_NAME)) expect(v).not.toMatch(/Frankfurter|예비/);
   });
 });
 
