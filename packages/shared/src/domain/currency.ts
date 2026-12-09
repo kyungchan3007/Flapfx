@@ -30,6 +30,7 @@ export const CURRENCIES: Record<string, Meta> = {
   SGD: { name: "싱가포르 달러", flag: "SG", region: "asia" },
   THB: { name: "바트", flag: "TH", region: "asia" },
   VND: { name: "동", flag: "VN", region: "asia" },
+  PHP: { name: "페소", flag: "PH", region: "asia" },
   MYR: { name: "링깃", flag: "MY", region: "asia" },
   IDR: { name: "루피아", flag: "ID", region: "asia" },
   BND: { name: "브루나이 달러", flag: "BN", region: "asia" },
@@ -51,7 +52,7 @@ export const CURRENCIES: Record<string, Meta> = {
 
 export const currencyName = (code: string) => CURRENCIES[code]?.name ?? code;
 /** Figma 목록 이름 — 표에 없는 통화는 기존 이름(코드도 없으면 코드) · 통화 상세 목록과 나라 페이지가 같이 씀 (작업 0344 · 통화 상세 detail-view 에서 옮김) */
-const LIST_NAME: Record<string, string> = { USD: "미국 달러", JPY: "일본 엔", EUR: "유로", THB: "태국 바트", GBP: "영국 파운드", VND: "베트남 동", CNY: "중국 위안", CNH: "중국 위안" };
+const LIST_NAME: Record<string, string> = { USD: "미국 달러", JPY: "일본 엔", EUR: "유로", THB: "태국 바트", GBP: "영국 파운드", VND: "베트남 동", PHP: "필리핀 페소", CNY: "중국 위안", CNH: "중국 위안" };
 export const currencyListName = (code: string): string => LIST_NAME[code] ?? currencyName(code);
 
 export const currencyFlag = (code: string) => CURRENCIES[code]?.flag ?? null;
