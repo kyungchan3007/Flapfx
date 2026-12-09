@@ -452,24 +452,23 @@ export const ListStable: Story = {
   },
 };
 export const ListWideFont: Story = { name: "270 넓은 글꼴 · 목록 넘침 없음 · 이름 한 줄", globals: at(270), beforeEach: widerText, play: listFits };
-export const ListHeight: Story = {
-  name: "640 미만 · 폭이 바뀌어도 목록 카드 높이 같음",
-  ...custom(639),
-  play: async () => {
-    await listFits();
-    const ticket = id("flights-ticket");
-    // 화면 폭 270 ~ 639 일 때의 카드 폭 (좌우 여백 16px 로 가정 · 높이만 비교)
-    const heights: number[] = [];
-    for (const screen of [270, 320, 359, 390, 440, 600, 639]) {
-      ticket.style.width = `${screen - 32}px`;
-      await waitFor(() => expect(round(rect(ticket).width)).toBe(screen - 32));
-      for (const row of rows()) await expect(lines(row.querySelector("p")!)).toBe(1);
-      heights.push(Math.round(rect(ticket).height));
-    }
-    ticket.style.width = "";
-    await expect(new Set(heights).size).toBe(1);
-  },
+// 카드 폭만 바꾸므로 제목 크기는 화면 폭 기준(360 미만 보정)이 그대로 — 화면 폭 구간마다 따로 비교
+const sameHeight = (screens: number[]): Story["play"] => async () => {
+  await listFits();
+  const ticket = id("flights-ticket");
+  // 화면 폭이 screen 일 때의 카드 폭 (좌우 여백 16px 로 가정 · 높이만 비교)
+  const heights: number[] = [];
+  for (const screen of screens) {
+    ticket.style.width = `${screen - 32}px`;
+    await waitFor(() => expect(round(rect(ticket).width)).toBe(screen - 32));
+    for (const row of rows()) await expect(lines(row.querySelector("p")!)).toBe(1);
+    heights.push(Math.round(rect(ticket).height));
+  }
+  ticket.style.width = "";
+  await expect(heights).toEqual(heights.map(() => heights[0]));
 };
+export const ListHeight: Story = { name: "360 미만 · 폭이 바뀌어도 목록 카드 높이 같음", ...custom(359), play: sameHeight([270, 320, 359]) };
+export const ListHeightPhone: Story = { name: "360 ~ 639 · 폭이 바뀌어도 목록 카드 높이 같음", ...custom(639), play: sameHeight([360, 390, 440, 600, 639]) };
 async function graphKept() {
   await ready();
   await expect(shown("travel-graph")).toBe(true);
