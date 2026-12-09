@@ -13,7 +13,7 @@ test("메뉴 '오늘 환율' → 홈의 도착지별 환전 타이밍 구역(#to
   await page.goto("/currencies"); // 다른 페이지에서 시작
   await openMenuIfCollapsed(page);
   await page.getByRole("banner").getByRole("navigation").getByRole("link", { name: "오늘 환율", exact: true }).click();
-  await expect(page).toHaveURL(/\/#today$/);
+  await expect(page).toHaveURL(/\/#일부러-실패$/);
   await expect(page.locator("#today")).toBeInViewport();
 });
 // 작업 0380: 제목 위 라벨 '여행 타이밍' 은 새 hero(시안)에 없어 라벨 위치 검사(작업 0351)는 지움
