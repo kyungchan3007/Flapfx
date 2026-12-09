@@ -1,7 +1,7 @@
 // 한 번 채우기 — 배포 뒤 한 번 (작업 0526 · POST /fx/backfill)
 //   ECOS 731Y001 로 베트남 동 · 필리핀 페소 · 대만 달러 최근 1년치 · 같은 실행에서 예비로 남은 두 날(2026-04-06 · 09-15)을 수출입은행 값으로 다시 받음
 //   받은 값만 저장(공식이라 덮어씀) · 못 받으면 그대로 · 다시 불러도 같은 결과(줄이 늘지 않음)
-import { fetchEcosFxRange } from "../sources/ecos-fx";
+import { type EcosFxFailure, fetchEcosFxRange } from "../sources/ecos-fx";
 import { errorText } from "../../../shared/collect/scrub";
 import { SourceError, sourceMessage } from "../../../shared/collect/source-error";
 import { type CollectResult, type RateStore, collectDay } from "./collect";
@@ -28,7 +28,9 @@ export async function backfillFx(deps: Deps): Promise<BackfillResult> {
   let message: string | null = null;
   try {
     // 영업일 약 250일 × 3 — 항목마다 한 번에 받도록 한도를 넉넉히 (400)
-    const rows = await fetchEcosFxRange(oneYearBefore(deps.today), deps.today, deps.ecosKey, deps.fetcher, now, 400);
+    const failures: EcosFxFailure[] = [];
+    const rows = await fetchEcosFxRange(oneYearBefore(deps.today), deps.today, deps.ecosKey, deps.fetcher, now, 400, failures);
+    if (failures.length > 0) message = sourceMessage("ecos-fx", "partial", `일부 항목 실패 ${failures.map((f) => `${f.item} ${f.error.code}`).join(" · ")}`);
     ecos = rows.length === 0 ? { status: "empty", rows: 0 } : { status: "ok", rows: await deps.store.saveRates(rows) };
   } catch (e) {
     message = e instanceof SourceError ? sourceMessage("ecos-fx", e.code, errorText(e, key)) : errorText(e, key);
