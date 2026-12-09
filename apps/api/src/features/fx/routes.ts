@@ -6,26 +6,37 @@ import { adminToken } from "../../shared/http/auth";
 import { cached } from "../../db/cache";
 import { validate } from "../../shared/http/validate";
 import { changesOf } from "./changes";
+import { backfillFx } from "./collect/backfill";
 import { collectDay } from "./collect/collect";
 import { ensureToday } from "./collect/ensure";
-import { ensureDeps } from "./deps";
+import { ensureDeps, fxDeps } from "./deps";
 import { d1RateStore, latestRates, rateHistory, ratesSince } from "./store";
 import { createRoute, documented, invalid, json, unauthorized } from "../../shared/http/openapi";
 
 // 공개 경로의 수집 결과 — 계약(@hav/shared)에 없는 모양이라 여기에 (출처 메시지는 넣지 않음)
+//   출처별(수출입은행 · ECOS) 결과 · 건너뛴 출처는 null (작업 0526)
+const PartResult = z.object({ status: z.enum(["ok", "empty", "error"]), rows: z.number().int().nonnegative() }).nullable();
+const Rebuild = z.enum(["requested", "no-hook", "failed", "not-needed"]);
 const EnsureToday = z.union([
   z.object({ done: z.literal(false), why: z.enum(["weekend", "too-early", "recent-run"]) }),
   z.object({ done: z.literal(true), skipped: z.literal(true) }),
-  z.object({ done: z.literal(true), status: z.enum(["ok", "empty", "error"]), rows: z.number().int().nonnegative(), rebuild: z.enum(["requested", "no-hook", "failed", "not-needed"]) }),
+  z.object({ done: z.literal(true), koreaexim: PartResult, ecos: PartResult, rebuild: Rebuild }),
 ]);
+// 한 번 채우기 결과 — 출처별 받은 줄 수만 (키 · 응답 글 없음)
+const BackfillResult = z.object({
+  ecos: z.object({ status: z.enum(["ok", "empty", "error"]), rows: z.number().int().nonnegative() }),
+  koreaexim: z.array(z.object({ date: z.string(), status: z.enum(["ok", "empty", "error"]), rows: z.number().int().nonnegative() })),
+  rebuild: Rebuild,
+});
 
 const latestDoc = createRoute({ method: "get", path: "/latest", summary: "최근 환율", responses: { 200: json(FxLatest) } });
 const changesDoc = createRoute({ method: "get", path: "/changes", summary: "통화별 기간 변화", request: { query: FxChangesQuery }, responses: { 200: json(FxChanges), 400: invalid } });
 const historyDoc = createRoute({ method: "get", path: "/{currency}/history", summary: "통화 하나의 환율 흐름", request: { params: CurrencyParam, query: FxHistoryQuery }, responses: { 200: json(FxHistory), 400: invalid } });
 const ensureDoc = createRoute({ method: "post", path: "/ensure-today", summary: "오늘 환율이 없으면 수집", responses: { 200: json(EnsureToday) } });
+const backfillDoc = createRoute({ method: "post", path: "/backfill", summary: "한 번 채우기 · ECOS 세 통화 1년치 + 예비 두 날 다시 받기 (관리 토큰 · 토큰 설정이 없으면 404)", responses: { 200: json(BackfillResult), 401: unauthorized, 404: { description: "관리 토큰 미설정" } } });
 const collectDoc = createRoute({ method: "post", path: "/collect", summary: "날짜 지정 수집 (관리 토큰 · 토큰 설정이 없으면 404)", request: { query: CollectQuery }, responses: { 200: json(CollectResult), 400: invalid, 401: unauthorized, 404: { description: "관리 토큰 미설정" } } });
 
-export const fxRoutes = documented(latestDoc, changesDoc, historyDoc, ensureDoc, collectDoc)
+export const fxRoutes = documented(latestDoc, changesDoc, historyDoc, ensureDoc, collectDoc, backfillDoc)
   .get("/latest", cached(), async (c) => {
     const body: FxLatest = await latestRates(c.env.DB);
     return c.json(body);
@@ -48,11 +59,17 @@ export const fxRoutes = documented(latestDoc, changesDoc, historyDoc, ensureDoc,
   .post("/ensure-today", async (c) => {
     const r = await ensureToday(ensureDeps(c.env));
     // 결과에는 출처 메시지를 넣지 않음 (공개 경로)
-    return c.json(r.done && !r.skipped ? { done: true, status: r.status, rows: r.rows, rebuild: r.rebuild } : r, 200, { "cache-control": "no-store" });
+    const part = (p: { status: "ok" | "empty" | "error"; rows: number } | null) => (p ? { status: p.status, rows: p.rows } : null);
+    return c.json(r.done && !r.skipped ? { done: true as const, koreaexim: part(r.koreaexim), ecos: part(r.ecos), rebuild: r.rebuild } : r, 200, { "cache-control": "no-store" });
   })
   // 과거 날짜 채우기 · 수동 재수집 — ADMIN_TOKEN 이 없으면 경로 자체가 없는 것처럼 (404)
   .post("/collect", validate("query", collectDoc.request.query), adminToken, async (c) => {
     const date = c.req.valid("query").date ?? kstDate();
     const body: CollectResult = await collectDay(d1RateStore(c.env.DB), date, { koreaeximKey: c.env.KOREAEXIM_KEY });
+    return c.json(body);
+  })
+  // 배포 뒤 한 번 — ECOS 세 통화 1년치 · 예비로 남은 두 날 수출입은행 값으로 (작업 0526) · 다시 불러도 같은 결과
+  .post("/backfill", adminToken, async (c) => {
+    const body = await backfillFx({ ...fxDeps(c.env), today: kstDate() });
     return c.json(body);
   });
