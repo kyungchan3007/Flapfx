@@ -176,7 +176,7 @@ export const BadAmount: Story = {
       await userEvent.type(input, v);
     };
     const measure = () => [rect(note).height, rect(note).top + window.scrollY].map(round);
-    const SOURCE = /매매기준율 · \d{4}-\d{2}-\d{2} · (한국수출입은행|Frankfurter)/;
+    const SOURCE = /매매기준율 · \d{4}-\d{2}-\d{2} · (한국수출입은행|한국은행 ECOS|해외 중앙은행 공개 환율)/;
     const alert = () => note.querySelector<HTMLElement>('[role="alert"]')!.innerText.trim();
     await fill("100");
     const ok = measure();

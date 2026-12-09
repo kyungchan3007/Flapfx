@@ -29,7 +29,8 @@ const env = { DB: {} as D1Database, KOSIS_KEY: "kosis-key", ECOS_KEY: "ecos-key"
 
 const AIR = "kosis-cpi:air-fare";
 const ECOS = "ecos-import-price:krw";
-const FX_OK = { skipped: false, date: "2026-11-18", status: "ok", source: "koreaexim", rows: 22, message: null, rebuild: "no-hook" };
+// 작업 0526: 결과가 출처별 둘(koreaexim · ecos) — daily.test.ts 의 DailyResult
+const FX_OK = { skipped: false, date: "2026-11-18", koreaexim: { date: "2026-11-18", status: "ok", source: "koreaexim", rows: 22, message: null }, ecos: { date: "2026-11-18", status: "ok", source: "ecos-fx", rows: 3, message: null }, rebuild: "no-hook" };
 const OK = { status: "ok", rows: 24, message: null } as const;
 
 /** 시리즈마다 최신 달을 정함 — null 이면 빈 자료 */

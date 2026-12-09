@@ -30,8 +30,8 @@ describe("주는 통화인가 — fxGiven (지어내지 않음: 수출입은행 
   it("엔 · 달러 · 유로 · 바트 · 루피아는 줌", () => {
     for (const c of ["JPY", "USD", "EUR", "THB", "IDR"]) expect(fxGiven(c), c).toBe(true);
   });
-  it("동(VND)은 주지 않음 · 통화 없음(null · 빈 글)도 false", () => {
-    expect(fxGiven("VND")).toBe(false);
+  it("동(VND) · 페소(PHP) · 대만 달러(TWD)도 줌 — 한국은행 ECOS (작업 0526) · 통화 없음(null · 빈 글)은 false", () => {
+    for (const c of ["VND", "PHP", "TWD"]) expect(fxGiven(c), c).toBe(true);
     expect(fxGiven(null)).toBe(false);
     expect(fxGiven("")).toBe(false);
   });
@@ -95,5 +95,19 @@ describe("emptyCopy — 두 갈래", () => {
         expect(c.title + c.links.map((l) => l.label).join("")).not.toMatch(/[—–]/);
         for (const l of c.links) expect(l.href).toMatch(/^(#|\/)/);
       }
+  });
+});
+
+// 작업 0526 — 주는 통화 22 → 25 (builder: fx-schedule.ts 목록 · 머리 주석의 "수출입은행만" 설명 고침)
+describe("주는 통화 25개 (작업 0526)", () => {
+  const BASE22 = ["AED", "AUD", "BHD", "BND", "CAD", "CHF", "CNH", "DKK", "EUR", "GBP", "HKD", "IDR", "JPY", "KWD", "MYR", "NOK", "NZD", "SAR", "SEK", "SGD", "THB", "USD"];
+  it("기존 22개는 그대로 · 세 통화 더해 25개 · 그 밖(예: 러시아 RUB · 남아공 ZAR)은 아직 아님", () => {
+    for (const c of BASE22) expect(fxGiven(c), c).toBe(true);
+    for (const c of ["RUB", "ZAR", "INR"]) expect(fxGiven(c), c).toBe(false);
+    expect([...BASE22, "VND", "PHP", "TWD"].filter((c) => fxGiven(c))).toHaveLength(25);
+  });
+  it("수집 일정 문단에 ECOS 세 통화 이야기가 있음(방문자 글 · 긴 줄표 없음)", () => {
+    expect(FX_SCHEDULE_TEXT).toMatch(/한국은행/);
+    expect(FX_SCHEDULE_TEXT).not.toMatch(/[—–]/);
   });
 });
