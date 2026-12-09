@@ -151,10 +151,11 @@ describe("달러에 고정된 통화 · 셋째 줄 (작업 0289)", () => {
 
 // 작업 0299 — 바닥 띠 환율 출처 문구는 공용 상수 하나(다섯 페이지가 같이 씀) · 수출입은행 값을 받지 못한 날은 Frankfurter 값을 씀(docs/domain/fx.md)
 describe("환율 출처 문구 (작업 0299)", () => {
-  it("RATE_SOURCE_LABEL = '한국수출입은행 · Frankfurter(수출입은행 값을 받지 못한 날)' · SOURCE_NOTE 는 그 앞에 '환율: ' 만 붙임", () => {
-    expect(RATE_SOURCE_LABEL).toBe("한국수출입은행 · Frankfurter(수출입은행 값을 받지 못한 날)");
+  it("RATE_SOURCE_LABEL = '한국수출입은행 · 한국은행 ECOS(베트남 동 · 필리핀 페소 · 대만 달러) · 해외 중앙은행 공개 환율(받지 못한 날)' (작업 0526 · lead 결정 a) · SOURCE_NOTE 는 그 앞에 '환율: ' 만 붙임", () => {
+    expect(RATE_SOURCE_LABEL).toBe("한국수출입은행 · 한국은행 ECOS(베트남 동 · 필리핀 페소 · 대만 달러) · 해외 중앙은행 공개 환율(받지 못한 날)");
     expect(SOURCE_NOTE).toBe(`환율: ${RATE_SOURCE_LABEL}`);
     expect(SOURCE_NOTE, "옛 괄호 표기는 없음").not.toContain("(예비:");
+    expect(RATE_SOURCE_LABEL, "Frankfurter · 예비 글자 없음").not.toMatch(/Frankfurter|예비/);
   });
 });
 
