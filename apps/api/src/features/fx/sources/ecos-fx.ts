@@ -42,7 +42,10 @@ export function parseEcosFx(body: unknown, item: string, fetchedAt: string): Rat
   return out;
 }
 
-/** 기간(둘 다 포함) 안의 세 통화 — 항목마다 따로 요청 · 하나라도 실패하면 던짐 */
+/** 실패한 항목 하나 — 일부만 실패했을 때 실행 기록 메시지에 남길 것 (코드만 · 키 없음) */
+export type EcosFxFailure = { item: string; error: SourceError };
+
+/** 기간(둘 다 포함) 안의 세 통화 — 항목마다 따로 요청 · 받은 통화는 그대로 돌려주고 실패한 항목만 빠짐(failures 에 담음) · 세 항목 모두 실패일 때만 던짐 */
 export async function fetchEcosFxRange(
   start: string,
   end: string,
@@ -50,14 +53,22 @@ export async function fetchEcosFxRange(
   fetcher: typeof fetch = fetch,
   now: () => Date = () => new Date(),
   limit = 100,
+  failures: EcosFxFailure[] = [],
 ): Promise<RateRow[]> {
   if (!key) throw new SourceError("ecos-fx", "no-key", "ECOS_KEY 가 설정되지 않음");
   const fetchedAt = now().toISOString();
-  const parts = await Promise.all(Object.keys(ECOS_FX_ITEMS).map(async (item) => parseEcosFx(await fetchEcosJson("ecos-fx", ecosFxUrl(key, item, start, end, limit), fetcher), item, fetchedAt)));
-  return parts.flat();
+  const items = Object.keys(ECOS_FX_ITEMS);
+  const settled = await Promise.allSettled(items.map(async (item) => parseEcosFx(await fetchEcosJson("ecos-fx", ecosFxUrl(key, item, start, end, limit), fetcher), item, fetchedAt)));
+  const rows: RateRow[] = [];
+  settled.forEach((r, i) => {
+    if (r.status === "fulfilled") rows.push(...r.value);
+    else failures.push({ item: items[i], error: r.reason instanceof SourceError ? r.reason : new SourceError("ecos-fx", "error", r.reason instanceof Error ? r.reason.message : String(r.reason)) });
+  });
+  if (failures.length >= items.length) throw failures[0].error;
+  return rows;
 }
 
 /** 하루치 — 요청한 날짜의 줄만 */
-export async function fetchEcosFx(date: string, key: string | undefined, fetcher?: typeof fetch, now?: () => Date): Promise<RateRow[]> {
-  return (await fetchEcosFxRange(date, date, key, fetcher, now)).filter((r) => r.date === date);
+export async function fetchEcosFx(date: string, key: string | undefined, fetcher?: typeof fetch, now?: () => Date, failures?: EcosFxFailure[]): Promise<RateRow[]> {
+  return (await fetchEcosFxRange(date, date, key, fetcher, now, 100, failures)).filter((r) => r.date === date);
 }

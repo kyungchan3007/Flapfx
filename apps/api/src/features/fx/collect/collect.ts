@@ -1,6 +1,6 @@
 // 하루치 환율 수집 — 수출입은행 먼저, "실패"면 Frankfurter 예비 (데이터 없는 날은 넘어가지 않음)
 import { ECOS_CURRENCIES } from "@hav/shared/currency";
-import { fetchEcosFx } from "../sources/ecos-fx";
+import { type EcosFxFailure, fetchEcosFx } from "../sources/ecos-fx";
 import { fetchFrankfurter } from "../sources/frankfurter";
 import { fetchKoreaexim } from "../sources/koreaexim";
 import type { RunLog } from "../../../db/runs";
@@ -87,8 +87,18 @@ export async function collectEcosDay(
   try {
     let rows: RateRow[] = [];
     let failed = false;
+    let failures: EcosFxFailure[] = [];
     try {
-      rows = await fetchWithRetry(() => fetchEcosFx(date, opts.ecosKey, opts.fetcher, now), opts.retryDelays ?? [], opts.sleep ?? wait);
+      rows = await fetchWithRetry(
+        () => {
+          failures = []; // 다시 시도하면 이번 시도의 실패만 남김
+          return fetchEcosFx(date, opts.ecosKey, opts.fetcher, now, failures);
+        },
+        opts.retryDelays ?? [],
+        opts.sleep ?? wait,
+      );
+      // 일부 항목만 실패 — 받은 통화는 저장하고 실패한 항목은 실행 기록에 (코드만 · 키 없음)
+      if (failures.length > 0) message = sourceMessage("ecos-fx", "partial", `일부 항목 실패 ${failures.map((f) => `${f.item} ${f.error.code}`).join(" · ")}`);
     } catch (e) {
       if (!(e instanceof SourceError)) throw e;
       failed = true;
