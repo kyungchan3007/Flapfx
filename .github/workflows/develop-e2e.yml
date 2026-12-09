@@ -76,6 +76,26 @@ jobs:
         run: '[ "$SHARDS_RESULT" = "success" ]'
       - name: 흔들림 판정
         run: node .agents/scripts/flaky.mjs merged.json
+      - name: HTML 리포트 합치기 (실패했을 때만 · trace 포함)
+        id: html_report
+        if: ${{ failure() }}
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: ../../e2e-html-report
+          PLAYWRIGHT_HTML_OPEN: never
+        run: |
+          [ -d all-blobs ] || { echo "합칠 조각 없음"; exit 0; }
+          cd apps/web && npx playwright merge-reports --reporter=html ../../all-blobs
+      - name: HTML 리포트 올리기
+        id: html_upload
+        if: ${{ failure() && steps.html_report.outcome == 'success' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-html-report
+          path: e2e-html-report
+          retention-days: 3
+          if-no-files-found: ignore
       - name: 텔레그램 알림
         if: failure()
         continue-on-error: true
@@ -83,9 +103,11 @@ jobs:
           TELEGRAM_BOT_TOKEN: ${{ secrets.TELEGRAM_BOT_TOKEN }}
           TELEGRAM_CHAT_ID: ${{ secrets.TELEGRAM_CHAT_ID }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          REPORT_URL: ${{ steps.html_upload.outputs.artifact-url }}
         run: |
           if [ -z "$TELEGRAM_BOT_TOKEN" ] || [ -z "$TELEGRAM_CHAT_ID" ]; then echo "텔레그램 설정 없음"; exit 0; fi
           text="$(node .agents/scripts/e2e-failures.mjs merged.json "$RUN_URL")"
+          if [ -n "$REPORT_URL" ]; then text="${text}"$'\n'"HTML 리포트(trace 포함) · $REPORT_URL"; fi
           code=$(curl -sS -o /dev/null -w '%{http_code}' "https://api.telegram.org/bot${TELEGRAM_BOT_TOKEN}/sendMessage" \
             --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text=${text}" || echo 000)
           echo "텔레그램: HTTP $code"

@@ -14,7 +14,7 @@ export default defineConfig({
   use: {
     baseURL: "http://127.0.0.1:4399",
     channel: "chrome",
-    trace: "off",
+    trace: "on-first-retry",
     storageState: { cookies: [], origins: [{ origin: "http://127.0.0.1:4399", localStorage: [{ name: "flapfx:intro-off", value: "1" }] }] },
   },
   projects: [
