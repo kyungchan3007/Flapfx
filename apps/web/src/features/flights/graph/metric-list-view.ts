@@ -1,4 +1,4 @@
-// /flights 좁은 화면(360 미만) 지표 목록의 순수 계산 (작업 0516 · #698) — 겹친 그래프 대신 지표마다 한 줄
+// /flights 모바일(640 미만) 지표 목록의 순수 계산 (작업 0516 · #698) — 겹친 그래프 대신 지표마다 한 줄
 // 값은 받은 자료 그대로 — 자료가 없는 지표는 줄을 만들지 않고 · 빠진 달은 선을 끊음 (숫자를 지어내지 않음)
 import { monthIndex } from "@hav/shared/date";
 import { numberText } from "@hav/shared/format";
