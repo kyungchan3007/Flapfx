@@ -10,7 +10,7 @@ export const CurrencyCode = z
 
 export const CurrencyParam = z.object({ currency: CurrencyCode });
 
-export const RateSource = z.enum(["koreaexim", "frankfurter"]);
+export const RateSource = z.enum(["koreaexim", "ecos", "frankfurter"]);
 
 export const FxRate = z.object({
   date: IsoDate,

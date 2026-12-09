@@ -6,7 +6,7 @@ export type RateRow = {
   baseRate: number; // unit 당 원
   ttb: number | null;
   tts: number | null;
-  source: "koreaexim" | "frankfurter";
+  source: "koreaexim" | "ecos" | "frankfurter";
   fetchedAt: string;
 };
 
