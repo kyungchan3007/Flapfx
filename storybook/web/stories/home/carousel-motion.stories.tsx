@@ -162,14 +162,14 @@ const chip = (city: string) => document.querySelector<HTMLElement>(`[data-testid
 const front = () => document.querySelector<HTMLElement>('[data-testid="sea-postcard"][data-front="true"]')!;
 
 export const NoRateCard: Story = {
-  name: "엽서 · 받지 않는 통화(다낭)는 숫자 없이 값 없음",
+  name: "엽서 · 다낭(VND)은 ECOS 로 받아 숫자와 동 단위를 보임 · 값 없음 아님",
   play: async () => {
     await show("card");
     await userEvent.click(chip("다낭"));
     await waitFor(() => expect(front().dataset.city).toBe("다낭"), { timeout: 4000 });
-    await expect(id("sea-fact-rate").textContent).not.toMatch(/\d/);
-    await expect(front()).toHaveTextContent("—");
-    await expect(spoken(front())).toContain("값 없음");
+    await expect(id("sea-fact-rate").textContent).toMatch(/\d/);
+    await expect(id("sea-fact-rate")).toHaveTextContent("동");
+    await expect(spoken(front())).not.toContain("값 없음");
   },
 };
 
@@ -197,15 +197,14 @@ export const ReducedChip: Story = {
 };
 
 export const NoRateBoard: Story = {
-  name: "안내판 · 다낭 · 세부는 '—' + 값 없음 · 모든 줄은 숫자나 값 없음",
+  name: "안내판 · 다낭 · 세부도 ECOS 로 받아 숫자 · 값 없음 아님 · 모든 줄은 숫자나 값 없음",
   play: async () => {
     await show("board");
     const row = (code: string) => document.querySelector<HTMLElement>(`[data-testid="sea-board-row"][data-code="${code}"]`)!;
     for (const code of ["DAD", "CEB"]) {
       const rate = row(code).querySelector<HTMLElement>('[data-testid="sea-rate"]')!;
-      await expect(rate).toHaveTextContent("—");
-      await expect(rate).toHaveTextContent("값 없음");
-      await expect(rate.textContent).not.toMatch(/\d/);
+      await expect(rate.textContent).toMatch(/\d/);
+      await expect(rate).not.toHaveTextContent("값 없음");
     }
     for (const code of ["BKK", "DAD", "DPS", "KUL", "CEB", "SIN"]) await expect(row(code).textContent).toMatch(/\d|값 없음/);
   },
