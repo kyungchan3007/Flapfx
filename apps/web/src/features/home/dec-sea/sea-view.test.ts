@@ -58,12 +58,15 @@ describe("값", () => {
     expect(row("KUL").tenKValue).toBe("31.3");
     expect(row("DPS").tenKValue).not.toBeNull(); // 100 루피아 단위 고시
   });
-  it("받지 않는 통화(다낭 · 세부)는 환율 · 신호 모두 null · 물가는 있으면 보임", () => {
-    for (const code of ["DAD", "CEB"]) {
-      expect(row(code).tenKValue, code).toBeNull();
-      expect(row(code).tenKUnit, code).toBeNull();
-      expect(row(code).band, code).toBeNull();
-    }
+  it("다낭(VND)은 이제 한국은행 ECOS 로 받는 통화 — 목록의 환율 · 신호를 씀 (작업 0526)", () => {
+    expect(row("DAD").tenKValue).toBe("200,000");
+    expect(row("DAD").tenKUnit).toBe("동");
+    expect(row("DAD").band).not.toBeNull();
+  });
+  it("통화가 정해지지 않은 세부(필리핀 PHL)는 환율 · 신호 모두 null · 물가는 있으면 보임", () => {
+    expect(row("CEB").tenKValue).toBeNull();
+    expect(row("CEB").tenKUnit).toBeNull();
+    expect(row("CEB").band).toBeNull();
     expect(row("DAD").price).toBe(46);
   });
   it("물가(한국 100) — 가장 최근 해 · 없으면 null", () => {

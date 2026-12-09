@@ -38,6 +38,7 @@ function deps(opts: Opts = {}) {
   const store: RateStore = {
     startRun: async () => 1,
     finishRun: async () => undefined,
+    officialCurrencies: async (source?: string) => (source === "koreaexim" ? ["USD"] : ["VND", "PHP", "TWD"]), // 최근 30일에 그 출처가 준 통화
     saveRates: async (rows) => {
       saved.push(...rows.map((r) => ({ currency: r.currency, source: r.source })));
       return rows.length;
@@ -104,7 +105,7 @@ describe("첫 예약(12:00) — 수출입은행 · ECOS 를 따로 부름 (작�
     const r = await dailyFx("2026-10-30", false, t.d);
     expect(r).toMatchObject({ skipped: false, rebuild: "requested", ecos: { status: "ok", rows: 3 } });
     expect(t.saved.filter((s) => s.source === "ecos")).toHaveLength(3);
-    expect(t.saved.filter((s) => s.source === "frankfurter").map((s) => s.currency)).not.toEqual(expect.arrayContaining(["VND"]));
+    expect(t.saved.filter((s) => s.source === "frankfurter").map((s) => s.currency)).toEqual(["USD"]); // 예비는 수출입은행 통화만
   });
 
   it("받은 값이 하나도 없으면(공휴일 등) 다시 빌드하지 않음", async () => {

@@ -4,7 +4,7 @@
 // builder 가 만들 것 — apps/api/src/features/fx/sources/ecos-fx.ts (sdd "출처")
 //   export const ECOS_FX_ITEMS: Record<string, { currency: string; unit: number }>
 //       = { "0000035": { currency: "VND", unit: 100 }, "0000034": { currency: "PHP", unit: 1 }, "0000031": { currency: "TWD", unit: 1 } }   // 731Y001 항목 → 통화 · 단위 고정표
-//   export function parseEcosFx(body: unknown, fetchedAt: string): RateRow[]
+//   export function parseEcosFx(body: unknown, item: string, fetchedAt: string): RateRow[]   // 항목 하나의 응답 (구현에 맞춰 item 인자 추가)
 //       - body.StatisticSearch.row 에서 ITEM_CODE1 · TIME(YYYYMMDD) · DATA_VALUE(문자열 숫자) → { date: "YYYY-MM-DD", currency, unit, baseRate, ttb: null, tts: null, source: "ecos", fetchedAt }
 //       - 표에 없는 항목 · TIME 이 8자리 숫자가 아닌 줄 · DATA_VALUE 가 숫자가 아닌 줄(빈 값 · null · 글자)은 버림 (지어내지 않음)
 //       - body.RESULT 가 있으면: CODE "INFO-200"(데이터 없음) 은 [] · 그 밖은 SourceError("ecos-fx", RESULT.CODE, 글) · 그 밖 모양은 SourceError("ecos-fx", "shape", …)
@@ -66,43 +66,48 @@ describe("항목 → 통화 · 단위 고정표 (prd 3)", () => {
   });
 });
 
-describe("ECOS 응답 읽기 (parseEcosFx)", () => {
+describe("ECOS 응답 읽기 (parseEcosFx(body, 항목, fetchedAt) — 항목 하나의 응답)", () => {
   it("정상 → 통화 · 단위 · 받은 값 그대로 · 송금 환율 없음(ttb · tts null) · source ecos (prd 3 · 5)", () => {
-    const rows = parseEcosFx(ok(ecosRow("0000035", "20261209", "5.63"), ecosRow("0000034", "20261209", "25.41"), ecosRow("0000031", "20261209", "46.12")), AT);
-    const by = Object.fromEntries(rows.map((r) => [r.currency, r]));
-    expect(rows).toHaveLength(3);
-    expect(by.VND).toEqual({ date: DATE, currency: "VND", unit: 100, baseRate: 5.63, ttb: null, tts: null, source: "ecos", fetchedAt: AT });
-    expect(by.PHP).toMatchObject({ unit: 1, baseRate: 25.41, ttb: null, tts: null, source: "ecos" });
-    expect(by.TWD).toMatchObject({ unit: 1, baseRate: 46.12, ttb: null, tts: null, source: "ecos" });
+    const vnd = parseEcosFx(ok(ecosRow("0000035", "20261209", "5.63")), "0000035", AT);
+    expect(vnd).toEqual([{ date: DATE, currency: "VND", unit: 100, baseRate: 5.63, ttb: null, tts: null, source: "ecos", fetchedAt: AT }]);
+    expect(parseEcosFx(ok(ecosRow("0000034", "20261209", "25.41")), "0000034", AT)[0]).toMatchObject({ currency: "PHP", unit: 1, baseRate: 25.41, ttb: null, tts: null, source: "ecos" });
+    expect(parseEcosFx(ok(ecosRow("0000031", "20261209", "46.12")), "0000031", AT)[0]).toMatchObject({ currency: "TWD", unit: 1, baseRate: 46.12, ttb: null, tts: null, source: "ecos" });
   });
 
-  it("표에 없는 항목 · 날짜 형식이 아닌 줄 · 숫자가 아닌 값(빈 값 · null · 글자)은 버림 — 숫자를 지어내지 않음", () => {
+  it("여러 날짜가 한 응답에 와도 날짜마다 한 줄", () => {
+    const rows = parseEcosFx(ok(ecosRow("0000035", "20261208", "5.5"), ecosRow("0000035", "20261209", "5.63")), "0000035", AT);
+    expect(rows.map((r) => r.date)).toEqual(["2026-12-08", "2026-12-09"]);
+  });
+
+  it("표에 없는 항목 · 요청하지 않은 항목이 섞인 줄 · 날짜 형식이 아닌 줄 · 숫자가 아닌 값(빈 값 · null · 글자)은 버림 — 숫자를 지어내지 않음", () => {
+    expect(parseEcosFx(ok(ecosRow("0000001", "20261209", "1325.3")), "0000001", AT)).toEqual([]); // 표에 없는 항목(원/미국달러)
     const rows = parseEcosFx(
       ok(
         ecosRow("0000035", "20261209", "5.63"),
-        ecosRow("0000001", "20261209", "1325.3"), // 표에 없는 항목(원/미국달러)
-        ecosRow("0000034", "2026-12-09", "25.41"), // 날짜 형식이 아님
-        ecosRow("0000031", "20261209", ""),
-        ecosRow("0000031", "20261209", null),
-        ecosRow("0000031", "20261209", "N/A"),
+        ecosRow("0000034", "20261209", "25.41"), // 요청한 항목이 아님
+        ecosRow("0000035", "2026-12-09", "5.7"), // 날짜 형식이 아님
+        ecosRow("0000035", "20261210", ""),
+        ecosRow("0000035", "20261211", null),
+        ecosRow("0000035", "20261212", "N/A"),
       ),
+      "0000035",
       AT,
     );
-    expect(rows.map((r) => r.currency)).toEqual(["VND"]);
+    expect(rows.map((r) => r.baseRate)).toEqual([5.63]);
   });
 
   it("row 가 빈 배열이면 빈 결과 (오류 아님)", () => {
-    expect(parseEcosFx(ok(), AT)).toEqual([]);
+    expect(parseEcosFx(ok(), "0000035", AT)).toEqual([]);
   });
 
   it("데이터 없음(INFO-200 · HTTP 200 + RESULT) → 빈 결과, 실패 아님", () => {
-    expect(parseEcosFx(NO_DATA, AT)).toEqual([]);
+    expect(parseEcosFx(NO_DATA, "0000035", AT)).toEqual([]);
   });
 
   it("그 밖의 RESULT(인증키 오류 · 호출 제한 · 필수 값 누락) → SourceError(ecos-fx) · code 는 RESULT.CODE", () => {
     for (const [code, msg] of [["INFO-100", "인증키가 유효하지 않습니다."], ["ERROR-602", "과도한 호출로 접속이 제한됩니다."], ["ERROR-100", "필수 값이 누락되어 있습니다."]]) {
       try {
-        parseEcosFx(result(code, msg), AT);
+        parseEcosFx(result(code, msg), "0000035", AT);
         expect.unreachable(code);
       } catch (e) {
         expect(e).toBeInstanceOf(SourceError);
@@ -113,7 +118,7 @@ describe("ECOS 응답 읽기 (parseEcosFx)", () => {
   });
 
   it("모르는 모양(null · 문자열 · row 없음) → SourceError code shape", () => {
-    for (const body of [null, "x", {}, { StatisticSearch: {} }]) expect(() => parseEcosFx(body, AT), JSON.stringify(body)).toThrow(expect.objectContaining({ source: "ecos-fx", code: "shape" }));
+    for (const body of [null, "x", {}, { StatisticSearch: {} }]) expect(() => parseEcosFx(body, "0000035", AT), JSON.stringify(body)).toThrow(expect.objectContaining({ source: "ecos-fx", code: "shape" }));
   });
 });
 

@@ -6,7 +6,7 @@ import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
 const FILE = join(__dirname, "../../drizzle/migrations/0016_fx_ecos_cleanup.sql");
-const sql = () => readFileSync(FILE, "utf8").replace(/--.*$/gm, "").replace(/\s+/g, " ").trim().toLowerCase();
+const sql = () => readFileSync(FILE, "utf8").replace(/--.*$/gm, "").replace(/`/g, "").replace(/\s+/g, " ").trim().toLowerCase();
 
 describe("0016_fx_ecos_cleanup.sql", () => {
   it("파일이 있음", () => {
@@ -17,6 +17,7 @@ describe("0016_fx_ecos_cleanup.sql", () => {
     expect(s).toMatch(/^delete from "?fx_rates"? where /);
     expect(s).toContain("source = 'frankfurter'");
     for (const c of ["vnd", "php", "twd"]) expect(s, c).toContain(`'${c}'`);
+    expect(s).toMatch(/currency in \('vnd', 'php', 'twd'\)/);
     expect(s.match(/delete from/g)).toHaveLength(1);
   });
   it("그 밖을 건드리지 않음 — drop · update · insert · truncate 없음", () => {
