@@ -183,3 +183,37 @@ describe("하루치 요청 (fetchEcosFx)", () => {
     expect(urls).toEqual([]);
   });
 });
+
+// 작업 0526 리뷰 꼭 고침 1 — 항목 하나의 실패가 받은 통화를 버리지 않음 (builder: fetchEcosFx(..., failures) · 실패한 항목은 failures 에 담음)
+describe("항목별로 받기 — 일부만 실패 (리뷰 꼭 고침)", () => {
+  it("한 항목이 HTTP 오류여도 나머지 두 통화는 돌려줌 · 실패는 failures 에 항목 · 코드만", async () => {
+    const { fetcher } = ecosFetcher((item) => (item === "0000034" ? json("", 500) : DAY_OK(item)));
+    const failures: { item: string; error: SourceError }[] = [];
+    const rows = await fetchEcosFx(DATE, KEY, fetcher, NOW, failures);
+    expect(rows.map((r) => r.currency).sort()).toEqual(["TWD", "VND"]);
+    expect(failures.map((f) => [f.item, f.error.code])).toEqual([["0000034", "http-500"]]);
+  });
+
+  it("한 항목이 RESULT 오류(호출 제한)여도 같음 · 두 항목이 실패해도 받은 하나는 돌려줌", async () => {
+    const { fetcher } = ecosFetcher((item) => (item === "0000035" ? DAY_OK(item) : json(result("ERROR-602", "과도한 호출로 접속이 제한됩니다."))));
+    const failures: { item: string; error: SourceError }[] = [];
+    const rows = await fetchEcosFx(DATE, KEY, fetcher, NOW, failures);
+    expect(rows.map((r) => r.currency)).toEqual(["VND"]);
+    expect(failures.map((f) => f.item).sort()).toEqual(["0000031", "0000034"]);
+    expect(failures.every((f) => f.error.code === "ERROR-602")).toBe(true);
+  });
+
+  it("데이터 없음(INFO-200)은 실패가 아님 — failures 가 비어 있음", async () => {
+    const { fetcher } = ecosFetcher((item) => (item === "0000034" ? json(NO_DATA) : DAY_OK(item)));
+    const failures: { item: string; error: SourceError }[] = [];
+    await fetchEcosFx(DATE, KEY, fetcher, NOW, failures);
+    expect(failures).toEqual([]);
+  });
+
+  it("세 항목 모두 실패일 때만 던짐 (첫 실패의 오류 · 키 없음)", async () => {
+    const { fetcher } = ecosFetcher(() => json("", 500));
+    const err = await fetchEcosFx(DATE, KEY, fetcher, NOW).catch((e) => e);
+    expect(err).toMatchObject({ source: "ecos-fx", code: "http-500" });
+    expect(String(err.message)).not.toContain(KEY);
+  });
+});
