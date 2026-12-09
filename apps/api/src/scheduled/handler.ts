@@ -1,10 +1,11 @@
 // 예약 실행 — 회차별로 할 일을 고르고 차례로 돌림 · 각 작업은 runJob 으로 감싸 서로 번지지 않음
 //   매달 1일 13:00 KST: 세계은행 물가 · KOSIS 소비자물가 · ECOS 수입물가지수 (동시에)
-//   평일 12:00 KST: 오늘 환율 → 과세환율 → 항공권 달력 → 월간 지표 채우기 (차례로)
+//   평일 12:00 KST: 오늘 환율(수출입은행 · 한국은행 ECOS 따로) → 과세환율 → 항공권 달력 → 월간 지표 채우기 (차례로)
 //   평일 13:30 · 15:00 KST: 오늘 공식 환율이 없을 때만 다시 → 월 · 수 · 금은 그날 못 받은 항공권 공항만 다시 (작업 0467)
 import { kstDate } from "@hav/shared/date";
 import { collectAirfare } from "../features/airfare/collect";
 import { d1AirfareStore } from "../features/airfare/store";
+import type { CollectResult } from "../features/fx/collect/collect";
 import { type DailyResult, dailyFx, requestRebuild } from "../features/fx/collect/daily";
 import { fxDeps } from "../features/fx/deps";
 import { collectCustomsRates, collectEcos, collectKosis } from "../features/indicators/collect";
@@ -18,7 +19,9 @@ import { CRON } from "./cron";
 import { levelOf, resultFields, runJob } from "./run-job";
 
 /** 예약 수집 결과 로그 — 2026-11 수출입은행 525 조사 때 실패 시각의 기록이 부족했음 (이슈 #128) */
-const fxFields = (r: DailyResult) => (r.skipped ? { skipped: true } : { date: r.date, status: r.status, source: r.source, rows: r.rows, rebuild: r.rebuild, message: r.message });
+//   출처별(수출입은행 · ECOS)로 따로 남김 — 건너뛴 출처는 null (작업 0526)
+const fxPart = (p: CollectResult | null) => (p ? { status: p.status, source: p.source, rows: p.rows, message: p.message } : null);
+const fxFields = (r: DailyResult) => (r.skipped ? { skipped: true } : { date: r.date, koreaexim: fxPart(r.koreaexim), ecos: fxPart(r.ecos), rebuild: r.rebuild });
 
 /** 환율 수집 회차 뒤 별도로 화면을 확인한다. 수집 실패가 감시 실행을 막지 않는다. */
 const checkSite = (cron: string, env: Env, rebuildRequested: boolean) => runJob(cron, { done: "monitor_checked", failed: "monitor_failed" }, async () => {
@@ -79,7 +82,7 @@ export const scheduled: ExportedHandlerScheduledHandler<Env> = async (controller
   await runJob(cron, { done: "fx_scheduled", failed: "fx_scheduled_failed" }, async () => {
     const r = await dailyFx(kstDate(), retry, { ...fxDeps(env), retryDelays: [30_000, 90_000] });
     rebuildRequested = !r.skipped && r.rebuild === "requested";
-    return { level: !r.skipped && r.status === "error" ? "warn" : "info", fields: fxFields(r) };
+    return { level: !r.skipped && (r.koreaexim?.status === "error" || r.ecos?.status === "error") ? "warn" : "info", fields: fxFields(r) };
   });
   if (retry) {
     await airfare(cron, env, true);
