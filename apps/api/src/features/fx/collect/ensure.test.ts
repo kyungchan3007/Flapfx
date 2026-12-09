@@ -12,7 +12,7 @@ import { ensureToday } from "./ensure";
 
 const ECOS_ROW = (item: string) => ({ StatisticSearch: { row: [{ ITEM_CODE1: item, TIME: "20261104", DATA_VALUE: "5.63" }] } });
 
-function deps(opts: { exim?: boolean; ecos?: boolean; lastRunAt?: string | null; past?: string; pastCurrencies?: string[]; ecosFails?: boolean } = {}) {
+function deps(opts: { at?: Date; exim?: boolean; ecos?: boolean; lastRunAt?: string | null; past?: string; pastCurrencies?: string[]; ecosFails?: boolean } = {}) {
   const saved: { date: string; currency: string; source: string }[] = [];
   const calls: string[] = [];
   const store: RateStore = {
@@ -48,6 +48,7 @@ function deps(opts: { exim?: boolean; ecos?: boolean; lastRunAt?: string | null;
       fallbackCurrencies: async () => opts.pastCurrencies ?? [],
       koreaeximKey: "k",
       ecosKey: "e",
+      ...(opts.at ? { now: () => opts.at! } : {}), // 예비 판정이 보는 시각(운영에서는 지금)
       fetcher,
       lastRunAt: async () => opts.lastRunAt ?? null,
     },
@@ -80,8 +81,9 @@ describe("오늘 환율이 없으면 수집 (작업 0106)", () => {
     expect(await ensureToday(deps().d, new Date("2026-10-30T02:00:00Z"))).toEqual({ done: false, why: "too-early" });
   });
   it("한국 17:40 에 수출입은행 값이 있는데 ECOS 가 또 실패하면 ECOS 세 통화를 예비로 (작업 0526 · 마지막 메우기)", async () => {
-    const t = deps({ exim: true, ecosFails: true });
-    await ensureToday(t.d, new Date("2026-10-30T08:40:00Z"));
+    const at = new Date("2026-10-30T08:40:00Z");
+    const t = deps({ exim: true, ecosFails: true, at });
+    await ensureToday(t.d, at);
     expect(t.saved.filter((s) => s.source === "frankfurter")).toEqual([]); // 가짜 Frankfurter 는 빈 응답 → 저장 없음 · 부르기만 함
     expect(t.calls).toContain("frankfurter");
   });

@@ -49,17 +49,17 @@ describe("factsOf — 환율이 있는 나라(일본)", () => {
   });
 });
 
-describe("factsOf — 수출입은행이 주지 않는 통화(베트남 VND): 환율 칸 없이 물가만", () => {
+describe("factsOf — 한국은행 ECOS 가 주는 통화(베트남 VND · 작업 0526): 오늘 환율 값이 목록에 없으면 값 없이 물가만 · 안내는 '늦음'", () => {
   const f = factsOf({ ...base, country: "VNM", title: "베트남" });
   it("물가는 그대로 · 환율이 필요한 값은 모두 null(\"-\" 로 그리지 않고 칸을 빼기 위해)", () => {
     expect(f.priceText).toBe("54% 낮음");
     for (const k of ["rateText", "perText", "tenKValue", "tenKUnit", "position", "positionText", "medianText"] as const) expect(f[k], k).toBeNull();
   });
-  it("안내 한 줄 — 베트남 환율은 아직 제공되지 않습니다", () => {
-    expect(f.fxNote).toBe("베트남 환율은 아직 제공되지 않습니다");
+  it("안내 한 줄 — 이제 제공 통화라서 \"제공되지 않습니다\" 가 아니라 \"오늘 환율을 아직 받지 못했습니다\"", () => {
+    expect(f.fxNote).toBe("오늘 환율을 아직 받지 못했습니다");
   });
-  it("환율 · 신호 목록이 통째로 비어도 같은 안내(주지 않는 통화라서)", () => {
-    expect(factsOf({ country: "VNM", title: "베트남", rates: [], signals: [], levels: LEVELS }).fxNote).toBe("베트남 환율은 아직 제공되지 않습니다");
+  it("환율 · 신호 목록이 통째로 비어도 같은 안내(늦음)", () => {
+    expect(factsOf({ country: "VNM", title: "베트남", rates: [], signals: [], levels: LEVELS }).fxNote).toBe("오늘 환율을 아직 받지 못했습니다");
   });
 });
 

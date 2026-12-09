@@ -93,10 +93,10 @@ describe("공식 출처에 ECOS 포함 — 세 통화 신호 (작업 0526)", () 
     expect(r.map((s) => s.currency)).toEqual(["PHP"]);
     expect(r[0].latest?.date).toBe("2026-12-09");
   });
-  it("공식 출처 목록 상수 OFFICIAL_SOURCES = [koreaexim, ecos] · ECOS_CURRENCIES = [VND, PHP, TWD]", async () => {
-    const m = await import("../fx/sources/official");
-    expect(m.OFFICIAL_SOURCES).toEqual(["koreaexim", "ecos"]);
-    expect(m.ECOS_CURRENCIES).toEqual(["VND", "PHP", "TWD"]);
+  it("공식 출처 목록 상수 OFFICIAL_RATE_SOURCES = [koreaexim, ecos] · ECOS_CURRENCIES = [VND, PHP, TWD] (@hav/shared/currency)", async () => {
+    const m = await import("@hav/shared/currency");
+    expect(m.OFFICIAL_RATE_SOURCES).toEqual(["koreaexim", "ecos"]);
+    expect([...m.ECOS_CURRENCIES]).toEqual(["VND", "PHP", "TWD"]);
   });
 });
 

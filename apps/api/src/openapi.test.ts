@@ -218,6 +218,7 @@ const OPERATIONS: [string, string, string, z.ZodType | null, string[]][] = [
   ["get", "/fx/{currency}/history", "200", FxHistory, ["currency", "days"]],
   ["post", "/fx/ensure-today", "200", null, []],
   ["post", "/fx/collect", "200", CollectResult, ["date"]],
+  ["post", "/fx/backfill", "200", null, []], // 작업 0526 — 계약 없는 응답(출처별 줄 수) · 주소만 확인
   ["get", "/signal", "200", SignalList, []],
   ["get", "/signal/{currency}", "200", CurrencySignal, ["currency"]],
   ["get", "/prices/levels", "200", PriceLevels, ["base"]],
