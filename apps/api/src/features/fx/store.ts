@@ -4,7 +4,7 @@ import { drizzle } from "drizzle-orm/d1";
 import { clearApiCache } from "../../db/cache";
 import { chunks } from "../../db/chunk";
 import { runLog } from "../../db/runs";
-import { OFFICIAL_RATE_SOURCES } from "@hav/shared/currency";
+import { ECOS_CURRENCIES, OFFICIAL_RATE_SOURCES } from "@hav/shared/currency";
 import { fxRates } from "../../db/schema";
 import type { RateStore } from "./collect/collect";
 import type { RateRow } from "./sources/rate";
@@ -45,8 +45,15 @@ export function d1RateStore(d1: D1Database): RateStore {
   };
 }
 
-/** 그 날짜에 그 출처 값이 있는지 — 출처마다 따로 판정 (작업 0121 · 0526) · 기본 키 앞부분(날짜)이라 한 줄만 읽음 */
+/**
+ * 그 날짜에 그 출처 값이 있는지 — 출처마다 따로 판정 (작업 0121 · 0526) · 기본 키 앞부분(날짜)이라 그 날짜 줄만 읽음
+ * ecos 는 세 통화가 모두 있어야 "있음" — 일부만 받은 날은 다시 받음 (기본 키가 (날짜, 통화)라 줄 수 = 통화 수)
+ */
 export async function hasSourceRates(d1: D1Database, date: string, source: RateRow["source"]): Promise<boolean> {
+  if (source === "ecos") {
+    const r = await d1.prepare("select count(*) as n from fx_rates where date = ? and source = 'ecos'").bind(date).first<{ n: number }>();
+    return (r?.n ?? 0) >= ECOS_CURRENCIES.length;
+  }
   return (await d1.prepare("select 1 as x from fx_rates where date = ? and source = ? limit 1").bind(date, source).first()) !== null;
 }
 

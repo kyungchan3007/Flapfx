@@ -65,7 +65,7 @@ export async function collectDay(
 
 /**
  * 하루치 ECOS 환율(베트남 동 · 필리핀 페소 · 대만 달러) — 수출입은행과 따로 받고 따로 기록 (실행 기록 출처 "ecos-fx" · 지표 수집의 "ecos" 와 섞이지 않게 · 작업 0526)
- * fallback=true 이고 ECOS 가 빈 값 · 오류면 예비(해외 중앙은행 공개 환율)로 이 세 통화만 채움 (출처 "ecos-fx→frankfurter") — 그날의 마지막 다시 받기에서만 부름
+ * fallback=true 이고 세 통화 중 못 받은 것이 있으면(빈 값 · 오류 · 일부만) 예비(해외 중앙은행 공개 환율)로 못 받은 통화만 채움 (출처 "ecos-fx→frankfurter") — 그날의 마지막 다시 받기에서만 부름
  * 주말은 예비도 채우지 않음 (FX-02)
  */
 export async function collectEcosDay(
@@ -94,10 +94,11 @@ export async function collectEcosDay(
       failed = true;
       message = sourceMessage("ecos-fx", e.code, scrubKey(e.message, key));
     }
-    if (rows.length === 0 && opts.fallback && !isWeekendDay(date)) {
+    if (opts.fallback && rows.length < ECOS_CURRENCIES.length && !isWeekendDay(date)) {
       source = "ecos-fx→frankfurter";
-      const mine = new Set<string>(ECOS_CURRENCIES);
-      rows = (await fetchFrankfurter(date, opts.fetcher, now)).filter((r) => r.date === date && mine.has(r.currency));
+      const got = new Set(rows.map((r) => r.currency));
+      const missing = new Set<string>(ECOS_CURRENCIES.filter((c) => !got.has(c)));
+      rows = [...rows, ...(await fetchFrankfurter(date, opts.fetcher, now)).filter((r) => r.date === date && missing.has(r.currency))];
     }
     if (rows.length === 0) return finish(failed ? "error" : "empty", 0);
     return finish("ok", await store.saveRates(rows));
