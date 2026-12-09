@@ -262,6 +262,26 @@ jobs:
         run: '[ "$SHARDS_RESULT" = "success" ]'
       - name: 흔들림 판정
         run: node .agents/scripts/flaky.mjs merged.json
+      - name: HTML 리포트 합치기 (실패했을 때만 · trace 포함)
+        id: html_report
+        if: ${{ failure() }}
+        continue-on-error: true
+        env:
+          PLAYWRIGHT_HTML_OUTPUT_DIR: ../../e2e-html-report
+          PLAYWRIGHT_HTML_OPEN: never
+        run: |
+          [ -d all-blobs ] || { echo "합칠 조각 없음"; exit 0; }
+          cd apps/web && npx playwright merge-reports --reporter=html ../../all-blobs
+      - name: HTML 리포트 올리기
+        id: html_upload
+        if: ${{ failure() && steps.html_report.outcome == 'success' }}
+        continue-on-error: true
+        uses: actions/upload-artifact@v4
+        with:
+          name: e2e-html-report
+          path: e2e-html-report
+          retention-days: 3
+          if-no-files-found: ignore
   # 모두 모음 — 하나라도 실패 · 취소면 실패 · 일부러 건너뛴 작업은 통과
   gate:
     needs: [prep, typecheck, lint, harness, test, build-e2e, e2e-shard, e2e-merge, storybook]
