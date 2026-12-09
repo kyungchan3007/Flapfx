@@ -150,7 +150,8 @@ const flow = (minHeight: number): Story["play"] => async () => {
   await expect(b.height).toBeGreaterThanOrEqual(minHeight);
 };
 export const Flow: Story = { name: "1년 흐름 · 점 · 점선 관계 · 글 안 겹침", play: flow(360) };
-export const FlowPhone: Story = { name: "휴대폰 · 1년 흐름", ...pixel, play: flow(260) };
+// 640 미만은 휴대폰 모양이라 흐름 그래프는 640 부터 (작업 0523)
+export const FlowPhone: Story = { name: "640 · 1년 흐름", ...custom(640), play: flow(260) };
 
 export const Period: Story = {
   name: "기간 탭 누름",
@@ -226,7 +227,7 @@ const hostOnly: Story["render"] = () => <div data-testid="gap-host" />;
 export const VerdictGaps: Story = { name: "판정 줄 거리 · 고정 통화만 셋째 줄만큼 김 1280", globals: at(1280), render: hostOnly, play: verdictGaps };
 export const VerdictGapsPhone: Story = { name: "판정 줄 거리 · 고정 통화만 셋째 줄만큼 김 390", globals: at(390), render: hostOnly, play: verdictGaps };
 
-// 360 미만: 선 위 글자를 걷고 값을 선 아래 글로 (작업 0517 · #699)
+// 640 미만: 선 위 글자를 걷고 값을 선 아래 글로 (작업 0517 · #699 · 기준 360 → 640 작업 0523)
 const flowBox = () => byId(doc(), "year-flow");
 const mobile = () => byId(flowBox(), "period-mobile");
 const visible = (name: string) => document.querySelector(`[data-testid="year-flow"] [data-testid="${name}"]`)?.checkVisibility() ?? false;
@@ -254,6 +255,12 @@ async function mobileFits() {
   const box = mobile();
   await expect(box).toBeVisible();
   await expect(visible("line-chart")).toBe(false);
+  // 숨긴 쪽은 display none 이라 낭독 · 초점 순서에서 빠짐
+  const gone = (el: Element | null) => {
+    for (let e = el; e; e = e.parentElement) if (getComputedStyle(e).display === "none") return true;
+    return false;
+  };
+  await expect(gone(flowBox().querySelector('[data-testid="line-chart"]'))).toBe(true);
   await expect(box).toHaveTextContent("일별 매매기준율");
   await expect(box).toHaveTextContent(/지금 · \d{2}-\d{2}/);
   await expect(box).toHaveTextContent(/처음보다 [+-]\d+\.\d%|거의 그대로/);
@@ -289,27 +296,46 @@ export const FlowNarrow320: Story = narrow(320, "JPY");
 export const FlowNarrow359: Story = narrow(359, "USD");
 export const FlowNarrowWideUsd: Story = narrow(270, "USD", true);
 export const FlowNarrowWideJpy: Story = narrow(270, "JPY", true);
-export const FlowNarrowHeight: Story = {
-  name: "360 미만 · 기간 · 폭을 바꿔도 흐름 칸 높이 같음",
-  ...custom(359),
+export const FlowNarrow390: Story = narrow(390, "USD");
+export const FlowNarrow440: Story = narrow(440, "JPY");
+export const FlowNarrow600: Story = narrow(600, "JPY");
+export const FlowNarrow639: Story = narrow(639, "USD");
+export const FlowNarrowWide440: Story = narrow(440, "JPY", true);
+// 칸 폭만 바꾸므로 글 크기는 화면 폭 기준이 그대로 — 화면 폭 구간마다 따로 비교 (탭 셋 · 100 단위 통화 포함)
+const sameHeight = (base: number, screens: number[]): Story["play"] => async () => {
+  await mobileFits();
+  const section = flowBox();
+  const full = rect(section).width;
+  const heights: number[] = [];
+  for (const screen of screens) {
+    section.style.width = `${full - (base - screen)}px`;
+    for (const name of ["1개월", "3개월", "1년"]) {
+      await userEvent.click(period(name));
+      await waitFor(() => expect(period(name)).toHaveAttribute("aria-pressed", "true"));
+      await expect(mobile()).toHaveTextContent(new RegExp(`${name} 처음보다|거의 그대로`));
+      for (const row of mobile().querySelectorAll("p")) await expect(lines(row), row.textContent ?? "").toBe(1);
+      heights.push(Math.round(rect(mobile()).height));
+    }
+  }
+  section.style.width = "";
+  await expect(heights, heights.join(" · ")).toEqual(heights.map(() => heights[0]));
+};
+const jpy = (width: number, screens: number[]): Story => ({ ...narrow(width, "JPY"), name: `${screens[0]} ~ ${width} · JPY 기간 · 폭을 바꿔도 흐름 칸 높이 같음`, play: sameHeight(width, screens) });
+export const FlowNarrowHeight: Story = { name: "360 미만 · 기간 · 폭을 바꿔도 흐름 칸 높이 같음", ...custom(359), play: sameHeight(359, [270, 320, 359]) };
+export const FlowNarrowHeightPhone: Story = jpy(639, [360, 390, 440, 600, 639]);
+// 탭 · 통화를 바꿔도 카드(흐름 칸 아래)가 움직이지 않음 — 폭 나누기는 CSS 만
+export const FlowNarrowStable: Story = {
+  name: "390 · 기간 탭을 바꿔도 흐름 칸 · 아래 요소 위치 같음",
+  globals: at(390),
   play: async () => {
     await mobileFits();
-    const section = flowBox();
-    const full = rect(section).width;
-    const heights: number[] = [];
-    // 화면 폭 270 · 320 · 359 일 때의 칸 폭 (좌우 여백은 그대로)
-    for (const screen of [270, 320, 359]) {
-      section.style.width = `${full - (359 - screen)}px`;
-      for (const name of ["1개월", "3개월", "1년"]) {
-        await userEvent.click(period(name));
-        await waitFor(() => expect(period(name)).toHaveAttribute("aria-pressed", "true"));
-        await expect(mobile()).toHaveTextContent(new RegExp(`${name} 처음보다|거의 그대로`));
-        for (const row of mobile().querySelectorAll("p")) await expect(lines(row), row.textContent ?? "").toBe(1);
-        heights.push(Math.round(rect(mobile()).height));
-      }
+    const below = () => rect(flowBox()).bottom + window.scrollY;
+    const [h, y] = [Math.round(rect(flowBox()).height), Math.round(below())];
+    for (const name of ["1개월", "3개월", "1년"]) {
+      await userEvent.click(period(name));
+      await waitFor(() => expect(period(name)).toHaveAttribute("aria-pressed", "true"));
+      await expect([Math.round(rect(flowBox()).height), Math.round(below())]).toEqual([h, y]);
     }
-    section.style.width = "";
-    await expect(new Set(heights).size, heights.join(" · ")).toBe(1);
   },
 };
 async function graphKept() {
@@ -318,5 +344,5 @@ async function graphKept() {
   await expect(visible("period-mobile")).toBe(false);
   await expect(overflowX()).toBeLessThanOrEqual(0);
 }
-export const FlowGraph360: Story = { name: "360 · 흐름 그래프 그대로 · 좁은 화면 칸 없음", ...custom(360), play: graphKept };
-export const FlowGraph390: Story = { name: "390 · 흐름 그래프 그대로 · 좁은 화면 칸 없음", globals: at(390), play: graphKept };
+export const FlowGraph640: Story = { name: "640 · 흐름 그래프 그대로 · 휴대폰 모양 없음", ...custom(640), play: graphKept };
+export const FlowGraph768: Story = { name: "768 · 흐름 그래프 그대로 · 휴대폰 모양 없음", globals: at(768), play: graphKept };
