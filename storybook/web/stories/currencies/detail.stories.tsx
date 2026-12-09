@@ -323,6 +323,32 @@ const sameHeight = (base: number, screens: number[]): Story["play"] => async () 
 const jpy = (width: number, screens: number[]): Story => ({ ...narrow(width, "JPY"), name: `${screens[0]} ~ ${width} · JPY 기간 · 폭을 바꿔도 흐름 칸 높이 같음`, play: sameHeight(width, screens) });
 export const FlowNarrowHeight: Story = { name: "360 미만 · 기간 · 폭을 바꿔도 흐름 칸 높이 같음", ...custom(359), play: sameHeight(359, [270, 320, 359]) };
 export const FlowNarrowHeightPhone: Story = jpy(639, [360, 390, 440, 600, 639]);
+// 같은 폭에서 통화를 바꿔도(USD 값 글 · JPY 100엔 단위 · EUR) 흐름 칸 높이 같음 (탭 셋 포함)
+const sameAcrossCurrencies: Story["play"] = async () => {
+  await mobileFits();
+  const heights: Record<string, number> = {};
+  for (const code of ["USD", "JPY", "EUR"]) {
+    swap(code);
+    await waitFor(() => expect(byId(doc(), "big-rate")).toHaveTextContent(`(${code})`));
+    await mobileFits();
+    for (const name of ["1개월", "3개월", "1년"]) {
+      await userEvent.click(period(name));
+      await waitFor(() => expect(period(name)).toHaveAttribute("aria-pressed", "true"));
+      await expect(mobile()).toHaveTextContent(new RegExp(`${name} 처음보다|거의 그대로`));
+      heights[`${code} ${name}`] = Math.round(rect(flowBox()).height);
+    }
+  }
+  const first = Object.values(heights)[0];
+  await expect(heights, JSON.stringify(heights)).toEqual(Object.fromEntries(Object.keys(heights).map((k) => [k, first])));
+};
+const swapAt = (width: number): Story => ({
+  name: `${width} · 통화(USD · JPY · EUR) · 기간을 바꿔도 흐름 칸 높이 같음`,
+  ...custom(width),
+  render: () => <Swap />,
+  play: sameAcrossCurrencies,
+});
+export const FlowCurrencyHeight390: Story = swapAt(390);
+export const FlowCurrencyHeight639: Story = swapAt(639);
 // 탭 · 통화를 바꿔도 카드(흐름 칸 아래)가 움직이지 않음 — 폭 나누기는 CSS 만
 export const FlowNarrowStable: Story = {
   name: "390 · 기간 탭을 바꿔도 흐름 칸 · 아래 요소 위치 같음",
