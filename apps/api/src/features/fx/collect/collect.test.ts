@@ -283,10 +283,22 @@ describe("collectEcosDay (작업 0526)", () => {
     expect(other.saved).toEqual([]);
   });
 
-  it("ECOS 가 한 통화라도 줬으면 fallback 이어도 예비를 부르지 않음", async () => {
-    const { store, saved } = memoryStore();
+  it("ECOS 가 일부만 줬고 fallback 이면 — 받은 통화는 ECOS 값 그대로, 못 받은 통화만 예비로 (작업 0526 결정)", async () => {
+    const { store, saved, runs } = memoryStore();
     const { fx, calls } = f((item) => (item === "0000035" ? ecosFor(item) : json(NO_DATA)));
     const r = await collectEcosDay(store, "2026-12-09", { ecosKey: KEY, fetcher: fx, now: NOW9, fallback: true });
+    expect(r).toMatchObject({ status: "ok", source: "ecos-fx→frankfurter", rows: 3 });
+    expect(calls.frank).toBe(1);
+    const by = Object.fromEntries(saved.map((x) => [x.currency, x.source]));
+    expect(by).toEqual({ VND: "ecos", PHP: "frankfurter", TWD: "frankfurter" }); // USD 는 채우지 않음 · VND 는 예비로 덮지 않음
+    expect(saved.find((x) => x.currency === "VND")).toMatchObject({ baseRate: 5.63, unit: 100 });
+    expect(runs[1].source).toBe("ecos-fx→frankfurter");
+  });
+
+  it("ECOS 가 일부만 줬고 fallback 이 아니면 — 받은 통화만 저장 · 예비 안 부름 (다시 받기에서 빠진 통화를 받음)", async () => {
+    const { store, saved } = memoryStore();
+    const { fx, calls } = f((item) => (item === "0000035" ? ecosFor(item) : json(NO_DATA)));
+    const r = await collectEcosDay(store, "2026-12-09", { ecosKey: KEY, fetcher: fx, now: NOW9 });
     expect(r).toMatchObject({ status: "ok", source: "ecos-fx", rows: 1 });
     expect(saved.map((x) => x.currency)).toEqual(["VND"]);
     expect(calls.frank).toBe(0);

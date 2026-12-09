@@ -20,7 +20,7 @@ const EARLY = () => new Date("2026-10-30T06:00:00Z"); // 한국 15:00
 const HOOK = "https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/test-hook";
 const ECOS_KEY = "EcosKey+/zz==";
 
-type Mode = "ok" | "empty" | 525;
+type Mode = "ok" | "empty" | "partial" | 525; // partial = ECOS 가 베트남 동만 줌
 type Opts = {
   has?: boolean; // 오늘 값이 하나라도 있나 (hasRates)
   exim?: "has"; // 오늘 수출입은행 공식 값이 이미 있음
@@ -58,6 +58,7 @@ function deps(opts: Opts = {}) {
       calls.push("GET ecos");
       if (ecosMode === 525) return new Response("", { status: 500 });
       const item = url.split("/").at(-1)!;
+      if (ecosMode === "partial" && item !== "0000035") return new Response(JSON.stringify({ RESULT: { CODE: "INFO-200", MESSAGE: "해당하는 데이터가 없습니다." } }));
       if (ecosMode === "empty") return new Response(JSON.stringify({ RESULT: { CODE: "INFO-200", MESSAGE: "해당하는 데이터가 없습니다." } }));
       return new Response(JSON.stringify({ StatisticSearch: { row: [{ ITEM_CODE1: item, TIME: "20261030", DATA_VALUE: "5.63" }] } }));
     }
@@ -188,6 +189,28 @@ describe("ECOS 마지막 실패 날만 세 통화를 예비로 (작업 0526 · �
     expect(r).toMatchObject({ koreaexim: { status: "ok", rows: 1 }, ecos: { status: "ok", source: "ecos-fx→frankfurter", rows: 3 }, rebuild: "requested" });
     expect(t.saved.filter((s) => s.source === "frankfurter").map((s) => s.currency).sort()).toEqual(["PHP", "TWD", "VND"]);
     expect(t.calls.indexOf("GET koreaexim")).toBeLessThan(t.calls.indexOf("GET frankfurter"));
+  });
+
+  it("17:40 에 ECOS 가 일부(동만)만 줬으면 — 받은 통화는 ECOS 값 · 빠진 통화(PHP · TWD)만 예비 (사용자 결정)", async () => {
+    const t = deps({ has: true, exim: "has", ecosHas: false, ecosMode: "partial", now: LATE, hook: HOOK });
+    const r = await dailyFx("2026-10-30", true, t.d);
+    expect(r).toMatchObject({ koreaexim: null, ecos: { status: "ok", source: "ecos-fx→frankfurter", rows: 3 }, rebuild: "requested" });
+    expect(Object.fromEntries(t.saved.map((s) => [s.currency, s.source]))).toEqual({ VND: "ecos", PHP: "frankfurter", TWD: "frankfurter" });
+  });
+
+  it("17:30 전에는 일부만 받아도 예비 없음 · 받은 통화만 저장하고 다음 다시 받기에서 빠진 통화를 받음", async () => {
+    const t = deps({ has: true, exim: "has", ecosHas: false, ecosMode: "partial", now: EARLY, hook: HOOK });
+    const r = await dailyFx("2026-10-30", true, t.d);
+    expect(r).toMatchObject({ ecos: { status: "ok", source: "ecos-fx", rows: 1 }, rebuild: "requested" });
+    expect(t.saved.map((s) => s.currency)).toEqual(["VND"]);
+    expect(t.count("GET frankfurter")).toBe(0);
+  });
+
+  it("ECOS 가 일부만 있는 날 다시 받기 — hasSourceRates(ecos) 가 false 면 ECOS 를 다시 부름 (수출입은행은 부르지 않음)", async () => {
+    const t = deps({ has: true, exim: "has", ecosHas: false, hook: HOOK });
+    await dailyFx("2026-10-30", true, t.d);
+    expect(t.count("GET ecos")).toBe(3);
+    expect(t.count("GET koreaexim")).toBe(0);
   });
 
   it("17:40 에 ECOS 가 값을 주면 예비는 부르지 않음", async () => {
