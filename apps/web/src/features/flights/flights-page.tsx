@@ -86,15 +86,15 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
                   <div data-testid="flights-ticket" className="relative grid rounded-[1.5rem] bg-card shadow-ticket lg:grid-cols-[minmax(0,1fr)_21rem]">
                     <div className="min-w-0 px-5 py-6 max-[360px]:px-4 sm:px-8 sm:py-8">
                       <h2 className="text-[1.375rem] font-bold text-fg max-[360px]:text-[1.25rem]">항공료 · 단체여행 · 환율</h2>
-                      {/* 360 미만은 겹친 그래프 · 오른쪽 칸 대신 지표 목록 (작업 0516) — 폭 나누기는 CSS 만 */}
-                      <div className="mt-2 max-[360px]:hidden">
+                      {/* 640 미만(모바일)은 겹친 그래프 · 오른쪽 칸 대신 지표 목록 (작업 0516 · 0522) — 폭 나누기는 CSS 만 */}
+                      <div className="mt-2 max-sm:hidden">
                         {graphAir && <FlightsGraph air={graphAir} tour={tour} fx={fxMonthly} />}
                       </div>
-                      <div className="mt-2 hidden max-[360px]:block">
+                      <div className="mt-2 hidden max-sm:block">
                         {graphAir && <FlightsMetricList air={graphAir} tour={tour} fx={fxMonthly} cheaps={cheaps} />}
                       </div>
                     </div>
-                    <div className="relative border-t-2 border-dashed border-line px-5 py-6 max-[360px]:hidden sm:px-8 sm:py-8 lg:border-t-0 lg:border-l-2">
+                    <div className="relative border-t-2 border-dashed border-line px-5 py-6 max-sm:hidden sm:px-8 sm:py-8 lg:border-t-0 lg:border-l-2">
                       <div data-testid="yoy-cards">
                         <h2 className="text-small font-bold text-fg">작년 대비와 가장 저렴한 달</h2>
                         <div className="mt-3 divide-y divide-line">
