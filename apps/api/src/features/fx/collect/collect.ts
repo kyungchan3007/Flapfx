@@ -1,17 +1,20 @@
 // 하루치 환율 수집 — 수출입은행 먼저, "실패"면 Frankfurter 예비 (데이터 없는 날은 넘어가지 않음)
+import { ECOS_CURRENCIES } from "@hav/shared/currency";
+import { fetchEcosFx } from "../sources/ecos-fx";
 import { fetchFrankfurter } from "../sources/frankfurter";
 import { fetchKoreaexim } from "../sources/koreaexim";
 import type { RunLog } from "../../../db/runs";
+import { errorText, scrubKey } from "../../../shared/collect/scrub";
 import { SourceError, sourceMessage } from "../../../shared/collect/source-error";
 import { isWeekendDay } from "../../../shared/plain/date";
 import type { RateRow } from "../sources/rate";
 
 /** 저장하는 쪽 — D1 구현은 store.ts, 테스트는 메모리 */
 export interface RateStore extends RunLog {
-  /** koreaexim 은 덮어쓰고, frankfurter 는 이미 있는 줄을 건드리지 않는다 (공식 원화 환율 우선) */
+  /** 공식 출처(koreaexim · ecos)는 덮어쓰고, frankfurter 는 이미 있는 줄을 건드리지 않는다 (공식 원화 환율 우선) */
   saveRates(rows: RateRow[]): Promise<number>;
-  /** 공식 출처(수출입은행)가 최근에 준 통화 — 예비는 이 통화만 채움 (작업 0098) · 없거나 빈 목록이면 거르지 않음 (처음 수집) */
-  officialCurrencies?(): Promise<string[]>;
+  /** 그 공식 출처가 최근에 준 통화 — 예비는 이 통화만 채움 (작업 0098) · 없거나 빈 목록이면 거르지 않음 (처음 수집) */
+  officialCurrencies?(source: "koreaexim" | "ecos"): Promise<string[]>;
 }
 
 export type CollectResult = { date: string; status: "ok" | "empty" | "error"; source: string; rows: number; message: string | null };
@@ -48,14 +51,58 @@ export async function collectDay(
       if (opts.fallback === false) return finish("error", 0);
       source = "koreaexim→frankfurter";
       rows = isWeekendDay(date) ? [] : (await fetchFrankfurter(date, opts.fetcher, now)).filter((r) => r.date === date);
-      // 예비는 통화가 160개 넘게 와서, 그날만 목록이 22개 → 160개로 늘어남 — 공식 출처가 주던 통화만 (FX-03 은 공식 출처 기준 · 작업 0098)
-      const known = new Set((await store.officialCurrencies?.()) ?? []);
+      // 예비는 통화가 160개 넘게 와서, 그날만 목록이 22개 → 160개로 늘어남 — 수출입은행이 주던 통화만 (FX-03 은 공식 출처 기준 · 작업 0098) · ECOS 통화는 collectEcosDay 가 따로 채움
+      const known = new Set((await store.officialCurrencies?.("koreaexim")) ?? []);
       if (known.size > 0) rows = rows.filter((r) => known.has(r.currency));
     }
     if (rows.length === 0) return finish("empty", 0);
     return finish("ok", await store.saveRates(rows));
   } catch (e) {
     message = [message, e instanceof Error ? e.message : String(e)].filter(Boolean).join(" / ");
+    return finish("error", 0);
+  }
+}
+
+/**
+ * 하루치 ECOS 환율(베트남 동 · 필리핀 페소 · 대만 달러) — 수출입은행과 따로 받고 따로 기록 (실행 기록 출처 "ecos-fx" · 지표 수집의 "ecos" 와 섞이지 않게 · 작업 0526)
+ * fallback=true 이고 ECOS 가 빈 값 · 오류면 예비(해외 중앙은행 공개 환율)로 이 세 통화만 채움 (출처 "ecos-fx→frankfurter") — 그날의 마지막 다시 받기에서만 부름
+ * 주말은 예비도 채우지 않음 (FX-02)
+ */
+export async function collectEcosDay(
+  store: RateStore,
+  date: string,
+  opts: { ecosKey?: string; fetcher?: typeof fetch; now?: () => Date; fallback?: boolean; retryDelays?: number[]; sleep?: (ms: number) => Promise<void> } = {},
+): Promise<CollectResult> {
+  const now = opts.now ?? (() => new Date());
+  const key = opts.ecosKey ?? "";
+  const runId = await store.startRun("ecos-fx", now().toISOString());
+  let source = "ecos-fx";
+  let message: string | null = null;
+
+  const finish = async (status: CollectResult["status"], rows: number) => {
+    await store.finishRun(runId, { source, status, rows, message, finishedAt: now().toISOString() });
+    return { date, status, source, rows, message };
+  };
+
+  try {
+    let rows: RateRow[] = [];
+    let failed = false;
+    try {
+      rows = await fetchWithRetry(() => fetchEcosFx(date, opts.ecosKey, opts.fetcher, now), opts.retryDelays ?? [], opts.sleep ?? wait);
+    } catch (e) {
+      if (!(e instanceof SourceError)) throw e;
+      failed = true;
+      message = sourceMessage("ecos-fx", e.code, scrubKey(e.message, key));
+    }
+    if (rows.length === 0 && opts.fallback && !isWeekendDay(date)) {
+      source = "ecos-fx→frankfurter";
+      const mine = new Set<string>(ECOS_CURRENCIES);
+      rows = (await fetchFrankfurter(date, opts.fetcher, now)).filter((r) => r.date === date && mine.has(r.currency));
+    }
+    if (rows.length === 0) return finish(failed ? "error" : "empty", 0);
+    return finish("ok", await store.saveRates(rows));
+  } catch (e) {
+    message = [message, errorText(e, key)].filter(Boolean).join(" / ");
     return finish("error", 0);
   }
 }
