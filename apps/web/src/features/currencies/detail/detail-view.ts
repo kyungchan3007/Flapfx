@@ -1,6 +1,7 @@
 // 통화 화면 순수 함수 (작업 0170 · Figma 02) — 목록 이름 · 1년 최저/최고/평균 · 오늘 환율 옆 한 줄
 // 판정은 사이트 신호 규칙 그대로(최근 90일 백분위) — 1년 평균은 숫자 카드 · 그래프 점선으로만 씀
 import { SOURCE_NAME, currencyListName, percentileText, rateText } from "@hav/shared/currency";
+import type { FxRate } from "@hav/shared/fx";
 import type { Signal } from "@hav/shared/signal";
 
 export { currencyListName };
@@ -16,7 +17,7 @@ export function yearStats(days: { baseRate: number }[]): { min: number; max: num
 }
 
 /** 오늘 환율 옆 한 줄 — 90일 백분위 문장 · 기준일 · 출처 (예비 출처면 그 사실) */
-export function detailLine(p: { signal: Signal | null; percentile: number | null; windowDays: number; date: string; source: "koreaexim" | "frankfurter" }): string {
+export function detailLine(p: { signal: Signal | null; percentile: number | null; windowDays: number; date: string; source: FxRate["source"] }): string {
   return `${percentileText(p.signal, p.percentile, p.windowDays)} · ${p.date} ${SOURCE_NAME[p.source]}`;
 }
 

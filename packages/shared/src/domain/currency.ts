@@ -122,13 +122,13 @@ export function rateText(rate: Pick<FxRate, "baseRate" | "unit">): { value: stri
   };
 }
 
-/** 환율 출처 이름 하나 — 환율을 쓰는 다섯 페이지(홈 · 통화 · 직구 · 여행 물가 · 여행 타이밍) 바닥 띠가 같이 씀 (작업 0299 · 수출입은행 값을 받지 못한 날은 Frankfurter 값을 씀 · docs/domain/fx.md) */
-export const RATE_SOURCE_LABEL = "한국수출입은행 · Frankfurter(수출입은행 값을 받지 못한 날)";
+/** 환율 출처 이름 하나 — 환율을 쓰는 다섯 페이지(홈 · 통화 · 직구 · 여행 물가 · 여행 타이밍) 바닥 띠가 같이 씀 (작업 0299 · 0526 · 공식 값을 받지 못한 날은 해외 중앙은행 공개 환율을 씀 · docs/domain/fx.md) */
+export const RATE_SOURCE_LABEL = "한국수출입은행 · 한국은행 ECOS · 해외 중앙은행 공개 환율(공식 값을 받지 못한 날)";
 
 /** 환율 출처 한 줄 — 꼬리말 · 소개가 같이 씀 (작업 0115) */
 export const SOURCE_NOTE = `환율: ${RATE_SOURCE_LABEL}`;
 
-export const SOURCE_NAME: Record<FxRate["source"], string> = { koreaexim: "한국수출입은행", frankfurter: "Frankfurter (예비)" };
+export const SOURCE_NAME: Record<FxRate["source"], string> = { koreaexim: "한국수출입은행", ecos: "한국은행 ECOS", frankfurter: "해외 중앙은행 공개 환율" };
 
 // ── 통화 둘러보기 (작업 0058) ──
 
@@ -160,7 +160,7 @@ export function matchCurrency(code: string, query: string): boolean {
   return code.toLowerCase().includes(q) || currencyName(code).replace(/\s/g, "").toLowerCase().includes(q);
 }
 
-/** 기록을 화면 단위로 맞춤 — 예비 출처(Frankfurter)는 엔도 1 단위로 와서, 그대로 이으면 100배 떨어져 보였음 (FX-04) */
+/** 기록을 화면 단위로 맞춤 — 예비 출처(해외 중앙은행 공개 환율)는 예전에 엔도 1 단위로 와서, 그대로 이으면 100배 떨어져 보였음 (FX-04) */
 export function toUnit<T extends { baseRate: number; unit: number }>(rates: T[], unit: number): T[] {
   return rates.map((r) => (r.unit === unit ? r : { ...r, baseRate: (r.baseRate / r.unit) * unit, unit }));
 }

@@ -18,7 +18,7 @@ export function convert(amount: number, from: Side, r: Rate): number {
 
 /**
  * 송금 환율로 바꾼 값 — 원 → 외화는 내가 외화를 사니 tts · 외화 → 원은 내가 파니 ttb
- * 그 값이 없으면(예비 출처 Frankfurter) null
+ * 그 값이 없으면(예비 출처 · 해외 중앙은행 공개 환율 · ECOS 줄) null
  */
 export function convertRemit(amount: number, from: Side, r: Rate): number | null {
   const v = from === "won" ? r.tts : r.ttb;
