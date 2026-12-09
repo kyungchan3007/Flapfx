@@ -8,9 +8,9 @@ import type { RateRow } from "./rate";
 
 export const FRANKFURTER_URL = "https://api.frankfurter.dev/v2/rates";
 
-/** 수출입은행과 같은 고시 단위 — 엔 · 루피아는 100 단위로 저장 (FX-04 · 출처가 바뀌어도 같은 통화는 같은 단위 · 작업 0072)
+/** 수출입은행 · ECOS 와 같은 고시 단위 — 엔 · 루피아 · 동은 100 단위로 저장 (FX-04 · 출처가 바뀌어도 같은 통화는 같은 단위 · 작업 0072)
  *  예전에는 1 단위로 저장해 화면이 toUnit 으로 맞춰 그렸음 (작업 0058) — 이미 저장된 예전 줄은 그대로라 toUnit 은 남겨 둠 */
-export const NOTICE_UNIT: Record<string, number> = { JPY: 100, IDR: 100 };
+export const NOTICE_UNIT: Record<string, number> = { JPY: 100, IDR: 100, VND: 100 };
 
 const Items = z.array(z.looseObject({ date: IsoDate, base: z.string(), quote: z.string(), rate: z.number() }));
 

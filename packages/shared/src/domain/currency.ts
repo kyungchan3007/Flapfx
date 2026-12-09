@@ -130,6 +130,12 @@ export const SOURCE_NOTE = `환율: ${RATE_SOURCE_LABEL}`;
 
 export const SOURCE_NAME: Record<FxRate["source"], string> = { koreaexim: "한국수출입은행", ecos: "한국은행 ECOS", frankfurter: "해외 중앙은행 공개 환율" };
 
+/** 공식 환율 출처 — 이 출처의 값은 예비(해외 중앙은행 공개 환율)를 덮고 신호 · 통화 목록의 기준이 됨 (FX-05 · 작업 0526) */
+export const OFFICIAL_RATE_SOURCES: readonly FxRate["source"][] = ["koreaexim", "ecos"];
+
+/** 한국은행 ECOS 로만 받는 통화 — 수출입은행 고시에 없음 (FX-12 · 작업 0526) */
+export const ECOS_CURRENCIES = ["VND", "PHP", "TWD"] as const;
+
 // ── 통화 둘러보기 (작업 0058) ──
 
 /** 🪙 동전 앞면 기호 — 표에 없으면 코드 그대로 */
