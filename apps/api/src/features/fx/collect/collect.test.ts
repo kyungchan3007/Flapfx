@@ -320,3 +320,49 @@ describe("수출입은행 실패 날 예비는 22개만 — 세 통화 제외 (�
     expect(saved.map((x) => x.currency).sort()).toEqual(["JPY", "USD"]);
   });
 });
+
+// 작업 0526 리뷰 꼭 고침 1 — 항목 하나 실패: 받은 통화는 저장 · 실행 기록에 "ecos-fx partial: …"(항목 · 코드만 · 키 없음) · 모두 실패일 때만 error
+describe("collectEcosDay — 일부 항목 실패 (리뷰 꼭 고침)", () => {
+  const KEY = "EcosKey+/zz==";
+  const okRow = (item: string) => json({ StatisticSearch: { row: [{ ITEM_CODE1: item, TIME: "20261209", DATA_VALUE: { "0000035": "5.63", "0000034": "25.41", "0000031": "46.12" }[item] }] } });
+  const fx = (answer: (item: string) => Response, frank: () => Response = () => json(["VND", "PHP", "TWD", "USD"].map((quote) => ({ date: "2026-12-09", base: "KRW", quote, rate: 0.01 })))) => {
+    const calls = { frank: 0 };
+    const fetcher: typeof fetch = async (u) => {
+      const url = String(u);
+      return url.includes("ecos.bok.or.kr") ? answer(url.split("/").at(-1)!) : (calls.frank++, frank());
+    };
+    return { fetcher, calls };
+  };
+  const NOW9 = () => new Date("2026-12-09T09:00:00Z");
+
+  it("한 항목이 실패해도 받은 두 통화는 저장 · ok · 실행 기록 메시지에 partial · 실패한 항목과 코드 · 키 없음", async () => {
+    const { store, saved, runs } = memoryStore();
+    const t = fx((item) => (item === "0000034" ? json("", 500) : okRow(item)));
+    const r = await collectEcosDay(store, "2026-12-09", { ecosKey: KEY, fetcher: t.fetcher, now: NOW9 });
+    expect(r).toMatchObject({ status: "ok", source: "ecos-fx", rows: 2 });
+    expect(saved.map((x) => x.currency).sort()).toEqual(["TWD", "VND"]);
+    expect(String(runs[1].message)).toMatch(/^ecos-fx partial:/);
+    expect(String(runs[1].message)).toContain("0000034");
+    expect(String(runs[1].message)).toContain("http-500");
+    expect(JSON.stringify([r, runs])).not.toContain(KEY);
+    expect(t.calls.frank).toBe(0);
+  });
+
+  it("세 항목이 모두 실패하면 그때만 error · 저장 없음", async () => {
+    const { store, saved } = memoryStore();
+    const t = fx(() => json("", 500));
+    const r = await collectEcosDay(store, "2026-12-09", { ecosKey: KEY, fetcher: t.fetcher, now: NOW9 });
+    expect(r).toMatchObject({ status: "error", rows: 0 });
+    expect(saved).toEqual([]);
+  });
+
+  it("일부 실패 + fallback(그날 마지막 다시 받기) → 실패한 통화(PHP)만 예비 · 받은 통화는 ECOS 값 그대로 · 예비 USD 는 안 채움", async () => {
+    const { store, saved } = memoryStore();
+    const t = fx((item) => (item === "0000034" ? json("", 500) : okRow(item)));
+    const r = await collectEcosDay(store, "2026-12-09", { ecosKey: KEY, fetcher: t.fetcher, now: NOW9, fallback: true });
+    expect(r).toMatchObject({ status: "ok", source: "ecos-fx→frankfurter", rows: 3 });
+    expect(Object.fromEntries(saved.map((x) => [x.currency, x.source]))).toEqual({ VND: "ecos", TWD: "ecos", PHP: "frankfurter" });
+    expect(t.calls.frank).toBe(1);
+  });
+});
+

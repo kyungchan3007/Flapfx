@@ -20,7 +20,7 @@ const EARLY = () => new Date("2026-10-30T06:00:00Z"); // 한국 15:00
 const HOOK = "https://api.cloudflare.com/client/v4/pages/webhooks/deploy_hooks/test-hook";
 const ECOS_KEY = "EcosKey+/zz==";
 
-type Mode = "ok" | "empty" | "partial" | 525; // partial = ECOS 가 베트남 동만 줌
+type Mode = "ok" | "empty" | "partial" | "oneFail" | 525; // oneFail = 필리핀 페소 항목만 HTTP 오류 // partial = ECOS 가 베트남 동만 줌
 type Opts = {
   has?: boolean; // 오늘 값이 하나라도 있나 (hasRates)
   exim?: "has"; // 오늘 수출입은행 공식 값이 이미 있음
@@ -58,6 +58,7 @@ function deps(opts: Opts = {}) {
       calls.push("GET ecos");
       if (ecosMode === 525) return new Response("", { status: 500 });
       const item = url.split("/").at(-1)!;
+      if (ecosMode === "oneFail" && item === "0000034") return new Response("", { status: 500 });
       if (ecosMode === "partial" && item !== "0000035") return new Response(JSON.stringify({ RESULT: { CODE: "INFO-200", MESSAGE: "해당하는 데이터가 없습니다." } }));
       if (ecosMode === "empty") return new Response(JSON.stringify({ RESULT: { CODE: "INFO-200", MESSAGE: "해당하는 데이터가 없습니다." } }));
       return new Response(JSON.stringify({ StatisticSearch: { row: [{ ITEM_CODE1: item, TIME: "20261030", DATA_VALUE: "5.63" }] } }));
@@ -196,6 +197,21 @@ describe("ECOS 마지막 실패 날만 세 통화를 예비로 (작업 0526 · �
     const r = await dailyFx("2026-10-30", true, t.d);
     expect(r).toMatchObject({ koreaexim: null, ecos: { status: "ok", source: "ecos-fx→frankfurter", rows: 3 }, rebuild: "requested" });
     expect(Object.fromEntries(t.saved.map((s) => [s.currency, s.source]))).toEqual({ VND: "ecos", PHP: "frankfurter", TWD: "frankfurter" });
+  });
+
+  it("17:40 에 한 항목(필리핀)만 실패 — 실패한 통화(PHP)만 예비 · 받은 두 통화는 ECOS 값 (리뷰 꼭 고침)", async () => {
+    const t = deps({ has: true, exim: "has", ecosHas: false, ecosMode: "oneFail", now: LATE, hook: HOOK });
+    const r = await dailyFx("2026-10-30", true, t.d);
+    expect(r).toMatchObject({ ecos: { status: "ok", source: "ecos-fx→frankfurter", rows: 3 }, rebuild: "requested" });
+    expect(Object.fromEntries(t.saved.map((s) => [s.currency, s.source]))).toEqual({ VND: "ecos", TWD: "ecos", PHP: "frankfurter" });
+  });
+
+  it("17:30 전에는 한 항목이 실패해도 예비 없음 · 받은 두 통화만 저장 · 저장됐으니 다시 빌드", async () => {
+    const t = deps({ has: true, exim: "has", ecosHas: false, ecosMode: "oneFail", now: EARLY, hook: HOOK });
+    const r = await dailyFx("2026-10-30", true, t.d);
+    expect(r).toMatchObject({ ecos: { status: "ok", source: "ecos-fx", rows: 2, message: expect.stringMatching(/^ecos-fx partial:/) }, rebuild: "requested" });
+    expect(t.saved.map((s) => s.currency).sort()).toEqual(["TWD", "VND"]);
+    expect(t.count("GET frankfurter")).toBe(0);
   });
 
   it("17:30 전에는 일부만 받아도 예비 없음 · 받은 통화만 저장하고 다음 다시 받기에서 빠진 통화를 받음", async () => {
