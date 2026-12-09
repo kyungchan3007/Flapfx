@@ -18,7 +18,7 @@ export const TRAVEL_COUNTRIES: Record<string, Country> = {
   VNM: { name: "베트남", flag: "VN", currency: "VND", region: "asia" },
   MYS: { name: "말레이시아", flag: "MY", currency: "MYR", region: "asia" },
   IDN: { name: "인도네시아", flag: "ID", currency: "IDR", region: "asia" },
-  PHL: { name: "필리핀", flag: "PH", currency: null, region: "asia" },
+  PHL: { name: "필리핀", flag: "PH", currency: "PHP", region: "asia" },
   KHM: { name: "캄보디아", flag: "KH", currency: null, region: "asia" },
   LAO: { name: "라오스", flag: "LA", currency: null, region: "asia" },
   MNG: { name: "몽골", flag: "MN", currency: null, region: "asia" },
