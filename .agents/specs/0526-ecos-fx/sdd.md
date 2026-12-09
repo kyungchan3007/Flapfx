@@ -103,6 +103,8 @@
 - apps/api/src/features/fx/sources/frankfurter.ts: `NOTICE_UNIT` 에 VND 100 (예비도 100동 단위로 저장 · FX-04)
 - store `lastFxRunAt` 이 `ecos-fx` 실행도 봄 (메우기 20분 간격)
 - apps/web currencies/converter/convert.ts 주석
+- packages/shared/src/domain/travel.ts: 필리핀(PHL) 통화가 null 이라 PHP 를 받아도 여행 물가 · 홈 카드에 환율이 안 나옴 → PHP (대만이 있으면 TWD) · 작업 목적(세 통화를 보이게)에 필요
+- 기존 테스트 facts · sea-view · hero-pick: 베트남 동이 이제 제공 통화라 기대 글이 바뀜 (test)
 - 범위 밖으로 남김: apps/admin 상태 화면(run-summary · status-text · focus-data 가 `koreaexim` 판정 · ecos-fx 실행이 안 보임) · apps/api/scripts/data-check-rules.ts(22개 기준 규칙) · status.ts
 
 ## 위험
