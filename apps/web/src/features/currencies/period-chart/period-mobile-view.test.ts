@@ -1,4 +1,4 @@
-// 작업 0517 — 360 미만 흐름 칸의 값 계산 (숫자는 받은 일별 값에서만)
+// 작업 0517 — 640 미만(휴대폰) 흐름 칸의 값 계산 (숫자는 받은 일별 값에서만)
 import { describe, expect, it } from "vitest";
 import { PLOT_BOX, periodMobileView } from "./period-mobile-view";
 
