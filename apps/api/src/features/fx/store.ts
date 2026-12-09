@@ -16,23 +16,26 @@ export function d1RateStore(d1: D1Database): RateStore {
   return {
     ...runLog(db),
     async saveRates(rows: RateRow[]) {
-      const official = rows.some((r) => OFFICIAL_RATE_SOURCES.includes(r.source));
-      for (const part of chunks(rows, COLUMNS)) {
-        const q = db.insert(fxRates).values(part);
-        await (official
-          ? q.onConflictDoUpdate({
-              target: [fxRates.date, fxRates.currency],
-              set: {
-                unit: sql`excluded.unit`,
-                baseRate: sql`excluded.base_rate`,
-                ttb: sql`excluded.ttb`,
-                tts: sql`excluded.tts`,
-                source: sql`excluded.source`,
-                fetchedAt: sql`excluded.fetched_at`,
-              },
-            })
-          : q.onConflictDoNothing());
+      // 출처별로 나눠 저장 — 공식(koreaexim · ecos)은 덮어쓰고 예비(frankfurter)는 언제나 있는 줄을 건드리지 않음 (섞인 묶음에서도 · FX-05)
+      const official = rows.filter((r) => OFFICIAL_RATE_SOURCES.includes(r.source));
+      const fallback = rows.filter((r) => !OFFICIAL_RATE_SOURCES.includes(r.source));
+      for (const part of chunks(official, COLUMNS)) {
+        await db
+          .insert(fxRates)
+          .values(part)
+          .onConflictDoUpdate({
+            target: [fxRates.date, fxRates.currency],
+            set: {
+              unit: sql`excluded.unit`,
+              baseRate: sql`excluded.base_rate`,
+              ttb: sql`excluded.ttb`,
+              tts: sql`excluded.tts`,
+              source: sql`excluded.source`,
+              fetchedAt: sql`excluded.fetched_at`,
+            },
+          });
       }
+      for (const part of chunks(fallback, COLUMNS)) await db.insert(fxRates).values(part).onConflictDoNothing();
       if (rows.length > 0) await clearApiCache(d1); // 새 환율 → 저장해 둔 응답은 낡음
       return rows.length;
     },
