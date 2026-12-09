@@ -107,7 +107,8 @@ const graph = (minHeight: number): Story["play"] => async () => {
   for (const o of svg.querySelectorAll('[data-testid="chart-end-bubble"], [data-testid="chart-mark"][data-kind="max"]')) await expect(hit(mb, rect(o)), "최저 꼬리표 겹침").toBe(false);
 };
 export const Graph: Story = { name: "선 그래프 · 탑승권 안 · 글 · 말풍선 안 겹침", play: graph(360) };
-export const GraphPhone: Story = { name: "휴대폰 · 선 그래프", ...pixel, play: graph(260) };
+// 640 미만은 지표 목록이라 그래프는 640 부터 (작업 0522)
+export const GraphPhone: Story = { name: "640 · 선 그래프", ...custom(640), play: graph(260) };
 
 export const Axis: Story = {
   name: "눈금 — 지수 + 원 일곱 개 · 왼쪽 여백 62",
@@ -135,7 +136,7 @@ const ticket = (phone: boolean): Story["play"] => async () => {
   await expect(board.getAttribute("aria-label")).toMatch(/^가장 저렴한 달 \d+월/);
   await expect(nums).toHaveTextContent("같은 달 평균 기준");
 };
-export const TicketPhone: Story = { name: "휴대폰 · 탑승권 · 그래프 → 범례 → 카드", ...pixel, play: ticket(true) };
+export const TicketPhone: Story = { name: "640 · 탑승권 · 그래프 → 범례 → 카드", ...custom(640), play: ticket(true) };
 export const Ticket: Story = {
   name: "탑승권 한 장 · 점선 · 작은 글자판",
   play: async (ctx) => {
@@ -387,7 +388,7 @@ export const MorePaneNarrowed: Story = {
   },
 };
 
-// 360 미만: 겹친 그래프 대신 지표 목록 (작업 0516 · #698)
+// 640 미만: 겹친 그래프 대신 지표 목록 (작업 0516 · #698 · 기준 360 → 640 작업 0522)
 const rows = () => all("metric-row");
 const shown = (name: string) => document.querySelector(`[data-testid="${name}"]`)?.checkVisibility() ?? false;
 /** 넓은 글꼴 — 글자 폭이 큰 기기에서도 넘치지 않는지 */
@@ -402,6 +403,12 @@ async function listFits() {
   await expect(list).toBeVisible();
   await expect(shown("travel-graph")).toBe(false);
   await expect(shown("yoy-cards")).toBe(false);
+  // 숨긴 쪽은 display none 이라 낭독 · 초점 순서에서 빠짐
+  const gone = (el: HTMLElement) => {
+    for (let e: HTMLElement | null = el; e; e = e.parentElement) if (getComputedStyle(e).display === "none") return true;
+    return false;
+  };
+  for (const name of ["travel-graph", "yoy-cards"]) await expect(gone(id(name))).toBe(true);
   await expect(rows()).toHaveLength(3);
   await waitFor(() => expect(spill(ticket)).toEqual([]));
   // 줄을 꺾지 않는 글은 상자는 안에 있어도 글자가 넘칠 수 있음
@@ -427,16 +434,33 @@ const list: Story["play"] = async () => {
 export const List270: Story = { name: "270 · 지표 목록 · 넘침 없음", globals: at(270), play: list };
 export const List320: Story = { name: "320 · 지표 목록 · 넘침 없음", ...custom(320), play: list };
 export const List359: Story = { name: "359 · 지표 목록 · 넘침 없음", ...custom(359), play: list };
+export const List390: Story = { name: "390 · 지표 목록 · 넘침 없음", globals: at(390), play: list };
+export const List440: Story = { name: "440 · 지표 목록 · 넘침 없음", ...custom(440), play: list };
+export const List600: Story = { name: "600 · 지표 목록 · 넘침 없음", ...custom(600), play: list };
+export const List639: Story = { name: "639 · 지표 목록만 · 그래프 · 오른쪽 칸 없음", ...custom(639), play: list };
+export const ListWideFont440: Story = { name: "440 넓은 글꼴 · 목록 넘침 없음 · 이름 한 줄", ...custom(440), beforeEach: widerText, play: listFits };
+// 폭 나누기는 CSS 만 — 처음 그린 뒤 아래 요소가 움직이지 않음 (작업 0522)
+export const ListStable: Story = {
+  name: "390 · 목록 카드 · 그린 뒤 높이 · 아래 요소 위치 같음",
+  globals: at(390),
+  play: async () => {
+    await listFits();
+    const where = () => ["flights-ticket", "window-section", "airfare-section"].map((n) => [rect(id(n)).top + window.scrollY, rect(id(n)).height].map(round));
+    const before = where();
+    await frames(30);
+    await expect(where()).toEqual(before);
+  },
+};
 export const ListWideFont: Story = { name: "270 넓은 글꼴 · 목록 넘침 없음 · 이름 한 줄", globals: at(270), beforeEach: widerText, play: listFits };
 export const ListHeight: Story = {
-  name: "360 미만 · 폭이 바뀌어도 목록 카드 높이 같음",
-  ...custom(359),
+  name: "640 미만 · 폭이 바뀌어도 목록 카드 높이 같음",
+  ...custom(639),
   play: async () => {
     await listFits();
     const ticket = id("flights-ticket");
-    // 화면 폭 270 · 320 · 359 일 때의 카드 폭 (좌우 여백 16px)
+    // 화면 폭 270 ~ 639 일 때의 카드 폭 (좌우 여백 16px 로 가정 · 높이만 비교)
     const heights: number[] = [];
-    for (const screen of [270, 320, 359]) {
+    for (const screen of [270, 320, 359, 390, 440, 600, 639]) {
       ticket.style.width = `${screen - 32}px`;
       await waitFor(() => expect(round(rect(ticket).width)).toBe(screen - 32));
       for (const row of rows()) await expect(lines(row.querySelector("p")!)).toBe(1);
@@ -453,5 +477,5 @@ async function graphKept() {
   await expect(shown("metric-list")).toBe(false);
   await expect(overflowX()).toBeLessThanOrEqual(0);
 }
-export const Graph360: Story = { name: "360 · 그래프 · 오른쪽 칸 그대로 · 목록 없음", ...custom(360), play: graphKept };
-export const Graph390: Story = { name: "390 · 그래프 · 오른쪽 칸 그대로 · 목록 없음", globals: at(390), play: graphKept };
+export const Graph640: Story = { name: "640 · 그래프 · 오른쪽 칸 그대로 · 목록 없음", ...custom(640), play: graphKept };
+export const Graph768: Story = { name: "768 · 그래프 · 오른쪽 칸 그대로 · 목록 없음", globals: at(768), play: graphKept };
