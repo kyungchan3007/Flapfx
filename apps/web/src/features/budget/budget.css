@@ -258,6 +258,10 @@
   white-space: nowrap;
   color: var(--hav-fg-2);
 }
+/* 예산 안이 0곳이면 나눔 줄이 맨 위 — 아래 첫 도시 줄에 선이 생기는 만큼 나눔 줄의 선을 빼 높이를 같게 */
+.bud-sep:first-child {
+  border-top: 0;
+}
 .bud-failed {
   margin-top: 2rem;
   font-weight: 700;
