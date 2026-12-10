@@ -5,7 +5,7 @@ export function BudgetSummary({ summary }: { summary: BudgetRank["summary"] }) {
   return (
     <div data-testid="budget-summary" aria-live="polite" className="bud-summary">
       <p className="bud-count">{summary.count}</p>
-      <p className="bud-line">{summary.lines[0]}</p>
+      <p className="bud-line">{summary.lines[0] || " "}</p>
       <p className="bud-line">{summary.lines[1] || " "}</p>
     </div>
   );
