@@ -30,6 +30,9 @@ describe("GEO 방문 분류 (작업 0129)", () => {
     expect(visitPath("/about/")).toBe("/about");
     expect(visitPath("/flights")).toBe("/flights");
     expect(visitPath("/flights/")).toBe("/flights");
+    expect(visitPath("/budget")).toBe("/budget"); // 작업 0539 — 빠지면 /budget 의 AI 방문이 저장되지 않음
+    expect(visitPath("/budget/")).toBe("/budget");
+    expect(visitPath("/budget/x")).toBeNull();
     expect(visitPath("/wp-admin")).toBeNull();
     expect(visitPath("/bff/status")).toBeNull();
     expect(v("/없는곳", "GPTBot")).toBeNull();
