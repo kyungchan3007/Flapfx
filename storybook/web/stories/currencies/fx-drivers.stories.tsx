@@ -18,7 +18,14 @@ const TITLES = ["한미 금리 차이", "경상수지", "외국인 증권투자"
 const COPY = ["환율과 함께 보는 지표", "같은 달 원/달러와 함께 봅니다.", "한국은행 ECOS · 원인 단정 아님"];
 const FAILED = "지표를 받지 못했습니다";
 
-const VIEWS = { full: fxDriversView(INPUT, RATES, TODAY), empty: fxDriversView(NO_POINTS, RATES, TODAY), failed: fxDriversView(null, RATES, TODAY) };
+/** 계열 하나(미국 금리) · 막대 계열 하나(경상수지)의 요청이 실패 */
+const PARTIAL = { ...INPUT, usRate: null, currentAccount: null };
+const VIEWS = {
+  full: fxDriversView(INPUT, RATES, TODAY),
+  empty: fxDriversView(NO_POINTS, RATES, TODAY),
+  failed: fxDriversView(null, RATES, TODAY),
+  partial: fxDriversView(PARTIAL, RATES, TODAY),
+};
 
 /** 자료를 바꿔 가며 구역 높이와 아래 줄의 자리를 잼 */
 function Switchable() {
@@ -74,6 +81,16 @@ const fits: Play = async () => {
   for (const text of COPY) await expect(section().textContent).toContain(text);
   await expect(overflowX()).toBeLessThanOrEqual(0);
   await expect(spill(section())).toEqual([]);
+  // "발표 전" 글자는 막대 · 끝 값과 겹치지 않음
+  for (const id of ["current-account", "foreign-portfolio"]) {
+    const note = [...all("fx-plot", card(id))[0].querySelectorAll<HTMLElement>("*")].find((e) => e.textContent === "발표 전")!;
+    const a = rect(note);
+    const over = [...all("fx-bar", card(id)), ...all("fx-end", card(id))].filter((e) => {
+      const b = rect(e);
+      return a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
+    });
+    await expect(over, `${id} — "발표 전" 과 겹친 수`).toHaveLength(0);
+  }
 };
 
 /** 제목 · 설명 · 꼬리 줄 · 카드 이름 · 한 줄 · 범례가 한 줄 */
@@ -87,6 +104,7 @@ const oneLine: Play = async (context) => {
 };
 
 export const W270: Story = { name: "270 — 넘침 없음 · 문구 한 줄", globals: at(270), play: oneLine };
+export const W320: Story = { name: "320 — 넘침 없음 · 문구 한 줄", globals: at(320), play: oneLine };
 export const W390: Story = { name: "390 — 넘침 없음 · 문구 한 줄", globals: at(390), play: oneLine };
 export const W640: Story = { name: "640 — 넘침 없음", ...custom(640), play: fits };
 export const W1440: Story = { name: "1440 — 넘침 없음", ...custom(1440), play: fits };
@@ -125,7 +143,7 @@ const tooltip: Play = async () => {
   await expect(text("foreign-portfolio")).toContain("5억 달러");
   await expect(text("inflation")).toMatch(/한국 2\.1%.*미국 2\.7%/);
   for (const t of tips()) await expect(t).toMatch(/원\/달러 1,490원$/);
-  await expect(shown("fx-end")).toHaveLength(0);
+  await waitFor(() => expect(shown("fx-end")).toHaveLength(0)); // 짧은 전환이 끝난 뒤
   await expect(overflowX()).toBeLessThanOrEqual(0);
   for (const c of all("fx-card")) {
     const [tip] = all("fx-tip", c);
@@ -186,6 +204,9 @@ const steady: Play = async () => {
   await expect(section().textContent).not.toMatch(/\d+(\.\d+)?\s*(%|억)/);
   await expect(size()).toEqual(before);
   await expect(overflowX()).toBeLessThanOrEqual(0);
+  await userEvent.click(byId(document.body, "show-partial"));
+  await expect(size()).toEqual(before);
+  await expect(overflowX()).toBeLessThanOrEqual(0);
 };
 export const Steady: Story = { name: "자료 없음 · 받지 못함에도 높이 · 아래 줄 그대로", play: steady };
 export const SteadyPhone: Story = { name: "자료 없음 · 받지 못함 — 390", globals: at(390), play: steady };
@@ -217,6 +238,37 @@ export const Read: Story = {
     }
   },
 };
+
+/** 계열 하나만 받지 못함 — 그 카드에만 알림 · 받은 계열은 그대로 · "발표 전"과 섞지 않음 */
+const partial: Play = async () => {
+  await userEvent.click(byId(document.body, "show-partial"));
+  const missing = (id: string) => all("fx-missing", card(id));
+  for (const id of ["rate-gap", "current-account"]) {
+    const [note] = missing(id);
+    await expect(note, id).toBeVisible();
+    await expect(note.textContent).toBe("자료를 받지 못했습니다");
+    await expect(lines(note), id).toBe(1);
+    await expect(spill(card(id)), id).toEqual([]);
+    await expect(card(id).textContent, id).not.toContain("발표 전");
+  }
+  for (const id of ["foreign-portfolio", "inflation"]) await expect(missing(id), id).toHaveLength(0);
+  await expect(all("fx-value", card("rate-gap"))[0].textContent).not.toMatch(/\d/);
+  await expect(all("fx-value", card("current-account"))[0].textContent).not.toMatch(/\d/);
+  await expect(card("rate-gap").textContent).toContain("미국 받지 못함");
+  await expect(card("rate-gap").textContent).toContain("한국 3%");
+  await expect(all("fx-bar", card("current-account"))).toHaveLength(0);
+  await expect(all("fx-bar", card("foreign-portfolio"))).toHaveLength(13);
+  const chart = all("fx-chart", card("current-account"))[0];
+  await expect(chart).toHaveAccessibleName(/경상수지.*받지 못함/);
+  chart.focus();
+  await userEvent.keyboard("{ArrowLeft}");
+  await sameMonth();
+  await expect(all("fx-tip", card("current-account"))[0].textContent).toContain("받지 못함");
+  await expect(all("fx-tip", card("rate-gap"))[0].textContent).toMatch(/한국 3%.*미국 받지 못함/);
+  await expect(section().querySelector("table")!.textContent).toContain("받지 못함");
+};
+export const Partial: Story = { name: "계열 하나만 받지 못함 — 그 카드에만 알림", play: partial };
+export const PartialNarrow: Story = { name: "계열 하나만 받지 못함 — 270 에서 한 줄 · 넘침 없음", globals: at(270), play: partial };
 
 /** 달러 상세 — 구역 자리 · 다른 통화에는 없음 */
 const page = (code: string, drivers?: typeof INPUT) => () => (
