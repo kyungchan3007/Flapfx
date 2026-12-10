@@ -61,7 +61,7 @@ const SCREENS = {
   homeSea: { render: () => <HomePage />, setup: onHome },
   homeDefault: { render: () => <HomePage />, setup: onDefaultHero },
   homePicked: { render: () => <HomePage />, setup: onDefaultHero, after: pickBangkok },
-  currencies: { render: () => <CurrencyPage code="USD" list />, setup: onPath("/currencies") },
+  currencies: { render: () => <CurrencyPage code="USD" />, setup: onPath("/currencies") },
   usd: currency("USD"),
   jpy: currency("JPY"),
   prices: { render: () => <Prices />, setup: onPrices("/prices") },

@@ -51,6 +51,11 @@ describe("통화 (P1 · SR-CUR-01)", () => {
     expect(T.currencies).toMatch(/\b(SignalPin|pinBasis)\b/);
   });
 
+  it("둘러보기 표는 상세 부품이 그림 — /currencies 와 모든 상세에 · /currencies 페이지가 또 그리지 않음 (작업 0540)", () => {
+    expect(codeOf(read(join(WEB_SRC, "features/currencies/detail/currency-detail.tsx")))).toMatch(/<BrowseList\b/);
+    expect(codeOf(read(join(WEB_SRC, "app/currencies/page.tsx")))).not.toMatch(/BrowseList/);
+  });
+
   it("e2e 가 찾는 표시 — currency-list · currency-detail", () => {
     expect(T.currencies).toMatch(/(?:data-testid|testId)="currency-list"/); // 페이드 업 부품(FadeUpGroup)의 testId 로 이어 씀 (작업 0254)
     expect(T.currencies).toMatch(/data-testid="currency-detail"/);

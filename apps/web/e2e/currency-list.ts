@@ -1,4 +1,4 @@
-// 작업 0365 — 통화 상세에서 둘러보기 표가 사라져, 통화 목록은 "다른 나라 통화 보기" 사이드바 목록(서버 첫 그림 HTML 에 미리 그려져 있음)에서 읽음
+// 작업 0365 · 0540 — 통화 목록은 "다른 나라 통화 보기" 사이드바 목록(서버 첫 그림 HTML 에 미리 그려져 있음)에서 읽음 · 둘러보기 표(currency-list)는 상세에도 다시 있음
 //   data-testid: currency-more(버튼) · currency-sidebar(사이드바) · currency-side-list(목록 ul) · currency-side-row(줄 = 줄 전체 a[href="/currencies/코드"])
 import { type Page, expect } from "@playwright/test";
 

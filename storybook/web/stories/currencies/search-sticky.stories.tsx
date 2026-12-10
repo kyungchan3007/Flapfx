@@ -80,7 +80,7 @@ const sticky: Play = async ({ canvasElement: c }) => {
 };
 export const Detail: Story = { name: "통화 상세에서 붙음", play: sticky };
 export const DetailPhone: Story = { name: "통화 상세에서 붙음 · 휴대폰", ...pixel, play: sticky };
-export const List: Story = { name: "목록에서 붙음", beforeEach: onPath("/currencies"), render: () => <CurrencyPage code="USD" list />, play: sticky };
+export const List: Story = { name: "목록에서 붙음", beforeEach: onPath("/currencies"), render: () => <CurrencyPage code="USD" />, play: sticky };
 export const ListPhone: Story = { ...List, name: "목록에서 붙음 · 휴대폰", ...pixel };
 
 const dropdown: Play = async ({ canvasElement: c }) => {

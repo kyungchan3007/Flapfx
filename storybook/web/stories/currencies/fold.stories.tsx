@@ -10,7 +10,7 @@ const meta = {
   parameters: { layout: "fullscreen" },
   globals: at(270),
   beforeEach: onPath("/currencies"),
-  render: () => <CurrencyPage code="USD" list />,
+  render: () => <CurrencyPage code="USD" />,
 } satisfies Meta;
 export default meta;
 
