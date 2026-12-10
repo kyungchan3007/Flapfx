@@ -1,10 +1,11 @@
-// 통화 상세 — 새 디자인(작업 0219 · 시안 A): 머리(국기 라벨 → "○○(코드) 환율" → 큰 오늘 값 카운트업 → 상태 점 + 글) + 1년 최저 · 최고 · 평균 비행 경로 카드 / 오른쪽 탑승권 "실제로 바꿀 때"(따라옴) → 아래 가로 전체 1년 흐름 → 물가 링크
+// 통화 상세 — 새 디자인(작업 0219 · 시안 A): 머리(국기 라벨 → "○○(코드) 환율" → 큰 오늘 값 카운트업 → 상태 점 + 글) + 1년 최저 · 최고 · 평균 비행 경로 카드 / 오른쪽 탑승권 "실제로 바꿀 때"(따라옴) → 아래 가로 전체 1년 흐름 → (달러만) 환율과 함께 보는 지표 → 물가 링크
 // 숫자는 빌드 때 받은 값만 (없으면 이유) · 판정은 사이트 신호 규칙(최근 90일 백분위) · 설명 문단 · 변화 표 · 공유는 화면에서 뺌 · 위쪽 검색 · 칩 · 맨 아래 목록은 둘러보기 틀(browse-layout)에 있음
 import { MORE_LINK } from "@hav/ui/text/more-link";
 import type { Fetched } from "@hav/shared/api";
 import { currencyName, pegText, rateText, toUnit } from "@hav/shared/currency";
 import type { FxHistory, FxRate } from "@hav/shared/fx";
 import type { PriceLevels } from "@hav/shared/prices";
+import { kstDate } from "@hav/shared/date";
 import type { CurrencySignal } from "@hav/shared/signal";
 import { countriesOf } from "@hav/shared/travel";
 import { currencyPricesPath } from "@/shared/prices/currency-path";
@@ -17,6 +18,8 @@ import { Converter } from "../converter/converter";
 import { CurrencyMore } from "../more/currency-more";
 import { CurrencyKicker } from "./header/currency-kicker";
 import { PeriodChart } from "../period-chart/period-chart";
+import { FxDrivers } from "../fx-drivers/fx-drivers";
+import { type DriversInput, fxDriversView } from "../fx-drivers/fx-drivers-view";
 import { RangeCard } from "./range/range-card";
 import { SwitchFade } from "../switch/switch-fade";
 import { FaqList } from "@hav/ui/data/faq-list";
@@ -27,9 +30,9 @@ import { bigRate } from "./range/redesign";
 
 const DOT = { cheap: "bg-pin-cheap", normal: "bg-pin-line", expensive: "bg-pin-expensive" } as const;
 
-export type DetailData = { code: string; rate: FxRate | null; signal: Fetched<CurrencySignal>; history: Fetched<FxHistory>; /** 물가 자료 — 쓰는 나라 물가 질문 (못 받았으면 null · 작업 0345) */ levels?: PriceLevels | null; problem: string | null; };
+export type DetailData = { code: string; rate: FxRate | null; signal: Fetched<CurrencySignal>; history: Fetched<FxHistory>; /** 물가 자료 — 쓰는 나라 물가 질문 (못 받았으면 null · 작업 0345) */ levels?: PriceLevels | null; problem: string | null; /** 함께 보는 지표 — 달러만 (다른 통화는 없음 · 모두 못 받았으면 null · 작업 0536) */ drivers?: DriversInput | null; };
 
-export function CurrencyDetail({ code, rate, signal, history, levels = null }: DetailData) {
+export function CurrencyDetail({ code, rate, signal, history, levels = null, drivers }: DetailData) {
   const name = currencyName(code);
   if (!rate) {
     return <DataEmpty {...emptyProps({ screen: "currency", name: `${name}(${code})`, given: fxGiven(code) })} />;
@@ -107,6 +110,12 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null }: D
       <SwitchFade code={code} delay={300} className="mt-12 block">
         {history.ok ? <PeriodChart rates={days} unit={rate.unit} unitText={t.unit} unitWord={rate.unit === 1 ? "" : unitName(code)} lastTone={s?.signal ?? null} /> : <p className="py-6 text-sm text-fg-2">1년 기록을 받지 못했습니다</p>}
       </SwitchFade>
+
+      {drivers !== undefined && (
+        <div className="mt-12">
+          <FxDrivers view={fxDriversView(drivers, history.ok ? history.data.rates : [], kstDate())} />
+        </div>
+      )}
 
       {/* 링크가 없는 통화도 안 보이는 같은 링크로 자리를 잡아 아래 구간 간격이 같음 (작업 0292) */}
       <p className="mt-8">
