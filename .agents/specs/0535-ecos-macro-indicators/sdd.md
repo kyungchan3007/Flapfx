@@ -32,6 +32,11 @@
 - lead
   - .agents/specs/0535-ecos-macro-indicators/**
 
+## test 가 정한 것 (79dbbd34 · 받아들임)
+- parseEcosMacro(body, item) → { period: YYYY-MM, value }[] · 오류 응답 · 모양 다름은 실패 · 빈 row 는 []
+- collectEcosMacro(store, { key, fetcher, now }) → IndicatorResult · 실패 메시지에 지표 이름 · 전부 실패 error · 전부 빈 목록 empty · 저장 실패도 다음 지표 계속
+- 예약은 평일 첫 회차에서만(재시도 회차 · 매달 1일 회차는 부르지 않음) · 과세환율 뒤
+
 ## 계획 밖 변경 이유
 
 ## 위험
