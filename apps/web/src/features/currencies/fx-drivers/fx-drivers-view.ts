@@ -1,5 +1,5 @@
 // 환율과 함께 보는 지표 — 받은 월 값 → 15개월 축 · 카드 4장 · 말풍선 · 값 표 (순수 · 작업 0536 · docs/domain/fx-drivers.md)
-//   받지 못한 달 · 발표 전 달은 null — 숫자를 지어내지 않음 · 원인을 말하지 않고 같은 달 값을 나란히만 (DRV-03 · SIG-01)
+//   받지 못한 달 · 발표 전 달은 null — 숫자를 지어내지 않음 · 빈 칸의 글은 "받지 못함"(요청 실패) · "발표 전"(받은 최신 달 뒤) · "값 없음" 을 가림 · 원인을 말하지 않고 같은 달 값을 나란히만 (DRV-03 · SIG-01)
 import { monthIndex, periodOfIndex, shortPeriod } from "@hav/shared/date";
 import { numberText, wonText } from "@hav/shared/format";
 import { type Bar, type Point, type Tick, bandPath, barLayout, lineLayout } from "./fx-drivers-layout";
@@ -17,7 +17,8 @@ export const DRIVER_SERIES = {
 /** 화면 15개월 + 물가 전년 대비에 쓰는 12개월 */
 export const DRIVER_LIMIT = 27;
 
-export type DriversInput = Record<keyof typeof DRIVER_SERIES, { period: string; value: number }[]>;
+/** null = 그 계열의 요청이 실패 */
+export type DriversInput = Record<keyof typeof DRIVER_SERIES, { period: string; value: number }[] | null>;
 type Values = (number | null)[];
 export type Country = "kr" | "us";
 export type TickMark = { y: number; text: string };
@@ -40,6 +41,8 @@ export type Tip = { title: string; x: number; side: "after" | "before"; rows: { 
 export type DriverCard = {
   id: "rate-gap" | "current-account" | "foreign-portfolio" | "inflation";
   title: string;
+  /** 요청이 실패한 계열이 있음 */
+  missing: boolean;
   value: string | null;
   unit: string;
   fact?: string;
@@ -55,6 +58,7 @@ const MONTHS = 15;
 const COUNTRY: Country[] = ["kr", "us"];
 const NAME = { kr: "한국", us: "미국" } as const;
 const NONE = "–";
+const LOST = "받지 못함";
 /** 끝 값 글자 두 개가 겹치지 않는 세로 거리 (그래프 높이 %) */
 const LABEL_GAP = 15;
 
@@ -77,6 +81,8 @@ function yearOverYear(index: Map<string, number>, period: string): number | null
 }
 
 type Context = { months: string[]; rates: Map<string, number>; failed: boolean };
+/** 값이 없는 칸(i 번째 달)의 글 */
+type Blank = (i: number) => string;
 
 function tipsOf({ months, rates, failed }: Context, x: (i: number) => number, rows: (i: number) => Tip["rows"], dots: (i: number) => Tip["dots"]): Tip[] {
   return failed
@@ -87,14 +93,13 @@ function tipsOf({ months, rates, failed }: Context, x: (i: number) => number, ro
       });
 }
 
-function linePlot(context: Context, pair: Values[]): { plot: LinePlot; tips: Tip[] } {
+function linePlot(context: Context, pair: Values[], blanks: Blank[]): { plot: LinePlot; tips: Tip[] } {
   const layout = lineLayout(pair);
-  const text = (v: number | null | undefined) => (v === null || v === undefined ? "발표 전" : `${num(v)}%`);
   const lines = layout.lines.map((line, i) => ({
     country: COUNTRY[i]!,
     path: line.path,
     at: line.at,
-    end: line.end && { ...line.end, text: text(pair[i]![lastIndex(pair[i]!)]), labelY: line.end.y },
+    end: line.end && { ...line.end, text: `${num(pair[i]![lastIndex(pair[i]!)]!)}%`, labelY: line.end.y },
   }));
   const [a, b] = lines.map((l) => l.end);
   if (a && b && Math.abs(a.y - b.y) < LABEL_GAP) {
@@ -112,13 +117,13 @@ function linePlot(context: Context, pair: Values[]): { plot: LinePlot; tips: Tip
   const tips = tipsOf(
     context,
     (i) => (i / (context.months.length - 1)) * 100,
-    (i) => pair.map((values, k) => ({ country: COUNTRY[k]!, text: `${NAME[COUNTRY[k]!]} ${text(values[i])}` })),
+    (i) => pair.map((values, k) => ({ country: COUNTRY[k]!, text: `${NAME[COUNTRY[k]!]} ${typeof values[i] === "number" ? `${num(values[i])}%` : blanks[k]!(i)}` })),
     (i) => lines.flatMap((l) => (l.at[i] ? [{ ...l.at[i], country: l.country }] : [])),
   );
   return { plot, tips };
 }
 
-function barPlot(context: Context, values: Values): { plot: BarPlot; tips: Tip[] } {
+function barPlot(context: Context, values: Values, blank: Blank): { plot: BarPlot; tips: Tip[] } {
   const layout = barLayout(values);
   const n = values.length;
   const center = (i: number) => ((i + 0.5) / n) * 100;
@@ -133,7 +138,7 @@ function barPlot(context: Context, values: Values): { plot: BarPlot; tips: Tip[]
     cap: bar && typeof v === "number" ? { x: center(last), y: bar.negative ? bar.top + bar.height : bar.top, text: `${numberText(v)}억`, negative: bar.negative } : null,
     pending: last >= 0 && last < n - 1 ? ((last + 1 + n) / 2 / n) * 100 : null,
   };
-  const tips = tipsOf(context, center, (i) => [{ text: typeof values[i] === "number" ? `${numberText(values[i])}억 달러` : "발표 전" }], () => []);
+  const tips = tipsOf(context, center, (i) => [{ text: typeof values[i] === "number" ? `${numberText(values[i])}억 달러` : blank(i) }], () => []);
   return { plot, tips };
 }
 
@@ -152,14 +157,32 @@ export function fxDriversView(input: DriversInput | null, history: readonly { da
   const failed = input === null;
   const context: Context = { months, rates: monthRates(history), failed };
   const raw = (key: keyof DriversInput) => byPeriod(input?.[key] ?? []);
-  const empty = failed ? "받지 못함" : "받은 값 없음";
+  const empty = failed ? LOST : "받은 값 없음";
+  const lost = (key: keyof DriversInput) => input === null || input[key] === null;
+  const blankOf = (key: keyof DriversInput): Blank => {
+    const latest = (input?.[key] ?? []).reduce((max, p) => (p.period > max ? p.period : max), "");
+    return (i) => (lost(key) ? LOST : latest && months[i]! > latest ? "발표 전" : "값 없음");
+  };
+  const blank = {
+    krRate: blankOf("krRate"),
+    usRate: blankOf("usRate"),
+    currentAccount: blankOf("currentAccount"),
+    foreignPortfolio: blankOf("foreignPortfolio"),
+    krCpi: blankOf("krCpi"),
+    usCpi: blankOf("usCpi"),
+  };
+  /** 범례 — 못 받은 계열은 "받지 못함" · 보일 값이 없으면 – */
+  const legendOf = (keys: (keyof DriversInput)[], values: (number | null)[]) =>
+    keys.map((key, i) => `${NAME[COUNTRY[i]!]} ${lost(key) ? LOST : values[i] === null || values[i] === undefined ? NONE : `${num(values[i])}%`}`);
 
   // 한미 금리 차이 = 한국 − 미국 · 둘 다 있는 가장 최근 달
   const rate = [raw("krRate"), raw("usRate")].map((m) => along(months, (p) => m.get(p) ?? null));
   const [kr, us] = rate as [Values, Values];
   const both = kr.findLastIndex((v, i) => v !== null && us[i] !== null);
-  const rateLegend = [kr, us].map((v, i) => `${NAME[COUNTRY[i]!]} ${both < 0 ? NONE : `${num(v[both]!)}%`}`);
-  const rateLine = linePlot(context, rate);
+  const oneLost = lost("krRate") || lost("usRate");
+  // 둘 다 받았으면 차이를 낸 달의 값 · 한쪽을 못 받았으면 받은 쪽의 최근 값
+  const rateLegend = legendOf(["krRate", "usRate"], [kr, us].map((v) => v[oneLost ? lastIndex(v) : both] ?? null));
+  const rateLine = linePlot(context, rate, [blank.krRate, blank.usRate]);
   rateLine.plot.band = bandPath(rateLine.plot.lines[0]!.at, rateLine.plot.lines[1]!.at);
 
   const accountRaw = raw("currentAccount");
@@ -172,51 +195,57 @@ export function fxDriversView(input: DriversInput | null, history: readonly { da
 
   const cpi = [raw("krCpi"), raw("usCpi")].map((m) => along(months, (p) => yearOverYear(m, p)));
   const latest = cpi.map((v) => v[lastIndex(v)] ?? null);
-  const cpiLegend = latest.map((v, i) => `${NAME[COUNTRY[i]!]} ${v === null ? NONE : `${num(v)}%`}`);
+  const cpiLegend = legendOf(["krCpi", "usCpi"], latest);
 
-  const barCard = (id: "current-account" | "foreign-portfolio", title: string, values: Values, now: ReturnType<typeof compared>): DriverCard => ({
-    id,
-    title,
-    value: now?.value ?? null,
-    unit: "억 달러",
-    fact: now?.fact ?? empty,
-    label: `${title} ${MONTHS}개월 그래프, ${now ? `${now.month} ${now.value}억 달러` : empty}`,
-    series: [{ name: title, values }],
-    ...barPlot(context, values),
-  });
+  const barCard = (id: "current-account" | "foreign-portfolio", title: string, key: "currentAccount" | "foreignPortfolio", values: Values, now: ReturnType<typeof compared>): DriverCard => {
+    const none = lost(key) ? LOST : empty;
+    return {
+      id,
+      title,
+      missing: lost(key),
+      value: now?.value ?? null,
+      unit: "억 달러",
+      fact: now?.fact ?? none,
+      label: `${title} ${MONTHS}개월 그래프, ${now ? `${now.month} ${now.value}억 달러` : none}`,
+      series: [{ name: title, values }],
+      ...barPlot(context, values, blank[key]),
+    };
+  };
 
   const cards: DriverCard[] = [
     {
       id: "rate-gap",
       title: "한미 금리 차이",
+      missing: oneLost,
       value: both < 0 ? null : num(kr[both]! - us[both]!),
       unit: "%p",
       legend: rateLegend,
-      label: `한미 금리 차이 ${MONTHS}개월 그래프, ${both < 0 ? empty : rateLegend.join(", ")}`,
+      label: `한미 금리 차이 ${MONTHS}개월 그래프, ${failed || (both < 0 && !oneLost) ? empty : rateLegend.join(", ")}`,
       series: rate.map((values, i) => ({ name: NAME[COUNTRY[i]!], values })),
       ...rateLine,
     },
-    barCard("current-account", "경상수지", account, accountNow),
-    barCard("foreign-portfolio", "외국인 증권투자", portfolio, portfolioNow),
+    barCard("current-account", "경상수지", "currentAccount", account, accountNow),
+    barCard("foreign-portfolio", "외국인 증권투자", "foreignPortfolio", portfolio, portfolioNow),
     {
       id: "inflation",
       title: "물가상승률",
+      missing: lost("krCpi") || lost("usCpi"),
       value: latest[0] === null || latest[0] === undefined ? null : num(latest[0]),
       unit: "%",
       legend: cpiLegend,
-      label: `물가상승률 ${MONTHS}개월 그래프, ${latest.every((v) => v === null) ? empty : cpiLegend.join(", ")}`,
+      label: `물가상승률 ${MONTHS}개월 그래프, ${failed || (latest.every((v) => v === null) && !lost("krCpi") && !lost("usCpi")) ? empty : cpiLegend.join(", ")}`,
       series: cpi.map((values, i) => ({ name: NAME[COUNTRY[i]!], values })),
-      ...linePlot(context, cpi),
+      ...linePlot(context, cpi, [blank.krCpi, blank.usCpi]),
     },
   ];
 
-  const columns: [string, Values, (v: number) => string][] = [
-    ["한국 기준금리", kr, (v) => `${num(v)}%`],
-    ["미국 정책금리", us, (v) => `${num(v)}%`],
-    ["경상수지(억 달러)", account, numberText],
-    ["외국인 증권투자(억 달러)", portfolio, numberText],
-    ["한국 물가상승률", cpi[0]!, (v) => `${num(v)}%`],
-    ["미국 물가상승률", cpi[1]!, (v) => `${num(v)}%`],
+  const columns: [string, Values, (v: number) => string, Blank][] = [
+    ["한국 기준금리", kr, (v) => `${num(v)}%`, blank.krRate],
+    ["미국 정책금리", us, (v) => `${num(v)}%`, blank.usRate],
+    ["경상수지(억 달러)", account, numberText, blank.currentAccount],
+    ["외국인 증권투자(억 달러)", portfolio, numberText, blank.foreignPortfolio],
+    ["한국 물가상승률", cpi[0]!, (v) => `${num(v)}%`, blank.krCpi],
+    ["미국 물가상승률", cpi[1]!, (v) => `${num(v)}%`, blank.usCpi],
   ];
   const table = {
     heads: ["달", ...columns.map(([head]) => head), "원/달러"],
@@ -224,7 +253,7 @@ export function fxDriversView(input: DriversInput | null, history: readonly { da
       const won = context.rates.get(period);
       return {
         month: monthTitle(period),
-        cells: [...columns.map(([, values, text]) => (typeof values[i] === "number" ? text(values[i]) : failed ? "받지 못함" : "발표 전")), failed || won === undefined ? NONE : wonText(won)],
+        cells: [...columns.map(([, values, text, none]) => (typeof values[i] === "number" ? text(values[i]) : none(i))), failed || won === undefined ? NONE : wonText(won)],
       };
     }),
   };

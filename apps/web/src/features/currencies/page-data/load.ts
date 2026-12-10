@@ -4,7 +4,7 @@ import { logFetchFailure } from "@/shared/errors/fetch-log";
 import type { DetailData } from "../detail/currency-detail";
 import { DRIVER_LIMIT, DRIVER_SERIES, type DriversInput } from "../fx-drivers/fx-drivers-view";
 
-/** 지표 6개 — 못 받은 것은 빈 목록 · 모두 못 받으면 null */
+/** 지표 6개 — 못 받은 계열은 null (발표 전과 가림) · 모두 못 받으면 전체가 null */
 async function loadDrivers(): Promise<DriversInput | null> {
   const got = await Promise.all(
     Object.entries(DRIVER_SERIES).map(async ([key, series]) => {
@@ -14,7 +14,7 @@ async function loadDrivers(): Promise<DriversInput | null> {
     }),
   );
   if (!got.some(({ res }) => res.ok)) return null;
-  return Object.fromEntries(got.map(({ key, res }) => [key, res.ok ? res.data.points : []])) as DriversInput;
+  return Object.fromEntries(got.map(({ key, res }) => [key, res.ok ? res.data.points : null])) as DriversInput;
 }
 
 export async function loadDetail(code: string): Promise<DetailData> {

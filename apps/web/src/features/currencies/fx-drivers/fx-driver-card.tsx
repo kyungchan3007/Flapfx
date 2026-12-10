@@ -29,6 +29,11 @@ export function FxDriverCard({ card, months, axis, pick }: Props) {
       <div data-testid="fx-chart" role="group" aria-label={card.label} tabIndex={0} onKeyDown={pick.key} onBlur={pick.close} className="fxd-chart">
         <div data-testid="fx-plot" className="fxd-plot" onPointerMove={(e) => pick.point(e, bars)} onPointerDown={(e) => pick.point(e, bars)} onPointerLeave={pick.leave}>
           {card.plot.kind === "line" ? <FxLineChart plot={card.plot} tip={tip} /> : <FxBarChart plot={card.plot} months={months} selected={tip ? pick.index : null} />}
+          {card.missing && (
+            <span data-testid="fx-missing" className="fxd-missing" data-kind={card.plot.kind}>
+              자료를 받지 못했습니다
+            </span>
+          )}
           {tip && (
             <>
               <span aria-hidden="true" className="fxd-cross" style={{ left: `${tip.x}%` }} />
