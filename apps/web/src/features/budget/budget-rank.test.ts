@@ -86,6 +86,14 @@ describe("요약 · 제목 · 기준일", () => {
     expect(rank(1_000_000, 100_000, on("다낭", "2026-12-01")).dateLine).toBe("항공권 12.1 ~ 12.9 받은 값 · 체류비는 어림값");
     expect(rank(1_000_000, 100_000, on("뉴욕", "2026-12-10")).dateLine).toBe("항공권 12.9 ~ 12.10 받은 값 · 체류비는 어림값");
   });
+  it("360 미만에서 쓰는 짧은 문구 — 같은 날 · 다른 날 (trace 6번)", () => {
+    expect(rank().dateShort).toBe("항공권 12.9 기준 · 체류비 어림");
+    const calendar = { ...CALENDAR, cities: CALENDAR.cities.map((c) => (c.city === "다낭" ? { ...c, fetchedOn: "2026-12-01" } : c)) };
+    expect(rank(1_000_000, 100_000, calendar).dateShort).toBe("항공권 12.1~12.9 · 체류비 어림");
+  });
+  it("받지 못하면 요약 카드는 빈 값 (안내 글은 본문에만)", () => {
+    expect(rankBudget({ calendar: null, levels: LEVELS, budget: 1_000_000, daily: 100_000 }).summary).toEqual({ count: "–", lines: ["", ""] });
+  });
   it("화면에 없는 도시(뺌 · 숨김)의 받은 날은 넣지 않음", () => {
     const calendar = { ...CALENDAR, cities: CALENDAR.cities.map((c) => (c.city === "파리" || c.city === "오사카" ? { ...c, fetchedOn: "2026-11-02" } : c)) };
     expect(rank(1_000_000, 100_000, calendar).dateLine).toBe("항공권 12월 9일 기준 · 체류비는 어림값");

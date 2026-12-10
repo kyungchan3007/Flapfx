@@ -55,6 +55,15 @@ const type = async (input: HTMLInputElement, text: string) => {
   if (text) await userEvent.type(input, text);
 };
 
+/** 360 미만은 짧은 기준일 문구 (trace 6번) */
+const narrow = () => window.innerWidth < 360;
+/** 화면에 보이는 문구만 */
+const visibleText = (text: string) => leaf(text)?.checkVisibility() ?? false;
+/** 폭에 맞춰 줄어들 수 있는 글은 12px 아래로 내려가지 않음 */
+const readable = async (...elements: Element[]) => {
+  for (const e of elements) await expect(parseFloat(getComputedStyle(e).fontSize), (e.textContent ?? "").slice(0, 24)).toBeGreaterThanOrEqual(12);
+};
+
 const fits: Play = async () => {
   await expect(all("budget-row")).toHaveLength(7);
   await expect(overflowX()).toBeLessThanOrEqual(0);
@@ -65,12 +74,15 @@ const fits: Play = async () => {
 const oneLine: Play = async (context) => {
   await fits(context);
   await expect(lines(title()), "제목").toBe(1);
-  const texts = ["예산으로 여행지 찾기", "항공권 + 7일 체류비, 싼 곳부터", "예산 (1명)", "하루 쓰는 돈 (한국 기준)", "예산을 넘는 곳 3곳", "항공권 12월 9일 기준 · 체류비는 어림값", "쿠알라룸푸르", "하노이", "66만 4천원", "33만 6천원 남음", "187만 6천원", "87만 6천원 모자람", "135만 3천원 모자람"];
+  const texts = ["예산으로 여행지 찾기", "항공권 + 7일 체류비, 싼 곳부터", "예산 (1명)", "하루 쓰는 돈 (한국 기준)", "예산을 넘는 곳 3곳", narrow() ? "항공권 12.9 기준 · 체류비 어림" : "항공권 12월 9일 기준 · 체류비는 어림값", "쿠알라룸푸르", "하노이", "66만 4천원", "33만 6천원 남음", "187만 6천원", "87만 6천원 모자람", "135만 3천원 모자람"];
   for (const text of texts) {
     await expect(leaf(text), text).toBeTruthy();
     await expect(lines(leaf(text)), text).toBe(1);
   }
   await expect(lines(byId(page(), "budget-skipped")), "뺀 도시 줄").toBe(1);
+  await expect(visibleText(narrow() ? "항공권 12.9 기준 · 체류비 어림" : "항공권 12월 9일 기준 · 체류비는 어림값")).toBe(true);
+  await expect(visibleText(narrow() ? "항공권 12월 9일 기준 · 체류비는 어림값" : "항공권 12.9 기준 · 체류비 어림"), "둘 중 하나만 보임").toBe(false);
+  await readable(title(), leaf("항공권 + 7일 체류비, 싼 곳부터"), byId(page(), "budget-skipped"), leaf(narrow() ? "항공권 12.9 기준 · 체류비 어림" : "항공권 12월 9일 기준 · 체류비는 어림값"), leaf("7곳 중 예산 안"), leaf("1위 하노이 66만 4천원"));
 };
 export const W270: Story = { name: "270 — 넘침 없음 · 한 줄", globals: at(270), play: oneLine };
 export const W360: Story = { name: "360 — 넘침 없음 · 한 줄", ...custom(360), play: oneLine };
@@ -166,7 +178,8 @@ export const Failed: Story = {
   globals: at(270),
   render: () => <BudgetPage calendar={null} levels={null} />,
   play: async () => {
-    await expect(page().textContent).toContain("자료를 받지 못했습니다");
+    await expect(page().textContent?.split("자료를 받지 못했습니다"), "본문에 한 번만").toHaveLength(2);
+    await expect(summary().textContent).toContain("–");
     await expect(all("budget-row")).toHaveLength(0);
     await expect(summary().textContent).not.toMatch(/\d/);
     await expect(overflowX()).toBeLessThanOrEqual(0);
@@ -176,10 +189,13 @@ export const Failed: Story = {
 /** 도시마다 받은 날이 다르고 두 자리 날짜 — 기준일 줄이 가장 길 때 */
 const SPREAD = { ...CALENDAR, cities: CALENDAR.cities.map((c, i) => ({ ...c, fetchedOn: i % 2 ? "2026-11-30" : "2026-12-28" })) };
 const spread: Play = async () => {
-  const note = leaf("항공권 11.30 ~ 12.28 받은 값 · 체류비는 어림값");
+  const note = leaf(narrow() ? "항공권 11.30~12.28 · 체류비 어림" : "항공권 11.30 ~ 12.28 받은 값 · 체류비는 어림값");
   await expect(note).toBeTruthy();
+  await expect(note.checkVisibility()).toBe(true);
+  await readable(note);
   await expect(lines(note), "기준일 줄").toBe(1);
-  await expect(note.scrollWidth, "잘리지 않음").toBeLessThanOrEqual(note.clientWidth);
+  const line = note.closest("p")!;
+  await expect(line.scrollWidth, "잘리지 않음").toBeLessThanOrEqual(line.clientWidth);
   await expect(overflowX()).toBeLessThanOrEqual(0);
   await expect(spill(page())).toEqual([]);
 };
