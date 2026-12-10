@@ -1,0 +1,276 @@
+// 환율과 함께 보는 지표 (작업 0536 · #737) — 폭별 넘침 · 말풍선 · 키보드 달 이동 · 높이 그대로 · 자료 없음 · 발표 전 · 접근성
+import type { Meta, StoryObj } from "@storybook/react-vite";
+import { useState } from "react";
+import { expect, userEvent, waitFor } from "storybook/test";
+import { BrowseLayout } from "@/features/currencies/browse/browse-layout";
+import { CurrencyDetail } from "@/features/currencies/detail/currency-detail";
+import { FxDrivers } from "@/features/currencies/fx-drivers/fx-drivers";
+import { fxDriversView } from "@/features/currencies/fx-drivers/fx-drivers-view";
+import { INPUT, NO_POINTS, RATES, TODAY } from "@/features/currencies/fx-drivers/fx-drivers.fixture";
+import { changes, detailOf, latestAll, signalList } from "../_fixtures/currencies";
+import { colorIn } from "../_play/color";
+import { byId, lines, overflowX, rect } from "../_play/page";
+import { at, custom } from "../_play/viewport";
+import { onPath } from "./page";
+
+/** 카드 이름은 사용자 확인 전 — 바뀌면 여기만 */
+const TITLES = ["한미 금리 차이", "경상수지", "외국인 증권투자", "물가상승률"];
+const COPY = ["환율과 함께 보는 지표", "같은 달 원/달러와 함께 봅니다.", "한국은행 ECOS · 원인 단정 아님"];
+const FAILED = "지표를 받지 못했습니다";
+
+const VIEWS = { full: fxDriversView(INPUT, RATES, TODAY), empty: fxDriversView(NO_POINTS, RATES, TODAY), failed: fxDriversView(null, RATES, TODAY) };
+
+/** 자료를 바꿔 가며 구역 높이와 아래 줄의 자리를 잼 */
+function Switchable() {
+  const [kind, setKind] = useState<keyof typeof VIEWS>("full");
+  return (
+    <div>
+      {(Object.keys(VIEWS) as (keyof typeof VIEWS)[]).map((k) => (
+        <button key={k} type="button" data-testid={`show-${k}`} onClick={() => setKind(k)}>
+          {k}
+        </button>
+      ))}
+      <FxDrivers view={VIEWS[kind]} />
+      <p data-testid="below">아래 줄</p>
+    </div>
+  );
+}
+
+const meta = { title: "운영/currencies/함께 보는 지표", globals: at(1280), render: () => <Switchable /> } satisfies Meta;
+export default meta;
+type Story = StoryObj;
+type Play = NonNullable<Story["play"]>;
+
+const section = () => byId(document.body, "fx-drivers");
+/** 상자 밖으로 나간 요소 — 화면에서 숨긴 값 표는 뺌 */
+const spill = (box: Element) => {
+  const b = rect(box);
+  return [...box.querySelectorAll<HTMLElement>("*")]
+    .filter((e) => !e.closest("table") && e.checkVisibility() && rect(e).width > 1)
+    .filter((e) => rect(e).left < b.left - 1 || rect(e).right > b.right + 1)
+    .map((e) => `${e.tagName.toLowerCase()}.${e.getAttribute("class") ?? ""} ${(e.textContent ?? "").trim().slice(0, 20)}`);
+};
+const all = (id: string, root: Element = section()) => [...root.querySelectorAll<HTMLElement>(`[data-testid="${id}"]`)];
+const card = (id: string) => section().querySelector<HTMLElement>(`[data-testid="fx-card"][data-card="${id}"]`)!;
+const shown = (id: string) => all(id).filter((e) => e.checkVisibility({ visibilityProperty: true }));
+const tips = () => shown("fx-tip").map((t) => t.textContent ?? "");
+const monthOf = (text: string) => text.match(/\d{2}년 \d{1,2}월/)?.[0] ?? "";
+/** 네 카드 말풍선이 같은 달인지 보고 그 달을 돌려줌 */
+async function sameMonth() {
+  await waitFor(() => expect(tips()).toHaveLength(4));
+  const months = tips().map(monthOf);
+  await expect(new Set(months).size).toBe(1);
+  await expect(months[0]).not.toBe("");
+  return months[0];
+}
+const size = () => ({ height: Math.round(rect(section()).height), below: Math.round(rect(byId(document.body, "below")).top + window.scrollY) });
+
+const fits: Play = async () => {
+  await expect(all("fx-card")).toHaveLength(4);
+  for (const [i, c] of all("fx-card").entries()) {
+    await expect(c.textContent).toContain(TITLES[i]);
+    await expect(spill(c), TITLES[i]).toEqual([]);
+  }
+  for (const text of COPY) await expect(section().textContent).toContain(text);
+  await expect(overflowX()).toBeLessThanOrEqual(0);
+  await expect(spill(section())).toEqual([]);
+};
+
+/** 제목 · 설명 · 꼬리 줄 · 카드 이름 · 한 줄 · 범례가 한 줄 */
+const oneLine: Play = async (context) => {
+  await fits(context);
+  const leaf = (text: string) => [...section().querySelectorAll<HTMLElement>("*")].find((e) => !e.closest("table") && e.textContent?.trim() === text && ![...e.children].some((c) => c.textContent?.trim() === text))!;
+  for (const text of [...COPY, ...TITLES, "10월 · 1년 전 95억", "10월 · 전달 12억", "한국 3%", "미국 3.75%", "한국 2.1%", "미국 2.7%"]) {
+    await expect(leaf(text), text).toBeTruthy();
+    await expect(lines(leaf(text)), text).toBe(1);
+  }
+};
+
+export const W270: Story = { name: "270 — 넘침 없음 · 문구 한 줄", globals: at(270), play: oneLine };
+export const W390: Story = { name: "390 — 넘침 없음 · 문구 한 줄", globals: at(390), play: oneLine };
+export const W640: Story = { name: "640 — 넘침 없음", ...custom(640), play: fits };
+export const W1440: Story = { name: "1440 — 넘침 없음", ...custom(1440), play: fits };
+
+export const Values: Story = {
+  name: "큰 숫자 · 발표 전 칸 · 막대는 받은 달만",
+  play: async () => {
+    await expect(card("rate-gap").textContent).toMatch(/[-−]0\.75\s*%p/);
+    await expect(card("current-account").textContent).toMatch(/120\s*억 달러/);
+    await expect(card("foreign-portfolio").textContent).toContain("10월 · 전달 12억");
+    await expect(card("inflation").textContent).toMatch(/2\.1\s*%/);
+    for (const id of ["current-account", "foreign-portfolio"]) {
+      await expect(all("fx-bar", card(id)), id).toHaveLength(13);
+      await expect(card(id).textContent, id).toContain("발표 전");
+    }
+    for (const id of ["rate-gap", "inflation"]) await expect(card(id).querySelectorAll("path[data-country]"), id).toHaveLength(2);
+    for (const c of all("fx-card")) {
+      await expect(c.textContent).toContain("25.10");
+      await expect(c.textContent).toContain("26.12");
+    }
+  },
+};
+
+const tooltip: Play = async () => {
+  const { userEvent: real } = await import("vitest/browser");
+  await expect(tips()).toHaveLength(0);
+  await expect(shown("fx-end").length).toBeGreaterThan(0);
+  const before = size();
+  const plot = all("fx-plot", card("rate-gap"))[0];
+  plot.scrollIntoView({ block: "center" });
+  await real.hover(plot); // 가운데 = 15개월 중 여덟 번째(26년 5월)
+  await expect(await sameMonth()).toBe("26년 5월");
+  const text = (id: string) => all("fx-tip", card(id))[0].textContent!;
+  await expect(text("rate-gap")).toMatch(/한국 2\.5%.*미국 3\.75%/);
+  await expect(text("current-account")).toContain("101억 달러");
+  await expect(text("foreign-portfolio")).toContain("5억 달러");
+  await expect(text("inflation")).toMatch(/한국 2\.1%.*미국 2\.7%/);
+  for (const t of tips()) await expect(t).toMatch(/원\/달러 1,490원$/);
+  await expect(shown("fx-end")).toHaveLength(0);
+  await expect(overflowX()).toBeLessThanOrEqual(0);
+  for (const c of all("fx-card")) {
+    const [tip] = all("fx-tip", c);
+    await expect(rect(tip).left).toBeGreaterThanOrEqual(rect(c).left - 1);
+    await expect(rect(tip).right).toBeLessThanOrEqual(rect(c).right + 1);
+  }
+  await expect(size()).toEqual(before);
+  await real.unhover(plot);
+};
+export const Hover: Story = { name: "올림 — 네 카드 같은 달 말풍선 · 끝 값 숨김 · 높이 그대로", play: tooltip };
+export const HoverPhone: Story = { name: "올림 — 390", globals: at(390), play: tooltip };
+export const HoverNarrow: Story = { name: "올림 — 270 에서 말풍선이 카드 안", globals: at(270), play: tooltip };
+
+export const Press: Story = {
+  name: "누름 — 네 카드에 말풍선",
+  globals: at(390),
+  play: async () => {
+    const { userEvent: real } = await import("vitest/browser");
+    const plot = all("fx-plot", card("current-account"))[0];
+    plot.scrollIntoView({ block: "center" });
+    await real.click(plot);
+    await expect(await sameMonth()).toBe("26년 5월");
+  },
+};
+
+export const Keyboard: Story = {
+  name: "키보드 — 화살표로 달 이동 · 끝에서 멈춤 · 1년 밖 달은 원/달러 없음 · Esc",
+  play: async () => {
+    const before = size();
+    const chart = all("fx-chart", card("rate-gap"))[0];
+    chart.focus();
+    await expect(document.activeElement).toBe(chart);
+    await userEvent.keyboard("{ArrowLeft}");
+    await sameMonth();
+    for (let i = 0; i < 20; i++) await userEvent.keyboard("{ArrowLeft}");
+    await expect(await sameMonth()).toBe("25년 10월");
+    for (const t of tips()) await expect(t).not.toContain("원/달러");
+    await userEvent.keyboard("{ArrowRight}");
+    await expect(await sameMonth()).toBe("25년 11월");
+    for (let i = 0; i < 20; i++) await userEvent.keyboard("{ArrowRight}");
+    await expect(await sameMonth()).toBe("26년 12월");
+    await expect(all("fx-tip", card("current-account"))[0].textContent).toContain("발표 전");
+    await expect(all("fx-tip", card("current-account"))[0].textContent).not.toMatch(/\d억/);
+    await expect(size()).toEqual(before);
+    await userEvent.keyboard("{Escape}");
+    await waitFor(() => expect(tips()).toHaveLength(0));
+  },
+};
+
+const steady: Play = async () => {
+  const before = size();
+  await userEvent.click(byId(document.body, "show-empty"));
+  await expect(all("fx-bar")).toHaveLength(0);
+  for (const value of all("fx-value")) await expect(value.textContent).not.toMatch(/\d/);
+  await expect(size()).toEqual(before);
+  await userEvent.click(byId(document.body, "show-failed"));
+  await expect(section().textContent).toContain(FAILED);
+  await expect(section().textContent).not.toMatch(/\d+(\.\d+)?\s*(%|억)/);
+  await expect(size()).toEqual(before);
+  await expect(overflowX()).toBeLessThanOrEqual(0);
+};
+export const Steady: Story = { name: "자료 없음 · 받지 못함에도 높이 · 아래 줄 그대로", play: steady };
+export const SteadyPhone: Story = { name: "자료 없음 · 받지 못함 — 390", globals: at(390), play: steady };
+export const SteadyNarrow: Story = { name: "자료 없음 · 받지 못함 — 270", globals: at(270), play: steady };
+
+export const Read: Story = {
+  name: "접근성 — 그래프 이름 · 키보드 초점 · 읽히는 값 표 · 모션 줄이기",
+  play: async () => {
+    const charts = all("fx-chart");
+    await expect(charts).toHaveLength(4);
+    for (const [i, c] of charts.entries()) {
+      await expect(c).toHaveAccessibleName(new RegExp(["금리", ...TITLES.slice(1)][i]));
+      await expect(c.tabIndex).toBe(0);
+    }
+    await expect(charts[1]).toHaveAccessibleName(/120억/);
+    const tables = [...section().querySelectorAll("table")];
+    await expect(tables.length).toBeGreaterThan(0);
+    for (const t of tables) {
+      await expect(t.querySelectorAll("tbody tr")).toHaveLength(15);
+      await expect(t.checkVisibility({ visibilityProperty: true })).toBe(true);
+      await expect(t.closest('[aria-hidden="true"]')).toBeNull();
+    }
+    const text = tables.map((t) => t.textContent).join(" ");
+    for (const value of ["120", "3.75", "2.7", "발표 전"]) await expect(text).toContain(value);
+    for (const el of section().querySelectorAll("*")) {
+      const s = getComputedStyle(el);
+      if (s.animationName !== "none") await expect(parseFloat(s.animationDuration)).toBeLessThanOrEqual(0.001);
+      for (const d of s.transitionDuration.split(",")) await expect(parseFloat(d)).toBeLessThanOrEqual(0.001);
+    }
+  },
+};
+
+/** 달러 상세 — 구역 자리 · 다른 통화에는 없음 */
+const page = (code: string, drivers?: typeof INPUT) => () => (
+  <BrowseLayout latest={{ ok: true, data: latestAll }} signals={{ ok: true, data: signalList }} changes={{ ok: true, data: changes }}>
+    <CurrencyDetail {...detailOf(code)} drivers={drivers} />
+  </BrowseLayout>
+);
+
+export const OnUsdPage: Story = {
+  name: "달러 상세 — 1년 흐름 아래 · 물가 링크 위",
+  parameters: { layout: "fullscreen" },
+  beforeEach: onPath("/currencies/USD"),
+  render: page("USD", INPUT),
+  play: async () => {
+    await waitFor(() => expect(section()).toBeVisible());
+    const flow = byId(document.body, "year-flow");
+    const link = [...document.querySelectorAll("a")].find((a) => a.textContent?.includes("이 통화 쓰는 나라 물가 보기"))!;
+    await expect(flow.compareDocumentPosition(section()) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+    await expect(section().compareDocumentPosition(link) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  },
+};
+export const OnOtherPage: Story = {
+  name: "다른 통화 상세에는 구역이 없음",
+  parameters: { layout: "fullscreen" },
+  beforeEach: onPath("/currencies/JPY"),
+  render: page("JPY"),
+  play: async () => {
+    await waitFor(() => expect(byId(document.body, "year-flow")).toBeVisible());
+    await expect(document.querySelector('[data-testid="fx-drivers"]')).toBeNull();
+  },
+};
+
+const columns = (n: number): Play => async () => {
+  const tops = all("fx-card").map((c) => Math.round(rect(c).top));
+  await expect(new Set(tops).size).toBe(4 / n);
+};
+const plotHeight = (height: number): Play => async () => {
+  for (const p of all("fx-plot")) await expect(Math.round(rect(p).height)).toBe(height);
+};
+export const Wide: Story = { name: "1440 — 카드 2열 · 그래프 140px @design", ...custom(1440), play: async (c) => { await columns(2)(c); await plotHeight(140)(c); } };
+export const Mid: Story = { name: "640 — 카드 2열 · 그래프 140px @design", ...custom(640), play: async (c) => { await columns(2)(c); await plotHeight(140)(c); } };
+export const Small: Story = { name: "639 — 카드 1열 · 그래프 104px @design", ...custom(639), play: async (c) => { await columns(1)(c); await plotHeight(104)(c); } };
+
+export const Colors: Story = {
+  name: "한국 · 미국 색은 토큰 · 두 카드에서 같음 · 순매도 막대는 비쌈 색 @design",
+  play: async () => {
+    for (const country of ["kr", "us"]) {
+      const want = colorIn(section(), `var(--hav-country-${country})`);
+      for (const id of ["rate-gap", "inflation"]) await expect(getComputedStyle(card(id).querySelector(`path[data-country="${country}"]`)!).stroke).toBe(want);
+    }
+    const bars = all("fx-bar", card("foreign-portfolio"));
+    const color = (e: Element) => getComputedStyle(e).backgroundColor;
+    await expect(color(bars[0])).toBe(colorIn(section(), "var(--hav-expensive)"));
+    await expect(color(bars[2])).not.toBe(color(bars[0]));
+    for (const b of bars) await expect(rect(b).width).toBeLessThanOrEqual(24);
+  },
+};
