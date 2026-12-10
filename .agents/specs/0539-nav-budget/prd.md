@@ -11,7 +11,10 @@
 2. 넓은 화면 메뉴 · 휴대폰 메뉴 모두
 3. 넓은 화면 메뉴 한 줄 · 휴대폰 메뉴 넘침 없음 (270 ~ 1600)
 4. 메뉴 높이 흔들림 없음 · 키보드 순서 = 보이는 순서
-5. 사이트맵에 /budget (이미 있음 · 0537)
+5. 사이트맵에 /budget (이미 있음 · 0537) · 갱신일은 /flights 처럼 항공권 달력 받은 날 (받지 못하면 넣지 않음)
+6. AI 방문 기록 경로 목록(geo-visit.ts)에 /budget · 빠지면 /budget AI 방문이 저장되지 않음
+7. llms.txt 는 저장소에 없음 → 그대로
+8. 들어오는 링크는 이번엔 메뉴만 (홈 · /prices · /flights 입구는 다음 시안)
 
 ## 애매한 곳
 - /budget 화면은 이미 SiteNav page="budget" (0537) · 바꿀 것 없음
@@ -21,3 +24,4 @@
 - [ ] bash .agents/checks.sh PASS (PR 최신 커밋 CI gate)
 - [ ] 메뉴 순서 테스트 여섯 항목 · /budget current
 - [ ] 270 ~ 1600 메뉴 넘침 · 한 줄
+- [ ] 사이트맵 /budget 갱신일 · AI 방문 경로 /budget
