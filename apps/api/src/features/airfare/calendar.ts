@@ -1,5 +1,5 @@
 // 저장된 줄 → 항공권 달력 응답 (순수 함수 · 작업 0234)
-//   도시 순서 · 이름은 AIRFARE_CITIES · 받은 적 없는 도시 · 모르는 공항 줄은 버림 (숫자를 만들지 않음)
+//   도시 순서 · 이름은 AIRFARE_CITIES · 받은 적 없는 도시 · 모르는 공항 줄은 버림 (숫자를 만들지 않음) · onScreen 이 false 인 도시는 뺌(작업 0533)
 import type { AirfareCalendar } from "@hav/shared/airfare";
 import { AIRFARE_CITIES } from "./sources/serpapi";
 
@@ -10,7 +10,7 @@ export function calendarOf(rows: CalendarRow[]): AirfareCalendar {
   const cities: AirfareCalendar["cities"] = [];
   for (const meta of AIRFARE_CITIES) {
     const mine = rows.filter((r) => r.airport === meta.airport);
-    if (mine.length === 0) continue;
+    if (!meta.onScreen || mine.length === 0) continue;
     cities.push({
       id: meta.id,
       city: meta.city,
