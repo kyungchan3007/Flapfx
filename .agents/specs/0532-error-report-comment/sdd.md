@@ -33,6 +33,7 @@
   - 오류는 있는데 그날 종류 행이 0개면 `- 종류 값이 비어 있음 …` (test 가 정함 · 받아들임)
   - 건수가 같으면 종류 · 경로 글자 순 (errors.ts 의 summed 와 같음)
   - 못 받음: `<!-- error-auto-missing D -->` · 제목 · `- GA4 오류 자료를 받지 못함 (요청 실패 | 응답 모양 다름)` · 0건이라고 쓰지 않음
+  - 종류 · 경로 값의 `@` · `<` 는 비슷한 글자로 바꿈: GA4 에는 누구나 값을 보낼 수 있어 공개 댓글에서 사람 알림 · HTML 이 되지 않게 (builder 제안)
   - 문구(description) 원문 · 건수 외 숫자 · 내부 절차 문장은 쓰지 않음
 - plannedComments
   - file null → missing(request) 로 봄
@@ -42,7 +43,7 @@
 - ga4-sync.yml
   - permissions 에 issues: write
   - "GA4 → SQL" 단계에 GA4_ERROR_REPORT_FILE
-  - 새 단계 "이슈 706 댓글": `if: always() && steps.secrets.outputs.ok == 'true'` · continue-on-error
+  - 새 단계 "이슈 706 댓글": `if: ${{ !cancelled() && steps.secrets.outputs.ok == 'true' }}` (always 가 아님: concurrency 로 취소된 실행이 "못 받음" 댓글을 쓰지 않게 · builder 제안) · continue-on-error
     - `gh api --paginate repos/{owner}/{repo}/issues/706/comments --jq '[.[].body]'` → 기존 본문 → 스크립트 → 파일마다 `gh issue comment 706 --body-file`
   - D1 저장 실패와 관계없이 댓글은 GA4 응답 기준
 
@@ -58,6 +59,7 @@
   - .agents/specs/0532-error-report-comment/**
 
 ## 계획 밖 변경 이유
+- apps/api/src/features/ga4/sync/errors.ts: exceptionCells · summed 를 export 만 함 (builder) · 종류 행 · 그날 합치기에 같은 코드를 다시 쓰지 않으려고 · 동작 변화 없음
 
 ## 위험
 - 보호 파일(.github/workflows/ga4-sync.yml): 사용자 작업서 요청 · PR 에 harness-approved 는 사용자가 닮
