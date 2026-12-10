@@ -35,6 +35,7 @@ const VARIANTS: Variant[] = [
   { name: "prices", path: "/prices" },
   { name: "prices-VNM", path: "/prices/VNM" },
   { name: "flights", path: "/flights" },
+  { name: "budget", path: "/budget" },
   { name: "calc", path: "/calc" },
   { name: "about", path: "/about" },
   { name: "404", path: "/__no_such_page__" },
@@ -65,7 +66,7 @@ test.beforeEach(({ isMobile }) => {
 });
 
 // 작업 0507: 페이지마다 대표 1개 · 넘침이 더 잘 나는 넓은 글꼴
-const PAGE_NAMES = ["home-sea", "currencies", "currency-JPY", "prices", "prices-VNM", "flights", "calc", "about", "404"];
+const PAGE_NAMES = ["home-sea", "currencies", "currency-JPY", "prices", "prices-VNM", "flights", "budget", "calc", "about", "404"];
 const OVERFLOW_PAGES: Variant[] = [...VARIANTS.filter((x) => PAGE_NAMES.includes(x.name)), { name: "prices-currency-EUR", path: "/prices/currency/EUR" }, { name: "design", path: "/design" }];
 
 for (const v of OVERFLOW_PAGES.filter((x) => !ONLY || ONLY.test(x.name))) {

@@ -171,17 +171,56 @@ describe("저장 — 새 표 imf_price_levels", () => {
     expect(inserts.some((s) => /imf_price_levels/i.test(s) && /on conflict/i.test(s) && /do update/i.test(s))).toBe(true);
     expect(inserts.some((s) => /into "?price_levels/i.test(s))).toBe(false);
   });
+  it("저장하면 응답 캐시를 비움 · 저장할 줄이 없으면 그대로 (작업 0537)", async () => {
+    const { d1, sqls } = fakeD1();
+    const cleared = () => sqls.some((s) => /^delete from api_cache/i.test(s));
+    await d1PriceStore(d1).saveImfLevels([]);
+    expect(cleared()).toBe(false);
+    await d1PriceStore(d1).saveImfLevels([{ country: "TWN", year: 2025, level: 0.4378, source: SOURCE, fetchedAt: AT }]);
+    expect(cleared()).toBe(true);
+  });
 });
 
-describe("GET /prices/levels — 이 작업에서는 그대로", () => {
-  it("IMF 표에 값이 있어도 대만은 응답에 없고 IMF 표를 읽지 않음", async () => {
-    const { d1, sqls } = fakeD1({
-      price_levels: [{ country: "KOR", year: 2025, level: 0.6187, source: "worldbank" }, { country: "JPN", year: 2025, level: 0.6905, source: "worldbank" }],
-      imf_price_levels: [{ country: "TWN", year: 2025, level: 0.4378, source: SOURCE }, { country: "KOR", year: 2025, level: 0.5543, source: SOURCE }],
-    });
-    const res = await app.request("/prices/levels?base=KOR", {}, { DB: d1 } as unknown as Env);
+describe("GET /prices/levels — 대만 한 줄 (작업 0537 · #738)", () => {
+  const WB = [
+    { country: "KOR", year: 2025, level: 0.6187, source: "worldbank" },
+    { country: "JPN", year: 2025, level: 0.6905, source: "worldbank" },
+    { country: "USA", year: 2025, level: 1, source: "worldbank" },
+  ];
+  const IMF = [
+    { country: "TWN", year: 2025, level: 0.4378, source: SOURCE },
+    { country: "KOR", year: 2025, level: 0.5543, source: SOURCE },
+  ];
+  const levels = async (tables: Record<string, Record<string, unknown>[]>, base = "KOR") => {
+    const { d1, sqls } = fakeD1(tables);
+    const res = await app.request(`/prices/levels?base=${base}`, {}, { DB: d1 } as unknown as Env);
     expect(res.status).toBe(200);
-    expect(PriceLevels.parse(await res.json()).rows.map((r) => [r.country, r.relative])).toEqual([["JPN", 1.116], ["KOR", 1]]);
-    expect(sqls.some((s) => /imf_price_levels/i.test(s))).toBe(false);
+    return { rows: PriceLevels.parse(await res.json()).rows, sqls };
+  };
+  const pairs = (rows: PriceLevels["rows"]) => rows.map((r) => [r.country, r.relative]);
+
+  it("base KOR: 대만 = IMF 대만 ÷ IMF 한국 · 출처 imf · 나라 코드 순", async () => {
+    const { rows } = await levels({ price_levels: WB, imf_price_levels: IMF });
+    expect(pairs(rows)).toEqual([["JPN", 1.116], ["KOR", 1], ["TWN", 0.79], ["USA", 1.616]]);
+    expect(rows.find((r) => r.country === "TWN")).toEqual({ country: "TWN", year: 2025, level: 0.4378, relative: 0.79, source: SOURCE });
+  });
+  it("다른 나라 줄은 IMF 가 있든 없든 그대로 · 한국은 세계은행 값", async () => {
+    const without = (await levels({ price_levels: WB })).rows;
+    const withImf = (await levels({ price_levels: WB, imf_price_levels: IMF })).rows;
+    expect(withImf.filter((r) => r.country !== "TWN")).toEqual(without);
+  });
+  it("base 가 KOR 이 아니면 대만 없음", async () => {
+    const { rows } = await levels({ price_levels: WB, imf_price_levels: IMF }, "USA");
+    expect(rows.map((r) => r.country)).toEqual(["JPN", "KOR", "USA"]);
+  });
+  it("IMF 값이 없거나 같은 해 한국 값이 없으면 대만 없음", async () => {
+    for (const imf of [[], [IMF[0]], [IMF[0], { ...IMF[1], year: 2024 }]]) {
+      const { rows } = await levels({ price_levels: WB, imf_price_levels: imf });
+      expect(rows.map((r) => r.country), JSON.stringify(imf)).toEqual(["JPN", "KOR", "USA"]);
+    }
+  });
+  it("세계은행에 대만이 생기면 세계은행 값 한 줄만", async () => {
+    const { rows } = await levels({ price_levels: [...WB, { country: "TWN", year: 2025, level: 0.5, source: "worldbank" }], imf_price_levels: IMF });
+    expect(rows.filter((r) => r.country === "TWN").map((r) => r.source)).toEqual(["worldbank"]);
   });
 });
