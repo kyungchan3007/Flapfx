@@ -1,5 +1,5 @@
-// 통화 상세 — 새 디자인(작업 0219 · 시안 A): 머리(국기 라벨 → "○○(코드) 환율" → 큰 오늘 값 카운트업 → 상태 점 + 글) + 1년 최저 · 최고 · 평균 비행 경로 카드 / 오른쪽 탑승권 "실제로 바꿀 때"(따라옴) → 아래 가로 전체 1년 흐름 → (달러만) 환율과 함께 보는 지표 → 물가 링크
-// 숫자는 빌드 때 받은 값만 (없으면 이유) · 판정은 사이트 신호 규칙(최근 90일 백분위) · 설명 문단 · 변화 표 · 공유는 화면에서 뺌 · 위쪽 검색 · 칩 · 맨 아래 목록은 둘러보기 틀(browse-layout)에 있음
+// 통화 상세 — 새 디자인(작업 0219 · 시안 A): 머리(국기 라벨 → "○○(코드) 환율" → 큰 오늘 값 카운트업 → 상태 점 + 글) + 1년 최저 · 최고 · 평균 비행 경로 카드 / 오른쪽 탑승권 "실제로 바꿀 때"(따라옴) → 아래 가로 전체 1년 흐름 → (달러만) 환율과 함께 보는 지표 → 물가 링크 → 둘러보기 표(작업 0540) → 자주 묻는 질문
+// 숫자는 빌드 때 받은 값만 (없으면 이유) · 판정은 사이트 신호 규칙(최근 90일 백분위) · 설명 문단 · 변화 표 · 공유는 화면에서 뺌 · 위쪽 검색 · 칩과 목록 자료는 둘러보기 틀(browse-layout)에 있음
 import { MORE_LINK } from "@hav/ui/text/more-link";
 import type { Fetched } from "@hav/shared/api";
 import { currencyName, pegText, rateText, toUnit } from "@hav/shared/currency";
@@ -18,6 +18,7 @@ import { Converter } from "../converter/converter";
 import { CurrencyMore } from "../more/currency-more";
 import { CurrencyKicker } from "./header/currency-kicker";
 import { PeriodChart } from "../period-chart/period-chart";
+import { BrowseList } from "../browse/browse-list";
 import { FxDrivers } from "../fx-drivers/fx-drivers";
 import { type DriversInput, fxDriversView } from "../fx-drivers/fx-drivers-view";
 import { RangeCard } from "./range/range-card";
@@ -34,8 +35,14 @@ export type DetailData = { code: string; rate: FxRate | null; signal: Fetched<Cu
 
 export function CurrencyDetail({ code, rate, signal, history, levels = null, drivers }: DetailData) {
   const name = currencyName(code);
+  // 오늘 환율이 없어도 다른 통화로 갈 수 있게 둘러보기 표는 그림
   if (!rate) {
-    return <DataEmpty {...emptyProps({ screen: "currency", name: `${name}(${code})`, given: fxGiven(code) })} />;
+    return (
+      <>
+        <DataEmpty {...emptyProps({ screen: "currency", name: `${name}(${code})`, given: fxGiven(code) })} />
+        <BrowseList />
+      </>
+    );
   }
   const t = rateText(rate);
   const big = bigRate(rate);
@@ -129,6 +136,8 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null, dri
           </span>
         )}
       </p>
+
+      <BrowseList />
 
       {/* 자주 묻는 질문 (작업 0345 · 시안 6-new) — 처음 두 개 펼침 · 같은 문항이 FAQPage 구조화 자료에도 들어감 */}
       {faq.items.length > 0 && (
