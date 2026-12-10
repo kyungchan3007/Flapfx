@@ -148,9 +148,10 @@
 .fxd-cap[data-negative] {
   transform: translate(-50%, 4px);
 }
+/* 막대 · 끝 값과 겹치지 않게 아래 기간 글자 줄의 오른쪽 여백에 둠 (좁은 카드는 빈 달 칸이 글자보다 좁음) */
 .fxd-pending {
-  bottom: 4px;
-  transform: translateX(-50%);
+  top: calc(100% + 0.375rem);
+  left: calc(100% + 0.25rem);
 }
 /* 못 받은 계열 안내 — 그래프 칸 위에 겹쳐 높이를 바꾸지 않음 · 선 그래프는 위쪽에 */
 .fxd-missing {
