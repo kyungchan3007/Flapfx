@@ -16,7 +16,7 @@
 - lead: .agents/specs/0539-nav-budget/**
 
 ## 계획 밖 변경 이유
-- packages/ui/src/components/layout/nav-bar.tsx: 여섯 항목이 640 폭에서 넘침(test 확인 · '직구 계산' 오른쪽 674px) → 640~767 폭만 로고 간격 · 링크 좌우 여백을 줄임 · 768 이상 · 높이 그대로 · 같은 부품을 쓰는 어드민 메뉴에도 같은 간격 · .changeset @hav/ui patch (등급 사용자 확인)
+- packages/ui/src/components/layout/nav-bar.tsx: 여섯 항목이 640 폭에서 넘침(test 확인 · '직구 계산' 오른쪽 674px) → 640~767 폭만 로고 간격 · 링크 좌우 여백을 줄임 · 768 이상 · 높이 그대로 · 어드민은 NavBar 를 쓰지 않아(AdminShell) 영향 없음 (test 확인) · .changeset @hav/ui patch (등급 사용자 확인)
 - apps/web/src/checks/flights-page.test.ts: 메뉴 개수 5 고정 → 여섯 (test 가 고침)
 
 ## 위험
