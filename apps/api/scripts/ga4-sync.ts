@@ -5,6 +5,7 @@
 import { writeFileSync } from "node:fs";
 import { clickRows, clickSnapshot, clickSql } from "../src/features/ga4/sync/clicks.ts";
 import { CLICK_EVENTS_SINCE } from "../../../packages/shared/src/domain/click-events.ts";
+import { errorKindRows, type ErrorReportFile, type MissingReason } from "../src/features/ga4/sync/error-report.ts";
 import { engagementRows, engagementSnapshot, engagementSql, rangeEndingOn } from "../src/features/ga4/sync/engagement.ts";
 import { errorAlert, errorDayRows, errorMessageRows, errorPathRows, errorSnapshot, errorSql, isErrorReport } from "../src/features/ga4/sync/errors.ts";
 import { breakdownRows, humanRows, humanSnapshot, humanSql } from "../src/features/ga4/sync/human.ts";
@@ -76,10 +77,16 @@ try {
 //   응답 모양이 다른 200 도 못 받은 것으로 봄
 async function errorReport(label: string, dimensions: string[]): Promise<unknown> {
   const json = await report(label, dimensions, ["eventCount"]);
-  if (!isErrorReport(json, dimensions)) throw new Error(`GA4 응답 모양이 다름 (${label})`);
+  if (!isErrorReport(json, dimensions)) {
+    errorReason = "shape";
+    throw new Error(`GA4 응답 모양이 다름 (${label})`);
+  }
   return json;
 }
 let errors: ReturnType<typeof errorSnapshot> | null = null;
+// 이슈 #706 댓글용 (작업 0532) — 문구는 담지 않음 · 종류는 문구가 빈 행도 세도록 따로 받음
+let errorReason: MissingReason = "request";
+let errorFile: ErrorReportFile | null = null;
 try {
   const days = errorDayRows(await errorReport("오류 날짜별", ["date", "eventName"]));
   const paths = errorPathRows(await errorReport("오류 경로", ["date", "eventName", "pagePath"]));
@@ -90,9 +97,17 @@ try {
     process.stderr.write(`오류 문구 요청 실패 — ${e instanceof Error ? e.message : "알 수 없는 오류"}\n`);
   }
   errors = errorSnapshot(days, paths, messages, rangeEndingOn(yesterday), yesterday);
+  let kinds: ReturnType<typeof errorKindRows> | null = null;
+  try {
+    kinds = errorKindRows(await errorReport("오류 종류", ["date", "eventName", "customEvent:error_kind"]));
+  } catch (e) {
+    process.stderr.write(`오류 종류 요청 실패 — ${e instanceof Error ? e.message : "알 수 없는 오류"}\n`);
+  }
+  errorFile = { status: "ok", days, paths, kinds };
 } catch (e) {
   process.stderr.write(`오류 수 요청 실패 — ${e instanceof Error ? e.message : "알 수 없는 오류"}\n`);
 }
+if (process.env.GA4_ERROR_REPORT_FILE) writeFileSync(process.env.GA4_ERROR_REPORT_FILE, JSON.stringify(errorFile ?? { status: "missing", reason: errorReason }));
 // 알림 글은 파일로만 — 표준 출력(SQL) · 표준 오류(공개 Actions 요약)에 문구 · 건수를 남기지 않음
 if (process.env.GA4_ERROR_ALERT_FILE) writeFileSync(process.env.GA4_ERROR_ALERT_FILE, errorAlert(errors));
 
