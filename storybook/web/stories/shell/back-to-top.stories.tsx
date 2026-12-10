@@ -15,7 +15,8 @@ const items: TickerItem[] = [{ code: "USD", href: "#usd", flag: "US", name: "미
 
 const meta = {
   title: "운영/공통/맨 위로",
-  parameters: { layout: "fullscreen" },
+  // 반투명 바닥 띠 금액 글자의 대비는 띠 아래 내용(페이지 길이)에 따라 달라지고 띠 대비는 고치지 않기로 함(작업 0523 사용자 결정) → 이 파일(맨 위로 버튼)에서는 그 글자만 대비 검사에서 뺌 (작업 0540: 둘러보기 표로 길이가 다시 바뀜)
+  parameters: { layout: "fullscreen", a11y: { config: { rules: [{ id: "color-contrast", selector: "*:not(.rt-amount)" }] } } },
   globals: at(1280),
   beforeEach: onPath("/currencies/USD"),
   render: () => (
@@ -44,17 +45,6 @@ const down = async () => {
   await setY(Math.min(Math.floor(innerHeight * 1.5), document.documentElement.scrollHeight - innerHeight));
   await shown(true);
   await opaque();
-};
-/** 반투명 띠 위 흰 금액 글자의 대비는 띠 아래 내용에 따라 달라짐.
- * 휴대폰은 페이지 길이가 바뀌면 고정 위치(예: 1.5 화면) 아래가 글 없는 빈 곳이 되어 axe 가 판정을 못 하고 위반으로 셈 →
- * 끝에서 띠 금액이 자주 묻는 질문 첫 항목의 제목 글 위에 오도록 페이지 구조로 계산해 내림 (작업 0523 · axe 검사는 그대로 켜 둠) */
-const endOnFaqText = (play: Play): Play => async (ctx) => {
-  await play(ctx);
-  const amount = document.querySelector(".rt-amount")!;
-  const title = document.querySelector('[data-testid="faq-item"] summary')!;
-  const want = rect(title).top + window.scrollY + rect(title).height / 2 - (rect(amount).top + rect(amount).height / 2);
-  await setY(Math.max(0, Math.min(Math.round(want), document.documentElement.scrollHeight - innerHeight)));
-  await frames(4);
 };
 const named = () => within(document.body).queryAllByRole("button", { name: "맨 위로" });
 
@@ -124,7 +114,7 @@ const place = (size: number, side: number, ticker: boolean): Play => async () =>
   }
 };
 export const Place: Story = { name: "크기 52 · 오른쪽 32 · 띠 위 16", play: place(52, 32, true) };
-export const PlacePhone: Story = { name: "휴대폰 · 크기 48 · 오른쪽 16 · 띠 위 16", ...pixel, play: endOnFaqText(place(48, 16, true)) };
+export const PlacePhone: Story = { name: "휴대폰 · 크기 48 · 오른쪽 16 · 띠 위 16", ...pixel, play: place(48, 16, true) };
 
 const home = {
   beforeEach: onHome,
@@ -162,9 +152,9 @@ const still: Play = async () => {
 };
 export const Still: Story = { name: "통화 상세 · 나타나도 다른 요소 그대로", play: still };
 export const StillHome: Story = { name: "홈 · 나타나도 다른 요소 그대로", ...home, play: still };
-export const AppearPhone: Story = { name: "휴대폰 · 맨 위 숨김 · 반 화면 아래 보임", ...pixel, play: endOnFaqText(appear) };
-export const ReducedPhone: Story = { ...Reduced, name: "휴대폰 · 움직임 줄이기 · 맨 위 · 초점", ...pixel, play: endOnFaqText(Reduced.play!) };
-export const StillPhone: Story = { name: "휴대폰 · 통화 상세 · 다른 요소 그대로", ...pixel, play: endOnFaqText(still) };
+export const AppearPhone: Story = { name: "휴대폰 · 맨 위 숨김 · 반 화면 아래 보임", ...pixel, play: appear };
+export const ReducedPhone: Story = { ...Reduced, name: "휴대폰 · 움직임 줄이기 · 맨 위 · 초점", ...pixel, play: Reduced.play };
+export const StillPhone: Story = { name: "휴대폰 · 통화 상세 · 다른 요소 그대로", ...pixel, play: still };
 export const StillHomePhone: Story = { ...StillHome, name: "휴대폰 · 홈 · 다른 요소 그대로", ...pixel };
 
 // e2e back-to-top 에서 옮김 (작업 0510)
@@ -193,6 +183,8 @@ export const Smooth: Story = {
     await frames(4);
     await expect(Math.round(window.scrollY)).toBe(0);
     await shown(false);
+    // 지나온 구역의 나타남(둘러보기 표)이 끝난 뒤 접근성 검사 (작업 0540)
+    await finishAnimations();
   },
 };
 

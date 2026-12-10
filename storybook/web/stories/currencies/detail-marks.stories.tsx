@@ -53,7 +53,7 @@ export const SameValue: Story = {
 export const ListCurrent: Story = {
   name: "통화 표 — 지금 통화 줄 하나만 표시 · 줄은 그 통화 상세 링크",
   beforeEach: onPath("/currencies"),
-  render: () => <CurrencyPage code="USD" list />,
+  render: () => <CurrencyPage code="USD" />,
   play: async () => {
     const table = await waitFor(() => id("currency-list"));
     await expect(current(table)).toEqual(["/currencies/USD"]);
@@ -61,12 +61,13 @@ export const ListCurrent: Story = {
   },
 };
 export const DetailCurrent: Story = {
-  name: "통화 상세 — 표는 없고 사이드 목록에서 지금 통화 표시 · 제목 옆 svg 국기",
+  name: "통화 상세 — 둘러보기 표 · 사이드 목록 둘 다 지금 통화 표시 · 제목 옆 svg 국기",
   beforeEach: onPath("/currencies/JPY"),
   render: () => <CurrencyPage code="JPY" />,
   play: async () => {
     await ready();
-    await expect(document.querySelector('[data-testid="currency-list"]')).toBeNull();
+    await expect(document.querySelectorAll('[data-testid="currency-list"]')).toHaveLength(1);
+    await expect(current(id("currency-list"))).toEqual(["/currencies/JPY"]);
     await expect(current(id("currency-side-list"))).toEqual(["/currencies/JPY"]);
     const flag = id("currency-kicker").querySelector("svg")!;
     await expect(flag).toBeVisible();
@@ -101,3 +102,16 @@ export const MouseNoRing: Story = {
     window.scrollTo(0, 0);
   },
 };
+
+// 작업 0540 (#745) — 순서: 나라 물가 링크 → 둘러보기 표 → 자주 묻는 질문
+const browseOrder: NonNullable<Story["play"]> = async () => {
+  await ready();
+  const link = [...id("currency-detail").parentElement!.querySelectorAll("a")].find((a) => a.textContent?.includes("이 통화 쓰는 나라 물가 보기"))!;
+  const [table, faq] = [id("currency-list"), id("currency-faq")];
+  await document.fonts.ready;
+  await expect(rect(link).bottom, "물가 링크 아래 표").toBeLessThanOrEqual(rect(table).top);
+  await expect(rect(table).bottom, "표 아래 자주 묻는 질문").toBeLessThanOrEqual(rect(faq).top);
+  await expect(Boolean(table.compareDocumentPosition(faq) & Node.DOCUMENT_POSITION_FOLLOWING), "읽는 순서도 같음").toBe(true);
+};
+export const BrowseOrder: Story = { name: "둘러보기 표 자리 — 물가 링크 → 표 → 자주 묻는 질문", beforeEach: onPath("/currencies/JPY"), render: () => <CurrencyPage code="JPY" />, play: browseOrder };
+export const BrowseOrderPhone: Story = { ...BrowseOrder, name: "둘러보기 표 자리 · 390", globals: at(390) };

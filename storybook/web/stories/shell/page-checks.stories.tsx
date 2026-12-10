@@ -38,7 +38,7 @@ const SCREENS = {
   home: { render: () => <HomePage />, setup: onDefaultHero },
   about: { render: () => <AboutPage {...({} as Parameters<typeof AboutPage>[0])} />, setup: onRoute("/about") },
   calc: { render: () => <Calc />, setup: onRoute("/calc") },
-  currencies: { render: () => <CurrencyPage code="USD" list />, setup: onPath("/currencies") },
+  currencies: { render: () => <CurrencyPage code="USD" />, setup: onPath("/currencies") },
   usd: { render: () => <CurrencyPage code="USD" />, setup: onPath("/currencies/USD") },
   flights: { render: () => <FlightsPage travel={travel} fxMonthly={fxMonthly} airfare={airfare} />, setup: onRoute("/flights") },
   prices: { render: () => <Prices />, setup: onPrices("/prices") },

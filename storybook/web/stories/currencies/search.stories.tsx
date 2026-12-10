@@ -5,7 +5,7 @@ import { byId, rect } from "../_play/page";
 import { at, pixel } from "../_play/viewport";
 import { CurrencyPage, onPath } from "./page";
 
-const meta = { title: "운영/currencies/검색 · 목록", parameters: { layout: "fullscreen" }, globals: at(1280), beforeEach: onPath("/currencies"), render: () => <CurrencyPage code="USD" list /> } satisfies Meta;
+const meta = { title: "운영/currencies/검색 · 목록", parameters: { layout: "fullscreen" }, globals: at(1280), beforeEach: onPath("/currencies"), render: () => <CurrencyPage code="USD" /> } satisfies Meta;
 export default meta;
 
 type Story = StoryObj;
@@ -122,7 +122,7 @@ const order: Play = async ({ canvasElement: c }) => {
   await expect(after(jump, main)).toBe(true);
   await expect(rect(jump).top).toBeLessThan(rect(main).top);
   await expect(rect(find).top).toBeLessThan(rect(main).top);
-  await expect(c.querySelector('[data-testid="currency-list"]')).toBeNull();
+  await expect(c.querySelectorAll('[data-testid="currency-list"]')).toHaveLength(1); // 상세에도 표 하나 (작업 0540)
 };
 export const Order: Story = { name: "검색 · 칩 → 상세 순서", beforeEach: onPath("/currencies/USD"), render: () => <CurrencyPage code="USD" />, play: order };
 export const OrderPhone: Story = { ...Order, name: "검색 · 칩 → 상세 순서 · 휴대폰", ...pixel };
@@ -130,7 +130,7 @@ export const SearchPhone: Story = { ...Search, name: "휴대폰 · 검색 · 목
 export const OrderList: Story = {
   name: "목록 · 검색 · 칩 → 본문 순서",
   beforeEach: onPath("/currencies"),
-  render: () => <CurrencyPage code="USD" list />,
+  render: () => <CurrencyPage code="USD" />,
   play: async ({ canvasElement: c }) => {
     const [find, jump, main] = [search(c), byId(c, "currency-jump"), c.querySelector("main")!];
     await expect(jump.tagName).toBe("NAV");

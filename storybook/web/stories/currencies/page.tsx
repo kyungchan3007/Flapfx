@@ -1,14 +1,12 @@
-// 통화 화면 본문 (둘러보기 틀 + 상세 또는 목록) · 주소 고정 (작업 0508)
+// 통화 화면 본문 (둘러보기 틀 + 상세) · 주소 고정 (작업 0508) · 둘러보기 표는 상세가 그림 — /currencies 와 상세가 같은 화면 (작업 0540)
 import { BrowseLayout } from "@/features/currencies/browse/browse-layout";
-import { BrowseList } from "@/features/currencies/browse/browse-list";
 import { CurrencyDetail } from "@/features/currencies/detail/currency-detail";
 import { setPathname } from "../../mocks/next-navigation";
 import { changes, detailOf, latestAll, signalList } from "../_fixtures/currencies";
 
-export const CurrencyPage = ({ code, list = false }: { code: string; list?: boolean }) => (
+export const CurrencyPage = ({ code }: { code: string }) => (
   <BrowseLayout latest={{ ok: true, data: latestAll }} signals={{ ok: true, data: signalList }} changes={{ ok: true, data: changes }}>
     <CurrencyDetail {...detailOf(code)} />
-    {list && <BrowseList />}
   </BrowseLayout>
 );
 

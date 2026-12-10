@@ -228,3 +228,30 @@ export const SideReduced: Story = {
     await expect(got).toEqual(await freshSnap("USD"));
   },
 };
+
+// 작업 0540 (#745) — 통화를 바꿔도 둘러보기 표의 높이 · 위치 그대로 · 지금 통화 줄만 옮겨감
+const tableStays = (name: string, width: 390 | 1280): Story => ({
+  name,
+  globals: at(width),
+  play: async () => {
+    await document.fonts.ready;
+    const table = () => byId(document.body, "currency-list");
+    const now = () => [...table().querySelectorAll('a[aria-current="page"]')].map((a) => a.getAttribute("href"));
+    const box = () => ({ top: Math.round(rect(table()).top + window.scrollY), height: Math.round(rect(table()).height) });
+    await waitFor(() => expect(now()).toEqual(["/currencies/JPY"]));
+    let before = box();
+    await waitFor(async () => {
+      const next = box();
+      const same = JSON.stringify(next) === JSON.stringify(before);
+      before = next;
+      await expect(same).toBe(true);
+    });
+    for (const code of ["EUR", "CNH", "JPY"]) {
+      show(code);
+      await waitFor(() => expect(now()).toEqual([`/currencies/${code}`]));
+      await waitFor(() => expect(box(), code).toEqual(before), { timeout: 3000 });
+    }
+  },
+});
+export const TableStays = tableStays("둘러보기 표 — 통화를 바꿔도 높이 · 위치 그대로", 1280);
+export const TableStaysPhone = tableStays("둘러보기 표 — 통화를 바꿔도 높이 · 위치 그대로 · 390", 390);
