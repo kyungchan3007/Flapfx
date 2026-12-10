@@ -78,8 +78,17 @@ describe("요약 · 제목 · 기준일", () => {
     expect(summary.lines[1]).toMatch(/하노이.*66만 4천원/);
     expect(summary.lines[1]).not.toContain("1위");
   });
-  it("항공권 받은 날", () => {
+  it("항공권 받은 날 — 보이는 도시들이 같은 날이면 그날", () => {
     expect(rank().dateLine).toBe("항공권 12월 9일 기준 · 체류비는 어림값");
+  });
+  it("도시마다 받은 날이 다르면 가장 이른 날 ~ 가장 늦은 날 (trace 5번)", () => {
+    const on = (name: string, fetchedOn: string) => ({ ...CALENDAR, cities: CALENDAR.cities.map((c) => (c.city === name ? { ...c, fetchedOn } : c)) });
+    expect(rank(1_000_000, 100_000, on("다낭", "2026-12-01")).dateLine).toBe("항공권 12.1 ~ 12.9 받은 값 · 체류비는 어림값");
+    expect(rank(1_000_000, 100_000, on("뉴욕", "2026-12-10")).dateLine).toBe("항공권 12.9 ~ 12.10 받은 값 · 체류비는 어림값");
+  });
+  it("화면에 없는 도시(뺌 · 숨김)의 받은 날은 넣지 않음", () => {
+    const calendar = { ...CALENDAR, cities: CALENDAR.cities.map((c) => (c.city === "파리" || c.city === "오사카" ? { ...c, fetchedOn: "2026-11-02" } : c)) };
+    expect(rank(1_000_000, 100_000, calendar).dateLine).toBe("항공권 12월 9일 기준 · 체류비는 어림값");
   });
 });
 

@@ -37,7 +37,8 @@ const size = () => ({
   height: Math.round(rect(page()).height),
   below: Math.round(rect(byId(document.body, "below")).top + window.scrollY),
   rows: all("budget-row").length,
-  each: all("budget-row").map((r) => Math.round(rect(r).height)).sort(),
+  // 위 선(1px)은 목록의 첫 칸인지에 따라 옮겨 다녀 뺌 — 전체 높이는 height 가 봄
+  each: all("budget-row").map((r) => r.clientHeight).sort(),
 });
 const spill = (box: Element) => {
   const b = rect(box);
@@ -102,7 +103,7 @@ export const First: Story = {
 const typing: Play = async () => {
   const before = size();
   const same = async (what: string) => {
-    await expect(size(), what).toEqual(before);
+    await waitFor(() => expect(size(), what).toEqual(before)); // 짧은 전환이 끝난 뒤
     await expect(overflowX(), what).toBeLessThanOrEqual(0);
     await expect(spill(page()), what).toEqual([]);
     await expect(page().textContent, what).not.toMatch(/NaN|Infinity|undefined/);
@@ -171,6 +172,20 @@ export const Failed: Story = {
     await expect(overflowX()).toBeLessThanOrEqual(0);
   },
 };
+
+/** 도시마다 받은 날이 다르고 두 자리 날짜 — 기준일 줄이 가장 길 때 */
+const SPREAD = { ...CALENDAR, cities: CALENDAR.cities.map((c, i) => ({ ...c, fetchedOn: i % 2 ? "2026-11-30" : "2026-12-28" })) };
+const spread: Play = async () => {
+  const note = leaf("항공권 11.30 ~ 12.28 받은 값 · 체류비는 어림값");
+  await expect(note).toBeTruthy();
+  await expect(lines(note), "기준일 줄").toBe(1);
+  await expect(note.scrollWidth, "잘리지 않음").toBeLessThanOrEqual(note.clientWidth);
+  await expect(overflowX()).toBeLessThanOrEqual(0);
+  await expect(spill(page())).toEqual([]);
+};
+const spreadStory = (name: string, globals: ReturnType<typeof at>): Story => ({ name, globals, render: () => <BudgetPage calendar={SPREAD} levels={LEVELS} />, play: spread });
+export const Spread270: Story = spreadStory("받은 날이 다름 — 270 에서 한 줄 · 잘리지 않음", at(270));
+export const Spread390: Story = spreadStory("받은 날이 다름 — 390", at(390));
 
 const stacked = (below: boolean): Play => async () => {
   for (const r of all("budget-row")) {
