@@ -272,6 +272,11 @@
 .bud-foot p {
   font-size: min(0.8125rem, 4.8cqw);
 }
+/* 기준일 줄은 날짜가 두 개여도 한 줄 */
+.bud-foot p:not([data-testid]) {
+  font-size: min(0.8125rem, 4.5cqw);
+  white-space: nowrap;
+}
 @media (max-width: 899px) {
   .bud-top {
     grid-template-columns: minmax(0, 1fr);

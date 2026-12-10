@@ -59,6 +59,20 @@ export function manText(won: number): string {
 
 type Input = { calendar: AirfareCalendar | null; levels: PriceLevels | null; budget: number; daily: number };
 
+/** 기준일 줄 — 화면에 보이는 도시들이 받은 날 · 도시마다 수집 주기가 달라 다르면 가장 이른 날 ~ 가장 늦은 날 */
+function dateLineOf(fetched: string[]): string {
+  const days = [...fetched].sort();
+  const first = days[0];
+  const last = days.at(-1);
+  const parts = (iso: string) => [Number(iso.slice(5, 7)), Number(iso.slice(8, 10))] as const;
+  const dot = (iso: string) => parts(iso).join(".");
+  const tail = "체류비는 어림값";
+  if (!first || !last) return tail;
+  if (first !== last) return `항공권 ${dot(first)} ~ ${dot(last)} 받은 값 · ${tail}`;
+  const [month, day] = parts(first);
+  return `항공권 ${month}월 ${day}일 기준 · ${tail}`;
+}
+
 export function rankBudget({ calendar, levels, budget, daily }: Input): BudgetRank {
   const title = `${manText(budget).slice(0, -1)} 원이면 어디로`;
   const cities = calendar?.cities.filter((c) => c.days.length > 0) ?? [];
@@ -67,7 +81,9 @@ export function rankBudget({ calendar, levels, budget, daily }: Input): BudgetRa
   }
 
   const skipped: string[] = [];
-  const found = cities.flatMap(({ city, days }) => {
+  /** 순위에 든 도시들이 항공권을 받은 날 */
+  const fetched: string[] = [];
+  const found = cities.flatMap(({ city, days, fetchedOn }) => {
     const code = Object.keys(TRAVEL_CITIES).find((iso) => TRAVEL_CITIES[iso]!.includes(city));
     const level = levels.rows.find((r) => r.country === code);
     const country = code ? TRAVEL_COUNTRIES[code] : undefined;
@@ -75,6 +91,7 @@ export function rankBudget({ calendar, levels, budget, daily }: Input): BudgetRa
       skipped.push(city);
       return [];
     }
+    fetched.push(fetchedOn);
     const air = thousand(cheapestDay(days)!.price);
     const stay = budgetOf(daily, DAYS, level.relative, null).totalWon;
     return [{ city, nation: country.name, flag: country.flag, air, stay, total: air + stay, imf: level.source.startsWith("imf:") }];
@@ -98,7 +115,6 @@ export function rankBudget({ calendar, levels, budget, daily }: Input): BudgetRa
   });
   const within = rows.filter((r) => !r.over).length;
   const cheapest = rows[0];
-  const fetched = calendar?.fetchedOn;
 
   return {
     failed: false,
@@ -113,6 +129,6 @@ export function rankBudget({ calendar, levels, budget, daily }: Input): BudgetRa
     inside: rows.slice(0, within),
     outside: rows.slice(within),
     skipped,
-    dateLine: `${fetched ? `항공권 ${Number(fetched.slice(5, 7))}월 ${Number(fetched.slice(8, 10))}일 기준 · ` : ""}체류비는 어림값`,
+    dateLine: dateLineOf(fetched),
   };
 }
