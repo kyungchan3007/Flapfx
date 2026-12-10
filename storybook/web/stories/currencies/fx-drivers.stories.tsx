@@ -81,11 +81,13 @@ const fits: Play = async () => {
   for (const text of COPY) await expect(section().textContent).toContain(text);
   await expect(overflowX()).toBeLessThanOrEqual(0);
   await expect(spill(section())).toEqual([]);
-  // "발표 전" 글자는 막대 · 끝 값과 겹치지 않음
+  // "발표 전" 글자는 막대 · 끝 값 · 아래 기간 글자와 겹치지 않음
   for (const id of ["current-account", "foreign-portfolio"]) {
     const note = [...all("fx-plot", card(id))[0].querySelectorAll<HTMLElement>("*")].find((e) => e.textContent === "발표 전")!;
     const a = rect(note);
-    const over = [...all("fx-bar", card(id)), ...all("fx-end", card(id))].filter((e) => {
+    const period = [...card(id).querySelectorAll<HTMLElement>("span")].filter((e) => e.textContent === "26.12");
+    await expect(period, id).toHaveLength(1);
+    const over = [...all("fx-bar", card(id)), ...all("fx-end", card(id)), ...period].filter((e) => {
       const b = rect(e);
       return a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
     });
