@@ -2,7 +2,7 @@
 //   소개(/about)는 메뉴에 없고 바닥 띠에서 · "오늘 환율"은 홈 환전 타이밍 구역(id="today")으로 · 어드민 화면은 admin.flapfx.com(apps/admin)
 import type { NavLink } from "@hav/ui/layout/nav-bar";
 
-export type Page = "home" | "currencies" | "prices" | "flights" | "calc" | "about";
+export type Page = "home" | "currencies" | "prices" | "flights" | "calc" | "about" | "budget"; // budget 은 메뉴에 없음 (작업 0537)
 
 export function navLinks(page: Page): NavLink[] {
   return [

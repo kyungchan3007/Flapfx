@@ -4,8 +4,8 @@ import { adminToken } from "../../shared/http/auth";
 import { cached } from "../../db/cache";
 import { validate } from "../../shared/http/validate";
 import { collectPriceLevels } from "./collect";
-import { relativeLevels } from "./levels";
-import { allLevels, d1PriceStore } from "./store";
+import { priceLevelsOf } from "./levels";
+import { allLevels, d1PriceStore, imfLevels } from "./store";
 import { createRoute, documented, invalid, json, unauthorized } from "../../shared/http/openapi";
 
 const levelsDoc = createRoute({ method: "get", path: "/levels", summary: "나라별 물가 수준", request: { query: LevelsQuery }, responses: { 200: json(PriceLevels), 400: invalid } });
@@ -13,7 +13,8 @@ const collectDoc = createRoute({ method: "post", path: "/collect", summary: "물
 
 export const priceRoutes = documented(levelsDoc, collectDoc)
   .get("/levels", validate("query", levelsDoc.request.query), cached(), async (c) => {
-    const body: PriceLevels = relativeLevels(c.req.valid("query").base, await allLevels(c.env.DB));
+    const [rows, imfRows] = await Promise.all([allLevels(c.env.DB), imfLevels(c.env.DB)]);
+    const body: PriceLevels = priceLevelsOf(c.req.valid("query").base, rows, imfRows);
     return c.json(body);
   })
   .post("/collect", adminToken, async (c) => {
