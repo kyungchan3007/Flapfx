@@ -126,6 +126,18 @@ describe("errorComment", () => {
       expect(body.some((l) => l.startsWith("- 종류:"))).toBe(false);
     }
   });
+  it("종류 · 경로의 @ < 는 알림 · HTML 이 되지 않게 바꿈", () => {
+    const body = comment({
+      ...filled,
+      paths: [{ day: YESTERDAY, path: "/@someone/@other/<img src=x><!--", count: 5 }],
+      kinds: [{ day: YESTERDAY, kind: "@team <details><b>", count: 5 }],
+    });
+    expect(lines(body)).toContain("- 종류: ＠team ‹details>‹b> 5건");
+    expect(lines(body)).toContain("  - /＠someone/＠other/‹img src=x>‹!-- 5건");
+    // 본문에 남는 < 는 첫 줄 머리 주석 하나
+    expect(body).not.toContain("@");
+    expect(body.match(/</g)).toHaveLength(1);
+  });
   it("공개 본문에 오류 문구 원문 · 경로의 ? # 뒤 값이 없음", () => {
     const file = {
       ...filled,
