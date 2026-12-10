@@ -152,6 +152,21 @@
   bottom: 4px;
   transform: translateX(-50%);
 }
+/* 못 받은 계열 안내 — 그래프 칸 위에 겹쳐 높이를 바꾸지 않음 · 선 그래프는 위쪽에 */
+.fxd-missing {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 0 0.25rem;
+  background: var(--hav-card);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  color: var(--hav-fg-2);
+  transform: translate(-50%, -50%);
+}
+.fxd-missing[data-kind="line"] {
+  top: 0;
+}
 .fxd-bars {
   position: absolute;
   inset: 0;

@@ -9,9 +9,7 @@ export function FxLineChart({ plot, tip }: { plot: LinePlot; tip: Tip | null }) 
           <line key={t.text} x1="0" x2="100" y1={t.y} y2={t.y} className="fxd-grid" />
         ))}
         {plot.band && <path d={plot.band} className="fxd-band" />}
-        {plot.lines.map((l) => (
-          <path key={l.country} d={l.path} className="fxd-line" data-country={l.country} />
-        ))}
+        {plot.lines.map((l) => l.path && <path key={l.country} d={l.path} className="fxd-line" data-country={l.country} />)}
       </svg>
       {plot.ticks.map((t) => (
         <span key={t.text} aria-hidden="true" className="fxd-tick" style={{ top: `${t.y}%` }}>
