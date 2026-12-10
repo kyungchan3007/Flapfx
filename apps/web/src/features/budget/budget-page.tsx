@@ -48,7 +48,12 @@ export function BudgetPage({ calendar, levels }: { calendar: AirfareCalendar | n
           </>
         )}
         <div className="bud-foot">
-          {view.dateLine && <p>{view.dateLine}</p>}
+          {view.dateLine && (
+            <p>
+              <span className="bud-date-long">{view.dateLine}</span>
+              <span className="bud-date-short">{view.dateShort}</span>
+            </p>
+          )}
           {view.skipped.length > 0 && <p data-testid="budget-skipped">{`물가 자료가 없어 뺀 도시 · ${view.skipped.join(" · ")}`}</p>}
         </div>
       </main>

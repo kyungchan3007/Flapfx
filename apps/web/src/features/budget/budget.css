@@ -267,19 +267,13 @@
   font-weight: 700;
 }
 .bud-foot {
-  container-type: inline-size;
   margin-top: 1rem;
   font-size: 0.8125rem;
   line-height: 1.7;
   color: var(--hav-fg-2);
 }
-.bud-foot p {
-  font-size: min(0.8125rem, 4.8cqw);
-}
-/* 기준일 줄은 날짜가 두 개여도 한 줄 */
-.bud-foot p:not([data-testid]) {
-  font-size: min(0.8125rem, 4.5cqw);
-  white-space: nowrap;
+.bud-date-short {
+  display: none;
 }
 @media (max-width: 899px) {
   .bud-top {
@@ -327,8 +321,17 @@
     padding: 0.625rem 0.875rem;
   }
 }
-/* 360 미만: 합계를 도시 이름 아래로 */
+/* 360 미만: 합계를 도시 이름 아래로 · 기준일은 짧은 문구 (글자는 12px 아래로 줄이지 않음) */
 @media (max-width: 359px) {
+  .bud-foot {
+    font-size: 0.75rem;
+  }
+  .bud-date-long {
+    display: none;
+  }
+  .bud-date-short {
+    display: inline;
+  }
   .bud-row {
     grid-template-columns: 1.25rem minmax(0, 1fr);
     grid-template-areas:

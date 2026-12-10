@@ -13,7 +13,6 @@ export const CHIPS = [
   { text: "200만", value: 2_000_000 },
   { text: "300만", value: 3_000_000 },
 ];
-const FAILED = "자료를 받지 못했습니다";
 
 export type BudgetRow = {
   city: string;
@@ -44,6 +43,8 @@ export type BudgetRank = {
   outside: BudgetRow[];
   skipped: string[];
   dateLine: string;
+  /** 360 미만에서 보이는 짧은 기준일 줄 */
+  dateShort: string;
 };
 
 const thousand = (v: number) => Math.round(v / 1000) * 1000;
@@ -59,25 +60,26 @@ export function manText(won: number): string {
 
 type Input = { calendar: AirfareCalendar | null; levels: PriceLevels | null; budget: number; daily: number };
 
-/** 기준일 줄 — 화면에 보이는 도시들이 받은 날 · 도시마다 수집 주기가 달라 다르면 가장 이른 날 ~ 가장 늦은 날 */
-function dateLineOf(fetched: string[]): string {
+/** 기준일 줄(긴 것 · 짧은 것) — 화면에 보이는 도시들이 받은 날 · 도시마다 수집 주기가 달라 다르면 가장 이른 날 ~ 가장 늦은 날 */
+function dateLinesOf(fetched: string[]): { dateLine: string; dateShort: string } {
   const days = [...fetched].sort();
   const first = days[0];
   const last = days.at(-1);
   const parts = (iso: string) => [Number(iso.slice(5, 7)), Number(iso.slice(8, 10))] as const;
   const dot = (iso: string) => parts(iso).join(".");
   const tail = "체류비는 어림값";
-  if (!first || !last) return tail;
-  if (first !== last) return `항공권 ${dot(first)} ~ ${dot(last)} 받은 값 · ${tail}`;
+  if (!first || !last) return { dateLine: tail, dateShort: tail };
+  if (first !== last) return { dateLine: `항공권 ${dot(first)} ~ ${dot(last)} 받은 값 · ${tail}`, dateShort: `항공권 ${dot(first)}~${dot(last)} · 체류비 어림` };
   const [month, day] = parts(first);
-  return `항공권 ${month}월 ${day}일 기준 · ${tail}`;
+  return { dateLine: `항공권 ${month}월 ${day}일 기준 · ${tail}`, dateShort: `항공권 ${dot(first)} 기준 · 체류비 어림` };
 }
 
 export function rankBudget({ calendar, levels, budget, daily }: Input): BudgetRank {
   const title = `${manText(budget).slice(0, -1)} 원이면 어디로`;
   const cities = calendar?.cities.filter((c) => c.days.length > 0) ?? [];
   if (!levels || cities.length === 0) {
-    return { failed: true, title, summary: { count: "–", lines: [FAILED, ""] }, within: 0, line: 0, rows: [], inside: [], outside: [], skipped: [], dateLine: "" };
+    // 못 받았다는 글은 본문에 한 번만 — 요약 카드는 빈 값
+    return { failed: true, title, summary: { count: "–", lines: ["", ""] }, within: 0, line: 0, rows: [], inside: [], outside: [], skipped: [], dateLine: "", dateShort: "" };
   }
 
   const skipped: string[] = [];
@@ -129,6 +131,6 @@ export function rankBudget({ calendar, levels, budget, daily }: Input): BudgetRa
     inside: rows.slice(0, within),
     outside: rows.slice(within),
     skipped,
-    dateLine: dateLineOf(fetched),
+    ...dateLinesOf(fetched),
   };
 }
