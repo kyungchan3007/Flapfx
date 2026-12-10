@@ -32,6 +32,19 @@ export const priceLevels = sqliteTable(
   (t) => [primaryKey({ columns: [t.country, t.year] })],
 );
 
+/** IMF 물가 수준 (미국 = 1, 연 단위 · 작업 0534) — 세계은행에 없는 대만과 비교 기준 한국 · 같은 해 한국 값이 둘이 되지 않게 price_levels 와 따로 둠 */
+export const imfPriceLevels = sqliteTable(
+  "imf_price_levels",
+  {
+    country: text("country").notNull(), // ISO 3166-1 alpha-3 (TWN · KOR)
+    year: integer("year").notNull(),
+    level: real("level").notNull(),
+    source: text("source").notNull(),
+    fetchedAt: text("fetched_at").notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.country, t.year] })],
+);
+
 /** 수집 실행 기록 — 운영용 (공개 일지 아님) */
 export const fetchRuns = sqliteTable("fetch_runs", {
   id: integer("id").primaryKey({ autoIncrement: true }),
