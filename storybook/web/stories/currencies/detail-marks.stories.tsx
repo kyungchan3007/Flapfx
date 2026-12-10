@@ -1,8 +1,11 @@
 // 통화 화면의 낱개 확인 — e2e motion-light · rate-decimals · currency-table · flags · focus-ring 에서 옮김 (작업 0510)
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
-import { byId, rect } from "../_play/page";
+import { byId, overflowX, rect, spill } from "../_play/page";
 import { at } from "../_play/viewport";
+import { BrowseLayout } from "@/features/currencies/browse/browse-layout";
+import { CurrencyDetail } from "@/features/currencies/detail/currency-detail";
+import { changes, detailOf, latestAll, signalList } from "../_fixtures/currencies";
 import { CurrencyPage, onPath } from "./page";
 
 const meta = {
@@ -112,6 +115,27 @@ const browseOrder: NonNullable<Story["play"]> = async () => {
   await expect(rect(link).bottom, "물가 링크 아래 표").toBeLessThanOrEqual(rect(table).top);
   await expect(rect(table).bottom, "표 아래 자주 묻는 질문").toBeLessThanOrEqual(rect(faq).top);
   await expect(Boolean(table.compareDocumentPosition(faq) & Node.DOCUMENT_POSITION_FOLLOWING), "읽는 순서도 같음").toBe(true);
+  await expect(overflowX(), "가로 넘침 없음").toBeLessThanOrEqual(0);
+  for (const row of table.querySelectorAll<HTMLElement>('[data-testid="currency-row"]')) await expect(spill(row)).toEqual([]);
 };
 export const BrowseOrder: Story = { name: "둘러보기 표 자리 — 물가 링크 → 표 → 자주 묻는 질문", beforeEach: onPath("/currencies/JPY"), render: () => <CurrencyPage code="JPY" />, play: browseOrder };
 export const BrowseOrderPhone: Story = { ...BrowseOrder, name: "둘러보기 표 자리 · 390", globals: at(390) };
+export const BrowseOrderFold: Story = { ...BrowseOrder, name: "둘러보기 표 자리 · 270", globals: at(270) };
+
+export const NoRate: Story = {
+  name: "오늘 환율이 없는 빈 화면 — 둘러보기 표로 다른 통화에 갈 수 있음 · 390",
+  globals: at(390),
+  beforeEach: onPath("/currencies/JPY"),
+  render: () => (
+    <BrowseLayout latest={{ ok: true, data: latestAll }} signals={{ ok: true, data: signalList }} changes={{ ok: true, data: changes }}>
+      <CurrencyDetail {...detailOf("JPY")} rate={null} />
+    </BrowseLayout>
+  ),
+  play: async () => {
+    const table = await waitFor(() => id("currency-list"));
+    await expect(document.querySelector('[data-testid="currency-faq"]')).toBeNull();
+    await expect(current(table)).toEqual(["/currencies/JPY"]);
+    await expect(table.querySelector('a[href="/currencies/USD"]')).not.toBeNull();
+    await expect(overflowX()).toBeLessThanOrEqual(0);
+  },
+};
