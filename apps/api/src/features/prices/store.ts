@@ -27,7 +27,6 @@ export function d1PriceStore(d1: D1Database): PriceStore {
       if (rows.length > 0) await clearApiCache(d1); // 새 물가 → 저장해 둔 응답은 낡음
       return rows.length;
     },
-    // 읽는 응답이 아직 없어 응답 캐시는 비우지 않음 (작업 0534)
     async saveImfLevels(rows) {
       for (const part of chunks(rows, COLUMNS)) {
         await db
@@ -38,6 +37,7 @@ export function d1PriceStore(d1: D1Database): PriceStore {
             set: { level: sql`excluded.level`, source: sql`excluded.source`, fetchedAt: sql`excluded.fetched_at` },
           });
       }
+      if (rows.length > 0) await clearApiCache(d1); // 대만 줄이 물가 응답에 들어감 (작업 0537)
       return rows.length;
     },
   };
@@ -46,4 +46,9 @@ export function d1PriceStore(d1: D1Database): PriceStore {
 /** 모든 나라 · 연도 물가 수준 (표가 작음 · 응답은 읽기 캐시) */
 export async function allLevels(d1: D1Database): Promise<LevelRow[]> {
   return drizzle(d1).select({ country: priceLevels.country, year: priceLevels.year, level: priceLevels.level, source: priceLevels.source }).from(priceLevels);
+}
+
+/** IMF 물가 수준 (대만 · 한국) */
+export async function imfLevels(d1: D1Database): Promise<LevelRow[]> {
+  return drizzle(d1).select({ country: imfPriceLevels.country, year: imfPriceLevels.year, level: imfPriceLevels.level, source: imfPriceLevels.source }).from(imfPriceLevels);
 }
