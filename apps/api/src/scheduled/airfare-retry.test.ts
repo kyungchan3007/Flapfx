@@ -84,13 +84,13 @@ beforeEach(() => {
 });
 
 describe("재시도 회차 (fxRetry1 · fxRetry2) — 빠진 공항만", () => {
-  it("월 · 수 · 금: 그날 받지 못한 공항만 부름", async () => {
+  it("월 · 수 · 금: 그날 받을 공항 중 받지 못한 것만 부름 (KUL 은 월요일만 · 작업 0533)", async () => {
     fetched = ALL.filter((a) => a !== "KUL" && a !== "SGN");
     for (const cron of [CRON.fxRetry1, CRON.fxRetry2]) {
-      for (const at of [MON, WED, FRI]) {
+      for (const [at, want] of [[MON, ["KUL", "SGN"]], [WED, ["SGN"]], [FRI, ["SGN"]]] as const) {
         serp = [];
         await fire(cron, at);
-        expect(serp, `${cron} ${at}`).toEqual(ALL.filter((a) => a === "KUL" || a === "SGN"));
+        expect(serp, `${cron} ${at}`).toEqual(want);
       }
     }
   });

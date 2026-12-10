@@ -35,6 +35,12 @@ describe("GET /airfare/calendar", () => {
     expect(res.status).toBe(200);
     expect(await res.json()).toEqual({ fetchedOn: null, cities: [] });
   });
+  it("새 4곳(FUK · HKG · TPE · PVG)은 받은 줄이 있어도 응답에 없음 · 기존 16곳은 그대로 (작업 0533 1단계)", async () => {
+    const SHOWN = ["NRT", "KIX", "BKK", "CDG", "DAD", "SIN", "JFK", "LHR", "CEB", "DPS", "KUL", "HKT", "CNX", "HAN", "SGN", "CXR"];
+    const rows = [...SHOWN, "FUK", "HKG", "TPE", "PVG"].map((airport) => ({ airport, fetched_on: "2026-12-14", depart: "2026-12-20", return_date: "2026-12-27", price: 310000 }));
+    const body = AirfareCalendar.parse(await (await app.request("/airfare/calendar", {}, dbWith(rows))).json());
+    expect(body.cities.map((c) => c.airport)).toEqual(SHOWN);
+  });
   it("읽기 전용 — POST · PUT · DELETE 는 404/405", async () => {
     for (const method of ["POST", "PUT", "DELETE"]) expect([404, 405], method).toContain((await app.request("/airfare/calendar", { method }, dbWith([]))).status);
   });
