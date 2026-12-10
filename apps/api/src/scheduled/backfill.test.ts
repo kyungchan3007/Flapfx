@@ -14,13 +14,13 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 vi.mock("../features/fx/collect/daily", async (orig) => ({ ...(await orig<object>()), dailyFx: vi.fn() }));
 vi.mock("../features/prices/collect", async (orig) => ({ ...(await orig<object>()), collectPriceLevels: vi.fn() }));
-vi.mock("../features/indicators/collect", async (orig) => ({ ...(await orig<object>()), collectCustomsRates: vi.fn(), collectKosis: vi.fn(), collectEcos: vi.fn() }));
+vi.mock("../features/indicators/collect", async (orig) => ({ ...(await orig<object>()), collectCustomsRates: vi.fn(), collectKosis: vi.fn(), collectEcos: vi.fn(), collectEcosMacro: vi.fn() }));
 vi.mock("../features/indicators/store", async (orig) => ({ ...(await orig<object>()), recentPoints: vi.fn() }));
 
 import { CRON } from "./cron";
 import worker from "../index";
 import { dailyFx } from "../features/fx/collect/daily";
-import { collectCustomsRates, collectEcos, collectKosis } from "../features/indicators/collect";
+import { collectCustomsRates, collectEcos, collectEcosMacro, collectKosis } from "../features/indicators/collect";
 import { recentPoints } from "../features/indicators/store";
 import { collectPriceLevels } from "../features/prices/collect";
 
@@ -29,6 +29,7 @@ const env = { DB: {} as D1Database, KOSIS_KEY: "kosis-key", ECOS_KEY: "ecos-key"
 
 const AIR = "kosis-cpi:air-fare";
 const ECOS = "ecos-import-price:krw";
+const MACRO = "ecos-macro:current-account"; // 작업 0535 — 가장 늦게 나오는 지표로 판단
 // 작업 0526: 결과가 출처별 둘(koreaexim · ecos) — daily.test.ts 의 DailyResult
 const FX_OK = { skipped: false, date: "2026-11-18", koreaexim: { date: "2026-11-18", status: "ok", source: "koreaexim", rows: 22, message: null }, ecos: { date: "2026-11-18", status: "ok", source: "ecos-fx", rows: 3, message: null }, rebuild: "no-hook" };
 const OK = { status: "ok", rows: 24, message: null } as const;
@@ -58,8 +59,9 @@ beforeEach(() => {
   vi.mocked(collectCustomsRates).mockReset().mockResolvedValue(OK);
   vi.mocked(collectKosis).mockReset().mockResolvedValue(OK);
   vi.mocked(collectEcos).mockReset().mockResolvedValue(OK);
+  vi.mocked(collectEcosMacro).mockReset().mockResolvedValue(OK);
   vi.mocked(recentPoints).mockReset();
-  latestIs({ [AIR]: null, [ECOS]: null });
+  latestIs({ [AIR]: null, [ECOS]: null, [MACRO]: null });
   vi.spyOn(console, "log").mockImplementation(() => undefined);
   vi.spyOn(console, "warn").mockImplementation(() => undefined);
   vi.spyOn(console, "error").mockImplementation(() => undefined);
@@ -74,8 +76,8 @@ describe("평일 첫 회차 — due 인 자료만 채움", () => {
     expect(vi.mocked(collectKosis).mock.calls[0][1].key).toBe("kosis-key");
     expect(vi.mocked(collectEcos).mock.calls[0][1].key).toBe("ecos-key");
     const reads = vi.mocked(recentPoints).mock.calls.map((c) => [c[1], c[2]]);
-    expect(reads).toHaveLength(2);
-    expect(reads).toEqual(expect.arrayContaining([[AIR, 1], [ECOS, 1]]));
+    expect(reads).toHaveLength(3);
+    expect(reads).toEqual(expect.arrayContaining([[AIR, 1], [ECOS, 1], [MACRO, 1]]));
   });
 
   it("발표된 달(2026-10)까지 이미 있으면 부르지 않음", async () => {
@@ -83,7 +85,7 @@ describe("평일 첫 회차 — due 인 자료만 채움", () => {
     await fire(CRON.fxDaily);
     expect(collectKosis).not.toHaveBeenCalled();
     expect(collectEcos).not.toHaveBeenCalled();
-    expect(vi.mocked(recentPoints)).toHaveBeenCalledTimes(2); // 읽기는 했지만 수집은 안 함
+    expect(vi.mocked(recentPoints)).toHaveBeenCalledTimes(3); // 읽기는 했지만 수집은 안 함
   });
 
   it("지난 달 자료(2026-09)만 있으면 둘 다 채움", async () => {
@@ -124,6 +126,34 @@ describe("평일 첫 회차 — due 인 자료만 채움", () => {
     expect(order(dailyFx)).toBeLessThan(order(collectCustomsRates));
     expect(order(collectCustomsRates)).toBeLessThan(order(collectKosis));
     expect(order(collectCustomsRates)).toBeLessThan(order(collectEcos));
+  });
+});
+
+describe("ECOS 거시 지표 채우기 (작업 0535)", () => {
+  it("비었으면 수집 · ECOS 키 전달 · 과세환율 뒤", async () => {
+    await fire(CRON.fxDaily);
+    expect(collectEcosMacro).toHaveBeenCalledTimes(1);
+    expect(vi.mocked(collectEcosMacro).mock.calls[0][1].key).toBe("ecos-key");
+    expect(vi.mocked(collectCustomsRates).mock.invocationCallOrder[0]).toBeLessThan(vi.mocked(collectEcosMacro).mock.invocationCallOrder[0]);
+  });
+  it("경상수지가 두 달 전(2026-09)까지 있으면 부르지 않음 · 더 오래면 받음", async () => {
+    latestIs({ [MACRO]: "2026-09" });
+    await fire(CRON.fxDaily);
+    expect(collectEcosMacro).not.toHaveBeenCalled();
+    latestIs({ [MACRO]: "2026-08" });
+    await fire(CRON.fxDaily);
+    expect(collectEcosMacro).toHaveBeenCalledTimes(1);
+  });
+  it("재시도 회차 · 매달 1일 회차에서는 부르지 않음", async () => {
+    for (const cron of [CRON.fxRetry1, CRON.fxRetry2, CRON.pricesMonthly]) await fire(cron);
+    expect(collectEcosMacro).not.toHaveBeenCalled();
+  });
+  it("던져도 예약 실행은 끝까지 감 · KOSIS · ECOS 는 그대로", async () => {
+    vi.mocked(collectEcosMacro).mockRejectedValue(new Error("macro boom"));
+    await expect(fire(CRON.fxDaily)).resolves.toBeUndefined();
+    expect(collectKosis).toHaveBeenCalledTimes(1);
+    expect(collectEcos).toHaveBeenCalledTimes(1);
+    expect(logged(vi.mocked(console.error)).concat(logged(vi.mocked(console.warn))).join("\n")).toContain("macro boom");
   });
 });
 

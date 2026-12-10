@@ -19,7 +19,8 @@
 //     - 오류(resultCode ≠ 00 · 게이트웨이 오류 · HTTP 오류 · 네트워크 오류 · 저장 오류) → 절대 던지지 않고 status "error" · 아무것도 저장하지 않음 · 실행 기록은 error
 //     - message 와 실행 기록에 인증키 값을 남기지 않음 (AGENTS 규칙 6)
 import { describe, expect, it } from "vitest";
-import { type IndicatorResult, type IndicatorPoint, type IndicatorStore, collectCustomsRates } from "./collect";
+import { type IndicatorResult, type IndicatorPoint, type IndicatorStore, collectCustomsRates, collectEcosMacro } from "./collect";
+import { MACRO_REAL, macroOk } from "./fixtures/ecos-macro-json";
 import { DIRTY_XML, EMPTY_XML, GATEWAY_ERROR_XML, LAST_WEEK_XML, THIS_WEEK_XML, errorXml } from "./fixtures/kcs-xml";
 
 const NOW = () => new Date("2026-11-18T03:00:00Z"); // 수요일 12:00 KST
@@ -196,5 +197,88 @@ describe("과세환율 수집 — 실패해도 던지지 않고 저장하지 않
       throw new Error("fetch_runs down");
     };
     await expect(run(store, spyFetch(() => xml(THIS_WEEK_XML)).fetcher)).resolves.toMatchObject({ status: "error" });
+  });
+});
+
+describe("ECOS 거시 지표 수집 (작업 0535)", () => {
+  type Series = keyof typeof MACRO_REAL;
+  const SERIES = Object.keys(MACRO_REAL) as Series[];
+  const seriesOf = (url: string): Series =>
+    SERIES.find((s) => {
+      const first = MACRO_REAL[s].StatisticSearch.row[0];
+      return url.includes(`/${first.STAT_CODE}/`) && url.endsWith(`/${first.ITEM_CODE1}`);
+    }) as Series;
+  const macroFetch = (override: (series: Series) => Response | undefined = () => undefined) => {
+    const urls: string[] = [];
+    const fetcher = (async (u: Parameters<typeof fetch>[0]) => {
+      urls.push(String(u));
+      const series = seriesOf(String(u));
+      return override(series) ?? new Response(JSON.stringify(MACRO_REAL[series]), { status: 200 });
+    }) as typeof fetch;
+    return { fetcher, urls };
+  };
+  const collect = (store: IndicatorStore, fetcher: typeof fetch, key: string | undefined = KEY) => collectEcosMacro(store, { key, fetcher, now: NOW });
+
+  it("지표마다 한 번 요청 · 월 주기 · 최근 24개월", async () => {
+    const f = macroFetch();
+    await collect(memoryStore().store, f.fetcher);
+    expect(f.urls).toHaveLength(6);
+    expect(f.urls.map(seriesOf).sort()).toEqual([...SERIES].sort());
+    for (const u of f.urls) expect(u).toContain("/M/202412/202611/");
+  });
+  it("원값을 series 별로 저장 · source ecos · 실행 기록 하나(ecos-macro)", async () => {
+    const m = memoryStore();
+    const r = await collect(m.store, macroFetch().fetcher);
+    expect(r).toEqual({ status: "ok", rows: 18, message: null });
+    expect(m.saved).toHaveLength(18);
+    expect(m.saved).toContainEqual({ series: "ecos-macro:foreign-portfolio", period: "2026-10", value: -17396.9, source: "ecos", fetchedAt: NOW().toISOString() });
+    expect(Object.values(m.runs)).toEqual([expect.objectContaining({ source: "ecos-macro", status: "ok", rows: 18 })]);
+  });
+  it("지표 하나가 실패해도 나머지는 저장 · 실패한 지표를 기록에 적음", async () => {
+    const m = memoryStore();
+    const f = macroFetch((s) => (s === "ecos-macro:current-account" ? new Response("down", { status: 503 }) : undefined));
+    const r = await collect(m.store, f.fetcher);
+    expect(r).toMatchObject({ status: "ok", rows: 15 });
+    expect(r.message).toContain("current-account");
+    expect(r.message).not.toContain("kr-cpi");
+    expect(m.saved.some((p) => p.series === "ecos-macro:current-account")).toBe(false);
+    expect(Object.values(m.runs)).toHaveLength(1);
+    expect(String(m.runs[1].message)).toContain("current-account");
+  });
+  it("저장이 실패해도 던지지 않고 다음 지표를 계속", async () => {
+    const m = memoryStore();
+    const save = m.store.savePoints;
+    m.store.savePoints = async (list) => {
+      if (list[0]?.series === "ecos-macro:us-policy-rate") throw new Error("D1 down");
+      return save(list);
+    };
+    const r = await collect(m.store, macroFetch().fetcher);
+    expect(r).toMatchObject({ status: "ok", rows: 15 });
+    expect(r.message).toContain("us-policy-rate");
+  });
+  it("모두 실패하면 error · 모두 빈 목록이면 empty · 저장 없음", async () => {
+    for (const [response, status] of [[() => new Response("down", { status: 500 }), "error"], [() => new Response(JSON.stringify(macroOk([])), { status: 200 }), "empty"]] as const) {
+      const m = memoryStore();
+      expect((await collect(m.store, macroFetch(response).fetcher)).status).toBe(status);
+      expect(m.saved).toEqual([]);
+      expect(Object.values(m.runs)).toEqual([expect.objectContaining({ source: "ecos-macro", status })]);
+    }
+  });
+  it("키가 없으면 skipped · 호출 · 저장 · 실행 기록 없음", async () => {
+    for (const key of [undefined, "", "  "]) {
+      const m = memoryStore();
+      const f = macroFetch();
+      expect((await collectEcosMacro(m.store, { key, fetcher: f.fetcher, now: NOW })).status).toBe("skipped");
+      expect([f.urls.length, m.saved.length, Object.keys(m.runs).length]).toEqual([0, 0, 0]);
+    }
+  });
+  it("키 값은 결과 · 실행 기록에 없음 (오류 글에 주소가 섞여도)", async () => {
+    const m = memoryStore();
+    const r = await collect(m.store, (async (u: Parameters<typeof fetch>[0]) => {
+      throw new Error(`request to ${String(u)} failed ${KEY}`);
+    }) as typeof fetch);
+    expect(r.status).toBe("error");
+    const dump = JSON.stringify({ r, runs: m.runs });
+    for (const needle of [KEY, encodeURIComponent(KEY)]) expect(dump.includes(needle), needle).toBe(false);
   });
 });

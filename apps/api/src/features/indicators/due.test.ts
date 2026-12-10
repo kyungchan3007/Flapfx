@@ -8,7 +8,7 @@
 //     - latest 가 null · 빈 글 · "YYYY-MM" 형식이 아니면 true (비었거나 읽을 수 없으면 채움)
 //     - latest 가 기대 달보다 앞이면 true · 같거나 뒤면 false (기대 달보다 뒤인 값이 와도 다시 받지 않음)
 import { describe, expect, it } from "vitest";
-import { ECOS_PUBLISH_DAY, KOSIS_PUBLISH_DAY, monthlyDue } from "./due";
+import { ECOS_MACRO_PUBLISH_DAY, ECOS_PUBLISH_DAY, KOSIS_PUBLISH_DAY, monthlyDue } from "./due";
 
 describe("발표일 상수", () => {
   it("KOSIS 5일 · ECOS 17일 (계획에 적은 값)", () => {
@@ -87,5 +87,15 @@ describe("monthlyDue — ECOS 발표일 17", () => {
   it("같은 날(11-10)에도 KOSIS(5)는 채울 때 · ECOS(17)는 아님 — 2026-09 까지 있을 때", () => {
     expect(monthlyDue("2026-09", "2026-11-10", KOSIS_PUBLISH_DAY)).toBe(true);
     expect(monthlyDue("2026-09", "2026-11-10", ECOS_PUBLISH_DAY)).toBe(false);
+  });
+});
+
+describe("monthlyDue — ECOS 거시 지표 (작업 0535 · 두 달 늦게 올라옴)", () => {
+  it("그 달 어느 날이든 기대 달은 두 달 전 — 12-01 · 12-31: 2026-10 이면 false · 2026-09 면 true", () => {
+    expect(ECOS_MACRO_PUBLISH_DAY).toBe(32);
+    for (const today of ["2026-12-01", "2026-12-17", "2026-12-31"]) {
+      expect(monthlyDue("2026-10", today, ECOS_MACRO_PUBLISH_DAY), today).toBe(false);
+      expect(monthlyDue("2026-09", today, ECOS_MACRO_PUBLISH_DAY), today).toBe(true);
+    }
   });
 });
