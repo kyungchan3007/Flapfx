@@ -2,6 +2,7 @@ name: "수집 · 유입 기록 (GA4)"
 # GA4 방문 · 유입 경로 · 페이지를 D1 에 저장 → 어드민 유입 화면 (작업 0324)
 #   Search Console 과 같은 서비스 계정 키(GSC_SERVICE_ACCOUNT_JSON · 사람이 등록한 비밀값)를 씀 · 없으면 건너뜀 · 키 · 토큰은 출력하지 않음
 #   브라우저 오류(작업 0520): 어제 1건 이상이면 텔레그램 한 줄 · 오류 문구는 로그 · 단계 요약에 남기지 않음
+#   이슈 #706 댓글(작업 0532): 어제까지 지난 7일의 빠진 날을 채움 · 건수 · 종류 · 경로만(문구 없음)
 on:
   schedule:
     - cron: "50 19 * * *" # 한국 04:50
@@ -9,6 +10,7 @@ on:
 
 permissions:
   contents: read
+  issues: write
 
 concurrency:
   group: ga4-sync
@@ -44,6 +46,7 @@ jobs:
         env:
           GSC_SERVICE_ACCOUNT_JSON: ${{ secrets.GSC_SERVICE_ACCOUNT_JSON }}
           GA4_ERROR_ALERT_FILE: .tmp/ga4-error-alert.txt
+          GA4_ERROR_REPORT_FILE: ${{ runner.temp }}/ga4-errors.json
         run: |
           mkdir -p .tmp
           node --experimental-strip-types apps/api/scripts/ga4-sync.ts > .tmp/ga4.sql 2>> "$GITHUB_STEP_SUMMARY"
@@ -67,3 +70,14 @@ jobs:
             --data-urlencode "chat_id=${TELEGRAM_CHAT_ID}" --data-urlencode "text@$f" || echo 000)
           echo "텔레그램: HTTP $code"
           [ "$code" = "200" ]
+      - name: 이슈 706 댓글
+        if: ${{ !cancelled() && steps.secrets.outputs.ok == 'true' }}
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          gh api --paginate 'repos/{owner}/{repo}/issues/706/comments' --jq '.[] | .body // "" | @json' > "$RUNNER_TEMP/issue-706.jsonl"
+          node --experimental-strip-types apps/api/scripts/ga4-error-comments.ts "$RUNNER_TEMP/ga4-errors.json" "$RUNNER_TEMP/issue-706.jsonl" "$RUNNER_TEMP/issue-706"
+          shopt -s nullglob
+          for f in "$RUNNER_TEMP"/issue-706/*.md; do gh issue comment 706 --body-file "$f"; done

@@ -32,7 +32,7 @@ export function isErrorReport(apiJson: unknown, dimensions: string[]): boolean {
 }
 
 /** exception 이벤트 행만 — 날짜 · 건수가 읽히는 것 */
-function exceptionCells(apiJson: unknown, dims: string[]) {
+export function exceptionCells(apiJson: unknown, dims: string[]) {
   return cellsOf(apiJson, ["date", "eventName", ...dims], ["eventCount"]).flatMap((c) => {
     const day = dayOf(c.date);
     const count = countOf(c.eventCount);
@@ -56,7 +56,7 @@ export const errorMessageRows = (apiJson: unknown): ErrorMessageRow[] =>
   });
 
 /** 같은 키끼리 합쳐 건수 많은 순(같으면 키 글 순) */
-function summed<T extends { count: number }, K extends object>(rows: T[], keyOf: (row: T) => K): (K & { count: number })[] {
+export function summed<T extends { count: number }, K extends object>(rows: T[], keyOf: (row: T) => K): (K & { count: number })[] {
   const sum = new Map<string, K & { count: number }>();
   for (const r of rows) {
     const key = keyOf(r);
