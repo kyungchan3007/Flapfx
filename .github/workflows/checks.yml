@@ -180,6 +180,7 @@ jobs:
     needs: prep
     if: ${{ !cancelled() && needs.prep.result != 'skipped' && needs.prep.outputs.pre_ok == '1' && needs.prep.outputs.layers != '' && !contains(needs.prep.outputs.done, ',storybook,') }}
     runs-on: ubuntu-latest
+    timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
         with:

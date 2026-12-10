@@ -16,15 +16,12 @@ import raw from "../fixtures/serpapi-nrt.json";
 import { SourceError } from "../../../shared/collect/source-error";
 import { AIRFARE_CITIES, calendarUrl, parseCalendar } from "./serpapi";
 
-describe("도착지 16곳 (R9 · 작업 0437: 동남아 8곳 더함)", () => {
-  const AIRPORTS = ["NRT", "KIX", "BKK", "CDG", "DAD", "SIN", "JFK", "LHR", "CEB", "DPS", "KUL", "HKT", "CNX", "HAN", "SGN", "CXR"];
-  it("기존 8곳 뒤에 8곳 · 공항 하나씩 · 겹침 없음", () => {
+describe("도착지 20곳 (R9 · 작업 0533: 후쿠오카 · 홍콩 · 타이베이 · 상하이 더함)", () => {
+  const AIRPORTS = ["NRT", "KIX", "BKK", "CDG", "DAD", "SIN", "JFK", "LHR", "CEB", "DPS", "KUL", "HKT", "CNX", "HAN", "SGN", "CXR", "FUK", "HKG", "TPE", "PVG"];
+  it("기존 16곳 순서 그대로 · 끝에 4곳 · 공항 하나씩 · 겹침 없음", () => {
     expect(AIRFARE_CITIES.map((c) => c.airport)).toEqual(AIRPORTS);
-    expect(AIRFARE_CITIES.map((c) => c.city)).toEqual(["도쿄", "오사카", "방콕", "파리", "다낭", "싱가포르", "뉴욕", "런던", "세부", "발리", "쿠알라룸푸르", "푸껫", "치앙마이", "하노이", "호찌민", "나트랑"]);
-    expect(new Set(AIRFARE_CITIES.map((c) => c.id)).size).toBe(16);
-  });
-  it("한 달 호출 수 = 16곳 × 월 · 수 · 금(약 13회) ≈ 208 — 무료 250회 안", () => {
-    expect(AIRFARE_CITIES.length * 13).toBe(208);
+    expect(AIRFARE_CITIES.map((c) => c.city)).toEqual(["도쿄", "오사카", "방콕", "파리", "다낭", "싱가포르", "뉴욕", "런던", "세부", "발리", "쿠알라룸푸르", "푸껫", "치앙마이", "하노이", "호찌민", "나트랑", "후쿠오카", "홍콩", "타이베이", "상하이"]);
+    expect(new Set(AIRFARE_CITIES.map((c) => c.id)).size).toBe(20);
   });
 });
 

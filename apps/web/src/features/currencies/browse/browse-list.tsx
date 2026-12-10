@@ -1,6 +1,6 @@
 "use client";
 
-// /currencies 통화 목록 페이지 맨 아래 "둘러보기" 표 (작업 0365) — 통화 상세에서는 빼고(사이드바 목록이 대신함) 이 페이지에만 그림 · 자료는 틀(browse-layout)이 준 items
+// "둘러보기" 표 (작업 0365 · 0540) — /currencies 와 모든 통화 상세에서 나라 물가 링크와 자주 묻는 질문 사이 · 자료는 틀(browse-layout)이 준 items (통화를 바꿔도 같은 표)
 import { FadeUpGroup } from "@hav/ui/motion/fade-up";
 import { Eyebrow } from "@hav/ui/text/heading";
 import { useMoreContext } from "../more/use-more-context";

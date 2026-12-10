@@ -62,6 +62,7 @@ describe("collectPriceLevels", () => {
       async startRun() { runs.push({}); return runs.length; },
       async finishRun(id, r) { Object.assign(runs[id - 1], r); },
       async saveLevels(rows) { return rows.length; },
+      async saveImfLevels(rows) { return rows.length; },
     };
     return { s, runs };
   };

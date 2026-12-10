@@ -8,8 +8,8 @@ import { d1AirfareStore } from "../features/airfare/store";
 import type { CollectResult } from "../features/fx/collect/collect";
 import { type DailyResult, dailyFx, requestRebuild } from "../features/fx/collect/daily";
 import { fxDeps } from "../features/fx/deps";
-import { collectCustomsRates, collectEcos, collectKosis } from "../features/indicators/collect";
-import { ECOS_PUBLISH_DAY, KOSIS_PUBLISH_DAY, monthlyDue } from "../features/indicators/due";
+import { collectCustomsRates, collectEcos, collectEcosMacro, collectKosis } from "../features/indicators/collect";
+import { ECOS_MACRO_PUBLISH_DAY, ECOS_PUBLISH_DAY, KOSIS_PUBLISH_DAY, monthlyDue } from "../features/indicators/due";
 import { d1IndicatorStore, recentPoints } from "../features/indicators/store";
 import { collectPriceLevels } from "../features/prices/collect";
 import { d1PriceStore } from "../features/prices/store";
@@ -97,5 +97,7 @@ export const scheduled: ExportedHandlerScheduledHandler<Env> = async (controller
   await airfare(cron, env, false);
   await fillMonthly(cron, env, "kosis", "kosis-cpi:air-fare", KOSIS_PUBLISH_DAY, () => collectKosis(d1IndicatorStore(env.DB), { key: env.KOSIS_KEY }));
   await fillMonthly(cron, env, "ecos", "ecos-import-price:krw", ECOS_PUBLISH_DAY, () => collectEcos(d1IndicatorStore(env.DB), { key: env.ECOS_KEY }));
+  // 거시 지표(작업 0535) — 가장 늦게 올라오는 경상수지의 최신 달로 판단
+  await fillMonthly(cron, env, "ecos_macro", "ecos-macro:current-account", ECOS_MACRO_PUBLISH_DAY, () => collectEcosMacro(d1IndicatorStore(env.DB), { key: env.ECOS_KEY }));
   await checkSite(cron, env, rebuildRequested);
 };

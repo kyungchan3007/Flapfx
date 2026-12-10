@@ -1,0 +1,268 @@
+/* 환율과 함께 보는 지표 (작업 0536) — 색은 tokens.css 토큰만 · 그래프 칸 높이 고정(말풍선 · 자료 유무로 안 움직임) · 움직임 없음 */
+.fxd {
+  --fxd-plot-h: 140px;
+  --fxd-left: 2.25rem;
+  --fxd-right: 3.25rem;
+  --fxd-grid: color-mix(in srgb, var(--hav-line) 45%, transparent);
+  position: relative;
+  color: var(--hav-fg);
+}
+.fxd-sub {
+  margin-top: 0.5rem;
+  font-size: 0.9375rem;
+  white-space: nowrap;
+  color: var(--hav-fg-2);
+}
+.fxd-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.25rem;
+}
+.fxd-card {
+  min-width: 0;
+  padding: 1.25rem 1.5rem 1rem;
+  border: 2px solid var(--hav-line);
+  border-radius: 1.5rem;
+  background: var(--hav-card);
+}
+.fxd-name {
+  font-size: 0.875rem;
+  white-space: nowrap;
+  color: var(--hav-fg-2);
+}
+.fxd-value {
+  margin-top: 0.125rem;
+  font-size: 2rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.fxd-value small {
+  margin-left: 0.25rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: var(--hav-fg-2);
+}
+.fxd-fact {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  height: 1.25rem;
+  margin-top: 0.25rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  color: var(--hav-fg-2);
+}
+.fxd-key::before {
+  content: "";
+  display: inline-block;
+  width: 0.75rem;
+  height: 2px;
+  margin-right: 0.375rem;
+  vertical-align: middle;
+  background: var(--fxd-country);
+}
+.fxd [data-country="kr"] {
+  --fxd-country: var(--hav-country-kr);
+}
+.fxd [data-country="us"] {
+  --fxd-country: var(--hav-country-us);
+}
+.fxd-chart {
+  margin-top: 1rem;
+  border-radius: 0.5rem;
+}
+.fxd-plot {
+  position: relative;
+  height: var(--fxd-plot-h);
+  margin: 0 var(--fxd-right) 0 var(--fxd-left);
+  touch-action: pan-y;
+  cursor: crosshair;
+}
+.fxd-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.fxd-grid,
+.fxd-zero {
+  stroke: var(--fxd-grid);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+.fxd-zero {
+  stroke: var(--hav-line);
+}
+.fxd-line {
+  fill: none;
+  stroke: var(--fxd-country);
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+.fxd-band {
+  fill: var(--hav-country-us);
+  opacity: 0.1;
+}
+.fxd-dot {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--fxd-country);
+  box-shadow: 0 0 0 2px var(--hav-card);
+  transform: translate(-50%, -50%);
+}
+.fxd-tick,
+.fxd-end,
+.fxd-cap,
+.fxd-pending {
+  position: absolute;
+  font-size: 0.6875rem;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+  color: var(--hav-fg-2);
+}
+.fxd-tick {
+  right: calc(100% + 0.375rem);
+  transform: translateY(-50%);
+}
+.fxd-end {
+  left: calc(100% + 0.5rem);
+  transform: translateY(-50%);
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--hav-fg);
+}
+.fxd-cap {
+  transform: translate(-50%, calc(-100% - 4px));
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--hav-fg);
+}
+.fxd-cap[data-negative] {
+  transform: translate(-50%, 4px);
+}
+/* 막대 · 끝 값과 겹치지 않게 아래 기간 글자 줄의 오른쪽 여백에 둠 (좁은 카드는 빈 달 칸이 글자보다 좁음) */
+.fxd-pending {
+  top: calc(100% + 0.375rem);
+  left: calc(100% + 0.25rem);
+}
+/* 못 받은 계열 안내 — 그래프 칸 위에 겹쳐 높이를 바꾸지 않음 · 선 그래프는 위쪽에 */
+.fxd-missing {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  padding: 0 0.25rem;
+  background: var(--hav-card);
+  font-size: 0.75rem;
+  white-space: nowrap;
+  color: var(--hav-fg-2);
+  transform: translate(-50%, -50%);
+}
+.fxd-missing[data-kind="line"] {
+  top: 0;
+}
+.fxd-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.fxd-slot {
+  position: relative;
+  flex: 1;
+}
+.fxd-bar {
+  position: absolute;
+  left: 50%;
+  width: min(60%, 24px);
+  border-radius: 4px 4px 0 0;
+  background: var(--hav-cheap);
+  transform: translateX(-50%);
+}
+.fxd-bar[data-negative] {
+  border-radius: 0 0 4px 4px;
+  background: var(--hav-expensive);
+}
+.fxd-bars[data-picked] .fxd-bar:not([data-on]) {
+  opacity: 0.45;
+}
+.fxd-cross {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  background: var(--hav-fg-2);
+  opacity: 0.5;
+}
+.fxd-tip {
+  position: absolute;
+  top: 0;
+  left: calc(var(--x) + 0.625rem);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  padding: 0.375rem 0.5rem;
+  border: 1px solid var(--hav-line);
+  border-radius: 0.625rem;
+  background: var(--hav-card);
+  box-shadow: 0 4px 12px var(--hav-board-shadow);
+  font-size: 0.75rem;
+  line-height: 1.4;
+  white-space: nowrap;
+  pointer-events: none;
+}
+.fxd-tip[data-side="before"] {
+  right: calc(100% - var(--x) + 0.625rem);
+  left: auto;
+}
+.fxd-rate {
+  margin-top: 0.125rem;
+  padding-top: 0.125rem;
+  border-top: 1px solid var(--fxd-grid);
+  font-weight: 700;
+}
+.fxd-axis {
+  display: flex;
+  justify-content: space-between;
+  margin: 0.375rem var(--fxd-right) 0 var(--fxd-left);
+  font-size: 0.6875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--hav-fg-2);
+}
+.fxd-foot {
+  margin-top: 1rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+  color: var(--hav-fg-2);
+}
+@media (max-width: 639px) {
+  .fxd {
+    --fxd-plot-h: 104px;
+    --fxd-left: 2rem;
+    --fxd-right: 2.75rem;
+  }
+  .fxd-cards {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .fxd-card {
+    padding: 1rem 1.125rem 0.875rem;
+  }
+  .fxd-value {
+    font-size: 1.75rem;
+  }
+  /* 좁은 화면: 말풍선은 세로선 반대쪽 끝에 붙여 카드 안에 둠 */
+  .fxd-tip {
+    right: 0;
+    left: auto;
+  }
+  .fxd-tip[data-side="before"] {
+    right: auto;
+    left: 0;
+  }
+}

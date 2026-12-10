@@ -1,10 +1,10 @@
 name: "데이터 검증"
 # 작업 0497 — 환율 · 항공권 · 월 자료 D1 값을 읽기만 해서 코드로 검사하고 (키가 있으면) LLM 의견을 붙임
-#   평일 18:30 KST 예약 + 손 실행(workflow_dispatch) (작업 0519) · D1 쓰기 없음 · 비밀값은 env 로만
+#   평일 12:20 KST 예약(환율 수집 12:00 직후 · 작업 0531) + 손 실행(workflow_dispatch) (작업 0519) · D1 쓰기 없음 · 비밀값은 env 로만
 #   리포트는 이슈 704 에 댓글로도 남김 (issues: write 는 이 댓글용)
 on:
   schedule:
-    - cron: "30 9 * * 1-5" # 평일 18:30 KST (UTC 09:30)
+    - cron: "20 3 * * 1-5" # 평일 12:20 KST (UTC 03:20)
   workflow_dispatch:
 
 permissions:

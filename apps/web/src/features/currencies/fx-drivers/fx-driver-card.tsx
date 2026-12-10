@@ -1,0 +1,59 @@
+// 지표 카드 하나 — 이름 · 큰 숫자 · 한 줄(또는 범례) · 그래프 · 고른 달 말풍선 (작업 0536)
+import type { CSSProperties } from "react";
+import { FxBarChart } from "./fx-bar-chart";
+import type { DriverCard } from "./fx-drivers-view";
+import { FxLineChart } from "./fx-line-chart";
+import type { useFxDrivers } from "./use-fx-drivers";
+
+type Props = { card: DriverCard; months: string[]; axis: [string, string]; pick: ReturnType<typeof useFxDrivers> };
+
+export function FxDriverCard({ card, months, axis, pick }: Props) {
+  const tip = pick.index === null ? null : (card.tips[pick.index] ?? null);
+  const bars = card.plot.kind === "bar";
+  return (
+    <div data-testid="fx-card" data-card={card.id} className="fxd-card">
+      <h3 className="fxd-name">{card.title}</h3>
+      <p className="fxd-value">
+        <span data-testid="fx-value">{card.value ?? "–"}</span>
+        <small>{card.unit}</small>
+      </p>
+      <p className="fxd-fact">
+        {card.legend
+          ? card.legend.map((text, i) => (
+              <span key={text} className="fxd-key" data-country={i === 0 ? "kr" : "us"}>
+                {text}
+              </span>
+            ))
+          : card.fact}
+      </p>
+      <div data-testid="fx-chart" role="group" aria-label={card.label} tabIndex={0} onKeyDown={pick.key} onBlur={pick.close} className="fxd-chart">
+        <div data-testid="fx-plot" className="fxd-plot" onPointerMove={(e) => pick.point(e, bars)} onPointerDown={(e) => pick.point(e, bars)} onPointerLeave={pick.leave}>
+          {card.plot.kind === "line" ? <FxLineChart plot={card.plot} tip={tip} /> : <FxBarChart plot={card.plot} months={months} selected={tip ? pick.index : null} />}
+          {card.missing && (
+            <span data-testid="fx-missing" className="fxd-missing" data-kind={card.plot.kind}>
+              자료를 받지 못했습니다
+            </span>
+          )}
+          {tip && (
+            <>
+              <span aria-hidden="true" className="fxd-cross" style={{ left: `${tip.x}%` }} />
+              <div data-testid="fx-tip" className="fxd-tip" data-side={tip.side} style={{ "--x": `${tip.x}%` } as CSSProperties}>
+                <b>{tip.title}</b>
+                {tip.rows.map((row) => (
+                  <span key={row.text} className={row.country ? "fxd-key" : undefined} data-country={row.country}>
+                    {row.text}
+                  </span>
+                ))}
+                {tip.rate && <span className="fxd-rate">{tip.rate}</span>}
+              </div>
+            </>
+          )}
+        </div>
+        <div className="fxd-axis" aria-hidden="true">
+          <span>{axis[0]}</span>
+          <span>{axis[1]}</span>
+        </div>
+      </div>
+    </div>
+  );
+}

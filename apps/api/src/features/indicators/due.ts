@@ -7,6 +7,9 @@ export const KOSIS_PUBLISH_DAY = 5;
 /** ECOS: 다음 달 15일경 발표 · 여유 두 날 (0165 plan) */
 export const ECOS_PUBLISH_DAY = 17;
 
+/** ECOS 거시 지표: 국제수지 · 미국 정책금리가 두 달 늦게 올라옴 → 어느 날도 이 값 이상이 아니라 기대 달이 늘 지지난달 (작업 0535) */
+export const ECOS_MACRO_PUBLISH_DAY = 32;
+
 
 /**
  * 기대하는 최신 달 = today 의 일이 publishDay 이상이면 지난달, 아니면 지지난달 (연도 넘어감 포함)

@@ -1,7 +1,7 @@
 "use client";
 
 // 따라오는 상단 메뉴 — 모든 페이지에서 브랜드 파랑(바다 띠 바탕) 면 · 로고 'flap' 흰 + 'fx' 노랑(배지 없음) · 메뉴 글자 흰색 · 지금 페이지는 흰 알약(파랑 글자) (작업 0216 · 시안 C/header-blue · 로고 2안 B)
-// 데스크톱(sm 이상): 메뉴를 한 줄로 바로 보임 · 모바일: 로고 + 메뉴 버튼 → 누르면 메뉴가 아래로 펼쳐짐 (키보드 · 화면 읽기 프로그램으로 열고 닫음: button · aria-expanded · aria-controls · Esc)
+// 데스크톱(sm 이상): 메뉴를 한 줄로 바로 보임(md 미만은 여섯 항목이 들어가게 간격을 줄임 · 작업 0539) · 모바일: 로고 + 메뉴 버튼 → 누르면 메뉴가 아래로 펼쳐짐 (키보드 · 화면 읽기 프로그램으로 열고 닫음: button · aria-expanded · aria-controls · Esc)
 // 모바일에서 펼치면 아래 모서리 둥근 판 + 그림자 · 뒤 화면은 어두운 덮개(누르면 닫힘) · 스크롤 잠금 (작업 0511)
 // 높이는 한 줄 기준이고 펼친 메뉴는 아래로 얹혀 높이를 바꾸지 않음 — 고정 높이를 쓰는 곳은 tokens.css 의 --hav-nav-h 를 봄
 import type { ReactNode } from "react";
@@ -23,7 +23,7 @@ export function NavBar({ title, accent = "fx", logo, links, action }: { title: s
     <header data-surface="dark" onBlur={onBlur} className="sticky top-0 z-50 bg-surface px-4 sm:px-8">
       {/* 덮개 — nav 보다 먼저 그려 메뉴 판 아래에 깔림 · 장식이라 낭독 · 초점에서 빠짐(키보드는 Esc) */}
       {open && <div aria-hidden onClick={dismiss} className="absolute inset-x-0 top-full h-[calc(100dvh-3.5rem)] bg-scrim/45 sm:hidden" />}
-      <nav className="relative mx-auto flex h-14 max-w-page items-center justify-between gap-6 text-fg sm:h-18 sm:justify-start sm:gap-14">
+      <nav className="relative mx-auto flex h-14 max-w-page items-center justify-between gap-6 text-fg sm:h-18 sm:justify-start sm:gap-4 md:gap-14">
         <a href="/" className="tap-44 flex shrink-0 items-center gap-2 font-display text-[1.375rem] font-extrabold tracking-[-0.05em] text-foam sm:text-[1.75rem]">
           {logo}
           <span>
@@ -60,7 +60,7 @@ export function NavBar({ title, accent = "fx", logo, links, action }: { title: s
                 href={l.href}
                 aria-current={l.current ? "page" : undefined}
                 onClick={() => close()}
-                className={`block rounded-full px-3.5 py-2 whitespace-nowrap transition-colors sm:py-1.5 ${l.current ? "bg-foam font-bold text-pin-cheap" : "text-foam/85 hover:bg-foam/10 hover:text-foam"}`}
+                className={`block rounded-full px-3.5 py-2 whitespace-nowrap transition-colors sm:px-2 sm:py-1.5 md:px-3.5 ${l.current ? "bg-foam font-bold text-pin-cheap" : "text-foam/85 hover:bg-foam/10 hover:text-foam"}`}
               >
                 {l.label}
               </a>

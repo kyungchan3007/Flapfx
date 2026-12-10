@@ -36,21 +36,27 @@ describe("메뉴 — 순서 · 주소 (R4)", () => {
   const nav = read(join(WEB_SRC, "shared/nav/site-nav.tsx")) + read(join(WEB_SRC, "shared/nav/nav-links.ts")); // 작업 0312: 링크는 nav-links.ts
   const links = [...nav.matchAll(/\{\s*href:\s*"([^"]+)"\s*,\s*label:\s*"([^"]+)"/g)].map((m) => [m[2], m[1]]);
 
-  // 작업실 · GEO 측정은 어드민(admin.flapfx.com)으로 옮김 — 방문자 메뉴 다섯 개 · 어드민은 자기 틀 (작업 0302 · 0303)
+  // 작업실 · GEO 측정은 어드민(admin.flapfx.com)으로 옮김 — 방문자 메뉴 · 어드민은 자기 틀 (작업 0302 · 0303) · 예산 여행지 더해 여섯 개 (작업 0539)
   const pairs = (page: Page) => navLinks(page).map((l) => [l.label, l.href]);
 
-  it("여행 타이밍 · 오늘 환율 · 통화 · 여행 물가 · 직구 계산 순서 + 주소 (작업실 · GEO 측정 없음)", () => {
-    for (const page of ["home", "currencies", "prices", "flights", "calc", "about"] as const satisfies readonly Page[]) {
+  it("여행 타이밍 · 오늘 환율 · 통화 · 여행 물가 · 예산 여행지 · 직구 계산 순서 + 주소 (작업실 · GEO 측정 없음)", () => {
+    for (const page of ["home", "currencies", "prices", "flights", "calc", "about", "budget"] as const satisfies readonly Page[]) {
       expect(pairs(page)).toEqual([
         ["여행 타이밍", "/flights"],
         ["오늘 환율", "/#today"],
         ["통화", "/currencies"],
         ["여행 물가", "/prices"],
+        ["예산 여행지", "/budget"],
         ["직구 계산", "/calc"],
       ]);
     }
   });
 
+
+  it("/budget 에서는 '예산 여행지' 하나만 지금 페이지 (작업 0539)", () => {
+    expect(navLinks("budget").filter((l) => l.current).map((l) => l.label)).toEqual(["예산 여행지"]);
+    expect(navLinks("prices").filter((l) => l.current).map((l) => l.label)).toEqual(["여행 물가"]);
+  });
 
   it("소개(/about)는 메뉴에 없음 · 현재 페이지 표시(current)는 유지", () => {
     expect(links.map((l) => l[1])).not.toContain("/about");
