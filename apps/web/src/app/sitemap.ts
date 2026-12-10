@@ -10,6 +10,7 @@ export const dynamic = "force-static";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const [latest, airfare, countries] = await Promise.all([api.latest(), api.airfareCalendar(), loadTargets()]);
-  // 환율을 안 보여 주는 /flights 의 갱신일 — 항공권 달력을 받은 날 (받지 못하면 넣지 않음) · /about 은 글이 매일 바뀌지 않아 날짜를 넣지 않음
-  return sitemapEntries(SITE_URL, PUBLIC_PAGES, latest.ok ? latest.data.rates : [], { "/flights": airfare.ok ? airfare.data.fetchedOn : null }, countries, travelCurrencies());
+  // 환율을 안 보여 주는 /flights · /budget 의 갱신일 — 항공권 달력을 받은 날 (받지 못하면 넣지 않음) · /about 은 글이 매일 바뀌지 않아 날짜를 넣지 않음
+  const fetchedOn = airfare.ok ? airfare.data.fetchedOn : null;
+  return sitemapEntries(SITE_URL, PUBLIC_PAGES, latest.ok ? latest.data.rates : [], { "/flights": fetchedOn, "/budget": fetchedOn }, countries, travelCurrencies());
 }
