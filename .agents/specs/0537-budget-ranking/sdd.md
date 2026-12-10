@@ -38,6 +38,8 @@
 - lead: .agents/specs/0537-budget-ranking/**
 
 ## 계획 밖 변경 이유
+- packages/shared/src/domain/travel.ts: budgetOf · parseDaily 를 옮김 (기능 폴더끼리 가져오기 금지 · prices/budget/budget.ts 는 다시 내보냄 · 식 그대로)
+- apps/web/src/shared/nav/nav-links.ts: Page 유니온에 "budget" (페이지 이름 타입 · 메뉴 배열에는 넣지 않음)
 
 ## 위험
 - 물가 응답에 대만이 들어가면 /prices 목록 · 나라 페이지 · 통화 페이지에도 대만이 나옴 (사용자 결정으로 받아들임) · 화면이 깨지지 않는지 고른 spec · 전체 e2e 로 확인
