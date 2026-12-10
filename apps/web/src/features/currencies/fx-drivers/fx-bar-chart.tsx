@@ -28,8 +28,8 @@ export function FxBarChart({ plot, months, selected }: { plot: BarPlot; months: 
           {plot.cap.text}
         </span>
       )}
-      {plot.pending !== null && (
-        <span className="fxd-pending" style={{ left: `${plot.pending}%`, visibility: hidden }}>
+      {plot.pending && (
+        <span className="fxd-pending" style={{ visibility: hidden }}>
           발표 전
         </span>
       )}

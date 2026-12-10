@@ -34,8 +34,8 @@ export type BarPlot = {
   zero: number;
   bars: (Bar | null)[];
   cap: { x: number; y: number; text: string; negative: boolean } | null;
-  /** 발표 전 구간의 가운데 x */
-  pending: number | null;
+  /** 마지막 받은 달 뒤에 발표 전 달이 있음 */
+  pending: boolean;
 };
 export type Tip = { title: string; x: number; side: "after" | "before"; rows: { country?: Country; text: string }[]; rate: string | null; dots: (Point & { country: Country })[] };
 export type DriverCard = {
@@ -136,7 +136,7 @@ function barPlot(context: Context, values: Values, blank: Blank): { plot: BarPlo
     zero: layout.zero,
     bars: layout.bars,
     cap: bar && typeof v === "number" ? { x: center(last), y: bar.negative ? bar.top + bar.height : bar.top, text: `${numberText(v)}억`, negative: bar.negative } : null,
-    pending: last >= 0 && last < n - 1 ? ((last + 1 + n) / 2 / n) * 100 : null,
+    pending: last >= 0 && last < n - 1,
   };
   const tips = tipsOf(context, center, (i) => [{ text: typeof values[i] === "number" ? `${numberText(values[i])}억 달러` : blank(i) }], () => []);
   return { plot, tips };
