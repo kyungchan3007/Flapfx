@@ -8,5 +8,5 @@ export const HERO_GUIDE = {
   placeholder: "도시 · 나라 검색",
   button: "보기",
   hint: "환율 · 물가 · 떠나기 좋은 때를 한 번에",
-  chips: ["도쿄", "방콕", "다낭", "파리"],
+  chips: ["도쿄", "방콕", "다낭", "타이베이"],
 } as const;
