@@ -2,6 +2,12 @@
 
 API 변경 기록: 버전은 Changesets 로 올린다 (`.changeset/README.md`)
 
+## 1.3.1
+
+### 수정
+
+- 69906eb: 운영 IMF 수집 403 고침: 요청에 짧은 수집기 User-Agent
+
 ## 1.3.0
 
 ### 기능

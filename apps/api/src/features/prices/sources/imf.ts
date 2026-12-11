@@ -1,6 +1,6 @@
 // IMF DataMapper — 세계은행에 없는 대만 물가 수준 (미국 = 1, 연 단위 · 작업 0534 · 키 없음)
 //   NGDPD(명목 GDP, 미국 달러) ÷ PPPGDP(GDP, 국제 달러) · 한국도 같이 받아 같은 잣대끼리 비교 (TRV-03)
-//   요청에 머리글을 붙이지 않음 — 브라우저 User-Agent 를 붙이면 403 (2026-12-10 직접 호출로 확인)
+//   User-Agent 빈 값 · 브라우저 값은 403, 짧은 수집기 이름은 통과 (2026-12-11 직접 호출로 확인 · Workers fetch 는 스스로 붙이지 않음)
 import { z } from "zod";
 import { type PriceLevelRow, isPlausibleLevel } from "./worldbank";
 
@@ -9,6 +9,7 @@ export const NGDPD = "NGDPD";
 export const PPPGDP = "PPPGDP";
 export const IMF_SOURCE = `imf:${NGDPD}/${PPPGDP}`;
 const COUNTRIES = ["TWN", "KOR"] as const;
+const USER_AGENT = "flapfx-collector";
 
 // 응답: { values: { <지표>: { <나라>: { "<연도>": 수 } } } } · values 에 "": null 칸이 함께 옴 · 쓰는 나라만 값 모양을 봄
 const ByYear = z.record(z.string(), z.number().nullable());
@@ -29,7 +30,7 @@ export async function fetchImfLevels(
   now: () => Date = () => new Date(),
 ): Promise<PriceLevelRow[]> {
   const get = async (indicator: string) => {
-    const res = await fetcher(`${IMF_API}/${indicator}`);
+    const res = await fetcher(`${IMF_API}/${indicator}`, { headers: { "User-Agent": USER_AGENT } });
     if (!res.ok) throw new Error(`IMF HTTP ${res.status}: ${indicator}`);
     return parseImf(await res.json(), indicator);
   };
