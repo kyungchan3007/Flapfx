@@ -24,3 +24,9 @@ describe("홈 첫 화면 안내 문구", () => {
     expect(HERO_GUIDE.lead + HERO_GUIDE.free).not.toMatch(/[—–]/);
   });
 });
+
+describe("칩 네 곳 (작업 0549)", () => {
+  it("도쿄 · 방콕 · 다낭 · 타이베이 — 파리 없음", () => {
+    expect([...HERO_GUIDE.chips]).toEqual(["도쿄", "방콕", "다낭", "타이베이"]);
+  });
+});
