@@ -59,4 +59,9 @@ describe("POPULAR_DESTINATIONS", () => {
     expect(cities).toContain("도쿄");
     expect(cities).toContain("방콕");
   });
+  it("파리 자리에 타이베이(대만) · 검색으로 파리를 찾는 것은 그대로 (작업 0549)", () => {
+    expect(POPULAR_DESTINATIONS.map((h) => h.city)).toEqual(["도쿄", "오사카", "방콕", "다낭", "싱가포르", "타이베이", "뉴욕", "런던"]);
+    expect(POPULAR_DESTINATIONS[5]).toMatchObject({ country: "TWN", label: "대만 타이베이" });
+    expect(searchDestinations("파리").map((h) => h.city)).toContain("파리");
+  });
 });

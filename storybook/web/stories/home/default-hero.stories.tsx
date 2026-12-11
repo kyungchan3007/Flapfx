@@ -228,3 +228,35 @@ const ticker = (height: number): Play => async () => {
 };
 export const Ticker: Story = { name: "기본 장 아래 환율 띠 52", play: ticker(52) };
 export const TickerPhone: Story = { name: "휴대폰 · 기본 장 아래 환율 띠 44", ...pixel, play: ticker(44) };
+
+// 작업 0549 (#763) — 파리 자리에 타이베이: 첫 장 · 칩 · "1대만 달러"(유로보다 긴 글)가 칸 안 · 골라도 높이 · 위치 그대로
+const taipei: Play = async () => {
+  await ready();
+  await settle();
+  await expect(front()?.dataset.city).toBe("타이베이");
+  await expect(all("hero-chip").map((e) => e.textContent!.trim())).toEqual([expect.stringContaining("도쿄"), expect.stringContaining("방콕"), expect.stringContaining("다낭"), expect.stringContaining("타이베이")]);
+  await expect(id("home-hero").textContent).not.toContain("파리"); // 아래 구역의 항공권 예시 자료는 제외
+  const card = (city: string) => all("hero-pass").find((e) => e.dataset.city === city)!;
+  const part = (city: string, sel: string) => card(city).querySelector<HTMLElement>(sel)!;
+  await expect(part("타이베이", ".hp-fx").textContent).toContain("/ 1대만 달러");
+  await expect(card("타이베이").querySelector(".hp-right .hp-code")!.textContent).toBe("TPE");
+  // 회전한 장이라 화면 좌표 대신 칸 자체의 폭 · 높이로 확인
+  for (const sel of [".hp-fx", ".hp-rt", ".hp-m"]) {
+    await expect(part("타이베이", sel).scrollWidth, sel).toBeLessThanOrEqual(part("타이베이", sel).clientWidth + 1);
+    await expect(part("타이베이", sel).offsetHeight, sel).toBe(part("도쿄", sel).offsetHeight);
+  }
+  await expect(overflowX()).toBeLessThanOrEqual(0);
+  const box = () => [id("hero-passes"), id("hero-search")].map((e) => [Math.round(rect(e).top + window.scrollY), (e as HTMLElement).offsetHeight]);
+  const before = box();
+  for (const city of ["도쿄", "타이베이"]) {
+    await userEvent.click(chip(city));
+    await waitFor(() => expect(front()?.dataset.city).toBe(city), { timeout: 5000 });
+    await settle();
+    await expect(chip(city)).toHaveAccessibleName(new RegExp(city));
+    await expect(chip(city)).toHaveAttribute("aria-pressed", "true");
+    await expect(box(), city).toEqual(before);
+  }
+};
+export const Taipei: Story = { name: "타이베이 첫 장 · 칩 · 넘침 없음 · 높이 그대로", play: taipei };
+export const TaipeiPhone: Story = { name: "타이베이 · 390", globals: at(390), play: taipei };
+export const TaipeiFold: Story = { name: "타이베이 · 270", globals: at(270), play: taipei };
