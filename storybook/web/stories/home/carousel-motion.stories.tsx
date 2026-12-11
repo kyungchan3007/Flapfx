@@ -206,7 +206,7 @@ export const NoRateBoard: Story = {
       await expect(rate.textContent).toMatch(/\d/);
       await expect(rate).not.toHaveTextContent("값 없음");
     }
-    for (const code of ["BKK", "DAD", "DPS", "KUL", "CEB", "SIN"]) await expect(row(code).textContent).toMatch(/\d|값 없음/);
+    for (const code of ["BKK", "DAD", "DPS", "CXR", "CEB", "SIN"]) await expect(row(code).textContent).toMatch(/\d|값 없음/);
   },
 };
 

@@ -7,10 +7,10 @@
 import { describe, expect, it } from "vitest";
 import { airfareDue, isAirfareDay } from "./due";
 
-// 작업 0533 — 등급: 월 · 수 · 금 14곳 · 월 · 금 2곳(DPS · CNX) · 월 4곳(HKT · LHR · CDG · KUL · 뒤 둘은 2단계까지)
-const MONDAY = ["NRT", "KIX", "BKK", "CDG", "DAD", "SIN", "JFK", "LHR", "CEB", "DPS", "KUL", "HKT", "CNX", "HAN", "SGN", "CXR", "FUK", "HKG", "TPE", "PVG"];
-const WEDNESDAY = ["NRT", "KIX", "BKK", "DAD", "SIN", "JFK", "CEB", "HAN", "SGN", "CXR", "FUK", "HKG", "TPE", "PVG"];
-const FRIDAY = ["NRT", "KIX", "BKK", "DAD", "SIN", "JFK", "CEB", "DPS", "CNX", "HAN", "SGN", "CXR", "FUK", "HKG", "TPE", "PVG"];
+// 작업 0533 · 0547 — 등급: 월 · 수 · 금 14곳 · 월 · 금 2곳(DPS · CNX) · 월 2곳(HKT · LHR) · 파리 · 쿠알라룸푸르는 수집 멈춤
+const MONDAY = ["NRT", "KIX", "FUK", "HKG", "BKK", "TPE", "PVG", "DAD", "SIN", "CXR", "HAN", "SGN", "JFK", "CEB", "DPS", "CNX", "HKT", "LHR"];
+const WEDNESDAY = ["NRT", "KIX", "FUK", "HKG", "BKK", "TPE", "PVG", "DAD", "SIN", "CXR", "HAN", "SGN", "JFK", "CEB"];
+const FRIDAY = ["NRT", "KIX", "FUK", "HKG", "BKK", "TPE", "PVG", "DAD", "SIN", "CXR", "HAN", "SGN", "JFK", "CEB", "DPS", "CNX"];
 
 describe("월 · 수 · 금만 (R9)", () => {
   it("2026-11-16(월) ~ 11-22(일) 주: 월 수 금만 true", () => {
@@ -23,7 +23,7 @@ describe("월 · 수 · 금만 (R9)", () => {
 });
 
 describe("airfareDue — 요일 등급별 받을 공항 (작업 0533)", () => {
-  it("월요일 20곳 · 수요일 14곳 · 금요일 16곳 · 순서 유지", () => {
+  it("월요일 18곳 · 수요일 14곳 · 금요일 16곳 · 순서 유지", () => {
     expect(airfareDue("2026-12-14", [])).toEqual(MONDAY);
     expect(airfareDue("2026-12-16", [])).toEqual(WEDNESDAY);
     expect(airfareDue("2026-12-18", [])).toEqual(FRIDAY);
@@ -32,7 +32,7 @@ describe("airfareDue — 요일 등급별 받을 공항 (작업 0533)", () => {
     for (const d of ["2026-12-15", "2026-12-17", "2026-12-19", "2026-12-20"]) expect(airfareDue(d, []), d).toEqual([]);
   });
   it("재시도 회차: 그날 받을 도시 중 못 받은 것만", () => {
-    expect(airfareDue("2026-12-14", ["NRT", "KIX", "BKK"])).toEqual(MONDAY.slice(3));
+    expect(airfareDue("2026-12-14", ["NRT", "KIX", "BKK"])).toEqual(MONDAY.filter((a) => !["NRT", "KIX", "BKK"].includes(a)));
     expect(airfareDue("2026-12-16", WEDNESDAY.filter((a) => a !== "SGN"))).toEqual(["SGN"]);
     expect(airfareDue("2026-12-16", WEDNESDAY)).toEqual([]);
     expect(airfareDue("2026-12-18", FRIDAY)).toEqual([]);
@@ -43,7 +43,7 @@ describe("airfareDue — 요일 등급별 받을 공항 (작업 0533)", () => {
 });
 
 describe("무료 한도 — 재시도를 뺀 한 달 첫 회차 호출 (작업 0533)", () => {
-  it("2026-12 ~ 2028-12 모든 달이 250회 이하 · 가장 많은 달 234회", () => {
+  it("2026-12 ~ 2028-12 모든 달이 250회 이하 · 가장 많은 달 224회", () => {
     const calls = new Map<string, number>();
     for (let t = Date.UTC(2026, 11, 1); t <= Date.UTC(2028, 11, 31); t += 86_400_000) {
       const day = new Date(t).toISOString().slice(0, 10);
@@ -51,6 +51,6 @@ describe("무료 한도 — 재시도를 뺀 한 달 첫 회차 호출 (작업 0
     }
     expect(calls.size).toBe(25);
     for (const [month, n] of calls) expect(n, month).toBeLessThanOrEqual(250);
-    expect(Math.max(...calls.values())).toBe(234);
+    expect(Math.max(...calls.values())).toBe(224);
   });
 });
