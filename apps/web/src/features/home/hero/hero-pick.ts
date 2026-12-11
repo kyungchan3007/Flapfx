@@ -7,8 +7,11 @@ import type { RateRow, SignalRow } from "../common/destinations";
 import { type Facts, belowOf, currencyOf, factsOf, fixed, perOf, unitName } from "@/shared/facts/facts";
 import { ORIGIN, PASS_CITIES, type PassCard } from "./hero-pass";
 
-/** 도착 공항 — 항공권 달력이 다루는 8곳만(자료에 있을 때만 · 나머지는 빈 글) */
-const AIRPORTS: Record<string, string> = { 도쿄: "NRT", 오사카: "KIX", 방콕: "BKK", 파리: "CDG", 다낭: "DAD", 싱가포르: "SIN", 뉴욕: "JFK", 런던: "LHR" };
+/** 도착 공항 — 항공권 달력이 다루는 18곳만(API 의 AIRFARE_CITIES 와 같은 도시 · 공항 · 나머지는 빈 글) */
+const AIRPORTS: Record<string, string> = {
+  도쿄: "NRT", 오사카: "KIX", 후쿠오카: "FUK", 홍콩: "HKG", 방콕: "BKK", 타이베이: "TPE", 상하이: "PVG", 다낭: "DAD", 싱가포르: "SIN",
+  나트랑: "CXR", 하노이: "HAN", 호찌민: "SGN", 뉴욕: "JFK", 세부: "CEB", 발리: "DPS", 치앙마이: "CNX", 푸껫: "HKT", 런던: "LHR",
+};
 export const airportOf = (city: string): string => AIRPORTS[city] ?? "";
 
 /** 네 도시 밖을 골랐을 때 만드는 탑승권 번호의 머리글 */

@@ -7,7 +7,7 @@
 import { describe, expect, it } from "vitest";
 import type { RateRow, SignalRow } from "../common/destinations";
 import { passCards } from "./hero-pass";
-import { frontWith, passFor, pickFacts } from "./hero-pick";
+import { frontWith, passFor, pickFacts, airportOf } from "./hero-pick";
 
 const hit = (country: string, city: string, name: string) => ({ country, city, label: `${name} ${city}` });
 const TOKYO = hit("JPN", "도쿄", "일본");
@@ -22,6 +22,7 @@ const RATES: RateRow[] = [
   { currency: "THB", unit: 1, baseRate: 41.2 },
   { currency: "VND", unit: 100, baseRate: 5.6 },
   { currency: "IDR", unit: 100, baseRate: 8.7 },
+  { currency: "TWD", unit: 1, baseRate: 43.9 },
 ];
 // percentile 0.36 → "64% 의 날보다 낮음"(1 - 0.36)
 const SIGNALS: SignalRow[] = [
@@ -38,7 +39,7 @@ const LEVELS = {
 };
 
 describe("passFor — 어떤 도시든 같은 모양의 탑승권 값", () => {
-  it("네 도시(파리 · 도쿄 · 방콕 · 다낭)는 지금 passCards 와 같은 값 · 같은 id", () => {
+  it("네 도시(타이베이 · 도쿄 · 방콕 · 다낭)는 지금 passCards 와 같은 값 · 같은 id", () => {
     const all = passCards(RATES, SIGNALS, 90, "11월");
     const t = passFor(TOKYO, RATES, SIGNALS, 90, "11월");
     expect(t).toEqual(all.find((c) => c.id === "tokyo"));
@@ -47,6 +48,22 @@ describe("passFor — 어떤 도시든 같은 모양의 탑승권 값", () => {
     expect(t.perText).toBe("1엔");
     expect(t.pctText).toBe("64%");
     expect(t.pct).toBe(64);
+  });
+
+  it("첫 장은 타이베이 TPE · 1대만 달러 (작업 0549 · 파리 자리)", () => {
+    const all = passCards(RATES, SIGNALS, 90, "11월");
+    expect(all.map((c) => c.id)).toEqual(["taipei", "tokyo", "bangkok", "danang"]);
+    expect(all[0]).toMatchObject({ city: "타이베이", toCode: "TPE", perText: "1대만 달러", pctText: "" });
+    expect(all[0].rateText).toMatch(/^43\.90?원$/);
+    expect(passFor(hit("TWN", "타이베이", "대만"), RATES, SIGNALS, 90, "11월")).toEqual(all[0]);
+    expect(passCards([], SIGNALS, 90, "11월")[0].rateText).toBe("");
+  });
+
+  it("고른 도시의 공항 코드는 지금 항공권 18곳 · 파리는 빈 글 (작업 0549)", () => {
+    const AIRPORTS = { 도쿄: "NRT", 오사카: "KIX", 후쿠오카: "FUK", 홍콩: "HKG", 방콕: "BKK", 타이베이: "TPE", 상하이: "PVG", 다낭: "DAD", 싱가포르: "SIN", 나트랑: "CXR", 하노이: "HAN", 호찌민: "SGN", 뉴욕: "JFK", 세부: "CEB", 발리: "DPS", 치앙마이: "CNX", 푸껫: "HKT", 런던: "LHR" };
+    expect(Object.keys(AIRPORTS)).toHaveLength(18);
+    for (const [city, code] of Object.entries(AIRPORTS)) expect(airportOf(city), city).toBe(code);
+    for (const city of ["파리", "쿠알라룸푸르"]) expect(airportOf(city), city).toBe("");
   });
 
   it("네 도시 밖(발리)도 같은 모양 · id 는 \"pick-\" 로 시작 · 같은 도시는 늘 같은 id · 다른 도시는 다른 id", () => {
@@ -140,25 +157,25 @@ describe("pickFacts — 숫자 칸 값", () => {
 });
 
 describe("frontWith — 고른 장을 맨 앞에 (덱 밖 장은 하나만)", () => {
-  const base = ["paris", "tokyo", "bangkok", "danang"];
+  const base = ["taipei", "tokyo", "bangkok", "danang"];
 
   it("덱 안 도시: 그 장이 맨 앞 · 지금 맨 앞은 맨 뒤 · 나머지 순서 그대로", () => {
-    expect(frontWith(base, "tokyo")).toEqual(["tokyo", "bangkok", "danang", "paris"]);
-    expect(frontWith(base, "danang")).toEqual(["danang", "tokyo", "bangkok", "paris"]);
+    expect(frontWith(base, "tokyo")).toEqual(["tokyo", "bangkok", "danang", "taipei"]);
+    expect(frontWith(base, "danang")).toEqual(["danang", "tokyo", "bangkok", "taipei"]);
   });
 
   it("이미 맨 앞이면 그대로", () => {
-    expect(frontWith(base, "paris")).toEqual(base);
+    expect(frontWith(base, "taipei")).toEqual(base);
   });
 
   it("덱 밖 도시: 새 장이 맨 앞 · 지금 맨 앞은 맨 뒤", () => {
-    expect(frontWith(base, "pick-IND-뉴델리")).toEqual(["pick-IND-뉴델리", "tokyo", "bangkok", "danang", "paris"]);
+    expect(frontWith(base, "pick-IND-뉴델리")).toEqual(["pick-IND-뉴델리", "tokyo", "bangkok", "danang", "taipei"]);
   });
 
   it("덱 밖 장은 하나만 — 다른 도시를 또 고르면 앞의 덱 밖 장은 빠짐", () => {
     const a = frontWith(base, "pick-IND-뉴델리");
-    expect(frontWith(a, "pick-IND-뭄바이")).toEqual(["pick-IND-뭄바이", "tokyo", "bangkok", "danang", "paris"]);
-    expect(frontWith(a, "tokyo")).toEqual(["tokyo", "bangkok", "danang", "paris"]);
+    expect(frontWith(a, "pick-IND-뭄바이")).toEqual(["pick-IND-뭄바이", "tokyo", "bangkok", "danang", "taipei"]);
+    expect(frontWith(a, "tokyo")).toEqual(["tokyo", "bangkok", "danang", "taipei"]);
   });
 
   it("들어온 배열을 바꾸지 않음 · 길이는 늘 네 장 또는 다섯 장", () => {

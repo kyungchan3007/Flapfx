@@ -1,5 +1,5 @@
 // 첫 화면 탑승권 hero 의 값 · 순서 (작업 0380) — 순수 함수 · 값은 홈이 이미 받는 환율 · 신호에서만 · 받지 못한 값은 빈 글(지어내지 않음)
-//   탑승권 네 장(파리 → 도쿄 → 방콕 → 다낭 순으로 맨 앞이 넘어감) · 꼬리표 셋(오늘 환율로 계산) · 칩(도쿄 · 방콕 · 다낭 · 파리)
+//   탑승권 네 장(타이베이 → 도쿄 → 방콕 → 다낭 순으로 맨 앞이 넘어감) · 꼬리표 셋(오늘 환율로 계산) · 칩(도쿄 · 방콕 · 다낭 · 타이베이)
 import { type DestinationHit, POPULAR_DESTINATIONS } from "@/shared/trip/destination-search";
 import type { RateRow, SignalRow } from "../common/destinations";
 import { HERO_GUIDE } from "../timing/hero-guide";
@@ -7,9 +7,9 @@ import { HERO_GUIDE } from "../timing/hero-guide";
 export const ORIGIN = { code: "ICN", name: "인천" };
 
 type City = { id: string; city: string; currency: string; code: string; unit: string };
-/** 탑승권이 쌓이는 순서 — 맨 앞부터 (파리 → 도쿄 → 방콕 → 다낭) */
+/** 탑승권이 쌓이는 순서 — 맨 앞부터 (타이베이 → 도쿄 → 방콕 → 다낭) */
 export const PASS_CITIES: City[] = [
-  { id: "paris", city: "파리", currency: "EUR", code: "CDG", unit: "유로" },
+  { id: "taipei", city: "타이베이", currency: "TWD", code: "TPE", unit: "대만 달러" },
   { id: "tokyo", city: "도쿄", currency: "JPY", code: "NRT", unit: "엔" },
   { id: "bangkok", city: "방콕", currency: "THB", code: "BKK", unit: "바트" },
   { id: "danang", city: "다낭", currency: "VND", code: "DAD", unit: "동" },
@@ -80,7 +80,7 @@ export function fxTags(rates: RateRow[]): FxTag[] {
   ];
 }
 
-/** 칩 — 도쿄 · 방콕 · 다낭 · 파리 (기존 여행지 고르기와 같은 항목 · 같은 저장 값) */
+/** 칩 — 도쿄 · 방콕 · 다낭 · 타이베이 (기존 여행지 고르기와 같은 항목 · 같은 저장 값) */
 export const heroChips = (): DestinationHit[] => HERO_GUIDE.chips.flatMap((name) => POPULAR_DESTINATIONS.filter((h) => h.city === name));
 
 export type Slot = "0" | "1" | "2" | "out" | "in" | "next";

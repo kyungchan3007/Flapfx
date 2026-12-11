@@ -35,7 +35,7 @@ export const POPULAR_DESTINATIONS: DestinationHit[] = [
   ["THA", "방콕"],
   ["VNM", "다낭"],
   ["SGP", "싱가포르"],
-  ["FRA", "파리"],
+  ["TWN", "타이베이"],
   ["USA", "뉴욕"],
   ["GBR", "런던"],
 ].map(([country, city]) => hit(country, city));
