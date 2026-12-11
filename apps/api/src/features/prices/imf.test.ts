@@ -32,14 +32,14 @@ function imfFetcher(n: unknown = ngdpd, p: unknown = pppgdp, status = 200) {
 }
 
 describe("fetchImfLevels — IMF 응답 → 물가 수준", () => {
-  // 작업 0543 (#751) — IMF 는 User-Agent 가 빈 요청 · 브라우저 값을 403 으로 막음 (Workers fetch 는 스스로 붙이지 않음) → 짧은 수집기 이름
-  it("두 지표 주소를 한 번씩 · 짧은 User-Agent(flapfx-collector)를 붙임 · 브라우저 값 아님", async () => {
+  // 작업 0543 · 0545 (#751) — IMF 는 User-Agent 가 빈 요청 · 브라우저 값을 403 으로 막음 (Workers fetch 는 스스로 붙이지 않음) · Workers 에서는 짧은 이름만으로도 403 → 이름 · 버전 · 사이트 주소
+  it("두 지표 주소를 한 번씩 · 수집기 User-Agent(이름 · 버전 · 사이트 주소)를 붙임 · 브라우저 값 아님", async () => {
     const f = imfFetcher();
     await fetchImfLevels(YEARS, f.fetcher, NOW);
     expect(f.calls.map((c) => c.url).sort()).toEqual([`${BASE}/NGDPD`, `${BASE}/PPPGDP`]);
     for (const c of f.calls) {
       const agent = new Headers(c.init?.headers).get("user-agent");
-      expect(agent, c.url).toBe("flapfx-collector");
+      expect(agent, c.url).toBe("flapfx-collector/1.0 (+https://flapfx.com)");
       expect(agent).not.toMatch(/mozilla/i);
     }
   });
