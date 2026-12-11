@@ -1,6 +1,6 @@
 // IMF DataMapper — 세계은행에 없는 대만 물가 수준 (미국 = 1, 연 단위 · 작업 0534 · 키 없음)
 //   NGDPD(명목 GDP, 미국 달러) ÷ PPPGDP(GDP, 국제 달러) · 한국도 같이 받아 같은 잣대끼리 비교 (TRV-03)
-//   User-Agent 빈 값 · 브라우저 값은 403, 짧은 수집기 이름은 통과 (2026-12-11 직접 호출로 확인 · Workers fetch 는 스스로 붙이지 않음)
+//   Workers 에서 User-Agent 빈 값 · 짧은 이름은 403, 이름/버전 (+주소) 는 200 (2026-12-11 임시 Worker 확인 · Workers fetch 는 스스로 붙이지 않음) · 브라우저 값도 403
 import { z } from "zod";
 import { type PriceLevelRow, isPlausibleLevel } from "./worldbank";
 
@@ -9,7 +9,7 @@ export const NGDPD = "NGDPD";
 export const PPPGDP = "PPPGDP";
 export const IMF_SOURCE = `imf:${NGDPD}/${PPPGDP}`;
 const COUNTRIES = ["TWN", "KOR"] as const;
-const USER_AGENT = "flapfx-collector";
+const USER_AGENT = "flapfx-collector/1.0 (+https://flapfx.com)";
 
 // 응답: { values: { <지표>: { <나라>: { "<연도>": 수 } } } } · values 에 "": null 칸이 함께 옴 · 쓰는 나라만 값 모양을 봄
 const ByYear = z.record(z.string(), z.number().nullable());
