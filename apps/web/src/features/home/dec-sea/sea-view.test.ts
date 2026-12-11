@@ -19,7 +19,7 @@ const signals = [
   { currency: "IDR", percentile: 0.5 },
   { currency: "MYR", percentile: 0.9 },
   { currency: "VND", percentile: 0.1 },
-  { currency: "PHP", percentile: 0.3 },
+  { currency: "PHP", percentile: 0.9 },
 ];
 const levels = {
   rows: [
@@ -39,7 +39,7 @@ describe("도시 · 칩", () => {
       ["BKK", "방콕", "THA"],
       ["DAD", "다낭", "VNM"],
       ["DPS", "발리", "IDN"],
-      ["KUL", "쿠알라룸푸르", "MYS"],
+      ["CXR", "나트랑", "VNM"],
       ["CEB", "세부", "PHL"],
       ["SIN", "싱가포르", "SGP"],
     ]);
@@ -51,12 +51,12 @@ describe("도시 · 칩", () => {
 
 describe("값", () => {
   it("여섯 줄 · 도시 순서 그대로", () => {
-    expect(rows().map((r) => r.code)).toEqual(["BKK", "DAD", "DPS", "KUL", "CEB", "SIN"]);
+    expect(rows().map((r) => r.code)).toEqual(["BKK", "DAD", "DPS", "CXR", "CEB", "SIN"]);
   });
   it("1만원이면 — 받은 환율에서 계산", () => {
     expect(row("BKK").tenKValue).toBe("250");
     expect(row("BKK").tenKUnit).toBe("바트");
-    expect(row("KUL").tenKValue).toBe("31.3");
+    expect(row("CXR").tenKValue).toBe("200,000"); // 나트랑은 다낭과 같은 동 (작업 0547)
     expect(row("DPS").tenKValue).not.toBeNull(); // 100 루피아 단위 고시
   });
   it("다낭(VND)은 이제 한국은행 ECOS 로 받는 통화 — 목록의 환율 · 신호를 씀 (작업 0526)", () => {
@@ -74,12 +74,13 @@ describe("값", () => {
     expect(row("BKK").price).toBe(52);
     expect(row("SIN").price).toBe(127);
     expect(row("CEB").price).toBeNull();
-    expect(row("KUL").price).toBeNull();
+    expect(row("CXR").price).toBe(46);
   });
   it("90일 신호 — 낮은 편 · 보통 · 높은 편 · 없으면 null", () => {
     expect(row("BKK").band).toBe("낮은 편");
     expect(row("DPS").band).toBe("보통");
-    expect(row("KUL").band).toBe("높은 편");
+    expect(row("CXR").band).toBe(row("DAD").band);
+    expect(row("CEB").band).toBe("높은 편");
     expect(row("SIN").band).toBeNull();
   });
   it("아무것도 못 받으면 값은 모두 null — 지어내지 않음", () => {

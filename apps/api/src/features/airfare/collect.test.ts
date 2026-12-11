@@ -93,7 +93,7 @@ describe("건너뜀 (R9 · R11)", () => {
 });
 
 describe("받기 (R9)", () => {
-  it("월요일: 20곳을 차례로 1회씩 호출 · 인천 출발 · 공항 하나씩 · 키 전달", async () => {
+  it("월요일: 18곳을 차례로 1회씩 호출 · 인천 출발 · 공항 하나씩 · 키 전달", async () => {
     const m = memoryStore();
     const f = fakeFetch(() => ok());
     const r = await collectAirfare(m.store, { key: KEY, today: MON, fetcher: f.fetcher, now: NOW });
@@ -104,22 +104,22 @@ describe("받기 (R9)", () => {
       expect(c.url.searchParams.get("api_key")).toBe(KEY);
       expect(c.url.searchParams.get("outbound_date")).toBe(MON);
     }
-    expect(r.cities).toHaveLength(20);
+    expect(r.cities).toHaveLength(18);
   });
   it("저장: 도시마다 가격 있는 날(40줄) · 받은 날 = 오늘 · 공항 코드", async () => {
     const m = memoryStore();
     const f = fakeFetch(() => ok());
     const r = await collectAirfare(m.store, { key: KEY, today: MON, fetcher: f.fetcher, now: NOW });
-    expect(r.rows).toBe(20 * 40);
-    expect(m.saved).toHaveLength(20 * 40);
+    expect(r.rows).toBe(18 * 40);
+    expect(m.saved).toHaveLength(18 * 40);
     expect(m.saved[0]).toMatchObject({ airport: "NRT", fetchedOn: MON, depart: "2026-11-20", returnDate: "2026-11-27", price: 389700 });
     expect(m.saved.every((x) => x.fetchedAt === "2026-11-23T03:00:00.000Z")).toBe(true);
   });
-  it("재시도 회차: 이미 받은 도시는 부르지 않음 (NRT · KIX 건너뜀 → 18번 호출)", async () => {
+  it("재시도 회차: 이미 받은 도시는 부르지 않음 (NRT · KIX 건너뜀 → 16번 호출)", async () => {
     const m = memoryStore(["NRT", "KIX"]);
     const f = fakeFetch(() => ok());
     await collectAirfare(m.store, { key: KEY, today: MON, fetcher: f.fetcher, now: NOW });
-    expect(f.calls).toHaveLength(18);
+    expect(f.calls).toHaveLength(16);
     expect(f.calls.map((c) => c.url.searchParams.get("arrival_id"))).not.toContain("NRT");
   });
   it("실행 기록: source serpapi · 한 번 시작 · 한 번 끝 · 상태 ok · 줄 수", async () => {
@@ -127,7 +127,7 @@ describe("받기 (R9)", () => {
     const f = fakeFetch(() => ok());
     await collectAirfare(m.store, { key: KEY, today: MON, fetcher: f.fetcher, now: NOW });
     expect(Object.keys(m.runs)).toHaveLength(1);
-    expect(m.runs[1]).toMatchObject({ source: "serpapi", status: "ok", rows: 20 * 40 });
+    expect(m.runs[1]).toMatchObject({ source: "serpapi", status: "ok", rows: 18 * 40 });
   });
 });
 
@@ -136,7 +136,7 @@ describe("받지 못함 — 지어내지 않음 (R10)", () => {
     const m = memoryStore();
     const f = fakeFetch((u) => (u.searchParams.get("arrival_id") === "BKK" ? new Response("boom", { status: 503 }) : ok()));
     const r = await collectAirfare(m.store, { key: KEY, today: MON, fetcher: f.fetcher, now: NOW });
-    expect(f.calls).toHaveLength(20);
+    expect(f.calls).toHaveLength(18);
     expect(r.status).toBe("ok");
     expect(r.cities.find((c) => c.airport === "BKK")).toMatchObject({ status: "error", rows: 0 });
     expect(m.saved.some((x) => x.airport === "BKK")).toBe(false);
@@ -160,7 +160,7 @@ describe("받지 못함 — 지어내지 않음 (R10)", () => {
     const r = await collectAirfare(m.store, { key: KEY, today: MON, fetcher: f.fetcher, now: NOW });
     expect(r.cities.find((c) => c.airport === "SIN")?.status).toBe("error");
     expect(r.cities.find((c) => c.airport === "JFK")?.status).toBe("error");
-    expect(r.cities.filter((c) => c.status === "ok")).toHaveLength(18);
+    expect(r.cities.filter((c) => c.status === "ok")).toHaveLength(16);
   });
   it("모두 실패하면 error · 던지지 않음 · 실행 기록 error · 저장 없음", async () => {
     const m = memoryStore();
@@ -181,7 +181,7 @@ describe("받지 못함 — 지어내지 않음 (R10)", () => {
     const f = fakeFetch(() => ok());
     const r = await collectAirfare(m.store, { key: KEY, today: MON, fetcher: f.fetcher, now: NOW });
     expect(r.cities.find((c) => c.airport === "KIX")?.status).toBe("error");
-    expect(m.saved.some((x) => x.airport === "CDG")).toBe(true);
+    expect(m.saved.some((x) => x.airport === "SIN")).toBe(true);
   });
 });
 
@@ -192,7 +192,7 @@ describe("키 값을 남기지 않음 (R11 · AGENTS 6)", () => {
     const m = memoryStore([], { failSave: "KIX" });
     const f = fakeFetch((u) => {
       if (u.searchParams.get("arrival_id") === "BKK") throw new Error(`request to ${u.toString()} failed`);
-      if (u.searchParams.get("arrival_id") === "CDG") return new Response(`bad key ${KEY}`, { status: 401 });
+      if (u.searchParams.get("arrival_id") === "SIN") return new Response(`bad key ${KEY}`, { status: 401 });
       return ok();
     });
     const r = await collectAirfare(m.store, { key: KEY, today: MON, fetcher: f.fetcher, now: NOW });
