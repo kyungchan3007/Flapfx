@@ -20,7 +20,7 @@ export function seaHits(query: string): DestinationHit[] {
 export const seaChips = (): DestinationHit[] => SEA_CHIPS.flatMap((city) => SEA_PLACES.filter((p) => p.city === city).map(hitOf));
 
 /** 처음 맨 앞은 방콕 · 뒤에 다낭 · 세부 (시안) */
-const START = ["BKK", "DAD", "CEB", "DPS", "KUL", "SIN"];
+const START = ["BKK", "DAD", "CEB", "DPS", "CXR", "SIN"];
 
 export const SEA_DECK: DeckConfig = {
   start: START,

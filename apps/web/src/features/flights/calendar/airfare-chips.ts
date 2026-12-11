@@ -2,7 +2,7 @@
 //   줄에 오를 수 있는 것은 처음 8곳(동남아 추가 8곳은 늘 판) · 고른 도시가 판에 있으면 줄 끝 칸을 대신해 보임
 
 /** 동남아 추가 8곳 — 판의 "동남아" 묶음 */
-const SEA_ADDED = ["CEB", "DPS", "KUL", "HKT", "CNX", "HAN", "SGN", "CXR"];
+const SEA_ADDED = ["CEB", "DPS", "HKT", "CNX", "HAN", "SGN", "CXR"];
 
 /** 줄에 온전히 들어가는 칩 수 — 판에 넣을 것이 없고(extra 0) 전부 들어가면 단추 자리를 빼지 않음 */
 export function fitCount(widths: number[], available: number, moreWidth: number, gap = 8, extra = 0): number {

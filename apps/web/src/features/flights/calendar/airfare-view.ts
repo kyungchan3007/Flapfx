@@ -5,7 +5,7 @@ import { spokenName } from "@hav/ui/lib/text/spoken-name";
 import { type Day, WEEKDAYS, bestSubline, cheapestDay, formatDay, headline, pickedSubline, priceTier, priciestDay, summaryFacts, weekdayAverages, weekdayLabel } from "@/shared/airfare/airfare";
 
 /** 도착 공항 → 국기 나라 코드 (ISO 3166) */
-export const AIRPORT_FLAG: Record<string, string> = { NRT: "JP", KIX: "JP", BKK: "TH", CDG: "FR", DAD: "VN", SIN: "SG", JFK: "US", LHR: "GB", CEB: "PH", DPS: "ID", KUL: "MY", HKT: "TH", CNX: "TH", HAN: "VN", SGN: "VN", CXR: "VN" };
+export const AIRPORT_FLAG: Record<string, string> = { NRT: "JP", KIX: "JP", BKK: "TH", CDG: "FR", DAD: "VN", SIN: "SG", JFK: "US", LHR: "GB", CEB: "PH", DPS: "ID", KUL: "MY", HKT: "TH", CNX: "TH", HAN: "VN", SGN: "VN", CXR: "VN", FUK: "JP", HKG: "HK", TPE: "TW", PVG: "CN" };
 
 /** 새 달 첫 줄 표시 — 그 달 1일이면 "1월" · 아니면 null */
 export const monthMark = (iso: string): string | null => (iso.slice(8, 10) === "01" ? `${Number(iso.slice(5, 7))}월` : null);
