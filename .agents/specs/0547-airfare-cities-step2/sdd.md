@@ -16,6 +16,9 @@
 - lead: .agents/specs/0547-airfare-cities-step2/** · 변경 기록(@hav/api · @hav/web 등급 사용자 확인)
 
 ## 계획 밖 변경 이유
+- builder: apps/web/src/features/home/dec-sea/sea.css · 엽서 색 선택자가 공항 코드(KUL)라 CXR 로 바꿈
+- test: storybook 홈 carousel · carousel-motion 스토리 · api serpapi · collect · routes · airfare-retry 테스트 · CDG · KUL · 도시 수 고정값
+- 첫 화면 파리 탑승권은 공항 코드 · 환율만 씀 · 파리 수집 멈춤 영향 없음 (test 확인)
 
 ## 위험
 - 새 도시 자료가 없으면 그 도시는 응답에서 빠짐 (숫자 안 만듦) · 데이터 지킴이 확인 뒤 진행
