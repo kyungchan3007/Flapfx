@@ -9,7 +9,7 @@
 ## 파일 계획
 - builder: apps/api/src/features/prices/sources/imf.ts
 - test: apps/api/src/features/prices/imf.test.ts (첫 테스트 "User-Agent 를 붙이지 않음" → "짧은 User-Agent 를 붙임" 으로 뒤집음)
-- lead: .agents/specs/0543-imf-user-agent/**
+- lead: .agents/specs/0543-imf-user-agent/** · .changeset/imf-user-agent.md (@hav/api patch · 등급 사용자 확인)
 
 ## 계획 밖 변경 이유
 
