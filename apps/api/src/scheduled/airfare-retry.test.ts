@@ -84,10 +84,10 @@ beforeEach(() => {
 });
 
 describe("재시도 회차 (fxRetry1 · fxRetry2) — 빠진 공항만", () => {
-  it("월 · 수 · 금: 그날 받을 공항 중 받지 못한 것만 부름 (KUL 은 월요일만 · 작업 0533)", async () => {
-    fetched = ALL.filter((a) => a !== "KUL" && a !== "SGN");
+  it("월 · 수 · 금: 그날 받을 공항 중 받지 못한 것만 부름 (HKT 는 월요일만 · 작업 0533 · 0547)", async () => {
+    fetched = ALL.filter((a) => a !== "HKT" && a !== "SGN");
     for (const cron of [CRON.fxRetry1, CRON.fxRetry2]) {
-      for (const [at, want] of [[MON, ["KUL", "SGN"]], [WED, ["SGN"]], [FRI, ["SGN"]]] as const) {
+      for (const [at, want] of [[MON, ["SGN", "HKT"]], [WED, ["SGN"]], [FRI, ["SGN"]]] as const) {
         serp = [];
         await fire(cron, at);
         expect(serp, `${cron} ${at}`).toEqual(want);
@@ -138,10 +138,10 @@ describe("재시도 회차 (fxRetry1 · fxRetry2) — 빠진 공항만", () => {
 
 describe("일부 공항 누락이 드러남", () => {
   it("첫 회차에서 한 곳이 빈 결과 → 실행 기록 · 로그에 공항 코드 · level warn · 상태는 ok", async () => {
-    answer = (a) => (a === "KUL" ? new Response(JSON.stringify({ prices: [], error: "응답 속 안내 글" }), { status: 200 }) : ok());
+    answer = (a) => (a === "HKT" ? new Response(JSON.stringify({ prices: [], error: "응답 속 안내 글" }), { status: 200 }) : ok());
     await fire(CRON.fxDaily, MON);
-    expect(runs[0]).toMatchObject({ status: "ok", message: "KUL: 빈 결과" });
-    expect(airfareLog()).toMatchObject({ level: "warn", status: "ok", message: "KUL: 빈 결과" });
+    expect(runs[0]).toMatchObject({ status: "ok", message: "HKT: 빈 결과" });
+    expect(airfareLog()).toMatchObject({ level: "warn", status: "ok", message: "HKT: 빈 결과" });
     expect(logs.join("\n")).not.toContain("응답 속 안내 글");
   });
   it("모두 받으면 info · 메시지 없음", async () => {
@@ -157,7 +157,7 @@ describe("일부 공항 누락이 드러남", () => {
   });
   it("키 값은 메시지 · 로그 · 실행 기록에 없음 (빈 결과와 오류가 섞여도)", async () => {
     answer = (a) => {
-      if (a === "KUL") return empty();
+      if (a === "HKT") return empty();
       if (a === "SGN") throw new Error(`request failed api_key=${KEY}`);
       return ok();
     };

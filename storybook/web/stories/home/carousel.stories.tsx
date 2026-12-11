@@ -172,8 +172,8 @@ export const Search: Story = {
   },
 };
 
-const CODES = ["BKK", "DAD", "DPS", "KUL", "CEB", "SIN"];
-const CITIES = ["방콕", "다낭", "발리", "쿠알라룸푸르", "세부", "싱가포르"];
+const CODES = ["BKK", "DAD", "DPS", "CXR", "CEB", "SIN"];
+const CITIES = ["방콕", "다낭", "발리", "나트랑", "세부", "싱가포르"];
 /** aria-hidden 을 뺀 글 */
 const spoken = (el: Element) => {
   const copy = el.cloneNode(true) as Element;

@@ -16,12 +16,19 @@ import raw from "../fixtures/serpapi-nrt.json";
 import { SourceError } from "../../../shared/collect/source-error";
 import { AIRFARE_CITIES, calendarUrl, parseCalendar } from "./serpapi";
 
-describe("도착지 20곳 (R9 · 작업 0533: 후쿠오카 · 홍콩 · 타이베이 · 상하이 더함)", () => {
-  const AIRPORTS = ["NRT", "KIX", "BKK", "CDG", "DAD", "SIN", "JFK", "LHR", "CEB", "DPS", "KUL", "HKT", "CNX", "HAN", "SGN", "CXR", "FUK", "HKG", "TPE", "PVG"];
-  it("기존 16곳 순서 그대로 · 끝에 4곳 · 공항 하나씩 · 겹침 없음", () => {
+describe("도착지 18곳 (R9 · 작업 0547: 파리 · 쿠알라룸푸르 멈춤 · 노선 순위 순서)", () => {
+  const AIRPORTS = ["NRT", "KIX", "FUK", "HKG", "BKK", "TPE", "PVG", "DAD", "SIN", "CXR", "HAN", "SGN", "JFK", "CEB", "DPS", "CNX", "HKT", "LHR"];
+  it("공항 코드 · 도시 이름 · 순서", () => {
     expect(AIRFARE_CITIES.map((c) => c.airport)).toEqual(AIRPORTS);
-    expect(AIRFARE_CITIES.map((c) => c.city)).toEqual(["도쿄", "오사카", "방콕", "파리", "다낭", "싱가포르", "뉴욕", "런던", "세부", "발리", "쿠알라룸푸르", "푸껫", "치앙마이", "하노이", "호찌민", "나트랑", "후쿠오카", "홍콩", "타이베이", "상하이"]);
-    expect(new Set(AIRFARE_CITIES.map((c) => c.id)).size).toBe(20);
+    expect(AIRFARE_CITIES.map((c) => c.city)).toEqual(["도쿄", "오사카", "후쿠오카", "홍콩", "방콕", "타이베이", "상하이", "다낭", "싱가포르", "나트랑", "하노이", "호찌민", "뉴욕", "세부", "발리", "치앙마이", "푸껫", "런던"]);
+    expect(new Set(AIRFARE_CITIES.map((c) => c.id)).size).toBe(18);
+  });
+  it("요일 등급 그대로 · 모두 화면에 냄", () => {
+    const of = (days: string) => AIRFARE_CITIES.filter((c) => c.days === days).map((c) => c.airport);
+    expect(of("mf")).toEqual(["DPS", "CNX"]);
+    expect(of("m")).toEqual(["HKT", "LHR"]);
+    expect(of("mwf")).toHaveLength(14);
+    expect(AIRFARE_CITIES.every((c) => c.onScreen)).toBe(true);
   });
 });
 

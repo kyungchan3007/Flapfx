@@ -51,13 +51,16 @@ describe("공항 코드 — 확실한 17곳만", () => {
 
 describe("고른 뒤 — 엽서는 새로 만들지 않고 같은 나라 엽서를 앞으로", () => {
   it("엽서 여섯 도시는 자기 엽서", () => {
-    for (const [c, city, id] of [["THA", "방콕", "BKK"], ["VNM", "다낭", "DAD"], ["IDN", "발리", "DPS"], ["MYS", "쿠알라룸푸르", "KUL"], ["PHL", "세부", "CEB"], ["SGP", "싱가포르", "SIN"]]) expect(SEA_DECK.idOf(hit(c, city)), city).toBe(id);
+    for (const [c, city, id] of [["THA", "방콕", "BKK"], ["VNM", "다낭", "DAD"], ["IDN", "발리", "DPS"], ["VNM", "나트랑", "CXR"], ["PHL", "세부", "CEB"], ["SGP", "싱가포르", "SIN"]]) expect(SEA_DECK.idOf(hit(c, city)), city).toBe(id);
   });
   it("엽서 없는 도시 → 같은 나라 엽서", () => {
-    for (const [c, city, id] of [["THA", "치앙마이", "BKK"], ["THA", "파타야", "BKK"], ["VNM", "하노이", "DAD"], ["MYS", "코타키나발루", "KUL"], ["IDN", "자카르타", "DPS"], ["PHL", "보라카이", "CEB"]]) expect(SEA_DECK.idOf(hit(c, city)), city).toBe(id);
+    for (const [c, city, id] of [["THA", "치앙마이", "BKK"], ["THA", "파타야", "BKK"], ["VNM", "하노이", "DAD"], ["IDN", "자카르타", "DPS"], ["PHL", "보라카이", "CEB"]]) expect(SEA_DECK.idOf(hit(c, city)), city).toBe(id);
   });
-  it('같은 나라 엽서가 없으면(캄보디아 · 라오스) ""', () => {
-    for (const [c, city] of [["KHM", "씨엠립"], ["KHM", "프놈펜"], ["LAO", "비엔티안"], ["LAO", "루앙프라방"]]) expect(SEA_DECK.idOf(hit(c, city)), city).toBe("");
+  it('같은 나라 엽서가 없으면(말레이시아 · 캄보디아 · 라오스) ""', () => {
+    for (const [c, city] of [["MYS", "쿠알라룸푸르"], ["MYS", "코타키나발루"], ["KHM", "씨엠립"], ["KHM", "프놈펜"], ["LAO", "비엔티안"], ["LAO", "루앙프라방"]]) expect(SEA_DECK.idOf(hit(c, city)), city).toBe("");
+  });
+  it("덱 처음 순서 — 쿠알라룸푸르 자리에 나트랑 (작업 0547)", () => {
+    expect(SEA_DECK.start).toEqual(["BKK", "DAD", "CEB", "DPS", "CXR", "SIN"]);
   });
   it("저장해 둔 21곳도 덱이 받음", () => {
     for (const [c, city] of CITIES) expect(SEA_DECK.accepts(hit(c, city)), city).toBe(true);
