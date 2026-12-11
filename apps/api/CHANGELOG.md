@@ -2,6 +2,12 @@
 
 API 변경 기록: 버전은 Changesets 로 올린다 (`.changeset/README.md`)
 
+## 1.3.2
+
+### 수정
+
+- df4e41b: 운영 IMF 수집 403 다시 고침: User-Agent 에 버전 · 연락 주소
+
 ## 1.3.1
 
 ### 수정
