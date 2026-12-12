@@ -1,4 +1,5 @@
 // 작업 0227 모션 4번(숫자 굴러가기) — 직구 계산 결과 e2e · 테스트 먼저
+//   작업 0552 · 0556: 띠는 칸마다 요소 하나 · 글자는 ::before 로 그려 검색 본문에 없음 · 보이는 숫자는 띠의 위치(칸 가운데가 걸린 줄)로 읽음
 //   기준: 스크린샷 .tmp/lead-motion-1119/07-calc-4.png · 참고 구현 .tmp/motion-pages/m-calc.js · 원본 시안 .tmp/motion-1119/roll/index.html
 //   굴러가는 숫자 부품 RollingNumber(packages/ui) DOM 계약 — 계산하는 곳마다 아래 뼈대 하나씩
 //     <span data-testid="rolling-number" data-slot="big|usd|price|taxable|duty|vat|total" data-value="242136"(반올림한 정수) data-final="242,136원"(보이는 최종 글) data-state="idle|rolling">
@@ -42,10 +43,11 @@ async function snap(root: Locator) {
       if (c.getAttribute("data-kind") === "comma") { visible += ","; continue; }
       const cr = c.getBoundingClientRect();
       let t = "?";
-      for (const s of (c.querySelector('[data-testid="roll-strip"]')?.children ?? []) as unknown as HTMLElement[]) {
-        const r = s.getBoundingClientRect();
-        const cy = (r.top + r.bottom) / 2;
-        if (cy >= cr.top && cy < cr.bottom) { t = (s.textContent ?? "").trim(); break; }
+      // 띠는 칸마다 요소 하나(작업 0556) — 칸 가운데가 띠의 몇 번째 줄에 걸렸는지로 읽음 (줄 높이 = 칸 높이 · 0~9 반복)
+      const sr = c.querySelector('[data-testid="roll-strip"]')?.getBoundingClientRect();
+      if (sr && cr.height > 0) {
+        const row = Math.floor((cr.top + cr.height / 2 - sr.top) / cr.height);
+        if (row >= 0 && row < Math.round(sr.height / cr.height)) t = String(row % 10);
       }
       visible += t;
     }

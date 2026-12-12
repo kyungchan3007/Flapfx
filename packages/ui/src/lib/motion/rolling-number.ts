@@ -46,6 +46,8 @@ export const ROLL_MID = 20;
 export const rollShift = (pos: number) => `translateY(${((-pos / (ROLL_REPS * 10)) * 100).toFixed(4)}%)`;
 /** 띠의 숫자 줄 */
 export const rollRows = () => Array.from({ length: ROLL_REPS * 10 }, (_, k) => k % 10);
+/** 띠 글자 — 줄마다 숫자 하나 · 줄바꿈으로 이어 CSS ::before 가 세로로 그림 (요소 하나 · 작업 0556) */
+export const rollStripText = () => rollRows().join("\n");
 
 /** 이전 값에서 굴러 시작할 때 — 자리마다 이전 숫자(없던 자리는 0) · 방향 · 같은 값이면 쓰지 않음 */
 export function rollFrom(rounded: number, from: number | null) {

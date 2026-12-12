@@ -22,12 +22,12 @@ export function HeroSection({ timing, rates = [], signals = [], windowDays = 90,
           <div className="hp-copy">
             {parts ? (
               <>
-                <h1 id="timing-title" className="hp-h1 hp-rise" data-i="0">
+                <h2 id="timing-title" className="hp-h1 hp-rise" data-i="0">
                   <span data-testid="hero-month" className="text-sun">
                     {parts.month}
                   </span>
                   {parts.rest}
-                </h1>
+                </h2>
                 <p className="hp-one hp-rise" data-i="1">
                   <span data-testid="hero-lede">{copy.message}</span>
                   <span data-testid="hero-tag" className="hp-src">
@@ -36,9 +36,9 @@ export function HeroSection({ timing, rates = [], signals = [], windowDays = 90,
                 </p>
               </>
             ) : (
-              <h1 id="timing-title" className="hp-h1 hp-h1-none">
+              <h2 id="timing-title" className="hp-h1 hp-h1-none">
                 {copy.message}
-              </h1>
+              </h2>
             )}
             <HeroAsk />
           </div>

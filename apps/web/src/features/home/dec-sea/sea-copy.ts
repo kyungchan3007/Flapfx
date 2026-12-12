@@ -2,7 +2,7 @@
 export const SEA_COPY = {
   month: "12월",
   titleRest: "엔 동남아로.",
-  lede: "도시를 누르면 엽서가 바뀝니다.",
+  lede: "도시별 환율 · 물가 · 항공권 비교",
   source: "세계은행 물가 수준",
   placeholder: "동남아 도시 검색",
   button: "보기",
