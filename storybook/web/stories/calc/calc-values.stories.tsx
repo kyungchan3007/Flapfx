@@ -175,7 +175,10 @@ export const Longest270: Story = {
     await fireEvent.input(c.querySelector("#duty")!, { target: { value: "100" } });
     // 숫자 굴림이 끝날 때까지 다시 확인 — waitFor 는 DOM 이 바뀔 때마다 무거운 검사를 반복해 CI 에서 시간 초과, 일정 간격으로만 (작업 0552)
     let last: unknown = new Error("굴림이 끝나지 않음");
+    const card = c.querySelector('[data-testid="calc-result"]') as HTMLElement;
     for (let i = 0; i < 40; i++) {
+      // 남은 움직임은 끝으로 보냄 — 띠 수백 줄이 움직이는 동안 CI 에서 화면이 무거워짐 (작업 0552)
+      (card.getAnimations({ subtree: true }) as Animation[]).forEach((a) => a.finish());
       try {
         await whole(c);
         last = null;
