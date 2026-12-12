@@ -1,0 +1,47 @@
+/* 홈 첫 화면 제목 한 줄 (작업 0553) — 색은 토큰 · 글 한 줄(nowrap · 잘림 없음) · 좁은 폭은 글자만 줄임 */
+.ht-wrap {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 24px 40px 0;
+  box-sizing: border-box;
+}
+.ht {
+  margin: 0;
+  font-size: 15px;
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--hav-car-title);
+  white-space: nowrap;
+}
+.ht b {
+  font-weight: 700;
+}
+.ht-s {
+  display: none;
+}
+/* 제목 한 줄이 더해진 만큼 hero 안쪽 위 여백을 줄여 hero 가 커지는 폭을 정함 (넓은 +17px · 휴대폰 +31px · 시안) */
+.hc .hp-inner {
+  padding-top: 20px;
+}
+@media (max-width: 639px) {
+  .ht-wrap {
+    padding: 18px 22px 0;
+  }
+  .ht-w {
+    display: none;
+  }
+  .ht-s {
+    display: inline;
+  }
+}
+/* 360 미만 — 짧은 문장도 한 줄에 들어가도록 글자만 줄임 (270 에서 12px) */
+@media (max-width: 359px) {
+  .ht {
+    font-size: 13px;
+  }
+}
+@media (max-width: 299px) {
+  .ht {
+    font-size: 12px;
+  }
+}

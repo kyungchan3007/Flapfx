@@ -11,6 +11,8 @@ import { DestinationsSection } from "./destinations/destinations-section";
 import { SeaBoardHero } from "./dec-sea/sea-board-hero";
 import { SeaCardHero } from "./dec-sea/sea-card-hero";
 import { HeroCarousel } from "./carousel/hero-carousel";
+import { HomeTitle } from "./common/home-title-line";
+import { homeTitle } from "./common/home-title";
 import { HeroSection } from "./timing/hero-section";
 import type { CustomsRate } from "@/shared/customs/customs-rate";
 import { HomeFooter } from "./home-footer";
@@ -36,6 +38,7 @@ export function Home({ latest, signals, airFare, levels = null, pageCodes = [], 
       <main id="main" tabIndex={-1} data-fx-date={latest.ok ? latest.data.date : undefined}>
       {/* hero 캐러셀(작업 0385 · 0436) — 세 장을 서버에서 만들어 넘겨 캐러셀 상태가 바뀌어도 hero 안은 다시 그려지지 않음 · 12월 동남아 기간(~12-31 23:59 KST)이 끝나면 html data-hero 로 여행 타이밍 한 장만 보임 */}
       <HeroCarousel
+        title={<HomeTitle title={homeTitle(signalRows, fxDate)} />}
         ticker={<RateTicker items={tickerItems(rates, signalRows)} date={tickerDate(latest.ok ? latest.data.date : null)} variant="hero" />}
         slides={{
           card: <SeaCardHero rates={rates} signals={signalRows} levels={levels} windowDays={windowDays} pageCodes={pageCodes} date={fxDate} calendar={calendar} />,
