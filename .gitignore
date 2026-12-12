@@ -32,10 +32,9 @@ storybook-static/
 test-results/
 playwright-report/
 
-# OpenRig 팀 자리 설정 — 로컬 전용 (작업 0503)
-/rigs/
-# 자리를 띄울 때 OpenRig 가 복사하는 서브에이전트 (작업 0488)
-.claude/agents/
+# OpenRig 팀 자리 설정 (작업 0555 부터 올림) — render.sh 가 만든 파일만 뺌 (PC 경로가 들어감)
+/rigs/*/rig.yaml
+/rigs/**/agent.yaml
 
 # OpenRig 실행 시 생기는 이 PC 전용 파일
 CLAUDE.local.md
