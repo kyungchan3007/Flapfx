@@ -1,6 +1,7 @@
 // 홈 본문 · 시각 고정(12월 동남아 기간) · 저장값 · 주소 (작업 0508)
 import type { Destination } from "@/features/home/common/destinations";
 import { Home } from "@/features/home/home";
+import type { SignalList } from "@hav/shared/signal";
 import { setPathname } from "../../mocks/next-navigation";
 import { latestAll, signalList } from "../_fixtures/currencies";
 import { airfare, travel } from "../_fixtures/flights";
@@ -8,10 +9,11 @@ import { levels } from "../_fixtures/prices";
 
 export type { Destination };
 
-export const HomePage = () => (
+/** 신호를 바꿔 그릴 때(전부 낮음 · 신호 없음) 쓰는 길 — 기본은 통화 25개 고정 자료 */
+export const HomePage = ({ signals = signalList }: { signals?: SignalList } = {}) => (
   <Home
     latest={{ ok: true, data: latestAll }}
-    signals={{ ok: true, data: signalList }}
+    signals={{ ok: true, data: signals }}
     airFare={{ ok: true, data: { indicator: "kosis-cpi:air-fare", points: travel[0].points } as never }}
     levels={levels}
     pageCodes={levels.rows.map((r) => r.country)}

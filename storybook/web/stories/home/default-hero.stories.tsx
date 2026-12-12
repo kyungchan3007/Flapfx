@@ -20,7 +20,8 @@ type Play = NonNullable<Story["play"]>;
 const doc = () => document.body;
 const id = (name: string) => byId(doc(), name);
 const all = (name: string) => [...document.querySelectorAll<HTMLElement>(`[data-testid="${name}"]`)];
-const h1 = () => [...document.querySelectorAll<HTMLElement>("#main h1")].find((e) => e.checkVisibility({ checkVisibilityCSS: true }))!;
+// 작업 0553: 큰 제목은 슬라이드 제목(h2) — 페이지 제목(h1)은 캐러셀 위 한 줄
+const h1 = () => [...document.querySelectorAll<HTMLElement>("#main h2#timing-title")].find((e) => e.checkVisibility({ checkVisibilityCSS: true }))!;
 const front = () => document.querySelector<HTMLElement>('[data-testid="hero-pass"][data-s="0"]');
 const chip = (city: string) => all("hero-chip").find((e) => e.textContent!.includes(city))!;
 const settle = async () => {
