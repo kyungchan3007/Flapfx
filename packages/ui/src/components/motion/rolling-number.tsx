@@ -5,6 +5,7 @@
 //   처음 값은 그대로 보임(서버 첫 그림도 최종 값) · 움직이는 중 새 값이 오면 지금 보이는 위치에서 이어 감(되감기 없음)
 //   움직임 줄이기면 굴리지 않고 바로 최종 값 · 화면 읽기에는 최종 값 한 번(roll-sr) · 나머지는 aria-hidden
 //   굴러가는 칸(data-moving)만 위아래 가장자리가 흐려짐 — 색 그라데이션이 아니라 가리개(mask) · 시안 .rc.moving 과 같음
+//   띠 한 줄은 빈 span + data-d · 숫자는 CSS ::before content: attr(data-d) 로 그림 — DOM 글자가 아니라 검색 본문에 숫자 0~9 가 쌓이지 않음 (작업 0552)
 //   띠 움직임은 웹 애니메이션(.animate) — 타이머로 숫자를 바꾸지 않음 · 다른 곳(통화 글자판 등)에서도 쓰도록 className 으로 크기 · 색만 받음
 //   from(작업 0231): 처음 그릴 때 그 값에서 굴러 시작(통화를 바꿀 때 직전 글자판 값에서) · startDelay: 굴러가기 시작을 늦춤(ms)
 //   board(작업 0231): 글자판형 — 칸마다 판 칸 모양(칸 · 줄 높이 · 글자 모양은 쓰는 쪽이 class 로 정함) · 앞은 빈 칸으로 cols 칸에 맞춤 · 쉼표 · 단위도 칸 · 칸 안에서 굴러감(이음선 위)
@@ -25,9 +26,7 @@ function Digit({ digit, place, value, mounted, onMove, fromDigit, fromDir, start
       <span ref={cellRef} data-testid="roll-cell" data-kind="digit" data-digit={digit} className={`relative isolate inline-block flex-none overflow-hidden ${board.cell} ${mask}`}>
         <span ref={stripRef} data-testid="roll-strip" className="absolute inset-x-0 top-0 flex flex-col will-change-transform" style={{ transform: startShift }}>
           {rows.map((d, k) => (
-            <span key={k} className={`flex items-center justify-center ${board.row}`}>
-              {d}
-            </span>
+            <span key={k} data-d={d} className={`flex items-center justify-center before:content-[attr(data-d)] ${board.row}`} />
           ))}
         </span>
         <span aria-hidden className="absolute inset-x-0 top-1/2 -z-10 h-px bg-on-band" />
@@ -37,9 +36,7 @@ function Digit({ digit, place, value, mounted, onMove, fromDigit, fromDir, start
     <span ref={cellRef} data-testid="roll-cell" data-kind="digit" data-digit={digit} className={`relative inline-block h-[1.18em] w-[1ch] flex-none overflow-hidden ${mask}`}>
       <span ref={stripRef} data-testid="roll-strip" className="flex flex-col will-change-transform" style={{ transform: startShift }}>
         {rows.map((d, k) => (
-          <span key={k} className="block h-[1.18em] text-center leading-[1.18em]">
-            {d}
-          </span>
+          <span key={k} data-d={d} className="block h-[1.18em] text-center leading-[1.18em] before:content-[attr(data-d)]" />
         ))}
       </span>
     </span>
