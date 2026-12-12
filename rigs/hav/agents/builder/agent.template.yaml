@@ -1,0 +1,38 @@
+# hav 팀 builder 전용 agent spec (작업 0488)
+#   OpenRig 기본 implementer 와 같은 profile + 서브에이전트(code-finder) 명시
+#   NPM_ROOT 는 자리 표시 · bash rigs/hav/render.sh 가 실제 경로로 바꾼 agent.yaml 을 만듦(git 제외)
+#   가져온 spec 은 다시 가져올 수 없어 implementer 대신 shared 를 가져옴 · 역할 안내(guidance/role.md)는 implementer 에서 복사
+name: hav-builder
+version: "1.0"
+description: hav 팀 구현 자리, 찾기 · 읽기는 code-finder 서브에이전트에 맡김
+
+defaults:
+  runtime: claude-code
+
+imports:
+  - ref: path:NPM_ROOT/@openrig/cli/daemon/specs/agents/shared
+
+profiles:
+  default:
+    uses:
+      skills: [development-team, systematic-debugging, verification-before-completion]
+      guidance: []
+      subagents: [code-finder]
+      plugins: [shared:openrig-core]
+      runtime_resources: [shared:claude-default-settings, shared:claude-default-mcp, shared:codex-default-config, shared:claude-activity-hooks]
+
+resources:
+  guidance:
+    - id: role
+      path: guidance/role.md
+  subagents:
+    - id: code-finder
+      path: subagents/code-finder.md
+
+startup:
+  files:
+    - path: guidance/role.md
+      orientation: role
+      delivery_hint: send_text
+      required: true
+  actions: []
