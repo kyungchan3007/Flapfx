@@ -1,6 +1,6 @@
 // 직구 큰 숫자 · 안내 줄 · 합산 · 한도 막대 · 과세환율 — e2e calc-big-total · calc-total-note · calc-combined · calc-redesign 에서 옮김 (작업 0510)
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
+import { expect, fireEvent, userEvent, within } from "storybook/test";
 import { allowMotion } from "../_play/motion";
 import { byId, rect } from "../_play/page";
 import { rate } from "../_fixtures/fx";
@@ -173,8 +173,19 @@ export const Longest270: Story = {
     await userEvent.selectOptions(c.querySelector<HTMLSelectElement>("#currency")!, "USD");
     await fireEvent.input(c.querySelector("#price")!, { target: { value: "9999999999" } });
     await fireEvent.input(c.querySelector("#duty")!, { target: { value: "100" } });
-    // 숫자 굴림이 끝날 때까지 다시 확인
-    await waitFor(() => whole(c), { timeout: 8000 });
+    // 숫자 굴림이 끝날 때까지 다시 확인 — waitFor 는 DOM 이 바뀔 때마다 무거운 검사를 반복해 CI 에서 시간 초과, 일정 간격으로만 (작업 0552)
+    let last: unknown = new Error("굴림이 끝나지 않음");
+    for (let i = 0; i < 40; i++) {
+      try {
+        await whole(c);
+        last = null;
+        break;
+      } catch (e) {
+        last = e;
+        await new Promise((r) => setTimeout(r, 200));
+      }
+    }
+    if (last) throw last;
   },
 };
 

@@ -1,6 +1,6 @@
 // 직구 본문 배치 · 간격 · 색 — e2e calc-blue · calc-gap · calc-design · calc-title · calc-redesign · calc-combined · copy-dash · pages 에서 옮김 (작업 0508)
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
 import { colorIn, contrast } from "../_play/color";
 import { byId, overflowX, rect, round } from "../_play/page";
 import { at, custom, pixel } from "../_play/viewport";
@@ -146,7 +146,11 @@ export const Clip391: Story = {
   play: async ({ canvasElement: c }) => {
     const card = byId(c, "calc-result");
     const before = rect(card);
-    await enter(c, "9999999999", "100");
+    // 잘림 · 폭만 보므로 값을 한 번에 넣고, 굴림은 일정 간격으로만 확인 — 10자리 띠를 글자마다 다시 그리면 CI 에서 시간 초과 (작업 0514 · 0552)
+    await userEvent.selectOptions(c.querySelector<HTMLSelectElement>("#currency")!, "USD");
+    await fireEvent.input(c.querySelector("#price")!, { target: { value: "9999999999" } });
+    await fireEvent.input(c.querySelector("#duty")!, { target: { value: "100" } });
+    for (let i = 0; i < 60 && card.querySelector('[data-testid="rolling-number"][data-state="rolling"]'); i++) await new Promise((r) => setTimeout(r, 200));
     await expect(getComputedStyle(card).overflow).toBe("hidden");
     await expect(Math.abs(rect(card).width - before.width)).toBeLessThanOrEqual(1);
     await expect(rect(card).left).toBeGreaterThanOrEqual(0);
