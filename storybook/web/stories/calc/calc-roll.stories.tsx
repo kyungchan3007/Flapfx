@@ -4,6 +4,7 @@ import { expect, fireEvent, waitFor } from "storybook/test";
 import { frames } from "../../../ui/stories/_play/clock";
 import { reducedMedia } from "../_play/motion";
 import { byId, overflowX, rect } from "../_play/page";
+import { stripDigit, stripsAreOneNode } from "../_play/roll";
 import { at, pixel } from "../_play/viewport";
 import { Calc, slot } from "./calc";
 
@@ -41,13 +42,7 @@ const visible = (el: Element) =>
     .filter((x) => x.getBoundingClientRect().width >= 0.5)
     .map((cell) => {
       if (cell.dataset.kind === "comma") return ",";
-      const box = cell.getBoundingClientRect();
-      const hit = [...strip(cell)!.children].find((s) => {
-        const r = s.getBoundingClientRect();
-        const y = (r.top + r.bottom) / 2;
-        return y >= box.top && y < box.bottom;
-      });
-      return (hit as HTMLElement | undefined)?.dataset.d ?? "?";
+      return stripDigit(cell);
     })
     .join("");
 
@@ -94,6 +89,21 @@ export const First: Story = {
     await settle(c);
     await expect(value(c, "big")).toBe(value(c, "price"));
     await expect(value(c, "usd")).toBe(Math.round(value(c, "usd")));
+  },
+};
+
+export const OneNode: Story = {
+  name: "띠는 칸마다 요소 하나 — 안에 줄 요소 · 글자 없음 (작업 0555)",
+  play: async ({ canvasElement: c }) => {
+    await start(c);
+    const card = byId(c, "calc-result");
+    const one = stripsAreOneNode(card);
+    await expect(one.strips).toBeGreaterThan(0);
+    await expect(one.withChildren).toBe(0);
+    // 값을 바꿔 굴리는 중에도 그대로
+    await price(c, "300");
+    await expect(stripsAreOneNode(card).withChildren).toBe(0);
+    await settle(c);
   },
 };
 
