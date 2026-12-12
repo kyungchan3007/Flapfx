@@ -63,8 +63,8 @@ describe("price-route — 부품", () => {
     expect(s).not.toMatch(/setInterval/);
   });
   it("문구", () => {
-    for (const t of ["나라별 물가 노선", "한국 물가 100 기준 · 나라 이름을 누르면 그 나라로 갑니다", "물가 낮은 나라부터 · 한국 = 100", "한국 100 기준", "물가 (한국 = 100)", "한국과 비교", "하루 예산 · 한국 10만 원 기준"]) expect(route(), t).toContain(t);
-    for (const old of ["하루 예산 예시", "한국에서 하루 100,000원 쓰는 만큼", "지금 정책"]) expect(route(), `작업 0496 으로 줄인 옛 글 ${old}`).not.toContain(old);
+    for (const t of ["나라별 물가 노선", "한국 물가 100 기준 · 나라별 여행 물가 · 하루 예산 · 환율 비교", "물가 낮은 나라부터 · 한국 = 100", "한국 100 기준", "물가 (한국 = 100)", "한국과 비교", "하루 예산 · 한국 10만 원 기준"]) expect(route(), t).toContain(t);
+    for (const old of ["하루 예산 예시", "한국에서 하루 100,000원 쓰는 만큼", "지금 정책", "나라 이름을 누르면 그 나라로 갑니다"]) expect(route(), `작업 0496 으로 줄인 옛 글 ${old}`).not.toContain(old);
     expect(route(), "카드 퍼센트 앞 '한국보다' 뺌(한국 기준은 제목 밑 한 번 · 작업 0496)").not.toMatch(/한국보다\s*<b/);
     expect(route(), "환율 없음 표기는 지움(작업 0285)").not.toContain("환율 없음");
     expect(route(), "정거장 번호 글(정거장 N / M)은 지움(작업 0285)").not.toMatch(/정거장\s*\$?\{?[^"']{0,20}\/\s*\$?\{?/);

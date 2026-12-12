@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { frames, withClock } from "../../../ui/stories/_play/clock";
 import { byId, overflowX, rect } from "../_play/page";
-import { at, pixel } from "../_play/viewport";
+import { at, custom, pixel } from "../_play/viewport";
 import { Prices, onPrices } from "./page";
 
 const meta = {
@@ -191,3 +191,19 @@ const everyCountry: NonNullable<Story["play"]> = async () => {
 };
 export const EveryCountry: Story = { name: "나라를 모두 바꿔도 카드 높이 그대로 · 물가 기준 연도", globals: at(1280), play: everyCountry };
 export const EveryCountryPhone: Story = { name: "휴대폰 390 · 나라를 모두 바꿔도 카드 높이 그대로", globals: at(390), play: everyCountry };
+
+// 작업 0553 덧붙임: 노선 제목 아래 설명 줄은 한 줄 · 잘림 없음 (761 미만은 숨김 · 짧은 줄로 바뀜)
+const routeNote = (): Play => async () => {
+  await ready();
+  const note = [...id("route-title").parentElement!.querySelectorAll("p")].find((p) => p.checkVisibility({ checkVisibilityCSS: true }))!;
+  await expect(note.textContent).toBe("한국 물가 100 기준 · 나라별 여행 물가 · 하루 예산 · 환율 비교");
+  const lh = parseFloat(getComputedStyle(note).lineHeight);
+  await expect(rect(note).height).toBeLessThanOrEqual(lh * 1.5);
+  await expect(note.scrollWidth - note.clientWidth).toBeLessThanOrEqual(1);
+  await expect(rect(note).right).toBeLessThanOrEqual(window.innerWidth);
+  await expect(overflowX()).toBeLessThanOrEqual(0);
+};
+type Play = NonNullable<Story["play"]>;
+export const RouteNote770: Story = { name: "770 · 노선 설명 줄 한 줄 · 잘림 없음", ...custom(770, 900), play: routeNote() };
+export const RouteNote1280: Story = { name: "1280 · 노선 설명 줄 한 줄 · 잘림 없음", play: routeNote() };
+export const RouteNote1600: Story = { name: "1600 · 노선 설명 줄 한 줄 · 잘림 없음", ...custom(1600, 900), play: routeNote() };
