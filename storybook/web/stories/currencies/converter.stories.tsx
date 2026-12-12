@@ -6,6 +6,7 @@ import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
 import { allowMotion, withClock } from "../../../ui/stories/_play/clock";
 import { reducedMedia } from "../_play/motion";
 import { byId, rect } from "../_play/page";
+import { stripDigit } from "../_play/roll";
 import { at } from "../_play/viewport";
 import { CurrencyPage, onPath } from "./page";
 
@@ -92,13 +93,7 @@ const visible = () =>
     .map((cell) => {
       if (cell.dataset.kind === "comma") return ",";
       if (!cell.dataset.kind) return cell.textContent!.trim();
-      const box = cell.getBoundingClientRect();
-      const hit = [...cell.querySelector('[data-testid="roll-strip"]')!.children].find((s) => {
-        const r = s.getBoundingClientRect();
-        const y = (r.top + r.bottom) / 2;
-        return y >= box.top && y < box.bottom;
-      });
-      return (hit as HTMLElement | undefined)?.dataset.d ?? "?";
+      return stripDigit(cell);
     })
     .join("");
 const input = () => within(id("converter")).getAllByRole("textbox")[0]!;

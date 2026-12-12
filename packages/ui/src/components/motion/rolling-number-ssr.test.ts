@@ -1,5 +1,5 @@
 // 작업 0552 — 숫자 굴림 띠 글자는 검색 본문에 없음 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
-//   띠 한 줄 = 빈 span + data-d(숫자) · 글자는 CSS ::before content: attr(data-d) 로 그려 DOM 글자가 아님
+//   작업 0556: 띠는 칸마다 요소 하나 · 글자는 CSS ::before 로 그려 DOM 글자가 아님 (줄마다 요소를 그리면 큰 값 스토리가 CI 15초 초과)
 //   서버 HTML 의 글자에는 화면 읽기용 최종 값(roll-sr) · 쉼표 · 단위 · 앞 기호만 남음 (일반형 · 글자판형 모두)
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
@@ -20,11 +20,15 @@ describe.each([
   it("띠 칸에 0~9 숫자 글자가 없음 (쉼표 · 단위 · 앞 기호만 글자로 남음)", () => {
     expect(text(render())).not.toMatch(/[0-9]/);
   });
-  it("띠 한 줄마다 data-d 에 숫자 0~9 가 들어 있고 span 안은 비어 있음", () => {
+  it("띠는 칸마다 요소 하나 — 안이 비어 있고 줄 요소가 없음 (작업 0556)", () => {
     const html = render();
-    const ds = [...html.matchAll(/<span[^>]*\sdata-d="(\d)"[^>]*><\/span>/g)].map((m) => m[1]);
-    expect(ds.length).toBeGreaterThanOrEqual(60); // 숫자 6자리 × 여러 벌(0~9 띠)
-    expect(new Set(ds)).toEqual(new Set("0123456789".split("")));
+    const strips = [...html.matchAll(/<span[^>]*data-testid="roll-strip"[^>]*>(.*?)<\/span>/g)];
+    expect(strips).toHaveLength(6); // 242,136 의 숫자 6자리
+    for (const m of strips) expect(m[1], "띠 안").toBe("");
+  });
+  it("서버 HTML 의 요소 수가 줄 수에 비례하지 않음 (숫자 6자리 · 줄마다 요소 금지)", () => {
+    const n = (render().match(/<span/g) ?? []).length;
+    expect(n).toBeLessThanOrEqual(60);
   });
   it("화면 읽기용 최종 값(roll-sr) 은 그대로 남음 · data-final 도 같음", () => {
     const html = render();
