@@ -31,10 +31,12 @@ async function show(key: Slide) {
   await userEvent.click(tab(key));
   await waitFor(() => expect(activeSlide()).toBe(key));
 }
+// 작업 0553: 페이지 제목(h1)은 캐러셀 위 하나 · 슬라이드 제목은 h2 — 보이는 장 제목(h2)도 하나
 const shownH1 = () => [...document.querySelectorAll("#main h1")].filter((e) => e.checkVisibility({ checkVisibilityCSS: true })).length;
+const shownSlideTitles = () => [...document.querySelectorAll('#sea-card-title, #sea-board-title, #timing-title')].filter((e) => e.tagName === "H2" && e.checkVisibility({ checkVisibilityCSS: true })).length;
 
 export const Names: Story = {
-  name: "세 장 순서 · 영역 · 장 이름 · 점 단추 · h1 하나",
+  name: "세 장 순서 · 영역 · 장 이름 · 점 단추 · h1 하나 · 장 제목 h2 하나",
   play: async () => {
     await ready();
     await expect(all("hero-slide").map((e) => e.dataset.slide)).toEqual([...IDS]);
@@ -53,6 +55,7 @@ export const Names: Story = {
       await show(key);
       for (const other of IDS) await expect(tab(other).getAttribute("aria-current") === "true").toBe(other === key);
       await waitFor(() => expect(shownH1()).toBe(1), { timeout: 3000 });
+      await waitFor(() => expect(shownSlideTitles()).toBe(1), { timeout: 3000 });
       await expect(slide(key)).not.toHaveAttribute("inert");
       for (const other of IDS.filter((x) => x !== key)) {
         await expect(slide(other)).toHaveAttribute("inert", "");

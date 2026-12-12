@@ -225,7 +225,7 @@ const inside = (wide: boolean): Story => ({
         const out = () => {
           const el = id(`sea-${key}`);
           const box = rect(el);
-          return [...el.querySelectorAll("h1, p, a, button, input, b, td, th, li")]
+          return [...el.querySelectorAll("h1, h2, p, a, button, input, b, td, th, li")]
             .filter((x) => {
               const r = x.getBoundingClientRect();
               return r.width > 1 && x.checkVisibility() && !x.closest('[aria-hidden="true"]') && (r.left < box.left - 1 || r.right > box.right + 1 || r.bottom > box.bottom + 1);
