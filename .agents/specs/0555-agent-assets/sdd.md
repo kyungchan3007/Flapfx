@@ -14,11 +14,16 @@
 - .claude/agents/**
 - .claude/skills/**
 - .claude/commands/**
-- rigs/hav/** (rig.yaml · agent.yaml 제외)
+- rigs/hav/**
 - docs/agent-setup.md
 - .agents/specs/0555-agent-assets/**
 
 ## 계획 밖 변경 이유
+
+## 계획과 달라진 점
+- 스킬 "작업 하나 끝까지"는 AGENTS.md · team.md 와 겹쳐 빼고 네 개만 만듦 (사용자 결정)
+- rig.yaml · agent.yaml 은 .gitignore 로 빠지므로 파일 계획 glob 에 따로 적지 않음
+- 바뀐 파일이 10개를 넘지만 대부분 로컬에 있던 설정을 옮긴 것 · 코드 · 계약 변경이 없어 Quick 유지
 
 ## 위험
 - 공개 저장소에 내부 절차 · 개인 경로가 나감 → 올리기 전 /Users · 키 이름 검색
