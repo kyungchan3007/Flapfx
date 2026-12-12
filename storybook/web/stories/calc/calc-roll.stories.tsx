@@ -47,7 +47,7 @@ const visible = (el: Element) =>
         const y = (r.top + r.bottom) / 2;
         return y >= box.top && y < box.bottom;
       });
-      return hit?.textContent?.trim() ?? "?";
+      return (hit as HTMLElement | undefined)?.dataset.d ?? "?";
     })
     .join("");
 
