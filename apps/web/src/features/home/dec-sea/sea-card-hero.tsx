@@ -23,10 +23,10 @@ export function SeaCardHero({ rates = [], signals = [], levels = null, windowDay
       <SeaDeckProvider data={{ rates, signals, levels, windowDays, month: SEA_COPY.month, pageCodes }}>
         <div className="hp-inner">
           <div className="hp-copy">
-            <h1 id="sea-card-title" className="hp-h1 hp-rise" data-i="0">
+            <h2 id="sea-card-title" className="hp-h1 hp-rise" data-i="0">
               <span className="text-sun">{SEA_COPY.month}</span>
               {SEA_COPY.titleRest}
-            </h1>
+            </h2>
             <p className="hp-one hp-rise" data-i="1">
               <span>{SEA_COPY.lede}</span>
               <span className="hp-src">{SEA_COPY.source}</span>

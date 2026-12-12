@@ -15,11 +15,11 @@ export function SeaBoardHero({ rates = [], signals = [], levels = null, windowDa
       <div className="sb-in">
         <div className="sb-intro">
           <span className="sb-tag">{SEA_COPY.boardTag}</span>
-          <h1 id="sea-board-title" className="sb-h">
+          <h2 id="sea-board-title" className="sb-h">
             {SEA_COPY.boardTitle[0]}
             <br />
             <em>{SEA_COPY.boardTitle[1]}</em>
-          </h1>
+          </h2>
           <p className="sb-sub">
             <span>{SEA_COPY.boardSub}</span>
             <span className="sb-src">{SEA_COPY.source}</span>
