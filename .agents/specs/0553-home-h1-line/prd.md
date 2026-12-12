@@ -14,6 +14,8 @@
 - 슬라이드 제목 세 개(sea-card-title · sea-board-title · timing-title) h1 → h2 · 모양 그대로
 - 설명 문구(sea-copy.ts lede) → "도시별 환율 · 물가 · 항공권 비교"
 
+- 여행 물가 설명 줄(price-route.tsx) → "한국 물가 100 기준 · 나라별 여행 물가 · 하루 예산 · 환율 비교" · 761 미만 숨김 그대로 · 770~1600 한 줄 (덧붙임)
+
 ## 비목표
 - 캐러셀 · 슬라이드 내용 바꾸기
 - 블랙프라이데이 hero(bf-title)
