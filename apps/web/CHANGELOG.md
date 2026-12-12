@@ -2,6 +2,16 @@
 
 운영 사이트(flapfx.com) 변경 기록 — 버전은 Changesets 로 올린다 (`.changeset/README.md`)
 
+## 1.12.2
+
+### 수정
+
+- 65836b4: 홈 첫 화면 제목 한 줄 · 설명 문구 · 여행 물가 설명 줄 · 제목 색 토큰
+- Updated dependencies [7ab3054]
+- Updated dependencies [65836b4]
+- Updated dependencies [20b2c36]
+  - @hav/ui@1.2.1
+
 ## 1.12.1
 
 ### 수정
