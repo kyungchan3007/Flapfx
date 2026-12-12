@@ -186,7 +186,7 @@ function Route({ stops, rt, extras, signalOf, percentileOf, latestYear }: { stop
             <SectionTitle data-testid="route-title" className="text-(length:--route-title) leading-[1.125] text-fg">
               나라별 물가 노선
             </SectionTitle>
-            <p className="mt-1.5 text-small text-fg-2 max-[760px]:hidden">한국 물가 100 기준 · 나라 이름을 누르면 그 나라로 갑니다</p>
+            <p className="mt-1.5 text-small text-fg-2 max-[760px]:hidden">한국 물가 100 기준 · 나라별 여행 물가 · 하루 예산 · 환율 비교</p>
             <p className="mt-1.5 hidden text-[0.9375rem] text-fg-2 max-[760px]:block">물가 낮은 나라부터 · 한국 = 100</p>
           </div>
         </div>
