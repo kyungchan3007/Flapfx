@@ -9,6 +9,7 @@
 //                          짧은 "환전 타이밍 · 통화 N개 모두 " + em "낮은 편"
 //     - 일부(M < N):       넓은 "오늘 환전 타이밍 · 12.04 기준 통화 N개 중 M개가 90일 중 " + em "낮은 편"
 //                          짧은 "환전 타이밍 · 통화 M/N개 " + em "낮은 편"
+//     - 낮은 편이 0개(신호는 있으나 cheap 없음): 아래 "못 받음"과 같음 — "오늘 환전 타이밍" 만 (강조 없음 · "N개 중 0개가" 쓰지 않음) (lead 결정 12-12)
 //     - 신호 · 날짜를 못 받음(빈 목록 · 신호 없음 · date 없음): 넓은 · 짧은 모두 [{ text: "오늘 환전 타이밍" }] 만 (숫자 · 날짜를 지어내지 않음 · em 없음)
 //   조각 글을 이으면 한 문장 · 강조는 "낮은 편" 한 조각뿐
 import { describe, expect, it } from "vitest";
@@ -75,6 +76,13 @@ describe("homeTitle — 신호 · 날짜를 못 받음", () => {
     const t = homeTitle(rows(["cheap", "normal"]), null);
     expect(t.wide).toEqual(bare);
     expect(t.short).toEqual(bare);
+  });
+  it("낮은 편이 0개면 '오늘 환전 타이밍' 만 · 강조 없음 · 'N개 중 0개가' 쓰지 않음", () => {
+    const t = homeTitle(rows(["normal", "expensive", "normal", "expensive"]), DATE);
+    expect(t.wide).toEqual(bare);
+    expect(t.short).toEqual(bare);
+    expect(emOf(t.wide)).toEqual([]);
+    expect(join(t.wide) + join(t.short)).not.toMatch(/0개|\d|낮은 편/);
   });
   it("숫자 · '낮은 편' 글자가 하나도 없음", () => {
     const t = homeTitle([], null);
