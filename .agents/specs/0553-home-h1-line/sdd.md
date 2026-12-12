@@ -15,6 +15,7 @@
 - apps/web/src/features/home/dec-sea/sea-card-hero.tsx · sea-board-hero.tsx · timing/hero-section.tsx (h1 → h2)
 - apps/web/src/features/home/dec-sea/sea-copy.ts (lede)
 - 홈 CSS (제목 줄 · 높이)
+- apps/web/src/features/prices/route/price-route.tsx · apps/web/src/checks/prices-route.test.ts (여행 물가 설명 줄 · 덧붙임)
 - 테스트: 문장 함수 단위 · 홈 h1 하나 · 270~1600 한 줄 (test)
 - .changeset/*.md (web 등급 · 사용자 확인)
 - .agents/specs/0553-home-h1-line/**
