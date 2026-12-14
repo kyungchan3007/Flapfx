@@ -64,7 +64,8 @@ function sandbox(t, { prs = [], comments = [], gh = true } = {}) {
   symlinkSync(git, join(bin, "git"));
   const log = join(dir, "gh.log");
   writeFileSync(join(dir, "prs.json"), JSON.stringify(prs));
-  writeFileSync(join(dir, "comments.json"), JSON.stringify(comments.map((body) => ({ body }))));
+  const setComments = (bodies) => writeFileSync(join(dir, "comments.json"), JSON.stringify(bodies.map((body) => ({ body }))));
+  setComments(comments);
   if (gh) {
     writeFileSync(join(bin, "gh"), '#!/bin/sh\necho "$*" >> "$GH_LOG"\n[ "$GH_FAIL" = 1 ] && exit 1\ncase "$1" in\n  pr) /bin/cat "$GH_DIR/prs.json" ;;\n  api) /bin/cat "$GH_DIR/comments.json" ;;\nesac\n');
     chmodSync(join(bin, "gh"), 0o755);
@@ -74,7 +75,7 @@ function sandbox(t, { prs = [], comments = [], gh = true } = {}) {
   execFileSync(git, ["init", "-q"], { cwd: dir, env });
   const run = (extra = {}) => spawnSync(process.execPath, [join(dir, ".agents", "scripts", "token-record-check.mjs")], { cwd: dir, env: { ...env, ...extra }, encoding: "utf8" });
   const calls = () => (existsSync(log) ? readFileSync(log, "utf8") : "");
-  return { run, calls };
+  return { run, calls, setComments };
 }
 const out = (r) => `${r.stdout}${r.stderr}`;
 
@@ -95,6 +96,14 @@ test("실행 — 기록이 있으면 통과 · 10분 안 두 번째는 gh 를 �
   const second = run();
   assert.equal(second.status, 0, out(second));
   assert.equal(calls(), before);
+});
+
+test("실행 — 빠졌던 PR 은 10분 안에도 다시 확인 · 댓글을 남기면 바로 통과", (t) => {
+  const { run, setComments } = sandbox(t, { prs: [pr(901, "작업 0901: x")] });
+  assert.equal(run().status, 1);
+  setComments([RECORD]);
+  const r = run();
+  assert.equal(r.status, 0, out(r));
 });
 
 test("실행 — gh 가 실패하면 경고만 하고 통과", (t) => {
