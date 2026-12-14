@@ -175,6 +175,9 @@ test("실행 — gh 가 없으면 경고만 하고 통과", (t) => {
   assert.notEqual(out(r).trim(), "", "경고 줄");
 });
 
-test("커밋 전 훅이 검사를 부르고 실패하면 커밋을 막음", () => {
+// main 의 훅은 main 판 그대로(.husky/ 는 develop 전용 · 작업 0564) → 팀 문서가 없는 곳(main)에서는 건너뜀
+const onMain = existsSync(join(ROOT, ".agents/orchestration")) ? false : ".husky/ 는 develop 전용 (main)";
+
+test("커밋 전 훅이 검사를 부르고 실패하면 커밋을 막음", { skip: onMain }, () => {
   assert.match(readFileSync(join(ROOT, ".husky/pre-commit"), "utf8"), /^node \.agents\/scripts\/token-record-check\.mjs \|\| exit 1$/m);
 });
