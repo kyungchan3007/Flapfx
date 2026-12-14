@@ -19,7 +19,7 @@ export function releaseBranch(date, existing) {
 
 // develop 에만 두는 경로 (작업 0499 9단계 · 사용자 결정 12-07) — release 에서 main 판으로 맞춤 (폴더는 끝에 /)
 //   작업표(.agents/specs/**/task.md) · 알리기(docs/marketing/) · 측정 자료 문서(docs/geo-measurement.md · docs/data-health.md) 는 아래 폴더 안에 있어 따로 적지 않음
-export const DEV_ONLY_PATHS = ["rigs/", ".claude/", "HANDOFF.md", "AGENTS.md", "CLAUDE.md", ".agents/specs/", ".agents/orchestration/", "docs/", "storybook/"];
+export const DEV_ONLY_PATHS = ["rigs/", ".claude/", "HANDOFF.md", "AGENTS.md", "CLAUDE.md", ".agents/specs/", ".agents/orchestration/", "docs/", "storybook/", ".husky/"];
 
 export const isDevOnly = (path) => DEV_ONLY_PATHS.some((p) => (p.endsWith("/") ? path.startsWith(p) : path === p));
 
