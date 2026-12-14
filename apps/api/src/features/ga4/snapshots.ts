@@ -3,7 +3,7 @@
 //   의존 없음: 스크립트가 sync/* 를 거쳐 가져오므로 패키지 이름 가져오기 금지 · 상대 경로는 .ts 까지
 import { isCount, isDay, isRecord } from "../../shared/plain/guards.ts";
 
-export type EngagementRow = { path: string; views: number; sessions: number; engagementRate: number; bounceRate: number; viewsPerSession: number };
+export type EngagementRow = { path: string; views: number; sessions: number; engagementRate: number; bounceRate: number; viewsPerSession: number; users: number | null; engagementSeconds: number | null };
 export type PageEngagementData = { from: string; to: string; pages: EngagementRow[] };
 
 export type ClickData = { from: string; to: string; since: string; events: { name: string; count: number; users: number }[] };
@@ -11,6 +11,8 @@ export type ClickData = { from: string; to: string; since: string; events: { nam
 export type HumanDay = { day: string; users: number; sessions: number; engagedSessions: number | null; engagementSeconds: number | null };
 export type HumanGroup = { name: string; users: number; sessions: number; engagedSessions: number | null };
 export type HumanData = { from: string; to: string; days: HumanDay[]; devices: HumanGroup[]; countries: HumanGroup[] };
+
+export type SearchCountryData = { from: string; to: string; countries: { code: string; count: number }[] };
 
 export type ErrorData = {
   from: string;
@@ -40,7 +42,10 @@ export function parseEngagement(body: string): PageEngagementData | null {
   const pages: EngagementRow[] = [];
   for (const p of j.pages) {
     if (!isRecord(p) || typeof p.path !== "string" || !isCount(p.views) || !isCount(p.sessions) || !isRate(p.engagementRate) || !isRate(p.bounceRate) || typeof p.viewsPerSession !== "number" || !(p.viewsPerSession >= 0) || !Number.isFinite(p.viewsPerSession)) return null;
-    pages.push({ path: p.path, views: p.views, sessions: p.sessions, engagementRate: p.engagementRate, bounceRate: p.bounceRate, viewsPerSession: p.viewsPerSession });
+    // 예전에 저장한 글에는 머문 시간 · 사용자 칸이 없음 — 그 칸만 null (작업 0566)
+    const { users = null, engagementSeconds = null } = p;
+    if (!isCountOrNull(users) || !isSeconds(engagementSeconds)) return null;
+    pages.push({ path: p.path, views: p.views, sessions: p.sessions, engagementRate: p.engagementRate, bounceRate: p.bounceRate, viewsPerSession: p.viewsPerSession, users, engagementSeconds });
   }
   return { from: j.from, to: j.to, pages };
 }
@@ -85,6 +90,14 @@ export function parseErrors(body: string): ErrorData | null {
   const messages = j.messages === null ? null : listOf(j.messages, (m) => (typeof m.kind === "string" && typeof m.text === "string" && isCount(m.count) ? { kind: m.kind, text: m.text, count: m.count } : null));
   if (!days || !paths || (j.messages !== null && !messages)) return null;
   return { from: j.from, to: j.to, days, messages, paths, yesterday: { day, count, top } };
+}
+
+/** 검색에서 고른 나라 한 장 */
+export function parseSearchCountries(body: string): SearchCountryData | null {
+  const j = jsonOf(body);
+  if (!isRecord(j) || !isDay(j.from) || !isDay(j.to)) return null;
+  const countries = listOf(j.countries, (c) => (typeof c.code === "string" && isCount(c.count) ? { code: c.code, count: c.count } : null));
+  return countries ? { from: j.from, to: j.to, countries } : null;
 }
 
 /** 사람 판별 값 한 장 */
