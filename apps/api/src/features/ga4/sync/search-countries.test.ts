@@ -85,14 +85,21 @@ describe("수집 — 맞춤 측정기준이 아직 없어도 나머지는 계속
 
   it("JSON 이어도 모양이 다른 200 은 0건이 아님 — null · 경고 한 줄 · SQL 없음(지난 값 보존)", async () => {
     const ok = api([["JPN", "1"]]);
-    const bodies = [{}, [], null, NO_DIMENSION, { rows: [] }, { ...ok, dimensionHeaders: undefined }, { ...ok, metricHeaders: undefined }, { ...ok, dimensionHeaders: [{ name: "country" }] }, { ...ok, rows: "x" }];
+    const bodies = [{}, [], null, NO_DIMENSION, { rows: [] }, { ...ok, dimensionHeaders: undefined }, { ...ok, metricHeaders: undefined }, { ...ok, dimensionHeaders: [{ name: "country" }] }, { ...ok, rows: "x" }, { ...ok, rows: [null] }, { ...ok, rows: ["x"] }, { ...ok, rows: [{}] }, { ...ok, rows: [{ dimensionValues: [{ value: "JPN" }] }] }];
     for (const body of bodies) {
       const warn = vi.fn();
       const data = await collectSearchCountries(async () => reply(200, body), range, warn);
       expect(data, JSON.stringify(body)).toBeNull();
       expect(warn, JSON.stringify(body)).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0][0], JSON.stringify(body)).toContain("HTTP 200");
       expect(searchCountrySql(data, "2026-12-14T00:00:00.000Z")).toBe("");
     }
+  });
+
+  it("JSON 이 아닌 200 도 null · 'HTTP 200' 경고", async () => {
+    const warn = vi.fn();
+    expect(await collectSearchCountries(async () => new Response("<html>", { status: 200 }), range, warn)).toBeNull();
+    expect(warn.mock.calls[0][0]).toContain("HTTP 200");
   });
 
   it("경고는 공개 요약에 남음 — GA4 응답 본문의 message · status 글을 담지 않음", async () => {

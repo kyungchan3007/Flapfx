@@ -1,6 +1,6 @@
 // 작업 0566 — 어드민 유입 화면 "검색에서 고른 나라" 표의 계산 (순수 함수 · 그리기는 search-country-table.tsx)
 import { describe, expect, it } from "vitest";
-import { searchCountryViews } from "./search-country-view";
+import { searchCountryEmptyText, searchCountryViews } from "./search-country-view";
 
 const data = (countries: { code: string; count: number }[]) => ({ from: "2026-11-16", to: "2026-12-13", countries });
 
@@ -20,5 +20,17 @@ describe("searchCountryViews", () => {
   it("자료가 없으면 null · 받은 목록이 비면 빈 배열", () => {
     expect(searchCountryViews(null)).toBeNull();
     expect(searchCountryViews(data([]))).toEqual([]);
+  });
+});
+
+describe("searchCountryEmptyText — 표 대신 보이는 글", () => {
+  it("못 받음(null)은 맞춤 측정기준 안내", () => {
+    expect(searchCountryEmptyText(null)).toContain("맞춤 측정기준을 등록한 뒤");
+  });
+
+  it("받았는데 0건([])은 '고른 나라가 없습니다' — 측정기준 안내를 하지 않음", () => {
+    const text = searchCountryEmptyText(data([]));
+    expect(text).toContain("고른 나라가 없습니다");
+    expect(text).not.toContain("맞춤 측정기준");
   });
 });
