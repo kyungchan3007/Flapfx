@@ -11,6 +11,10 @@ import { cellsOf, countOf, textOf } from "./report.ts";
 
 const TOP = 20;
 
+/** 페이지 머무름 요청의 지표 — 뒤 두 개(머문 시간 초 · 사용자 수 · 작업 0566)는 못 받아도 행을 남기고 그 칸만 null · 사용자 수는 날짜별 표와 같은 activeUsers */
+const REQUIRED_METRICS = ["screenPageViews", "sessions", "engagementRate", "bounceRate", "screenPageViewsPerSession"];
+export const ENGAGEMENT_METRICS = [...REQUIRED_METRICS, "userEngagementDuration", "activeUsers"];
+
 /** 소수 글만 숫자로 (음수 · Infinity · 빈 글은 null) */
 const decimalOf = (v: string | null | undefined): number | null => (v && /^\d+(\.\d+)?$/.test(v) && Number.isFinite(Number(v)) ? Number(v) : null);
 const rateOf = (v: string | null | undefined): number | null => {
@@ -19,14 +23,16 @@ const rateOf = (v: string | null | undefined): number | null => {
 };
 
 export function engagementRows(apiJson: unknown): EngagementRow[] {
-  return cellsOf(apiJson, ["pagePath"], ["screenPageViews", "sessions", "engagementRate", "bounceRate", "screenPageViewsPerSession"]).flatMap((c) => {
+  return cellsOf(apiJson, ["pagePath"], REQUIRED_METRICS).flatMap((c) => {
     const path = textOf(c.pagePath);
     const views = countOf(c.screenPageViews);
     const sessions = countOf(c.sessions);
     const engagementRate = rateOf(c.engagementRate);
     const bounceRate = rateOf(c.bounceRate);
     const viewsPerSession = decimalOf(c.screenPageViewsPerSession);
-    return path !== null && views !== null && sessions !== null && engagementRate !== null && bounceRate !== null && viewsPerSession !== null ? [{ path, views, sessions, engagementRate, bounceRate, viewsPerSession }] : [];
+    const users = countOf(c.activeUsers);
+    const engagementSeconds = decimalOf(c.userEngagementDuration);
+    return path !== null && views !== null && sessions !== null && engagementRate !== null && bounceRate !== null && viewsPerSession !== null ? [{ path, views, sessions, engagementRate, bounceRate, viewsPerSession, users, engagementSeconds }] : [];
   });
 }
 

@@ -5,7 +5,7 @@ import { SNAPSHOT_KEYS } from "../../db/snapshot-keys";
 import { compareText as cmp } from "../../shared/plain/guards";
 import { instagramVisits } from "./instagram";
 import type { Ga4DailyRow, Ga4PageRow, Ga4SourceRow } from "./rows";
-import { parseClicks, parseEngagement, parseErrors, parseHuman } from "./snapshots";
+import { parseClicks, parseEngagement, parseErrors, parseHuman, parseSearchCountries } from "./snapshots";
 
 const TOP = 20;
 
@@ -45,4 +45,5 @@ export const ga4Report = (daily: Ga4DailyRow[], sources: Ga4SourceRow[], pages: 
   human: read(snapshots, SNAPSHOT_KEYS.ga4Human, parseHuman),
   instagram: instagramVisits(sources),
   errors: read(snapshots, SNAPSHOT_KEYS.ga4Errors, parseErrors),
+  searchCountries: read(snapshots, SNAPSHOT_KEYS.ga4SearchCountries, parseSearchCountries),
 });
