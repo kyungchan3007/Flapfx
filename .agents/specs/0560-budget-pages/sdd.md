@@ -42,8 +42,8 @@
   - apps/web/src/checks/sitemap-budget.test.ts (네 주소)
   - seo Dataset 테스트 (description 50자 이상 · 지어낸 값 없음)
   - apps/web/src/shared/seo/geo-visit.test.ts (/budget/<금액>)
-  - 예산 페이지 e2e 또는 스토리
-  - .agents/e2e-map.json (새 e2e spec 을 예산 · seo 파일과 잇는 두 줄) (칩 링크 · aria-current · 높이 그대로 · 404)
+  - 예산 페이지 e2e 또는 스토리 (칩 링크 · aria-current · 높이 그대로 · 404)
+  - .agents/e2e-map.json (새 e2e spec 을 예산 · seo 파일과 잇는 두 줄)
 - .agents/specs/0560-budget-pages/**
 
 ## 위험
