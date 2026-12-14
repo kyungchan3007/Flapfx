@@ -42,7 +42,8 @@
   - apps/web/src/checks/sitemap-budget.test.ts (네 주소)
   - seo Dataset 테스트 (description 50자 이상 · 지어낸 값 없음)
   - apps/web/src/shared/seo/geo-visit.test.ts (/budget/<금액>)
-  - 예산 페이지 e2e 또는 스토리 (칩 링크 · aria-current · 높이 그대로 · 404)
+  - 예산 페이지 e2e 또는 스토리
+  - .agents/e2e-map.json (새 e2e spec 을 예산 · seo 파일과 잇는 두 줄) (칩 링크 · aria-current · 높이 그대로 · 404)
 - .agents/specs/0560-budget-pages/**
 
 ## 위험
@@ -61,4 +62,5 @@
 
 ## 허점
 - license 는 한국수출입은행 환율만 (공공데이터포털 '이용허락범위 제한 없음' 확인) · 한국은행 ECOS 로 받는 통화는 작성 기관이 달라 비상업 조건이라 넣지 않음 → 그 통화 페이지는 license 경고가 남음
+- e2e 높이 검사는 정상 자료에서 입력할 때만 · 자료 없음 상태의 높이는 단위로만 봄 (리뷰 권함 · 자료 없음 화면은 목록 자체가 없어 비교 대상이 다름)
 - 봇 방문 기록이 Worker 경로 목록에 막혀 새 주소 · /budget · /flights 가 쌓이지 않음 (보호 파일 · #783 으로 분리)
