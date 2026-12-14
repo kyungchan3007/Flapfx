@@ -15,7 +15,7 @@ import type { PageEngagement } from "@hav/shared/ga4";
 import { describe, expect, it } from "vitest";
 import { baselineNote, engagementViews, perSessionDelta, perSessionText, ratePercent, rateDelta } from "./engagement-view";
 
-const page = (path: string, views: number, eng: number, vps: number) => ({ path, views, sessions: Math.round(views / vps), engagementRate: eng, bounceRate: Math.round((1 - eng) * 10000) / 10000, viewsPerSession: vps });
+const page = (path: string, views: number, eng: number, vps: number) => ({ path, views, sessions: Math.round(views / vps), engagementRate: eng, bounceRate: Math.round((1 - eng) * 10000) / 10000, viewsPerSession: vps, users: null as number | null, engagementSeconds: null as number | null });
 const CUR: PageEngagement = { from: "2026-10-29", to: "2026-11-25", pages: [page("/prices/JPN", 1200, 0.6523, 1.8412), page("/", 4000, 0.55, 1.2), page("/new", 30, 0.4, 1)] };
 const BASE: PageEngagement = { from: "2026-10-28", to: "2026-11-24", pages: [page("/", 3900, 0.5, 1.1), page("/prices/JPN", 900, 0.6, 1.5)] };
 
@@ -57,6 +57,7 @@ describe("표 줄 — 기준값 대비 (요구: 시작 날 기준값과 비교)"
       engagement: { text: "65.2%", delta: { text: "+5.2%p", dir: "up" } },
       bounce: { text: "34.8%", delta: { text: "-5.2%p", dir: "down" } },
       perSession: { text: "1.8쪽", delta: { text: "+0.3쪽", dir: "up" } },
+      stayText: "–",
     });
     expect(v[1].engagement).toEqual({ text: "55.0%", delta: { text: "+5.0%p", dir: "up" } });
   });
@@ -82,6 +83,23 @@ describe("표 줄 — 기준값 대비 (요구: 시작 날 기준값과 비교)"
 
   it("오늘 값 페이지가 비어 있으면 빈 배열 (null 과 구분)", () => {
     expect(engagementViews({ ...CUR, pages: [] }, BASE)).toEqual([]);
+  });
+});
+
+describe("평균 머문 시간 (작업 0566)", () => {
+  const stay = (users: number | null, engagementSeconds: number | null) => engagementViews({ ...CUR, pages: [{ ...page("/calc", 10, 0.5, 1), users, engagementSeconds }] }, BASE)![0].stayText;
+
+  it("사용자 1명당 평균 = 머문 시간 ÷ 사용자 · 소수 한 자리 초", () => {
+    expect(stay(374, 4675)).toBe("12.5초");
+    expect(stay(2, 10)).toBe("5.0초");
+    expect(stay(3, 0)).toBe("0.0초");
+  });
+  it("못 받았거나 사용자가 0 이면 '–' (0초로 지어내지 않음)", () => {
+    expect(stay(0, 100)).toBe("–");
+    expect(stay(0, 0)).toBe("–");
+    expect(stay(null, 100)).toBe("–");
+    expect(stay(10, null)).toBe("–");
+    expect(stay(null, null)).toBe("–");
   });
 });
 

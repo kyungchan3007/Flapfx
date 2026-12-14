@@ -18,7 +18,7 @@ const p = (day: string, path: string, views: number) => ({ day, path, views });
 describe("GET /ga4 응답 — 날짜별 (작업 0324)", () => {
   it("빈 D1 이면 빈 목록 · 계약 모양", () => {
     const r = ga4Report([], [], []);
-    expect(r).toEqual({ daily: [], sources: [], pages: [], engagement: null, baseline: null, clicks: null, human: null, instagram: null, errors: null });
+    expect(r).toEqual({ daily: [], sources: [], pages: [], engagement: null, baseline: null, clicks: null, human: null, instagram: null, errors: null, searchCountries: null });
     expect(Ga4Report.parse(r)).toBeTruthy();
   });
 
@@ -111,6 +111,24 @@ describe("GET /ga4 응답 — 브라우저 오류 (작업 0520)", () => {
   it("깨졌거나 모양이 다르면 null (지어내지 않음)", () => {
     for (const body of ["{", "null", "{}", JSON.stringify({ ...errors, days: "x" }), JSON.stringify({ ...errors, paths: [{ path: 1, count: 1 }] }), JSON.stringify({ ...errors, yesterday: null })]) {
       expect(of(body).errors, body).toBeNull();
+    }
+  });
+});
+
+describe("GET /ga4 응답 — 검색에서 고른 나라 (작업 0566)", () => {
+  const saved = { from: "2026-11-16", to: "2026-12-13", countries: [{ code: "JPN", count: 12 }, { code: "VNM", count: 0 }] };
+  const of = (body: string) => ga4Report([], [], [], [{ key: "ga4-search-countries", body }]);
+
+  it("저장된 한 장(ga4-search-countries)을 searchCountries 칸으로", () => {
+    const r = of(JSON.stringify(saved));
+    expect(r.searchCountries).toEqual(saved);
+    expect(Ga4Report.parse(r)).toBeTruthy();
+  });
+
+  it("없거나 깨졌거나 모양이 다르면 null (지어내지 않음) · 다른 칸은 그대로", () => {
+    expect(ga4Report([], [], []).searchCountries).toBeNull();
+    for (const body of ["{", "null", "{}", JSON.stringify({ ...saved, countries: "x" }), JSON.stringify({ ...saved, countries: [{ code: 1, count: 1 }] }), JSON.stringify({ ...saved, countries: [{ code: "JPN", count: -1 }] }), JSON.stringify({ ...saved, from: "어제" })]) {
+      expect(of(body).searchCountries, body).toBeNull();
     }
   });
 });

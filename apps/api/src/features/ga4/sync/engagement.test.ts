@@ -17,14 +17,18 @@
 //         null · 생략이면 그 줄을 쓰지 않음(지우지도 않음) · 둘 다 없으면 빈 글
 //     export function parseEngagement(body: string): PageEngagementData | null          // JSON 이 깨졌거나 모양이 다르면 null
 //   apps/api/src/features/ga4/summary.ts — ga4Report(daily, sources, pages, snapshots?: { key: string; body: string }[]) 네 번째 인자 → engagement · baseline (없거나 깨졌으면 null)
+import { readFileSync } from "node:fs";
 import { Ga4Report, PageEngagement } from "@hav/shared/ga4";
 import { describe, expect, it } from "vitest";
 import { parseEngagement } from "../snapshots";
-import { engagementRows, engagementSnapshot, engagementSql, rangeEndingOn } from "./engagement";
+import { ENGAGEMENT_METRICS, engagementRows, engagementSnapshot, engagementSql, rangeEndingOn } from "./engagement";
 import { ga4Report } from "../summary";
 
 type Row = { dims: string[]; mets: string[] };
 const MET = ["screenPageViews", "sessions", "engagementRate", "bounceRate", "screenPageViewsPerSession"];
+// 작업 0566 — 머문 시간(초) · 사용자 수(날짜별 표의 "사용자당 참여"와 같은 activeUsers)를 같은 요청에 더함
+const STAY = [...MET, "userEngagementDuration", "activeUsers"];
+const NO_STAY = { users: null, engagementSeconds: null };
 const api = (dimNames: string[], metNames: string[], rows: Row[]) => ({
   dimensionHeaders: dimNames.map((name) => ({ name })),
   metricHeaders: metNames.map((name) => ({ name, type: "TYPE_FLOAT" })),
@@ -38,18 +42,18 @@ describe("engagementRows — 보고서 → 페이지별 행 (작업 0349)", () =
   it("행마다 한 페이지 · 비율은 0~1 소수 그대로 · 이탈률 = 1 − 참여율(GA4 정의)", () => {
     const r = engagementRows(api(["pagePath"], MET, [{ dims: ["/prices/JPN"], mets: ["1200", "800", "0.6523", "0.3477", "1.8412"] }, { dims: ["/"], mets: ["4000", "3500", "0.5", "0.5", "1.1"] }]));
     expect(r).toEqual([
-      { path: "/prices/JPN", views: 1200, sessions: 800, engagementRate: 0.6523, bounceRate: 0.3477, viewsPerSession: 1.8412 },
-      { path: "/", views: 4000, sessions: 3500, engagementRate: 0.5, bounceRate: 0.5, viewsPerSession: 1.1 },
+      { path: "/prices/JPN", views: 1200, sessions: 800, engagementRate: 0.6523, bounceRate: 0.3477, viewsPerSession: 1.8412, ...NO_STAY },
+      { path: "/", views: 4000, sessions: 3500, engagementRate: 0.5, bounceRate: 0.5, viewsPerSession: 1.1, ...NO_STAY },
     ]);
   });
 
   it("지표는 열 위치가 아니라 헤더 이름으로 — 순서가 달라도 같은 결과", () => {
     const r = engagementRows(api(["pagePath"], ["bounceRate", "screenPageViewsPerSession", "sessions", "screenPageViews", "engagementRate"], [{ dims: ["/calc"], mets: ["0.4", "2.5", "100", "250", "0.6"] }]));
-    expect(r).toEqual([{ path: "/calc", views: 250, sessions: 100, engagementRate: 0.6, bounceRate: 0.4, viewsPerSession: 2.5 }]);
+    expect(r).toEqual([{ path: "/calc", views: 250, sessions: 100, engagementRate: 0.6, bounceRate: 0.4, viewsPerSession: 2.5, ...NO_STAY }]);
   });
 
   it("받은 0 은 0 (세션이 0 이면 세션당 페이지뷰도 0 으로 받은 그대로)", () => {
-    expect(engagementRows(api(["pagePath"], MET, [{ dims: ["/x"], mets: ["0", "0", "0", "0", "0"] }]))).toEqual([{ path: "/x", views: 0, sessions: 0, engagementRate: 0, bounceRate: 0, viewsPerSession: 0 }]);
+    expect(engagementRows(api(["pagePath"], MET, [{ dims: ["/x"], mets: ["0", "0", "0", "0", "0"] }]))).toEqual([{ path: "/x", views: 0, sessions: 0, engagementRate: 0, bounceRate: 0, viewsPerSession: 0, ...NO_STAY }]);
   });
 
   it("값이 없거나 숫자가 아니거나 비율이 0~1 밖인 행은 버림 — 지어내지 않음 · 나머지 행은 그대로", () => {
@@ -76,8 +80,46 @@ describe("engagementRows — 보고서 → 페이지별 행 (작업 0349)", () =
   });
 });
 
+describe("페이지별 머문 시간 (작업 0566)", () => {
+  const one = (seconds: string, users: string) => engagementRows(api(["pagePath"], STAY, [{ dims: ["/calc"], mets: ["10", "5", "0.5", "0.5", "2", seconds, users] }]));
+
+  it("수집 요청에 머문 시간 · 사용자 수가 함께 — 스크립트가 같은 목록을 씀", () => {
+    expect(ENGAGEMENT_METRICS).toEqual(expect.arrayContaining(STAY));
+    const script = readFileSync(new URL("../../../../scripts/ga4-sync.ts", import.meta.url), "utf8");
+    expect(script).toMatch(/import \{[^}]*\bENGAGEMENT_METRICS\b[^}]*\} from/);
+  });
+
+  it("받은 초 · 사용자 수를 그대로 · 받은 0 은 0 · 소수 초도 받음", () => {
+    expect(one("4675", "374")[0]).toMatchObject({ engagementSeconds: 4675, users: 374 });
+    expect(one("0", "0")[0]).toMatchObject({ engagementSeconds: 0, users: 0 });
+    expect(one("12.5", "1")[0]).toMatchObject({ engagementSeconds: 12.5, users: 1 });
+  });
+
+  it("못 받은 값은 그 칸만 null (0 으로 채우지 않음) · 나머지 값이 있는 페이지는 남김", () => {
+    for (const bad of ["", "abc", "-3", "Infinity"]) {
+      expect(one(bad, "7")[0], bad).toMatchObject({ path: "/calc", views: 10, engagementSeconds: null, users: 7 });
+      expect(one("60", bad)[0], bad).toMatchObject({ path: "/calc", views: 10, engagementSeconds: 60, users: null });
+    }
+  });
+
+  it("예전에 저장한 글(머문 시간 없음)도 읽힘 — 전체를 버리지 않고 그 칸만 null", () => {
+    const old = { from: "2026-10-28", to: "2026-11-24", pages: [{ path: "/", views: 3900, sessions: 3400, engagementRate: 0.5, bounceRate: 0.5, viewsPerSession: 1.1 }] };
+    expect(parseEngagement(JSON.stringify(old))).toEqual({ ...old, pages: [{ ...old.pages[0], ...NO_STAY }] });
+    const r = ga4Report([], [], [], [{ key: "ga4-page-engagement-baseline", body: JSON.stringify(old) }]);
+    expect(Ga4Report.parse(r).baseline?.pages[0]).toMatchObject({ views: 3900, ...NO_STAY });
+  });
+
+  it("저장한 초 · 사용자 수는 그대로 읽힘 · 숫자가 아니면 깨진 글로 봄", () => {
+    const row = { path: "/", views: 1, sessions: 1, engagementRate: 0.5, bounceRate: 0.5, viewsPerSession: 1, users: 3, engagementSeconds: 90.5 };
+    const body = (x: object) => JSON.stringify({ from: "2026-12-01", to: "2026-12-13", pages: [x] });
+    expect(parseEngagement(body(row))?.pages[0]).toEqual(row);
+    expect(parseEngagement(body({ ...row, engagementSeconds: "많음" }))).toBeNull();
+    expect(parseEngagement(body({ ...row, users: -1 }))).toBeNull();
+  });
+});
+
 describe("engagementSnapshot — 위 20쪽 (작업 0349)", () => {
-  const row = (path: string, views: number) => ({ path, views, sessions: 1, engagementRate: 0.5, bounceRate: 0.5, viewsPerSession: 1 });
+  const row = (path: string, views: number) => ({ path, views, sessions: 1, engagementRate: 0.5, bounceRate: 0.5, viewsPerSession: 1, users: 1, engagementSeconds: 30 });
   const range = { from: "2026-10-28", to: "2026-11-24" };
 
   it("페이지뷰 많은 순 · 같으면 경로 글자순 · 위 20개", () => {
@@ -107,7 +149,7 @@ describe("rangeEndingOn — 기준 기간 (작업 0349)", () => {
 });
 
 describe("engagementSql — 덮어쓰기 · 기준값 한 번만 (작업 0349)", () => {
-  const snap = { from: "2026-10-28", to: "2026-11-24", pages: [{ path: "/prices/JPN", views: 1200, sessions: 800, engagementRate: 0.65, bounceRate: 0.35, viewsPerSession: 1.8 }] };
+  const snap = { from: "2026-10-28", to: "2026-11-24", pages: [{ path: "/prices/JPN", views: 1200, sessions: 800, engagementRate: 0.65, bounceRate: 0.35, viewsPerSession: 1.8, users: 700, engagementSeconds: 9100 }] };
   const AT = "2026-11-25T04:50:00.000Z";
 
   it("오늘 값은 INSERT OR REPLACE — 매일 덮어씀", () => {
@@ -148,8 +190,8 @@ describe("engagementSql — 덮어쓰기 · 기준값 한 번만 (작업 0349)",
 });
 
 describe("parseEngagement · GET /ga4 응답에 engagement · baseline (작업 0349)", () => {
-  const cur = { from: "2026-10-29", to: "2026-11-25", pages: [{ path: "/", views: 4000, sessions: 3500, engagementRate: 0.55, bounceRate: 0.45, viewsPerSession: 1.2 }] };
-  const base = { from: "2026-10-27", to: "2026-11-23", pages: [{ path: "/", views: 3900, sessions: 3400, engagementRate: 0.5, bounceRate: 0.5, viewsPerSession: 1.1 }] };
+  const cur = { from: "2026-10-29", to: "2026-11-25", pages: [{ path: "/", views: 4000, sessions: 3500, engagementRate: 0.55, bounceRate: 0.45, viewsPerSession: 1.2, users: 3000, engagementSeconds: 36000 }] };
+  const base = { from: "2026-10-27", to: "2026-11-23", pages: [{ path: "/", views: 3900, sessions: 3400, engagementRate: 0.5, bounceRate: 0.5, viewsPerSession: 1.1, users: 2900, engagementSeconds: 29000 }] };
 
   it("저장된 글 → 데이터 · 깨졌거나 모양이 다르면 null", () => {
     expect(parseEngagement(JSON.stringify(cur))).toEqual(cur);
