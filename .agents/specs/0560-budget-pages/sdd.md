@@ -44,6 +44,7 @@
   - apps/web/src/shared/seo/geo-visit.test.ts (/budget/<금액>)
   - 예산 페이지 e2e 또는 스토리 (칩 링크 · aria-current · 높이 그대로 · 404)
   - .agents/e2e-map.json (새 e2e spec 을 예산 · seo 파일과 잇는 두 줄)
+  - storybook/web/stories/budget/budget-page.stories.tsx (칩이 링크로 바뀌어 기존 검사 8건 실패 · CI 에서 드러남)
 - .agents/specs/0560-budget-pages/**
 
 ## 위험
