@@ -2,6 +2,17 @@
 
 API 변경 기록: 버전은 Changesets 로 올린다 (`.changeset/README.md`)
 
+## 1.5.0
+
+### 기능
+
+- 408bbc9: 유입 응답에 페이지별 머문 시간 · 사용자 수와 첫 화면 검색에서 고른 나라를 더함
+
+### 수정
+
+- Updated dependencies [408bbc9]
+  - @hav/shared@1.3.0
+
 ## 1.4.0
 
 ### 기능
