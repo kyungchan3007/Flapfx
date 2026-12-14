@@ -11,7 +11,7 @@
     - message(missing): 빠진 번호 · "hav-pr-tokens 스킬로 자리별 토큰 댓글을 남기세요" 한 줄
     - fresh(cache, now): 보관한 결과가 10분 안인지
   - 실행 부분
-    - gh pr list --base develop --state merged --search "merged:>=2026-12-14" --json number,title,mergedAt
+    - gh pr list --base develop --state merged --limit 100 --json number,title,mergedAt (--search 는 옛 저장소 이름 원격에서 빈 목록이라 안 씀 · 날짜는 순수 함수가 거름)
     - 기록 확인 안 된 PR 만 gh api issues/<번호>/comments
     - 결과를 .tmp/token-record-check.json 에 (확인 시각 · PR 목록 · 기록된 PR 번호)
     - 10분 보관은 PR 목록 · 기록된 번호만 · 빠진 번호는 커밋마다 다시 조회 (댓글을 남기면 바로 풀림)
