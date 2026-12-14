@@ -9,6 +9,7 @@ import { ClickTable } from "./click-table";
 import { EngagementTable } from "./engagement-table";
 import { humanCells } from "./human-view";
 import { InstagramTable } from "./instagram-table";
+import { SearchCountryTable } from "./search-country-table";
 import { isEmptyTraffic } from "./traffic-view";
 
 export function TrafficBody({ report }: { report: Fetched<Ga4Report> | null }) {
@@ -170,6 +171,7 @@ export function TrafficBody({ report }: { report: Fetched<Ga4Report> | null }) {
       </Panel>
       <EngagementTable report={r} />
       <ClickTable report={r} />
+      <SearchCountryTable report={r} />
     </>
   );
 }

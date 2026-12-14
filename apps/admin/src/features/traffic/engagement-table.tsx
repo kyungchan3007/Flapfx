@@ -31,6 +31,7 @@ export function EngagementTable({ report }: { report: Ga4Report }) {
               <th className="n">참여율</th>
               <th className="n">이탈률</th>
               <th className="n">다른 페이지로 넘어감</th>
+              <th className="n">평균 머문 시간</th>
             </tr>
           </thead>
           <tbody>
@@ -54,6 +55,9 @@ export function EngagementTable({ report }: { report: Ga4Report }) {
                   {r.perSession.text}
                   <DeltaText d={r.perSession.delta} />
                 </td>
+                <td data-col="stay" className="n">
+                  {r.stayText}
+                </td>
               </tr>
             ))}
           </tbody>
@@ -61,7 +65,7 @@ export function EngagementTable({ report }: { report: Ga4Report }) {
       </div>
       <div className="adm-foot">
         <p data-testid="traffic-engagement-baseline" className="adm-note">
-          {baselineNote(report.baseline)} · 참여율 = 참여한 세션 ÷ 세션 · 이탈률 = 100% − 참여율 · 넘어감 = 세션당 페이지뷰
+          {baselineNote(report.baseline)} · 참여율 = 참여한 세션 ÷ 세션 · 이탈률 = 100% − 참여율 · 넘어감 = 세션당 페이지뷰 · 평균 머문 시간 = 사용자 1명당
         </p>
       </div>
     </Panel>
