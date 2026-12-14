@@ -1,5 +1,6 @@
 // 작업 0566 — 첫 화면 검색에서 고른 나라(home_search_pick · 매개변수 country): 요청 · 행 · 저장 SQL · 맞춤 측정기준이 아직 없을 때
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { describe, expect, it, vi } from "vitest";
 import { collectSearchCountries, searchCountryBody, searchCountryRows, searchCountrySnapshot, searchCountrySql } from "./search-countries";
 
@@ -74,7 +75,7 @@ describe("수집 — 맞춤 측정기준이 아직 없어도 나머지는 계속
   });
 
   it("스크립트가 이 수집과 저장 SQL 을 씀", () => {
-    const script = readFileSync(new URL("../../../../scripts/ga4-sync.ts", import.meta.url), "utf8");
+    const script = readFileSync(fileURLToPath(new URL("../../../../scripts/ga4-sync.ts", import.meta.url).href), "utf8");
     expect(script).toContain("collectSearchCountries(");
     expect(script).toContain("searchCountrySql(");
   });

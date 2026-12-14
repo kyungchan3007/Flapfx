@@ -18,6 +18,7 @@
 //     export function parseEngagement(body: string): PageEngagementData | null          // JSON 이 깨졌거나 모양이 다르면 null
 //   apps/api/src/features/ga4/summary.ts — ga4Report(daily, sources, pages, snapshots?: { key: string; body: string }[]) 네 번째 인자 → engagement · baseline (없거나 깨졌으면 null)
 import { readFileSync } from "node:fs";
+import { fileURLToPath } from "node:url";
 import { Ga4Report, PageEngagement } from "@hav/shared/ga4";
 import { describe, expect, it } from "vitest";
 import { parseEngagement } from "../snapshots";
@@ -85,7 +86,7 @@ describe("페이지별 머문 시간 (작업 0566)", () => {
 
   it("수집 요청에 머문 시간 · 사용자 수가 함께 — 스크립트가 같은 목록을 씀", () => {
     expect(ENGAGEMENT_METRICS).toEqual(expect.arrayContaining(STAY));
-    const script = readFileSync(new URL("../../../../scripts/ga4-sync.ts", import.meta.url), "utf8");
+    const script = readFileSync(fileURLToPath(new URL("../../../../scripts/ga4-sync.ts", import.meta.url).href), "utf8");
     expect(script).toMatch(/import \{[^}]*\bENGAGEMENT_METRICS\b[^}]*\} from/);
   });
 
