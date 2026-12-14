@@ -6,7 +6,7 @@
 - 저장은 기존 team_snapshots JSON (DB 열 추가 없음 · 작업 0349 와 같은 결론)
 - 페이지별 머문 시간
   - ga4-sync.ts ENGAGEMENT_METRICS 에 userEngagementDuration 추가
-  - engagement.ts engagementRows: 머문 시간(초) · 사용자 수가 필요하면 totalUsers 도 같은 요청에 (1명당 평균 = 머문 시간 ÷ 사용자 · human-view 와 같은 식)
+  - engagement.ts engagementRows: 머문 시간(초) · 사용자 수 activeUsers 도 같은 요청에 (날짜별 사람 판별과 같은 지표) (1명당 평균 = 머문 시간 ÷ 사용자 · human-view 와 같은 식)
   - snapshots.ts EngagementRow · parseEngagement: 새 칸은 없어도 통과 · 없으면 null (예전 JSON 이 통째로 null 이 되지 않게)
   - 계약 packages/shared/src/contracts/ga4.ts PageEngagement 에 nullable 칸 (.default(null))
 - 검색 나라
@@ -28,6 +28,7 @@
   - apps/api/src/features/ga4/sync/search-countries.ts (새)
   - apps/api/src/features/ga4/snapshots.ts
   - apps/api/src/features/ga4/summary.ts
+  - apps/api/src/features/ga4/store.ts (읽는 키 목록에 새 키 · 계획 밖이던 것 test 가 찾음)
   - apps/api/src/db/snapshot-keys.ts
   - packages/shared/src/contracts/ga4.ts
   - apps/admin/src/features/traffic/engagement-table.tsx · engagement-view.ts(있으면 · 없으면 새)
@@ -40,7 +41,8 @@
   - apps/api/src/features/ga4/summary.test.ts · snapshots 읽기 (예전 JSON)
   - packages/shared/src/contracts/ga4.test.ts
   - apps/admin/src/features/traffic/*view.test.ts (평균 · 빈 값 · 나라 이름 · 순서)
-  - storybook/admin 유입 화면 스토리 (있으면)
+  - storybook 어드민 유입 화면 스토리 (pages.stories)
+  - apps/api/src/features/ga4/store.test.ts
 - .agents/specs/0566-ga4-pages/**
 
 ## 위험
@@ -48,6 +50,7 @@
 - 맞춤 측정기준 없음 오류로 GA4 수집 전체가 멈춤 → 그 요청만 감싸 건너뜀
 - 사용자 0 인 페이지 평균 → 나눔 없이 빈 값
 - 나라 값이 세 글자 코드가 아닌 경우 → 코드 그대로 보여 줌 (지어내지 않음)
+- 나라 값이 빈 글 · (not set) 인 행 → 나라가 아니라 버림 (등록 전 이벤트가 모임)
 - @hav/api · @hav/shared 변경 기록 등급 → 머지 전 사용자 확인
 
 ## 검증 계획
