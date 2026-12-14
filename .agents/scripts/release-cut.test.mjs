@@ -212,6 +212,17 @@ test("releaseFiles: 빼는 경로 중 release 에 남는 것은 모두 main 에�
   for (const f of files.filter(rc.isDevOnly)) assert.ok(MAIN.includes(f), `${f}: main 에 없는데 release 에 있음`);
 });
 
+// 작업 0564 — 커밋 훅(.husky/)은 develop 전용 · main 에 있는 훅은 지우지 않고 main 판으로
+test("커밋 훅 .husky/: develop 전용 · main 에 있으면 main 판 · develop 에만 있는 훅은 빠짐", () => {
+  assert.ok(rc.DEV_ONLY_PATHS.includes(".husky/"), ".husky/ 빠짐");
+  assert.equal(rc.isDevOnly(".husky/pre-commit"), true);
+  for (const f of [".huskyx/pre-commit", "apps/web/.husky/pre-commit"]) assert.equal(rc.isDevOnly(f), false, f);
+  const developFiles = [".husky/pre-commit", ".husky/new-hook", ".agents/scripts/token-record-check.mjs"];
+  const mainFiles = [".husky/pre-commit"];
+  assert.deepEqual(rc.stripPlan({ developFiles, mainFiles }), { remove: [".husky/new-hook"], restore: [".husky/pre-commit"] });
+  assert.deepEqual(rc.releaseFiles({ developFiles, mainFiles }), [".agents/scripts/token-record-check.mjs", ".husky/pre-commit"]);
+});
+
 // 진짜 git 으로: origin/main · origin/develop 이 갈라진 저장소
 function repo9() {
   const root = mkdtempSync(join(tmpdir(), "hav-rc9-"));
