@@ -29,7 +29,7 @@ export function fresh(cache, now) {
 function readCache(file) {
   try {
     const cache = JSON.parse(readFileSync(file, "utf8"));
-    return Array.isArray(cache.prs) && Array.isArray(cache.recorded) ? cache : null;
+    return typeof cache.repo === "string" && Array.isArray(cache.prs) && Array.isArray(cache.recorded) ? cache : null;
   } catch {
     return null;
   }
@@ -44,18 +44,22 @@ function main() {
   const now = new Date();
   const cache = readCache(file);
   const kept = fresh(cache, now);
-  // --search 는 쓰지 않음 — 저장소 이름이 바뀌어 원격 주소가 옛 이름이면 검색은 빈 목록을 돌려줌 · 날짜는 missingPrs 가 거름
-  const prs = kept ? cache.prs : gh(["pr", "list", "--base", "develop", "--state", "merged", "--limit", "100", "--json", "number,title,mergedAt"]);
+  // 원격 주소가 옛 저장소 이름이면 검색이 빈 목록을 돌려줌 → 실제 이름을 받아 검색어에 적음
+  const repo = kept ? cache.repo : gh(["repo", "view", "--json", "nameWithOwner"]).nameWithOwner;
+  // 여러 쪽은 --slurp 로 [쪽, 쪽, …] · 검색은 1000건까지라 최신 순
+  const pages = (args) => gh(["api", "--paginate", "--slurp", ...args]);
+  const search = () => pages(["-X", "GET", "search/issues", "-f", `q=repo:${repo} is:pr is:merged base:develop merged:>=${SINCE}`, "-f", "sort=created", "-f", "order=desc", "-f", "per_page=100"]);
+  const prs = kept ? cache.prs : search().flatMap((page) => page.items).map((item) => ({ number: item.number, title: item.title, mergedAt: item.pull_request.merged_at }));
   const recorded = new Set(cache?.recorded);
 
   const comments = {};
   for (const number of missingPrs(prs.filter((pr) => !recorded.has(pr.number)), {}, SINCE)) {
-    comments[number] = gh(["api", `repos/{owner}/{repo}/issues/${number}/comments?per_page=100`]).map((c) => c.body ?? "");
+    comments[number] = pages([`repos/${repo}/issues/${number}/comments?per_page=100`]).flat().map((c) => c.body ?? "");
     if (hasRecord(comments[number])) recorded.add(number);
   }
 
   mkdirSync(dir, { recursive: true });
-  writeFileSync(file, JSON.stringify({ checkedAt: kept ? cache.checkedAt : now.toISOString(), prs, recorded: [...recorded] }));
+  writeFileSync(file, JSON.stringify({ checkedAt: kept ? cache.checkedAt : now.toISOString(), repo, prs, recorded: [...recorded] }));
 
   const missing = missingPrs(prs.filter((pr) => !recorded.has(pr.number)), comments, SINCE);
   if (missing.length === 0) return;
