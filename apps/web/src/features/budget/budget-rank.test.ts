@@ -109,6 +109,11 @@ describe("첫 문장", () => {
   it("직접 넣은 금액도 같은 꼴", () => {
     expect(rank(664_000).answer).toBe("12월 9일 기준 66만 4천원으로 갈 수 있는 곳 1곳");
   });
+  it("도시마다 받은 날이 다르면 가장 늦은 날", () => {
+    const on = (name: string, fetchedOn: string) => ({ ...CALENDAR, cities: CALENDAR.cities.map((c) => (c.city === name ? { ...c, fetchedOn } : c)) });
+    expect(rank(1_000_000, 100_000, on("다낭", "2026-12-01")).answer).toBe("12월 9일 기준 100만원으로 갈 수 있는 곳 4곳");
+    expect(rank(1_000_000, 100_000, on("뉴욕", "2026-12-10")).answer).toBe("12월 10일 기준 100만원으로 갈 수 있는 곳 4곳");
+  });
   it("항공권 · 물가를 못 받았거나 받은 날이 없으면 문장 없음", () => {
     for (const input of [{ calendar: null, levels: LEVELS }, { calendar: CALENDAR, levels: null }, { calendar: { fetchedOn: null, cities: [] }, levels: LEVELS }, { calendar: CALENDAR, levels: { ...LEVELS, rows: [] } }]) {
       expect(rankBudget({ ...input, budget: 1_000_000, daily: 100_000 }).answer).toBeNull();
