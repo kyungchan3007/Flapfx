@@ -40,7 +40,18 @@ export const NotCollected: Story = {
   render: () => <TrafficBody report={report({})} />,
   play: async ({ canvasElement }) => {
     const c = within(canvasElement);
-    await expect(c.getByTestId("traffic-search-countries-empty")).toBeVisible();
+    await expect(c.getByTestId("traffic-search-countries-empty")).toHaveTextContent("맞춤 측정기준");
     await expect(c.queryAllByTestId("traffic-search-country-row")).toHaveLength(0);
+  },
+};
+
+export const NonePicked: Story = {
+  name: "검색 나라 0건",
+  render: () => <TrafficBody report={report({ searchCountries: { from: "2026-11-16", to: "2026-12-13", countries: [] } })} />,
+  play: async ({ canvasElement }) => {
+    const c = within(canvasElement);
+    const empty = c.getByTestId("traffic-search-countries-empty");
+    await expect(empty).toHaveTextContent("고른 나라가 없습니다");
+    await expect(empty).not.toHaveTextContent("맞춤 측정기준");
   },
 };
