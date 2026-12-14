@@ -105,7 +105,7 @@ check_pre() {
 #    CI 의 PR 실행은 e2e 를 PR 의 대상 브랜치(GITHUB_BASE_REF)에 따라 고름 (e2e-select.mjs · 작업 0244)
 #      main → build + 운영 사이트 전체 e2e(넓은 화면 + 휴대폰 · E2E_APPS=web)
 #      develop → build + 고른 spec 을 넓은 화면 + 휴대폰으로 · 연결표 밖 · 고르기 실패는 전체 (작업 0499 · 0295 의 "build 만" 을 되돌림)
-#        어드민 e2e 는 main 과 상관없음 — admin 브랜치 push 때 .github/workflows/admin-e2e.yml 이 돎 (작업 0409 · 사용자 "메인은 운영 admin은 admin")
+#        어드민 e2e 는 돌리지 않음 (작업 0409 · admin-e2e.yml 은 작업 0569 에서 지움)
 #        로컬은 바꾼 spec 만 · PR 은 고른 spec
 #      조용한 파일뿐이면 none → 건너뜀 (Full 이어도)
 #      GITHUB_BASE_REF 가 없으면 예전 규칙(0243): Full 은 늘 · Quick 은 화면에 영향 있는 변경일 때 전체
@@ -142,9 +142,9 @@ decide() {
         full)
           WITH_LONG=1
           if [ "$GITHUB_BASE_REF" = "main" ]; then
-            # main 은 운영(운영 사이트 · API)만 — 어드민 e2e 는 admin 브랜치에 올라갈 때 admin-e2e.yml 이 돎 (작업 0409)
+            # main 은 운영(운영 사이트 · API)만 — 어드민 e2e 는 돌리지 않음 (작업 0409 · 0569)
             export E2E_APPS=web
-            echo "🔁 CI PR(대상 main) — build + 운영 사이트 전체 e2e (넓은 화면 · 휴대폰) · 어드민 e2e 는 admin 브랜치에서"
+            echo "🔁 CI PR(대상 main) — build + 운영 사이트 전체 e2e (넓은 화면 · 휴대폰) "
           else
             echo "🔁 CI PR(대상 $GITHUB_BASE_REF) — build + 전체 e2e (넓은 화면 · 휴대폰)"
           fi ;;

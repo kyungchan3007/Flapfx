@@ -74,7 +74,7 @@
     - 훅이 실행 전에 막는다(`.agents/scripts/e2e-guard.mjs` · 작업 0294 · 0295): spec 없는 로컬 e2e · 이 작업에서 바꾸지 않은 spec · spec 이름이 아닌 걸러내기 인자 · Full 작업의 로컬 checks.sh. 막히면 이유와 돌릴 수 있는 spec 목록이 나온다. 지시(lead)로 범위를 넓히지 않는다.
     - 푸시 전 로컬: 단위 · typecheck · lint 는 git 훅(pre-commit · pre-push · 작업 0451)이 함 · 실패하면 고치고 다시. **이 작업에서 새로 쓰거나 고친 spec 파일만** 로컬 e2e 를 test 가 돌린다(작업 0295 · 사용자 결정 — 연결표로 고르면 20 ~ 30개 · 테스트 200 ~ 300개라 오래 걸림). 바꾼 spec 이 없으면 로컬 e2e 는 없다. CI 에서 실패한 spec 만 로컬에서 고친다.
     - CI(PR 대상 develop)는 고른 spec 을 넓은 화면 + 휴대폰으로 돌리고 실패하면 막는다(작업 0499 · 0295 의 build 만은 그만). 공통 파일 변경 · 고르기 실패 · 연결표 밖 화면 파일이면 전체. 문서 · 하네스 · 자료 · rigs 만 바뀌면 e2e 없음. develop 에 머지되면 `develop-e2e.yml` 이 전체 e2e 를 돌리고 실패를 텔레그램으로 알린다. 흔들린 테스트는 통과로 치지 않는다(격리 목록 `.agents/flaky.json` 만 예외 · 기한 있음).
-    - main 으로 가는 PR 의 전체 e2e 는 운영 사이트만이다. 어드민 e2e 는 admin 에 올릴 때(admin push) `admin-e2e.yml` 이 돈다. 어드민 실패는 main 반영을 막지 않고, 어드민 작업으로 따로 고친다(작업 0409).
+    - main 으로 가는 PR 의 전체 e2e 는 운영 사이트만이다. 어드민 e2e 는 돌리지 않는다(작업 0409 · 0569).
     - 새 spec(위 네 경우만)은 연결표(.agents/e2e-map.json) 한 줄까지가 작업이다(하네스 검사가 봄 · develop PR 의 고르기에 씀 · import 그래프가 빠진 곳을 보완).
 - 고칠 수 있는 곳:
   - 소스 옆의 *.test.ts · *.test.tsx
