@@ -13,7 +13,8 @@
   - 실행 부분
     - gh pr list --base develop --state merged --search "merged:>=2026-12-14" --json number,title,mergedAt
     - 기록 확인 안 된 PR 만 gh api issues/<번호>/comments
-    - 결과를 .tmp/token-record-check.json 에 (확인 시각 · 기록된 PR 번호 · 빠진 PR 번호)
+    - 결과를 .tmp/token-record-check.json 에 (확인 시각 · PR 목록 · 기록된 PR 번호)
+    - 10분 보관은 PR 목록 · 기록된 번호만 · 빠진 번호는 커밋마다 다시 조회 (댓글을 남기면 바로 풀림)
     - 빠진 PR 이 있으면 exit 1 · gh 실패 · 없음이면 경고 줄 뒤 exit 0
 - .husky/pre-commit: precommit-scan 다음 줄에 node .agents/scripts/token-record-check.mjs || exit 1
 - 우회: 기존 hook-bypass-guard 가 --no-verify · HUSKY=0 을 막으므로 그대로
