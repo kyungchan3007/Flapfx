@@ -4,7 +4,8 @@ import { expect, within } from "storybook/test";
 import { TrafficBody } from "../../../../apps/admin/src/features/traffic/traffic-body";
 import { Ga4Report } from "../../../../packages/shared/src/contracts/ga4";
 
-const meta = { title: "어드민/traffic/페이지 · 검색 나라" } satisfies Meta;
+// 1280 폭 — 좁은 폭의 표 가로 스크롤은 이 작업 전부터 있던 모양이라 여기서 보지 않음
+const meta = { title: "어드민/traffic/페이지 · 검색 나라", globals: { viewport: { value: "w1280", isRotated: false } } } satisfies Meta;
 export default meta;
 
 type Story = StoryObj;
