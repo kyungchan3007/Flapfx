@@ -33,7 +33,7 @@
 - 화면은 백엔드 없이도 뜬다 — 백엔드는 로그인이 필요한 기능(알림 · 즐겨찾기)에만 (가정)
 - 브라우저는 외부 환율 API를 직접 부르지 않는다 (API 키 노출 · CORS)
 
-## BFF — 같은 주소의 `/bff/*` (2026-10-28 · 작업 0048 · 사용자 결정: Pages 유지 · BFF 만)
+## BFF — 같은 주소의 `/bff/*` (2026-10-28 · 작업 0048 · 사용자 선택: "Pages 유지 · BFF만")
 - SSR 은 하지 않음 — 하려면 Workers 로 옮겨 주소가 바뀜 → 주소(tripfx.pages.dev)와 정적 화면 유지 · 빌드 때 데이터 + 하루 한 번 재빌드 그대로
 - `functions/bff/[[path]].ts` (Pages Functions) → `apps/web/src/bff/proxy.ts` → **서비스 바인딩** `API` → API Worker (인터넷을 거치지 않음)
   - 브라우저는 같은 주소만 부름 → CORS 없음 · API 주소가 화면 코드에 없음 · 캐시를 한곳에서 (작업 기록 3초 · 나머지 5분 · 실패는 캐시 안 함)
@@ -45,7 +45,7 @@
   - 언제: API 배포가 끝난 뒤(머지마다) · 이슈 열림 · 제목 바뀜 · 손으로 · **저장소 주인이 연 이슈만** 이름으로 씀 (공개 저장소라 누구나 이슈를 열 수 있음)
 - 순서: ① 기록 API (0046) → ② BFF (0048) → 홈 성능 → ③ 만드는 중 페이지 → ④ 🧳 3D 캐릭터
 
-## 사이트 Worker — Workers 로 옮김 (2026-11-17 · 작업 0189 · 사용자 결정: Workers 로 새로 만듦)
+## 사이트 Worker — Workers 로 옮김 (2026-11-17 · 작업 0189 · 사용자 결정: "Workers 로 새로")
 - 사이트 이름이 Flapfx · 주소가 `flapfx.com` 으로 바뀜 (#208). `tripfx.pages.dev` 는 끊고, 새 Cloudflare **Workers** 프로젝트 `flapfx` 에서 배포한다 (어드민 페이지도 여기에).
 - 화면은 그대로 정적 내보내기(`apps/web/out`)를 Workers 정적 자산으로. Pages Functions 자리는 `apps/web/worker/index.ts` 가 대신함
   - `/bff/*` → `src/bff/proxy.ts` (서비스 바인딩 `API`) · 페이지 → 자산 + `src/bff/track-visit.ts` (D1 `DB`)
@@ -55,7 +55,7 @@
 - 옛 Pages 설정(맨 위 `wrangler.jsonc` · `functions/` · `public/_routes.json`)은 Pages 프로젝트 삭제(2026-11-17)와 함께 지움 (작업 0190) · Worker 이름 `agents-auto-web` · 도메인 `flapfx.com` · `www.flapfx.com` 은 `apps/web/wrangler.jsonc` `routes` 가 원본
 - 평일 다시 만들기 · 수집 뒤 다시 빌드는 Workers Builds 배포 후크(`daily-rebuild` · main) — 비밀값 이름은 그대로 `PAGES_DEPLOY_HOOK`
 
-## 자동 배포 (2026-10-28 · 작업 0042 · 사용자 결정: CI 에서 자동 배포)
+## 자동 배포 (2026-10-28 · 작업 0042 · 사용자 확인: "CI할때자동으로 배포될수 있게 해야지")
 | 무엇 | 언제 | 어떻게 |
 | --- | --- | --- |
 | 사이트 (Pages) | main 머지마다 · PR 마다 미리보기 | Cloudflare Pages ↔ GitHub 연결 |
@@ -63,7 +63,7 @@
 | 사이트 다시 빌드 | 평일 03:30 UTC (수집 30분 뒤) | `.github/workflows/rebuild-site.yml` — Pages 배포 훅 |
 | 비밀값 | 사람이 GitHub Secrets 에 | `CLOUDFLARE_API_TOKEN` · `CLOUDFLARE_ACCOUNT_ID` · `PAGES_DEPLOY_HOOK` — 없으면 건너뜀 |
 
-## 어드민 분리 (2026-11-23 · 작업 0312 · 사용자 결정: 어드민을 apps/admin 으로 분리)
+## 어드민 분리 (2026-11-23 · 작업 0312 · 사용자 요청 "어드민을 apps/admin 으로 분리")
 - 기준은 사용자 저장소 `kyungchan3007/frontend-architecture` 의 정리: 앱은 배포 단위 · 앱끼리 참조하지 않음 · 두 앱이 함께 쓰는 코드는 `packages/` · 한 앱만 쓰는 공통은 그 앱의 `src/shared` (자세한 근거는 `.agents/specs/0312-admin-split/sdd.md` "기준")
 - `apps/admin`: 별도 Next 정적 앱 · Worker `flapfx-admin`(`apps/admin/wrangler.jsonc` · 도메인 `admin.flapfx.com` · 운영 브랜치 `admin` · 다른 브랜치 빌드 꺼 둠 · 작업 0368) · 모든 응답에 검색 막음 · `/` → `/log` · 운영 주소는 `flapfx.com` 으로 301 (`apps/admin/worker/host.ts`)
 - `apps/web` Worker 는 옛 어드민 경로(`/log` · `/geo` · `/how` · `/marketing`)를 `admin.flapfx.com` 으로 301 만 (`apps/web/worker/host.ts`) · 어드민 경로 목록은 `@hav/shared/site` 의 `ADMIN_PATHS` 한 곳
@@ -117,7 +117,7 @@ apps/
 │   └── src/
 │       ├── app/                 라우트 조립만 (기능 로직 · 파일 읽기 없음 — 빌드 때 읽기는 *.server.ts)
 │       ├── features/<기능>/<하위 도메인>/   화면(.tsx) · 훅(use-*.ts) · 로직(*.ts) · 테스트를 한 폴더에 (종류별 components · hooks · lib 폴더 금지)
-│       ├── shared/<묶음>/       운영 앱 공통 — nav · seo · outage · signal · trip · rate · airfare · prices
+│       ├── shared/<묶음>/       운영 앱 공통 — nav · seo · outage · signal · trip · rate
 │       └── checks/              사이트 전체 소스 검사 테스트
 ├── admin/                       @hav/admin — 어드민 admin.flapfx.com (Next.js 정적 + worker/)
 │   └── src/ app/ · features/<기능>/<하위 도메인>/ · shared/<묶음>/(nav · ui · time · text · repo · clipboard · fold · live · search)
@@ -132,7 +132,7 @@ apps/
 packages/
 ├── ui/                          @hav/ui — 범용 디자인 시스템: components/{layout,text,form,data,feedback,motion} · hooks/<묶음>(browser · view · motion · flap · chart · nav) · lib/<묶음>(chart · motion · text · color) · tokens.css · three/(보관)
 ├── shared/                      @hav/shared — contracts/ 스키마 · domain/ 업무 규칙 · utils/ 공통 도구 · site/ 주소 · client/ API 받기 (공개 이름은 exports 로 유지)
-├── edge/                        @hav/edge — Worker 공용: bff(프록시 · 경로표는 앱이 넘김)
+├── edge/                        @hav/edge — Worker 공용: bff(프록시 · 경로표는 앱이 넘김) · noindex(검색 막음)
 └── config/                      @hav/config — tsconfig · eslint 공용 설정
 storybook/                       부품 스토리북 (워크스페이스 밖 · 아래 "스토리북" 절)
 turbo.json                       작업 그래프 (build · lint · typecheck · test)
@@ -160,11 +160,11 @@ turbo.json                       작업 그래프 (build · lint · typecheck ·
 | --- | --- |
 | Rails식 컨트롤러 파일을 따로 만들지 않음 — 경로 옆에 핸들러를 바로 씀 (필요하면 `hono/factory` 의 `createHandlers`) | 분리하면 경로 파라미터 타입 추론이 깨짐 |
 | 슬라이스마다 `documented(...)` 로 만든 Hono 앱(`OpenAPIHono`) → `index.ts` 에서 `/v1` 한 벌로 묶음 | 공식 권장 큰 앱 구조 |
-| 요청 · 응답 모양은 `@hav/shared` zod 스키마 한 곳 · API 는 `validate()` 로 요청 검사 · 실패는 `ApiError` 한 모양 400 | 사용자 결정: API 검사는 zod (작업 0033) |
+| 요청 · 응답 모양은 `@hav/shared` zod 스키마 한 곳 · API 는 `validate()` 로 요청 검사 · 실패는 `ApiError` 한 모양 400 | 사용자 확인: "api는 zod 사용하도록 지저분한거 싫으니까" (작업 0033) |
 | `apps/web` 은 빌드 때 fetch 로 부르고 **같은 zod 스키마로 응답을 검사** — 실패해도 빌드는 성공 · 화면은 "자료 없음" (Hono RPC `hc` 는 쓰지 않음: 타입만 주고 런타임 검사는 안 해서) | 작업 0035 · 실제 응답에서 원본 오류(짐바브웨 물가 0.0003)를 스키마가 잡음 |
 | HTTP 와 예약 실행을 한 Worker 에: `export default { fetch: app.fetch, scheduled }` | [Cloudflare Hono 가이드](https://developers.cloudflare.com/workers/framework-guides/web-apps/more-web-frameworks/hono/index.md) · [Cron 예제](https://developers.cloudflare.com/workers/examples/cron-trigger/) |
 
-### 백엔드 구조 (2026-11-29 · 작업 0404 · 사용자 결정)
+### 백엔드 구조 (2026-11-29 · 작업 0404 · 사용자 요청 "리펙토링 할건데 확인좀 해보자 저번처럼" → "이대로 진행해")
 - **파일 역할** — 도메인(`features/<기능>/`) 안에서
   - `routes.ts`: 입력 검사(`validate()`) · 응답 조립만 · 쿼리 없음 · 인증은 미들웨어(`shared/http/auth.ts`)
   - `store.ts`: D1 읽기 · 쓰기만 · 계산(Math · reduce · sort)은 순수 함수 파일로 (예: `prices/levels.ts` · `airfare/calendar.ts`)
@@ -188,48 +188,23 @@ storybook/                    npm 워크스페이스 밖 · 설치 한 벌(packa
 - 명령: `npm run storybook:ui | storybook:web | storybook:admin` · 검사 `npm run storybook:test` (처음 한 번 `cd storybook && npm ci`)
 - 접근성 위반은 실패 · 규칙을 끄지 않고 부품을 고침 (예외 한 곳: 바닥 환율 띠 `color-contrast` · #551 시안 대기)
 
-### 부품 검증: develop 대상 PR · 바뀐 파일과 이어진 스토리만 · 머지 막음
-| 바뀐 곳 | 도는 스토리북 층 |
-| --- | --- |
-| `packages/ui/` · `packages/shared/` | 셋 다 |
-| `apps/web/src/{shared,features,app}/` | web |
-| `apps/web/src/app/pretendard.css` · `apps/web/public/fonts/` | ui · web |
-| `apps/admin/src/shared/ui/` · `apps/admin/src/app/globals.css` | admin |
-| `storybook/<층>/` | 그 층 |
-| `storybook/` 공통 설정 | 셋 다 |
+### 부품 검증: develop 대상 PR · 바뀐 층만 · 머지 막음
+| 바뀐 곳 | 도는 스토리북 | 폭(px) |
+| --- | --- | --- |
+| `packages/ui/` | ui | 320 · 375 · 768 · 1280 |
+| `apps/web/src/shared/` · `apps/web/src/app/globals.css` | web | 320 · 375 · 768 · 1280 |
+| `apps/web/src/app/pretendard.css` · `apps/web/public/fonts/` | ui · web | 위와 같음 |
+| `apps/admin/src/shared/ui/` · `apps/admin/src/app/globals.css` | admin | 375 · 1280 |
+| `storybook/<층>/` | 그 층 | 위와 같음 |
+| `storybook/` 공통 설정 | 셋 다 | 위와 같음 |
 
-- 고른 층 안에서는 바뀐 파일과 import 로 이어진 스토리만 (`vitest related`)
-- 층 전체: css(전역 스타일 · 토큰) · 글꼴 · 스토리북 설정(`.storybook`) · 공용 mock · 스토리 공용(`stories/_*`) · 공용 패키지의 `package.json` · 지운 파일
-- develop 머지 뒤에는 ui · web 전체 (`develop-e2e.yml`) · admin 층은 대상 아님
-- 표의 원본은 `.agents/scripts/storybook-select.mjs` · 크롬 하나
-
-| 층 | 기본 폭(px) |
-| --- | --- |
-| ui | 375 |
-| web | 390 |
-| admin | 375 |
-
-- 층마다 한 번만 실행 · 폭을 정하지 않은 스토리는 기본 폭 하나
-- 다른 폭이 필요한 확인은 스토리가 `globals` 로 폭을 정함 (경계 폭마다 스토리 하나)
+- 표의 원본은 `.agents/scripts/storybook-select.mjs` · 폭마다 검사를 한 번씩 · 크롬 하나
 - `storybook/` 만 바뀐 변경은 운영 e2e 불필요(`quiet-paths.mjs`) · 푸시 전 검사에서도 뺌
 
 ### 브랜치 · 승격
 - 스토리북 전용 브랜치 없음 · 부품과 스토리는 같은 작업 브랜치 → develop (admin 은 develop 에서 fast-forward)
-- main 반영은 develop 통째에서 develop 전용 경로(`storybook/` · `docs/` · 작업 기록 등)를 뺀 커밋 하나를 더한 것 (작업 0499 · team.md "main 반영" · `DEV_ONLY_PATHS`)
+- main 에는 `storybook/` 을 올리지 않음 (team.md "main 반영")
 - 앱 부품이 두 곳 이상에서 쓰이면 `packages/ui` 로 옮기고 스토리도 `storybook/ui` 로
-
-## 검사 · 반영 흐름 (2026-12-07 · 작업 0499 · #671 · 사용자 결정: 검사한 코드를 그대로 운영에)
-- 브랜치: task/NNNN → develop → release/(develop 통째) → main · 어드민은 develop → admin
-- 단계마다 검사 · 단계를 빼서 검사가 사라지는 변경 금지 (검사표 원문: `.agents/specs/0499-release-flow/sdd.md`)
-  - 로컬: 단위 · 타입 검사 · lint(훅) · 새로 쓰거나 고친 spec 만
-  - develop PR: 고른 spec(연결표 `.agents/e2e-map.json` ∪ import 그래프) · 넓은 화면 + 휴대폰 · 막음 · 공통 파일 · 고르기 실패면 전체
-  - develop 머지 뒤: 전체 e2e · 스토리북 · 단위 · 타입 검사 · lint 전체(`develop-e2e.yml`) · 실패하면 텔레그램
-  - release → main PR: 운영 사이트 전체 e2e · 막음
-  - main: 배포 · 버전 태그 · GitHub 릴리스
-- 영향 범위: Turborepo `--affected` 로 타입 검사 · lint · 단위 · 빌드를 영향 패키지만 (Nx · Bazel 은 쓰지 않음)
-- 흔들린 테스트는 통과로 치지 않음 · `.agents/flaky.json` 격리 목록(사유 · 기한)만 예외
-- 미완성 기능은 코드에서 빼지 않고 기능 플래그(`apps/web/src/shared/flags.ts`)로 끔 · develop 은 늘 내보낼 수 있는 상태
-- develop 보호 규칙 "Require branches to be up to date before merging" · 다른 PR 이 먼저 머지되면 최신 develop 으로 다시 검사 (저장소 설정 · 사용자)
 
 ## 코딩 규칙
 작업 0452 · 사람 · 에이전트가 기억으로 지키던 구조 규칙을 기계가 막음. 이 절이 원문.
