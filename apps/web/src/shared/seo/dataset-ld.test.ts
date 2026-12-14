@@ -23,3 +23,13 @@ describe("rateDatasetLd description", () => {
     }
   });
 });
+
+// 이용 조건을 공식 문서에서 확인한 출처만 license (ECOS 환율은 비상업 조건 · frankfurter 는 확인 안 함)
+describe("rateDatasetLd license", () => {
+  const ld = (source: (typeof SOURCES)[number]) => rateDatasetLd("USD", { date: "2026-12-09", baseRate: 1400, unit: 1, source });
+  it("한국수출입은행 환율에만 공공데이터포털 이용 조건 주소 · 다른 출처에는 없음", () => {
+    expect(ld("koreaexim")).toHaveProperty("license", expect.stringMatching(/^https:\/\/www\.data\.go\.kr\//));
+    expect(ld("ecos")).not.toHaveProperty("license");
+    expect(ld("frankfurter")).not.toHaveProperty("license");
+  });
+});
