@@ -14,21 +14,25 @@ import { BudgetSummary } from "./budget-summary";
 import { useBudgetRank } from "./use-budget-rank";
 import "./budget.css";
 
-export function BudgetPage({ calendar, levels }: { calendar: AirfareCalendar | null; levels: PriceLevels | null }) {
-  const input = useBudgetRank();
+/** pageBudget — 금액별 고정 페이지의 금액 (/budget 은 없음 · 기본 100만원) */
+export function BudgetPage({ calendar, levels, pageBudget }: { calendar: AirfareCalendar | null; levels: PriceLevels | null; pageBudget?: number }) {
+  const input = useBudgetRank(pageBudget ?? 1_000_000);
   const view = rankBudget({ calendar, levels, budget: input.budget.value, daily: input.daily.value });
   const row = (r: (typeof view.rows)[number]) => <BudgetRow key={r.city} row={r} line={view.line} />;
   return (
     <>
       <SiteNav page="budget" />
       <main data-testid="budget-page" className="bud">
-        <div className="bud-head" style={{ "--chars": view.title.length } as CSSProperties}>
+        <div className="bud-head" style={{ "--chars": view.title.length, "--answer-chars": view.answer?.length ?? 1 } as CSSProperties}>
           <p className="bud-eyebrow">예산으로 여행지 찾기</p>
           <h1>{view.title}</h1>
-          <p className="bud-lede">항공권 + 7일 체류비, 싼 곳부터</p>
+          {/* 문장이 없어도 줄 자리는 그대로 — 아래 요소가 움직이지 않게 */}
+          <p className="bud-lede" aria-hidden={view.answer ? undefined : true}>
+            {view.answer ?? "\u00a0"}
+          </p>
         </div>
         <div className="bud-top">
-          <BudgetInputs {...input} />
+          <BudgetInputs {...input} pageBudget={pageBudget} />
           <BudgetSummary summary={view.summary} />
         </div>
         {view.failed ? (

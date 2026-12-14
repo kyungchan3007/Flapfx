@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import { api } from "@hav/shared/api";
 import { BudgetPage } from "@/features/budget/budget-page";
-import { logFetchFailure } from "@/shared/errors/fetch-log";
+import { loadBudget } from "@/features/budget/load";
 import { JsonLd } from "@/shared/seo/json-ld";
 import { breadcrumbLd, pageMeta } from "@/shared/seo/seo";
 
@@ -9,13 +8,11 @@ export const metadata: Metadata = pageMeta({ path: "/budget", title: "예산으�
 
 // 빌드 때 받은 값만 — 못 받으면 "자료를 받지 못했습니다" (작업 0537)
 export default async function Page() {
-  const [calendar, levels] = await Promise.all([api.airfareCalendar(), api.priceLevels()]);
-  logFetchFailure("예산 순위", "항공권 달력", calendar);
-  logFetchFailure("예산 순위", "물가", levels);
+  const data = await loadBudget();
   return (
     <>
       <JsonLd data={breadcrumbLd([{ name: "예산으로 여행지 찾기", path: "/budget" }])} />
-      <BudgetPage calendar={calendar.ok ? calendar.data : null} levels={levels.ok ? levels.data : null} />
+      <BudgetPage {...data} />
     </>
   );
 }

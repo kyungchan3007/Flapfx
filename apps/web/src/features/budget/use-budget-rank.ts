@@ -9,8 +9,8 @@ function useAmount(initial: string) {
   return { text: state.text, value: state.value, set, typed: parseDaily(state.text) };
 }
 
-export function useBudgetRank() {
-  const budget = useAmount("1,000,000");
+export function useBudgetRank(initialBudget: number) {
+  const budget = useAmount(initialBudget.toLocaleString("ko-KR"));
   const daily = useAmount("100,000");
   /** 칩 값을 칸에도 같은 모양(쉼표)으로 */
   const choose = (value: number) => budget.set(value.toLocaleString("ko-KR"));
