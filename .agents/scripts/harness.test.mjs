@@ -560,9 +560,8 @@ test("main 은 운영만: 게이트가 main 대상 PR · main push 에서 E2E_AP
   const sh = readFileSync(new URL("../checks.sh", import.meta.url), "utf8");
   assert.match(sh, /GITHUB_REF:-\}" = "refs\/heads\/main" \]; then export E2E_APPS=web; fi/, "main push 에서 운영만");
   assert.match(sh, /"\$GITHUB_BASE_REF" = "main" \]; then\s+# main 은 운영[^\n]*\n\s+export E2E_APPS=web/, "main 대상 PR 에서 운영만");
-  const wf = readFileSync(new URL("../../.github/workflows/admin-e2e.yml", import.meta.url), "utf8");
-  assert.match(wf, /branches: \[admin\]/, "어드민 e2e 는 admin 브랜치 push 에서");
-  assert.match(wf, /E2E_APPS: admin/, "어드민 e2e 는 어드민만");
+  const { existsSync } = await import("node:fs");
+  assert.equal(existsSync(new URL("../../.github/workflows/admin-e2e.yml", import.meta.url)), false, "어드민 e2e 워크플로 없음 (작업 0569)");
 });
 
 test("e2e 실행기: E2E_APPS 에 없는 앱 이름이면 아무것도 돌리지 않고 실패 (작업 0409)", async () => {
