@@ -41,10 +41,9 @@ describe("행 · 저장할 한 장", () => {
     expect(row.code.startsWith("J P")).toBe(true);
   });
 
-  it("횟수 많은 순(같으면 코드 글자순) · 행이 없으면 null", () => {
+  it("횟수 많은 순(같으면 코드 글자순)", () => {
     const s = searchCountrySnapshot([{ code: "VNM", count: 2 }, { code: "THA", count: 5 }, { code: "JPN", count: 5 }], range);
     expect(s).toEqual({ ...range, countries: [{ code: "JPN", count: 5 }, { code: "THA", count: 5 }, { code: "VNM", count: 2 }] });
-    expect(searchCountrySnapshot([], range)).toBeNull();
   });
 
   it("키 ga4-search-countries 를 덮어씀 · 작은따옴표 이스케이프 · null 이면 줄을 쓰지 않음(지난 값을 지우지 않음)", () => {
@@ -71,6 +70,38 @@ describe("수집 — 맞춤 측정기준이 아직 없어도 나머지는 계속
       await expect(collectSearchCountries(send, range, warn)).resolves.toBeNull();
       expect(warn).toHaveBeenCalledTimes(1);
       expect(warn.mock.calls[0][0].trim()).not.toContain("\n");
+    }
+  });
+
+  it("정상 응답의 0건은 빈 목록을 저장 — 지난 값을 비움 (GA4 는 0건이면 rows 를 빼고 보냄)", async () => {
+    for (const body of [{ ...api([]), rows: undefined, rowCount: undefined }, api([]), api([["(not set)", "4"]])]) {
+      const warn = vi.fn();
+      const data = await collectSearchCountries(async () => reply(200, body), range, warn);
+      expect(data).toEqual({ ...range, countries: [] });
+      expect(warn).not.toHaveBeenCalled();
+      expect(searchCountrySql(data, "2026-12-14T00:00:00.000Z")).toContain('"countries":[]');
+    }
+  });
+
+  it("JSON 이어도 모양이 다른 200 은 0건이 아님 — null · 경고 한 줄 · SQL 없음(지난 값 보존)", async () => {
+    const ok = api([["JPN", "1"]]);
+    const bodies = [{}, [], null, NO_DIMENSION, { rows: [] }, { ...ok, dimensionHeaders: undefined }, { ...ok, metricHeaders: undefined }, { ...ok, dimensionHeaders: [{ name: "country" }] }, { ...ok, rows: "x" }];
+    for (const body of bodies) {
+      const warn = vi.fn();
+      const data = await collectSearchCountries(async () => reply(200, body), range, warn);
+      expect(data, JSON.stringify(body)).toBeNull();
+      expect(warn, JSON.stringify(body)).toHaveBeenCalledTimes(1);
+      expect(searchCountrySql(data, "2026-12-14T00:00:00.000Z")).toBe("");
+    }
+  });
+
+  it("경고는 공개 요약에 남음 — GA4 응답 본문의 message · status 글을 담지 않음", async () => {
+    const body = { error: { code: 400, message: "본문에만-있는-문구 properties/000", status: "BODY_ONLY_STATUS" } };
+    for (const status of [400, 403, 500, 200]) {
+      const warn = vi.fn();
+      await collectSearchCountries(async () => reply(status, body), range, warn);
+      expect(warn, String(status)).toHaveBeenCalledTimes(1);
+      expect(warn.mock.calls[0][0], String(status)).not.toMatch(/본문에만|properties\/000|BODY_ONLY_STATUS/);
     }
   });
 
