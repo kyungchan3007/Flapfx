@@ -2,7 +2,7 @@
 // 약속(순수): isTaskPr(제목) · hasRecord(댓글 글 목록) · missingPrs(prs, { 번호: 댓글 글 목록 }, since) → 번호 목록
 //             message(번호 목록) → 알림 글 · fresh({ checkedAt: ISO 글 }, now: Date) → 보관한 결과가 10분 안이면 참
 // 약속(실행): 빠지면 exit 1 · gh 실패 · 없음이면 경고 뒤 exit 0
-//   가짜 gh: repo view → { nameWithOwner } · api search/issues · api …/comments 는 --paginate --slurp 모양(쪽 배열)
+//   가짜 gh: repo view → { nameWithOwner } · api …/pulls 는 page=N 마다 PR 배열 하나 · api …/comments 는 --paginate --slurp 모양(쪽 배열)
 import assert from "node:assert/strict";
 import { spawnSync, execFileSync } from "node:child_process";
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -16,6 +16,8 @@ const SCRIPTS = fileURLToPath(new URL("./", import.meta.url));
 const SINCE = "2026-12-14";
 const RECORD = "자리별 토큰 (15:48Z ~ 15:58Z)\n\n- lead: 합계 4,120,878";
 const pr = (number, title, mergedAt = "2026-12-14T03:00:00Z") => ({ number, title, mergedAt });
+/** 목록 한 쪽(100건)을 채움 — 작업 PR 이 아니라 검사 대상이 아님 */
+const full = (prs, mergedAt = "2026-12-14T02:00:00Z") => [...prs, ...Array.from({ length: 100 - prs.length }, (_, i) => pr(5000 + i, "Bump x", mergedAt))];
 
 test("대상 — '작업 NNNN' 으로 시작하는 제목만", () => {
   for (const title of ["작업 0562: 토큰 기록", "작업 0560: 패치(버그): 요약"]) assert.equal(isTaskPr(title), true, title);
@@ -52,6 +54,26 @@ test("보관 — 확인한 지 10분 안이면 다시 안 물음", () => {
   for (const empty of [null, undefined, {}]) assert.equal(fresh(empty, now), false);
 });
 
+// 가짜 gh — 부른 인자를 GH_LOG 에 남기고 인자 모양에 맞는 파일을 냄
+const FAKE_GH = [
+  '#!/bin/sh',
+  'echo "$*" >> "$GH_LOG"',
+  '[ "$GH_FAIL" = 1 ] && exit 1',
+  'page=1',
+  'for a in "$@"; do',
+  '  case "$a" in',
+  '    page=*) page=${a#page=} ;;',
+  '    *[?\\&]page=*) page=${a##*[?\\&]page=}; page=${page%%\\&*} ;;',
+  '  esac',
+  'done',
+  'case "$*" in',
+  '  "repo view"*) /bin/cat "$GH_DIR/repo.json" ;;',
+  '  */comments*) /bin/cat "$GH_DIR/comments.json" ;;',
+  '  */pulls*) if [ -f "$GH_DIR/pulls-$page.json" ]; then /bin/cat "$GH_DIR/pulls-$page.json"; else echo "[]"; fi ;;',
+  '  *) exit 1 ;;',
+  'esac',
+].join("\n") + "\n";
+
 // 실행 부분 — 스크립트를 저장소 안 .tmp 의 임시 저장소에 복사해 돌림 (진짜 gh · 진짜 보관 파일을 건드리지 않음)
 function sandbox(t, { prs = [], morePrs = [], comments = [], moreComments = [], gh = true } = {}) {
   mkdirSync(join(ROOT, ".tmp"), { recursive: true });
@@ -64,13 +86,14 @@ function sandbox(t, { prs = [], morePrs = [], comments = [], moreComments = [], 
   const git = execFileSync("/bin/sh", ["-c", "command -v git"], { encoding: "utf8" }).trim();
   symlinkSync(git, join(bin, "git"));
   const log = join(dir, "gh.log");
-  const item = ({ number, title, mergedAt }) => ({ number, title, pull_request: { merged_at: mergedAt } });
+  // 닫힌 PR 목록(updated 최신 순) 모양 — 머지 안 하고 닫은 PR 은 merged_at 이 null
+  const item = ({ number, title, mergedAt, updatedAt }) => ({ number, title, merged_at: mergedAt, updated_at: updatedAt ?? mergedAt });
   writeFileSync(join(dir, "repo.json"), JSON.stringify({ nameWithOwner: "o/r" }));
-  writeFileSync(join(dir, "search.json"), JSON.stringify([prs, morePrs].map((page) => ({ items: page.map(item) }))));
+  [prs, morePrs].forEach((page, i) => writeFileSync(join(dir, `pulls-${i + 1}.json`), JSON.stringify(page.map(item))));
   const setComments = (bodies, more = []) => writeFileSync(join(dir, "comments.json"), JSON.stringify([bodies, more].map((page) => page.map((body) => ({ body })))));
   setComments(comments, moreComments);
   if (gh) {
-    writeFileSync(join(bin, "gh"), '#!/bin/sh\necho "$*" >> "$GH_LOG"\n[ "$GH_FAIL" = 1 ] && exit 1\ncase "$*" in\n  "repo view"*) /bin/cat "$GH_DIR/repo.json" ;;\n  *search/issues*) /bin/cat "$GH_DIR/search.json" ;;\n  */comments*) /bin/cat "$GH_DIR/comments.json" ;;\n  *) exit 1 ;;\nesac\n');
+    writeFileSync(join(bin, "gh"), FAKE_GH);
     chmodSync(join(bin, "gh"), 0o755);
   }
   // PATH 는 위 bin 하나 — CI 러너의 /usr/bin/gh 가 불리지 않게 · 훅이 넘기는 GIT_* 는 뺌
@@ -101,12 +124,27 @@ test("실행 — 기록이 있으면 통과 · 10분 안 두 번째는 gh 를 �
   assert.equal(calls(), before);
 });
 
-test("실행 — 검색 둘째 쪽의 PR 도 잡음", (t) => {
-  const { run, calls } = sandbox(t, { prs: [pr(904, "운영 반영 2026-12-14 (1): x")], morePrs: [pr(901, "작업 0901: x")] });
+test("실행 — 목록 둘째 쪽의 누락도 잡음 (닫힌 PR · updated 최신 순)", (t) => {
+  const { run, calls } = sandbox(t, { prs: full([pr(904, "운영 반영 2026-12-14 (1): x")]), morePrs: [pr(901, "작업 0901: x")] });
   const r = run();
   assert.equal(r.status, 1, out(r));
   assert.match(out(r), /901/);
-  assert.match(calls(), /--paginate/);
+  for (const part of [/state=closed/, /sort=updated/, /base=develop/]) assert.match(calls(), part);
+});
+
+test("실행 — 마지막 updated_at 이 12-14 이전인 쪽에서 멈춤", (t) => {
+  const { run, calls } = sandbox(t, { prs: full([], "2026-12-13T10:00:00Z"), morePrs: [pr(901, "작업 0901: x")] });
+  const r = run();
+  assert.equal(r.status, 0, out(r));
+  assert.match(calls(), /pulls/);
+  assert.doesNotMatch(calls(), /(^|[^_])page=2/m);
+});
+
+test("실행 — 머지하지 않고 닫은 작업 PR 은 대상이 아님", (t) => {
+  const { run } = sandbox(t, { prs: [{ ...pr(906, "작업 0906: 닫음", null), updatedAt: "2026-12-14T03:00:00Z" }] });
+  const r = run();
+  assert.equal(r.status, 0, out(r));
+  assert.doesNotMatch(out(r), /906/);
 });
 
 test("실행 — 댓글 둘째 쪽의 기록도 인정", (t) => {
