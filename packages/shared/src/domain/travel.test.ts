@@ -151,3 +151,12 @@ describe("TRAVEL_CITIES — 나라별 도시 표 (작업 0192: 인트로 INTRO_C
     expect(TRAVEL_CITIES.DEU).toContain("프랑크푸르트");
   });
 });
+
+// 작업 0526 — 필리핀 통화 PHP (한국은행 ECOS 로 받음 · 여행 물가 · 홈 세부 카드에 환율이 보이게)
+describe("여행 나라 통화 — ECOS 통화 (작업 0526)", () => {
+  it("필리핀(PHL)은 PHP · 베트남(VNM)은 VND · 대만(TWN)은 TWD", () => {
+    expect(TRAVEL_COUNTRIES.PHL.currency).toBe("PHP");
+    expect(TRAVEL_COUNTRIES.VNM.currency).toBe("VND");
+    expect(TRAVEL_COUNTRIES.TWN.currency).toBe("TWD");
+  });
+});

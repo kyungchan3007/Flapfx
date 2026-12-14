@@ -3,6 +3,7 @@
 import type { Region } from "./currency";
 import type { PriceLevels } from "../contracts/prices";
 import { monthIndex } from "../utils/date";
+import { stripNumberText } from "../utils/format";
 
 type Country = { name: string; flag: string; currency: string | null; region: Exclude<Region, "other"> };
 
@@ -18,7 +19,7 @@ export const TRAVEL_COUNTRIES: Record<string, Country> = {
   VNM: { name: "베트남", flag: "VN", currency: "VND", region: "asia" },
   MYS: { name: "말레이시아", flag: "MY", currency: "MYR", region: "asia" },
   IDN: { name: "인도네시아", flag: "ID", currency: "IDR", region: "asia" },
-  PHL: { name: "필리핀", flag: "PH", currency: null, region: "asia" },
+  PHL: { name: "필리핀", flag: "PH", currency: "PHP", region: "asia" },
   KHM: { name: "캄보디아", flag: "KH", currency: null, region: "asia" },
   LAO: { name: "라오스", flag: "LA", currency: null, region: "asia" },
   MNG: { name: "몽골", flag: "MN", currency: null, region: "asia" },
@@ -93,6 +94,29 @@ export const TRAVEL_CITIES: Record<string, string[]> = {
   AUS: ["시드니", "멜버른", "브리즈번"],
   NZL: ["오클랜드", "퀸스타운"],
 };
+
+export type Budget = { dailyWon: number; totalWon: number; dailyLocal: number | null; totalLocal: number | null };
+
+/**
+ * 여행 예산 어림의 식 — 나라 예산 카드와 예산 순위(/budget)가 같이 씀 (작업 0088 · 0537)
+ * @param dailyWon 한국에서 하루 쓰는 돈 (원)
+ * @param relative 그 나라 물가 ÷ 한국 물가 (1.2 = 20% 비쌈)
+ * @param wonPerOne 그 나라 통화 1단위당 원 (없으면 null)
+ */
+export function budgetOf(dailyWon: number, days: number, relative: number, wonPerOne: number | null): Budget {
+  // 하루 값을 천 원 단위로 먼저 반올림 — 화면의 "하루 × 일수" 와 "전체" 가 어긋나지 않게 (112,000 × 4 = 448,000)
+  const d = Math.round((dailyWon * relative) / 1000) * 1000;
+  const local = wonPerOne != null && wonPerOne > 0 ? d / wonPerOne : null;
+  return { dailyWon: d, totalWon: d * days, dailyLocal: local, totalLocal: local == null ? null : local * days };
+}
+
+/** 원 금액 입력 — 쉼표 허용 · 0 이하 · 숫자 아님은 null */
+export function parseDaily(s: string): number | null {
+  const t = stripNumberText(s);
+  if (!/^\d+$/.test(t)) return null;
+  const n = Number(t);
+  return n > 0 ? n : null;
+}
 
 export type Band = "cheap" | "similar" | "pricey";
 

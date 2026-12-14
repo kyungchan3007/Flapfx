@@ -1,17 +1,18 @@
 "use client";
 
-// 유입 화면 내용 — 받는 중 · 실패 · 빈 상태 · 표 세 개 (작업 0324)
+// 유입 화면 내용 — 받는 중 · 실패 · 빈 상태 · 표 세 개 (작업 0324) · 받기는 traffic-page 한 번 (작업 0520 · 오류 탭과 같은 응답)
+import type { Fetched } from "@hav/shared/fetched";
+import type { Ga4Report } from "@hav/shared/ga4";
 import { Panel, Stamp } from "@/shared/ui/panel/panel";
 import { countText } from "@/shared/format/count-text";
 import { ClickTable } from "./click-table";
 import { EngagementTable } from "./engagement-table";
 import { humanCells } from "./human-view";
 import { InstagramTable } from "./instagram-table";
+import { SearchCountryTable } from "./search-country-table";
 import { isEmptyTraffic } from "./traffic-view";
-import { useGa4Report } from "./use-ga4-report";
 
-export function TrafficBody() {
-  const report = useGa4Report();
+export function TrafficBody({ report }: { report: Fetched<Ga4Report> | null }) {
   if (report === null)
     return (
       <Panel id="traffic-loading" title="유입">
@@ -170,6 +171,7 @@ export function TrafficBody() {
       </Panel>
       <EngagementTable report={r} />
       <ClickTable report={r} />
+      <SearchCountryTable report={r} />
     </>
   );
 }

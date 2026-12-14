@@ -60,7 +60,7 @@
 - 에이전트 팀: lead(계획 · 통합) · builder(구현) · test(테스트 먼저 작성해 실패 확인) · geo(검색 노출 측정) (`.agents/orchestration/team.md`)
 
 ## 6. 검색 · AI 답변 노출 측정 (실측만)
-- 질문 24개(브랜드 8 · 일반 16)를 직접 검색해 노출 · 인용 기록 (`docs/geo-measurement.md`)
+- 질문 26개(브랜드 9 · 일반 17)를 직접 검색해 노출 · 인용 기록 (`docs/geo-measurement.md`)
 - 6회 측정 모두 노출 0 · 인용 0 (`apps/api/data/geo-answers/*.json`)
 - Search Console 노출 3회 · 클릭 0회, 봇 방문 bingbot 19 · Googlebot 13 · GPTBot 1 (#157)
 - 원인 조사: 사이트맵 파일 정상(29개 주소 모두 200)인데 구글 상태 "가져올 수 없음", 원인 미확정 (#157)

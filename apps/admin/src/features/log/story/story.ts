@@ -50,7 +50,7 @@ export const STORY_STEPS: readonly StoryStep[] = [
     id: "results",
     title: "결과 측정",
     bullets: [
-      { text: "질문 24개를 직접 검색해 노출 · 인용을 기록합니다.", source: "docs/geo-measurement.md" },
+      { text: "질문 26개를 직접 검색해 노출 · 인용을 기록합니다.", source: "docs/geo-measurement.md" },
       { text: "측정한 회차 모두 노출 0 · 인용 0입니다.", source: "apps/api/data/geo-answers" },
       { text: "구글 검색 노출 3회 · 클릭 0회였습니다.", source: "#157" },
       { text: "사이트맵 29개 주소는 모두 정상인데 구글은 '가져올 수 없음'으로 표시합니다.", source: "#157" },
