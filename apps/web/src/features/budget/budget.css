@@ -24,8 +24,10 @@
 }
 .bud-lede {
   margin-top: 0.75rem;
-  font-size: min(1rem, 6cqw);
-  line-height: 1.6;
+  /* 금액이 길어져도 한 줄 · 줄 높이는 고정 */
+  font-size: min(1rem, calc(100cqw / (var(--answer-chars) * 0.64)));
+  line-height: 1.6rem;
+  letter-spacing: -0.02em;
   white-space: nowrap;
   color: var(--hav-fg-2);
 }
@@ -86,6 +88,9 @@
   margin-top: 0.75rem;
 }
 .bud-chip {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   min-height: 44px;
   min-width: 44px;
   padding: 0 0.875rem;
@@ -96,7 +101,7 @@
   font-weight: 700;
   cursor: pointer;
 }
-.bud-chip[aria-pressed="true"] {
+.bud-chip[data-on] {
   border-color: var(--hav-pin-ink);
   background: var(--hav-pin-ink);
   color: var(--hav-foam);

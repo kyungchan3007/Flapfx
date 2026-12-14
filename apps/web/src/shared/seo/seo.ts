@@ -51,6 +51,10 @@ export function faqLd(items: { q: string; a: string }[]) {
   };
 }
 
+/** 출처별 이용 조건 주소 — 공식 문서에서 확인한 것만 (작업 0560 · 2026-12-14 확인)
+ *  수출입은행: 공공데이터포털 "이용허락범위 제한 없음" · ECOS 환율(731Y001)은 작성 기관이 서울외국환중개라 비상업 이용만 → 넣지 않음 */
+const RATE_LICENSE: Partial<Record<FxRate["source"], string>> = { koreaexim: "https://www.data.go.kr/data/3068846/openapi.do" };
+
 /** 통화 상세 환율 자료 — 기준일 · 출처 · 값은 받은 환율에서만 */
 export function rateDatasetLd(code: string, rate: Pick<FxRate, "date" | "baseRate" | "unit" | "source">) {
   const name = `${currencyName(code)} ${code} 환율`;
@@ -58,10 +62,11 @@ export function rateDatasetLd(code: string, rate: Pick<FxRate, "date" | "baseRat
     "@context": "https://schema.org",
     "@type": "Dataset",
     name,
-    description: `${name} — ${rate.date} 기준 매매기준율 (${SOURCE_NAME[rate.source]})`,
+    description: `${name} 자료입니다. ${rate.date} 기준 매매기준율을 최근 90일 값과 비교해 지금 낮은 편인지 보여 줍니다. 출처는 ${SOURCE_NAME[rate.source]}입니다.`,
     url: `${SITE_URL}/currencies/${code}`,
     inLanguage: "ko",
     dateModified: rate.date,
+    ...(RATE_LICENSE[rate.source] ? { license: RATE_LICENSE[rate.source] } : {}),
     creator: { "@type": "Organization", name: SOURCE_NAME[rate.source] },
     publisher: { "@type": "Organization", name: SITE_NAME, url: SITE_URL },
     variableMeasured: { "@type": "PropertyValue", name: "매매기준율", value: rate.baseRate, unitText: `원 / ${rate.unit} ${code}` },

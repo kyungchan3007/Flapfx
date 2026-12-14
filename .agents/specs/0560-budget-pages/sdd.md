@@ -32,6 +32,7 @@
   - apps/web/src/features/budget/use-budget-rank.ts
   - apps/web/src/features/budget/budget-rank.ts
   - apps/web/src/features/budget/budget.css
+  - apps/web/src/features/budget/load.ts (새 · /budget 과 /budget/<금액> 이 같은 자료 받기를 두 벌 쓰지 않으려고 더함)
   - apps/web/src/app/sitemap.ts · apps/web/src/shared/seo/sitemap-entries.ts (필요한 쪽만)
   - apps/web/src/shared/seo/seo.ts
   - apps/web/src/shared/seo/geo-visit.ts

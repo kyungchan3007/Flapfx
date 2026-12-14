@@ -7,12 +7,14 @@ import { TRAVEL_CITIES, TRAVEL_COUNTRIES, budgetOf } from "@hav/shared/travel";
 import { cheapestDay } from "@/shared/airfare/airfare";
 
 export const DAYS = 7;
+/** 예산 칩 — slug 는 금액별 고정 페이지 주소 조각 (작업 0560 · 라우트 · 사이트맵 · 칩 링크가 함께 씀) */
 export const CHIPS = [
-  { text: "50만", value: 500_000 },
-  { text: "100만", value: 1_000_000 },
-  { text: "200만", value: 2_000_000 },
-  { text: "300만", value: 3_000_000 },
+  { text: "50만", value: 500_000, slug: "50" },
+  { text: "100만", value: 1_000_000, slug: "100" },
+  { text: "200만", value: 2_000_000, slug: "200" },
+  { text: "300만", value: 3_000_000, slug: "300" },
 ];
+export const budgetPath = (slug: string) => `/budget/${slug}`;
 
 export type BudgetRow = {
   city: string;
@@ -33,6 +35,8 @@ export type BudgetRow = {
 export type BudgetRank = {
   failed: boolean;
   title: string;
+  /** 첫 문장 "M월 D일 기준 N만원으로 갈 수 있는 곳 K곳" (작업 0560) — 날짜는 항공권 받은 날 중 가장 늦은 날 · 자료가 없으면 null */
+  answer: string | null;
   summary: { count: string; lines: [string, string] };
   within: number;
   /** 예산 선 위치(%) — 막대와 같은 눈금 */
@@ -58,6 +62,11 @@ export function manText(won: number): string {
   return `${parts.join(" ") || "0"}원`;
 }
 
+function answerOf(fetched: string[], budget: number, within: number): string | null {
+  const last = [...fetched].sort().at(-1);
+  return last ? `${Number(last.slice(5, 7))}월 ${Number(last.slice(8, 10))}일 기준 ${manText(budget)}으로 갈 수 있는 곳 ${within}곳` : null;
+}
+
 type Input = { calendar: AirfareCalendar | null; levels: PriceLevels | null; budget: number; daily: number };
 
 /** 기준일 줄(긴 것 · 짧은 것) — 화면에 보이는 도시들이 받은 날 · 도시마다 수집 주기가 달라 다르면 가장 이른 날 ~ 가장 늦은 날 */
@@ -79,7 +88,7 @@ export function rankBudget({ calendar, levels, budget, daily }: Input): BudgetRa
   const cities = calendar?.cities.filter((c) => c.days.length > 0) ?? [];
   if (!levels || cities.length === 0) {
     // 못 받았다는 글은 본문에 한 번만 — 요약 카드는 빈 값
-    return { failed: true, title, summary: { count: "–", lines: ["", ""] }, within: 0, line: 0, rows: [], inside: [], outside: [], skipped: [], dateLine: "", dateShort: "" };
+    return { failed: true, title, answer: null, summary: { count: "–", lines: ["", ""] }, within: 0, line: 0, rows: [], inside: [], outside: [], skipped: [], dateLine: "", dateShort: "" };
   }
 
   const skipped: string[] = [];
@@ -121,6 +130,7 @@ export function rankBudget({ calendar, levels, budget, daily }: Input): BudgetRa
   return {
     failed: false,
     title,
+    answer: answerOf(fetched, budget, within),
     summary: {
       count: `${within}곳`,
       lines: [`${rows.length}곳 중 예산 안`, cheapest ? `${within ? "1위" : "최저"} ${cheapest.city} ${cheapest.totalText}` : ""],
