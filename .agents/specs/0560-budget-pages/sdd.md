@@ -12,11 +12,13 @@
 - BudgetPage 에 initialBudget 받음 → useBudgetRank(initial) 초기값
 - 첫 문장: rankBudget 결과에 answer(문자열 | null) 더함
   - "12월 14일 기준 100만원으로 갈 수 있는 곳 7곳" · 날짜는 항공권 받은 날(dateLinesOf 와 같은 자료) · 실패 · 날짜 없음이면 null
+  - 받은 날이 도시마다 다르면 가장 늦은 날을 씀 (dateLinesOf 의 last)
+  - 문장은 요소 하나에 한 번만 (휴대폰용 짧은 문장을 따로 두지 않음 · 짧게 써서 한 줄)
   - 자리: h1 아래 bud-lede 줄 위치에 한 줄 · 자리는 늘 잡아 둠(null 이어도 높이 같게 · 빈 줄은 aria-hidden)
 - 칩: button → 링크(next/link) · 같은 class · 모양 그대로 · 지금 페이지 금액이면 aria-current="page"
   - 직접 입력은 지금처럼 그 자리 계산 (주소 안 바뀜)
 - 사이트맵: PUBLIC_PAGES 는 그대로 · sitemap.ts 에 /budget/<금액> 네 줄 (예산 페이지와 같은 날짜 규칙)
-- geo-visit 의 경로 목록은 /budget/<금액> 도 /budget 으로 셈 (봇 방문 집계 · 필요하면)
+- geo-visit: /budget/50 · 100 · 200 · 300 도 그 주소 그대로 저장 (지금은 null 이라 새 페이지 봇 방문이 빠짐) · test 가 테스트 추가
 - Dataset (seo.ts rateDatasetLd)
   - description: 통화 이름 · 기준일 · 매매기준율 · 출처 · 최근 90일 비교를 쓰는 페이지라는 설명으로 50자 이상 (받은 값만)
   - license: 출처별 이용 조건 주소를 공식 문서에서 확인한 경우만 · 확인 못 하면 넣지 않고 허점에 적음
@@ -32,12 +34,13 @@
   - apps/web/src/features/budget/budget.css
   - apps/web/src/app/sitemap.ts · apps/web/src/shared/seo/sitemap-entries.ts (필요한 쪽만)
   - apps/web/src/shared/seo/seo.ts
-  - apps/web/src/shared/seo/geo-visit.ts (필요하면)
+  - apps/web/src/shared/seo/geo-visit.ts
   - .changeset/*.md (web minor)
 - test
   - apps/web/src/features/budget/budget-rank.test.ts (첫 문장 · 자료 없음)
   - apps/web/src/checks/sitemap-budget.test.ts (네 주소)
   - seo Dataset 테스트 (description 50자 이상 · 지어낸 값 없음)
+  - apps/web/src/shared/seo/geo-visit.test.ts (/budget/<금액>)
   - 예산 페이지 e2e 또는 스토리 (칩 링크 · aria-current · 높이 그대로 · 404)
 - .agents/specs/0560-budget-pages/**
 
