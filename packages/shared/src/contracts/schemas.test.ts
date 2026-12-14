@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { IsoDate } from "../utils/date";
-import { CurrencyCode, FxHistoryQuery, FxLatest } from "./fx";
+import { CurrencyCode, FxHistoryQuery, FxLatest, FxRate, RateSource } from "./fx";
 import { LevelsQuery } from "./prices";
 import { CurrencySignal, SignalList } from "./signal";
 import { blockMarks, snagText } from "./tasks";
@@ -134,5 +134,17 @@ describe("블록 탑 막힘 표시 (작업 0075)", () => {
     expect(snagText(blockMarks(done, snags), "2026-10-28T14:55:22.828Z")).toBe("빨간 블록 2개 = 하네스가 막았거나 게이트가 실패했던 작업 · 10월 28일 기록부터 셈");
     expect(snagText([false], "2026-10-28T15:30:00.000Z")).toBe("빨간 블록 없음 — 하네스가 막거나 게이트가 실패한 작업이 없음 · 10월 29일 기록부터 셈");
     expect(snagText([], null)).toContain("아직 센 기록 없음");
+  });
+});
+
+// 작업 0526 — 환율 출처에 ecos 추가 (계약 enum 확장 · 예전 값은 그대로 받음)
+describe("RateSource · FxRate 에 ecos (작업 0526)", () => {
+  it("koreaexim · ecos · frankfurter 만 받음", () => {
+    for (const s of ["koreaexim", "ecos", "frankfurter"]) expect(RateSource.safeParse(s).success, s).toBe(true);
+    expect(RateSource.safeParse("ecos-fx").success).toBe(false);
+  });
+  it("ECOS 줄 — 송금 환율 null · VND 는 unit 100", () => {
+    const r = { date: "2026-12-09", currency: "VND", unit: 100, baseRate: 5.63, ttb: null, tts: null, source: "ecos", fetchedAt: "2026-12-09T03:00:00.000Z" };
+    expect(FxRate.safeParse(r).success).toBe(true);
   });
 });

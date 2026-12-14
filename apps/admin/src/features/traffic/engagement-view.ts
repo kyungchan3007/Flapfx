@@ -5,13 +5,16 @@ import { countText } from "@/shared/format/count-text";
 
 export type Delta = { text: string; dir: "up" | "down" | "same" };
 type Cell = { text: string; delta: Delta | null };
-export type EngagementView = { path: string; viewsText: string; engagement: Cell; bounce: Cell; perSession: Cell };
+export type EngagementView = { path: string; viewsText: string; engagement: Cell; bounce: Cell; perSession: Cell; stayText: string };
 
 /** 0.6523 → "65.2%" */
 export const ratePercent = (rate: number): string => `${(rate * 100).toFixed(1)}%`;
 
 /** 1.8412 → "1.8쪽" */
 export const perSessionText = (v: number): string => `${v.toFixed(1)}쪽`;
+
+/** 사용자 1명당 평균 머문 시간(초) — 못 받았거나 사용자가 0 이면 '–' (작업 0566) */
+export const stayText = (seconds: number | null, users: number | null): string => (seconds === null || !users ? "–" : `${(seconds / users).toFixed(1)}초`);
 
 const SAME: Delta = { text: "변화 없음", dir: "same" };
 
@@ -40,6 +43,7 @@ export function engagementViews(current: PageEngagement | null, baseline: PageEn
       engagement: { text: ratePercent(p.engagementRate), delta: b ? rateDelta(p.engagementRate, b.engagementRate) : null },
       bounce: { text: ratePercent(p.bounceRate), delta: b ? rateDelta(p.bounceRate, b.bounceRate) : null },
       perSession: { text: perSessionText(p.viewsPerSession), delta: b ? perSessionDelta(p.viewsPerSession, b.viewsPerSession) : null },
+      stayText: stayText(p.engagementSeconds, p.users),
     };
   });
 }

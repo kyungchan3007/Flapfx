@@ -30,6 +30,7 @@ export const CURRENCIES: Record<string, Meta> = {
   SGD: { name: "싱가포르 달러", flag: "SG", region: "asia" },
   THB: { name: "바트", flag: "TH", region: "asia" },
   VND: { name: "동", flag: "VN", region: "asia" },
+  PHP: { name: "페소", flag: "PH", region: "asia" },
   MYR: { name: "링깃", flag: "MY", region: "asia" },
   IDR: { name: "루피아", flag: "ID", region: "asia" },
   BND: { name: "브루나이 달러", flag: "BN", region: "asia" },
@@ -51,7 +52,7 @@ export const CURRENCIES: Record<string, Meta> = {
 
 export const currencyName = (code: string) => CURRENCIES[code]?.name ?? code;
 /** Figma 목록 이름 — 표에 없는 통화는 기존 이름(코드도 없으면 코드) · 통화 상세 목록과 나라 페이지가 같이 씀 (작업 0344 · 통화 상세 detail-view 에서 옮김) */
-const LIST_NAME: Record<string, string> = { USD: "미국 달러", JPY: "일본 엔", EUR: "유로", THB: "태국 바트", GBP: "영국 파운드", VND: "베트남 동", CNY: "중국 위안", CNH: "중국 위안" };
+const LIST_NAME: Record<string, string> = { USD: "미국 달러", JPY: "일본 엔", EUR: "유로", THB: "태국 바트", GBP: "영국 파운드", VND: "베트남 동", PHP: "필리핀 페소", CNY: "중국 위안", CNH: "중국 위안" };
 export const currencyListName = (code: string): string => LIST_NAME[code] ?? currencyName(code);
 
 export const currencyFlag = (code: string) => CURRENCIES[code]?.flag ?? null;
@@ -122,13 +123,19 @@ export function rateText(rate: Pick<FxRate, "baseRate" | "unit">): { value: stri
   };
 }
 
-/** 환율 출처 이름 하나 — 환율을 쓰는 다섯 페이지(홈 · 통화 · 직구 · 여행 물가 · 여행 타이밍) 바닥 띠가 같이 씀 (작업 0299 · 수출입은행 값을 받지 못한 날은 Frankfurter 값을 씀 · docs/domain/fx.md) */
-export const RATE_SOURCE_LABEL = "한국수출입은행 · Frankfurter(수출입은행 값을 받지 못한 날)";
+/** 환율 출처 이름 하나 — 환율을 쓰는 다섯 페이지(홈 · 통화 · 직구 · 여행 물가 · 여행 타이밍) 바닥 띠가 같이 씀 (작업 0299 · 0526 · 공식 값을 받지 못한 날은 해외 중앙은행 공개 환율을 씀 · docs/domain/fx.md) */
+export const RATE_SOURCE_LABEL = "한국수출입은행 · 한국은행 ECOS(베트남 동 · 필리핀 페소 · 대만 달러) · 해외 중앙은행 공개 환율(받지 못한 날)";
 
 /** 환율 출처 한 줄 — 꼬리말 · 소개가 같이 씀 (작업 0115) */
 export const SOURCE_NOTE = `환율: ${RATE_SOURCE_LABEL}`;
 
-export const SOURCE_NAME: Record<FxRate["source"], string> = { koreaexim: "한국수출입은행", frankfurter: "Frankfurter (예비)" };
+export const SOURCE_NAME: Record<FxRate["source"], string> = { koreaexim: "한국수출입은행", ecos: "한국은행 ECOS", frankfurter: "해외 중앙은행 공개 환율" };
+
+/** 공식 환율 출처 — 이 출처의 값은 예비(해외 중앙은행 공개 환율)를 덮고 신호 · 통화 목록의 기준이 됨 (FX-05 · 작업 0526) */
+export const OFFICIAL_RATE_SOURCES: readonly FxRate["source"][] = ["koreaexim", "ecos"];
+
+/** 한국은행 ECOS 로만 받는 통화 — 수출입은행 고시에 없음 (FX-12 · 작업 0526) */
+export const ECOS_CURRENCIES = ["VND", "PHP", "TWD"] as const;
 
 // ── 통화 둘러보기 (작업 0058) ──
 
@@ -160,7 +167,7 @@ export function matchCurrency(code: string, query: string): boolean {
   return code.toLowerCase().includes(q) || currencyName(code).replace(/\s/g, "").toLowerCase().includes(q);
 }
 
-/** 기록을 화면 단위로 맞춤 — 예비 출처(Frankfurter)는 엔도 1 단위로 와서, 그대로 이으면 100배 떨어져 보였음 (FX-04) */
+/** 기록을 화면 단위로 맞춤 — 예비 출처(해외 중앙은행 공개 환율)는 예전에 엔도 1 단위로 와서, 그대로 이으면 100배 떨어져 보였음 (FX-04) */
 export function toUnit<T extends { baseRate: number; unit: number }>(rates: T[], unit: number): T[] {
   return rates.map((r) => (r.unit === unit ? r : { ...r, baseRate: (r.baseRate / r.unit) * unit, unit }));
 }
