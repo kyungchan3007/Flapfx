@@ -1,7 +1,8 @@
 // 작업 0562 — 토큰 댓글이 빠진 작업 PR 이 있으면 커밋 막기 · node --test .agents/scripts/token-record-check.test.mjs
 // 약속(순수): isTaskPr(제목) · hasRecord(댓글 글 목록) · missingPrs(prs, { 번호: 댓글 글 목록 }, since) → 번호 목록
 //             message(번호 목록) → 알림 글 · fresh({ checkedAt: ISO 글 }, now: Date) → 보관한 결과가 10분 안이면 참
-// 약속(실행): 빠지면 exit 1 · gh 실패 · 없음이면 경고 뒤 exit 0 · 가짜 gh 는 JSON 을 그대로 냄 (pr list · api …/comments)
+// 약속(실행): 빠지면 exit 1 · gh 실패 · 없음이면 경고 뒤 exit 0
+//   가짜 gh: repo view → { nameWithOwner } · api search/issues · api …/comments 는 --paginate --slurp 모양(쪽 배열)
 import assert from "node:assert/strict";
 import { spawnSync, execFileSync } from "node:child_process";
 import { chmodSync, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
@@ -52,7 +53,7 @@ test("보관 — 확인한 지 10분 안이면 다시 안 물음", () => {
 });
 
 // 실행 부분 — 스크립트를 저장소 안 .tmp 의 임시 저장소에 복사해 돌림 (진짜 gh · 진짜 보관 파일을 건드리지 않음)
-function sandbox(t, { prs = [], comments = [], gh = true } = {}) {
+function sandbox(t, { prs = [], morePrs = [], comments = [], moreComments = [], gh = true } = {}) {
   mkdirSync(join(ROOT, ".tmp"), { recursive: true });
   const dir = mkdtempSync(join(ROOT, ".tmp", "token-record-"));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
@@ -63,11 +64,13 @@ function sandbox(t, { prs = [], comments = [], gh = true } = {}) {
   const git = execFileSync("/bin/sh", ["-c", "command -v git"], { encoding: "utf8" }).trim();
   symlinkSync(git, join(bin, "git"));
   const log = join(dir, "gh.log");
-  writeFileSync(join(dir, "prs.json"), JSON.stringify(prs));
-  const setComments = (bodies) => writeFileSync(join(dir, "comments.json"), JSON.stringify(bodies.map((body) => ({ body }))));
-  setComments(comments);
+  const item = ({ number, title, mergedAt }) => ({ number, title, pull_request: { merged_at: mergedAt } });
+  writeFileSync(join(dir, "repo.json"), JSON.stringify({ nameWithOwner: "o/r" }));
+  writeFileSync(join(dir, "search.json"), JSON.stringify([prs, morePrs].map((page) => ({ items: page.map(item) }))));
+  const setComments = (bodies, more = []) => writeFileSync(join(dir, "comments.json"), JSON.stringify([bodies, more].map((page) => page.map((body) => ({ body })))));
+  setComments(comments, moreComments);
   if (gh) {
-    writeFileSync(join(bin, "gh"), '#!/bin/sh\necho "$*" >> "$GH_LOG"\n[ "$GH_FAIL" = 1 ] && exit 1\ncase "$1" in\n  pr) /bin/cat "$GH_DIR/prs.json" ;;\n  api) /bin/cat "$GH_DIR/comments.json" ;;\nesac\n');
+    writeFileSync(join(bin, "gh"), '#!/bin/sh\necho "$*" >> "$GH_LOG"\n[ "$GH_FAIL" = 1 ] && exit 1\ncase "$*" in\n  "repo view"*) /bin/cat "$GH_DIR/repo.json" ;;\n  *search/issues*) /bin/cat "$GH_DIR/search.json" ;;\n  */comments*) /bin/cat "$GH_DIR/comments.json" ;;\n  *) exit 1 ;;\nesac\n');
     chmodSync(join(bin, "gh"), 0o755);
   }
   // PATH 는 위 bin 하나 — CI 러너의 /usr/bin/gh 가 불리지 않게 · 훅이 넘기는 GIT_* 는 뺌
@@ -96,6 +99,20 @@ test("실행 — 기록이 있으면 통과 · 10분 안 두 번째는 gh 를 �
   const second = run();
   assert.equal(second.status, 0, out(second));
   assert.equal(calls(), before);
+});
+
+test("실행 — 검색 둘째 쪽의 PR 도 잡음", (t) => {
+  const { run, calls } = sandbox(t, { prs: [pr(904, "운영 반영 2026-12-14 (1): x")], morePrs: [pr(901, "작업 0901: x")] });
+  const r = run();
+  assert.equal(r.status, 1, out(r));
+  assert.match(out(r), /901/);
+  assert.match(calls(), /--paginate/);
+});
+
+test("실행 — 댓글 둘째 쪽의 기록도 인정", (t) => {
+  const { run } = sandbox(t, { prs: [pr(902, "작업 0902: x")], comments: ["리뷰 반영"], moreComments: [RECORD] });
+  const r = run();
+  assert.equal(r.status, 0, out(r));
 });
 
 test("실행 — 빠졌던 PR 은 10분 안에도 다시 확인 · 댓글을 남기면 바로 통과", (t) => {
