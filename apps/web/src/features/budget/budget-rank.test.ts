@@ -100,6 +100,27 @@ describe("요약 · 제목 · 기준일", () => {
   });
 });
 
+// 작업 0560 — 첫 문장 answer: "M월 D일 기준 N만원으로 갈 수 있는 곳 K곳" · 날짜는 항공권 받은 날 · 자료가 없으면 null
+describe("첫 문장", () => {
+  it("기준 날짜 · 금액 · 갈 수 있는 곳 수를 한 문장으로", () => {
+    expect(rank().answer).toBe("12월 9일 기준 100만원으로 갈 수 있는 곳 4곳");
+    expect([500_000, 2_000_000, 3_000_000].map((b) => rank(b).answer)).toEqual(["12월 9일 기준 50만원으로 갈 수 있는 곳 0곳", "12월 9일 기준 200만원으로 갈 수 있는 곳 6곳", "12월 9일 기준 300만원으로 갈 수 있는 곳 7곳"]);
+  });
+  it("직접 넣은 금액도 같은 꼴", () => {
+    expect(rank(664_000).answer).toBe("12월 9일 기준 66만 4천원으로 갈 수 있는 곳 1곳");
+  });
+  it("도시마다 받은 날이 다르면 가장 늦은 날", () => {
+    const on = (name: string, fetchedOn: string) => ({ ...CALENDAR, cities: CALENDAR.cities.map((c) => (c.city === name ? { ...c, fetchedOn } : c)) });
+    expect(rank(1_000_000, 100_000, on("다낭", "2026-12-01")).answer).toBe("12월 9일 기준 100만원으로 갈 수 있는 곳 4곳");
+    expect(rank(1_000_000, 100_000, on("뉴욕", "2026-12-10")).answer).toBe("12월 10일 기준 100만원으로 갈 수 있는 곳 4곳");
+  });
+  it("항공권 · 물가를 못 받았거나 받은 날이 없으면 문장 없음", () => {
+    for (const input of [{ calendar: null, levels: LEVELS }, { calendar: CALENDAR, levels: null }, { calendar: { fetchedOn: null, cities: [] }, levels: LEVELS }, { calendar: CALENDAR, levels: { ...LEVELS, rows: [] } }]) {
+      expect(rankBudget({ ...input, budget: 1_000_000, daily: 100_000 }).answer).toBeNull();
+    }
+  });
+});
+
 describe("자료가 없는 곳", () => {
   it("항공권을 못 받은 도시는 숨김 · M 에도 안 듦 (AIR-01)", () => {
     const r = rank();

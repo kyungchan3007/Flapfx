@@ -147,7 +147,7 @@ test("package.json 에 release:cut 스크립트", async () => {
 // ─────────────────────────────────────────────────────────────────────────────
 // 작업 0499 9단계 — develop 전용 경로 빼기 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
 //   [계약] release-cut.mjs
-//     export const DEV_ONLY_PATHS  : 문자열 배열 · 폴더는 끝에 "/" · 파일은 저장소 맨 위 경로 그대로 (rigs/ · .claude/ · HANDOFF.md · AGENTS.md · CLAUDE.md · .agents/specs/ · .agents/orchestration/ · docs/ · storybook/ 포함)
+//     export const DEV_ONLY_PATHS  : 문자열 배열 · 폴더는 끝에 "/" · 파일은 저장소 맨 위 경로 그대로 (rigs/ · .claude/ · HANDOFF.md · AGENTS.md · CLAUDE.md · .agents/specs/ · .agents/orchestration/ · docs/ · storybook/ · .husky/ 포함)
 //     export function isDevOnly(path)               : 폴더는 앞부분 일치(경계까지) · 파일은 정확히 같을 때
 //     export function stripPlan({ developFiles, mainFiles }) → { remove, restore }  (이름순 · 중복 없음)
 //       remove  = develop 에만 있는 develop 전용 파일 (main 에 없음 → release 에서 지움)
@@ -160,7 +160,7 @@ import { readFileSync as readF } from "node:fs";
 
 test("DEV_ONLY_PATHS: 정해 둔 develop 전용 경로 · 폴더는 / 로 끝남 · 파일은 / 없음", () => {
   assert.ok(Array.isArray(rc.DEV_ONLY_PATHS) && rc.DEV_ONLY_PATHS.length >= 9);
-  for (const want of ["rigs/", ".claude/", "HANDOFF.md", "AGENTS.md", "CLAUDE.md", ".agents/specs/", ".agents/orchestration/", "docs/", "storybook/"]) assert.ok(rc.DEV_ONLY_PATHS.includes(want), `${want} 빠짐`);
+  for (const want of ["rigs/", ".claude/", "HANDOFF.md", "AGENTS.md", "CLAUDE.md", ".agents/specs/", ".agents/orchestration/", "docs/", "storybook/", ".husky/"]) assert.ok(rc.DEV_ONLY_PATHS.includes(want), `${want} 빠짐`);
   for (const p of rc.DEV_ONLY_PATHS) {
     assert.ok(!p.startsWith("/") && !p.includes("//"), p);
     if (!/\.[a-z]+$/i.test(p)) assert.ok(p.endsWith("/"), `폴더는 / 로 끝나야 함: ${p}`);
@@ -210,6 +210,17 @@ test("releaseFiles: 빼는 경로가 release 에 없음 · main 에 있던 devel
 test("releaseFiles: 빼는 경로 중 release 에 남는 것은 모두 main 에도 있는 것뿐", () => {
   const files = rc.releaseFiles({ developFiles: DEV, mainFiles: MAIN });
   for (const f of files.filter(rc.isDevOnly)) assert.ok(MAIN.includes(f), `${f}: main 에 없는데 release 에 있음`);
+});
+
+// 작업 0564 — 커밋 훅(.husky/)은 develop 전용 · main 에 있는 훅은 지우지 않고 main 판으로
+test("커밋 훅 .husky/: develop 전용 · main 에 있으면 main 판 · develop 에만 있는 훅은 빠짐", () => {
+  assert.ok(rc.DEV_ONLY_PATHS.includes(".husky/"), ".husky/ 빠짐");
+  assert.equal(rc.isDevOnly(".husky/pre-commit"), true);
+  for (const f of [".huskyx/pre-commit", "apps/web/.husky/pre-commit"]) assert.equal(rc.isDevOnly(f), false, f);
+  const developFiles = [".husky/pre-commit", ".husky/new-hook", ".agents/scripts/token-record-check.mjs"];
+  const mainFiles = [".husky/pre-commit"];
+  assert.deepEqual(rc.stripPlan({ developFiles, mainFiles }), { remove: [".husky/new-hook"], restore: [".husky/pre-commit"] });
+  assert.deepEqual(rc.releaseFiles({ developFiles, mainFiles }), [".agents/scripts/token-record-check.mjs", ".husky/pre-commit"]);
 });
 
 // 진짜 git 으로: origin/main · origin/develop 이 갈라진 저장소
