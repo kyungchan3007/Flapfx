@@ -33,6 +33,12 @@ describe("GEO 방문 분류 (작업 0129)", () => {
     expect(visitPath("/budget")).toBe("/budget"); // 작업 0539 — 빠지면 /budget 의 AI 방문이 저장되지 않음
     expect(visitPath("/budget/")).toBe("/budget");
     expect(visitPath("/budget/x")).toBeNull();
+    // 작업 0560 — 예산별 고정 페이지는 그 주소 그대로 저장 · 목록에 없는 금액은 저장 안 함
+    for (const p of ["/budget/50", "/budget/100", "/budget/200", "/budget/300"]) {
+      expect(visitPath(p)).toBe(p);
+      expect(visitPath(`${p}/`)).toBe(p);
+    }
+    expect(visitPath("/budget/150")).toBeNull();
     expect(visitPath("/wp-admin")).toBeNull();
     expect(visitPath("/bff/status")).toBeNull();
     expect(v("/없는곳", "GPTBot")).toBeNull();
