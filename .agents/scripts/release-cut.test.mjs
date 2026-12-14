@@ -147,7 +147,7 @@ test("package.json 에 release:cut 스크립트", async () => {
 // ─────────────────────────────────────────────────────────────────────────────
 // 작업 0499 9단계 — develop 전용 경로 빼기 (테스트 먼저 · 구현 전에는 FAIL 이 정상)
 //   [계약] release-cut.mjs
-//     export const DEV_ONLY_PATHS  : 문자열 배열 · 폴더는 끝에 "/" · 파일은 저장소 맨 위 경로 그대로 (rigs/ · .claude/ · HANDOFF.md · AGENTS.md · CLAUDE.md · .agents/specs/ · .agents/orchestration/ · docs/ · storybook/ 포함)
+//     export const DEV_ONLY_PATHS  : 문자열 배열 · 폴더는 끝에 "/" · 파일은 저장소 맨 위 경로 그대로 (rigs/ · .claude/ · HANDOFF.md · AGENTS.md · CLAUDE.md · .agents/specs/ · .agents/orchestration/ · docs/ · storybook/ · .husky/ 포함)
 //     export function isDevOnly(path)               : 폴더는 앞부분 일치(경계까지) · 파일은 정확히 같을 때
 //     export function stripPlan({ developFiles, mainFiles }) → { remove, restore }  (이름순 · 중복 없음)
 //       remove  = develop 에만 있는 develop 전용 파일 (main 에 없음 → release 에서 지움)
@@ -160,7 +160,7 @@ import { readFileSync as readF } from "node:fs";
 
 test("DEV_ONLY_PATHS: 정해 둔 develop 전용 경로 · 폴더는 / 로 끝남 · 파일은 / 없음", () => {
   assert.ok(Array.isArray(rc.DEV_ONLY_PATHS) && rc.DEV_ONLY_PATHS.length >= 9);
-  for (const want of ["rigs/", ".claude/", "HANDOFF.md", "AGENTS.md", "CLAUDE.md", ".agents/specs/", ".agents/orchestration/", "docs/", "storybook/"]) assert.ok(rc.DEV_ONLY_PATHS.includes(want), `${want} 빠짐`);
+  for (const want of ["rigs/", ".claude/", "HANDOFF.md", "AGENTS.md", "CLAUDE.md", ".agents/specs/", ".agents/orchestration/", "docs/", "storybook/", ".husky/"]) assert.ok(rc.DEV_ONLY_PATHS.includes(want), `${want} 빠짐`);
   for (const p of rc.DEV_ONLY_PATHS) {
     assert.ok(!p.startsWith("/") && !p.includes("//"), p);
     if (!/\.[a-z]+$/i.test(p)) assert.ok(p.endsWith("/"), `폴더는 / 로 끝나야 함: ${p}`);
