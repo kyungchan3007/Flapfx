@@ -13,6 +13,24 @@ beforeEach(() => {
   airfareCalendar.mockReset().mockResolvedValue({ ok: true, data: { fetchedOn: "2026-12-09", cities: [] } });
 });
 
+// 작업 0560 — 예산별 고정 페이지 네 주소
+const AMOUNT_PATHS = ["/budget/50", "/budget/100", "/budget/200", "/budget/300"];
+const amountEntries = async () => (await sitemap()).filter((e) => /\/budget\/[^/]+$/.test(e.url));
+
+describe("sitemap /budget/<금액>", () => {
+  it("50 · 100 · 200 · 300 네 주소만 · 갱신일은 항공권을 받은 날", async () => {
+    const entries = await amountEntries();
+    expect(entries.map((e) => new URL(e.url).pathname)).toEqual(AMOUNT_PATHS);
+    expect(entries.map((e) => e.lastModified)).toEqual(AMOUNT_PATHS.map(() => "2026-12-09"));
+  });
+  it("항공권을 못 받으면 주소는 넣고 날짜는 넣지 않음", async () => {
+    airfareCalendar.mockResolvedValue({ ok: false, reason: "down" });
+    const entries = await amountEntries();
+    expect(entries).toHaveLength(4);
+    for (const e of entries) expect(e).not.toHaveProperty("lastModified");
+  });
+});
+
 describe("sitemap /budget", () => {
   it("갱신일은 환율 기준일이 아니라 항공권을 받은 날 · /flights 와 같음", async () => {
     expect(await dateOf("/budget")).toBe("2026-12-09");
