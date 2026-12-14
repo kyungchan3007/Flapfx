@@ -1,4 +1,5 @@
 // 예산으로 여행지 찾기 (작업 0537 · #738) — 폭별 넘침 · 한 줄 · 입력과 칩 · 높이 그대로 · 키보드 · 접근성
+//   작업 0560: 칩은 금액별 고정 페이지 링크(주소 이동은 e2e budget-pages) · 첫 문장은 입력을 따라 바뀜
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor } from "storybook/test";
 import { CALENDAR, LEVELS } from "@/features/budget/budget.fixture";
@@ -30,9 +31,15 @@ const summary = () => byId(document.body, "budget-summary");
 const field = (name: RegExp) => [...page().querySelectorAll("input")].find((i) => name.test(i.labels?.[0]?.textContent ?? i.getAttribute("aria-label") ?? ""))!;
 const budgetField = () => field(/예산/);
 const dailyField = () => field(/하루 쓰는 돈/);
-const chips = () => [...page().querySelectorAll<HTMLButtonElement>('[role="group"][aria-label="예산 고르기"] button')];
+const chips = () => [...page().querySelectorAll<HTMLAnchorElement>('[role="group"][aria-label="예산 고르기"] a')];
 const chip = (text: string) => chips().find((b) => b.textContent?.trim() === text)!;
-const pressed = () => chips().filter((b) => b.getAttribute("aria-pressed") === "true").map((b) => b.textContent?.trim());
+/** 칸의 금액과 같아 켜져 보이는 칩 */
+const lit = () => chips().filter((b) => b.hasAttribute("data-on")).map((b) => b.textContent?.trim());
+/** 지금 페이지 칩 (금액별 고정 페이지에서만) */
+const current = () => chips().filter((b) => b.getAttribute("aria-current") === "page").map((b) => b.textContent?.trim());
+/** h1 아래 첫 문장 */
+const answer = () => page().querySelector<HTMLElement>(".bud-lede")!;
+const sentence = (amount: string, within: number) => `12월 9일 기준 ${amount}원으로 갈 수 있는 곳 ${within}곳`;
 const size = () => ({
   height: Math.round(rect(page()).height),
   below: Math.round(rect(byId(document.body, "below")).top + window.scrollY),
@@ -74,7 +81,7 @@ const fits: Play = async () => {
 const oneLine: Play = async (context) => {
   await fits(context);
   await expect(lines(title()), "제목").toBe(1);
-  const texts = ["예산으로 여행지 찾기", "항공권 + 7일 체류비, 싼 곳부터", "예산 (1명)", "하루 쓰는 돈 (한국 기준)", "예산을 넘는 곳 3곳", narrow() ? "항공권 12.9 기준 · 체류비 어림" : "항공권 12월 9일 기준 · 체류비는 어림값", "쿠알라룸푸르", "하노이", "66만 4천원", "33만 6천원 남음", "187만 6천원", "87만 6천원 모자람", "135만 3천원 모자람"];
+  const texts = ["예산으로 여행지 찾기", sentence("100만", 4), "예산 (1명)", "하루 쓰는 돈 (한국 기준)", "예산을 넘는 곳 3곳", narrow() ? "항공권 12.9 기준 · 체류비 어림" : "항공권 12월 9일 기준 · 체류비는 어림값", "쿠알라룸푸르", "하노이", "66만 4천원", "33만 6천원 남음", "187만 6천원", "87만 6천원 모자람", "135만 3천원 모자람"];
   for (const text of texts) {
     await expect(leaf(text), text).toBeTruthy();
     await expect(lines(leaf(text)), text).toBe(1);
@@ -82,7 +89,7 @@ const oneLine: Play = async (context) => {
   await expect(lines(byId(page(), "budget-skipped")), "뺀 도시 줄").toBe(1);
   await expect(visibleText(narrow() ? "항공권 12.9 기준 · 체류비 어림" : "항공권 12월 9일 기준 · 체류비는 어림값")).toBe(true);
   await expect(visibleText(narrow() ? "항공권 12월 9일 기준 · 체류비는 어림값" : "항공권 12.9 기준 · 체류비 어림"), "둘 중 하나만 보임").toBe(false);
-  await readable(title(), leaf("항공권 + 7일 체류비, 싼 곳부터"), byId(page(), "budget-skipped"), leaf(narrow() ? "항공권 12.9 기준 · 체류비 어림" : "항공권 12월 9일 기준 · 체류비는 어림값"), leaf("7곳 중 예산 안"), leaf("1위 하노이 66만 4천원"));
+  await readable(title(), answer(), byId(page(), "budget-skipped"), leaf(narrow() ? "항공권 12.9 기준 · 체류비 어림" : "항공권 12월 9일 기준 · 체류비는 어림값"), leaf("7곳 중 예산 안"), leaf("1위 하노이 66만 4천원"));
 };
 export const W270: Story = { name: "270 — 넘침 없음 · 한 줄", globals: at(270), play: oneLine };
 export const W360: Story = { name: "360 — 넘침 없음 · 한 줄", ...custom(360), play: oneLine };
@@ -96,7 +103,9 @@ export const First: Story = {
     await expect(title().textContent).toBe("100만 원이면 어디로");
     await expect(budgetField().value.replace(/,/g, "")).toBe("1000000");
     await expect(dailyField().value.replace(/,/g, "")).toBe("100000");
-    await expect(pressed()).toEqual(["100만"]);
+    await expect(lit()).toEqual(["100만"]);
+    await expect(current(), "/budget 은 지금 페이지 칩이 없음").toEqual([]);
+    await expect(answer().textContent).toBe(sentence("100만", 4));
     await expect(summary().textContent).toContain("4곳");
     await expect(summary().textContent).toContain("7곳 중 예산 안");
     await expect(summary().textContent).toContain("1위 하노이 66만 4천원");
@@ -120,17 +129,19 @@ const typing: Play = async () => {
     await expect(spill(page()), what).toEqual([]);
     await expect(page().textContent, what).not.toMatch(/NaN|Infinity|undefined/);
   };
-  for (const [text, within] of [["50만", 0], ["200만", 6], ["300만", 7], ["100만", 4]] as const) {
-    await userEvent.click(chip(text));
-    await expect(pressed()).toEqual([text]);
-    await expect(title().textContent).toBe(`${text} 원이면 어디로`);
+  for (const [text, won, within] of [["50만", "500000", 0], ["200만", "2000000", 6], ["300만", "3000000", 7], ["100만", "1000000", 4]] as const) {
+    await type(budgetField(), won);
+    await waitFor(() => expect(title().textContent).toBe(`${text} 원이면 어디로`));
+    await expect(lit()).toEqual([text]);
+    await expect(answer().textContent).toBe(sentence(text, within));
     await expect(summary().textContent).toContain(`${within}곳`);
     await expect(byId(page(), "budget-sep").textContent).toContain(`${7 - within}곳`);
     await same(text);
   }
   await type(budgetField(), "1500000");
   await waitFor(() => expect(title().textContent).toBe("150만 원이면 어디로"));
-  await expect(pressed()).toEqual([]);
+  await expect(lit()).toEqual([]);
+  await expect(answer().textContent).toMatch(/^12월 9일 기준 150만원으로 갈 수 있는 곳 \d+곳$/);
   await same("직접 입력");
   await type(dailyField(), "200000");
   await waitFor(() => expect(row("하노이").textContent).toContain("98만 6천원"));
@@ -141,17 +152,18 @@ const typing: Play = async () => {
   await type(dailyField(), "500000");
   await same("모두 모자람");
 };
-export const Typing: Story = { name: "칩 · 입력 — 값이 바뀌어도 높이 · 줄 수 그대로", play: typing };
-export const TypingPhone: Story = { name: "칩 · 입력 — 390", globals: at(390), play: typing };
-export const TypingNarrow: Story = { name: "칩 · 입력 — 270", globals: at(270), play: typing };
+export const Typing: Story = { name: "입력 — 값이 바뀌어도 높이 · 줄 수 그대로", play: typing };
+export const TypingPhone: Story = { name: "입력 — 390", globals: at(390), play: typing };
+export const TypingNarrow: Story = { name: "입력 — 270", globals: at(270), play: typing };
 
 export const Access: Story = {
-  name: "접근성 — 입력 이름 · 칩 상태 · 알림 · 막대 값 · 키보드 · 모션 줄이기",
+  name: "접근성 — 입력 이름 · 칩 링크 · 알림 · 막대 값 · 키보드 · 모션 줄이기",
   play: async () => {
     await expect(budgetField()).toHaveAccessibleName(/예산/);
     await expect(dailyField()).toHaveAccessibleName(/하루 쓰는 돈/);
     await expect(summary().getAttribute("aria-live")).toBe("polite");
     await expect(chips().map((b) => b.textContent?.trim())).toEqual(["50만", "100만", "200만", "300만"]);
+    await expect(chips().map((b) => b.getAttribute("href"))).toEqual(["/budget/50", "/budget/100", "/budget/200", "/budget/300"]);
     const bar = byId(row("하노이"), "budget-bar");
     await expect(bar).toHaveAccessibleName(/하노이.*항공권 342,000원.*체류비 322,000원.*합계 664,000원/);
     budgetField().focus();
@@ -159,17 +171,34 @@ export const Access: Story = {
     await expect(document.activeElement).toBe(dailyField());
     await userEvent.tab();
     await expect(document.activeElement).toBe(chip("50만"));
-    await userEvent.keyboard("{Enter}");
-    await expect(pressed()).toEqual(["50만"]);
-    await userEvent.tab();
-    await userEvent.tab();
-    await userEvent.keyboard(" ");
-    await expect(pressed()).toEqual(["200만"]);
+    for (const text of ["100만", "200만", "300만"]) {
+      await userEvent.tab();
+      await expect(document.activeElement).toBe(chip(text));
+    }
     for (const el of page().querySelectorAll("*")) {
       const s = getComputedStyle(el);
       if (s.animationName !== "none") await expect(parseFloat(s.animationDuration)).toBeLessThanOrEqual(0.001);
       for (const d of s.transitionDuration.split(",")) await expect(parseFloat(d)).toBeLessThanOrEqual(0.001);
     }
+  },
+};
+
+export const AmountPage: Story = {
+  name: "금액별 페이지(200만) — 지금 칩 표시 · 지금 칩을 누르면 금액이 되돌아옴",
+  render: () => <BudgetPage calendar={CALENDAR} levels={LEVELS} pageBudget={2_000_000} />,
+  play: async () => {
+    await expect(budgetField().value.replace(/,/g, "")).toBe("2000000");
+    await expect(title().textContent).toBe("200만 원이면 어디로");
+    await expect(answer().textContent).toBe(sentence("200만", 6));
+    await expect(current()).toEqual(["200만"]);
+    await type(budgetField(), "1500000");
+    await waitFor(() => expect(lit()).toEqual([]));
+    await expect(current(), "주소는 그대로라 지금 칩 표시도 그대로").toEqual(["200만"]);
+    // 스토리북의 링크는 보통 a 라 주소 이동만 막고 누름
+    page().addEventListener("click", (e) => e.preventDefault());
+    await userEvent.click(chip("200만"));
+    await waitFor(() => expect(budgetField().value.replace(/,/g, "")).toBe("2000000"));
+    await expect(lit()).toEqual(["200만"]);
   },
 };
 
@@ -182,6 +211,8 @@ export const Failed: Story = {
     await expect(summary().textContent).toContain("–");
     await expect(all("budget-row")).toHaveLength(0);
     await expect(summary().textContent).not.toMatch(/\d/);
+    await expect(answer().textContent?.trim(), "첫 문장 없음").toBe("");
+    await expect(answer().getAttribute("aria-hidden")).toBe("true");
     await expect(overflowX()).toBeLessThanOrEqual(0);
   },
 };
