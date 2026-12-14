@@ -15,6 +15,11 @@ describe("Worker 먼저 지나는 경로 (작업 0189)", () => {
     expect(cfg.assets.run_worker_first).toEqual([...WORKER_FIRST_ROUTES]);
   });
 
+  // 작업 0563 — /flights · /budget · 예산별 주소의 봇 방문을 기록하려면 Worker 를 먼저 지나야 함
+  it("/flights · /budget · /budget/* 가 /calc 다음 · 기존 경로와 순서는 그대로", () => {
+    expect([...WORKER_FIRST_ROUTES]).toEqual(["/", "/currencies", "/currencies/*", "/prices", "/calc", "/flights", "/budget", "/budget/*", "/log", "/about", "/geo", "/how", "/marketing", "/robots.txt", "/sitemap.xml", "/bff/*"]);
+  });
+
   it("wrangler.jsonc 는 사이트 Worker 설정 (이름 · 진입점 · 자산 · 바인딩)", () => {
     const cfg = jsonc(read("../wrangler.jsonc"));
     expect(cfg.name).toBe("agents-auto-web");
