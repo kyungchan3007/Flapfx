@@ -26,6 +26,16 @@ export function fresh(cache, now) {
   return age >= 0 && age < KEEP_MS;
 }
 
+/** pulls 목록을 최근 고친 순으로 쪽마다 — 검색 API 는 1000건까지라 쓰지 않음 · 머지한 PR 은 updated_at 이 merged_at 이후이므로 since 보다 이른 곳에서 멈춤 */
+function mergedTaskPrs(gh, repo, since) {
+  const found = [];
+  for (let page = 1; ; page += 1) {
+    const rows = gh(["api", "-X", "GET", `repos/${repo}/pulls`, "-f", "state=closed", "-f", "base=develop", "-f", "sort=updated", "-f", "direction=desc", "-f", "per_page=100", "-f", `page=${page}`]);
+    for (const row of rows) if (row.merged_at?.slice(0, 10) >= since && isTaskPr(row.title)) found.push({ number: row.number, title: row.title, mergedAt: row.merged_at });
+    if (rows.length < 100 || rows.at(-1).updated_at.slice(0, 10) < since) return found;
+  }
+}
+
 function readCache(file) {
   try {
     const cache = JSON.parse(readFileSync(file, "utf8"));
@@ -44,14 +54,13 @@ function main() {
   const now = new Date();
   const cache = readCache(file);
   const kept = fresh(cache, now);
-  // 원격 주소가 옛 저장소 이름이면 검색이 빈 목록을 돌려줌 → 실제 이름을 받아 검색어에 적음
+  // 원격 주소가 옛 저장소 이름일 수 있어 실제 이름을 받아 씀
   const repo = kept ? cache.repo : gh(["repo", "view", "--json", "nameWithOwner"]).nameWithOwner;
-  // 여러 쪽은 --slurp 로 [쪽, 쪽, …] · 검색은 1000건까지라 최신 순
-  const pages = (args) => gh(["api", "--paginate", "--slurp", ...args]);
-  const search = () => pages(["-X", "GET", "search/issues", "-f", `q=repo:${repo} is:pr is:merged base:develop merged:>=${SINCE}`, "-f", "sort=created", "-f", "order=desc", "-f", "per_page=100"]);
-  const prs = kept ? cache.prs : search().flatMap((page) => page.items).map((item) => ({ number: item.number, title: item.title, mergedAt: item.pull_request.merged_at }));
+  const prs = kept ? cache.prs : mergedTaskPrs(gh, repo, SINCE);
   const recorded = new Set(cache?.recorded);
 
+  // 댓글이 여러 쪽이면 --slurp 로 [쪽, 쪽, …]
+  const pages = (args) => gh(["api", "--paginate", "--slurp", ...args]);
   const comments = {};
   for (const number of missingPrs(prs.filter((pr) => !recorded.has(pr.number)), {}, SINCE)) {
     comments[number] = pages([`repos/${repo}/issues/${number}/comments?per_page=100`]).flat().map((c) => c.body ?? "");
