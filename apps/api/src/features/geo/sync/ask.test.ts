@@ -66,9 +66,11 @@ describe("AI 답변 인용 측정 (작업 0139)", () => {
     expect(sql).not.toContain("DROP");
   });
 
-  it("질문 번호는 겹치지 않고 24개 (브랜드 8 · 일반 16)", () => {
-    expect(new Set(QUESTIONS.map((q) => q.id)).size).toBe(24);
-    expect(QUESTIONS.filter((q) => q.group === "brand")).toHaveLength(8);
+  it("질문 번호는 겹치지 않고 26개 (브랜드 9 · 일반 17)", () => {
+    expect(QUESTIONS).toHaveLength(26);
+    expect(new Set(QUESTIONS.map((q) => q.id)).size).toBe(26);
+    expect(QUESTIONS.filter((q) => q.group === "brand")).toHaveLength(9);
+    expect(QUESTIONS.filter((q) => q.group === "general")).toHaveLength(17);
   });
 
   // 작업 0196 — 질문 3판 (2026-11-18 측정부터 · 사이트 이름이 Flapfx 로 바뀜) · 일반 질문은 번호 · 문구 그대로, 브랜드 질문은 새 번호
@@ -91,17 +93,23 @@ describe("AI 답변 인용 측정 (작업 0139)", () => {
   const V1_RETIRED = ["b4", "b5", "b6", "b7", "b8", "g3", "g4", "g5", "g6", "g8", "g9", "g10", "g11", "g12", "g13", "g14", "g15", "g16"];
   const V2_GENERAL = ["g17", "g18", "g19", "g20", "g21", "g22", "g23", "g24", "g25", "g26", "g27", "g28", "g29"];
 
+  // 작업 0558 — /budget(예산으로 여행지 찾기)을 묻는 질문 둘 · 2026-12-14 측정부터 · 3판에 더함
+  it("예산 질문 — g30(일반) · b22(브랜드) 문구", () => {
+    expect(QUESTIONS.find((q) => q.id === "g30")).toEqual({ id: "g30", group: "general", text: "100만원이면 갈 수 있는 나라" });
+    expect(QUESTIONS.find((q) => q.id === "b22")).toEqual({ id: "b22", group: "brand", text: "Flapfx 100만원으로 갈 수 있는 여행지" });
+  });
+
   it("3판 — 일반 질문 16개는 같은 번호 · 같은 문구 (이름 · 주소 말고는 비교가 이어짐)", () => {
     const general = QUESTIONS.filter((q) => q.group === "general");
-    expect(general).toHaveLength(16);
+    expect(general).toHaveLength(17); // 16개 + g30 (작업 0558)
     for (const id of ["g17", "g18", "g19", "g20", "g21", "g22", "g23", "g24", "g25", "g26", "g27", "g28", "g29"]) expect(general.some((q) => q.id === id), id).toBe(true);
     for (const [id, text] of Object.entries(KEPT)) expect(QUESTIONS.find((q) => q.id === id)?.text, id).toBe(text);
     expect(general.some((q) => /tripfx|flapfx/i.test(q.text))).toBe(false);
   });
 
-  it("3판 — 브랜드 질문 8개는 새 번호 · 문구에 Tripfx · tripfx.pages.dev 가 없고 Flapfx · flapfx.com 으로 바뀜", () => {
+  it("3판 — 이름이 바뀐 브랜드 질문 8개는 새 번호 · 문구에 Tripfx · tripfx.pages.dev 가 없고 Flapfx · flapfx.com 으로 바뀜", () => {
     const brand = QUESTIONS.filter((q) => q.group === "brand");
-    expect(brand).toHaveLength(8);
+    expect(brand).toHaveLength(9); // 8개 + b22 (작업 0558)
     for (const [oldId, [newId, text]] of Object.entries(RENAMED)) {
       expect(brand.find((q) => q.id === newId)?.text, newId).toBe(text);
       expect(QUESTIONS.some((q) => q.id === oldId), `${oldId} 는 측정 목록 밖`).toBe(false);
@@ -208,12 +216,12 @@ describe("세션 측정 결과 파일 (작업 0149)", () => {
 describe("저장소의 세션 측정 결과 파일 (작업 0155)", () => {
   const dir = join(fileURLToPath(import.meta.url), "../../../../../data/geo-answers");
   const files = readdirSync(dir).filter((f) => f.endsWith(".json"));
-  it("파일 이름은 날짜 · 내용의 날짜와 같음 · 질문 24개가 모두 읽힘 (모양이 틀리면 저장되지 않으므로 머지 전에 잡음)", () => {
+  it("파일 이름은 날짜 · 내용의 날짜와 같음 · 그날 질문이 모두 읽힘 (12-14 부터 26개 · 앞은 24개) (모양이 틀리면 저장되지 않으므로 머지 전에 잡음)", () => {
     expect(files).toContain("2026-11-05.json");
     for (const f of files) {
       expect(f).toMatch(/^\d{4}-\d{2}-\d{2}\.json$/);
       const rows = sessionRows(JSON.parse(readFileSync(join(dir, f), "utf8")), (id) => questionOf(id) !== null);
-      expect(rows, f).toHaveLength(24); // 1판 · 2판 모두 24개 (예전 파일은 1판 번호)
+      expect(rows, f).toHaveLength(f >= "2026-12-14" ? 26 : 24); // 12-14 부터 g30 · b22 포함 (작업 0558) · 앞 파일은 24개
       expect(new Set(rows.map((r) => r.day)), f).toEqual(new Set([f.slice(0, 10)]));
     }
   });

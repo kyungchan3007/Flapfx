@@ -82,6 +82,7 @@ describe("날짜별 질문 결과 answerDays (작업 0205)", () => {
     expect(["b1", "b8", "g1", "g16"].map(editionOfQuestion)).toEqual([1, 1, 1, 1]);
     expect(["b9", "b13", "g17", "g29"].map(editionOfQuestion)).toEqual([2, 2, 2, 2]);
     expect(["b14", "b21"].map(editionOfQuestion)).toEqual([3, 3]);
+    expect(["b22", "g30"].map(editionOfQuestion)).toEqual([3, 3]); // 작업 0558 — 3판에 더한 질문
   });
 });
 
