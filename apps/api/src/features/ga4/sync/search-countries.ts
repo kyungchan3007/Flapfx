@@ -6,6 +6,7 @@ import { SNAPSHOT_KEYS } from "../../../db/snapshot-keys.ts";
 import { compareText } from "../../../shared/plain/guards.ts";
 import { snapshotRowSql } from "../../../shared/plain/sql.ts";
 import type { SearchCountryData } from "../snapshots.ts";
+import { isErrorReport } from "./errors.ts";
 import { cellsOf, countOf, textOf } from "./report.ts";
 
 const DIMENSION = "customEvent:country";
@@ -30,26 +31,25 @@ export function searchCountryRows(apiJson: unknown): CountryRow[] {
   });
 }
 
-/** 횟수 많은 순(같으면 코드 글자순) · 행이 없으면 null (빈 표를 저장하지 않음) */
-export function searchCountrySnapshot(rows: CountryRow[], range: Range): SearchCountryData | null {
-  if (rows.length === 0) return null;
+/** 횟수 많은 순(같으면 코드 글자순) · 받은 0건은 빈 목록 (지난 값을 지움) */
+export function searchCountrySnapshot(rows: CountryRow[], range: Range): SearchCountryData {
   return { from: range.from, to: range.to, countries: [...rows].sort((a, b) => b.count - a.count || compareText(a.code, b.code)) };
 }
 
-/** 실패해도 던지지 않음 — null + 경고 한 줄 · 경고는 공개 Actions 요약에 남으므로 응답 본문의 글은 담지 않음 */
+/** 실패 · 모양이 다른 200(GA4 는 0건이면 rows 만 뺌 · 헤더는 옴)은 던지지 않고 null + 경고 한 줄 · 경고는 공개 Actions 요약에 남으므로 응답 본문의 글은 담지 않음 */
 export async function collectSearchCountries(send: (body: ReturnType<typeof searchCountryBody>) => Promise<Response>, range: Range, warn: (message: string) => void): Promise<SearchCountryData | null> {
+  let status = "응답 없음";
   try {
     const res = await send(searchCountryBody(range));
-    if (!res.ok) {
-      const hint = res.status === 400 ? " · GA4 맞춤 측정기준 country 등록을 확인하세요" : "";
-      warn(`검색 나라 요청 실패 — HTTP ${res.status}${hint}`);
-      return null;
-    }
-    return searchCountrySnapshot(searchCountryRows(await res.json()), range);
+    status = `HTTP ${res.status}`;
+    const json: unknown = res.ok ? await res.json() : null;
+    if (isErrorReport(json, [DIMENSION])) return searchCountrySnapshot(searchCountryRows(json), range);
   } catch {
-    warn("검색 나라 요청 실패 — 응답을 받지 못했거나 읽지 못함");
-    return null;
+    // 아래 경고 한 줄로
   }
+  const hint = status === "HTTP 400" ? " · GA4 맞춤 측정기준 country 등록을 확인하세요" : "";
+  warn(`검색 나라 요청 실패 — ${status}${hint}`);
+  return null;
 }
 
 /** 오늘 값으로 덮어씀 · null 이면 줄을 쓰지 않음(지우지도 않음) */
