@@ -16,11 +16,15 @@
   - apps/admin/src/features/how/common/how.ts (문구 24 → 26)
   - apps/admin/src/features/geo/answers/geo-answers.tsx (문구 24 → 26)
   - apps/admin/src/features/log/story/story.ts (문구 24 → 26)
+  - docs/project-facts.md (63행 질문 개수만)
 - test
   - apps/api/src/features/geo/sync/ask.test.ts (26개 · 브랜드 9 · 일반 17 · g30 · b22 문구)
   - apps/api/src/features/geo/geo.test.ts (g30 · b22 → 3판 · g29 는 2판 그대로)
   - apps/admin/src/features/geo/common/geo-cards.test.ts (개수 문구가 바뀌면)
 - .agents/specs/0558-geo-budget-questions/**
+
+## 계획 밖 변경 이유
+- docs/project-facts.md 63행 질문 개수 — 어드민 story.test.ts 가 story.ts 의 숫자를 이 문서에서 찾음 · 24 → 26(브랜드 9 · 일반 17) 한 줄만
 
 ## 위험
 - editionOfQuestion 경계를 잘못 잡으면 g17 ~ g29 의 판이 바뀌어 지난 기록의 판 표시가 틀어짐 → 경계 테스트로 막음
