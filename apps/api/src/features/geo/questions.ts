@@ -3,10 +3,11 @@
 //   3판: 2026-11-18 측정부터 (작업 0196 · #215) — 사이트 이름이 Flapfx 로 바뀌어(#208 · #228) 브랜드 질문 8개만 새 번호(b14 ~ b21)로 바꿈. 일반 질문 16개는 그대로 두어 이름 · 주소 말고는 비교가 이어짐
 //   2판은 기준 질문 6개(b1 · b2 · b3 · g1 · g2 · g7)를 그대로 두어 1판과 이어서 비교하고,
 //   나머지 18개는 사이트 페이지가 실제로 답하는 좁은 질문으로 바꿈 (여행 타이밍 · 이번 주 가장 싼 도착지 · 과세환율 · 수입물가 · 최근 90일 위치 · 한국 100 기준 물가)
+//   2026-12-14 측정부터 /budget(예산으로 여행지 찾기)을 묻는 b22 · g30 을 3판에 더함 (작업 0558)
 
 export type Question = { id: string; group: "brand" | "general"; text: string };
 
-/** 지금 측정하는 질문 24개 (3판 · 브랜드 8 · 일반 16) */
+/** 지금 측정하는 질문 26개 (3판 · 브랜드 9 · 일반 17) */
 export const QUESTIONS: Question[] = [
   { id: "b14", group: "brand", text: "Flapfx" },
   { id: "b15", group: "brand", text: "flapfx.com" },
@@ -32,6 +33,8 @@ export const QUESTIONS: Question[] = [
   { id: "g27", group: "general", text: "여행 갈 나라 물가 한국 100 기준 비교" },
   { id: "g28", group: "general", text: "베트남 여행 물가 한국보다 싼가 환율" },
   { id: "g29", group: "general", text: "11월 해외여행 항공료 싼 시기" },
+  { id: "b22", group: "brand", text: "Flapfx 100만원으로 갈 수 있는 여행지" },
+  { id: "g30", group: "general", text: "100만원이면 갈 수 있는 나라" },
 ];
 
 /** 지금은 측정하지 않는 질문 — 1 · 2판(2026-11-05 ~ 11-17, 사이트 이름 Tripfx 시기)에 쓴 것이라 예전 기록을 그때 문구로 읽을 때 씀 */
@@ -72,9 +75,9 @@ export function questionOf(id: string): (Question & { order: number }) | null {
   return order < 0 ? null : { ...ALL[order], order };
 }
 
-/** 그 질문을 처음 쓴 판 — 1판: b1 ~ b8 · g1 ~ g16 · 2판: b9 ~ b13 · g17 ~ g29 · 3판: b14 ~ b21 (위 머리말 · 질문 번호는 저장 키라 바뀌지 않음 · 작업 0205) */
+/** 그 질문을 처음 쓴 판 — 1판: b1 ~ b8 · g1 ~ g16 · 2판: b9 ~ b13 · g17 ~ g29 · 3판: b14 ~ b22 · g30 ~ (위 머리말 · 질문 번호는 저장 키라 바뀌지 않음 · 작업 0205) */
 export function editionOfQuestion(id: string): 1 | 2 | 3 {
   const n = Number(id.slice(1));
   if (id.startsWith("b")) return n >= 14 ? 3 : n >= 9 ? 2 : 1;
-  return n >= 17 ? 2 : 1;
+  return n >= 30 ? 3 : n >= 17 ? 2 : 1;
 }
