@@ -175,8 +175,20 @@ test("실행 — gh 가 없으면 경고만 하고 통과", (t) => {
   assert.notEqual(out(r).trim(), "", "경고 줄");
 });
 
-// main 의 훅은 main 판 그대로(.husky/ 는 develop 전용 · 작업 0564) → 팀 문서가 없는 곳(main)에서는 건너뜀
-const onMain = existsSync(join(ROOT, ".agents/orchestration")) ? false : ".husky/ 는 develop 전용 (main)";
+// main 의 훅은 main 판 그대로(.husky/ 는 develop 전용 · 작업 0564) → main 대상 · main · 반영(release/) 실행에서만 건너뜀
+const isMainRun = (env, branch) => env.GITHUB_BASE_REF === "main" || env.GITHUB_REF_NAME === "main" || branch === "main" || branch.startsWith("release/");
+const currentBranch = spawnSync("git", ["rev-parse", "--abbrev-ref", "HEAD"], { cwd: ROOT, encoding: "utf8" }).stdout?.trim() ?? "";
+const onMain = isMainRun(process.env, currentBranch) ? ".husky/ 는 develop 전용 (main · 반영 실행)" : false;
+
+test("main · 반영 실행 판별 — 그 밖에는 훅 줄을 늘 확인", () => {
+  assert.equal(isMainRun({ GITHUB_BASE_REF: "main" }, "HEAD"), true, "main 대상 PR");
+  assert.equal(isMainRun({ GITHUB_REF_NAME: "main" }, "HEAD"), true, "main 푸시");
+  assert.equal(isMainRun({}, "main"), true);
+  assert.equal(isMainRun({}, "release/2026-12-14"), true);
+  for (const branch of ["develop", "task/0564-devonly-husky", "HEAD", "", "maintenance", "task/release/x"]) assert.equal(isMainRun({}, branch), false, branch);
+  assert.equal(isMainRun({ GITHUB_BASE_REF: "develop", GITHUB_REF_NAME: "792/merge" }, "HEAD"), false, "develop 대상 PR");
+  assert.equal(isMainRun({ GITHUB_BASE_REF: "", GITHUB_REF_NAME: "develop" }, "develop"), false, "develop 푸시");
+});
 
 test("커밋 전 훅이 검사를 부르고 실패하면 커밋을 막음", { skip: onMain }, () => {
   assert.match(readFileSync(join(ROOT, ".husky/pre-commit"), "utf8"), /^node \.agents\/scripts\/token-record-check\.mjs \|\| exit 1$/m);
