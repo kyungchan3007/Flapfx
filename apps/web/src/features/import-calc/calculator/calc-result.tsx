@@ -11,7 +11,7 @@ import type { CSSProperties, ReactNode } from "react";
 import type { CalcResult as Result } from "./calc";
 import type { RateSource } from "../common/customs-rate";
 import Link from "next/link";
-import { CALC_ROW_NAMES, amountEm, leftLine, limitWidth, nextLinks, usdWhole } from "./calc-copy";
+import { CALC_ROW_NAMES, amountEm, leftLine, leftParts, limitWidth, nextLinks, usdWhole } from "./calc-copy";
 
 // 원화 금액 — 값이 있으면 굴러가는 숫자(자리 이름 slot) · 없으면 "—" (작업 0227 · 값이 바뀌면 자리마다 굴러 맞춰짐 · 처음 값은 그대로)
 const won = (v: number | null, slot: string): ReactNode => (v == null ? "—" : <RollingNumber slot={slot} value={v} suffix="원" />);
@@ -25,6 +25,7 @@ export function CalcResult({ result: r, currency, rate, source, dutyRate, combin
   // 큰 숫자 = "모두 합쳐 예상"(합계) — 한도 안이면 합계가 물건 값 그대로 · 한도를 넘었는데 합계를 계산할 수 없는 상태(관세율 없음)는 물건 값 그대로 둠(숫자를 지어내지 않음 · 사용자 결정 대기 · 작업 0291)
   const big = r?.ok ? (r.tax?.total ?? r.priceKrw) : 0;
   const left = leftLine(r);
+  const parts = left ? leftParts(left) : null;
   const longBig = `${numberText(big)}원`.length > 12;
   return (
     // 폭 구간 높이는 가장 큰 금액($9,999,999,999 · 100%)까지 넣어 잰 값 — 값이 커져 줄이 더 접혀도 카드가 자라지 않음 (작업 0464) · 좁은 폭은 내역 줄이 줄바꿈돼 높이가 달라지므로 폭 구간별 실측 높이(작업 0221 사용자 지적 · 320~427) · 넓은 화면은 입력 묶음과 같은 높이 (바깥은 늘어나는 칸 · 안쪽을 겹쳐 넘치는 글은 칸 안에서 스크롤 · 작업 0200) · 휴대폰은 결과가 나온 상태 높이를 최소로 — 빈칸 없이 · 빈 값 · 오류 · 한도 넘음에도 아래 칸이 움직이지 않게 (작업 0208)
@@ -75,7 +76,10 @@ export function CalcResult({ result: r, currency, rate, source, dutyRate, combin
           {left && (
             <p data-testid="calc-left" className="mb-3 flex h-11 items-center gap-2 overflow-hidden rounded-xl bg-surface-2 px-3.5 text-small font-semibold whitespace-nowrap text-fg">
               <span aria-hidden className={`size-2 flex-none rounded-full ${left.tone === "ok" ? "bg-pin-cheap" : "bg-pin-expensive"}`} />
-              <span>{left.amount ? <><b className="font-extrabold tabular-nums">{left.amount}</b>{left.text.slice(left.amount.length)}</> : left.text}</span>
+              <span>
+                {parts?.amount && <b className="font-extrabold tabular-nums">{parts.amount}</b>}
+                {parts?.rest}
+              </span>
             </p>
           )}
           {r?.ok && (

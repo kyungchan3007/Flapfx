@@ -66,6 +66,9 @@ export function leftLine(result: CalcResult | null): LeftLine | null {
   return { tone: "over", amount, text: `${amount} 줄이면 면세` };
 }
 
+/** 금액(굵게)과 나머지 글로 나눔 — 금액이 없으면 글 전체가 나머지 */
+export const leftParts = (line: LeftLine): { amount: string | null; rest: string } => ({ amount: line.amount, rest: line.amount ? line.text.slice(line.amount.length) : line.text });
+
 /** 결과 아래 "다음에 볼 것" 링크 둘 (작업 0572) */
 export const nextLinks = (currency: string): { href: string; label: string }[] => [
   { href: "#customs", label: "이번 주 과세환율 보기 ›" },
