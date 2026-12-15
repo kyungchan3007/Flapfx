@@ -31,6 +31,8 @@
 - .agents/specs/0575-updates-page/**
 
 ## 계획 밖 변경 이유
+- apps/web/src/checks/role-boundary.test.ts — 앱 공통(src/shared) 허용 목록에 새 footer/updates-link.tsx 한 줄 (test 커밋 77af1051)
+- 링크 주소 · 이름 원본은 shared/footer/updates-link.tsx · features/updates/updates-view.ts 가 다시 내보냄 (shared 는 기능 폴더를 가져올 수 없음)
 
 ## 위험
 - 푸터 줄바꿈으로 페이지 아래 높이가 늘어 기존 높이 · 위치 테스트가 깨질 수 있음 → 깨진 기능 테스트는 test 가 같은 PR 에서 고침
