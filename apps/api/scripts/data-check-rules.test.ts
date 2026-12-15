@@ -24,6 +24,8 @@ import {
   D1_READ_LIMIT,
   D1_WRITE_LIMIT,
   DEFAULT_JUMP_THRESHOLD,
+  LLM_MODEL,
+  LLM_PRICE_PER_MTOK,
   type AirfareRow,
   type FxRow,
   type IndicatorRow,
@@ -33,7 +35,11 @@ import {
   checkFx,
   checkMonthly,
   kstToday,
+  latestUsdKrw,
   latestWeekday,
+  llmCost,
+  llmCostLine,
+  llmText,
   summarize,
 } from "./data-check-rules.ts";
 
@@ -427,5 +433,84 @@ describe("checkD1Usage", () => {
     expect(line("x".repeat(200))).toBe(`  - 5행: \`${"x".repeat(80)}\``);
     // 80자 경계에 걸친 따옴표 값도 새지 않음
     expect(line(`${"y".repeat(75)} 'secret-value'`)).not.toContain("secr");
+  });
+});
+
+// 작업 0571 — LLM 의견 · 비용 (테스트 먼저 · 구현은 data-check-rules.ts)
+// 정하는 모양:
+//   LLM_MODEL = "claude-haiku-5-5" · LLM_PRICE_PER_MTOK = { input: 0.1, output: 0.5 } (달러 / 100만 토큰)
+//   llmText(body): { text: string | null; stopReason: string | null }   // 글 블록(type "text")만 · 앞뒤 공백 제거 · 비면 text null
+//   llmCost(usage: { input_tokens; output_tokens }, usdKrw: number | null): { usd: number; krw: number | null }   // usdKrw 없으면 krw null
+//   llmCostLine(usage, usdKrw): string   // "- 비용: $0.0020 (약 2.8원) · 입력 10,000 · 출력 2,000 토큰 · claude-haiku-5-5" · 환율 없으면 괄호 없이 달러만
+//   latestUsdKrw(rows: FxRow[]): number | null   // USD 중 날짜가 가장 늦은 baseRate / unit · 값 없음(null · 0)은 건너뜀 · USD 없으면 null
+describe("LLM 상수", () => {
+  it("모델 · 가격(입력 0.1 · 출력 0.5 달러)", () => {
+    expect(LLM_MODEL).toBe("claude-haiku-5-5");
+    expect(LLM_PRICE_PER_MTOK).toEqual({ input: 0.1, output: 0.5 });
+  });
+});
+
+describe("llmText — 응답 본문에서 글 꺼내기", () => {
+  it("글 있음: text 블록만 이어 받고 stop_reason 도 돌려줌", () => {
+    const r = llmText({ content: [{ type: "thinking", thinking: "생각" }, { type: "text", text: "  이상 없음  " }], stop_reason: "end_turn" });
+    expect(r).toEqual({ text: "이상 없음", stopReason: "end_turn" });
+  });
+  it("글 없음: thinking 만 있고 max_tokens 로 끊김 → text null · stopReason 유지", () => {
+    expect(llmText({ content: [{ type: "thinking", thinking: "길게 생각" }], stop_reason: "max_tokens" })).toEqual({ text: null, stopReason: "max_tokens" });
+  });
+  it("글 블록이 공백뿐 · content 없음 · stop_reason 없음 → text null · stopReason null", () => {
+    expect(llmText({ content: [{ type: "text", text: "   " }] }).text).toBeNull();
+    expect(llmText({})).toEqual({ text: null, stopReason: null });
+  });
+});
+
+describe("llmCost — 토큰 → 달러 · 원", () => {
+  it("입력 100만 토큰 = 0.1달러 · 출력 100만 토큰 = 0.5달러", () => {
+    expect(llmCost({ input_tokens: 1_000_000, output_tokens: 0 }, null).usd).toBeCloseTo(0.1, 10);
+    expect(llmCost({ input_tokens: 0, output_tokens: 1_000_000 }, null).usd).toBeCloseTo(0.5, 10);
+  });
+  it("입력 10,000 · 출력 2,000 → 0.002달러 · 환율 1400 이면 2.8원", () => {
+    const c = llmCost({ input_tokens: 10_000, output_tokens: 2_000 }, 1400);
+    expect(c.usd).toBeCloseTo(0.002, 10);
+    expect(c.krw).toBeCloseTo(2.8, 6);
+  });
+  it("원 환산 없음: 환율 null → krw null · 달러는 그대로", () => {
+    const c = llmCost({ input_tokens: 10_000, output_tokens: 2_000 }, null);
+    expect(c.krw).toBeNull();
+    expect(c.usd).toBeCloseTo(0.002, 10);
+  });
+  it("토큰 0 → 0달러", () => {
+    expect(llmCost({ input_tokens: 0, output_tokens: 0 }, 1400)).toEqual({ usd: 0, krw: 0 });
+  });
+});
+
+describe("llmCostLine — 리포트 한 줄", () => {
+  const usage = { input_tokens: 10_000, output_tokens: 2_000 };
+  it("달러 · 원 · 입력 · 출력 토큰(천 단위 쉼표) · 모델", () => {
+    expect(llmCostLine(usage, 1400)).toBe("- 비용: $0.0020 (약 2.8원) · 입력 10,000 · 출력 2,000 토큰 · claude-haiku-5-5");
+  });
+  it("원 환산 없음: 괄호 없이 달러만", () => {
+    const line = llmCostLine(usage, null);
+    expect(line).toBe("- 비용: $0.0020 · 입력 10,000 · 출력 2,000 토큰 · claude-haiku-5-5");
+    expect(line).not.toContain("원");
+  });
+  it("한 줄(줄바꿈 없음)", () => {
+    expect(llmCostLine(usage, 1400)).not.toContain("\n");
+  });
+});
+
+describe("latestUsdKrw — 리포트가 읽은 환율에서 USD 최근 값", () => {
+  it("USD 중 가장 늦은 날의 baseRate", () => {
+    expect(latestUsdKrw([fx("2026-12-03", "USD", 1390), fx("2026-12-04", "USD", 1400), fx("2026-12-04", "JPY", 9, { unit: 100 })])).toBe(1400);
+  });
+  it("unit 으로 나눔", () => {
+    expect(latestUsdKrw([fx("2026-12-04", "USD", 14000, { unit: 10 })])).toBe(1400);
+  });
+  it("최근 값이 null · 0 이면 건너뛰고 그 앞 값", () => {
+    expect(latestUsdKrw([fx("2026-12-03", "USD", 1390), fx("2026-12-04", "USD", null), fx("2026-12-07", "USD", 0)])).toBe(1390);
+  });
+  it("USD 없음 · 빈 목록 → null", () => {
+    expect(latestUsdKrw([fx("2026-12-04", "JPY", 900, { unit: 100 })])).toBeNull();
+    expect(latestUsdKrw([])).toBeNull();
   });
 });
