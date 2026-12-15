@@ -20,10 +20,12 @@
 - .changeset/0574-calc-bignum.md
 - apps/web/src/features/updates/updates.test.ts
 - storybook/web/stories/footer/updates-link.stories.tsx
+- storybook/web/stories/updates/updates.stories.tsx
 - .agents/specs/0576-updates-year/**
 
 ## 계획 밖 변경 이유
 - .changeset/0572-calc-result.md · .changeset/0574-calc-bignum.md — 0572 · 0574 에서 빠진 변경 기록을 이 PR 에서 채움 (인계서 보충 5번)
+- storybook/web/stories/updates/updates.stories.tsx — 날짜 칸 기대값이 date 글 그대로라 date 모양이 바뀌면 깨짐 → dayLabel(d.date) 로 (test 7b6b518d)
 
 ## 위험
 - date 모양이 바뀌어 기존 단위 테스트(목록 한 글자씩 비교 · "N월 M일" 정렬)가 깨짐 → test 가 같은 PR 에서 기대값을 고침
