@@ -1,0 +1,51 @@
+# SDD: 어떻게
+
+> 요구사항: [prd.md](prd.md) · 시안: 메인 폴더 .tmp/mock-updates/page-mock-1440.png · page-mock-390.png (제목 아래 안내 · 페이지 아래 푸터는 빼고 봄)
+
+## 접근
+- 푸터 링크: 운영 사이트 공통 부품 하나(UpdatesLink)를 만들어 각 페이지 PageFooter 안 출처 줄 뒤에 둠 (2곳 이상 → 공통)
+  - 지금 줄과 가운뎃점 없이 간격으로 떨어뜨림 · 좁은 폭에서는 줄바꿈 허용
+  - 링크는 기존 TextLink 모양 · 누름 영역 44px
+- /updates
+  - 데이터: features/updates/updates.ts 에 날짜별 묶음 상수 (날짜 · [{ kind, text }]) · kind 는 "새 페이지" | "새 기능" | "개선" | "수정"
+  - 꼬리표 색 · 정렬 같은 판단은 같은 폴더 .ts 함수 (tsx 에 로직 없음)
+  - 화면: features/updates/updates-page.tsx · Title as h1 size page · 날짜 칸 + 내용 칸 grid (sm 이상 두 칸 · 미만 한 칸) · 꼬리표 칸 폭 고정으로 문장 시작 맞춤 · 날짜 묶음 사이 border-line
+  - 라우트: app/updates/page.tsx (pageMeta · breadcrumbLd · PageFooter 없음)
+- 사이트맵: shared/site.ts PUBLIC_PAGES 에 "/updates"
+- 소개: about-page.tsx 푸터 문구를 링크만으로
+- 변경 기록: .changeset/0575-updates-page.md ("@hav/web": minor)
+
+## 파일 계획
+- builder
+  - apps/web/src/shared/footer/updates-link.tsx (새)
+  - apps/web/src/features/updates/** (새 · updates.ts · updates-view.ts · updates-page.tsx)
+  - apps/web/src/app/updates/page.tsx (새)
+  - apps/web/src/shared/site.ts
+  - 푸터 링크 붙일 곳: apps/web/src/features/home/home-footer.tsx · features/flights/flights-page.tsx · features/prices/price-page.tsx · features/prices/country/country-page.tsx · features/currencies/browse/browse-layout.tsx · features/budget/budget-page.tsx · features/import-calc/calc-page.tsx · features/about/about-page.tsx · app/error.tsx · app/not-found.tsx
+  - .changeset/0575-updates-page.md
+- test
+  - apps/web/src/features/updates/*.test.ts (새)
+  - storybook/web/stories/** (새 updates 스토리 · 푸터 링크 확인)
+  - apps/web/e2e/resp-audit.spec.ts (새 페이지 한 줄) · .agents/e2e-map.json (한 줄)
+  - 바뀐 문구로 깨지는 기존 검사: apps/web/src/checks/no-photos.test.ts (about 문구) 등
+- .agents/specs/0575-updates-page/**
+
+## 계획 밖 변경 이유
+
+## 위험
+- 푸터 줄바꿈으로 페이지 아래 높이가 늘어 기존 높이 · 위치 테스트가 깨질 수 있음 → 깨진 기능 테스트는 test 가 같은 PR 에서 고침
+- 맨 위로 버튼(오른쪽 아래 고정)과 링크 겹침 → 푸터 오른쪽 여백 확인
+- 페이지마다 푸터 너비(max-w-page · max-w-6xl)가 달라 링크 자리가 달라 보임 → 각 페이지 출처 줄 바로 뒤로 통일
+- 목록 글을 지어내지 않음 → 인계서 목록 그대로 · 단위 테스트로 개수 · 순서 확인
+
+## 검증 계획
+- 작업 종류: 숫자 · 동작 (새 페이지 · 새 링크 · 사용자 조건 "가운뎃점으로 잇지 않음 · 겹치지 않음 · 푸터 없음 · 문장 시작 같음") → 요구마다 기능 테스트 새로
+- 테스트 위치:
+  - 단위: 목록 데이터(최근이 위 · 꼬리표 종류 · 개수) · 꼬리표 색 판단 · 사이트맵에 /updates
+  - 스토리북 스토리(폭별): /updates 배치(데스크톱 두 칸 · 휴대폰 한 칸) · 문장 시작 위치 같음 · 푸터 없음 · 대비 · 푸터 링크(이름 · 가운뎃점 없음 · 맨 위로 버튼과 안 겹침)
+  - e2e: 새 페이지 → resp-audit 270 · 390 넘침 목록 한 줄 + e2e-map 한 줄만 (네 경우 중 "새 페이지")
+  - 따로 만든 Playwright 스크립트 쓰지 않음
+- 로컬: 새로 쓰거나 고친 테스트 · 스토리 · spec 만 · 나머지 CI gate
+
+## 허점
+-
