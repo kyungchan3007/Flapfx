@@ -35,6 +35,7 @@
   - apps/web/src/checks/calc-roll.test.ts (바뀐 문구)
   - apps/web/e2e/calc-roll.spec.ts (과세 가격 문구 "0원")
   - 그 밖에 바뀐 문구로 깨지는 기존 소스 검사(checks/*.test.ts)
+  - storybook/web/stories/calc/calc-input.stories.tsx · calc-layout.stories.tsx (CI storybook 실패 뒤 더함 · 아래 허점)
 - .agents/specs/0572-calc-result/**
 
 ## 위험
@@ -51,3 +52,4 @@
 ## 허점
 - 877~1023 폭도 결과가 커져 카드가 자람 (시안의 "877 이상 그대로"와 다름) → 이 구간도 실측 최대 높이로 min-h 를 잡음 (builder 측정 · 상태 5가지 · 기본 · 넓은 글꼴 모두 고정)
 - 리뷰 꼭 고침(PR #808): 남은 금액을 소수 둘째 자리로 반올림한 priceUsd 로 계산해 경계에서 틀림 (넘음 '$0 줄이면' · 203.0036 → '$3 줄이면' · 한도 안 197.004 → '$3 더 사도'를 따르면 넘음) → calc 결과에 반올림 전 차이 gapUsd(물건 값 − 한도 · 달러)를 더하고 leftLine 은 그 값으로 한도 안 floor(−gap) · 넘음 max(1, ceil(gap)) · 파일 계획에 calc.ts · calc.test.ts 더함
+- CI storybook 실패(PR #808 · 175a3a69): 낭독기 알림 기대값 · 412 폭 카드 최소 높이 상한(624 → 새 높이) · 새 링크의 초점 고리 색(따로 단 fg 고리 → 사이트 공통 고리) → 스토리 두 파일을 파일 계획에 더함 · 고리는 calc-result.tsx 안에서 고침
