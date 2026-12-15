@@ -28,6 +28,8 @@ export type CalcResult =
       limitUsd: number;
       /** 한도까지 남은 달러 (넘으면 0) */
       leftUsd: number;
+      /** 반올림 전 달러 차이 (물건 값 − 한도 · 넘으면 + · 한도 안이면 −) — 남은 금액 문장용 */
+      gapUsd: number;
       over: boolean;
       /** 한도 대비 물건 값 (막대 · 고양이 표정) */
       ratio: number;
@@ -60,7 +62,7 @@ export function calc(input: CalcInput, rates: Record<string, Rate>): CalcResult 
   const priceUsd = priceKrw / usd.baseRate * usd.unit;
   const limitUsd = DUTY_FREE_USD[input.route];
   const over = priceUsd > limitUsd + 1e-9;
-  const base = { ok: true as const, priceKrw: Math.round(priceKrw), priceUsd: round2(priceUsd), limitUsd, leftUsd: over ? 0 : round2(limitUsd - priceUsd), over, ratio: priceUsd / limitUsd };
+  const base = { ok: true as const, priceKrw: Math.round(priceKrw), priceUsd: round2(priceUsd), limitUsd, leftUsd: over ? 0 : round2(limitUsd - priceUsd), gapUsd: priceUsd - limitUsd, over, ratio: priceUsd / limitUsd };
   if (!over) return { ...base, tax: null };
 
   // 한도를 넘으면 공제 없이 물건 값 + 국제 운임 전체에 과세

@@ -57,10 +57,10 @@ const LEFT_BIG_USD = 100_000;
 export function leftLine(result: CalcResult | null): LeftLine | null {
   if (!result || !result.ok) return null;
   if (!result.over) {
-    const amount = `$${numberText(Math.floor(result.limitUsd - result.priceUsd))}`;
+    const amount = `$${numberText(Math.max(0, Math.floor(-result.gapUsd + 1e-9)))}`;
     return { tone: "ok", amount, text: `${amount} 더 사도 면세` };
   }
-  const gap = Math.max(1, Math.ceil(result.priceUsd - result.limitUsd)); // 넘었는데 차이가 반올림으로 0 이 되면 최소 $1
+  const gap = Math.max(1, Math.ceil(result.gapUsd)); // 넘었는데 차이가 반올림으로 0 이 되면 최소 $1
   if (gap >= LEFT_BIG_USD) return { tone: "over", amount: null, text: "한도를 크게 넘었습니다" };
   const amount = `$${numberText(gap)}`;
   return { tone: "over", amount, text: `${amount} 줄이면 면세` };
