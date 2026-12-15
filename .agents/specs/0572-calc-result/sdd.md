@@ -25,10 +25,12 @@
 
 ## 파일 계획
 - builder
+  - apps/web/src/features/import-calc/calculator/calc.ts (리뷰 꼭 고침 뒤 더함 · 아래 허점)
   - apps/web/src/features/import-calc/calculator/calc-copy.ts
   - apps/web/src/features/import-calc/calculator/calc-result.tsx
   - apps/web/src/features/import-calc/calculator/calc-form.tsx
 - test
+  - apps/web/src/features/import-calc/calculator/calc.test.ts (리뷰 꼭 고침 뒤 더함)
   - apps/web/src/features/import-calc/calculator/calc-copy.test.ts
   - apps/web/src/checks/calc-roll.test.ts (바뀐 문구)
   - apps/web/e2e/calc-roll.spec.ts (과세 가격 문구 "0원")
@@ -48,3 +50,4 @@
 
 ## 허점
 - 877~1023 폭도 결과가 커져 카드가 자람 (시안의 "877 이상 그대로"와 다름) → 이 구간도 실측 최대 높이로 min-h 를 잡음 (builder 측정 · 상태 5가지 · 기본 · 넓은 글꼴 모두 고정)
+- 리뷰 꼭 고침(PR #808): 남은 금액을 소수 둘째 자리로 반올림한 priceUsd 로 계산해 경계에서 틀림 (넘음 '$0 줄이면' · 203.0036 → '$3 줄이면' · 한도 안 197.004 → '$3 더 사도'를 따르면 넘음) → calc 결과에 반올림 전 차이 gapUsd(물건 값 − 한도 · 달러)를 더하고 leftLine 은 그 값으로 한도 안 floor(−gap) · 넘음 max(1, ceil(gap)) · 파일 계획에 calc.ts · calc.test.ts 더함
