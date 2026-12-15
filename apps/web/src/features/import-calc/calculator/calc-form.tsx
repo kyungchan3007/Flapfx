@@ -113,7 +113,7 @@ export function CalcForm({ form }: { form: ReturnType<typeof useCalcForm> }) {
         </fieldset>
       </form>
 
-      <CalcResult result={result} rate={rate} source={source} dutyRate={input.dutyRate} combinedSentence={combined?.sentence ?? null} />
+      <CalcResult result={result} currency={input.currency} rate={rate} source={source} dutyRate={input.dutyRate} combinedSentence={combined?.sentence ?? null} />
       {/* 낭독기 알림 — 결과 카드 전체가 아니라 요약 한 줄만 (작업 0461) */}
       <p data-testid="calc-announce" className="sr-only" aria-live="polite" aria-atomic="true">
         {announce}

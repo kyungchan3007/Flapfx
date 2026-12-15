@@ -20,6 +20,8 @@
   "apps/admin/src/app/how/": ["home.spec.ts"],
   "apps/admin/src/features/marketing/": ["home.spec.ts"],
   "apps/admin/src/app/marketing/": ["home.spec.ts"],
+  "apps/web/src/features/updates/": ["resp-audit.spec.ts"],
+  "apps/web/src/app/updates/": ["resp-audit.spec.ts"],
   "apps/web/src/features/about/": ["resp-audit.spec.ts", "rate-ticker.spec.ts", "page-load.spec.ts"],
   "apps/web/src/app/page.tsx": ["home-pick.spec.ts", "home.spec.ts", "motion-light.spec.ts", "resp-audit.spec.ts", "rate-ticker.spec.ts", "page-load.spec.ts"],
   "apps/web/src/app/currencies/": ["currency-redesign.spec.ts", "currency-search.spec.ts", "currency-switch.spec.ts", "motion-light.spec.ts", "currency-answer-faq.spec.ts", "resp-audit.spec.ts", "rate-ticker.spec.ts", "page-load.spec.ts"],

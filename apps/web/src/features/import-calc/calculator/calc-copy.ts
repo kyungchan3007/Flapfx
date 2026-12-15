@@ -1,5 +1,5 @@
 // /calc(직구 계산) 결과 큰 문장 (작업 0170 · Figma 05) — 기존 IMP-01 ~ 06 규칙 그대로 · 금액을 지어내지 않음
-import { currencySymbol } from "@hav/shared/currency";
+import { currencyName, currencySymbol } from "@hav/shared/currency";
 import { numberText } from "@hav/shared/format";
 import { type CalcInput, type CalcResult, parseAmount } from "./calc";
 
@@ -51,13 +51,45 @@ export function summaryLine(result: CalcResult | null): string {
   return total !== null ? `모두 합쳐 약 ${numberText(total)}원` : `물건 값 ${won} · 관세율 필요`;
 }
 
-/** 낭독기에 알릴 한 줄 (작업 0461) — 입력 전에는 빈 글 · 오류는 이유 · 숫자는 계산 결과만 */
+/** 한도까지 남은 금액 한 줄 (작업 0572) — 입력 전 · 오류는 null · 한도 안은 내림 · 넘음은 올림(줄이면 확실히 안으로) · 차이가 10만 달러 이상이면 금액 없이 */
+export type LeftLine = { tone: "ok" | "over"; amount: string | null; text: string };
+const LEFT_BIG_USD = 100_000;
+export function leftLine(result: CalcResult | null): LeftLine | null {
+  if (!result || !result.ok) return null;
+  if (!result.over) {
+    const amount = `$${numberText(Math.max(0, Math.floor(-result.gapUsd + 1e-9)))}`;
+    return { tone: "ok", amount, text: `${amount} 더 사도 면세` };
+  }
+  const gap = Math.max(1, Math.ceil(result.gapUsd)); // 넘었는데 차이가 반올림으로 0 이 되면 최소 $1
+  if (gap >= LEFT_BIG_USD) return { tone: "over", amount: null, text: "한도를 크게 넘었습니다" };
+  const amount = `$${numberText(gap)}`;
+  return { tone: "over", amount, text: `${amount} 줄이면 면세` };
+}
+
+/** 금액(굵게)과 나머지 글로 나눔 — 금액이 없으면 글 전체가 나머지 */
+export const leftParts = (line: LeftLine): { amount: string | null; rest: string } => ({ amount: line.amount, rest: line.amount ? line.text.slice(line.amount.length) : line.text });
+
+/** 결과 아래 "다음에 볼 것" 링크 둘 (작업 0572) */
+export const nextLinks = (currency: string): { href: string; label: string }[] => [
+  { href: "#customs", label: "이번 주 과세환율 보기 ›" },
+  { href: `/currencies/${currency}`, label: `${currencyName(currency)} 지금 싼 편인지 ›` },
+];
+
+/** 내역 줄 이름 (작업 0572) — 640 이상 long · 미만 short + 이름 아래 작은 글 sub */
+export const CALC_ROW_NAMES: Record<"goods" | "taxable" | "vat", { long: string; short: string; sub?: string }> = {
+  goods: { long: "물건 값 (원화)", short: "물건 값" },
+  taxable: { long: "과세 가격 (물건 값 + 국제 배송비)", short: "과세 가격", sub: "물건 값 + 국제 배송비" },
+  vat: { long: "부가세 10% ((과세 가격 + 관세) × 10%)", short: "부가세 10%", sub: "(과세 가격 + 관세) × 10%" },
+};
+
+/** 낭독기에 알릴 한 줄 (작업 0461 · 0572) — 입력 전에는 빈 글 · 오류는 이유 · 숫자는 계산 결과만 · 뒤에 남은 금액 문장 */
 export function announceLine(result: CalcResult | null): string {
   if (!result) return "";
   if (!result.ok) return result.reason;
-  if (!result.over) return "면세 한도 안 · 세금 없음";
+  const left = leftLine(result)?.text ?? "";
+  if (!result.over) return `면세 한도 안 · 세금 없음 · ${left}`;
   const total = result.tax?.total ?? null;
-  return total !== null ? `모두 합쳐 예상 ${numberText(total)}원` : "면세 한도 넘음 · 관세율을 넣으면 합계";
+  return `${total !== null ? `모두 합쳐 예상 ${numberText(total)}원` : "면세 한도 넘음 · 관세율을 넣으면 합계"} · ${left}`;
 }
 
 /** 한도 막대 너비 — 넘으면 끝까지 (작업 0312 에 calc-result.tsx 에서 옮김) */

@@ -6,6 +6,7 @@ import { ErrorBoard } from "@hav/ui/feedback/error-board";
 import { ErrorLinks } from "@/shared/errors/error-links";
 import { NOT_FOUND_BOARD } from "@/shared/errors/error-copy";
 import { PageFooter } from "@hav/ui/layout/page-footer";
+import { UpdatesLink } from "@/shared/footer/updates-link";
 
 // 없는 주소 — 기본 화면은 영어("This page could not be found")라 한국어로 (사용자에게 보이는 글은 모두 한국어)
 export const metadata: Metadata = { title: "없는 페이지 · Flapfx", robots: { index: false } };
@@ -29,7 +30,8 @@ export default function NotFound() {
         </div>
       </main>
       <PageFooter width="max-w-page">
-        숫자의 출처는 화면 아래에 · <Link href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</Link>
+        <Link href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</Link>
+        <UpdatesLink />
       </PageFooter>
     </>
   );

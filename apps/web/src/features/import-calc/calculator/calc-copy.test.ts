@@ -81,7 +81,7 @@ describe("summaryLine — 휴대폰 결과 요약 (작업 0208)", () => {
 
 // 작업 0461(접근성 2차) — 낭독기 알림 한 줄: 결과 표 전체가 아니라 이 한 줄만 읽힘
 //   builder 가 만들 것 — calc-copy.ts 의 announceLine(result: CalcResult | null): string
-import { announceLine } from "./calc-copy";
+import { announceLine, leftLine } from "./calc-copy";
 
 describe("announceLine — 낭독기 알림 한 줄 (작업 0461)", () => {
   const input = { ...base, price: "180" };
@@ -91,21 +91,22 @@ describe("announceLine — 낭독기 알림 한 줄 (작업 0461)", () => {
   it("정상(한도 넘음 · 합계 있음) — '모두 합쳐 예상 n원'", () => {
     const total = withRate.ok ? withRate.tax?.total : null;
     expect(total).toBeTypeOf("number");
-    expect(announceLine(withRate)).toBe(`모두 합쳐 예상 ${total!.toLocaleString("en-US")}원`);
+    expect(announceLine(withRate)).toBe(`모두 합쳐 예상 ${total!.toLocaleString("en-US")}원 · $150 줄이면 면세`);
   });
 
   it("면세 — '면세 한도 안 · 세금 없음'", () => {
-    expect(announceLine(calc(input, RATES))).toBe("면세 한도 안 · 세금 없음");
+    expect(announceLine(calc(input, RATES))).toBe("면세 한도 안 · 세금 없음 · $20 더 사도 면세");
   });
 
   it("한도 넘음 · 관세율 없음 — 합계를 지어내지 않고 관세율 안내", () => {
     const line = announceLine(noDuty);
     expect(line).toContain("관세율");
     expect(line).not.toMatch(/모두 합쳐 (예상|약) [\d,]+원/);
+    expect(line).toBe("면세 한도 넘음 · 관세율을 넣으면 합계 · $150 줄이면 면세"); // 작업 0572: 지금 문장 + " · " + 남은 금액 문장
   });
 
   it("오류 — 오류 글 그대로", () => {
-    expect(announceLine(calc({ ...input, price: "0" }, RATES))).toBe("물건 값은 0보다 커야 합니다");
+    expect(announceLine(calc({ ...input, price: "0" }, RATES))).toBe("물건 값은 0보다 커야 합니다"); // 오류에는 남은 금액 문장을 붙이지 않음
     expect(announceLine(calc({ ...input, price: "350", dutyRate: "500" }, RATES))).toBe("관세율을 다시 넣어 주세요");
   });
 
@@ -148,5 +149,142 @@ describe("shortWon — 큰 제목의 줄인 금액 (작업 0464 · '원'은 붙�
   it("1조 · 억 반올림이 1조가 되는 값은 조 단위", () => {
     expect(shortWon(1_000_000_000_000)).toBe("1조");
     expect(shortWon(999_950_000_000)).toBe("1조");
+  });
+});
+
+// 작업 0572 — 직구 계산 결과: 남은 금액 · 다음에 볼 것 링크 · 내역 짧은 이름 (테스트 먼저 · 구현은 calc-copy.ts)
+// 정하는 모양 (builder 는 이 그대로):
+//   leftLine(result: CalcResult | null): null | { tone: "ok" | "over"; amount: string | null; text: string }
+//     - null(입력 전) · ok:false(오류) → null
+//     - 한도 안(over false): tone "ok" · amount = "$" + numberText(floor(limitUsd − priceUsd)) · text = `${amount} 더 사도 면세`
+//     - 한도 넘음: tone "over" · amount = "$" + numberText(ceil(priceUsd − limitUsd)) · text = `${amount} 줄이면 면세`
+//     - 넘은 차이가 100,000 이상: amount null · text "한도를 크게 넘었습니다"
+//   announceLine: 지금 문장 + " · " + leftLine.text (입력 전 · 오류는 그대로 · 남은 금액 문장 없음)
+//   nextLinks(currency: string): { href: string; label: string }[] — [{ "#customs", "이번 주 과세환율 보기 ›" }, { `/currencies/${코드}`, `${currencyName(코드)} 지금 싼 편인지 ›` }]
+//   CALC_ROW_NAMES: { goods | taxable | vat: { long: 지금 이름 · short: 640 미만 이름 · sub?: 이름 아래 작은 글 } }
+import { currencyName } from "@hav/shared/currency";
+import { CALC_ROW_NAMES, nextLinks } from "./calc-copy";
+
+describe("leftLine — 한도까지 남은 금액 한 줄 (작업 0572)", () => {
+  const at = (price: string, route: "us-list" | "other" = "us-list") => leftLine(calc({ ...base, price, route }, RATES));
+
+  it("입력 전 · 오류 → 줄 없음", () => {
+    expect(leftLine(null)).toBeNull();
+    expect(leftLine(calc({ ...base, price: "0" }, RATES))).toBeNull();
+    expect(leftLine(calc({ ...base, price: "abc" }, RATES))).toBeNull();
+    expect(leftLine(calc({ ...base, price: "100", dutyRate: "500" }, RATES))).toBeNull();
+  });
+
+  it("한도 안: 목록통관 한도 200달러에서 180달러 → '$20 더 사도 면세'", () => {
+    expect(at("180")).toEqual({ tone: "ok", amount: "$20", text: "$20 더 사도 면세" });
+  });
+
+  it("한도 안은 내림 — 19.5 남으면 $19 (더 사도 넘지 않는 값)", () => {
+    expect(at("180.5")).toEqual({ tone: "ok", amount: "$19", text: "$19 더 사도 면세" });
+  });
+
+  it("한도와 같으면 아직 한도 안 — '$0 더 사도 면세'", () => {
+    expect(at("200")).toEqual({ tone: "ok", amount: "$0", text: "$0 더 사도 면세" });
+  });
+
+  it("그 밖의 나라(한도 150달러)는 그 한도 기준", () => {
+    expect(at("100", "other")?.text).toBe("$50 더 사도 면세");
+    expect(at("180", "other")).toEqual({ tone: "over", amount: "$30", text: "$30 줄이면 면세" });
+  });
+
+  it("한도 넘음: 350달러 → '$150 줄이면 면세'", () => {
+    expect(at("350")).toEqual({ tone: "over", amount: "$150", text: "$150 줄이면 면세" });
+  });
+
+  it("한도 넘음은 올림 — 0.5 넘으면 $1 (줄이면 확실히 한도 안)", () => {
+    expect(at("200.5")).toEqual({ tone: "over", amount: "$1", text: "$1 줄이면 면세" });
+  });
+
+  it("아주 조금 넘어 priceUsd 가 한도와 같게 반올림돼도 넘음이면 최소 $1 (리뷰: '$0 줄이면 면세' 금지)", () => {
+    const r = calc({ ...base, price: "200.0036" }, RATES);
+    expect(r.ok && r.over).toBe(true);
+    expect(r.ok && r.priceUsd).toBe(200); // 반올림 뒤 값은 한도와 같음 — over 는 반올림 전 값으로 판정
+    expect(leftLine(r)).toEqual({ tone: "over", amount: "$1", text: "$1 줄이면 면세" });
+    expect(at("200.0036", "us-list")?.text).not.toContain("$0");
+    const other = calc({ ...base, price: "150.0036", route: "other" }, RATES);
+    expect(other.ok && other.priceUsd).toBe(150);
+    expect(leftLine(other)?.text).toBe("$1 줄이면 면세");
+  });
+
+  it("반올림 전 차이로 계산 — 유로 189.47(= 203.0036달러)은 '$4 줄이면 면세' ($3 아님: 3달러만 줄이면 아직 넘음)", () => {
+    const r = calc({ ...base, currency: "EUR", price: "189.47" }, RATES);
+    expect(r.ok && r.priceUsd).toBe(203); // 반올림된 값으로 빼면 3
+    expect(leftLine(r)).toEqual({ tone: "over", amount: "$4", text: "$4 줄이면 면세" });
+  });
+
+  it("한도 안도 반올림 전 차이 — 유로 183.87(= 197.0036달러)은 '$2 더 사도 면세' ($3 더 사면 넘음)", () => {
+    const r = calc({ ...base, currency: "EUR", price: "183.87" }, RATES);
+    expect(r.ok && r.over).toBe(false);
+    expect(r.ok && r.priceUsd).toBe(197);
+    expect(leftLine(r)).toEqual({ tone: "ok", amount: "$2", text: "$2 더 사도 면세" });
+  });
+
+  it("달러 소수 둘째 자리 — 203.01 → '$4 줄이면 면세' · 196.99 → '$3 더 사도 면세'", () => {
+    expect(at("203.01")?.text).toBe("$4 줄이면 면세");
+    expect(at("196.99")?.text).toBe("$3 더 사도 면세");
+  });
+
+  it("100,000 판정은 반올림 전 차이(gapUsd) 기준 — 100,200.0036달러는 크게 넘음", () => {
+    expect(at("100200.0036")).toEqual({ tone: "over", amount: null, text: "한도를 크게 넘었습니다" });
+  });
+
+  it("관세율을 넣어도 같은 줄 (남은 금액은 물건 값만 비교)", () => {
+    expect(leftLine(calc({ ...base, price: "350", dutyRate: "8" }, RATES))?.text).toBe("$150 줄이면 면세");
+  });
+
+  it("차이 99,999 달러까지는 금액을 보여 줌(쉼표) · 100,000 이상이면 '한도를 크게 넘었습니다'", () => {
+    expect(at("100199")).toEqual({ tone: "over", amount: "$99,999", text: "$99,999 줄이면 면세" });
+    expect(at("100200")).toEqual({ tone: "over", amount: null, text: "한도를 크게 넘었습니다" });
+    expect(at("5000000")).toEqual({ tone: "over", amount: null, text: "한도를 크게 넘었습니다" });
+  });
+
+  it("다른 통화도 달러로 비교 — 엔 20,000 = 약 128.57달러(900원/100엔 · 1400원/달러)", () => {
+    const r = calc({ ...base, currency: "JPY", price: "20000", route: "other" }, RATES);
+    expect(r.ok && r.priceUsd).toBeCloseTo(128.57, 2);
+    expect(leftLine(r)?.text).toBe("$21 더 사도 면세");
+  });
+
+  it("언제나 한 줄", () => {
+    for (const p of ["180", "350", "5000000"]) expect(at(p)!.text).not.toContain("\n");
+  });
+});
+
+describe("announceLine — 남은 금액 문장을 뒤에 이어 붙임 (작업 0572)", () => {
+  it("입력 전 · 오류는 남은 금액 문장 없음", () => {
+    expect(announceLine(null)).toBe("");
+    expect(announceLine(calc({ ...base, price: "0" }, RATES))).not.toContain("면세");
+  });
+  it("차이가 아주 크면 '한도를 크게 넘었습니다' 를 붙임", () => {
+    expect(announceLine(calc({ ...base, price: "5000000", dutyRate: "8" }, RATES))).toMatch(/ · 한도를 크게 넘었습니다$/);
+  });
+});
+
+describe("nextLinks — 결과 아래 '다음에 볼 것' 링크 (작업 0572)", () => {
+  it("과세환율 자리 이동 + 통화 페이지", () => {
+    expect(nextLinks("USD")).toEqual([
+      { href: "#customs", label: "이번 주 과세환율 보기 ›" },
+      { href: "/currencies/USD", label: `${currencyName("USD")} 지금 싼 편인지 ›` },
+    ]);
+  });
+  it("통화마다 코드 · 이름이 바뀜", () => {
+    const [, second] = nextLinks("JPY");
+    expect(second).toEqual({ href: "/currencies/JPY", label: `${currencyName("JPY")} 지금 싼 편인지 ›` });
+  });
+});
+
+describe("CALC_ROW_NAMES — 내역 줄 이름 (640 미만은 짧은 이름 + 작은 글 · 640 이상은 지금 이름)", () => {
+  it("물건 값: 짧은 이름 · 작은 글 없음", () => {
+    expect(CALC_ROW_NAMES.goods).toEqual({ long: "물건 값 (원화)", short: "물건 값" });
+  });
+  it("과세 가격", () => {
+    expect(CALC_ROW_NAMES.taxable).toEqual({ long: "과세 가격 (물건 값 + 국제 배송비)", short: "과세 가격", sub: "물건 값 + 국제 배송비" });
+  });
+  it("부가세", () => {
+    expect(CALC_ROW_NAMES.vat).toEqual({ long: "부가세 10% ((과세 가격 + 관세) × 10%)", short: "부가세 10%", sub: "(과세 가격 + 관세) × 10%" });
   });
 });

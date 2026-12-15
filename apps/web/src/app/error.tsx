@@ -10,6 +10,7 @@ import { PageFooter } from "@hav/ui/layout/page-footer";
 import { ErrorLinks } from "@/shared/errors/error-links";
 import { CRASH_BOARD, CRASH_LEAD, CRASH_RETRY, CRASH_TITLE } from "@/shared/errors/error-copy";
 import { useCrashScreen } from "@/shared/errors/use-crash-screen";
+import { UpdatesLink } from "@/shared/footer/updates-link";
 
 export default function Error({ error }: { error: Error & { digest?: string } }) {
   const { reload } = useCrashScreen(error);
@@ -30,7 +31,8 @@ export default function Error({ error }: { error: Error & { digest?: string } })
         </div>
       </main>
       <PageFooter width="max-w-page">
-        숫자의 출처는 화면 아래에 · <Link href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</Link>
+        <Link href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</Link>
+        <UpdatesLink />
       </PageFooter>
     </>
   );

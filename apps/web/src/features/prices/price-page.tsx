@@ -17,6 +17,7 @@ import { signalMaps } from "@/shared/signal/signal-maps";
 import { allRows } from "./bands/bands";
 import { SideProvider } from "./side/side-provider";
 import type { SideEntry } from "./side/side-view";
+import { UpdatesLink } from "@/shared/footer/updates-link";
 
 export function PricePage({ levels, signals, side = [], currency = null }: { levels: Fetched<PriceLevels>; signals: Fetched<SignalList>; /** 목록 나라를 누르면 여는 사이드바 · 시트의 내용 (작업 0361) — 비면 링크 그대로 나라 페이지로 */ side?: SideEntry[]; /** 통화별 페이지의 통화 코드 (작업 0481) · 없으면 전체 목록 */ currency?: string | null }) {
   const data = levels.ok ? travelBands(levels.data) : null;
@@ -61,7 +62,7 @@ export function PricePage({ levels, signals, side = [], currency = null }: { lev
         </div>
       </main>
       </SideProvider>
-      <PageFooter width="max-w-page">자료: 세계은행 외 · <TextLink href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</TextLink></PageFooter>
+      <PageFooter width="max-w-page">자료: 세계은행 외 · <TextLink href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</TextLink><UpdatesLink /></PageFooter>
     </>
   );
 }

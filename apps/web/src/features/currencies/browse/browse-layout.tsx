@@ -13,6 +13,7 @@ import { signalMaps } from "@/shared/signal/signal-maps";
 import { browseItems } from "./list";
 import { MoreProvider } from "../more/more-provider";
 import { ratesDate } from "../more/more-view";
+import { UpdatesLink } from "@/shared/footer/updates-link";
 
 export function BrowseLayout({ latest, signals, changes, children }: { latest: Fetched<FxLatest>; signals: Fetched<SignalList>; changes: Fetched<FxChanges>; children: ReactNode }) {
   // 지난 1개월 변화 — 못 받으면 정렬 단추 · 숫자를 뺌 (작업 0099) · 표의 "90일 최고보다" — /signal 이 준 오늘 값 · 90일 최고 (browseItems)
@@ -43,6 +44,7 @@ export function BrowseLayout({ latest, signals, changes, children }: { latest: F
           <TextLink href="/about" className="whitespace-nowrap">
             출처 전체 · 판단 기준
           </TextLink>
+          <UpdatesLink />
       </PageFooter>
     </>
   );

@@ -18,6 +18,7 @@ import { countryFacts } from "./country-facts";
 import { CountryHeader } from "./country-header";
 import type { CountryView } from "./country-model";
 import { NextCards } from "./next-cards";
+import { UpdatesLink } from "@/shared/footer/updates-link";
 
 export function CountryPage({ view, levels, signals }: { view: CountryView; levels: PriceLevels; signals: Fetched<SignalList>; }) {
   const rows = allRows(travelBands(levels).bands);
@@ -48,7 +49,7 @@ export function CountryPage({ view, levels, signals }: { view: CountryView; leve
           </div>
         </div>
       </main>
-      <PageFooter width="max-w-page">자료: 세계은행 외 · <TextLink href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</TextLink></PageFooter>
+      <PageFooter width="max-w-page">자료: 세계은행 외 · <TextLink href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</TextLink><UpdatesLink /></PageFooter>
     </>
   );
 }

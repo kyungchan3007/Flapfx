@@ -6,6 +6,7 @@ import { FadeUpGroup } from "@hav/ui/motion/fade-up";
 import { PageFooter } from "@hav/ui/layout/page-footer";
 import { SectionTitle, Title } from "@hav/ui/text/heading";
 import { ABOUT_CARDS, fadeRow } from "./criteria";
+import { UpdatesLink } from "@/shared/footer/updates-link";
 
 /** 직구 판단 기준 — 기능 폴더끼리 직접 가져오지 않게 라우트에서 받음 */
 export type DutyRules = { usList: number; other: number; source: { name: string; url: string; checked: string } };
@@ -40,7 +41,9 @@ export function AboutPage(_props: { signals: Fetched<SignalList>; duty: DutyRule
         </FadeUpGroup>
         </div>
       </main>
-      <PageFooter width="max-w-page">숫자의 출처는 화면 아래에</PageFooter>
+      <PageFooter width="max-w-page">
+        <UpdatesLink />
+      </PageFooter>
     </>
   );
 }

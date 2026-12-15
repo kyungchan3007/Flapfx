@@ -870,9 +870,8 @@ test("main 은 운영만: 게이트가 main 대상 PR · main push 에서 E2E_AP
   const sh = readFileSync(new URL("../checks.sh", import.meta.url), "utf8");
   assert.match(sh, /GITHUB_REF:-\}" = "refs\/heads\/main" \]; then export E2E_APPS=web; fi/, "main push 에서 운영만");
   assert.match(sh, /"\$GITHUB_BASE_REF" = "main" \]; then\s+# main 은 운영[^\n]*\n\s+export E2E_APPS=web/, "main 대상 PR 에서 운영만");
-  const wf = readFileSync(new URL("../../.github/workflows/admin-e2e.yml", import.meta.url), "utf8");
-  assert.match(wf, /branches: \[admin\]/, "어드민 e2e 는 admin 브랜치 push 에서");
-  assert.match(wf, /E2E_APPS: admin/, "어드민 e2e 는 어드민만");
+  const { existsSync } = await import("node:fs");
+  assert.equal(existsSync(new URL("../../.github/workflows/admin-e2e.yml", import.meta.url)), false, "어드민 e2e 워크플로 없음 (작업 0569)");
 });
 
 test("e2e 실행기: E2E_APPS 에 없는 앱 이름이면 아무것도 돌리지 않고 실패 (작업 0409)", async () => {
@@ -1521,7 +1520,8 @@ sbTest("0455 R5 · R8 npm run storybook:ui · 설치 전 안내 · 빌드 결과
 // 작업 0455 PR 2 — 운영 · 어드민 스토리북 구조 (파일만 읽음)
 const sbParts = (base, skip = () => false) => sbWalk(base).filter((f) => f.endsWith(".tsx") && !/\.(test|stories)\.tsx$/.test(f)).map((f) => f.slice(base.length + 1, -".tsx".length)).filter((p) => !skip(p));
 
-for (const [layer, base, count, skip] of [["web", "apps/web/src/shared", 13, (p) => p.startsWith("seo/")], ["admin", "apps/admin/src/shared/ui", 7, undefined]]) {
+// 작업 0575: web shared 부품 13 → 14 (푸터 업데이트 내역 링크 shared/footer/updates-link.tsx · 사용자 승인 12-15)
+for (const [layer, base, count, skip] of [["web", "apps/web/src/shared", 14, (p) => p.startsWith("seo/")], ["admin", "apps/admin/src/shared/ui", 7, undefined]]) {
   sbTest(`0455 R9~R11 ${layer}: 부품마다 스토리 하나 · npm run storybook:${layer} · 검사 프로젝트`, () => {
     const parts = sbParts(base, skip);
     assert.equal(parts.length, count);

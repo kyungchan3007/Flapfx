@@ -91,3 +91,24 @@ describe("미국 목록통관 한도 넘음 — 달러 300 + 배송 10 · 관세
     expect(r.ratio * r.limitUsd).toBeCloseTo(r.priceUsd, 6);
   });
 });
+
+// 작업 0572 리뷰 꼭 고침 2 — gapUsd: 반올림 전 (물건 값 달러 − 한도) · ok 결과에만 · 넘으면 +, 한도 안이면 −(한도와 같으면 0)
+describe("gapUsd — 한도와의 차이(반올림 전 달러)", () => {
+  it("한도 안: 180달러 → -20 · 한도와 같음 → 0 · 넘음: 350달러 → 150", () => {
+    expect(calc({ ...base, price: "180" }, RATES)).toMatchObject({ ok: true, gapUsd: -20 });
+    expect(calc({ ...base, price: "200" }, RATES)).toMatchObject({ ok: true, gapUsd: 0 });
+    expect(calc({ ...base, price: "350" }, RATES)).toMatchObject({ ok: true, gapUsd: 150 });
+  });
+  it("반올림하지 않음 — 유로 189.47 = 203.0036달러 → 3.0036 (priceUsd 는 203 으로 반올림돼 있어도)", () => {
+    const r = calc({ ...base, currency: "EUR", price: "189.47", route: "us-list" }, RATES);
+    expect(r.ok && r.over).toBe(true);
+    expect(r.ok && r.priceUsd).toBe(203);
+    expect(r.ok && r.gapUsd).toBeCloseTo(3.0036, 4);
+  });
+  it("그 밖의 나라는 150달러 기준", () => {
+    expect(calc({ ...base, price: "180", route: "other" }, RATES)).toMatchObject({ ok: true, gapUsd: 30 });
+  });
+  it("오류 결과에는 없음", () => {
+    expect(calc({ ...base, price: "0" }, RATES)).not.toHaveProperty("gapUsd");
+  });
+});
