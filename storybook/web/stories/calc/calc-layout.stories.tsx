@@ -158,6 +158,43 @@ export const Clip391: Story = {
   },
 };
 
+// 작업 0574 — 결과 카드 위쪽 큰 합계 숫자: 가장 큰 금액에서 끝("원")까지 카드 안 한 줄에 보임 · 보통 금액은 글자 크기 그대로 (기능 테스트)
+const setAmount = async (c: HTMLElement, price: string, duty: string) => {
+  await userEvent.selectOptions(c.querySelector<HTMLSelectElement>("#currency")!, "USD");
+  await fireEvent.input(c.querySelector("#price")!, { target: { value: price } });
+  await fireEvent.input(c.querySelector("#duty")!, { target: { value: duty } });
+  await frames();
+  const card = byId(c, "calc-result");
+  for (let i = 0; i < 60 && card.querySelector('[data-testid="rolling-number"][data-state="rolling"]'); i++) await new Promise((r) => setTimeout(r, 200));
+};
+const bigNumber = (c: Element) => byId(c, "calc-result").querySelector<HTMLElement>('[data-testid="rolling-number"][data-slot="big"]')!;
+/** 큰 숫자의 끝(원)이 숫자 칸(p) · 카드 안에 있음 — 칸이 넘친 부분을 카드가 가려도 잡음 */
+const bigFits: Play = async ({ canvasElement: c }) => {
+  await setAmount(c, "9999999999", "100");
+  const big = bigNumber(c);
+  const box = big.closest("p")!;
+  const end = big.querySelector('[data-testid="roll-suffix"]')!;
+  await expect(box.scrollWidth).toBeLessThanOrEqual(box.clientWidth + 1);
+  await expect(rect(end).right).toBeLessThanOrEqual(rect(box).right + 1);
+  await expect(rect(big).left).toBeGreaterThanOrEqual(rect(box).left - 1);
+  await expect(rect(end).right).toBeLessThanOrEqual(rect(byId(c, "calc-result")).right);
+  await expect(rect(big).height).toBeLessThanOrEqual(rect(box).height + 1); // 한 줄
+};
+export const BigFit1024: Story = { name: "1024 · 가장 큰 금액도 큰 숫자 끝까지 보임", ...custom(1024), play: bigFits };
+export const BigFit1200: Story = { name: "1200 · 가장 큰 금액도 큰 숫자 끝까지 보임", ...custom(1200), play: bigFits };
+export const BigFit1340: Story = { name: "1340 · 가장 큰 금액도 큰 숫자 끝까지 보임", ...custom(1340), play: bigFits };
+
+// 보통 금액($350 · 관세 8%)의 큰 숫자 글자 크기는 지금 그대로 — clamp(2.25rem, 6vw, 3.5rem) = 36 ~ 56px
+const normalSize: Play = async ({ canvasElement: c }) => {
+  await setAmount(c, "350", "8");
+  const want = Math.min(56, Math.max(36, window.innerWidth * 0.06));
+  await expect(Math.abs(parseFloat(getComputedStyle(bigNumber(c).closest("p")!).fontSize) - want)).toBeLessThanOrEqual(0.5);
+};
+export const NormalSize768: Story = { name: "768 · 보통 금액 큰 숫자 글자 크기 그대로", ...custom(768), play: normalSize };
+export const NormalSize1024: Story = { name: "1024 · 보통 금액 큰 숫자 글자 크기 그대로", ...custom(1024), play: normalSize };
+export const NormalSize1200: Story = { name: "1200 · 보통 금액 큰 숫자 글자 크기 그대로", ...custom(1200), play: normalSize };
+export const NormalSize1340: Story = { name: "1340 · 보통 금액 큰 숫자 글자 크기 그대로", ...custom(1340), play: normalSize };
+
 // 어떤 문장이어도 카드 · 아래 구간 위치 고정 (제목 두 줄까지 ±1px)
 const STATES: [string, string, 0 | 1, string, RegExp][] = [
   ["180", "", 0, "USD", /세금 없이 받습니다/],
