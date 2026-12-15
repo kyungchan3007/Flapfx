@@ -18,6 +18,8 @@ const won = (v: number | null, slot: string): ReactNode => (v == null ? "—" : 
 
 // 390 이하: 금액 글자를 칸 폭(cqw)에 맞춰 줄임 · 12px 아래로는 안 감 (작업 0506)
 const FIT = "max-[391px]:text-[length:max(0.75rem,min(var(--cap),calc(100cqw/var(--fit))))]";
+// 392 이상: 지금 크기(clamp)와 칸 폭 ÷ 금액 글자 폭 중 작은 값 — 아주 큰 금액이 칸을 넘지 않게 (작업 0574 · 보통 금액은 지금 크기 그대로)
+const FIT_WIDE = "min-[392px]:text-[length:min(clamp(2.25rem,6vw,3.5rem),calc(100cqw/var(--fit)))]";
 const fitVars = (value: number, cap: string) => ({ "--fit": amountEm(value), "--cap": cap }) as CSSProperties;
 
 export function CalcResult({ result: r, currency, rate, source, dutyRate, combinedSentence = null }: { result: Result | null; currency: string; rate: FxRate | undefined; source?: RateSource; dutyRate: string; /** 하나씩은 한도 안이지만 합치면 넘을 때의 한 줄 (작업 0350 · 합산과세) */ combinedSentence?: string | null }) {
@@ -32,7 +34,7 @@ export function CalcResult({ result: r, currency, rate, source, dutyRate, combin
     // 390 이하는 바깥에서 자르지 않음 — 가장 긴 합산 · 넓은 글꼴이 최소 높이를 넘으면 카드가 늘어남 · 둥근 모서리는 위아래 칸이 직접 가짐 (작업 0506)
     <div data-testid="calc-result" className="relative min-h-[44.375rem] max-[285px]:min-h-[57rem] min-[285px]:max-[300px]:min-h-[56.875rem] min-[300px]:max-[320px]:min-h-[54.5625rem] min-[320px]:max-[339px]:min-h-[53.5rem] min-[339px]:max-[350px]:min-h-[52.5rem] min-[350px]:max-[372px]:min-h-[49.5rem] min-[372px]:max-[384px]:min-h-[48.25rem] min-[384px]:max-[396px]:min-h-[47rem] min-[396px]:max-[468px]:min-h-[45.75rem] min-[640px]:max-[760px]:min-h-[42.75rem] min-[760px]:max-[877px]:min-h-[43.3125rem] min-[877px]:max-[1024px]:min-h-[43.625rem] min-w-0 min-[391px]:overflow-hidden rounded-[1.5rem] border border-line bg-card shadow-ticket lg:min-h-[36.3rem]">
       <div className="flex h-full min-h-[inherit] flex-col">
-        <div data-testid="calc-tag-top" className="relative bg-pin-ink px-6 pt-5 pb-6 text-foam max-[391px]:@container max-[391px]:rounded-t-[calc(1.5rem-1px)] max-[320px]:px-4">
+        <div data-testid="calc-tag-top" className="relative bg-pin-ink px-6 pt-5 pb-6 text-foam @container max-[391px]:rounded-t-[calc(1.5rem-1px)] max-[320px]:px-4">
           {/* 도장 · 넘음 글은 같은 높이 칸에 — 한도 안 · 밖이 바뀌어도 아래 줄이 같은 자리 (작업 0208) */}
           <div className="flex h-14 flex-col items-start justify-center">
             {r?.ok && (r.over ? <p className="text-[1.125rem] font-semibold text-sun max-[320px]:text-[0.875rem] max-[320px]:leading-tight">면세 한도 ${r.limitUsd} 넘음 · 세금 붙음</p> : <Stamp className="whitespace-nowrap">면세 한도 안 (${r.limitUsd})</Stamp>)}
@@ -41,7 +43,7 @@ export function CalcResult({ result: r, currency, rate, source, dutyRate, combin
           </div>
           {/* 390 이하는 금액 길이와 상관없이 줄 높이 하나(45px) · 긴 금액은 글자만 줄고 세로 가운데 — 아래 칸이 움직이지 않게 (작업 0506 · 0509) */}
           <p
-            className={`mt-2 font-display text-[clamp(2.25rem,6vw,3.5rem)] leading-tight font-extrabold tracking-display text-foam tabular-nums ${r?.ok ? `${FIT} max-[391px]:h-[2.8125rem] ${longBig ? "max-[391px]:flex max-[391px]:items-center" : ""}` : ""}`}
+            className={`mt-2 font-display text-[clamp(2.25rem,6vw,3.5rem)] leading-tight font-extrabold tracking-display text-foam tabular-nums ${r?.ok ? `${FIT} ${FIT_WIDE} max-[391px]:h-[2.8125rem] ${longBig ? "max-[391px]:flex max-[391px]:items-center" : ""}` : ""}`}
             style={r?.ok ? fitVars(big, longBig ? "1.75rem" : "2.25rem") : undefined}
           >
             {/* 긴 금액(열두 글자 넘음)은 휴대폰에서 글자를 줄여 한 줄 — 줄이 바뀌어 카드가 커지지 않게 (작업 0208 lead 리뷰) */}
