@@ -137,7 +137,7 @@ const minHeight = (min: number): Play => async ({ canvasElement: c }) => {
   await expect(height()).toBeGreaterThanOrEqual(min - 0.5);
 };
 export const MinWide: Story = { name: "결과 카드 최소 높이 1280", globals: at(1280), play: minHeight(580.8) };
-export const MinPhone: Story = { name: "결과 카드 최소 높이 412", ...pixel, play: minHeight(616) };
+export const MinPhone: Story = { name: "결과 카드 최소 높이 412", ...pixel, play: minHeight(732) }; // 작업 0572: 남은 금액 줄 · 링크가 더해져 396~468 폭 min-h 45.75rem(732px)로 올림 (전 616)
 
 // 391px — 결과 카드는 바깥에서 자름 · 가장 큰 금액에도 폭 그대로 · 화면 안
 export const Clip391: Story = {
