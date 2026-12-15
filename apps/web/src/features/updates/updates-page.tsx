@@ -3,7 +3,7 @@
 import { SiteNav } from "@/shared/nav/site-nav";
 import { Title } from "@hav/ui/text/heading";
 import { UPDATES } from "./updates";
-import { UPDATES_LABEL, kindTone, sortUpdates } from "./updates-view";
+import { UPDATES_LABEL, dayLabel, kindTone, sortUpdates } from "./updates-view";
 
 const TONE = { accent: "bg-card text-accent", muted: "bg-card text-fg-2" } as const;
 
@@ -20,7 +20,7 @@ export function UpdatesPage() {
             {sortUpdates(UPDATES).map((day) => (
               <section key={day.date} data-testid="updates-day" className="grid gap-x-6 gap-y-2 border-t border-line py-5 last:border-b sm:grid-cols-[9rem_1fr] sm:py-6">
                 <h2 data-testid="updates-date" className="text-body font-bold">
-                  {day.date}
+                  {dayLabel(day.date)}
                 </h2>
                 <ul className="min-w-0 space-y-3">
                   {day.items.map((item) => (
