@@ -28,7 +28,7 @@ const backdrop = (el: Element): string => {
     const alpha = /^rgba\(.*,\s*([\d.]+)\)$/.exec(c)?.[1];
     if (c && c !== "transparent" && !(alpha !== undefined && Number(alpha) === 0)) return c;
   }
-  return colorIn(document.body, "var(--hav-bg)");
+  return colorIn(document.body, "var(--hav-surface)");
 };
 
 const content: Play = async () => {
