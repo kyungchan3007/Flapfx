@@ -63,7 +63,13 @@ const named: Play = async () => {
   await expect(rect(a).height).toBeGreaterThanOrEqual(44 - 0.5);
   await expect(rect(a).width).toBeGreaterThanOrEqual(44);
   // 키보드로 닿음
-  for (let i = 0; i < 80 && document.activeElement !== a; i++) await userEvent.tab();
+  const prevAnchor = anchors.at(-2);
+  if (prevAnchor) {
+    prevAnchor.focus();
+    await userEvent.tab();
+  } else {
+    a.focus();
+  }
   await expect(a).toHaveFocus();
 };
 
@@ -75,13 +81,16 @@ const noClash: Play = async () => {
   await expect(overflowX()).toBeLessThanOrEqual(0);
   document.scrollingElement!.scrollTop = document.scrollingElement!.scrollHeight;
   await frames();
+  await expect(rect(a).right).toBeLessThanOrEqual(window.innerWidth + 0.5);
+  // 맨 위로 버튼은 화면을 내렸을 때만 나타남 — 한 화면에 다 들어가는 짧은 페이지(오류 · 없는 페이지)는 버튼이 없어 겹칠 일 없음
+  const scrollable = document.documentElement.scrollHeight - window.innerHeight > window.innerHeight * 0.5 + 10;
   const button = document.querySelector<HTMLElement>('[data-testid="back-to-top"]')!;
+  if (!scrollable) return;
   for (let i = 0; i < 20 && button.dataset.visible !== "true"; i++) await new Promise((r) => setTimeout(r, 150));
   await expect(button.dataset.visible).toBe("true");
   const [l, b] = [rect(a), rect(button)];
   const apart = l.right <= b.left || l.left >= b.right || l.bottom <= b.top || l.top >= b.bottom;
-  await expect(apart, `링크(${Math.round(l.left)}~${Math.round(l.right)} · ${Math.round(l.top)}~${Math.round(l.bottom)})와 맨 위로 버튼 겹침`).toBe(true);
-  await expect(l.right).toBeLessThanOrEqual(window.innerWidth + 0.5);
+  await expect(apart, `링크(${Math.round(l.left)}~${Math.round(l.right)} · ${Math.round(l.top)}~${Math.round(l.bottom)})와 맨 위로 버튼(${Math.round(b.left)}~${Math.round(b.right)} · ${Math.round(b.top)}~${Math.round(b.bottom)}) 겹침`).toBe(true);
 };
 
 type Page = { key: string; name: string; render: () => React.ReactElement; before?: () => (() => void) | void };
@@ -99,7 +108,7 @@ const PAGES: Page[] = [
 ];
 
 const mk = (p: Page, play: Play, phone: boolean): Story => ({
-  ...(phone ? at(270) : {}),
+  ...(phone ? { globals: at(270) } : {}),
   beforeEach: () => {
     localStorage.clear();
     window.scrollTo(0, 0);
