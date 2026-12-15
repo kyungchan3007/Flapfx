@@ -22,6 +22,7 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
     // facts: 숫자 칸(글래스) 계산 · 그리기 · 홈 hero 와 나라 물가가 함께 씀 (작업 0396)
     // ticker: 흐르는 환율 띠(홈 hero 아래 · 홈 밖 바닥 고정 — 두 곳 이상이 씀 · 작업 0399)
     // customs: 직구 면세 한도 · 과세환율 고르기 · 금액 읽기 (홈 블프 hero 와 /calc 가 함께 씀 · 기능 폴더끼리 가져오기 금지라 shared 로 · 작업 0381)
+    // footer: 푸터 "업데이트 내역" 링크 — 홈 · 항공권 · 여행 물가 · 나라 · 통화 · 예산 · 직구 · 소개 · 오류 · 없는 페이지 10곳이 함께 씀 (기능 폴더끼리 가져오기 금지라 shared 로 · 작업 0575)
     const allowed = [
       "airfare/airfare.ts", // 작업 0483: 웹만 쓰는 파일을 @hav/shared 에서 옮김 (아래 rate · trip · seo · prices 의 같은 표시 포함)
       "chart/line-path.ts", // 작업 0517: 선 경로 계산 (/flights 작은 선 · 통화 흐름이 함께 씀)
@@ -34,6 +35,7 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
       "errors/use-crash-screen.ts",
       "facts/facts-card.tsx",
       "facts/facts.ts",
+      "footer/updates-link.tsx", // 작업 0575: 푸터 업데이트 내역 링크 · 10곳이 함께 씀
       "nav/nav-links.ts",
       "nav/site-nav.tsx",
       "outage/outage-notice.tsx",
