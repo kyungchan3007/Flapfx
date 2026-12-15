@@ -7,7 +7,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect } from "storybook/test";
 import { UpdatesPage } from "@/features/updates/updates-page";
 import { UPDATES } from "@/features/updates/updates";
-import { UPDATES_LABEL, kindTone } from "@/features/updates/updates-view";
+import { UPDATES_LABEL, dayLabel, kindTone } from "@/features/updates/updates-view";
 import { colorIn, contrast } from "../_play/color";
 import { overflowX, rect } from "../_play/page";
 import { at, custom } from "../_play/viewport";
@@ -39,7 +39,7 @@ const content: Play = async () => {
   await expect(all("updates-day")).toHaveLength(11);
   await expect(all("updates-item")).toHaveLength(21);
   // 날짜순(최근이 위) · 인계서 날짜 그대로
-  await expect(all("updates-date").map((e) => e.textContent?.trim())).toEqual(UPDATES.map((d) => d.date));
+  await expect(all("updates-date").map((e) => e.textContent?.trim())).toEqual(UPDATES.map((d) => dayLabel(d.date)));
   await expect(all("updates-kind").map((e) => e.textContent?.trim())).toEqual(UPDATES.flatMap((d) => d.items.map((i) => i.kind)));
   await expect(all("updates-text").map((e) => e.textContent?.trim())).toEqual(UPDATES.flatMap((d) => d.items.map((i) => i.text)));
   // 제목 아래 안내 문구 없음 — 제목 끝 ~ 첫 날짜 사이에 글이 없음

@@ -145,7 +145,7 @@ export const CrashLink270: Story = { name: "오류 · 270 · 맨 위로 버튼�
 export const NotFoundLink: Story = { name: "없는 페이지 · 푸터 업데이트 내역 링크 · 가운뎃점 없음 · 44px", ...mk(page("NotFound"), named, false) };
 export const NotFoundLink270: Story = { name: "없는 페이지 · 270 · 맨 위로 버튼과 안 겹침 · 넘침 없음", ...mk(page("NotFound"), noClash, true) };
 
-// 소개 푸터: 옛 문구 없이 링크만 · 오류 · 없는 페이지: 기존 문구 그대로 + 링크만 더함
+// 소개 푸터: 옛 문구 없이 링크만 · 오류 · 없는 페이지: 옛 문구 없이 출처 전체 링크 + 업데이트 내역 링크
 export const AboutOnlyLink: Story = {
   name: "소개 · 푸터는 업데이트 내역 링크만 (옛 문구 없음)",
   render: page("About").render,
@@ -155,13 +155,15 @@ export const AboutOnlyLink: Story = {
     await expect(document.body.textContent).not.toContain("숫자의 출처는 화면 아래에");
   },
 };
-const keepsOld = (render: () => React.ReactElement): Story => ({
+// 작업 0576: 오류 · 없는 페이지 푸터의 목적 없는 문구 "숫자의 출처는 화면 아래에" 삭제 · 출처 전체 링크와 업데이트 내역 링크는 남김
+const withoutOldText = (render: () => React.ReactElement): Story => ({
   render,
   play: async () => {
     await frames();
-    await expect(footer().textContent).toContain("숫자의 출처는 화면 아래에");
+    await expect(footer().textContent).not.toContain("숫자의 출처는 화면 아래에");
     await expect(footer().textContent).toContain("출처 전체 · 판단 기준");
+    await expect(link().getAttribute("href")).toBe(UPDATES_HREF);
   },
 });
-export const CrashKeepsText: Story = { name: "오류 · 기존 문구 그대로", ...keepsOld(page("Crash").render) };
-export const NotFoundKeepsText: Story = { name: "없는 페이지 · 기존 문구 그대로", ...keepsOld(page("NotFound").render) };
+export const CrashKeepsText: Story = { name: "오류 · 옛 문구 없음 · 출처 전체 · 업데이트 내역 링크 있음", ...withoutOldText(page("Crash").render) };
+export const NotFoundKeepsText: Story = { name: "없는 페이지 · 옛 문구 없음 · 출처 전체 · 업데이트 내역 링크 있음", ...withoutOldText(page("NotFound").render) };
