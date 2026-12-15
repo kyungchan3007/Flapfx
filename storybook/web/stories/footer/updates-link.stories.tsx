@@ -22,7 +22,7 @@ import { frames } from "../../../ui/stories/_play/clock";
 import { overflowX, rect } from "../_play/page";
 import { at } from "../_play/viewport";
 
-const meta = { title: "운영/updates/푸터 링크", parameters: { layout: "fullscreen" }, globals: at(1280) } satisfies Meta;
+const meta = { title: "운영/footer/업데이트 내역 링크", parameters: { layout: "fullscreen" }, globals: at(1280) } satisfies Meta;
 export default meta;
 
 type Story = StoryObj;
