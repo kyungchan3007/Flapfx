@@ -95,7 +95,7 @@ export function CalcResult({ result: r, currency, rate, source, dutyRate, combin
           {r?.ok && (
             <nav aria-label="다음에 볼 것" className="mt-3 flex flex-wrap gap-x-5 gap-y-1">
               {nextLinks(currency).map((l) => (
-                <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center text-small font-bold whitespace-nowrap text-fg underline-offset-2 hover:underline focus-visible:rounded-sm focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-fg">
+                <Link key={l.href} href={l.href} className="inline-flex min-h-11 items-center text-small font-bold whitespace-nowrap text-fg underline-offset-2 hover:underline">
                   {l.label}
                 </Link>
               ))}
