@@ -16,18 +16,26 @@
 - 변경 기록: .changeset/0575-updates-page.md ("@hav/web": minor)
 
 ## 파일 계획
-- builder
-  - apps/web/src/shared/footer/updates-link.tsx (새)
-  - apps/web/src/features/updates/** (새 · updates.ts · updates-view.ts · updates-page.tsx)
-  - apps/web/src/app/updates/page.tsx (새)
-  - apps/web/src/shared/site.ts
-  - 푸터 링크 붙일 곳: apps/web/src/features/home/home-footer.tsx · features/flights/flights-page.tsx · features/prices/price-page.tsx · features/prices/country/country-page.tsx · features/currencies/browse/browse-layout.tsx · features/budget/budget-page.tsx · features/import-calc/calc-page.tsx · features/about/about-page.tsx · app/error.tsx · app/not-found.tsx
-  - .changeset/0575-updates-page.md
-- test
-  - apps/web/src/features/updates/*.test.ts (새)
-  - storybook/web/stories/** (새 updates 스토리 · 푸터 링크 확인)
-  - apps/web/e2e/resp-audit.spec.ts (새 페이지 한 줄) · .agents/e2e-map.json (한 줄)
-  - 바뀐 문구로 깨지는 기존 검사: apps/web/src/checks/no-photos.test.ts (about 문구) 등
+<!-- builder: 새 화면 · 링크 · 사이트맵 · 변경 기록 / test: 단위 · 스토리 · e2e 목록 -->
+- apps/web/src/shared/footer/updates-link.tsx
+- apps/web/src/features/updates/**
+- apps/web/src/app/updates/page.tsx
+- apps/web/src/shared/site.ts
+- apps/web/src/features/home/home-footer.tsx
+- apps/web/src/features/flights/flights-page.tsx
+- apps/web/src/features/prices/price-page.tsx
+- apps/web/src/features/prices/country/country-page.tsx
+- apps/web/src/features/currencies/browse/browse-layout.tsx
+- apps/web/src/features/budget/budget-page.tsx
+- apps/web/src/features/import-calc/calc-page.tsx
+- apps/web/src/features/about/about-page.tsx
+- apps/web/src/app/error.tsx
+- apps/web/src/app/not-found.tsx
+- .changeset/0575-updates-page.md
+- apps/web/src/checks/no-photos.test.ts
+- storybook/web/stories/**
+- apps/web/e2e/resp-audit.spec.ts
+- .agents/e2e-map.json
 - .agents/specs/0575-updates-page/**
 
 ## 계획 밖 변경 이유
@@ -50,4 +58,5 @@
 - 로컬: 새로 쓰거나 고친 테스트 · 스토리 · spec 만 · 나머지 CI gate
 
 ## 허점
--
+- 파일 계획을 한 줄에 여러 경로 · 앞부분을 줄인 경로로 적어 게이트가 21개를 계획 밖으로 잡음 → 한 줄에 전체 경로 하나로 고침
+- 새 shared 부품은 스토리 하나가 필요하고 하네스(보호 파일 .agents/scripts/harness.test.mjs)가 web shared 부품 수를 13 으로 고정해 둠 → 계획 때 놓침
