@@ -194,3 +194,36 @@ export function summarize(issues: Issue[]): { hasProblem: boolean; counts: Recor
   for (const i of issues) counts[i.severity]++;
   return { hasProblem: counts.error + counts.warn > 0, counts };
 }
+
+// 작업 0571 — LLM 의견 · 비용 (가격 기준: Haiku 5.5 · 프롬프트 10만 토큰 이하 · 2026-12-15 · 바뀌면 이 상수만 고침)
+export const LLM_MODEL = "claude-haiku-5-5";
+export const LLM_PRICE_PER_MTOK = { input: 0.1, output: 0.5 };
+export type LlmUsage = { input_tokens: number; output_tokens: number };
+
+/** 응답 본문에서 글 블록만 꺼냄 · 글이 없으면 text null (끊긴 이유 stopReason 은 그대로) */
+export function llmText(body: { content?: { type: string; text?: string; thinking?: string }[]; stop_reason?: string | null }): { text: string | null; stopReason: string | null } {
+  const text = (body.content ?? [])
+    .filter((c) => c.type === "text")
+    .map((c) => c.text ?? "")
+    .join("")
+    .trim();
+  return { text: text || null, stopReason: body.stop_reason ?? null };
+}
+
+export function llmCost(usage: LlmUsage, usdKrw: number | null): { usd: number; krw: number | null } {
+  const usd = (usage.input_tokens * LLM_PRICE_PER_MTOK.input + usage.output_tokens * LLM_PRICE_PER_MTOK.output) / 1_000_000;
+  return { usd, krw: usdKrw === null ? null : usd * usdKrw };
+}
+
+export function llmCostLine(usage: LlmUsage, usdKrw: number | null): string {
+  const { usd, krw } = llmCost(usage, usdKrw);
+  const won = krw === null ? "" : ` (약 ${krw < 100 ? krw.toFixed(1) : Math.round(krw).toLocaleString("en-US")}원)`;
+  return `- 비용: $${usd.toFixed(4)}${won} · 입력 ${usage.input_tokens.toLocaleString("en-US")} · 출력 ${usage.output_tokens.toLocaleString("en-US")} 토큰 · ${LLM_MODEL}`;
+}
+
+/** USD 중 날짜가 가장 늦은 baseRate / unit · 값 없음(null · 0)은 건너뜀 */
+export function latestUsdKrw(rows: FxRow[]): number | null {
+  const usd = rows.filter((r) => r.currency === "USD" && isNum(r.baseRate) && r.baseRate > 0).sort((a, b) => b.date.localeCompare(a.date));
+  const r = usd[0];
+  return r && r.baseRate !== null ? r.baseRate / (r.unit || 1) : null;
+}
