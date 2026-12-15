@@ -11,11 +11,16 @@ import {
   type FxRow,
   type IndicatorRow,
   type Issue,
+  type LlmUsage,
+  LLM_MODEL,
   checkAirfare,
   checkD1Usage,
   checkFx,
   checkMonthly,
   kstToday,
+  latestUsdKrw,
+  llmCostLine,
+  llmText,
   summarize,
 } from "./data-check-rules.ts";
 
@@ -68,9 +73,10 @@ function recentValues(): string {
   return out.join("\n");
 }
 
-async function llmNote(): Promise<string | null> {
+async function llmNote(): Promise<{ text: string | null; costLine: string | null }> {
+  const none = { text: null, costLine: null };
   const key = process.env.ANTHROPIC_API_KEY;
-  if (!key) return null;
+  if (!key) return none;
   try {
     const prompt = [
       `오늘(한국 기준)은 ${today} 입니다. 아래는 환율 · 항공권 · 월 자료의 코드 검사 결과와 최근 값입니다.`,
@@ -85,19 +91,21 @@ async function llmNote(): Promise<string | null> {
     const res = await fetch("https://api.anthropic.com/v1/messages", {
       method: "POST",
       headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-      body: JSON.stringify({ model: "claude-haiku-5-5", max_tokens: 400, messages: [{ role: "user", content: prompt }] }),
+      body: JSON.stringify({ model: LLM_MODEL, max_tokens: 4000, output_config: { effort: "low" }, messages: [{ role: "user", content: prompt }] }),
       signal: AbortSignal.timeout(30_000),
     });
     if (!res.ok) {
       process.stderr.write(`LLM 호출 실패: HTTP ${res.status} (건너뜀)\n`);
-      return null;
+      return none;
     }
-    const body = (await res.json()) as { content?: { type: string; text?: string }[] };
-    const text = body.content?.find((c) => c.type === "text")?.text?.trim();
-    return text || null;
+    const body = (await res.json()) as Parameters<typeof llmText>[0] & { usage?: LlmUsage };
+    const { text, stopReason } = llmText(body);
+    if (!text) process.stderr.write(`LLM 글 없음: stop_reason=${stopReason ?? "없음"}\n`);
+    const costLine = body.usage ? llmCostLine(body.usage, latestUsdKrw(fxRows)) : null;
+    return { text, costLine };
   } catch (e) {
     process.stderr.write(`LLM 호출 실패: ${e instanceof Error ? e.name : "오류"} (건너뜀)\n`);
-    return null;
+    return none;
   }
 }
 
@@ -115,7 +123,8 @@ const report = [
   ...d1.lines,
   "",
   "## LLM 의견",
-  ...(note ? note.split("\n").map((l) => `> ${l}`) : ["- 건너뜀 (키 없음 또는 호출 실패)"]),
+  ...(note.text ? note.text.split("\n").map((l) => `> ${l}`) : ["- 건너뜀 (키 없음 · 호출 실패 · 글 없음)"]),
+  ...(note.costLine ? [note.costLine] : []),
   "",
 ].join("\n");
 
