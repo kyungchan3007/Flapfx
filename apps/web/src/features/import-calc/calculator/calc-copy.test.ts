@@ -211,6 +211,28 @@ describe("leftLine — 한도까지 남은 금액 한 줄 (작업 0572)", () => 
     expect(leftLine(other)?.text).toBe("$1 줄이면 면세");
   });
 
+  it("반올림 전 차이로 계산 — 유로 189.47(= 203.0036달러)은 '$4 줄이면 면세' ($3 아님: 3달러만 줄이면 아직 넘음)", () => {
+    const r = calc({ ...base, currency: "EUR", price: "189.47" }, RATES);
+    expect(r.ok && r.priceUsd).toBe(203); // 반올림된 값으로 빼면 3
+    expect(leftLine(r)).toEqual({ tone: "over", amount: "$4", text: "$4 줄이면 면세" });
+  });
+
+  it("한도 안도 반올림 전 차이 — 유로 183.87(= 197.0036달러)은 '$2 더 사도 면세' ($3 더 사면 넘음)", () => {
+    const r = calc({ ...base, currency: "EUR", price: "183.87" }, RATES);
+    expect(r.ok && r.over).toBe(false);
+    expect(r.ok && r.priceUsd).toBe(197);
+    expect(leftLine(r)).toEqual({ tone: "ok", amount: "$2", text: "$2 더 사도 면세" });
+  });
+
+  it("달러 소수 둘째 자리 — 203.01 → '$4 줄이면 면세' · 196.99 → '$3 더 사도 면세'", () => {
+    expect(at("203.01")?.text).toBe("$4 줄이면 면세");
+    expect(at("196.99")?.text).toBe("$3 더 사도 면세");
+  });
+
+  it("100,000 판정은 반올림 전 차이(gapUsd) 기준 — 100,200.0036달러는 크게 넘음", () => {
+    expect(at("100200.0036")).toEqual({ tone: "over", amount: null, text: "한도를 크게 넘었습니다" });
+  });
+
   it("관세율을 넣어도 같은 줄 (남은 금액은 물건 값만 비교)", () => {
     expect(leftLine(calc({ ...base, price: "350", dutyRate: "8" }, RATES))?.text).toBe("$150 줄이면 면세");
   });
