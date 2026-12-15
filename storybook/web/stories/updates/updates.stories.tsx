@@ -33,7 +33,7 @@ const backdrop = (el: Element): string => {
 
 const content: Play = async () => {
   await frames();
-  const h1s = [...document.querySelectorAll("h1")];
+  const h1s = all("updates-page").flatMap((p) => [...p.querySelectorAll("h1")]); // 메뉴 안의 사이트 이름 제목은 뺌
   await expect(h1s).toHaveLength(1);
   await expect(h1s[0].textContent?.trim()).toBe(UPDATES_LABEL);
   await expect(all("updates-day")).toHaveLength(11);
@@ -84,11 +84,11 @@ const stacked: Play = async () => {
   for (const day of all("updates-day")) {
     const date = rect(all("updates-date", day)[0]);
     const first = rect(all("updates-item", day)[0]);
-    await expect(date.bottom, "날짜 아래 줄에 내용").toBeLessThanOrEqual(first.top + 1);
+    await expect(date.bottom, `날짜(${all("updates-date", day)[0].textContent}) 아래 줄에 내용 · 날짜 ${Math.round(date.top)}~${Math.round(date.bottom)} · 첫 줄 ${Math.round(first.top)} · 폭 ${window.innerWidth}`).toBeLessThanOrEqual(first.top + 1);
   }
 };
 export const PhoneStacked: Story = { name: "휴대폰 390 · 날짜 아래 줄에 내용", ...custom(390), play: stacked };
-export const PhoneStacked270: Story = { name: "휴대폰 270 · 날짜 아래 줄에 내용", ...at(270), play: stacked };
+export const PhoneStacked270: Story = { name: "휴대폰 270 · 날짜 아래 줄에 내용", globals: at(270), play: stacked };
 
 // 꼬리표 폭이 달라도(새 페이지 ↔ 수정) 문장 시작 위치 같음 — 모든 줄
 const sameStart: Play = async () => {
@@ -104,7 +104,7 @@ const sameStart: Play = async () => {
 export const SameStart1280: Story = { name: "1280 · 문장 시작 위치 같음", play: sameStart };
 export const SameStart768: Story = { name: "768 · 문장 시작 위치 같음", ...custom(768), play: sameStart };
 export const SameStart390: Story = { name: "390 · 문장 시작 위치 같음", ...custom(390), play: sameStart };
-export const SameStart270: Story = { name: "270 · 문장 시작 위치 같음", ...at(270), play: sameStart };
+export const SameStart270: Story = { name: "270 · 문장 시작 위치 같음", globals: at(270), play: sameStart };
 
 // 가로로 넘치지 않음 (270 · 390 · 1280) · 줄이 화면 밖으로 안 나감
 const noOverflow: Play = async () => {
@@ -115,7 +115,7 @@ const noOverflow: Play = async () => {
     await expect(rect(e).left).toBeGreaterThanOrEqual(-0.5);
   }
 };
-export const NoOverflow270: Story = { name: "270 · 가로 넘침 없음", ...at(270), play: noOverflow };
+export const NoOverflow270: Story = { name: "270 · 가로 넘침 없음", globals: at(270), play: noOverflow };
 export const NoOverflow390: Story = { name: "390 · 가로 넘침 없음", ...custom(390), play: noOverflow };
 export const NoOverflow1280: Story = { name: "1280 · 가로 넘침 없음", play: noOverflow };
 
