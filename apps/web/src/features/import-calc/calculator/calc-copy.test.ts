@@ -200,6 +200,17 @@ describe("leftLine — 한도까지 남은 금액 한 줄 (작업 0572)", () => 
     expect(at("200.5")).toEqual({ tone: "over", amount: "$1", text: "$1 줄이면 면세" });
   });
 
+  it("아주 조금 넘어 priceUsd 가 한도와 같게 반올림돼도 넘음이면 최소 $1 (리뷰: '$0 줄이면 면세' 금지)", () => {
+    const r = calc({ ...base, price: "200.0036" }, RATES);
+    expect(r.ok && r.over).toBe(true);
+    expect(r.ok && r.priceUsd).toBe(200); // 반올림 뒤 값은 한도와 같음 — over 는 반올림 전 값으로 판정
+    expect(leftLine(r)).toEqual({ tone: "over", amount: "$1", text: "$1 줄이면 면세" });
+    expect(at("200.0036", "us-list")?.text).not.toContain("$0");
+    const other = calc({ ...base, price: "150.0036", route: "other" }, RATES);
+    expect(other.ok && other.priceUsd).toBe(150);
+    expect(leftLine(other)?.text).toBe("$1 줄이면 면세");
+  });
+
   it("관세율을 넣어도 같은 줄 (남은 금액은 물건 값만 비교)", () => {
     expect(leftLine(calc({ ...base, price: "350", dutyRate: "8" }, RATES))?.text).toBe("$150 줄이면 면세");
   });
