@@ -23,6 +23,7 @@ import { FlightsGraph } from "./graph/flights-graph";
 import { FlightsMetricList } from "./graph/metric-list";
 import { MiniBoard } from "./mini-board";
 import { WindowMonths } from "./window/window-months";
+import { UpdatesLink } from "@/shared/footer/updates-link";
 
 export type { TravelItem };
 
@@ -150,7 +151,7 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
         </div>
       </main>
       <PageFooter width="max-w-page" className="space-y-1">
-        <p>자료: 통계청 외 · <TextLink href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</TextLink></p>
+        <p>자료: 통계청 외 · <TextLink href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</TextLink><UpdatesLink /></p>
       </PageFooter>
     </>
   );

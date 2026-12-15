@@ -19,6 +19,7 @@ import type { FxDay, MonthPoint } from "./import-price/import-price";
 import { CalcForm } from "./calculator/calc-form";
 import { CustomsSection } from "./customs/customs-section";
 import { ImportPriceSection } from "./import-price/import-price-section";
+import { UpdatesLink } from "@/shared/footer/updates-link";
 
 export function CalcPage({ latest, customs, trend, usdDays, importPrice }: { latest: Fetched<FxLatest>; customs: Record<string, CustomsRate>; trend: Point[] | null; usdDays: FxDay[] | null; importPrice: MonthPoint[] | null }) {
   const hasRates = latest.ok && latest.data.rates.length > 0;
@@ -69,7 +70,7 @@ export function CalcPage({ latest, customs, trend, usdDays, importPrice }: { lat
         </div>
         </div>
       </main>
-      <PageFooter width="max-w-page">자료: 관세청 외 · <TextLink href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</TextLink></PageFooter>
+      <PageFooter width="max-w-page">자료: 관세청 외 · <TextLink href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</TextLink><UpdatesLink /></PageFooter>
     </>
   );
 }

@@ -13,6 +13,7 @@ import { BudgetRow } from "./budget-row";
 import { BudgetSummary } from "./budget-summary";
 import { useBudgetRank } from "./use-budget-rank";
 import "./budget.css";
+import { UpdatesLink } from "@/shared/footer/updates-link";
 
 /** pageBudget — 금액별 고정 페이지의 금액 (/budget 은 없음 · 기본 100만원) */
 export function BudgetPage({ calendar, levels, pageBudget }: { calendar: AirfareCalendar | null; levels: PriceLevels | null; pageBudget?: number }) {
@@ -66,6 +67,7 @@ export function BudgetPage({ calendar, levels, pageBudget }: { calendar: Airfare
         <TextLink href="/about" className="whitespace-nowrap">
           출처 전체 · 판단 기준
         </TextLink>
+        <UpdatesLink />
       </PageFooter>
     </>
   );
