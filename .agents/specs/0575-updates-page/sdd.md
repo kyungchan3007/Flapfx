@@ -36,6 +36,7 @@
 - storybook/web/stories/**
 - apps/web/e2e/resp-audit.spec.ts
 - .agents/e2e-map.json
+- .agents/scripts/harness.test.mjs (보호 파일 · web shared 부품 수 13 → 14 · 사용자 승인 12-15)
 - .agents/specs/0575-updates-page/**
 
 ## 계획 밖 변경 이유
