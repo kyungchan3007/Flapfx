@@ -1520,7 +1520,8 @@ sbTest("0455 R5 · R8 npm run storybook:ui · 설치 전 안내 · 빌드 결과
 // 작업 0455 PR 2 — 운영 · 어드민 스토리북 구조 (파일만 읽음)
 const sbParts = (base, skip = () => false) => sbWalk(base).filter((f) => f.endsWith(".tsx") && !/\.(test|stories)\.tsx$/.test(f)).map((f) => f.slice(base.length + 1, -".tsx".length)).filter((p) => !skip(p));
 
-for (const [layer, base, count, skip] of [["web", "apps/web/src/shared", 13, (p) => p.startsWith("seo/")], ["admin", "apps/admin/src/shared/ui", 7, undefined]]) {
+// 작업 0575: web shared 부품 13 → 14 (푸터 업데이트 내역 링크 shared/footer/updates-link.tsx · 사용자 승인 12-15)
+for (const [layer, base, count, skip] of [["web", "apps/web/src/shared", 14, (p) => p.startsWith("seo/")], ["admin", "apps/admin/src/shared/ui", 7, undefined]]) {
   sbTest(`0455 R9~R11 ${layer}: 부품마다 스토리 하나 · npm run storybook:${layer} · 검사 프로젝트`, () => {
     const parts = sbParts(base, skip);
     assert.equal(parts.length, count);
