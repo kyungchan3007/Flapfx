@@ -21,7 +21,7 @@ export function FxLineChart({ plot, tip }: { plot: LinePlot; tip: Tip | null }) 
           l.end && (
             <span key={l.country} aria-hidden="true">
               <span className="fxd-dot" data-country={l.country} style={{ left: `${l.end.x}%`, top: `${l.end.y}%` }} />
-              <span data-testid="fx-end" className="fxd-end" style={{ left: `calc(${l.end.x}% + 0.5rem)`, top: `${l.end.labelY}%`, visibility: tip ? "hidden" : undefined }}>
+              <span data-testid="fx-end" className="fxd-end" style={{ top: `${l.end.labelY}%`, visibility: tip ? "hidden" : undefined }}>
                 {l.end.text}
               </span>
             </span>
