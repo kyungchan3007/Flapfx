@@ -80,7 +80,7 @@ export function bandPath(a: readonly (Point | null)[], b: readonly (Point | null
 /** 막대 값 글자 한 줄이 들어가는 여백 (그래프 높이에서 차지하는 몫) — 낮은 칸 104px 기준 약 20px */
 const CAP_ROOM = 0.2;
 
-/** 0 기준 막대 — 양수는 위 · 음수는 아래 · 막대가 있는 쪽 끝에 값 글자 여백 (눈금선 · 막대가 들어가지 않음) */
+/** 0 기준 막대 — 양수는 위 · 음수는 아래 · 막대가 있는 쪽 끝에 가장 긴 막대의 값 글자 여백 */
 export function barLayout(values: readonly (number | null)[]) {
   const all = present(values);
   const max = Math.max(0, ...all);
@@ -97,6 +97,5 @@ export function barLayout(values: readonly (number | null)[]) {
   const side = (max: number) => niceSteps.findLast((s) => s <= max);
   const marks = [side(Math.max(0, ...all)), ...[side(-Math.min(0, ...all))].map((s) => s && -s)];
   const ticks: Tick[] = all.length ? [0, ...marks.filter((v): v is number => !!v && Math.abs(v) / span >= 0.25)].map((value) => ({ value, y: value === 0 ? zero : yOf(value) })) : [];
-  /** 값 글자의 기준 높이 — 가장 높은 막대 위 · 가장 낮은 막대 아래 */
-  return { bars, zero, ticks, edge: { positive: yOf(max), negative: yOf(min) } };
+  return { bars, zero, ticks };
 }
