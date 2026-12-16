@@ -353,6 +353,48 @@ const textRect = (el: Element) => {
   return range.getBoundingClientRect();
 };
 const hit = (a: DOMRect, b: DOMRect) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
+// 작업 0595 덧붙임: 기준 달(두 나라 모두 값이 있는 달) 뒤로 이어지는 선은 점선 · 흐리게 · 끝 점 없음 · 기준 달 안내선과 달 글자
+const monthLabel = (c: HTMLElement) => [...all("fx-plot", c)[0].querySelectorAll<HTMLElement>("*")].find((e) => !e.children.length && /^\d{1,2}월$/.test(e.textContent!.trim()) && e.getBoundingClientRect().width > 0);
+const dashed = (c: HTMLElement) => [...c.querySelectorAll<SVGPathElement>('[data-testid="fx-plot"] svg path')].filter((p) => getComputedStyle(p).strokeDasharray !== "none" && getComputedStyle(p).fill === "none");
+const marked = (c: HTMLElement, month: string): string[] => {
+  const bad: string[] = [];
+  const label = monthLabel(c);
+  if (!label) return [`기준 달 글자 '${month}' 없음`];
+  if (label.textContent!.trim() !== month) bad.push(`기준 달 글자 '${label.textContent}'`);
+  if (!label.closest('[aria-hidden="true"]')) bad.push("기준 달 글자가 접근성 트리에 읽힘");
+  const plot = rect(all("fx-plot", c)[0]);
+  const r = textRect(label);
+  // 안내선 오른쪽 4px · 그래프 안 위 끝
+  const dots = all("fx-end", c).map((e) => rect(e.previousElementSibling!));
+  const guideX = dots[0].left + dots[0].width / 2;
+  if (Math.abs(r.left - guideX - 4) > 2) bad.push(`기준 달 글자가 안내선에서 ${(r.left - guideX).toFixed(1)}px`);
+  if (r.top < plot.top - 3 || r.top > plot.top + 8 || r.right > rect(c).right) bad.push("기준 달 글자가 그래프 위 끝이 아님");
+  const others = [...c.querySelectorAll<HTMLElement>(".fxd-end, .fxd-tick, .fxd-fact *, .fxd-dot")].filter((e) => e !== label && !e.contains(label));
+  for (const o of others) if (hit(r, o.matches(".fxd-dot") ? rect(o) : textRect(o))) bad.push(`기준 달 글자가 '${o.textContent || "점"}' 에 겹침`);
+  const svg = c.querySelector('[data-testid="fx-plot"] svg')!.getBoundingClientRect();
+  const paths = [...c.querySelectorAll<SVGPathElement>("path.fxd-line, path[data-country]")];
+  for (const path of paths) {
+    const points = [...path.getAttribute("d")!.matchAll(/([ML])([\d.]+),([\d.]+)/g)].map((m) => ({ move: m[1] === "M", x: svg.left + (Number(m[2]) / 100) * svg.width, y: svg.top + (Number(m[3]) / 100) * svg.height }));
+    const struck = points.slice(1).some((to, i) => !to.move && Array.from({ length: 101 }, (_, k) => k / 100).some((t) => {
+      const x = points[i].x + (to.x - points[i].x) * t;
+      const y = points[i].y + (to.y - points[i].y) * t;
+      return x > r.left && x < r.right && y > r.top + 1 && y < r.bottom - 1;
+    }));
+    if (struck) bad.push(`기준 달 글자를 ${path.dataset.country} 선이 지남`);
+    const xs = points.map((p) => p.x);
+    if (getComputedStyle(path).strokeDasharray === "none" && Math.max(...xs) > guideX + 1) bad.push(`${path.dataset.country} 기준 달 뒤 실선`);
+  }
+  const tail = dashed(c);
+  if (!tail.length) bad.push("점선 없음");
+  for (const p of tail) {
+    if (getComputedStyle(p).opacity !== "0.45") bad.push(`점선 opacity ${getComputedStyle(p).opacity}`);
+    if (getComputedStyle(p).strokeDasharray.replace(/px|,/g, "") !== "3 3") bad.push(`점선 간격 ${getComputedStyle(p).strokeDasharray}`);
+    if (Math.abs(p.getBoundingClientRect().left - guideX) > 1.5) bad.push("점선이 기준 달에서 시작하지 않음");
+    if (!p.closest('[aria-hidden="true"]')) bad.push("점선이 접근성 트리에 읽힘");
+  }
+  for (const d of c.querySelectorAll(".fxd-dot")) if (rect(d).left + rect(d).width / 2 > guideX + 1) bad.push("기준 달 뒤에 점");
+  return bad;
+};
 const layout = (heights: { card: number; plot: number }): Play => async () => {
   await document.fonts.ready;
   const bad: string[] = [];
@@ -401,6 +443,7 @@ const layout = (heights: { card: number; plot: number }): Play => async () => {
       });
     }
   }
+  bad.push(...marked(card("inflation"), "9월"));
   await expect(new Set(sides).size, `네 카드 그래프 시작 · 끝: ${sides.join(" ")}`).toBe(1);
   await expect(bad).toEqual([]);
   await expect(overflowX()).toBeLessThanOrEqual(0);
@@ -426,4 +469,22 @@ export const Fit1600 = fitted(1600, REAL, "운영 모양");
 export const Tie270 = fitted(270, TIE, "끝 값이 같음");
 export const Tie390 = fitted(390, TIE, "끝 값이 같음");
 export const Tie1280 = fitted(1280, TIE, "끝 값이 같음");
+
+/** 두 나라가 같은 달(9월)에 끝남 — 안내선 · 달 글자 · 점선 없음 */
+const SAME = fxDriversView({ ...INPUT, krCpi: rates(KR), usCpi: rates(US) }, RATES, TODAY);
+const unmarked = (width: 390 | 1440): Story => ({
+  name: `${width} — 같은 달에 끝나면 기준 달 안내선 · 점선 없음`,
+  ...custom(width),
+  render: () => <FxDrivers view={SAME} />,
+  play: async () => {
+    await document.fonts.ready;
+    const c = card("inflation");
+    await expect(all("fx-end", c)).toHaveLength(2);
+    await expect(monthLabel(c)).toBeUndefined();
+    await expect(dashed(c)).toEqual([]);
+    await expect(c.querySelectorAll("path.fxd-line")).toHaveLength(2);
+  },
+});
+export const Same390 = unmarked(390);
+export const Same1440 = unmarked(1440);
 
