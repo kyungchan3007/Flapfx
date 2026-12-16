@@ -69,33 +69,30 @@ describe("barLayout", () => {
   });
 });
 
-// 작업 0595 (PR #844 리뷰) — 두 라벨의 겹침을 푼 뒤에도 그래프(0~100) 안 · 간격 15 유지
-describe("endLabelYs — 위 · 아래 경계", () => {
-  const end = (y: number, next: number | null = null) => ({ y, next });
-  const check = (ys: (number | null)[], name: string) => {
-    for (const y of ys) {
-      expect(y, `${name} ${ys.join(" · ")}`).toBeGreaterThanOrEqual(0);
-      expect(y, `${name} ${ys.join(" · ")}`).toBeLessThanOrEqual(100);
-    }
-    expect(Math.abs(ys[0]! - ys[1]!), `${name} 간격 ${ys.join(" · ")}`).toBeGreaterThanOrEqual(15 - 1e-9);
-  };
+// 작업 0595 — 끝 값은 그래프 바깥 여백 · 점 높이(y) 그대로 · 두 글자가 15 안으로 가까우면 위아래로 벌림 · 0~100 안
+describe("endLabelYs", () => {
+  it("충분히 떨어지면 점 높이 그대로 · 한쪽이 없으면 그대로", () => {
+    expect(endLabelYs([20, 60])).toEqual([20, 60]);
+    expect(endLabelYs([2, null])).toEqual([2, null]);
+    expect(endLabelYs([null, 98])).toEqual([null, 98]);
+  });
 
   it.each([
-    ["위 끝", [end(2), end(5)]],
-    ["위 끝 · 순서 반대", [end(5), end(2)]],
-    ["아래 끝", [end(95), end(98)]],
-    ["아래 끝 · 순서 반대", [end(98), end(95)]],
-    ["위 끝 · 윗선만 비킴(내림)", [end(2, 20), end(5)]],
-    ["위 끝 · 아랫선만 비킴(오름)", [end(2), end(5, 1)]],
-    ["아래 끝 · 아랫선만 비킴(오름)", [end(95), end(98, 80)]],
-    ["아래 끝 · 윗선만 비킴(내림)", [end(95, 99), end(98)]],
-    ["위 끝 · 둘 다 이어짐", [end(2, 30), end(5, 40)]],
-    ["아래 끝 · 둘 다 이어짐", [end(95, 60), end(98, 70)]],
-  ])("%s", (name, ends) => {
-    const ys = endLabelYs(ends);
-    check(ys, name);
-    // 위아래 순서는 점의 순서 그대로
-    expect(ys[0]! < ys[1]!).toBe(ends[0]!.y < ends[1]!.y);
+    ["위 끝", 2, 5],
+    ["위 끝 · 순서 반대", 5, 2],
+    ["아래 끝", 95, 98],
+    ["아래 끝 · 순서 반대", 98, 95],
+    ["가운데", 50, 53],
+    ["같은 높이", 40, 40],
+    ["맨 위 같은 높이", 0, 0],
+    ["맨 아래 같은 높이", 100, 100],
+  ])("%s — 0~100 안 · 간격 15 · 위아래 순서 유지", (_name, a, b) => {
+    const [x, y] = endLabelYs([a, b]) as [number, number];
+    for (const v of [x, y]) {
+      expect(v).toBeGreaterThanOrEqual(0);
+      expect(v).toBeLessThanOrEqual(100);
+    }
+    expect(Math.abs(x - y)).toBeGreaterThanOrEqual(15 - 1e-9);
+    if (a !== b) expect(x < y).toBe(a < b);
   });
 });
-
