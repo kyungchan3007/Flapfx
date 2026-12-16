@@ -9,6 +9,7 @@
 ## 파일 계획
 - apps/web/src/features/updates/updates.ts
 - apps/web/src/features/updates/updates.test.ts
+- storybook/web/stories/updates/updates.stories.tsx (줄 · 날짜 개수를 목록에서 셈)
 - .agents/specs/0600-updates-1217/**
 - .changeset/airfare-latest-query-0599.md (운영 버전으로 소비)
 - apps/api/package.json · apps/api/CHANGELOG.md (@hav/api 1.6.1)
@@ -27,3 +28,4 @@
 
 ## 허점
 - 운영 반영 때 업데이트 내역을 함께 확인하는 단계가 없어 하루 빠짐
+- 스토리가 날짜 · 줄 개수를 숫자로 적어 항목을 더할 때마다 깨짐 → 목록(UPDATES)에서 세도록 바꿈
