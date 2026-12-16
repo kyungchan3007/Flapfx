@@ -39,6 +39,14 @@ export type BarPlot = {
   cap: { x: number; y: number; text: string; negative: boolean } | null;
   /** 마지막 받은 달 뒤에 발표 전 달이 있음 */
   pending: boolean;
+  list: BarRows;
+};
+/** 휴대폰 가로 막대 — 오래된 달 → 마지막 발표 달 · empty 는 받은 값이 하나도 없을 때의 글 · zero 는 음수가 있을 때만(가로 %) · pending 은 그 뒤 발표 전 달 한 줄 */
+export type BarRows = {
+  rows: { month: string; text: string; bar: { left: number; width: number; negative: boolean } | null; latest: boolean }[];
+  zero: number | null;
+  pending: string | null;
+  empty: string | null;
 };
 export type Tip = { title: string; x: number; side: "after" | "before"; rows: { country?: Country; text: string }[]; rate: string | null; dots: (Point & { country: Country })[] };
 export type DriverCard = {
@@ -125,6 +133,29 @@ function linePlot(context: Context, pair: Values[], blanks: Blank[], shared: num
   return { plot, tips };
 }
 
+/** "2026-01" → "26.1" */
+const rowMonth = (p: string) => `${p.slice(2, 4)}.${Number(p.slice(5, 7))}`;
+
+function barRows(months: string[], values: Values, blank: Blank): BarRows {
+  const last = lastIndex(values);
+  if (last < 0) return { rows: [], zero: null, pending: null, empty: blank(0) === LOST ? "자료를 받지 못했습니다" : "받은 값 없음" };
+  const have = values.filter((v) => v !== null);
+  const min = Math.min(0, ...have);
+  const span = Math.max(0, ...have) - min || 1;
+  const zero = (-min / span) * 100;
+  const rows = values.slice(0, last + 1).map((v, i) => {
+    const width = v === null ? 0 : (Math.abs(v) / span) * 100;
+    return {
+      month: rowMonth(months[i]!),
+      text: v === null ? blank(i) : `${numberText(v)}억`,
+      bar: v === null ? null : { left: v < 0 ? zero - width : zero, width, negative: v < 0 },
+      latest: i === last,
+    };
+  });
+  const after = months.slice(last + 1).map(rowMonth);
+  return { rows, zero: min < 0 ? zero : null, pending: after.length ? `${after.join(" · ")} 발표 전` : null, empty: null };
+}
+
 function barPlot(context: Context, values: Values, blank: Blank): { plot: BarPlot; tips: Tip[] } {
   const layout = barLayout(values);
   const n = values.length;
@@ -139,6 +170,7 @@ function barPlot(context: Context, values: Values, blank: Blank): { plot: BarPlo
     bars: layout.bars,
     cap: bar && typeof v === "number" ? { x: center(last), y: bar.negative ? bar.top + bar.height : bar.top, text: `${numberText(v)}억`, negative: bar.negative } : null,
     pending: last >= 0 && last < n - 1,
+    list: barRows(context.months, values, blank),
   };
   const tips = tipsOf(context, center, (i) => [{ text: typeof values[i] === "number" ? `${numberText(values[i])}억 달러` : blank(i) }], () => []);
   return { plot, tips };
