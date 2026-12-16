@@ -83,17 +83,9 @@ const fits: Play = async () => {
   for (const text of COPY) await expect(section().textContent).toContain(text);
   await expect(overflowX()).toBeLessThanOrEqual(0);
   await expect(spill(section())).toEqual([]);
-  // "발표 전" 글자는 막대 · 끝 값 · 아래 기간 글자와 겹치지 않음
+  // 작업 0596: 막대 카드의 세로 그래프에는 "발표 전" 이 없음 (휴대폰 줄 목록의 마지막 안내만 남음)
   for (const id of ["current-account", "foreign-portfolio"]) {
-    const note = [...all("fx-plot", card(id))[0].querySelectorAll<HTMLElement>("*")].find((e) => e.textContent === "발표 전")!;
-    const a = rect(note);
-    const period = [...card(id).querySelectorAll<HTMLElement>("span")].filter((e) => e.textContent === "26.12");
-    await expect(period, id).toHaveLength(1);
-    const over = [...all("fx-bar", card(id)), ...all("fx-end", card(id)), ...period].filter((e) => {
-      const b = rect(e);
-      return a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
-    });
-    await expect(over, `${id} — "발표 전" 과 겹친 수`).toHaveLength(0);
+    for (const plot of all("fx-plot", card(id))) await expect(plot.textContent, id).not.toContain("발표 전");
   }
 };
 
@@ -114,7 +106,7 @@ export const W640: Story = { name: "640 — 넘침 없음", ...custom(640), play
 export const W1440: Story = { name: "1440 — 넘침 없음", ...custom(1440), play: fits };
 
 export const Values: Story = {
-  name: "큰 숫자 · 발표 전 칸 · 막대는 받은 달만",
+  name: "큰 숫자 · 막대 카드는 발표한 달까지만 · 선 카드 축은 그대로",
   play: async () => {
     await expect(card("rate-gap").textContent).toMatch(/[-−]0\.75\s*%p/);
     await expect(card("current-account").textContent).toMatch(/120\s*억 달러/);
@@ -122,12 +114,12 @@ export const Values: Story = {
     await expect(card("inflation").textContent).toMatch(/2\.1\s*%/);
     for (const id of ["current-account", "foreign-portfolio"]) {
       await expect(all("fx-bar", card(id)), id).toHaveLength(13);
-      await expect(card(id).textContent, id).toContain("발표 전");
+      await expect(card(id).querySelectorAll(".fxd-slot"), id).toHaveLength(13);
+      await expect([...card(id).querySelectorAll(".fxd-axis span")].map((e) => e.textContent), id).toEqual(["25.10", "26.10"]);
     }
     for (const id of ["rate-gap", "inflation"]) await expect(card(id).querySelectorAll("path[data-country]"), id).toHaveLength(2);
-    for (const c of all("fx-card")) {
-      await expect(c.textContent).toContain("25.10");
-      await expect(c.textContent).toContain("26.12");
+    for (const id of ["rate-gap", "inflation"]) {
+      await expect([...card(id).querySelectorAll(".fxd-axis span")].map((e) => e.textContent), id).toEqual(["25.10", "26.12"]);
     }
   },
 };
@@ -191,9 +183,10 @@ export const Keyboard: Story = {
     await userEvent.keyboard("{ArrowRight}");
     await expect(await sameMonth()).toBe("25년 11월");
     for (let i = 0; i < 20; i++) await userEvent.keyboard("{ArrowRight}");
-    await expect(await sameMonth()).toBe("26년 12월");
-    await expect(all("fx-tip", card("current-account"))[0].textContent).toContain("발표 전");
-    await expect(all("fx-tip", card("current-account"))[0].textContent).not.toMatch(/\d억/);
+    // 발표 전 달(26년 12월) — 말풍선은 선 카드 두 장만 · 막대 카드는 없음
+    await waitFor(() => expect(tips()).toHaveLength(2));
+    await expect(new Set(tips().map(monthOf))).toEqual(new Set(["26년 12월"]));
+    for (const id of ["current-account", "foreign-portfolio"]) await expect(all("fx-tip", card(id)), id).toHaveLength(0);
     await expect(size()).toEqual(before);
     await userEvent.keyboard("{Escape}");
     await waitFor(() => expect(tips()).toHaveLength(0));
@@ -466,17 +459,6 @@ const layout = (heights: { card: number; plot: number }): Play => async () => {
       if (!masked(v, plotEl) && gridY.some((y) => y > r.top + 2 && y < r.bottom - 2 && r.left < plot.right - 0.5)) bad.push(`${name} 값 '${v.textContent}' 눈금선에 겹침`);
       if (all("fx-bar", c).some((b) => hit(r, rect(b)))) bad.push(`${name} 값 '${v.textContent}' 막대에 겹침`);
     }
-    // 막대 값(위치 B · 작업 0595) — 마지막 값 막대 오른쪽 빈칸 · 양수는 막대 위 끝 · 음수는 아래 끝 높이
-    for (const cap of c.querySelectorAll<HTMLElement>(".fxd-cap")) {
-      const bar = all("fx-bar", c).at(-1)!;
-      const [r, b] = [textRect(cap), rect(bar)];
-      const pending = c.querySelector(".fxd-pending");
-      if (pending && hit(r, textRect(pending))) bad.push(`${name} 값 '${cap.textContent}' '발표 전' 에 겹침`);
-      const side = r.left - b.right;
-      if (side < -1 || side > 8) bad.push(`${name} 값 '${cap.textContent}' 막대 오른쪽에서 ${side.toFixed(1)}px`);
-      const off = r.top + r.height / 2 - (bar.hasAttribute("data-negative") ? b.bottom : b.top);
-      if (Math.abs(off) > 3) bad.push(`${name} 값 '${cap.textContent}' 막대 끝 높이에서 ${off.toFixed(1)}px`);
-    }
     // 선 카드 끝 값 — 그래프 오른쪽 바깥 · 점 높이(두 점이 가까우면 벌림) · 서로 안 겹침
     const ends = all("fx-end", c);
     if (ends.length === 2) {
@@ -653,4 +635,84 @@ const focusAt = (width: 591 | 592): Story => ({
 });
 export const Focus591 = focusAt(591);
 export const Focus592 = focusAt(592);
+
+// 작업 0596: 592 이상 막대 카드 — 값 글자는 마지막 막대 가운데(양수는 칸 위 · 음수는 칸 아래) · 1px 점선 · 빈 달 칸 없음 · 세로 한 줄
+const AIM = fxDriversView(
+  { ...INPUT, currentAccount: INPUT.currentAccount.map((p, i, a) => ({ ...p, value: LAST_TWO[a.length - 1 - i] ?? p.value })), foreignPortfolio: INPUT.foreignPortfolio.map((p, i, a) => (i === a.length - 1 ? { ...p, value: -17400 } : p)) },
+  RATES,
+  TODAY,
+);
+const centerX = (r: DOMRect) => r.left + r.width / 2;
+const aligned = (width: number, view: typeof AIM): Story => ({
+  name: `${width} — 값 글자 · 점선 · 마지막 막대 · 축 끝이 한 세로줄 · 겹침 · 넘침 없음 · 높이 그대로`,
+  ...custom(width),
+  render: () => <FxDrivers view={view} />,
+  play: async () => {
+    await document.fonts.ready;
+    const bad: string[] = [];
+    for (const [id] of BAR_CARDS) {
+      const c = card(id);
+      const plot = rect(all("fx-plot", c)[0]);
+      const bars = visible("fx-bar", c);
+      const bar = bars.at(-1)!;
+      const negative = bar.hasAttribute("data-negative");
+      const cap = c.querySelector<HTMLElement>(".fxd-cap")!;
+      const guide = all("fx-cap-guide", c)[0];
+      const axis = [...c.querySelectorAll<HTMLElement>(".fxd-axis span")].at(-1)!;
+      const [b, t, a] = [rect(bar), textRect(cap), textRect(axis)];
+      const slots = c.querySelectorAll(".fxd-slot");
+      if (slots.length !== bars.length) bad.push(`${id} 칸 ${slots.length} · 막대 ${bars.length}`);
+      if (plot.right - b.right > plot.width / bars.length) bad.push(`${id} 오른쪽 빈 칸 ${(plot.right - b.right).toFixed(0)}px`);
+      if (axis.textContent !== "26.10") bad.push(`${id} 축 끝 '${axis.textContent}'`);
+      if (c.textContent!.includes("발표 전") && [...c.querySelectorAll(".fxd-pending")].some((e) => e.checkVisibility())) bad.push(`${id} "발표 전" 이 남음`);
+      const x = centerX(b);
+      for (const [what, got] of [["값 글자", centerX(t)], ["축 끝 글자", centerX(a)], ["점선", guide ? centerX(rect(guide)) : NaN]] as const) {
+        if (!(Math.abs(got - x) <= 1)) bad.push(`${id} ${what} 가운데 어긋남 ${(got - x).toFixed(1)}px`);
+      }
+      const css = getComputedStyle(cap);
+      if (css.marginLeft !== "0px" || parseFloat(css.transitionDuration) > 0.001) bad.push(`${id} 값 글자 margin-left ${css.marginLeft} · transition ${css.transitionDuration}`);
+      if (negative ? t.bottom > plot.bottom + 1 || t.bottom < plot.bottom - 8 : t.bottom > plot.top + 1) bad.push(`${id} 값 글자 세로 자리 (칸 ${negative ? "아래" : "위"}에서 ${(t.bottom - (negative ? plot.bottom : plot.top)).toFixed(1)}px)`);
+      if (guide) {
+        const g = rect(guide);
+        const style = getComputedStyle(guide);
+        if (style.borderLeftStyle !== "dashed" || style.borderLeftWidth !== "1px" || style.borderLeftColor !== colorIn(c, "var(--hav-line)")) bad.push(`${id} 점선 모양 ${style.borderLeft}`);
+        if (!guide.closest('[aria-hidden="true"]')) bad.push(`${id} 점선이 접근성 트리에 읽힘`);
+        const [fromBar, toCap] = negative ? [g.top - b.bottom, t.top - g.bottom] : [b.top - g.bottom, g.top - t.bottom];
+        if (Math.abs(fromBar) > 1.5 || toCap < -3 || toCap > 6) bad.push(`${id} 점선이 막대 끝(${fromBar.toFixed(1)}) · 값 글자(${toCap.toFixed(1)})에 닿지 않음`);
+      }
+      const others = [...bars, ...c.querySelectorAll<HTMLElement>(".fxd-tick, .fxd-axis span, .fxd-fact, .fxd-value")];
+      for (const o of others) if (hit(t, o.matches(".fxd-bar") ? rect(o) : textRect(o))) bad.push(`${id} 값 글자가 '${o.textContent || "막대"}' 에 겹침`);
+      const box = rect(c);
+      if (t.left < box.left || t.right > box.right || a.right > box.right || lines(cap) !== 1) bad.push(`${id} 값 · 축 글자 카드 밖 · 줄바꿈`);
+    }
+    for (const [i, c] of all("fx-card").entries()) if (Math.abs(rect(c).height - (width < 640 ? NARROW : WIDE).card) > 0.5) bad.push(`${TITLES[i]} 카드 높이 ${rect(c).height}`);
+    await expect(bad).toEqual([]);
+    await expect(overflowX()).toBeLessThanOrEqual(0);
+    await expect(spill(section())).toEqual([]);
+  },
+});
+export const Aim592 = aligned(592, AIM);
+export const Aim768 = aligned(768, AIM);
+export const Aim1024 = aligned(1024, AIM);
+export const Aim1440 = aligned(1440, AIM);
+export const Aim1600 = aligned(1600, AIM);
+
+/** 누름 위치는 막대 카드의 자기 칸 수로 계산 — 마지막 막대를 누르면 그 달 */
+export const PressBar: Story = {
+  name: "1440 — 막대 카드의 첫 · 마지막 막대를 누르면 그 달 · 네 카드 같은 달",
+  ...custom(1440),
+  render: () => <FxDrivers view={VIEWS.full} />,
+  play: async () => {
+    const { userEvent: real } = await import("vitest/browser");
+    const plot = all("fx-plot", card("current-account"))[0];
+    plot.scrollIntoView({ block: "center" });
+    const bars = visible("fx-bar", card("current-account"));
+    const width = rect(plot).width;
+    for (const [bar, month] of [[bars.at(-1)!, "26년 10월"], [bars[0], "25년 10월"]] as const) {
+      await real.click(plot, { position: { x: centerX(rect(bar)) - rect(plot).left, y: rect(plot).height / 2 } });
+      await expect(centerX(rect(bar)) - rect(plot).left).toBeLessThan(width);
+      await waitFor(async () => expect(await sameMonth()).toBe(month));
+    }
+  },
+};
 
