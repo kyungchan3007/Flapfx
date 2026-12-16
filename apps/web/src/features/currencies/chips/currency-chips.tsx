@@ -14,7 +14,12 @@ import { useChipSheet } from "@/shared/sheet/use-chip-sheet";
 import { ChipMoreSheet } from "./more-sheet/chip-more-sheet";
 import { ChipMoreBox } from "./more-box/chip-more-box";
 
-const CHIP = "tap-44 flex focus-visible:outline-offset-[-4px] items-center gap-2 rounded-pill border-2 px-3.5 py-1.5 text-small font-bold transition-colors";
+/** 통화 칩 — 고른 칩은 aria-current 로 (작업 0587) */
+const CHIP = [
+  "tap-44 flex focus-visible:outline-offset-[-4px] items-center gap-2 rounded-pill border-2 px-3.5 py-1.5 text-small font-bold transition-colors",
+  "border-line bg-card text-fg not-aria-[current=page]:hover:bg-surface-2",
+  "aria-[current=page]:border-pin-ink aria-[current=page]:bg-pin-ink aria-[current=page]:text-foam aria-[current=page]:[--hav-ring:var(--hav-ring-on-dark)]",
+].join(" ");
 
 export function CurrencyChips({ codes }: { codes: string[] }) {
   const { current, row, shown, hidden, more, leaving, flip, open, setOpen, ready, phone, listRef } = useChipRow(codes);
@@ -24,7 +29,7 @@ export function CurrencyChips({ codes }: { codes: string[] }) {
   const chip = (code: string, leave: boolean) => {
     const on = code === current;
     return (
-      <li key={code} ref={flip(code)} data-chip-code={code} data-leaving={leave ? "true" : undefined} className={`shrink-0 ${leave ? "pointer-events-none" : ""}`}>
+      <li key={code} ref={flip(code)} data-chip-code={code} data-leaving={leave ? "true" : undefined} className="shrink-0 data-[leaving]:pointer-events-none">
         <Link
           href={`/currencies/${code}`}
           data-testid="chip"
@@ -37,7 +42,7 @@ export function CurrencyChips({ codes }: { codes: string[] }) {
             setOpen(false);
             void pick(code, e, e.currentTarget);
           }}
-          className={`${CHIP} ${on ? "border-pin-ink bg-pin-ink text-foam [--hav-ring:var(--hav-ring-on-dark)]" : "border-line bg-card text-fg hover:bg-surface-2"}`}
+          className={CHIP}
         >
           <CurrencyFlag currency={code} className="h-4 w-6 shrink-0" />
           {code}

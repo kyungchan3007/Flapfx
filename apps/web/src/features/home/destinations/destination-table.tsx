@@ -18,6 +18,7 @@ import { DestinationsPill } from "./destinations-pill";
 import { rowLinkLabel } from "./row-link-label";
 
 const DOT = { cheap: "bg-pin-cheap", normal: "bg-pin-line", expensive: "bg-pin-expensive" } as const;
+const RING = { cheap: "ring-pin-cheap", normal: "ring-pin-line", expensive: "ring-pin-expensive" } as const;
 
 // 끝 상태의 진행 — 모두 1 (운영 카드 그대로)
 const DONE: PillFrame = { grow: 1, pill: 0, row: 1, move: 1, status: 1 };
@@ -64,7 +65,7 @@ function Row({ row, f, motion }: { row: DestinationRowData; f: PillFrame; motion
             <span
               data-testid="dest-dot"
               data-position={row.position}
-              className={`absolute top-1/2 size-[1.125rem] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-card ring-[1.5px] ${DOT[row.signal]} ${row.signal === "cheap" ? "ring-pin-cheap" : row.signal === "expensive" ? "ring-pin-expensive" : "ring-pin-line"}`}
+              className={`absolute top-1/2 size-[1.125rem] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-card ring-[1.5px] ${DOT[row.signal]} ${RING[row.signal]}`}
               style={{ left: `${pos * 100}%` }}
             />
           </div>

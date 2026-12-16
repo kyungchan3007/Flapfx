@@ -60,7 +60,7 @@ export function FactsCard({ id, prefix, live = true, facts, label = "오늘 숫�
         </div>
       ) : (
         <>
-          <div className={extra ? "facts-st facts-st4" : "facts-st"}>
+          <div data-four={extra ? "" : undefined} className="facts-st">
             <div>
               <small>오늘 환율</small>
               <b data-testid={t("fact-rate")}>

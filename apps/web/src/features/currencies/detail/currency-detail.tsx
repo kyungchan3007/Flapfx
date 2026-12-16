@@ -32,7 +32,17 @@ import { SECTION_TITLE } from "@/shared/text/heading";
 
 const DOT = { cheap: "bg-pin-cheap", normal: "bg-pin-line", expensive: "bg-pin-expensive" } as const;
 
-export type DetailData = { code: string; rate: FxRate | null; signal: Fetched<CurrencySignal>; history: Fetched<FxHistory>; /** 물가 자료 — 쓰는 나라 물가 질문 (못 받았으면 null · 작업 0345) */ levels?: PriceLevels | null; problem: string | null; /** 함께 보는 지표 — 달러만 (다른 통화는 없음 · 모두 못 받았으면 null · 작업 0536) */ drivers?: DriversInput | null; };
+export type DetailData = {
+  code: string;
+  rate: FxRate | null;
+  signal: Fetched<CurrencySignal>;
+  history: Fetched<FxHistory>;
+  /** 물가 자료 — 쓰는 나라 물가 질문 (못 받았으면 null · 작업 0345) */
+  levels?: PriceLevels | null;
+  problem: string | null;
+  /** 함께 보는 지표 — 달러만 (다른 통화는 없음 · 모두 못 받았으면 null · 작업 0536) */
+  drivers?: DriversInput | null;
+};
 
 export function CurrencyDetail({ code, rate, signal, history, levels = null, drivers }: DetailData) {
   const name = currencyName(code);
