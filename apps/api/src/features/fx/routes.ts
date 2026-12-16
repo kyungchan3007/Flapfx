@@ -1,5 +1,5 @@
 // 환율 API — 읽기는 누구나 · 수집은 관리 토큰이 있을 때만 · 요청 · 응답 모양은 @hav/shared/fx
-import { CollectResult, CollectQuery, CurrencyParam, FxChanges, FxChangesQuery, FxHistory, FxHistoryQuery, FxLatest } from "@hav/shared/fx";
+import { CollectResult, CollectQuery, CurrencyParam, FxChanges, FxChangesQuery, FxHistory, FxHistoryBuckets, FxHistoryQuery, FxLatest } from "@hav/shared/fx";
 import { isoDaysBefore, kstDate } from "@hav/shared/date";
 import { createMiddleware } from "hono/factory";
 import { z } from "zod";
@@ -12,6 +12,7 @@ import { backfillFx } from "./collect/backfill";
 import { collectDay } from "./collect/collect";
 import { ENSURE_GAP_MS, ensureToday, ensureWindow } from "./collect/ensure";
 import { ensureDeps, fxDeps } from "./deps";
+import { historyBuckets } from "./history";
 import { d1RateStore, lastFxRunAt, latestRates, rateHistory, ratesSince } from "./store";
 import { createRoute, documented, invalid, json, unauthorized } from "../../shared/http/openapi";
 import { writeLimit } from "../../shared/http/write-limit";
@@ -34,7 +35,7 @@ const BackfillResult = z.object({
 
 const latestDoc = createRoute({ method: "get", path: "/latest", summary: "최근 환율", responses: { 200: json(FxLatest) } });
 const changesDoc = createRoute({ method: "get", path: "/changes", summary: "통화별 기간 변화", request: { query: FxChangesQuery }, responses: { 200: json(FxChanges), 400: invalid } });
-const historyDoc = createRoute({ method: "get", path: "/{currency}/history", summary: "통화 하나의 환율 흐름", request: { params: CurrencyParam, query: FxHistoryQuery }, responses: { 200: json(FxHistory), 400: invalid } });
+const historyDoc = createRoute({ method: "get", path: "/{currency}/history", summary: "통화 하나의 환율 흐름", request: { params: CurrencyParam, query: FxHistoryQuery }, responses: { 200: json(z.union([FxHistory, FxHistoryBuckets])), 400: invalid } });
 const ensureDoc = createRoute({ method: "post", path: "/ensure-today", summary: "오늘 환율이 없으면 수집", responses: { 200: json(EnsureToday) } });
 const backfillDoc = createRoute({ method: "post", path: "/backfill", summary: "한 번 채우기 · ECOS 세 통화 1년치 + 예비 두 날 다시 받기 (관리 토큰 · 토큰 설정이 없으면 404)", responses: { 200: json(BackfillResult), 401: unauthorized, 404: { description: "관리 토큰 미설정" } } });
 const collectDoc = createRoute({ method: "post", path: "/collect", summary: "날짜 지정 수집 (관리 토큰 · 토큰 설정이 없으면 404)", request: { query: CollectQuery }, responses: { 200: json(CollectResult), 400: invalid, 401: unauthorized, 404: { description: "관리 토큰 미설정" } } });
@@ -63,9 +64,11 @@ export const fxRoutes = documented(latestDoc, changesDoc, historyDoc, ensureDoc,
   })
   .get("/:currency/history", validate("param", historyDoc.request.params), validate("query", historyDoc.request.query), cached(), async (c) => {
     const { currency } = c.req.valid("param");
-    const { days } = c.req.valid("query");
+    const { days, res } = c.req.valid("query");
     const since = isoDaysBefore(days);
-    const body: FxHistory = { currency, since, rates: await rateHistory(c.env.DB, currency, since) };
+    const rates = await rateHistory(c.env.DB, currency, since);
+    if (res !== "day") return c.json(historyBuckets(currency, since, res, rates));
+    const body: FxHistory = { currency, since, rates };
     return c.json(body);
   })
   // 오늘 환율이 없으면 수집 — 예약(cron)이 안 돌아도 GitHub Actions 가 불러 메움 (작업 0106) · 토큰 없이 · 20분에 한 번까지

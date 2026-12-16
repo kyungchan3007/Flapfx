@@ -24,6 +24,7 @@
 | FX-10 | Worker 예약이 안 돌아도 오늘 환율을 메움 — `POST /fx/ensure-today` (평일 · 한국 11:30 뒤 · 출처별로 오늘 값이 없을 때만 · 20분에 한 번까지 · 결과는 출처별 상태 · 줄 수만, 출처 메시지 없음) · GitHub Actions 가 30분마다 부름 | `apps/api/src/features/fx/collect/ensure.test.ts` (작업 0106) · `apps/api/src/shared/http/write-limit.test.ts` (20분 제한 · 작업 0590) |
 | FX-11 | 통화 둘러보기 표의 "90일 최고보다"는 받은 환율 기록으로만 계산한다 — (오늘 값 − 최근 90일 최고) ÷ 최근 90일 최고 · 오늘이 최고면 "최고" · 기록이 없거나 신호가 없는 통화는 "—" (지어내지 않음) · 단위가 달라도 1 외화당 원으로 비교 · 값은 `/signal` 응답의 `latest` · `max` (추가 D1 읽기 없음) | `apps/web/src/features/currencies/lib/rate-table.test.ts` · `apps/api/src/features/signal/signal.test.ts` "max — 90일 최고" (작업 0260) |
 | FX-12 | 한국은행 ECOS 는 베트남 동(`VND` · 100동 단위) · 필리핀 페소(`PHP`) · 대만 달러(`TWD`)의 매매기준율만 준다 — 송금 받을 때 · 보낼 때(`ttb` · `tts`)는 `null` 로 저장하고 화면은 "—" · 받은 값 그대로(항목 코드 → 통화 · 단위 고정표 밖의 항목 · 숫자가 아닌 값은 버림) · 실행 기록 출처는 `ecos-fx`(지표 수집의 `ecos` 와 섞이지 않게) | `apps/api/src/features/fx/sources/ecos-fx.test.ts` (작업 0526) |
+| FX-13 | 기록을 주 · 달로 묶을 때: 하루 값(`baseRate / unit`)의 단순 평균(날짜 순 합 ÷ 날 수) · 중간 반올림 · 평균의 평균 없음 · 빈 구간은 만들지 않음 · 최고 · 최저는 하루 값 그대로 · 원본 마지막 날은 별도 칸(`last`) · 화면은 API 가 묶은 값을 다시 평균 내지 않음 | `packages/shared/src/domain/currency.test.ts` (작업 0591) |
 
 - 검사 칸이 비어 있는 규칙 = 아직 문서로만 있는 규칙. 위반이 한 번 나오면 테스트로 옮긴다
 

@@ -1,7 +1,7 @@
 // API 받기 — 운영 · 어드민 두 앱이 빌드 때 부르고 스키마로 검사 · 실패해도 던지지 않고 이유를 돌려준다 (빌드가 깨지지 않게 · 작업 0312 에 apps/web/src/shared 에서 옮김)
 import { type Fetched, type FetchOptions, fetchJson } from "../utils/fetched";
 import { AirfareCalendar } from "../contracts/airfare";
-import { FxChanges, FxHistory, FxLatest } from "../contracts/fx";
+import { FxChanges, FxHistory, FxHistoryBuckets, FxLatest } from "../contracts/fx";
 import { IndicatorSeries } from "../contracts/indicators";
 import { PriceLevels } from "../contracts/prices";
 import { CurrencySignal, SignalList } from "../contracts/signal";
@@ -48,6 +48,8 @@ export const api = {
   latest: (o?: ApiOptions) => getJson("/fx/latest", FxLatest, o),
   changes: (days: number, o?: ApiOptions) => getJson(`/fx/changes?days=${days}`, FxChanges, o),
   history: (currency: string, days: number, o?: ApiOptions) => getJson(`/fx/${encodeURIComponent(currency)}/history?days=${days}`, FxHistory, o),
+  /** 주 · 달 구간으로 묶은 기록 — 화면에서 다시 평균 내지 않음 (작업 0591) */
+  historyBuckets: (currency: string, days: number, res: "week" | "month", o?: ApiOptions) => getJson(`/fx/${encodeURIComponent(currency)}/history?days=${days}&res=${res}`, FxHistoryBuckets, o),
   signals: (o?: ApiOptions) => getJson("/signal", SignalList, o),
   signal: (currency: string, o?: ApiOptions) => getJson(`/signal/${encodeURIComponent(currency)}`, CurrencySignal, o),
   priceLevels: (o?: ApiOptions) => getJson("/prices/levels?base=KOR", PriceLevels, o),
