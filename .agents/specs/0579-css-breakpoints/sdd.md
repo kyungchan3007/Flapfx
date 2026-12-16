@@ -56,6 +56,7 @@
 - apps/web/src/checks/flights-window.test.ts
 - apps/web/src/checks/prices-route.test.ts
 - packages/ui/src/components/data/flap-board.test.ts
+- packages/ui/src/lib/motion/rolling-number.test.ts
 - .changeset/0579-css-breakpoints.md
 - .agents/specs/0579-css-breakpoints/prd.md
 - .agents/specs/0579-css-breakpoints/sdd.md
