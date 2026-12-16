@@ -25,6 +25,7 @@ export function FxDriverCard({ card, months, axis, pick }: Props) {
               </span>
             ))
           : card.fact}
+        {card.month && <span data-testid="fx-month">{card.month}</span>}
       </p>
       <div data-testid="fx-chart" role="group" aria-label={card.label} tabIndex={0} onKeyDown={pick.key} onBlur={pick.close} className="fxd-chart">
         <div data-testid="fx-plot" className="fxd-plot" onPointerMove={(e) => pick.point(e, bars)} onPointerDown={(e) => pick.point(e, bars)} onPointerLeave={pick.leave}>
