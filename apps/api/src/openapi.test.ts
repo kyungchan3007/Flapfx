@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { AdminVisits } from "@hav/shared/admin-visits";
 import { ActivityEvent, ActivityList } from "./features/activity/contract";
 import { AirfareCalendar } from "@hav/shared/airfare";
-import { CollectResult, FxChanges, FxHistory, FxLatest } from "@hav/shared/fx";
+import { CollectResult, FxChanges, FxHistory, FxHistoryBuckets, FxLatest } from "@hav/shared/fx";
 import { Ga4Report } from "@hav/shared/ga4";
 import { GeoReport } from "@hav/shared/geo";
 import { IgReport } from "@hav/shared/ig";
@@ -215,7 +215,7 @@ const OPERATIONS: [string, string, string, z.ZodType | null, string[]][] = [
   ["get", "/health", "200", null, []],
   ["get", "/fx/latest", "200", FxLatest, []],
   ["get", "/fx/changes", "200", FxChanges, ["days"]],
-  ["get", "/fx/{currency}/history", "200", FxHistory, ["currency", "days"]],
+  ["get", "/fx/{currency}/history", "200", z.union([FxHistory, FxHistoryBuckets]), ["currency", "days", "res"]], // 작업 0591: res 로 묶은 모양이 더해짐
   ["post", "/fx/ensure-today", "200", null, []],
   ["post", "/fx/collect", "200", CollectResult, ["date"]],
   ["post", "/fx/backfill", "200", null, []], // 작업 0526 — 계약 없는 응답(출처별 줄 수) · 주소만 확인

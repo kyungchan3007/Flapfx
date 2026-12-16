@@ -129,3 +129,12 @@ describe.runIf(process.env.LIVE_API === "1")("실제 배포 API", () => {
     }
   }, 30_000);
 });
+
+// 작업 0591 — 묶은 기록은 res 를 붙여 따로 부름 (하루 단위 history 주소는 그대로)
+describe("묶은 환율 기록 (작업 0591)", () => {
+  it("historyBuckets — /v1/fx/USD/history?days=1000&res=month", async () => {
+    let url = "";
+    await api.historyBuckets("USD", 1000, "month", { base: "https://x.example", ...quick, fetcher: (async (u: Parameters<typeof fetch>[0]) => ((url = String(u)), new Response("{}"))) as typeof fetch });
+    expect(url).toBe("https://x.example/v1/fx/USD/history?days=1000&res=month");
+  });
+});
