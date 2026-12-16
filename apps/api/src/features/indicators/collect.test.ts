@@ -219,12 +219,13 @@ describe("ECOS 거시 지표 수집 (작업 0535)", () => {
   };
   const collect = (store: IndicatorStore, fetcher: typeof fetch, key: string | undefined = KEY) => collectEcosMacro(store, { key, fetcher, now: NOW });
 
-  it("지표마다 한 번 요청 · 월 주기 · 최근 24개월", async () => {
+  // 작업 0594: 화면은 15개월 + 전년 대비 12개월 = 27개월이 필요 · 발표 지연 여유까지 36개월
+  it("지표마다 한 번 요청 · 월 주기 · 최근 36개월", async () => {
     const f = macroFetch();
     await collect(memoryStore().store, f.fetcher);
     expect(f.urls).toHaveLength(6);
     expect(f.urls.map(seriesOf).sort()).toEqual([...SERIES].sort());
-    for (const u of f.urls) expect(u).toContain("/M/202412/202611/");
+    for (const u of f.urls) expect(u).toContain("/M/202312/202611/");
   });
   it("원값을 series 별로 저장 · source ecos · 실행 기록 하나(ecos-macro)", async () => {
     const m = memoryStore();
