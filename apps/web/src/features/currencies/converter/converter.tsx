@@ -52,7 +52,7 @@ export function Converter({ code, rate }: { code: string; rate: FxRate }) {
       <div id="converter-note" className="mx-3 mt-4 mb-2 border-t-2 border-dashed border-line pt-4 text-note">
         {/* 기준일 · 출처 줄은 금액이 틀려도 늘 남김(FX-01 · 작업 0298) — 틀린 입력에서는 송금 글만 안 보이게(자리는 그대로) */}
         <p className="m-0">
-          매매기준율 · {noticeSourceLine(rate)} · {SOURCE_NAME[rate.source]}
+          {noticeSourceLine(rate)} · {SOURCE_NAME[rate.source]}
         </p>
         {/* 송금 금액 줄 — 늘 한 줄 높이(틀린 입력 · 원 → 외화에서는 비워 자리만) · 수수료 안내 문장은 없음 */}
         <p data-testid="converter-remit" className="m-0 min-h-5 whitespace-nowrap">
