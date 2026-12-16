@@ -3,7 +3,7 @@
 //   부품 계약: monotonePath · valueScale · extremeIndices · stackBubbles · chartSchedule · progressAt
 import { describe, expect, it } from "vitest";
 import { chartSchedule, extremeIndices, monotonePath, progressAt, stackBubbles, valueScale } from "./line-chart";
-import { PHONE, WIDE, endBubblePos, focusOpacity, markTagPos, markTagX, refColor, refLabelX, revealText, sizes, xTickPos, yTickDy } from "./line-chart-layout";
+import { PHONE, WIDE, endBubblePos, focusOpacity, lineChartLayout, markTagPos, markTagX, refColor, refLabelX, revealText, sizes, xTickPos, yTickDy } from "./line-chart-layout";
 
 type P = [number, number];
 
@@ -330,5 +330,38 @@ describe("선 그래프 위치 · 색 판단", () => {
     expect(refLabelX({ at: "right", L: 60, R: 600, tw: 80 })).toBe(516);
     expect(refLabelX({ at: "left", L: 60, R: 600, tw: 80 })).toBe(66);
     expect(refLabelX({ at: undefined, L: 60, R: 600, tw: 80 })).toBe(66);
+  });
+});
+
+// 작업 0597: 휴대폰에서 끝 말풍선 대신 끝 점(선택지) — 좌우 여백 같음 · 기본값과 넓은 화면은 그대로
+describe("lineChartLayout phoneEnd 선택지", () => {
+  const input = {
+    x: [0, 2] as [number, number],
+    y: { min: 0, max: 10, ticks: [] },
+    xTicks: [],
+    series: [{ id: "a", color: "red", points: [{ x: 0, v: 1 }, { x: 2, v: 5 }], end: { label: "원/달러", value: 1324, unit: "원" } }],
+    padPhone: { l: 16, t: 32, b: 30 },
+  };
+  const box = (W: number, extra: object = {}) => {
+    const { L, R, T, B, H } = lineChartLayout({ ...input, ...extra, W });
+    return { L, R, T, B, H };
+  };
+
+  it("휴대폰에서 켜면 오른쪽 여백 = 왼쪽 여백 · 세로는 그대로", () => {
+    for (const W of [280, 360, 559]) {
+      const on = box(W, { phoneEnd: "dot" });
+      expect(W - on.R).toBe(on.L);
+      const off = box(W);
+      expect([on.L, on.T, on.B, on.H]).toEqual([off.L, off.T, off.B, off.H]);
+    }
+  });
+
+  it("끄면 지금처럼 말풍선 자리를 남김", () => {
+    const off = box(360);
+    expect(360 - off.R).toBeGreaterThanOrEqual(70);
+  });
+
+  it("넓은 화면(560 이상)은 켜도 그대로", () => {
+    for (const W of [560, 900]) expect(box(W, { phoneEnd: "dot" })).toEqual(box(W));
   });
 });
