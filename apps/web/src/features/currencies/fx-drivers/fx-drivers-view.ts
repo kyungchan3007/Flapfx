@@ -119,6 +119,15 @@ function linePlot(context: Context, pair: Values[], blanks: Blank[], shared: num
   return { plot, tips };
 }
 
+/** 막대 값 글자가 가로로 걸칠 수 있는 옆 막대 수 — 가장 좁은 그래프 칸 기준 */
+const CAP_SPAN = 3;
+
+/** 값 글자의 기준 높이 — 글자가 걸치는 같은 쪽 막대 중 가장 긴 것의 끝 (옆의 긴 막대에 겹치지 않음) */
+function capY(near: (Bar | null)[], negative: boolean): number {
+  const ends = near.flatMap((b) => (b && b.negative === negative ? [negative ? b.top + b.height : b.top] : []));
+  return negative ? Math.max(...ends) : Math.min(...ends);
+}
+
 function barPlot(context: Context, values: Values, blank: Blank): { plot: BarPlot; tips: Tip[] } {
   const layout = barLayout(values);
   const n = values.length;
@@ -131,7 +140,7 @@ function barPlot(context: Context, values: Values, blank: Blank): { plot: BarPlo
     ticks: layout.ticks.map((t) => ({ y: t.y, text: `${numberText(t.value)}억` })),
     zero: layout.zero,
     bars: layout.bars,
-    cap: bar && typeof v === "number" ? { x: center(last), y: bar.negative ? bar.top + bar.height : bar.top, text: `${numberText(v)}억`, negative: bar.negative } : null,
+    cap: bar && typeof v === "number" ? { x: center(last), y: capY(layout.bars.slice(Math.max(0, last - CAP_SPAN), last + CAP_SPAN + 1), bar.negative), text: `${numberText(v)}억`, negative: bar.negative } : null,
     pending: last >= 0 && last < n - 1,
   };
   const tips = tipsOf(context, center, (i) => [{ text: typeof values[i] === "number" ? `${numberText(values[i])}억 달러` : blank(i) }], () => []);
