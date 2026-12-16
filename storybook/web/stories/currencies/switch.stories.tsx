@@ -15,6 +15,8 @@ import { at } from "../_play/viewport";
 import { onPath } from "./page";
 
 const SHOW = "story:switch";
+/** 통화 고르기가 저장 · 이동 전에 연타를 모으는 시간 (use-currency-pick.ts) */
+const PICK_WAIT = 120;
 /** fresh = 주소로 새로 들어온 것처럼(전환 기억 없음 · 화면 전체를 새로 올림) */
 type Show = { code: string; fresh?: boolean };
 function Pages() {
@@ -142,7 +144,8 @@ export const FromChip: Story = {
     const from = center(chip("USD").querySelector("svg")!);
     await withClock(async (clock) => {
       chip("USD").click();
-      await clock.tick(0);
+      await clock.tick(0); // 고르기 흐름이 모으기 타이머를 걸 때까지
+      await clock.tick(PICK_WAIT); // 저장 · 이동 전 연타 모으기 창 (작업 0589)
       await expect(window.scrollY).toBe(0);
       const fly = id("flag-fly");
       const [anim] = fly.getAnimations();
