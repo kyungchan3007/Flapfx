@@ -7,7 +7,7 @@ import { CountUp } from "@hav/ui/motion/count-up";
 import { SectionTitle } from "@hav/ui/text/heading";
 import type { ReactNode } from "react";
 import { type FxDay, type Kpi, type MonthPoint, deltaTone, importPriceKpis, importPriceView, kpiDigits, kpiPeriodText, ongoingText } from "./import-price";
-import { importPriceChart } from "./import-price-chart";
+import { type ListRow, importPriceChart } from "./import-price-chart";
 
 export function ImportPriceSection({ fxRows, price, children }: { fxRows: FxDay[] | null; price: MonthPoint[] | null; /** 그래프 아래 오른쪽 칸에 놓을 것 (이번 주 과세환율) */ children?: ReactNode }) {
   const v = importPriceView(fxRows, price);
@@ -70,8 +70,10 @@ function Chart({ rows }: { rows: { period: string; fx: number | null; price: num
   const c = importPriceChart(rows);
   if (!c) return null;
   return (
-    <div>
-      <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-note">
+    // 그래프 칸 폭 560 미만(LineChart 의 휴대폰 모양과 같은 기준)은 범례 대신 한 줄 설명 + 아래 값 목록 — CSS 폭 조건만 (작업 0597)
+    <div className="@container">
+      <p data-testid="import-base-note" className="mt-4 text-note @min-[560px]:hidden">{c.base} = 100 으로 맞춤</p>
+      <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-note @max-[560px]:hidden">
         <span className="inline-flex items-center gap-2"><i className="inline-block h-1 w-5 rounded-pill" style={{ background: "var(--hav-cheap)" }} />원/달러 월평균</span>
         <span className="inline-flex items-center gap-2"><i className="inline-block h-1 w-5 rounded-pill" style={{ background: "var(--hav-band)" }} />수입물가지수</span>
         <span>· {c.base} = 100 으로 맞춤</span>
@@ -89,8 +91,27 @@ function Chart({ rows }: { rows: { period: string; fx: number | null; price: num
           heightPhone={280}
           pad={{ l: 24 }}
           padPhone={{ l: 16, t: 32, b: 30 }}
+          phoneEnd="dot"
+          footer={<ValueList rows={c.list} />}
         />
       </div>
     </div>
+  );
+}
+
+// 휴대폰 값 목록 — 범례를 겸함 (점 색 · 점선 + 글자)
+function ValueList({ rows }: { rows: ListRow[] }) {
+  return (
+    <ul data-testid="import-values" className="mx-3.5 mt-1 border-t border-line pt-1.5 pb-2 @min-[560px]:hidden">
+      {rows.map((r) => (
+        <li key={r.key} data-testid="import-value" data-key={r.key} className="flex items-center justify-between gap-3 py-1.5">
+          <span className="inline-flex items-center gap-2 text-note whitespace-nowrap">
+            {r.color ? <i aria-hidden className="size-2 rounded-full" style={{ background: r.color }} /> : <i aria-hidden className="w-3.5 border-t-2 border-dashed border-fg" />}
+            {r.month ? `${r.label} · ${r.month}` : r.label}
+          </span>
+          <span className="font-bold whitespace-nowrap text-fg tabular-nums">{r.value}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

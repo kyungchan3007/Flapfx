@@ -43,17 +43,17 @@ const MUTE = "var(--hav-fg-2)";
 
 /** 시간표 한 칸의 진행값 — 이징을 입혀 0~1 (움직임 줄이기 · 서버 첫 그림은 ms 가 Infinity 라 1) */
 const at = (ms: number, span: Span, e: EaseName = "out") => ease[e](progressAt(span, ms));
-export function LineChart({ aria, x: xr, y, y2, xTicks, series, marks = [], refs = [], height = 400, heightPhone = 320, pad, padPhone, focus = null, className = "" }: LineChartProps): ReactNode {
+export function LineChart({ aria, x: xr, y, y2, xTicks, series, marks = [], refs = [], height = 400, heightPhone = 320, pad, padPhone, focus = null, className = "", phoneEnd, footer }: LineChartProps): ReactNode {
   const { uid, box } = useChartBox();
   const W = chartWidth(useElementWidth(box, 720));
-  const { phone, H, L, R, T, B, PW, X, Y, yOf, shapes, marksBySeries, labelOf, xt, sched, placedEnds, cy, numSize } = lineChartLayout({ W, x: xr, y, y2, xTicks, series, marks, height, heightPhone, pad, padPhone });
+  const { phone, dotEnd, H, L, R, T, B, PW, X, Y, yOf, shapes, marksBySeries, labelOf, xt, sched, placedEnds, cy, numSize } = lineChartLayout({ W, x: xr, y, y2, xTicks, series, marks, height, heightPhone, pad, padPhone, phoneEnd });
   const { ref, ms, state } = useChartTimeline<HTMLDivElement>(sched.total + 40);
   const z = sizes(phone);
   const gridA = at(ms, sched.grid);
   const axisA = at(ms, sched.axis);
 
   // 끝 값 상자 — 최고 · 최저 꼬리표가 피할 자리
-  const bubbles = placedEnds.flatMap((pe, i) => (pe.last ? [{ x: pe.last.x + z.bubbleGap, y: cy[i] - pe.en.h / 2, h: pe.en.h }] : []));
+  const bubbles = dotEnd ? [] : placedEnds.flatMap((pe, i) => (pe.last ? [{ x: pe.last.x + z.bubbleGap, y: cy[i] - pe.en.h / 2, h: pe.en.h }] : []));
 
   return (
     <div
@@ -189,6 +189,14 @@ export function LineChart({ aria, x: xr, y, y2, xTicks, series, marks = [], refs
           const s = en.s;
           const sc = sched.series[k];
           const dotE = at(ms, sc.endDot, "back");
+          if (dotEnd)
+            return (
+              <g key={s.id} data-testid="chart-end-point" data-series={s.id} opacity={focusOpacity(focus, s.id, 0.3)}>
+                <g data-reveal={revealText(at(ms, sc.endDot))} transform={`translate(${last.x} ${last.y}) scale(${Math.max(0.0001, dotE)})`} opacity={dotE > 0 ? 1 : 0}>
+                  <circle r={4.5} fill={s.color} stroke="var(--hav-card)" strokeWidth={2} />
+                </g>
+              </g>
+            );
           const halo = at(ms, { at: sc.line.at + sc.line.dur, dur: 1000 }, "lin");
           const bubE = at(ms, sc.endBubble);
           const count = at(ms, sc.endCount);
@@ -233,6 +241,7 @@ export function LineChart({ aria, x: xr, y, y2, xTicks, series, marks = [], refs
           );
         })}
       </svg>
+      {footer}
     </div>
   );
 }
