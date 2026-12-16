@@ -88,16 +88,16 @@ export function bandPath(a: readonly (Point | null)[], b: readonly (Point | null
     .join("");
 }
 
-/** 막대 값 글자 반 높이 (그래프 높이에서 차지하는 몫) — 낮은 칸 104px 기준 약 9px */
-const CAP_HALF = 0.09;
+/** 음수 값 글자가 칸 맨 아래에 들어가는 몫 — 낮은 칸 104px 기준 약 17px */
+const CAP_ROOM = 0.16;
 
-/** 0 기준 막대 — 양수는 위 · 음수는 아래 · 위아래 여유 10% · 값 글자(막대 끝 높이)의 반이 칸 안에 들어가게 */
+/** 0 기준 막대 — 양수는 위 · 음수는 아래 · 위아래 여유 10% · 마지막 값이 음수면 아래에 값 글자 자리(막대가 들어가지 않음) */
 export function barLayout(values: readonly (number | null)[]) {
   const all = present(values);
-  const max = Math.max(0, ...all);
+  const top = Math.max(0, ...all) * 1.1;
   const min = Math.min(0, ...all);
-  const top = max && Math.max(max * 1.1, (max - CAP_HALF * min * 1.1) / (1 - CAP_HALF));
-  const bottom = min && Math.min(min * 1.1, (min - CAP_HALF * max * 1.1) / (1 - CAP_HALF));
+  const under = (all.at(-1) ?? 0) < 0;
+  const bottom = under ? Math.min(min * 1.1, (min - CAP_ROOM * top) / (1 - CAP_ROOM)) : min * 1.1;
   const span = top - bottom || 1;
   const yOf = (v: number) => ((top - v) / span) * 100;
   const zero = top === 0 && bottom === 0 ? 100 : yOf(0);

@@ -6,11 +6,11 @@ export function useFxDrivers(count: number) {
   const [selected, setSelected] = useState<{ index: number; byKey: boolean } | null>(null);
   const clamp = (i: number) => Math.min(count - 1, Math.max(0, i));
 
-  /** bars: 칸 가운데가 달 · 선: 양 끝이 첫 달 · 마지막 달 */
-  const point = (e: PointerEvent<HTMLElement>, bars: boolean) => {
+  /** bars: 칸 가운데가 달 · 칸 수는 그 카드의 것(slots) — 첫 달이 같아 번호는 그대로 · 선: 양 끝이 첫 달 · 마지막 달 */
+  const point = (e: PointerEvent<HTMLElement>, slots: number | null) => {
     const box = e.currentTarget.getBoundingClientRect();
     const at = (e.clientX - box.left) / box.width;
-    setSelected({ index: clamp(bars ? Math.floor(at * count) : Math.round(at * (count - 1))), byKey: false });
+    setSelected({ index: clamp(slots ? Math.min(slots - 1, Math.floor(at * slots)) : Math.round(at * (count - 1))), byKey: false });
   };
   /** 손가락은 떼도 말풍선을 남김 (다른 곳을 누르면 초점이 빠지며 닫힘) */
   const leave = (e: PointerEvent<HTMLElement>) => {
