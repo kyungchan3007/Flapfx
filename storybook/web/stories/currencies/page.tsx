@@ -4,9 +4,15 @@ import { CurrencyDetail } from "@/features/currencies/detail/currency-detail";
 import { setPathname } from "../../mocks/next-navigation";
 import { changes, detailOf, latestAll, signalList } from "../_fixtures/currencies";
 
-export const CurrencyPage = ({ code }: { code: string }) => (
+/** 예비 출처 문구 확인용 — 그 통화의 출처만 바꿈 (작업 0592) */
+const detail = (code: string, source?: "frankfurter") => {
+  const d = detailOf(code);
+  return source ? { ...d, rate: { ...d.rate, source } } : d;
+};
+
+export const CurrencyPage = ({ code, source }: { code: string; source?: "frankfurter" }) => (
   <BrowseLayout latest={{ ok: true, data: latestAll }} signals={{ ok: true, data: signalList }} changes={{ ok: true, data: changes }}>
-    <CurrencyDetail {...detailOf(code)} />
+    <CurrencyDetail {...detail(code, source)} />
   </BrowseLayout>
 );
 

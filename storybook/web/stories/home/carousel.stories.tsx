@@ -1,7 +1,8 @@
 // 홈 hero 캐러셀 · 12월 동남아 두 장 — e2e home-carousel · home-sea · home-placeholder · rate-ticker 에서 옮김 (작업 0508)
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
-import { byId, rect } from "../_play/page";
+import { byId, lines, overflowX, rect } from "../_play/page";
+import { latestAll } from "../_fixtures/currencies";
 import { at, custom, pixel } from "../_play/viewport";
 import { HomePage, onHome } from "./page";
 
@@ -232,3 +233,30 @@ export const Placeholder1440: Story = placeholder(1440);
 export const ChipsPhone: Story = { ...Chips, name: "휴대폰 · 엽서 칩 · 알림 한 줄 · 높이 그대로", ...pixel };
 export const Height820: Story = { ...Height, name: "820 · 세 장을 넘겨도 높이 같음", ...custom(820, 1100) };
 export const Height390: Story = { ...Height, name: "390 · 세 장을 넘겨도 높이 같음", ...custom(390, 844) };
+
+// 작업 0592 (#840) — 홈 여행지 카드의 고시 기준 줄은 휴대폰 폭에서 한 줄 (방콕 = 수출입은행 · 다낭 = 한국은행 ECOS · 예비는 출처를 바꿔 그림)
+const PUBLIC_LATEST = { ...latestAll, rates: latestAll.rates.map((r) => ({ ...r, source: "frankfurter" as const })) };
+const noticeLine = (width: 270 | 320 | 390, city: string, want: string, latest = latestAll): Story => ({
+  name: `${width} · ${city} 카드 '${want}' 한 줄`,
+  globals: at(width),
+  render: () => <HomePage latest={latest} />,
+  play: async () => {
+    await show("card");
+    await document.fonts.ready;
+    await userEvent.click(chip(city));
+    await waitFor(() => expect(id("sea-facts")).toHaveTextContent(city));
+    const notice = id("sea-facts-notice");
+    await waitFor(() => expect(notice).toHaveTextContent(`${want} · 실시간 시세 미반영`));
+    await expect(lines(notice), `${width} 폭 줄 수: ${notice.textContent}`).toBe(1);
+    await expect(overflowX()).toBeLessThanOrEqual(0);
+  },
+});
+export const CardNotice270 = noticeLine(270, "방콕", "오전 고시 환율");
+export const CardNotice320 = noticeLine(320, "방콕", "오전 고시 환율");
+export const CardNotice390 = noticeLine(390, "방콕", "오전 고시 환율");
+export const CardNoticeEcos270 = noticeLine(270, "다낭", "한국은행 고시 환율");
+export const CardNoticeEcos320 = noticeLine(320, "다낭", "한국은행 고시 환율");
+export const CardNoticeEcos390 = noticeLine(390, "다낭", "한국은행 고시 환율");
+export const CardNoticePublic270 = noticeLine(270, "방콕", "공개 환율", PUBLIC_LATEST);
+export const CardNoticePublic320 = noticeLine(320, "방콕", "공개 환율", PUBLIC_LATEST);
+export const CardNoticePublic390 = noticeLine(390, "방콕", "공개 환율", PUBLIC_LATEST);

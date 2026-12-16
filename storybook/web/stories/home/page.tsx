@@ -10,9 +10,9 @@ import { levels } from "../_fixtures/prices";
 export type { Destination };
 
 /** 신호를 바꿔 그릴 때(전부 낮음 · 신호 없음) 쓰는 길 — 기본은 통화 25개 고정 자료 */
-export const HomePage = ({ signals = signalList }: { signals?: SignalList } = {}) => (
+export const HomePage = ({ signals = signalList, latest = latestAll }: { signals?: SignalList; latest?: typeof latestAll } = {}) => (
   <Home
-    latest={{ ok: true, data: latestAll }}
+    latest={{ ok: true, data: latest }}
     signals={{ ok: true, data: signals }}
     airFare={{ ok: true, data: { indicator: "kosis-cpi:air-fare", points: travel[0].points } as never }}
     levels={levels}

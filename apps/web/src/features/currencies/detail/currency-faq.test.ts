@@ -16,7 +16,7 @@ import { describe, expect, it } from "vitest";
 import { answerLine, bigAmount, currencyFaq, faqCountry, unitName } from "./currency-faq";
 import { pinBasis } from "../../../shared/signal/signal-pin-text";
 
-const JPY = { baseRate: 846.76, unit: 100, date: "2026-11-24" };
+const JPY = { baseRate: 846.76, unit: 100, date: "2026-11-24", source: "koreaexim" as const };
 const STATS = { min: 833.45, avg: 912.92 };
 
 describe("단위 이름", () => {
@@ -31,30 +31,30 @@ describe("단위 이름", () => {
 describe("한 줄 답 (시안 5-new · 작업 0366 으로 줄임)", () => {
   it("1년 평균과 견준 % 만 — \"1년 평균보다 7% 낮습니다.\" 모양(값은 위 큰 숫자에 있음)", () => {
     expect(answerLine({ code: "JPY", rate: JPY, stats: STATS })).toEqual({
-      label: "한 줄 답 · 2026-11-24 기준",
+      label: "한 줄 답 · 11-24 오전 고시 기준",
       text: "1년 평균보다 7% 낮습니다.",
     });
   });
 
   it("파운드 — 1년 평균 1,937.1원보다 9% 낮음 (값은 문장에 없음)", () => {
-    const t = answerLine({ code: "GBP", rate: { baseRate: 1761.5, unit: 1, date: "2026-11-24" }, stats: { min: 1741.6, avg: 1937.1 } })?.text;
+    const t = answerLine({ code: "GBP", rate: { baseRate: 1761.5, unit: 1, date: "2026-11-24", source: "koreaexim" as const }, stats: { min: 1741.6, avg: 1937.1 } })?.text;
     expect(t).toBe("1년 평균보다 9% 낮습니다.");
   });
 
   it("평균보다 높으면 '높습니다'", () => {
-    const t = answerLine({ code: "USD", rate: { baseRate: 1500, unit: 1, date: "2026-11-24" }, stats: { min: 1380, avg: 1450 } })?.text;
+    const t = answerLine({ code: "USD", rate: { baseRate: 1500, unit: 1, date: "2026-11-24", source: "koreaexim" as const }, stats: { min: 1380, avg: 1450 } })?.text;
     expect(t).toBe("1년 평균보다 3% 높습니다.");
   });
 
   it("1년 최저 이야기는 한 줄 답에 없음 — 최저와 같은 값이어도 문장은 평균 비교만 · 평균과 반올림해 같으면 '거의 같습니다'", () => {
-    const t = answerLine({ code: "JPY", rate: { baseRate: 833.45, unit: 100, date: "2026-11-24" }, stats: { min: 833.45, avg: 833.4 } })?.text;
+    const t = answerLine({ code: "JPY", rate: { baseRate: 833.45, unit: 100, date: "2026-11-24", source: "koreaexim" as const }, stats: { min: 833.45, avg: 833.4 } })?.text;
     expect(t).toBe("1년 평균과 거의 같습니다.");
   });
 
   it("어떤 경우에도 괄호 · '1년 최저' · '차이' 글자가 없고 마침표로 끝나는 한 문장", () => {
     const cases = [{ min: 833.45, avg: 912.92 }, { min: 833.45, avg: 833.4 }, { min: 1380, avg: 1450 }];
     for (const stats of cases) {
-      const t = answerLine({ code: "JPY", rate: { baseRate: 846.76, unit: 100, date: "2026-11-24" }, stats })?.text ?? "";
+      const t = answerLine({ code: "JPY", rate: { baseRate: 846.76, unit: 100, date: "2026-11-24", source: "koreaexim" as const }, stats })?.text ?? "";
       expect(t, t).not.toMatch(/[()]|1년 최저|차이/);
       expect(t.endsWith("."), t).toBe(true);
     }
@@ -69,7 +69,7 @@ describe("한 줄 답 (시안 5-new · 작업 0366 으로 줄임)", () => {
   });
 
   it("받침 없는 단위는 '는' · 있는 단위는 '은' (유로 · 바트 · 동 · 위안)", () => {
-    const at = (code: string) => answerLine({ code, rate: { baseRate: 1500, unit: 1, date: "2026-11-24" }, stats: null })?.text;
+    const at = (code: string) => answerLine({ code, rate: { baseRate: 1500, unit: 1, date: "2026-11-24", source: "koreaexim" as const }, stats: null })?.text;
     expect(at("EUR")).toBe("1유로는 1,500원입니다.");
     expect(at("THB")).toBe("1바트는 1,500원입니다.");
     expect(at("VND")).toBe("1동은 1,500원입니다.");
@@ -129,7 +129,7 @@ describe("자주 묻는 질문 넷 (시안 6-new · 처음 두 개 펼침)", () 
   });
 
   it("질문 2 — 달러 1,000 은 '1,000달러는' · 계산 값은 원 단위로 반올림", () => {
-    const f = currencyFaq({ ...base, code: "USD", name: "미국 달러", rate: { baseRate: 1399.55, unit: 1, date: "2026-11-24" }, country: { country: "USA", name: "미국", relative: 1.62, year: 2025 } });
+    const f = currencyFaq({ ...base, code: "USD", name: "미국 달러", rate: { baseRate: 1399.55, unit: 1, date: "2026-11-24", source: "koreaexim" as const }, country: { country: "USA", name: "미국", relative: 1.62, year: 2025 } });
     expect(f[1].q).toBe("1,000달러는 원화로 얼마인가요?");
     expect(f[1].a).toContain("1,399,550원");
   });
@@ -173,7 +173,7 @@ describe("자주 묻는 질문 넷 (시안 6-new · 처음 두 개 펼침)", () 
 // 작업 0438 — 첫 답: 결론 한 줄 + 근거 짧은 줄 셋 (사용자 결정: 핵심이 한눈에 들어오게 짧은 줄로)
 describe("첫 답 — 결론 · 근거 줄 · 구조화 데이터용 짧은 문장 (작업 0438)", () => {
   type P = Parameters<typeof currencyFaq>[0];
-  const USD: P = { code: "USD", name: "달러", rate: { baseRate: 1326.1, unit: 1, date: "2026-12-03" }, stats: { min: 1322.6, avg: 1441.3 }, signal: "cheap", country: null };
+  const USD: P = { code: "USD", name: "달러", rate: { baseRate: 1326.1, unit: 1, date: "2026-12-03", source: "koreaexim" as const }, stats: { min: 1322.6, avg: 1441.3 }, signal: "cheap", country: null };
   const first = (over: Partial<P> = {}) => currencyFaq({ ...USD, ...over })[0];
   const lines = (over: Partial<P> = {}) => first(over).answer?.lines.map((l) => `${l.label} ${l.value}`);
 
@@ -189,10 +189,10 @@ describe("첫 답 — 결론 · 근거 줄 · 구조화 데이터용 짧은 문�
   });
   it("근거 세 줄 — 오늘 · 1년 평균보다 · 1년 최저와", () => {
     expect(lines()).toEqual(["오늘 1,326.1원", "1년 평균보다 8% 낮음", "1년 최저와 0.3% 차이"]);
-    expect(lines({ rate: { baseRate: 1500, unit: 1, date: "2026-12-03" } })?.[1]).toBe("1년 평균보다 4% 높음");
+    expect(lines({ rate: { baseRate: 1500, unit: 1, date: "2026-12-03", source: "koreaexim" as const } })?.[1]).toBe("1년 평균보다 4% 높음");
   });
   it("같은 값 — 최저와 같으면 '같음' · 평균과 같으면 '거의 같음'", () => {
-    expect(lines({ rate: { baseRate: 1322.6, unit: 1, date: "2026-12-03" } })?.[2]).toBe("1년 최저와 같음");
+    expect(lines({ rate: { baseRate: 1322.6, unit: 1, date: "2026-12-03", source: "koreaexim" as const } })?.[2]).toBe("1년 최저와 같음");
     const same = { stats: { min: 1300, avg: 1326.1 } };
     expect(lines(same)?.[1]).toBe("1년 평균과 거의 같음");
     expect(first(same).a).toBe("네, 싼 편입니다. 오늘 1,326.1원으로 1년 평균과 거의 같습니다.");
@@ -237,7 +237,7 @@ describe("첫 답의 결론 = 판정 줄의 판정", () => {
 // e2e verdict-lines "질문 1 의 답" 에서 옮김 (작업 0510) — 결론 셋 · 신호 없음 · 오늘 값 줄은 위 0438 묶음에 있음
 describe("첫 답은 지운 설명 문장이 아님 (작업 0351 · 0510)", () => {
   it.each(["cheap", "normal", "expensive", null] as const)("신호 %s — 문장 · 근거 줄 어디에도 옛 설명이 없음", (signal) => {
-    const first = currencyFaq({ code: "JPY", name: "엔", rate: { baseRate: 912.3, unit: 100, date: "2026-12-03" }, stats: { min: 880, avg: 950 }, signal, country: null })[0];
+    const first = currencyFaq({ code: "JPY", name: "엔", rate: { baseRate: 912.3, unit: 100, date: "2026-12-03", source: "koreaexim" as const }, stats: { min: 880, avg: 950 }, signal, country: null })[0];
     const text = JSON.stringify([first.a, first.answer]);
     expect(text).toMatch(/오늘 .*\d[\d,.]*원/);
     expect(text).not.toMatch(/최근 \d+일 중 (\d+%의 날보다|가장 (낮|높)습니다)|최근 \d+일 중간 수준/);

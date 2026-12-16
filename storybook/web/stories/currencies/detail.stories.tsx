@@ -28,7 +28,7 @@ const hiddenLink = () => [...document.querySelectorAll<HTMLElement>("span[aria-h
 const answer: Story["play"] = async () => {
   await ready();
   const box = byId(doc(), "currency-answer");
-  await expect(box).toHaveTextContent(/한 줄 답 · \d{4}-\d{2}-\d{2} 기준/);
+  await expect(box).toHaveTextContent(/한 줄 답 · \d{2}-\d{2}( 오전 고시| 한국은행 고시)? 기준/);
   await expect(box).toHaveTextContent(/1년 평균(보다 \d+% (낮|높)습니다|과 거의 같습니다)\./);
   const low = within(doc()).getAllByText("1년 최저")[0];
   await expect(rect(box).top).toBeLessThan(rect(low).top);
@@ -211,7 +211,7 @@ export const BadAmount: Story = {
       await userEvent.type(input, v);
     };
     const measure = () => [rect(note).height, rect(note).top + window.scrollY].map(round);
-    const SOURCE = /매매기준율 · \d{4}-\d{2}-\d{2} · (한국수출입은행|한국은행 ECOS|해외 중앙은행 공개 환율)/;
+    const SOURCE = /매매기준율 · \d{2}-\d{2}( 오전 고시| 고시)? · (한국수출입은행|한국은행 ECOS|해외 중앙은행 공개 환율)/;
     const alert = () => note.querySelector<HTMLElement>('[role="alert"]')!.innerText.trim();
     await fill("100");
     const ok = measure();
@@ -407,3 +407,36 @@ async function graphKept() {
 }
 export const FlowGraph640: Story = { name: "640 · 흐름 그래프 그대로 · 휴대폰 모양 없음", ...custom(640), play: graphKept };
 export const FlowGraph768: Story = { name: "768 · 흐름 그래프 그대로 · 휴대폰 모양 없음", globals: at(768), play: graphKept };
+
+// 작업 0592 (#840) — 고시 기준 문구 줄은 휴대폰 폭에서 한 줄 (출처 셋) · 넘친 줄을 모아 한 번에 알림
+const noticeLines = (code: string, width: 270 | 320 | 390, want: [string, string], source?: "frankfurter"): Story => ({
+  name: `${width} · ${source ?? code} 고시 기준 줄이 한 줄`,
+  globals: at(width),
+  beforeEach: onPath(`/currencies/${code}`),
+  render: () => <CurrencyPage code={code} source={source} />,
+  play: async () => {
+    await ready();
+    await document.fonts.ready;
+    const label = byId(doc(), "currency-answer").querySelector("p")!;
+    const line = document.getElementById("converter-note")!.querySelector("p")!;
+    const notice = byId(doc(), "converter-notice");
+    await expect(label).toHaveTextContent(want[0]);
+    await expect(line).toHaveTextContent(want[1]);
+    await expect(notice).toHaveTextContent("실시간 시세 미반영");
+    const wrapped = Object.entries({ label, line, notice }).filter(([, el]) => lines(el) !== 1).map(([key, el]) => `${key} ${lines(el)}줄: ${el.textContent}`);
+    await expect(wrapped).toEqual([]);
+    await expect(overflowX()).toBeLessThanOrEqual(0);
+  },
+});
+const KOREAEXIM: [string, string] = ["12-04 오전 고시 기준", "12-04 오전 고시 · 한국수출입은행"];
+const ECOS_WORDS: [string, string] = ["12-04 한국은행 고시 기준", "12-04 고시 · 한국은행 ECOS"];
+const PUBLIC: [string, string] = ["12-04 기준", "12-04 · 해외 중앙은행 공개 환율"];
+export const Notice270 = noticeLines("USD", 270, KOREAEXIM);
+export const Notice320 = noticeLines("USD", 320, KOREAEXIM);
+export const Notice390 = noticeLines("USD", 390, KOREAEXIM);
+export const NoticeEcos270 = noticeLines("VND", 270, ECOS_WORDS);
+export const NoticeEcos320 = noticeLines("VND", 320, ECOS_WORDS);
+export const NoticeEcos390 = noticeLines("VND", 390, ECOS_WORDS);
+export const NoticePublic270 = noticeLines("USD", 270, PUBLIC, "frankfurter");
+export const NoticePublic320 = noticeLines("USD", 320, PUBLIC, "frankfurter");
+export const NoticePublic390 = noticeLines("USD", 390, PUBLIC, "frankfurter");
