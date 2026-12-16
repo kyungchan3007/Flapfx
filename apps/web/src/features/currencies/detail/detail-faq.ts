@@ -12,7 +12,7 @@ export function detailFaq(d: Input): { answer: { label: string; text: string } |
   if (!d.rate) return { answer: null, items: [] };
   const stats = d.history.ok ? yearStats(toUnit(d.history.data.rates, d.rate.unit)) : null;
   const s = d.signal.ok ? d.signal.data : null;
-  const rate = { baseRate: d.rate.baseRate, unit: d.rate.unit, date: d.rate.date };
+  const rate = { baseRate: d.rate.baseRate, unit: d.rate.unit, date: d.rate.date, source: d.rate.source };
   const two = stats && { min: stats.min, avg: stats.avg };
   return {
     answer: answerLine({ code: d.code, rate, stats: two }),
