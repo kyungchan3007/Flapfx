@@ -51,12 +51,10 @@
   - apps/api/src/openapi.test.ts (문서에 res · 새 응답 모양)
   - 웹 페이지 고정 테스트(`checks/flights-page.test.ts` 등)가 옛 호출을 고정하면 함께 고침
 
-## 계획 밖 변경 이유
-
 ## 위험
 - 부동소수: 합 순서가 바뀌면 마지막 자리가 달라질 수 있음 → 같은 함수 한 곳 · 같은 원본으로 비교하는 단위 테스트
 - 캐시: 배포 뒤 옛 캐시는 CF 버전 id 로 갈림 · 단위별 키 분리 테스트
-- 빌드 때 API 가 옛 버전이면 웹이 `res` 를 모름 → API 먼저 배포되는 순서는 운영 반영 때 사용자 (develop 미리보기는 같이 감)
+- 웹 빌드(develop 미리보기 포함)는 운영 API 를 부름 → 운영 API 가 `res` 를 모르면 /flights · /calc 그래프가 "준비 중" (data 자리 PR 미리보기 대조로 확인) → 웹 전환은 이 PR 에서 뺌
 - 나중에 칩마다 API 를 부르게 되면 앞선 요청 취소(AbortController)가 필요 · 지금은 정적 빌드라 범위 밖
 - 머지 조건: CI gate + dev-data@hav 의 PR 댓글 "모두 같음"
 
@@ -68,3 +66,11 @@
 - 변경 기록: `@hav/shared` · `@hav/api` (사용자 확인) · 운영 화면 그대로라 `@hav/web` 없음
 
 ## 계획과 달라진 점
+- 웹 전환(/flights · /calc 월 단위 요청)을 이 PR 에서 뺌
+  - 이유: 미리보기 · 운영 웹 빌드가 운영 API 를 불러, API 배포 전에는 새 응답 검사가 실패해 그래프가 사라짐 (data 자리 대조)
+  - 대체 계산(묶음 실패면 하루 값으로 계산)은 고르지 않음: 같은 계산 경로가 둘 · API 배포 뒤 죽은 코드
+  - 웹 전환은 운영 API 반영 확인 뒤 별도 작업 (#836)
+- apps/web 파일 계획 줄은 되돌림 (develop 그대로)
+
+## 계획 밖 변경 이유
+- packages/shared/src/contracts/schemas.test.ts · packages/shared/src/client/api.test.ts · apps/api/src/features/fx/history-route.test.ts: 테스트만 (계약 기본값 · 새 클라이언트 메서드 · 경로 단위)
