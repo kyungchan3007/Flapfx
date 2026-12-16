@@ -65,8 +65,8 @@ const narrow = () => window.innerWidth < 592;
 const tips = () => shown("fx-tip").map((t) => t.textContent ?? "");
 const monthOf = (text: string) => text.match(/\d{2}년 \d{1,2}월/)?.[0] ?? "";
 /** 네 카드 말풍선이 같은 달인지 보고 그 달을 돌려줌 */
-async function sameMonth() {
-  await waitFor(() => expect(tips()).toHaveLength(narrow() ? 2 : 4));
+async function sameMonth(count = narrow() ? 2 : 4) {
+  await waitFor(() => expect(tips()).toHaveLength(count));
   const months = tips().map(monthOf);
   await expect(new Set(months).size).toBe(1);
   await expect(months[0]).not.toBe("");
@@ -176,7 +176,7 @@ export const Keyboard: Story = {
     chart.focus();
     await expect(document.activeElement).toBe(chart);
     await userEvent.keyboard("{ArrowLeft}");
-    await sameMonth();
+    await expect(await sameMonth(2)).toBe("26년 12월"); // 발표 전 달 — 선 카드만
     for (let i = 0; i < 20; i++) await userEvent.keyboard("{ArrowLeft}");
     await expect(await sameMonth()).toBe("25년 10월");
     for (const t of tips()) await expect(t).not.toContain("원/달러");
@@ -286,7 +286,8 @@ const partial: Play = async () => {
   if (!narrow()) await expect(chart).toHaveAccessibleName(/경상수지.*받지 못함/);
   chart.focus();
   await userEvent.keyboard("{ArrowLeft}");
-  await sameMonth();
+  // 26년 12월 — 받지 못한 막대 카드는 15칸 그대로라 말풍선 · 발표한 달까지만 있는 외국인 카드는 없음
+  await sameMonth(narrow() ? 2 : 3);
   if (!narrow()) await expect(all("fx-tip", card("current-account"))[0].textContent).toContain("받지 못함");
   await expect(all("fx-tip", card("rate-gap"))[0].textContent).toMatch(/한국 3%.*미국 받지 못함/);
   await expect(section().querySelector("table")!.textContent).toContain("받지 못함");
@@ -663,6 +664,7 @@ const aligned = (width: number, view: typeof AIM): Story => ({
       const slots = c.querySelectorAll(".fxd-slot");
       if (slots.length !== bars.length) bad.push(`${id} 칸 ${slots.length} · 막대 ${bars.length}`);
       if (plot.right - b.right > plot.width / bars.length) bad.push(`${id} 오른쪽 빈 칸 ${(plot.right - b.right).toFixed(0)}px`);
+      if (lines(axis) !== 1) bad.push(`${id} 축 끝 글자 ${lines(axis)}줄`);
       if (axis.textContent !== "26.10") bad.push(`${id} 축 끝 '${axis.textContent}'`);
       if (c.textContent!.includes("발표 전") && [...c.querySelectorAll(".fxd-pending")].some((e) => e.checkVisibility())) bad.push(`${id} "발표 전" 이 남음`);
       const x = centerX(b);
