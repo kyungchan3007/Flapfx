@@ -2,6 +2,20 @@
 
 API 변경 기록: 버전은 Changesets 로 올린다 (`.changeset/README.md`)
 
+## 1.6.0
+
+### 기능
+
+- 43ac174: 환율 기록 API 를 주 · 달 단위로 묶어 받을 수 있게 했습니다(res). 화면 숫자는 그대로입니다.
+
+### 수정
+
+- 4eb4584: 지표 카드가 같은 달 값끼리 보이도록 고치고, 진행 중인 달 표시와 환율 미제공 통화 안내를 더했습니다.
+- Updated dependencies [6828ab2]
+- Updated dependencies [43ac174]
+- Updated dependencies [4eb4584]
+  - @hav/shared@1.4.0
+
 ## 1.5.0
 
 ### 기능
