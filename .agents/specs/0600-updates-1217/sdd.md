@@ -10,8 +10,12 @@
 - apps/web/src/features/updates/updates.ts
 - apps/web/src/features/updates/updates.test.ts
 - .agents/specs/0600-updates-1217/**
+- .changeset/airfare-latest-query-0599.md (운영 버전으로 소비)
+- apps/api/package.json · apps/api/CHANGELOG.md (@hav/api 1.6.1)
+- package-lock.json (apps/api 버전 줄만 · 보호 파일 · 사람 승인 필요)
 
 ## 계획 밖 변경 이유
+- 운영 반영 전에 쌓인 변경 기록(작업 0599 api patch)으로 운영 버전을 올림 · 작업 0598 과 같은 방식
 
 ## 위험
 - 없음 (문구 데이터만 · 화면 구조 그대로)
