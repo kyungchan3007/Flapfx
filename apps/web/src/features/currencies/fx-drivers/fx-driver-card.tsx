@@ -1,6 +1,7 @@
 // 지표 카드 하나 — 이름 · 큰 숫자 · 한 줄(또는 범례) · 그래프 · 고른 달 말풍선 (작업 0536)
 import type { CSSProperties } from "react";
 import { FxBarChart } from "./fx-bar-chart";
+import { FxBarRows } from "./fx-bar-rows";
 import type { DriverCard } from "./fx-drivers-view";
 import { FxLineChart } from "./fx-line-chart";
 import type { useFxDrivers } from "./use-fx-drivers";
@@ -10,6 +11,9 @@ type Props = { card: DriverCard; months: string[]; axis: [string, string]; pick:
 export function FxDriverCard({ card, months, axis, pick }: Props) {
   const tip = pick.index === null ? null : (card.tips[pick.index] ?? null);
   const bars = card.plot.kind === "bar";
+  const list = card.plot.kind === "bar" ? card.plot.list : null;
+  // 막대 카드는 폭 592 미만에서 세로 막대 · 기간 글을 가로 막대로 바꿈
+  const wide = list ? "max-[592px]:hidden" : "";
   return (
     <div data-testid="fx-card" data-card={card.id} className="fxd-card">
       <h3 className="fxd-name">{card.title}</h3>
@@ -27,7 +31,7 @@ export function FxDriverCard({ card, months, axis, pick }: Props) {
           : card.fact}
       </p>
       <div data-testid="fx-chart" role="group" aria-label={card.label} tabIndex={0} onKeyDown={pick.key} onBlur={pick.close} className="fxd-chart">
-        <div data-testid="fx-plot" className="fxd-plot" onPointerMove={(e) => pick.point(e, bars)} onPointerDown={(e) => pick.point(e, bars)} onPointerLeave={pick.leave}>
+        <div data-testid="fx-plot" className={`fxd-plot ${wide}`} onPointerMove={(e) => pick.point(e, bars)} onPointerDown={(e) => pick.point(e, bars)} onPointerLeave={pick.leave}>
           {card.plot.kind === "line" ? <FxLineChart plot={card.plot} tip={tip} /> : <FxBarChart plot={card.plot} months={months} selected={tip ? pick.index : null} />}
           {card.missing && (
             <span data-testid="fx-missing" className="fxd-missing" data-kind={card.plot.kind}>
@@ -49,10 +53,13 @@ export function FxDriverCard({ card, months, axis, pick }: Props) {
             </>
           )}
         </div>
-        <div className="fxd-axis" aria-hidden="true">
-          <span>{axis[0]}</span>
-          <span>{axis[1]}</span>
+        <div className={wide}>
+          <div className="fxd-axis" aria-hidden="true">
+            <span>{axis[0]}</span>
+            <span>{axis[1]}</span>
+          </div>
         </div>
+        {list && <FxBarRows list={list} />}
       </div>
     </div>
   );
