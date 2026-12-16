@@ -135,7 +135,10 @@
   transform: translateY(-50%);
 }
 .fxd-end {
-  left: calc(100% + 0.5rem);
+  /* 가로 자리는 끝 점의 달(left 는 부품이 줌) · 뒤로 이어지는 선 위에서도 읽히게 바탕색 테두리 */
+  text-shadow:
+    0 0 2px var(--hav-card),
+    0 0 4px var(--hav-card);
   transform: translateY(-50%);
   font-size: 0.75rem;
   font-weight: 700;
