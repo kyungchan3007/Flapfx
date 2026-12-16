@@ -36,8 +36,8 @@ const content: Play = async () => {
   const h1s = all("updates-page").flatMap((p) => [...p.querySelectorAll("h1")]); // 메뉴 안의 사이트 이름 제목은 뺌
   await expect(h1s).toHaveLength(1);
   await expect(h1s[0].textContent?.trim()).toBe(UPDATES_LABEL);
-  await expect(all("updates-day")).toHaveLength(11);
-  await expect(all("updates-item")).toHaveLength(21);
+  await expect(all("updates-day")).toHaveLength(UPDATES.length);
+  await expect(all("updates-item")).toHaveLength(UPDATES.flatMap((d) => d.items).length);
   // 날짜순(최근이 위) · 인계서 날짜 그대로
   await expect(all("updates-date").map((e) => e.textContent?.trim())).toEqual(UPDATES.map((d) => dayLabel(d.date)));
   await expect(all("updates-kind").map((e) => e.textContent?.trim())).toEqual(UPDATES.flatMap((d) => d.items.map((i) => i.kind)));
@@ -96,7 +96,7 @@ const sameStart: Play = async () => {
   const kinds = all("updates-kind").map((e) => rect(e).width);
   await expect(Math.max(...kinds) - Math.min(...kinds), "꼬리표 폭이 서로 다름(검사가 의미 있음)").toBeGreaterThan(4);
   const lefts = all("updates-text").map((e) => rect(e).left);
-  await expect(lefts).toHaveLength(21);
+  await expect(lefts).toHaveLength(UPDATES.flatMap((d) => d.items).length);
   await expect(Math.max(...lefts) - Math.min(...lefts)).toBeLessThanOrEqual(0.5);
   // 꼬리표가 문장보다 왼쪽
   for (const item of all("updates-item")) await expect(rect(all("updates-kind", item)[0]).right).toBeLessThanOrEqual(rect(all("updates-text", item)[0]).left + 1);
@@ -150,7 +150,7 @@ export const KindColors: Story = {
     const accent = colorIn(page, "var(--hav-accent)");
     const muted = colorIn(page, "var(--hav-fg-2)");
     const kinds = all("updates-kind");
-    await expect(kinds).toHaveLength(21);
+    await expect(kinds).toHaveLength(UPDATES.flatMap((d) => d.items).length);
     for (const e of kinds) {
       const kind = e.textContent!.trim() as Parameters<typeof kindTone>[0];
       await expect(getComputedStyle(e).color, kind).toBe(kindTone(kind) === "accent" ? accent : muted);
