@@ -1,6 +1,29 @@
-import { describe, expect, it } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { Env } from "../../shared/env";
 import { app } from "../../index";
+
+// 작업 0590 — 수집 준비물은 가짜(외부 · 저장 없음) · 마지막 수집 시각만 env.DB 에서 읽음
+const fake = vi.hoisted(() => ({ fetches: 0, have: false, lastAt: null as string | null }));
+vi.mock("./deps", async () => {
+  const { lastFxRunAt } = await import("./store");
+  return {
+    fxDeps: () => ({}),
+    ensureDeps: (env: Env) => ({
+      store: {
+        startRun: async () => ((fake.lastAt = new Date().toISOString()), 1),
+        finishRun: async () => undefined,
+        saveRates: async (rows: unknown[]) => rows.length,
+      },
+      hasSourceRates: async () => fake.have,
+      fallbackDate: async () => null,
+      fallbackCurrencies: async () => [],
+      koreaeximKey: "k",
+      ecosKey: "e",
+      fetcher: async () => (fake.fetches++, new Response("", { status: 500 })),
+      lastRunAt: () => lastFxRunAt(env.DB),
+    }),
+  };
+});
 
 const env = (extra: Partial<Env> = {}) => ({ DB: {} as D1Database, ...extra }) as Env;
 
@@ -54,5 +77,58 @@ describe("검사 실패 응답 모양 (ApiError 한 가지)", () => {
   it("소문자 통화 코드도 받는다 (usd → USD)", async () => {
     const res = await app.request("/fx/usd/history?days=1", {}, env({ DB: { prepare: () => { throw new Error("db"); } } as unknown as D1Database }));
     expect(res.status).not.toBe(400); // 검사는 통과 · DB 는 가짜라 500
+  });
+});
+
+// 작업 0590 — POST /fx/ensure-today 응답은 공통 제한으로 옮겨도 그대로
+describe("POST /fx/ensure-today (작업 0590)", () => {
+  const FRIDAY = "2026-10-30T06:10:00Z"; // 한국 금요일 15:10
+  const TEN_MIN = 10 * 60_000;
+  const db = { prepare: () => ({ first: async () => (fake.lastAt ? { at: fake.lastAt } : null) }) } as unknown as D1Database;
+  const post = () => app.request("/fx/ensure-today", { method: "POST" }, env({ DB: db }));
+  const at = (iso: string, agoMs?: number) => {
+    vi.setSystemTime(new Date(iso));
+    fake.lastAt = agoMs === undefined ? null : new Date(Date.parse(iso) - agoMs).toISOString();
+  };
+  const answer = async () => {
+    const res = await post();
+    expect(res.status).toBe(200);
+    expect(res.headers.get("cache-control")).toBe("no-store");
+    return res.json();
+  };
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    Object.assign(fake, { fetches: 0, have: false, lastAt: null });
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it.each([
+    ["주말", "2026-10-31T06:00:00Z", undefined, "weekend"],
+    ["11:30 전", "2026-10-30T02:00:00Z", undefined, "too-early"],
+    ["20분 안", FRIDAY, TEN_MIN, "recent-run"],
+    ["주말이면서 20분 안", "2026-10-31T06:00:00Z", TEN_MIN, "weekend"],
+    ["11:30 전이면서 20분 안", "2026-10-30T02:00:00Z", TEN_MIN, "too-early"],
+  ])("%s → 수집하지 않고 why", async (_name, now, ago, why) => {
+    at(now, ago);
+    expect(await answer()).toEqual({ done: false, why });
+    expect(fake.fetches).toBe(0);
+  });
+
+  it("오늘 값이 있으면 수집 없이 skipped", async () => {
+    at(FRIDAY);
+    fake.have = true;
+    expect(await answer()).toEqual({ done: true, skipped: true });
+  });
+
+  it("수집하면 출처별 상태 · 줄 수만 · 바로 다시 부르면 recent-run 이고 외부를 더 부르지 않음", async () => {
+    at(FRIDAY);
+    const first = await answer();
+    expect(first).toEqual({ done: true, koreaexim: { status: "error", rows: 0 }, ecos: { status: "error", rows: 0 }, rebuild: expect.any(String) });
+    const calls = fake.fetches;
+    expect(calls).toBeGreaterThan(0);
+    vi.advanceTimersByTime(1000);
+    expect(await answer()).toEqual({ done: false, why: "recent-run" });
+    expect(fake.fetches).toBe(calls);
   });
 });
