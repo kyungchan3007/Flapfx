@@ -2,6 +2,7 @@
 // 큰 문장 · 카드는 지수로 계산 · 자료가 없으면 "준비 중" · 그래프 · 비행기 · 카드 없음 (숫자 · 달을 지어내지 않음)
 // 여행 타이밍 페이지 — 새 디자인(작업 0218 · 시안 A + 머리 글자판): 메뉴(파랑) 아래 흰 머리(제목 · 설명 + 글자판 세 줄) → 하늘 종이 위 탑승권 한 장(왼쪽 그래프 · 절취선 · 오른쪽 숫자) → 한 줄 띠(최고 · 최저 · 환율)
 // 큰 문장 · 글자판 · 숫자 · 띠는 지수로 계산 · 자료가 없으면 "준비 중" · 글자판 · 탑승권 · 띠 없음 (숫자 · 달을 지어내지 않음) · 사진 없음 (사진 파일 · 부품은 그대로 · 삭제는 0222)
+import { kstDate } from "@hav/shared/date";
 import { SiteNav } from "@/shared/nav/site-nav";
 import { FlapBoard } from "@hav/ui/data/flap-board";
 import { PageFooter } from "@hav/ui/layout/page-footer";
@@ -14,7 +15,7 @@ import { Title } from "@hav/ui/text/heading";
 import type { IndexPoint } from "./travel-index";
 import { FLIGHTS_FAILED, yoyCard } from "./flights-copy";
 import { DataEmpty } from "@hav/ui/feedback/data-empty";
-import { fxText, indexText, latestNumbers, yoyParts } from "./flights-view";
+import { fxMonthText, fxText, indexText, latestNumbers, yoyParts } from "./flights-view";
 import { type TravelItem, flightsPageView } from "./flights-page-view";
 import { signalDot } from "@/shared/signal/signal-tone";
 import type { AirfareCalendar } from "@hav/shared/airfare";
@@ -140,7 +141,7 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
                           <span aria-hidden className="size-2.5 rounded-full bg-pin-line" />
                           {fxText(strip.fx.value)}
                         </p>
-                        <p className="mt-1 text-note">{strip.fx.period} 월평균 · 한국수출입은행</p>
+                        <p className="mt-1 text-note">{fxMonthText(strip.fx.period, kstDate())} · 한국수출입은행</p>
                       </div>
                     )}
                   </FadeUpGroup>

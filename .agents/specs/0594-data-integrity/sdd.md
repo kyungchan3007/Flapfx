@@ -42,3 +42,6 @@
 - data 자리 머지 전 대조 (미리보기 · 표 · 카드)
 
 ## 계획과 달라진 점
+
+- currency-detail.tsx: 지표 표에 긴 기록(driverHistory)을 넘기려면 DetailData 에 필드가 필요
+- packages/shared/src/utils/date.ts: 진행 중인 달 판정 isOngoingMonth (flights · calc 가 함께 씀)
