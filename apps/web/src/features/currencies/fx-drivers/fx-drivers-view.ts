@@ -2,7 +2,7 @@
 //   받지 못한 달 · 발표 전 달은 null — 숫자를 지어내지 않음 · 빈 칸의 글은 "받지 못함"(요청 실패) · "발표 전"(받은 최신 달 뒤) · "값 없음" 을 가림 · 원인을 말하지 않고 같은 달 값을 나란히만 (DRV-03 · SIG-01)
 import { monthIndex, periodOfIndex, shortPeriod } from "@hav/shared/date";
 import { numberText, wonText } from "@hav/shared/format";
-import { type Bar, type Point, type Tick, bandPath, barLayout, endLabelYs, lineLayout } from "./fx-drivers-layout";
+import { type Bar, type Point, type Tick, bandPath, barLayout, endLabelYs, lineLayout, splitPath } from "./fx-drivers-layout";
 import { monthRates } from "./month-rate";
 
 /** 화면 이름 → indicator_points series */
@@ -26,7 +26,10 @@ export type LinePlot = {
   kind: "line";
   ticks: TickMark[];
   band: string;
-  lines: { country: Country; path: string; end: (Point & { text: string; labelY: number }) | null; at: (Point | null)[] }[];
+  /** 비교 기준 달 — 그 뒤로 더 이어지는 선이 있을 때만 (세로 안내선 · 달 글자) */
+  mark?: { x: number; text: string };
+  /** later = 기준 달 뒤 점선 */
+  lines: { country: Country; path: string; later?: string; end: (Point & { text: string; labelY: number }) | null; at: (Point | null)[] }[];
 };
 export type BarPlot = {
   kind: "bar";
@@ -102,12 +105,15 @@ function linePlot(context: Context, pair: Values[], blanks: Blank[], shared: num
   const labelYs = endLabelYs(ends.map((end) => end?.y ?? null));
   const lines = layout.lines.map((line, i) => {
     const end = ends[i];
-    return { country: COUNTRY[i]!, path: line.path, at: line.at, end: end ? { ...end, labelY: labelYs[i]! } : null };
+    const drawn = shared >= 0 ? splitPath(line.at, shared) : { path: line.path, later: "" };
+    return { country: COUNTRY[i]!, path: drawn.path, later: drawn.later || undefined, at: line.at, end: end ? { ...end, labelY: labelYs[i]! } : null };
   });
+  const mark = lines.some((l) => l.later) ? { x: (shared / (context.months.length - 1)) * 100, text: monthName(context.months[shared]!) } : undefined;
   const plot: LinePlot = {
     kind: "line",
     ticks: layout.ticks.map((t: Tick) => ({ y: t.y, text: `${num(t.value)}%` })),
     band: "",
+    mark,
     lines,
   };
   const tips = tipsOf(

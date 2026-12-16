@@ -26,6 +26,23 @@ function tickValues(lo: number, hi: number): number[] {
 /** 끝 값 글자 두 개가 겹치지 않는 세로 거리 (그래프 높이 %) */
 const LABEL_GAP = 15;
 
+/** 점을 이은 선 — 빈 칸에서 끊음 · 앞뒤가 빈 한 점도 둥근 끝으로 보임 */
+function pathOf(at: readonly (Point | null)[]): string {
+  return at
+    .map((p, i) => {
+      if (!p) return "";
+      if (at[i - 1]) return `L${p.x},${p.y}`;
+      return `M${p.x},${p.y}${at[i + 1] ? "" : "h0"}`;
+    })
+    .join("");
+}
+
+/** 기준 달에서 선을 둘로 — 그 달까지(실선) · 그 달부터(점선) · 기준 달 뒤에 값이 없으면 later 는 빈 글 */
+export function splitPath(at: readonly (Point | null)[], k: number): { path: string; later: string } {
+  const more = at.slice(k + 1).some((p) => p !== null);
+  return { path: pathOf(at.map((p, i) => (i <= k ? p : null))), later: more ? pathOf(at.map((p, i) => (i >= k ? p : null))) : "" };
+}
+
 /** 선 여러 개가 같은 눈금 · 빈 칸에서 끊음 · end 는 마지막으로 받은 달 · at 은 달마다의 점 */
 export function lineLayout(series: readonly (readonly (number | null)[])[]) {
   const all = series.flatMap(present);
@@ -37,13 +54,7 @@ export function lineLayout(series: readonly (readonly (number | null)[])[]) {
   const yOf = (v: number) => ((hi - v) / (hi - lo)) * 100;
   const lines = series.map((values) => {
     const at = values.map((v, i): Point | null => (v === null ? null : { x: values.length > 1 ? (i / (values.length - 1)) * 100 : 100, y: yOf(v) }));
-    const path = at
-      .map((p, i) => {
-        if (!p) return "";
-        if (at[i - 1]) return `L${p.x},${p.y}`;
-        return `M${p.x},${p.y}${at[i + 1] ? "" : "h0"}`; // 앞뒤가 빈 한 점도 둥근 끝으로 보임
-      })
-      .join("");
+    const path = pathOf(at);
     return { path, end: at.findLast((p) => p !== null) ?? null, at };
   });
   const ticks: Tick[] = all.length ? tickValues(lo, hi).map((value) => ({ value, y: yOf(value) })) : [];
