@@ -203,3 +203,34 @@ describe("물가상승률 — 두 나라 모두 있는 최근 달", () => {
     expect(c.legend).toEqual([`한국 ${shown(yoy(krCpi, "2026-11"))}`, "미국 받지 못함"]);
   });
 });
+
+// 작업 0595 덧붙임: 기준 달(두 나라 모두 값이 있는 2026-09) 뒤로 이어지는 선은 따로 그리고 기준 달을 표시
+describe("물가상승률 — 기준 달 뒤 점선 · 기준 달 표시", () => {
+  const rows = (rates: number[]) => {
+    const values = Array.from({ length: 12 }, () => 100);
+    for (const [i, r] of rates.entries()) values.push(values[i]! * (1 + r / 100));
+    return values.map((value, i) => ({ period: new Date(Date.UTC(2024, 9 + i, 1)).toISOString().slice(0, 7), value }));
+  };
+  const flat = Array.from({ length: 12 }, () => 2);
+  const plot = (kr: number[], us: number[]) =>
+    fxDriversView({ ...INPUT, krCpi: rows(kr), usCpi: rows(us) }, RATES, TODAY).cards.find((c) => c.id === "inflation")!.plot as LinePlot;
+  const points = (d: string) => d.slice(1).split(/[ML]/);
+
+  it("한국이 두 달 더 나오면 기준 달 9월 · 실선은 기준 달까지 · 점선은 기준 달 점부터 끝까지", () => {
+    const p = plot([...flat, 2.8, 2.7], flat);
+    const [kr, us] = p.lines;
+    expect(p.mark).toEqual({ x: us!.end!.x, text: "9월" });
+    const solid = points(kr!.path);
+    const later = points(kr!.later!);
+    expect(solid.at(-1)).toBe(`${p.mark!.x},${kr!.end!.y}`);
+    expect(later[0]).toBe(solid.at(-1));
+    expect(later).toHaveLength(3);
+    expect(us!.later).toBeFalsy();
+  });
+
+  it("두 나라가 같은 달에 끝나면 표시 · 점선 없음", () => {
+    const p = plot(flat, flat);
+    expect(p.mark).toBeUndefined();
+    for (const l of p.lines) expect(l.later).toBeFalsy();
+  });
+});
