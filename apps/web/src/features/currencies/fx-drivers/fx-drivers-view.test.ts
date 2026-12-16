@@ -178,14 +178,14 @@ describe("물가상승률 — 두 나라 모두 있는 최근 달", () => {
     expect(c.legend).toEqual([`한국 ${shown(yoy(krCpi, "2026-09"))}`, `미국 ${shown(yoy(usCpi, "2026-09"))}`]);
   });
   // data 대조: 범례는 9월인데 그래프 끝 라벨이 11월이었음 — 끝 라벨도 범례와 같은 달 · 선과 값은 받은 달까지 그대로
-  it("그래프 끝 라벨 · 끝 점도 2026-09 · 카드에 '9월' 표시 · 선의 값은 지우지 않음", () => {
+  it("그래프 끝 라벨 · 끝 점도 2026-09 · 범례에는 달 표시 없음(작업 0595) · 선의 값은 지우지 않음", () => {
     const c = card("inflation", input);
     const lines = (c.plot as LinePlot).lines;
     const at = view(input).months.indexOf("2026-09");
     expect(lines.map((l) => l.end!.text)).toEqual([shown(yoy(krCpi, "2026-09")), shown(yoy(usCpi, "2026-09"))]);
     for (const l of lines) expect([l.end!.x, l.end!.y]).toEqual([l.at[at]!.x, l.at[at]!.y]);
-    expect(c.month).toBe("9월");
-    expect(card("inflation", { ...input, usCpi: null as never }).month ?? null).toBeNull();
+    expect("month" in c && c.month).toBeFalsy();
+    expect((c.legend ?? []).join(" ")).not.toContain("월");
     expect(c.series[0]!.values[view(input).months.indexOf("2026-11")]).toBe(yoy(krCpi, "2026-11"));
   });
   it("그래프 aria label 에 그 달 — 두 선 카드 모두 · 한쪽을 못 받았으면 달 없음", () => {
