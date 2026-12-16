@@ -32,7 +32,7 @@ export function CalcResult({ combinedSentence = null, ...input }: Props) {
       <Ticket result={input.result} view={calcResultView(input)} combinedSentence={combinedSentence} />
       {/* 높이만 잡는 숨긴 층 — 보이지 않고 화면 읽기 · 초점 · 클릭에서 빠짐 · data-testid 없음 */}
       <div aria-hidden inert className="pointer-events-none invisible grid min-w-0 [grid-area:1/1]">
-        <Ticket result={TALLEST.result} view={calcResultView(TALLEST)} combinedSentence={TALLEST.sentence} ghost />
+        <Ticket result={TALLEST.result} view={calcResultView(TALLEST)} combinedSentence={null} ghost />
       </div>
     </div>
   );
@@ -52,7 +52,7 @@ function Num({ ghost, value, slot, prefix = "", suffix = "", className = "" }: {
 function Ticket({ result: r, view, combinedSentence, ghost = false }: { result: Result | null; view: CalcResultView; combinedSentence: string | null; ghost?: boolean }) {
   const id = (name: string) => (ghost ? undefined : name);
   return (
-    <div className={`flex min-w-0 flex-col ${ghost ? "" : "[grid-area:1/1]"}`}>
+    <div className="flex min-w-0 flex-col [grid-area:1/1]">
       <TicketTop id={id} result={r} view={view} combinedSentence={combinedSentence} ghost={ghost} />
       <TicketBottom id={id} result={r} view={view} ghost={ghost} />
     </div>
