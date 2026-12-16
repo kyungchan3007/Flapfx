@@ -15,7 +15,7 @@ export function FlightsMetricList({ air, tour, fx, cheaps }: { air: IndexPoint[]
   const { rows, cheap } = useMetricList(air, tour, fx, cheaps);
   return (
     <div data-testid="metric-list">
-      <p className="text-small text-fg-2">
+      <p className="text-note">
         {INDEX_BASE_NOTE} · {UNIT_NOTE}
       </p>
       <ul className="mt-2 divide-y divide-line">

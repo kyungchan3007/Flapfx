@@ -86,12 +86,12 @@ export function PickTrip({ label, changeLabel, testId = "pick-trip-open", classN
                 </ul>
               )}
               {s.empty && (
-                <p role="status" className="mt-2 text-small text-fg-2">
+                <p role="status" className="mt-2 text-note">
                   찾는 여행지가 없습니다 · 도시나 나라 이름으로 찾아 보세요
                 </p>
               )}
             </div>
-            <p className="mt-5 text-small text-fg-2">자주 가는 곳</p>
+            <p className="mt-5 text-note">자주 가는 곳</p>
             <ul className="mt-2 flex flex-wrap gap-2">
               {s.popular.map((hit) => (
                 <li key={`${hit.country}-${hit.city}`}>

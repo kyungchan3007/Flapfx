@@ -35,7 +35,7 @@ export function PeriodMobile({ view, gradientId, className = "" }: { view: Perio
         <span>{view.to}</span>
       </p>
       <p data-testid="period-mobile-now" className="mt-3.5 flex items-baseline justify-between gap-2 whitespace-nowrap">
-        <span className="text-small text-fg-2">지금 · {view.now.date}</span>
+        <span className="text-note">지금 · {view.now.date}</span>
         <strong className="text-[1.5rem] leading-tight font-bold tracking-display text-fg tabular-nums">{view.now.value}</strong>
       </p>
       {/* 변화 글이 없어도 같은 높이 */}
@@ -45,7 +45,7 @@ export function PeriodMobile({ view, gradientId, className = "" }: { view: Perio
       <dl data-testid="period-mobile-stats" className="mt-3 grid gap-1.5 border-t border-line pt-2.5">
         {view.stats.map((s) => (
           <div key={s.id} data-testid="period-mobile-stat" data-kind={s.id} className="flex items-baseline justify-between gap-2 whitespace-nowrap">
-            <dt className="flex items-center gap-1 text-small text-fg-2">
+            <dt className="flex items-center gap-1 text-note">
               <span aria-hidden className={`inline-block shrink-0 ${KEY[s.id]}`} />
               {s.name}
             </dt>

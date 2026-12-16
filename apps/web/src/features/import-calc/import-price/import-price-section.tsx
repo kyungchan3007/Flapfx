@@ -44,7 +44,7 @@ function Kpis({ rows }: { rows: { period: string; fx: number | null; price: numb
         const tone = deltaTone(i.k.delta);
         return (
           <div key={i.key} data-testid="import-kpi" className="min-w-0 rounded-[1.5rem] border border-line bg-card px-4 py-4 sm:px-5">
-            <p className="text-small text-fg-2">
+            <p className="text-note">
               {i.label} ({kpiPeriodText(i.k.period)})
             </p>
             <p className="mt-1 text-[1.75rem] leading-tight font-bold tracking-display text-fg tabular-nums sm:text-[2.25rem]">
@@ -68,7 +68,7 @@ function Chart({ rows }: { rows: { period: string; fx: number | null; price: num
   if (!c) return null;
   return (
     <div>
-      <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-small text-fg-2">
+      <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-note">
         <span className="inline-flex items-center gap-2"><i className="inline-block h-1 w-5 rounded-pill" style={{ background: "var(--hav-cheap)" }} />원/달러 월평균</span>
         <span className="inline-flex items-center gap-2"><i className="inline-block h-1 w-5 rounded-pill" style={{ background: "var(--hav-band)" }} />수입물가지수</span>
         <span>· {c.base} = 100 으로 맞춤</span>

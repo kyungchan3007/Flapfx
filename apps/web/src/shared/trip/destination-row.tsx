@@ -27,8 +27,8 @@ export function DestinationRow({ city, currency, rate, signal, percentile, posit
           <p data-testid="dest-city" className="text-city font-bold text-fg">
             {city}
           </p>
-          {currency && <p className="mt-0.5 hidden text-small text-fg-2 sm:block">{currency}</p>}
-          <p data-testid="dest-mobile-meta" className="mt-0.5 text-small text-fg-2 sm:hidden">
+          {currency && <p className="mt-0.5 hidden text-note sm:block">{currency}</p>}
+          <p data-testid="dest-mobile-meta" className="mt-0.5 text-note sm:hidden">
             {currency}
             {rate && <> · {rate}</>}
           </p>

@@ -55,7 +55,21 @@
 - .agents/specs/0582-shared-text-styles/trace.md
 
 ## 계획 밖 변경 이유
-<!-- 경고가 뜬 파일과 이유: - path/to/file — 이유 -->
+- 같은 모양(`text-small text-fg-2`)이라 함께 이름으로 바꿈 (prd "17곳"보다 실제로 더 많았음 · 화면 모양 그대로)
+  - apps/web/src/features/currencies/browse/currency-table.tsx
+  - apps/web/src/features/currencies/converter/converter.tsx
+  - apps/web/src/features/flights/window/window-months.tsx
+  - apps/web/src/features/home/destinations/destinations-section.tsx
+  - apps/web/src/features/home/timing/year-bars.tsx
+  - apps/web/src/features/import-calc/calculator/calc-result.tsx
+  - apps/web/src/features/prices/bands/price-bands.tsx
+  - apps/web/src/features/prices/budget/budget-planner.tsx
+  - apps/web/src/features/prices/country/country-header.tsx
+  - apps/web/src/features/prices/price-page.tsx
+  - apps/web/src/features/prices/price-view.tsx
+  - apps/web/src/features/prices/route/price-route.tsx
+  - apps/web/src/features/prices/route/route-tabs.tsx
+  - apps/web/src/shared/trip/destination-row.tsx
 
 ## 위험
 - 클래스 순서 · 덮어쓰기: 같은 요소에 다른 글자 크기 · 색 클래스가 함께 있으면 `@utility` 와 우선순위가 달라질 수 있음 → 그런 곳은 바꾸지 않고 sdd 에 적음
@@ -68,7 +82,9 @@
   - `apps/web/src/checks/class-names.test.ts`: 다섯 모양의 className 문자열이 `tokens.css` · `heading.ts` 밖 tsx 에 직접 없음 · `tokens.css` 에 `@utility text-note` · `@utility mid-line` 있음
   - 기존 소스 검사 테스트 중 옛 className 을 찾는 곳은 새 이름도 받게
 - 따로 만든 Playwright 스크립트 금지
-- 커밋 경고 판단: (builder 가 커밋 경고를 보고 채움 · 경고 없으면 지움)
+- 커밋 경고 판단: 없음 (반복 className 경고는 이 묶음이 이름으로 바꾼 모양이라 남지 않음)
 
 ## 허점
--
+- 같은 요소에 다른 글자 크기 · 색 클래스가 겹쳐 바꾸지 않은 곳: `packages/ui/src/components/layout/page-footer.tsx` (`text-small text-fg-2` 와 자식 링크용 `[&_a]:text-fg` · `[&_a]:hover:text-fg` 가 같은 요소) · 다른 곳은 겹침 없음
+- `currency-more.tsx:63` 의 `text-[1.375rem] font-bold text-fg` 는 작은 섹션 제목과 `tracking-display` 가 달라 같은 모양이 아니라 그대로
+- 빌드 확인: `.text-note` · `.mid-line` 이 빌드 CSS 에 한 번씩 나오고, `.ts` 상수(`heading.ts`) 안 클래스(`text-[2.25rem]` · `text-[1.75rem]` · `text-[1.25rem]` · `text-[1.375rem]`)도 Tailwind 가 찾음 · 번들 CSS 351,668 → 351,892 바이트(+224)

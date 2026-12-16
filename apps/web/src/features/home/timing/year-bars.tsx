@@ -36,14 +36,14 @@ export function YearBars({ timing, calendar = null }: { timing: TravelTiming; ca
             lowText="가장 저렴한 달"
           />
         </div>
-        <ul data-fu={4} className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-small text-fg-2 max-sm:grid max-sm:grid-cols-2">
+        <ul data-fu={4} className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-note max-sm:grid max-sm:grid-cols-2">
           <li className="inline-flex items-center gap-2"><i aria-hidden className="inline-block h-1.5 w-[1.125rem] rounded-pill bg-pin-expensive" />가장 비싼 달</li>
           <li className="inline-flex items-center gap-2"><i aria-hidden className="inline-block h-1.5 w-[1.125rem] rounded-pill bg-sun" />가장 저렴한 달</li>
           <li className="inline-flex items-center gap-2"><i aria-hidden className="inline-block h-1.5 w-[1.125rem] rounded-pill bg-pin-cheap/25" />나머지 달</li>
           {nowMonth !== null && <li data-testid="year-legend-now" className="inline-flex items-center gap-2"><i aria-hidden className="inline-block h-1.5 w-[1.125rem] rounded-pill bg-pin-cheap" />이번 달({nowMonth}월)</li>}
         </ul>
         {rank && <FareRankPlate rank={rank} />}
-        <p data-fu={4} data-testid="year-note" className="mt-4 text-small text-fg-2">실제 요금이 아닌 지수 · 통계청 (2020 = 100)</p>
+        <p data-fu={4} data-testid="year-note" className="mt-4 text-note">실제 요금이 아닌 지수 · 통계청 (2020 = 100)</p>
       </FadeUpGroup>
     </section>
   );

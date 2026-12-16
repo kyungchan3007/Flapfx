@@ -103,7 +103,7 @@ export function CalcResult({ result: r, currency, rate, source, dutyRate, combin
               ))}
             </nav>
           )}
-          <p className="mt-4 text-small text-fg-2">예상 금액입니다 · 세금은 통관 때 확정</p>
+          <p className="mt-4 text-note">예상 금액입니다 · 세금은 통관 때 확정</p>
         </div>
       </div>
     </div>

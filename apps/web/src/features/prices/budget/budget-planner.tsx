@@ -81,7 +81,7 @@ export function BudgetPlanner({ rows, latestOf, className = "", initial = null }
                 </span>
               </p>
               <div aria-hidden className="flex-1" />
-              <p data-testid="budget-note" className="mt-3 text-small text-fg-2">
+              <p data-testid="budget-note" className="mt-3 text-note">
                 {budgetNote(row.year, b.dailyLocal != null && row.currency && latest ? { value: b.dailyLocal, code: row.currency, date: latest.date } : null)}
               </p>
             </>

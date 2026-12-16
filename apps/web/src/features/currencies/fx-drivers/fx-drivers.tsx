@@ -6,12 +6,13 @@ import { FxDriversTable } from "./fx-drivers-table";
 import type { DriversView } from "./fx-drivers-view";
 import { useFxDrivers } from "./use-fx-drivers";
 import "./fx-drivers.css";
+import { SUB_TITLE } from "@/shared/text/heading";
 
 export function FxDrivers({ view }: { view: DriversView }) {
   const pick = useFxDrivers(view.months.length);
   return (
     <section data-testid="fx-drivers" aria-labelledby="fx-drivers-title" className="fxd">
-      <h2 id="fx-drivers-title" className="text-[1.375rem] font-bold tracking-display text-fg sm:text-[1.75rem]">
+      <h2 id="fx-drivers-title" className={SUB_TITLE}>
         환율과 함께 보는 지표
       </h2>
       <p className="fxd-sub">{view.failed ? "지표를 받지 못했습니다" : "같은 달 원/달러와 함께 봅니다."}</p>

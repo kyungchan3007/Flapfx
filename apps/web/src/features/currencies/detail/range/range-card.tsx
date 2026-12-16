@@ -24,11 +24,11 @@ export function RangeCard({ code, stats, rate, unitText }: { code: string; stats
     <section data-testid="route-card" aria-label="1년 최저 · 최고 · 평균" className="rounded-[1.5rem] border-2 border-line bg-card p-6 sm:p-8">
       <div className="flex items-start justify-between gap-4">
         <div data-testid="route-min">
-          <p className="text-small text-fg-2">1년 최저</p>
+          <p className="text-note">1년 최저</p>
           <p className="mt-1 text-[1.375rem] font-bold whitespace-nowrap text-figure tabular-nums max-[22.5rem]:text-[1.125rem] sm:text-[1.75rem]">{stats ? <><CountUp value={stats.min} digits={cardDigits({ baseRate: stats.min })} suffix="원" from={from?.min ?? null} delayMs={220} />{per}</> : "—"}</p>
         </div>
         <div data-testid="route-max" className="text-right">
-          <p className="text-small text-fg-2">1년 최고</p>
+          <p className="text-note">1년 최고</p>
           <p className="mt-1 text-[1.375rem] font-bold whitespace-nowrap text-expensive tabular-nums max-[22.5rem]:text-[1.125rem] sm:text-[1.75rem]">{stats ? <><CountUp value={stats.max} digits={cardDigits({ baseRate: stats.max })} suffix="원" from={from?.max ?? null} delayMs={220} />{per}</> : "—"}</p>
         </div>
       </div>
@@ -52,7 +52,7 @@ export function RangeCard({ code, stats, rate, unitText }: { code: string; stats
               </svg>
             </span>
           </div>
-          <p ref={avgRef} data-testid="route-avg" className="relative mt-1 text-center text-small text-fg-2" style={avgPos !== null ? { textAlign: "left", paddingLeft: `clamp(0px, calc(${avgPos * 100}% - 4.5rem), calc(100% - 9rem))` } : undefined}>
+          <p ref={avgRef} data-testid="route-avg" className="relative mt-1 text-center text-note" style={avgPos !== null ? { textAlign: "left", paddingLeft: `clamp(0px, calc(${avgPos * 100}% - 4.5rem), calc(100% - 9rem))` } : undefined}>
             1년 평균 {cardRateText(avgValue, rate)}
           </p>
         </>

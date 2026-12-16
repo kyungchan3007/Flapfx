@@ -15,7 +15,7 @@ export function FaqList({ items, linkText = "자세히 보기", track }: { items
           {it.answer ? (
             <div className="mt-2">
               {it.answer.verdict && <p className="font-bold text-fg">{it.answer.verdict}</p>}
-              <ul className="mt-1 list-inside list-['·_'] text-small text-fg-2">
+              <ul className="mt-1 list-inside list-['·_'] text-note">
                 {it.answer.lines.map((line) => (
                   <li key={line.label}>
                     {line.label} <strong className="font-bold text-fg">{line.value}</strong>
@@ -24,7 +24,7 @@ export function FaqList({ items, linkText = "자세히 보기", track }: { items
               </ul>
             </div>
           ) : (
-            <p className="mt-2 text-small text-fg-2">{it.a}</p>
+            <p className="mt-2 text-note">{it.a}</p>
           )}
           {it.href && (
             <a data-testid="faq-link" href={it.href} className="tap-44 mt-2 inline-block text-small font-bold text-fg underline-offset-2 hover:underline">

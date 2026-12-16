@@ -44,10 +44,10 @@ export function CalcForm({ form }: { form: ReturnType<typeof useCalcForm> }) {
           {/* 같은 판매자에게 같은 날 산 물건 (작업 0350 · 합산과세 · 고시 제68조) — 해당하는 물건만 더하면 합계로 면세 한도를 봄 */}
           <div data-testid="combined-items" className="mt-4">
             <p className="text-small font-bold text-fg">{COMBINED_LABEL}</p>
-            <p data-testid="combined-note" className="mt-1 text-small text-fg-2">
+            <p data-testid="combined-note" className="mt-1 text-note">
               {COMBINED_NOTE}
             </p>
-            <details data-testid="combined-detail" className="mt-1 text-small text-fg-2">
+            <details data-testid="combined-detail" className="mt-1 text-note">
               <summary className="cursor-pointer font-semibold text-accent">합산과세란</summary>
               <p className="mt-1">{COMBINED_DETAIL}</p>
             </details>
@@ -131,7 +131,7 @@ function Field({ label, hint, htmlFor, error, note, wide, badge, reserve, childr
   return (
     <div className={wide ? "sm:col-span-2" : ""}>
       <div className="flex items-baseline justify-between gap-2">
-        <label htmlFor={htmlFor} className="text-small text-fg-2">
+        <label htmlFor={htmlFor} className="text-note">
           {label}
         </label>
         {badge !== undefined &&

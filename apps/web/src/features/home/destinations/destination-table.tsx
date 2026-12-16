@@ -38,7 +38,7 @@ function Row({ row, f, motion }: { row: DestinationRowData; f: PillFrame; motion
           <p data-testid="dest-city" className="text-[1.375rem] leading-tight font-bold tracking-display break-keep text-fg sm:text-[1.75rem]">
             {row.city}
           </p>{" "}
-          <p className="mt-0.5 text-small text-fg-2">{row.currencyLabel}</p>
+          <p className="mt-0.5 text-note">{row.currencyLabel}</p>
         </div>
       </div>{" "}
       <div className="text-right max-[319px]:col-span-2 sm:col-start-3 sm:row-start-1">
@@ -53,7 +53,7 @@ function Row({ row, f, motion }: { row: DestinationRowData; f: PillFrame; motion
             {row.pinText}
           </p>
         ) : (
-          <p className="mt-1 text-small text-fg-2">{row.note}</p>
+          <p className="mt-1 text-note">{row.note}</p>
         )}
       </div>
       {row.signal && pos !== null && (
