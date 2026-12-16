@@ -41,6 +41,9 @@ function scrollUp(reduce: boolean): Promise<boolean> {
   });
 }
 
+/** 저장 · 이동 직전에 연타를 모으는 시간(ms) — 움직임이 아니라 입력 모으기라 움직임 줄이기에도 둠 */
+const PICK_WAIT = 120;
+
 type Commit = (codes: string[], current: string, code: string) => void;
 type Pick = { codes: string[]; current: string; code: string; commit: Commit; reduce: boolean; go: (href: string) => void };
 
@@ -48,8 +51,8 @@ type Pick = { codes: string[]; current: string; code: string; commit: Commit; re
 const pickFlow = sharedGuard(async (isLatest, { codes, current, code, commit, reduce, go }: Pick) => {
   if (code === current) return; // 지금 통화를 다시 누름 = 앞서 누른 것만 끊음
   touchSwitch();
-  const moved = await scrollUp(reduce);
-  if (moved && !reduce) await new Promise((r) => setTimeout(r, 120));
+  await scrollUp(reduce);
+  await new Promise((r) => setTimeout(r, PICK_WAIT));
   if (!isLatest()) return;
   commit(codes, current, code); // 칩 줄 맨 앞에 붙임(저장)
   rememberSwitch(withSwitch(current, {}));
