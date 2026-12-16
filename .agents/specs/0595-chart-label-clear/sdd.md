@@ -3,23 +3,41 @@
 > 요구사항: [prd.md](prd.md)
 
 ## 접근
-- 끝 라벨 자리 계산(0594 에서 바꾼 곳 · fx-drivers 의 linePlot 라벨 배치)에서 그 달 뒤 다음 점의 높이를 보고 선이 오르면 라벨을 아래 · 내리면 위로
-- 다른 라벨과 겹치면 지금의 겹침 피하기 규칙 그대로
-- 그래프 영역 밖으로 나가면 안쪽으로 붙임
+- 좌우 여백 하나 (`fx-drivers.css` · `fx-drivers-layout.ts`)
+  - 여백 = max(눈금 글자 폭, 끝 라벨 폭) · 네 카드 같은 값 · CSS 변수 하나로 양쪽
+  - 좁은 폭(≤ 390)은 눈금 · 라벨 글자 크기를 한 단계 줄이고 여백도 같이 줄임 (토큰 안에서)
+- 끝 라벨 (선 카드 두 개 · `fx-drivers-layout.ts` · `fx-line-chart.tsx`)
+  - x 는 그래프 오른쪽 바깥 여백 · y 는 가리키는 점(범례 달 점)의 높이
+  - 라벨끼리 겹치면 세로로 벌림 · 바깥 여백이라 선과 겹칠 일 없음 · 0~100 밖이면 안쪽으로 (선과 무관)
+  - 0595 앞 커밋의 그래프 안 비킴 · 여유 방식은 걷어냄
+  - 점에서 라벨까지 짧은 이음선은 두지 않음 (같은 색 · 같은 높이로 짝을 읽음 · 0594 이전 모양과 같음)
+- 범례 달 표시 화면에서 뺌 (`fx-drivers-view.ts` legend) · aria label 의 달은 그대로
+- 막대 값 글자 (`fx-bar-chart.tsx` · layout)
+  - 값 범위 위쪽에 글자 높이(픽셀)를 칸 높이로 환산한 만큼 여백 · 값 글자는 그 안
+  - 눈금선과 글자 상자 겹침 없음 · 칸 높이는 그대로
+- 그래프 칸 · 카드 높이 그대로
 
 ## 파일 계획
 - builder
-  - apps/web/src/features/currencies/fx-drivers/ 의 라벨 배치 파일 (0594 가 바꾼 곳)
+  - apps/web/src/features/currencies/fx-drivers/fx-drivers-layout.ts
+  - apps/web/src/features/currencies/fx-drivers/fx-drivers-view.ts
+  - apps/web/src/features/currencies/fx-drivers/fx-line-chart.tsx
+  - apps/web/src/features/currencies/fx-drivers/fx-bar-chart.tsx
+  - apps/web/src/features/currencies/fx-drivers/fx-driver-card.tsx (필요하면)
+  - apps/web/src/features/currencies/fx-drivers/fx-drivers.css
+  - .changeset/*.md ("@hav/web": patch)
 - test
-  - 같은 폴더 단위 테스트 (뒤 선이 내려갈 때 · 오를 때 · 평평할 때 라벨 상자와 선분 겹침 없음)
-  - storybook currencies 함께 보는 지표 스토리 (라벨과 선 겹침 검사 추가 · 270 · 390 · 1280)
+  - fx-drivers-layout.test.ts · fx-drivers-label.test.ts · fx-drivers-view.test.ts (라벨 바깥 · 점 높이 · 막대 값 여백 · 범례 달 없음 · aria 달 있음)
+  - storybook currencies 함께 보는 지표 스토리 (270~1600 · 좌우 여백 같음 · 네 카드 시작 · 끝 · 겹침 · 범례 한 줄 · 카드 높이)
 
 ## 위험
-- 라벨이 위아래로 움직여 다른 라벨과 새로 겹침 → 기존 겹침 검사 유지
+- 바깥 여백이 넓어져 좁은 폭에서 그래프 칸이 좁아짐 → 글자 크기 한 단계 줄임으로 맞춤 · 스토리로 확인
+- 라벨이 점과 떨어져 짝이 헷갈림 → 같은 색 · 같은 높이 유지
 
 ## 검증 계획
-- 작업 종류: 크기 · 위치 ② 이지만 겹침이 실제 결함이라 검사 하나 추가 (라벨 · 선 겹침)
-- 로컬: 고친 테스트 · 스토리 · typecheck · lint
-- 변경 기록: "@hav/web": patch (lead 가 등급 확인)
+- 작업 종류: 크기 · 위치 ② (결함 고침이라 겹침 · 여백 검사 추가)
+- 로컬: 고친 테스트 · 스토리 · typecheck · lint · 전체는 CI
+- 머지 전 미리보기 + 네 카드 캡처(390 · 1440) 사용자 큐 · 확인 뒤 머지
 
 ## 계획과 달라진 점
+- 12-16 사용자 결정으로 범위 넓힘: 그래프 안 비킴 · 여유 방식(2c58a218 ~ 8f5144af)은 바깥 여백 라벨로 바꿈
