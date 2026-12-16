@@ -440,6 +440,8 @@ const layout = (heights: { card: number; plot: number }): Play => async () => {
     for (const cap of c.querySelectorAll<HTMLElement>(".fxd-cap")) {
       const bar = all("fx-bar", c).at(-1)!;
       const [r, b] = [textRect(cap), rect(bar)];
+      const pending = c.querySelector(".fxd-pending");
+      if (pending && hit(r, textRect(pending))) bad.push(`${name} 값 '${cap.textContent}' '발표 전' 에 겹침`);
       const side = r.left - b.right;
       if (side < -1 || side > 8) bad.push(`${name} 값 '${cap.textContent}' 막대 오른쪽에서 ${side.toFixed(1)}px`);
       const off = r.top + r.height / 2 - (bar.hasAttribute("data-negative") ? b.bottom : b.top);
