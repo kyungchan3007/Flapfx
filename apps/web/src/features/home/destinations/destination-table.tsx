@@ -18,6 +18,7 @@ import { DestinationsPill } from "./destinations-pill";
 import { rowLinkLabel } from "./row-link-label";
 
 const DOT = { cheap: "bg-pin-cheap", normal: "bg-pin-line", expensive: "bg-pin-expensive" } as const;
+const RING = { cheap: "ring-pin-cheap", normal: "ring-pin-line", expensive: "ring-pin-expensive" } as const;
 
 // 끝 상태의 진행 — 모두 1 (운영 카드 그대로)
 const DONE: PillFrame = { grow: 1, pill: 0, row: 1, move: 1, status: 1 };
@@ -38,7 +39,7 @@ function Row({ row, f, motion }: { row: DestinationRowData; f: PillFrame; motion
           <p data-testid="dest-city" className="text-[1.375rem] leading-tight font-bold tracking-display break-keep text-fg sm:text-[1.75rem]">
             {row.city}
           </p>{" "}
-          <p className="mt-0.5 text-small text-fg-2">{row.currencyLabel}</p>
+          <p className="mt-0.5 text-note">{row.currencyLabel}</p>
         </div>
       </div>{" "}
       <div className="text-right max-[319px]:col-span-2 sm:col-start-3 sm:row-start-1">
@@ -53,7 +54,7 @@ function Row({ row, f, motion }: { row: DestinationRowData; f: PillFrame; motion
             {row.pinText}
           </p>
         ) : (
-          <p className="mt-1 text-small text-fg-2">{row.note}</p>
+          <p className="mt-1 text-note">{row.note}</p>
         )}
       </div>
       {row.signal && pos !== null && (
@@ -64,7 +65,7 @@ function Row({ row, f, motion }: { row: DestinationRowData; f: PillFrame; motion
             <span
               data-testid="dest-dot"
               data-position={row.position}
-              className={`absolute top-1/2 size-[1.125rem] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-card ring-[1.5px] ${DOT[row.signal]} ${row.signal === "cheap" ? "ring-pin-cheap" : row.signal === "expensive" ? "ring-pin-expensive" : "ring-pin-line"}`}
+              className={`absolute top-1/2 size-[1.125rem] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-card ring-[1.5px] ${DOT[row.signal]} ${RING[row.signal]}`}
               style={{ left: `${pos * 100}%` }}
             />
           </div>

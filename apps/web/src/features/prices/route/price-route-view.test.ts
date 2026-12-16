@@ -15,7 +15,7 @@
 //     // tiles: 글자판 — 자릿수만큼만 칸(작업 0285: 앞 빈 칸 없음): 37 → ["3", "7"] · 100 → ["1", "0", "0"]
 //     // meta: 정거장 번호 없이 띠 이름만(작업 0285): "한국보다 싼 곳" · "비슷한 곳" · "기준" · "한국보다 비싼 곳"
 import { describe, expect, it } from "vitest";
-import { routeCardText, routeStops } from "./price-route-view";
+import { chipClass, colorOf, pinClass, railOf, routeCardText, routeStops } from "./price-route-view";
 
 const row = (country: string, name: string, relative: number) => ({ country, name, relative });
 // 시안과 같은 값: 인도 37 · 베트남 46 · 헝가리 94 · 멕시코 95 · (한국 100) · 스페인 111 · 아랍에미리트 111
@@ -71,5 +71,69 @@ describe("routeCardText — 카드 글", () => {
   it("비싼 곳 · 비슷한 곳", () => {
     expect(routeCardText({ value: 111, band: "exp" }, 5, 7)).toEqual({ meta: "한국보다 비싼 곳", pct: "11% 비쌉니다", budget: "약 111,000원", tiles: ["1", "1", "1"] });
     expect(routeCardText({ value: 94, band: "mid" }, 2, 7)).toMatchObject({ meta: "비슷한 곳", pct: "6% 저렴합니다", budget: "약 94,000원" });
+  });
+});
+
+// 작업 0585 (#828-2) — price-route.tsx · price-route-list.tsx 의 className · 색 · 문구 판단을 view 함수로 (테스트 먼저 · 기대값은 지금 화면에 적힌 클래스 그대로)
+const has = (cls: string, want: string) => {
+  const list = cls.split(/\s+/);
+  for (const c of want.split(" ")) expect(list, `${c} ⊂ ${cls}`).toContain(c);
+};
+const hasNot = (cls: string, no: string) => {
+  const list = cls.split(/\s+/);
+  for (const c of no.split(" ")) expect(list, `${c} ⊄ ${cls}`).not.toContain(c);
+};
+
+describe("chipClass(정거장, 지금 번호) — 정거장 칩의 지금 · 지난 · 앞 · 내 여행지", () => {
+  const chip = (index: number, mine = false) => chipClass({ index, mine }, 2);
+  it("지금 — 남색 채움 · 진한 테두리 · 어두운 면 초점 고리", () => {
+    has(chip(2), "border border-fg bg-fg font-bold text-card [--hav-ring:var(--hav-ring-on-dark)]");
+    hasNot(chip(2), "text-fg-2 border-fg/40");
+  });
+  it("지난 — 옅은 테두리 · 진한 글", () => {
+    has(chip(1), "border border-fg/40 text-fg hover:bg-surface-2");
+    hasNot(chip(1), "bg-fg text-fg-2");
+  });
+  it("앞 — 선 테두리 · 흐린 글", () => {
+    has(chip(3), "border border-line hover:border-cheap text-fg-2 hover:bg-surface-2");
+    hasNot(chip(3), "bg-fg text-fg");
+  });
+  it("내 여행지는 상태와 상관없이 노란 2px 테두리", () => {
+    for (const i of [1, 2, 3]) {
+      has(chip(i, true), "border-2 border-sun");
+      hasNot(chip(i, true), "border-fg border-fg/40 border-line");
+    }
+    has(chip(2, true), "bg-fg text-card");
+  });
+});
+
+describe("pinClass({ side, on, past }) — 국기 핀의 자리와 상태", () => {
+  const UP = "bottom-[calc(var(--rh)-var(--tt)+2px+var(--tier)*7rem)]";
+  const DOWN = "top-[calc(var(--tt)+24px+var(--tier)*7rem)]";
+  const pin = (side: "up" | "down", index: number, active: number) => pinClass({ side, on: index === active, past: index < active });
+  it("위 · 아래 자리", () => {
+    has(pin("up", 1, 2), UP);
+    hasNot(pin("up", 1, 2), DOWN);
+    has(pin("down", 1, 2), DOWN);
+    hasNot(pin("down", 1, 2), UP);
+  });
+  it("켜짐 — 위 핀은 위로 · 아래 핀은 아래로 살짝 · 커지고 또렷", () => {
+    has(pin("up", 2, 2), "-translate-y-1.5 scale-[1.12] opacity-100");
+    has(pin("down", 2, 2), "translate-y-1.5 scale-[1.12] opacity-100");
+    hasNot(pin("down", 2, 2), "-translate-y-1.5");
+  });
+  it("지남은 90% · 앞은 80% · 움직이지 않음", () => {
+    has(pin("up", 1, 2), "opacity-90");
+    has(pin("down", 3, 2), "opacity-80");
+    for (const c of [pin("up", 1, 2), pin("down", 3, 2)]) hasNot(c, "scale-[1.12] opacity-100");
+  });
+});
+
+describe("값 색", () => {
+  it("colorOf — 100 은 남색 · 낮으면 파랑 · 높으면 빨강", () => {
+    expect([colorOf(37), colorOf(100), colorOf(111)]).toEqual(["var(--hav-pin-cheap)", "var(--hav-pin-ink)", "var(--hav-pin-expensive)"]);
+  });
+  it("railOf — 100 미만만 파랑 · 100 부터 빨강", () => {
+    expect([railOf(99), railOf(100), railOf(111)]).toEqual(["var(--hav-pin-cheap)", "var(--hav-pin-expensive)", "var(--hav-pin-expensive)"]);
   });
 });

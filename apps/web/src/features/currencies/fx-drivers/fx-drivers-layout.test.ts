@@ -1,6 +1,6 @@
 // 작업 0536 — 그래프 좌표 (0 ~ 100 · 위가 0): 선 · 막대 · 0 기준선 · 눈금 2 ~ 3개 · 빈 칸은 그리지 않음
 import { describe, expect, it } from "vitest";
-import { barLayout, lineLayout } from "./fx-drivers-layout";
+import { barLayout, endLabelYs, lineLayout } from "./fx-drivers-layout";
 
 const inRange = (n: number) => Number.isFinite(n) && n >= 0 && n <= 100;
 const ticksOk = (ticks: { value: number; y: number }[]) => {
@@ -66,5 +66,33 @@ describe("barLayout", () => {
     const { bars, zero } = barLayout(gap(15));
     expect(bars.every((b) => b === null)).toBe(true);
     expect(inRange(zero)).toBe(true);
+  });
+});
+
+// 작업 0595 — 끝 값은 그래프 바깥 여백 · 점 높이(y) 그대로 · 두 글자가 15 안으로 가까우면 위아래로 벌림 · 0~100 안
+describe("endLabelYs", () => {
+  it("충분히 떨어지면 점 높이 그대로 · 한쪽이 없으면 그대로", () => {
+    expect(endLabelYs([20, 60])).toEqual([20, 60]);
+    expect(endLabelYs([2, null])).toEqual([2, null]);
+    expect(endLabelYs([null, 98])).toEqual([null, 98]);
+  });
+
+  it.each([
+    ["위 끝", 2, 5],
+    ["위 끝 · 순서 반대", 5, 2],
+    ["아래 끝", 95, 98],
+    ["아래 끝 · 순서 반대", 98, 95],
+    ["가운데", 50, 53],
+    ["같은 높이", 40, 40],
+    ["맨 위 같은 높이", 0, 0],
+    ["맨 아래 같은 높이", 100, 100],
+  ])("%s — 0~100 안 · 간격 15 · 위아래 순서 유지", (_name, a, b) => {
+    const [x, y] = endLabelYs([a, b]) as [number, number];
+    for (const v of [x, y]) {
+      expect(v).toBeGreaterThanOrEqual(0);
+      expect(v).toBeLessThanOrEqual(100);
+    }
+    expect(Math.abs(x - y)).toBeGreaterThanOrEqual(15 - 1e-9);
+    if (a !== b) expect(x < y).toBe(a < b);
   });
 });

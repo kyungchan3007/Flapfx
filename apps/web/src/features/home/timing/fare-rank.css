@@ -1,3 +1,5 @@
+@reference "tailwindcss";
+@reference "@hav/ui/tokens.css";
 /* 요금 판 "N월 출발 실제 항공료" (작업 0493) — 색은 토큰만 · 판 폭(컨테이너)이 400 이하면 막대가 다음 줄 전체 폭 · 넓은 화면(640 이상)은 2열 × 3줄
    움직임: 줄이 70ms 간격으로 떠오름 · 막대가 가로로 자람 (화면에 들어올 때 한 번 · data-phase=wait → run) · 움직임 줄이기 · 서버 첫 그림 · 자바스크립트 없음 = 최종 모양 · 높이 · 자리 변화 없음 */
 .fr {
@@ -135,11 +137,11 @@
   transform: scaleX(0);
 }
 .fr[data-phase="run"] .fr-row {
-  animation: fr-up 480ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: fr-up 480ms var(--ease-rise) both;
   animation-delay: calc(var(--i) * 70ms);
 }
 .fr[data-phase="run"] .fr-bar {
-  animation: fr-grow 700ms cubic-bezier(0.2, 0.7, 0.2, 1) both;
+  animation: fr-grow 700ms var(--ease-rise) both;
   animation-delay: calc(var(--i) * 70ms + 150ms);
 }
 @keyframes fr-up {
@@ -171,7 +173,7 @@
 .fr-sub {
   display: none;
 }
-@media (min-width: 640px) {
+@variant sm {
   .fr-sub {
     display: block;
   }
@@ -181,7 +183,7 @@
     grid-template-rows: repeat(3, auto);
   }
 }
-@media (max-width: 639.98px) {
+@variant max-sm {
   .fr-chip::before {
     content: "인천 출발 왕복 최저가 · ";
   }

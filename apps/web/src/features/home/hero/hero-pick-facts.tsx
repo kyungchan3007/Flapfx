@@ -8,7 +8,7 @@ import { FactsCard, type FactsExtra } from "@/shared/facts/facts-card";
 import { useHeroDeckValue } from "./use-hero-deck-context";
 
 export type PickFactsOptions = { /** testid 접두사 */ prefix?: string; /** 칸 전체 알림 */ live?: boolean; /** 고르기 전에도 "고른 곳" 배지 */ alwaysMine?: boolean; /** 고른 곳마다 달라지는 것(작업 0437) */ detail?: (hit: DestinationHit, facts: Facts) => PickDetail; /** 빈 값 표시 */ none?: ReactNode };
-export type PickDetail = { basis: string; extra: FactsExtra; note: string | null; /** 아래 링크 글 · 기본 글이면 null */ linkText: string | null };
+export type PickDetail = { basis: string; extra: FactsExtra; note: string | null; /** 고시 기준 한 줄(작업 0592) · 없으면 null */ notice?: string | null; /** 아래 링크 글 · 기본 글이면 null */ linkText: string | null };
 
 export function HeroPickFacts({ prefix, live, alwaysMine = false, detail, none }: PickFactsOptions) {
   const { facts, link, mine, shown } = useHeroDeckValue();

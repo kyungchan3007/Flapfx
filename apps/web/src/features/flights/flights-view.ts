@@ -1,5 +1,6 @@
 // 새 /flights 의 머리 글자판 · 탑승권 숫자 · 한 줄 띠 계산 — 순수 함수 (작업 0218 · 테스트 flights-view.test.ts)
 // 값은 받은 자료 그대로 — 없는 항목은 줄 · 문장에서 빼고 숫자를 지어내지 않음
+import { isOngoingMonth } from "@hav/shared/date";
 import type { IndexPoint } from "./travel-index";
 
 const byPeriod = (a: IndexPoint, b: IndexPoint) => a.period.localeCompare(b.period);
@@ -60,4 +61,5 @@ export const yoyParts = (yoy: number) => ({ value: Math.abs(yoy), prefix: `작�
 
 /** 띠 글 — 국제항공료 지수 · 원/달러 월평균 */
 export const indexText = (v: number) => `국제항공료 지수 ${v.toFixed(1)}`;
+export const fxMonthText = (period: string, today: string) => `${period} 월평균${isOngoingMonth(period, today) ? " · 진행 중" : ""}`;
 export const fxText = (v: number) => `원/달러 ${Math.round(v).toLocaleString("ko-KR")}원`;

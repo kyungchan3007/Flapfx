@@ -44,10 +44,10 @@ export function CalcForm({ form }: { form: ReturnType<typeof useCalcForm> }) {
           {/* 같은 판매자에게 같은 날 산 물건 (작업 0350 · 합산과세 · 고시 제68조) — 해당하는 물건만 더하면 합계로 면세 한도를 봄 */}
           <div data-testid="combined-items" className="mt-4">
             <p className="text-small font-bold text-fg">{COMBINED_LABEL}</p>
-            <p data-testid="combined-note" className="mt-1 text-small text-fg-2">
+            <p data-testid="combined-note" className="mt-1 text-note">
               {COMBINED_NOTE}
             </p>
-            <details data-testid="combined-detail" className="mt-1 text-small text-fg-2">
+            <details data-testid="combined-detail" className="mt-1 text-note">
               <summary className="cursor-pointer font-semibold text-accent">합산과세란</summary>
               <p className="mt-1">{COMBINED_DETAIL}</p>
             </details>
@@ -55,7 +55,15 @@ export function CalcForm({ form }: { form: ReturnType<typeof useCalcForm> }) {
               <div key={i} data-testid="combined-item" className="mt-3">
                 <div className="flex items-center gap-2">
                   <div className="min-w-0 flex-1">
-                    <UnitInput unit={input.currency} aria-label={`더한 물건 ${i + 1} 값`} inputMode="decimal" autoComplete="off" {...field.bind(value, (e) => setExtra(i, e.target.value), MONEY, `extra-${i}`)} aria-invalid={extraError?.index === i} aria-describedby={extraError?.index === i ? errorId(`extra-${i}`) : field.note(`extra-${i}`) ? noteId(`extra-${i}`) : undefined} />
+                    <UnitInput
+                      unit={input.currency}
+                      aria-label={`더한 물건 ${i + 1} 값`}
+                      inputMode="decimal"
+                      autoComplete="off"
+                      {...field.bind(value, (e) => setExtra(i, e.target.value), MONEY, `extra-${i}`)}
+                      aria-invalid={extraError?.index === i}
+                      aria-describedby={extraError?.index === i ? errorId(`extra-${i}`) : field.note(`extra-${i}`) ? noteId(`extra-${i}`) : undefined}
+                    />
                   </div>
                   <button type="button" data-testid="combined-remove" aria-label="물건 지우기" onClick={() => removeItem(i)} className="tap-44 grid size-11 shrink-0 place-items-center rounded-[0.875rem] border-2 border-field-line text-fg-2 hover:border-cheap/60 hover:text-fg">
                     <span aria-hidden>✕</span>
@@ -131,7 +139,7 @@ function Field({ label, hint, htmlFor, error, note, wide, badge, reserve, childr
   return (
     <div className={wide ? "sm:col-span-2" : ""}>
       <div className="flex items-baseline justify-between gap-2">
-        <label htmlFor={htmlFor} className="text-small text-fg-2">
+        <label htmlFor={htmlFor} className="text-note">
           {label}
         </label>
         {badge !== undefined &&

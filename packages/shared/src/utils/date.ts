@@ -30,5 +30,8 @@ export const monthIndex = (period: string) => Number(period.slice(0, 4)) * 12 + 
 /** 달 번호 → "2025-05" */
 export const periodOfIndex = (i: number) => `${Math.floor(i / 12)}-${String((i % 12) + 1).padStart(2, "0")}`;
 
+/** 월 값의 달이 아직 끝나지 않았는가 — today 는 한국 날짜(kstDate) */
+export const isOngoingMonth = (period: string, today: string): boolean => period === today.slice(0, 7);
+
 /** "2025-05" → "25.05" (휴대폰 눈금) */
 export const shortPeriod = (p: string) => `${p.slice(2, 4)}.${p.slice(5, 7)}`;

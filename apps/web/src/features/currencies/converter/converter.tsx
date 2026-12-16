@@ -8,6 +8,7 @@ import { UnitInput } from "@hav/ui/form/field";
 import { SectionTitle } from "@hav/ui/text/heading";
 import { SOURCE_NAME } from "@hav/shared/currency";
 import type { FxRate } from "@hav/shared/fx";
+import { NOT_LIVE, noticeSourceLine } from "@/shared/rate/notice";
 import { MONEY } from "@hav/ui/lib/input/input-filter";
 import { useInputFilter } from "@hav/ui/hooks/input/use-input-filter";
 import { amountText, boardAmount, presets } from "./convert";
@@ -48,10 +49,10 @@ export function Converter({ code, rate }: { code: string; rate: FxRate }) {
           ))}
         </div>
       </section>
-      <div id="converter-note" className="mx-3 mt-4 mb-2 border-t-2 border-dashed border-line pt-4 text-small text-fg-2">
+      <div id="converter-note" className="mx-3 mt-4 mb-2 border-t-2 border-dashed border-line pt-4 text-note">
         {/* 기준일 · 출처 줄은 금액이 틀려도 늘 남김(FX-01 · 작업 0298) — 틀린 입력에서는 송금 글만 안 보이게(자리는 그대로) */}
         <p className="m-0">
-          매매기준율 · {rate.date} · {SOURCE_NAME[rate.source]}
+          {noticeSourceLine(rate)} · {SOURCE_NAME[rate.source]}
         </p>
         {/* 송금 금액 줄 — 늘 한 줄 높이(틀린 입력 · 원 → 외화에서는 비워 자리만) · 수수료 안내 문장은 없음 */}
         <p data-testid="converter-remit" className="m-0 min-h-5 whitespace-nowrap">
@@ -61,6 +62,7 @@ export function Converter({ code, rate }: { code: string; rate: FxRate }) {
             remit != null && result != null && foreign && <>송금으로 바꾸면 약 {amountText(remit, "won", rate)}원</>
           )}
         </p>
+        <p data-testid="converter-notice" className="m-0">{NOT_LIVE}</p>
         {/* 오류 글은 따로 한 줄 — 늘 한 줄 높이를 잡아 오류가 떠도 아래가 밀리지 않음 */}
         <div className="mt-1 grid min-h-5 text-expensive">
           <p role="alert" className="col-start-1 row-start-1 m-0">

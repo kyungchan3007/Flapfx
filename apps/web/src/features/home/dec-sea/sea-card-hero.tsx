@@ -10,7 +10,7 @@ import { SeaAsk } from "./sea-ask";
 import { SEA_COPY } from "./sea-copy";
 import { SeaDeckProvider } from "./sea-deck-provider";
 import { SeaPostcards } from "./sea-postcards";
-import { seaCards, seaFares, stampDate } from "./sea-view";
+import { seaCards, seaFares, seaNotices, stampDate } from "./sea-view";
 
 type Props = { rates?: RateRow[]; signals?: SignalRow[]; levels?: PriceLevels | null; windowDays?: number; pageCodes?: readonly string[]; date?: string | null; calendar?: AirfareCalendar | null };
 
@@ -31,7 +31,7 @@ export function SeaCardHero({ rates = [], signals = [], levels = null, windowDay
               <span>{SEA_COPY.lede}</span>
               <span className="hp-src">{SEA_COPY.source}</span>
             </p>
-            <SeaAsk fares={fares} />
+            <SeaAsk fares={fares} notices={seaNotices(cards)} />
             <SeaAnnounce data={{ rates, signals, levels, windowDays, fares }} />
           </div>
           <SeaPostcards cards={cards} date={stampDate(date)} />

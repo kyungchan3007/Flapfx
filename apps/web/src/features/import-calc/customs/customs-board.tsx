@@ -6,7 +6,7 @@ export function CustomsBoard({ text, label }: { text: string; label: string }) {
       {Array.from(text).map((c, i) => (
         <span key={i} aria-hidden className="relative isolate grid h-9 w-6 min-w-0 shrink place-items-center rounded-[3px] bg-flap-cell font-display text-[1.25rem] leading-none font-extrabold tracking-display text-sun tabular-nums">
           {c === " " ? "" : c}
-          <span aria-hidden className="absolute inset-x-0 top-1/2 -z-10 h-px bg-on-band" />
+          <span aria-hidden className="mid-line" />
         </span>
       ))}
     </div>

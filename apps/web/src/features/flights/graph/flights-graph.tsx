@@ -14,7 +14,7 @@ export function FlightsGraph({ air, tour, fx }: { air: IndexPoint[]; tour: Index
   const c = flightsChart(air, tour, fx);
   return (
     <div>
-      <p className="text-small text-fg-2">
+      <p className="text-note">
         {INDEX_BASE_NOTE} · {UNIT_NOTE}
       </p>
       <div data-testid="travel-graph" className="mt-3">

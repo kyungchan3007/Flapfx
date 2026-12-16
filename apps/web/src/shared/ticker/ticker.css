@@ -1,3 +1,5 @@
+@reference "tailwindcss";
+@reference "@hav/ui/tokens.css";
 /* 흐르는 환율 띠 (작업 0399) — 색 · 그림자는 tokens.css 의 --hav-ticker-* · 어두운 면(data-surface="dark") 토큰 · 초점 고리는 공통(어두운 면 흰색) */
 .rt {
   --rt-h: 44px;
@@ -10,7 +12,7 @@
   font-size: 0.875rem;
   line-height: 1.2;
 }
-@media (min-width: 640px) {
+@variant sm {
   .rt {
     --rt-h: 52px;
   }
@@ -37,7 +39,7 @@
   -webkit-backdrop-filter: blur(16px) saturate(160%);
   backdrop-filter: blur(16px) saturate(160%);
 }
-@media (min-width: 640px) {
+@variant sm {
   .rt[data-variant="fixed"] {
     --rt-h: 40px;
   }
@@ -46,7 +48,7 @@
 .rt-spacer {
   height: calc(38px + env(safe-area-inset-bottom, 0px));
 }
-@media (min-width: 640px) {
+@variant sm {
   .rt-spacer {
     height: calc(40px + env(safe-area-inset-bottom, 0px));
   }
@@ -86,12 +88,12 @@
   font-size: inherit;
   font-weight: inherit;
 }
-@media (max-width: 639px) {
+@variant max-sm {
   .rt-chip small {
     display: none;
   }
 }
-@media (min-width: 640px) {
+@variant sm {
   .rt-label {
     padding-inline: 24px 8px;
   }

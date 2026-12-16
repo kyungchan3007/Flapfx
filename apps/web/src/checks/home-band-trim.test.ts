@@ -56,7 +56,7 @@ describe("다른 화면은 그대로 — 통화 상세의 기준일 · 출처 ·
     expect(detail).toMatch(/\bFreshnessNote\b/);
     expect(detail, "판정 설명 두 줄(verdictLines)은 화면에서 안 씀").not.toMatch(/\bverdictLines\(/);
     const conv = read(join(WEB_SRC, "features/currencies/converter/converter.tsx"));
-    expect(conv, "카드 아래 줄: 매매기준율 · 날짜 · 출처").toMatch(/매매기준율 · \{rate\.date\} · \{SOURCE_NAME\[rate\.source\]\}/);
+    expect(conv, "카드 아래 줄: 날짜 · 출처").toMatch(/\{noticeSourceLine\(rate\)\} · \{SOURCE_NAME\[rate\.source\]\}/);
     expect(conv, "금액이 틀려도 그 줄은 늘 남김(오류 글은 따로 한 줄 · role=alert)").toMatch(/role="alert"/);
   });
 

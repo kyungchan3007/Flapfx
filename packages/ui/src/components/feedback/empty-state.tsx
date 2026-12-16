@@ -5,7 +5,7 @@ export function EmptyState({ children, title = "자료 없음" }: { children: Re
   return (
     <div className="border-t-2 border-line py-6">
       <p className="text-lg font-semibold text-fg">{title}</p>
-      <p className="mt-2 text-small text-fg-2">{children}</p>
+      <p className="mt-2 text-note">{children}</p>
     </div>
   );
 }

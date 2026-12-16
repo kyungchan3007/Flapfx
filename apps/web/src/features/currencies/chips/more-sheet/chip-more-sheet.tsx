@@ -5,6 +5,7 @@ import { currencyName } from "@hav/shared/currency";
 import { SidePanel } from "@hav/ui/layout/side-panel";
 import type { KeyboardEvent, MouseEvent, Ref } from "react";
 import Link from "next/link";
+import { SHEET_TITLE } from "@/shared/text/heading";
 
 type Props = {
   codes: string[];
@@ -20,14 +21,14 @@ export function ChipMoreSheet({ codes, panelRef, backdropRef, onKeyDown, onClose
     <SidePanel panelRef={panelRef} backdropRef={backdropRef} onClose={onClose} onKeyDown={onKeyDown} labelledBy="chip-sheet-title" testId="chip-sheet" backdropTestId="chip-sheet-backdrop" layout="sheet" sheetHeight={72}>
       <div data-side-head className="shrink-0 px-5 pt-5">
         <div className="flex items-center justify-between gap-3">
-          <h2 id="chip-sheet-title" data-testid="chip-sheet-title" className="text-[1.25rem] font-bold text-fg">
+          <h2 id="chip-sheet-title" data-testid="chip-sheet-title" className={SHEET_TITLE}>
             통화 더 보기
           </h2>
           <button type="button" data-side-close data-testid="chip-sheet-close" aria-label="닫기" onClick={onClose} className="tap-44 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-2 border-line text-fg hover:bg-surface-2">
             <span aria-hidden>✕</span>
           </button>
         </div>
-        <p data-testid="chip-sheet-note" className="mt-1 text-small text-fg-2">
+        <p data-testid="chip-sheet-note" className="mt-1 text-note">
           최근 고른 통화 · 누르면 그 통화로 이동합니다
         </p>
       </div>

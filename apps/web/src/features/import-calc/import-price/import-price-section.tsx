@@ -1,12 +1,13 @@
 // 수입물가 영역 — 새 디자인(작업 0221 · 시안 A · 그래프는 작업 0221 그래프 2D 시안 F: 공통 LineChart · 0216 — 면 · 눈금 · 2025-10 = 100 기준선 · 끝 말풍선 · 순서 움직임): 왼쪽 제목 · 숫자 카드 두 장(카운트업) / 오른쪽 그래프 + 이번 주 과세환율(children) · 원/달러 월평균과 한국은행 수입물가지수(원화기준 · 2020=100)를 한 차트에 (작업 0165)
 //   두 값의 단위가 달라 "처음 같은 달 = 100" 으로 맞춰 겹쳐 그림 · 숫자는 아래 표로도 (색 · 그림만으로 전하지 않음) · 자료가 없으면 "준비 중"
+import { kstDate } from "@hav/shared/date";
 import { numberText } from "@hav/shared/format";
 import { LineChart } from "@hav/ui/data/line-chart";
 import { CountUp } from "@hav/ui/motion/count-up";
 import { SectionTitle } from "@hav/ui/text/heading";
 import type { ReactNode } from "react";
-import { type FxDay, type Kpi, type MonthPoint, deltaTone, importPriceKpis, importPriceView, kpiDigits, kpiPeriodText } from "./import-price";
-import { importPriceChart } from "./import-price-chart";
+import { type FxDay, type Kpi, type MonthPoint, deltaTone, importPriceKpis, importPriceView, kpiDigits, kpiPeriodText, ongoingText } from "./import-price";
+import { type ListRow, importPriceChart } from "./import-price-chart";
 
 export function ImportPriceSection({ fxRows, price, children }: { fxRows: FxDay[] | null; price: MonthPoint[] | null; /** 그래프 아래 오른쪽 칸에 놓을 것 (이번 주 과세환율) */ children?: ReactNode }) {
   const v = importPriceView(fxRows, price);
@@ -33,6 +34,7 @@ const TONE_DOT = { up: "bg-pin-expensive", down: "bg-pin-cheap", flat: "bg-pin-l
 // 숫자 카드 두 장 — 수입물가지수 · 원/달러 월평균의 가장 최근 달과 전달보다 (작업 0200 → 0221 카운트업 · 점 + 글)
 function Kpis({ rows }: { rows: { period: string; fx: number | null; price: number | null }[] }) {
   const k = importPriceKpis(rows);
+  const today = kstDate();
   const items: { key: string; label: string; k: Kpi | null; digits: (n: number) => number; suffix: string; delta: (n: number) => string }[] = [
     { key: "price", label: "수입물가", k: k.price, digits: (n) => kpiDigits(n), suffix: "", delta: (n) => signed(n, 2) },
     { key: "fx", label: "원/달러", k: k.fx, digits: () => 0, suffix: "원", delta: (n) => `${signed(n, 0)}원` },
@@ -42,10 +44,11 @@ function Kpis({ rows }: { rows: { period: string; fx: number | null; price: numb
       {items.map((i) => {
         if (!i.k) return null;
         const tone = deltaTone(i.k.delta);
+        const ongoing = ongoingText(i.k.period, today);
         return (
           <div key={i.key} data-testid="import-kpi" className="min-w-0 rounded-[1.5rem] border border-line bg-card px-4 py-4 sm:px-5">
-            <p className="text-small text-fg-2">
-              {i.label} ({kpiPeriodText(i.k.period)})
+            <p className="text-note">
+              {i.label} ({kpiPeriodText(i.k.period)}{ongoing})
             </p>
             <p className="mt-1 text-[1.75rem] leading-tight font-bold tracking-display text-fg tabular-nums sm:text-[2.25rem]">
               <CountUp value={i.k.value} digits={i.digits(i.k.value)} suffix={i.suffix} />
@@ -53,7 +56,7 @@ function Kpis({ rows }: { rows: { period: string; fx: number | null; price: numb
             {i.k.delta !== null && tone && (
               <p className="mt-1 flex items-center gap-2 text-small font-semibold text-fg">
                 <span data-testid="import-kpi-dot" aria-hidden className={`size-2 shrink-0 rounded-full ${TONE_DOT[tone]}`} />
-                전달보다 {i.delta(i.k.delta)}
+                전달보다 {i.delta(i.k.delta)}{ongoing}
               </p>
             )}
           </div>
@@ -67,8 +70,10 @@ function Chart({ rows }: { rows: { period: string; fx: number | null; price: num
   const c = importPriceChart(rows);
   if (!c) return null;
   return (
-    <div>
-      <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-small text-fg-2">
+    // 그래프 칸 폭 560 미만(LineChart 의 휴대폰 모양과 같은 기준)은 범례 대신 한 줄 설명 + 아래 값 목록 — CSS 폭 조건만 (작업 0597)
+    <div className="@container">
+      <p data-testid="import-base-note" className="mt-4 text-note @min-[560px]:hidden">{c.base} = 100 으로 맞춤</p>
+      <p className="mt-4 flex flex-wrap gap-x-5 gap-y-1 text-note @max-[560px]:hidden">
         <span className="inline-flex items-center gap-2"><i className="inline-block h-1 w-5 rounded-pill" style={{ background: "var(--hav-cheap)" }} />원/달러 월평균</span>
         <span className="inline-flex items-center gap-2"><i className="inline-block h-1 w-5 rounded-pill" style={{ background: "var(--hav-band)" }} />수입물가지수</span>
         <span>· {c.base} = 100 으로 맞춤</span>
@@ -86,8 +91,27 @@ function Chart({ rows }: { rows: { period: string; fx: number | null; price: num
           heightPhone={280}
           pad={{ l: 24 }}
           padPhone={{ l: 16, t: 32, b: 30 }}
+          phoneEnd="dot"
+          footer={<ValueList rows={c.list} />}
         />
       </div>
     </div>
+  );
+}
+
+// 휴대폰 값 목록 — 범례를 겸함 (점 색 · 점선 + 글자) · 폭 280 미만은 좌우 여백 · 점 간격을 줄여 "진행 중" 줄도 한 줄
+function ValueList({ rows }: { rows: ListRow[] }) {
+  return (
+    <ul data-testid="import-values" className="mx-3.5 mt-1 border-t border-line pt-1.5 pb-2 @max-[280px]:mx-1.5 @min-[560px]:hidden">
+      {rows.map((r) => (
+        <li key={r.key} data-testid="import-value" data-key={r.key} className="flex items-center justify-between gap-3 py-1.5">
+          <span className="inline-flex items-center gap-2 text-note whitespace-nowrap @max-[280px]:gap-1">
+            {r.color ? <i aria-hidden className="size-2 rounded-full" style={{ background: r.color }} /> : <i aria-hidden className="w-3.5 border-t-2 border-dashed border-fg" />}
+            {r.month ? `${r.label} · ${r.month}${r.ongoing}` : r.label}
+          </span>
+          <span className="font-bold whitespace-nowrap text-fg tabular-nums">{r.value}</span>
+        </li>
+      ))}
+    </ul>
   );
 }

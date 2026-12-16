@@ -24,12 +24,30 @@ export function RangeCard({ code, stats, rate, unitText }: { code: string; stats
     <section data-testid="route-card" aria-label="1년 최저 · 최고 · 평균" className="rounded-[1.5rem] border-2 border-line bg-card p-6 sm:p-8">
       <div className="flex items-start justify-between gap-4">
         <div data-testid="route-min">
-          <p className="text-small text-fg-2">1년 최저</p>
-          <p className="mt-1 text-[1.375rem] font-bold whitespace-nowrap text-figure tabular-nums max-[22.5rem]:text-[1.125rem] sm:text-[1.75rem]">{stats ? <><CountUp value={stats.min} digits={cardDigits({ baseRate: stats.min })} suffix="원" from={from?.min ?? null} delayMs={220} />{per}</> : "—"}</p>
+          <p className="text-note">1년 최저</p>
+          <p className="mt-1 text-[1.375rem] font-bold whitespace-nowrap text-figure tabular-nums max-[22.5rem]:text-[1.125rem] sm:text-[1.75rem]">
+            {stats ? (
+              <>
+                <CountUp value={stats.min} digits={cardDigits({ baseRate: stats.min })} suffix="원" from={from?.min ?? null} delayMs={220} />
+                {per}
+              </>
+            ) : (
+              "—"
+            )}
+          </p>
         </div>
         <div data-testid="route-max" className="text-right">
-          <p className="text-small text-fg-2">1년 최고</p>
-          <p className="mt-1 text-[1.375rem] font-bold whitespace-nowrap text-expensive tabular-nums max-[22.5rem]:text-[1.125rem] sm:text-[1.75rem]">{stats ? <><CountUp value={stats.max} digits={cardDigits({ baseRate: stats.max })} suffix="원" from={from?.max ?? null} delayMs={220} />{per}</> : "—"}</p>
+          <p className="text-note">1년 최고</p>
+          <p className="mt-1 text-[1.375rem] font-bold whitespace-nowrap text-expensive tabular-nums max-[22.5rem]:text-[1.125rem] sm:text-[1.75rem]">
+            {stats ? (
+              <>
+                <CountUp value={stats.max} digits={cardDigits({ baseRate: stats.max })} suffix="원" from={from?.max ?? null} delayMs={220} />
+                {per}
+              </>
+            ) : (
+              "—"
+            )}
+          </p>
         </div>
       </div>
       {stats && pos !== null && (
@@ -47,12 +65,12 @@ export function RangeCard({ code, stats, rate, unitText }: { code: string; stats
               className={`absolute top-1/2 left-0 grid size-9 -translate-x-1/2 -translate-y-1/2 place-items-center rounded-full bg-sun text-pin-ink ring-2 ring-card ${slide}`}
               style={{ transform: `translateX(${(planePos ?? pos) * 100}cqw)` }}
             >
-              <svg viewBox="0 0 24 24" className={`size-5 transition-transform duration-300 ${heading === "left" ? "-scale-x-100" : ""}`} fill="currentColor">
+              <svg viewBox="0 0 24 24" data-flip={heading === "left" ? "" : undefined} className="size-5 transition-transform duration-300 data-[flip]:-scale-x-100" fill="currentColor">
                 <path d="M21 16v-2l-8-5V3.5a1.5 1.5 0 0 0-3 0V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5z" transform="rotate(90 12 12)" />
               </svg>
             </span>
           </div>
-          <p ref={avgRef} data-testid="route-avg" className="relative mt-1 text-center text-small text-fg-2" style={avgPos !== null ? { textAlign: "left", paddingLeft: `clamp(0px, calc(${avgPos * 100}% - 4.5rem), calc(100% - 9rem))` } : undefined}>
+          <p ref={avgRef} data-testid="route-avg" className="relative mt-1 text-center text-note" style={avgPos !== null ? { textAlign: "left", paddingLeft: `clamp(0px, calc(${avgPos * 100}% - 4.5rem), calc(100% - 9rem))` } : undefined}>
             1년 평균 {cardRateText(avgValue, rate)}
           </p>
         </>

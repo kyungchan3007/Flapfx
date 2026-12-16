@@ -99,7 +99,7 @@ export async function collectEcos(store: IndicatorStore, opts: Opts): Promise<In
 }
 
 /**
- * ECOS 거시 지표 6개 — 최근 24개월을 다시 받아 덮어씀 (작업 0535)
+ * ECOS 거시 지표 6개 — 최근 36개월을 다시 받아 덮어씀 (작업 0535 · 0594: 화면 15개월 + 전년 대비 12개월 + 발표 지연 여유)
  * 지표마다 따로 요청 · 저장 · 실행 기록은 하나 · 한 지표가 실패해도 나머지는 저장하고 실패한 지표를 적음
  */
 export async function collectEcosMacro(store: IndicatorStore, opts: Opts): Promise<IndicatorResult> {
@@ -113,7 +113,7 @@ export async function collectEcosMacro(store: IndicatorStore, opts: Opts): Promi
     const errors: string[] = [];
     for (const s of ECOS_MACRO_SERIES) {
       try {
-        const points = await fetchEcosMacro(key, s, monthsBefore(kst, 23), monthsBefore(kst, 0), fetcherOf(opts));
+        const points = await fetchEcosMacro(key, s, monthsBefore(kst, 35), monthsBefore(kst, 0), fetcherOf(opts));
         if (points.length === 0) continue;
         const fetchedAt = now().toISOString();
         rows += await store.savePoints(points.map((p) => ({ series: s.series, period: p.period, value: p.value, source: "ecos" as const, fetchedAt })));

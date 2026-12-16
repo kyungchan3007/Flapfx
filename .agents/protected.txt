@@ -12,6 +12,7 @@ CLAUDE.md
 .husky/**
 .lintstagedrc.mjs
 .agents/raw-color-allow.json
+.agents/code-style-baseline.json
 .github/workflows/**
 
 # 의존성

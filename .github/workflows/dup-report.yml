@@ -55,6 +55,9 @@ jobs:
           if [ "$FULL" = "true" ]; then flag="--full"; fi
           node .agents/scripts/dup-report.mjs --json .tmp/jscpd/jscpd-report.json --changed "$d/changed" \
             --pr "$(cat "$d/pr")" $flag > "$d/body.md"
+          # 반복 className 경고 (작업 0588) — 전체 요약이 아니면 바뀐 파일이 낀 것만
+          if [ "$FULL" = "true" ]; then : > "$d/changed"; fi
+          node .agents/scripts/code-style-rules.mjs --repeats --changed "$d/changed" >> "$d/body.md"
       - name: PR 댓글 (PR 이 없으면 실행 요약)
         env:
           GH_TOKEN: ${{ github.token }}

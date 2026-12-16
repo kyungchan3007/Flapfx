@@ -8,11 +8,11 @@
 //     - 예비는 다시 받지 않음(fallback false) · 다시 빌드 안 함 · 결과 { done: true, skipped: false, date: 지난 날짜, koreaexim, ecos, rebuild: "not-needed" } (안 부른 출처는 null)
 import { describe, expect, it } from "vitest";
 import type { RateStore } from "./collect";
-import { ensureToday } from "./ensure";
+import { ensureToday, ensureWindow } from "./ensure";
 
 const ECOS_ROW = (item: string) => ({ StatisticSearch: { row: [{ ITEM_CODE1: item, TIME: "20261104", DATA_VALUE: "5.63" }] } });
 
-function deps(opts: { at?: Date; exim?: boolean; ecos?: boolean; lastRunAt?: string | null; past?: string; pastCurrencies?: string[]; ecosFails?: boolean } = {}) {
+function deps(opts: { at?: Date; exim?: boolean; ecos?: boolean; past?: string; pastCurrencies?: string[]; ecosFails?: boolean } = {}) {
   const saved: { date: string; currency: string; source: string }[] = [];
   const calls: string[] = [];
   const store: RateStore = {
@@ -50,14 +50,13 @@ function deps(opts: { at?: Date; exim?: boolean; ecos?: boolean; lastRunAt?: str
       ecosKey: "e",
       ...(opts.at ? { now: () => opts.at! } : {}), // 예비 판정이 보는 시각(운영에서는 지금)
       fetcher,
-      lastRunAt: async () => opts.lastRunAt ?? null,
     },
   };
 }
 
 describe("오늘 환율이 없으면 수집 (작업 0106)", () => {
   it("평일 오후 · 오늘 값 없음 · 최근 수집 없음 → 두 출처 수집", async () => {
-    const t = deps({ lastRunAt: "2026-10-29T03:00:30Z" });
+    const t = deps();
     expect(await ensureToday(t.d, new Date("2026-10-30T06:10:00Z"))).toMatchObject({ done: true, skipped: false, koreaexim: { status: "ok" }, ecos: { status: "ok" } });
     expect(t.saved.map((s) => s.source).sort()).toEqual(["ecos", "ecos", "ecos", "koreaexim"]);
   });
@@ -72,13 +71,15 @@ describe("오늘 환율이 없으면 수집 (작업 0106)", () => {
     expect(await ensureToday(t.d, new Date("2026-10-30T06:10:00Z"))).toEqual({ done: true, skipped: true });
     expect(t.saved).toEqual([]);
   });
-  it("20분 안에 수집했으면 안 함 (누구나 부를 수 있어서)", async () => {
-    const t = deps({ lastRunAt: "2026-10-30T06:00:00Z" });
-    expect(await ensureToday(t.d, new Date("2026-10-30T06:10:00Z"))).toEqual({ done: false, why: "recent-run" });
-  });
   it("주말 · 한국 11:30 전은 안 함", async () => {
     expect((await ensureToday(deps().d, new Date("2026-10-31T06:00:00Z"))).done).toBe(false);
     expect(await ensureToday(deps().d, new Date("2026-10-30T02:00:00Z"))).toEqual({ done: false, why: "too-early" });
+  });
+  // 작업 0590: 20분 확인은 경로의 writeLimit 로 (routes.test.ts · shared/http/write-limit.test.ts)
+  it("수집 시간 창 — 주말 weekend · 평일 11:30 전 too-early · 11:30 부터 null", () => {
+    expect(ensureWindow(new Date("2026-10-31T06:00:00Z"))).toBe("weekend");
+    expect(ensureWindow(new Date("2026-10-30T02:29:00Z"))).toBe("too-early");
+    expect(ensureWindow(new Date("2026-10-30T02:30:00Z"))).toBeNull();
   });
   it("한국 17:40 에 수출입은행 값이 있는데 ECOS 가 또 실패하면 ECOS 세 통화를 예비로 (작업 0526 · 마지막 메우기)", async () => {
     const at = new Date("2026-10-30T08:40:00Z");

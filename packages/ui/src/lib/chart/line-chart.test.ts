@@ -3,6 +3,7 @@
 //   부품 계약: monotonePath · valueScale · extremeIndices · stackBubbles · chartSchedule · progressAt
 import { describe, expect, it } from "vitest";
 import { chartSchedule, extremeIndices, monotonePath, progressAt, stackBubbles, valueScale } from "./line-chart";
+import { PHONE, WIDE, endBubblePos, focusOpacity, lineChartLayout, markTagPos, markTagX, refColor, refLabelX, revealText, sizes, xTickPos, yTickDy } from "./line-chart-layout";
 
 type P = [number, number];
 
@@ -258,5 +259,109 @@ describe("progressAt — 시간 → 0~1 진행", () => {
     expect(progressAt(span, Number.POSITIVE_INFINITY)).toBe(1);
     expect(progressAt({ at: 300, dur: 0 }, 299)).toBe(0);
     expect(progressAt({ at: 300, dur: 0 }, 300)).toBe(1);
+  });
+});
+
+// 작업 0586 — 선 그래프의 크기 표 · 위치 · 색 판단을 line-chart-layout.ts 로 옮김 (값은 옮기기 전과 같음)
+describe("크기 표 PHONE · WIDE", () => {
+  it("휴대폰 값은 옮기기 전과 같음", () => {
+    expect(PHONE).toEqual({ pad: { l: 48, r: 70, t: 40, b: 30 }, numSize: 15, endPad: 16, endH: 26, endMargin: 18, xTickDy: 19, lineWidth: 2.6, markHaloR: 9, markDotR: 5, markTextSize: 11, markH: 22, endHaloR: 10, endDotR: 6, bubbleGap: 12, bubbleRx: 8, valueDx: 8, valueDy: 18 });
+  });
+  it("넓은 화면 값은 옮기기 전과 같음", () => {
+    expect(WIDE).toEqual({ pad: { l: 62, r: 150, t: 44, b: 36 }, numSize: 22, endPad: 24, endH: 50, endMargin: 26, xTickDy: 21, lineWidth: 3.2, markHaloR: 11, markDotR: 6.5, markTextSize: 12, markH: 24, endHaloR: 13, endDotR: 7.5, bubbleGap: 16, bubbleRx: 12, valueDx: 12, valueDy: 40 });
+  });
+  it("sizes 가 화면에 맞는 표를 고름", () => {
+    expect(sizes(true)).toBe(PHONE);
+    expect(sizes(false)).toBe(WIDE);
+  });
+});
+
+describe("선 그래프 위치 · 색 판단", () => {
+  it("data-reveal 글 — 1 이상 '1' · 0 이하 '0' · 가운데는 소수 3자리", () => {
+    expect([revealText(1.2), revealText(1), revealText(0), revealText(-1), revealText(0.5)]).toEqual(["1", "1", "0", "0", "0.500"]);
+  });
+
+  it("고른 선이 있으면 다른 선만 옅게", () => {
+    expect(focusOpacity(null, "a", 0.25)).toBe(1);
+    expect(focusOpacity("a", "a", 0.25)).toBe(1);
+    expect(focusOpacity("b", "a", 0.25)).toBe(0.25);
+  });
+
+  it("세로 눈금 글 — 둘째 줄이 있으면 위로", () => {
+    expect(yTickDy(true)).toBe(-2);
+    expect(yTickDy(false)).toBe(4);
+  });
+
+  it("날짜 눈금 — 양 끝에 가까우면 바깥으로 4 · 글 맞춤이 바뀜", () => {
+    const box = { count: 3, L: 60, R: 700 };
+    expect(xTickPos({ ...box, x: 60, k: 0 })).toEqual({ x: 56, anchor: "start" });
+    expect(xTickPos({ ...box, x: 700, k: 2 })).toEqual({ x: 704, anchor: "end" });
+    expect(xTickPos({ ...box, x: 380, k: 1 })).toEqual({ x: 380, anchor: "middle" });
+    expect(xTickPos({ ...box, x: 84, k: 0 })).toEqual({ x: 84, anchor: "middle" });
+    expect(xTickPos({ ...box, x: 676, k: 2 })).toEqual({ x: 676, anchor: "middle" });
+  });
+
+  it("최고 · 최저 꼬리표 자리 — 위 · 아래 · 왼쪽", () => {
+    const tag = { tw: 80, th: 24 };
+    expect(markTagPos({ ...tag, place: "top" })).toEqual({ tx: -40, ty: -38 });
+    expect(markTagPos({ ...tag, place: "below" })).toEqual({ tx: -40, ty: 14 });
+    expect(markTagPos({ ...tag, place: "left" })).toEqual({ tx: -94, ty: -12 });
+  });
+
+  it("꼬리표 가로 위치 — 그래프 안 · 같은 높이의 끝 값 상자를 덮지 않음", () => {
+    const base = { tx: -40, ty: -38, tw: 80, th: 24, W: 720 };
+    expect(markTagX({ ...base, pt: { x: 300, y: 100 }, bubbles: [] })).toBe(-40);
+    expect(markTagX({ ...base, pt: { x: 10, y: 100 }, bubbles: [] })).toBe(-6); // 왼쪽 끝 4
+    expect(markTagX({ ...base, pt: { x: 710, y: 100 }, bubbles: [] })).toBe(-74); // 오른쪽 끝 W − 4
+    expect(markTagX({ ...base, pt: { x: 600, y: 100 }, bubbles: [{ x: 620, y: 60, h: 50 }] })).toBe(-66); // 상자 왼쪽 − 6
+    expect(markTagX({ ...base, pt: { x: 600, y: 100 }, bubbles: [{ x: 620, y: 200, h: 50 }] })).toBe(-40); // 높이가 안 걸림
+  });
+
+  it("끝 값 상자 자리 — 점 오른쪽 · 세로 가운데 · 4 넘게 벌어지면 꺾은 선", () => {
+    expect(endBubblePos({ last: { x: 500, y: 100 }, cy: 100, h: 50, gap: 16 })).toEqual({ bx: 516, by: 75, elbow: false });
+    expect(endBubblePos({ last: { x: 500, y: 100 }, cy: 104, h: 26, gap: 12 })).toEqual({ bx: 512, by: 91, elbow: false });
+    expect(endBubblePos({ last: { x: 500, y: 100 }, cy: 130, h: 50, gap: 16 }).elbow).toBe(true);
+  });
+
+  it("기준선 색 · 꼬리표 가로 위치", () => {
+    expect(refColor("navy")).toBe("var(--hav-pin-ink)");
+    expect(refColor("sub")).toBe("var(--hav-pin-line)");
+    expect(refColor(undefined)).toBe("var(--hav-pin-line)");
+    expect(refLabelX({ at: "right", L: 60, R: 600, tw: 80 })).toBe(516);
+    expect(refLabelX({ at: "left", L: 60, R: 600, tw: 80 })).toBe(66);
+    expect(refLabelX({ at: undefined, L: 60, R: 600, tw: 80 })).toBe(66);
+  });
+});
+
+// 작업 0597: 휴대폰에서 끝 말풍선 대신 끝 점(선택지) — 좌우 여백 같음 · 기본값과 넓은 화면은 그대로
+describe("lineChartLayout phoneEnd 선택지", () => {
+  const input = {
+    x: [0, 2] as [number, number],
+    y: { min: 0, max: 10, ticks: [] },
+    xTicks: [],
+    series: [{ id: "a", color: "red", points: [{ x: 0, v: 1 }, { x: 2, v: 5 }], end: { label: "원/달러", value: 1324, unit: "원" } }],
+    padPhone: { l: 16, t: 32, b: 30 },
+  };
+  const box = (W: number, extra: object = {}) => {
+    const { L, R, T, B, H } = lineChartLayout({ ...input, ...extra, W });
+    return { L, R, T, B, H };
+  };
+
+  it("휴대폰에서 켜면 오른쪽 여백 = 왼쪽 여백 · 세로는 그대로", () => {
+    for (const W of [280, 360, 559]) {
+      const on = box(W, { phoneEnd: "dot" });
+      expect(W - on.R).toBe(on.L);
+      const off = box(W);
+      expect([on.L, on.T, on.B, on.H]).toEqual([off.L, off.T, off.B, off.H]);
+    }
+  });
+
+  it("끄면 지금처럼 말풍선 자리를 남김", () => {
+    const off = box(360);
+    expect(360 - off.R).toBeGreaterThanOrEqual(70);
+  });
+
+  it("넓은 화면(560 이상)은 켜도 그대로", () => {
+    for (const W of [560, 900]) expect(box(W, { phoneEnd: "dot" })).toEqual(box(W));
   });
 });

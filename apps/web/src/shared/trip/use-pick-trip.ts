@@ -7,6 +7,7 @@ import { type DestinationHit, POPULAR_DESTINATIONS, searchDestinations } from "@
 import { savePickedTrip } from "./save-picked-trip";
 import { useListKeys } from "./use-list-keys";
 import { usePickedTrip } from "./use-picked-trip";
+import { prefersReducedMotion } from "@hav/ui/lib/motion/reduced-motion";
 
 const FOCUSABLE = 'button:not([disabled]), [href], input:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
@@ -97,7 +98,7 @@ export function useSheetMounted(open: boolean, closeMs: number): boolean {
   if (open && !mounted) setMounted(true);
   useEffect(() => {
     if (open) return;
-    const ms = window.matchMedia("(prefers-reduced-motion: reduce)").matches ? 0 : closeMs;
+    const ms = prefersReducedMotion() ? 0 : closeMs;
     const t = window.setTimeout(() => setMounted(false), ms);
     return () => window.clearTimeout(t);
   }, [open, closeMs]);

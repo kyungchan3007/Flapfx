@@ -7,6 +7,7 @@ import { type RouteTabId, readTab, routeTabs, writeTab } from "@/shared/prices/r
 import { PICK_EVENT } from "@hav/shared/travel";
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { usePickedTrip } from "@/shared/trip/use-picked-trip";
+import { useCoalesced } from "@/shared/tap/use-tap-guard";
 import { type RouteUi, mineOf, onPick, onRemove, onTab } from "./route-ui";
 
 const TABS = routeTabs();
@@ -19,12 +20,14 @@ const storage = (): Storage | null => {
 };
 const subscribe = () => () => undefined;
 const stored = () => readTab(storage(), TABS);
+const save = (id: RouteTabId) => void writeTab(storage(), id);
 
 export function useRouteTabs() {
   const saved = useSyncExternalStore(subscribe, stored, () => TABS[0].id);
   const [chosen, setChosen] = useState<RouteTabId | null>(null); // 이번 화면에서 누른 탭 (저장이 막혀도 바뀌도록)
   const [removed, setRemoved] = useState(false);
   const picked = usePickedTrip();
+  const saver = useCoalesced(save);
   const ui: RouteUi = { tab: chosen ?? saved, removed };
 
   // 여행지를 새로 고르면 뺐던 것이 돌아옴
@@ -40,8 +43,9 @@ export function useRouteTabs() {
     note: TABS.find((t) => t.id === ui.tab)?.note ?? "",
     mine: mineOf(picked?.country, ui),
     choose: (id: RouteTabId) => {
+      if (id === ui.tab) return; // 같은 탭 = 그대로 (작업 0589)
       const next = onTab(ui, id);
-      writeTab(storage(), next.tab);
+      saver.set(next.tab);
       setChosen(next.tab);
       setRemoved(next.removed);
     },

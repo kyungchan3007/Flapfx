@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { CURRENCIES, RATE_SOURCE_LABEL, SOURCE_NAME, SOURCE_NOTE, USD_PEGGED, currencyFlag, currencyName, currencySymbol, groupByRegion, headline, matchCurrency, pegText, percentileText, rangeOf, rateText, sampleText, toUnit , currencyListName } from "./currency";
+import { CURRENCIES, RATE_SOURCE_LABEL, SOURCE_NAME, SOURCE_NOTE, USD_PEGGED, currencyFlag, currencyName, currencySymbol, groupByRegion, headline, matchCurrency, pegText, percentileText, rangeOf, rateText, sampleText, toUnit , currencyListName, fxBuckets, fxMonthlyAverage } from "./currency";
 
 // 배포한 API 가 2026-10-28 에 준 22개
 const LIVE = ["AED", "AUD", "BHD", "BND", "CAD", "CHF", "CNH", "DKK", "EUR", "GBP", "HKD", "IDR", "JPY", "KWD", "MYR", "NOK", "NZD", "SAR", "SEK", "SGD", "THB", "USD"].map((currency) => ({ currency }));
@@ -176,5 +176,75 @@ describe("목록 이름 — currencyListName (작업 0399: 영국 파운드)", (
     expect(currencyListName("USD")).toBe("미국 달러");
     expect(currencyListName("EUR")).toBe("유로");
     expect(currencyListName("CAD")).toBe(currencyName("CAD"));
+  });
+});
+
+// 작업 0591 (#836) — 환율 기록 묶기: 구간마다 평균 · 최고 · 최저 · 날 수 (값 = 1 외화당 원)
+const day = (date: string, baseRate: number, unit = 1) => ({ date, baseRate, unit });
+
+describe("fxBuckets", () => {
+  it("월: 평균 · 최고 · 최저 · 날 수 · 오래된 달부터 · 100 단위는 1단위당", () => {
+    const rows = [day("2026-11-02", 900, 100), day("2026-10-02", 1000, 100), day("2026-10-30", 940, 100)];
+    expect(fxBuckets(rows, "month")).toEqual([
+      { period: "2026-10", avg: 9.7, high: 10, low: 9.4, days: 2 },
+      { period: "2026-11", avg: 9, high: 9, low: 9, days: 1 },
+    ]);
+  });
+
+  it("값이 없는 구간은 만들지 않음 · 빈 입력은 빈 목록", () => {
+    const rows = [day("2026-08-03", 1390), day("2026-10-05", 1410)];
+    expect(fxBuckets(rows, "month").map((b) => b.period)).toEqual(["2026-08", "2026-10"]);
+    expect(fxBuckets(rows, "week").map((b) => b.period)).toEqual(["2026-08-03", "2026-10-05"]);
+    expect(fxBuckets([], "week")).toEqual([]);
+  });
+
+  it("주: 그 주 월요일 이름 (일요일은 앞 월요일 · 해 넘김)", () => {
+    const rows = ["2026-10-26", "2026-10-31", "2026-11-01", "2026-11-02", "2027-01-01"].map((d) => day(d, 1000));
+    expect(fxBuckets(rows, "week").map((b) => [b.period, b.days])).toEqual([["2026-10-26", 3], ["2026-11-02", 1], ["2026-12-28", 1]]);
+  });
+
+  // 옮기기 전 fxMonthlyAverage 의 식을 그대로 옮긴 기준값 — 합 순서 · 나눗셈이 같아야 마지막 자리까지 같음
+  const before = (rows: { date: string; baseRate: number; unit: number }[]) => {
+    const sums = new Map<string, { sum: number; n: number }>();
+    for (const r of rows) {
+      const k = r.date.slice(0, 7);
+      const s = sums.get(k) ?? { sum: 0, n: 0 };
+      s.sum += r.baseRate / r.unit;
+      s.n += 1;
+      sums.set(k, s);
+    }
+    return [...sums].map(([period, s]) => ({ period, value: s.sum / s.n })).sort((a, b) => a.period.localeCompare(b.period));
+  };
+  // 2025-10 은 10일부터(부분 달) · 마지막 달은 오늘(2026-12-16)까지 · 소수가 지저분한 값
+  const real = Array.from({ length: 433 }, (_, i) => new Date(Date.UTC(2025, 9, 10) + i * 86_400_000))
+    .filter((d) => d.getUTCDay() % 6 !== 0)
+    .map((d, i) => day(d.toISOString().slice(0, 10), 1300 + ((i * 37.7) % 211) / 3, i % 5 === 0 ? 100 : 1));
+
+  it("월평균은 옮기기 전 계산과 마지막 자리까지 같음 (부분 달 · 이번 달 포함)", () => {
+    const months = fxBuckets(real, "month");
+    const want = before(real);
+    expect(months.map((b) => b.period)).toEqual(want.map((w) => w.period));
+    months.forEach((b, i) => expect(b.avg, b.period).toBe(want[i]!.value));
+    expect(fxMonthlyAverage(real)).toEqual(want);
+    expect([months[0]!.period, months.at(-1)!.period]).toEqual(["2025-10", "2026-12"]);
+    expect(real.at(-1)!.date).toBe("2026-12-16");
+    expect(months.reduce((n, b) => n + b.days, 0)).toBe(real.length);
+  });
+
+  // 작업 0593: 날짜순이 아닌 입력도 예전처럼 입력 순서대로 더함 (부동소수 합은 순서에 따라 마지막 자리가 달라짐)
+  const reversed = [...real].reverse();
+  const mixed = [...real.filter((_, i) => i % 3 === 2), ...real.filter((_, i) => i % 3 === 0).reverse(), ...real.filter((_, i) => i % 3 === 1)];
+
+  it.each([
+    ["날짜 역순", reversed],
+    ["섞인 입력", mixed],
+  ])("%s — 월평균은 예전 식(입력순 합 ÷ 개수)과 마지막 자리까지 같고 오래된 달부터", (_name, rows) => {
+    const want = before(rows);
+    expect(want, "이 자료는 더하는 순서가 다르면 값이 달라져야 검사가 됨").not.toEqual(before(real));
+    const got = fxMonthlyAverage(rows);
+    expect(got.map((m) => m.period)).toEqual(want.map((w) => w.period));
+    got.forEach((m, i) => expect(m.value, m.period).toBe(want[i]!.value));
+    expect([got[0]!.period, got.at(-1)!.period]).toEqual(["2025-10", "2026-12"]);
+    expect(fxBuckets(rows, "week").map((b) => b.period)).toEqual(fxBuckets(real, "week").map((b) => b.period));
   });
 });

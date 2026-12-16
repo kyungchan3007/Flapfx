@@ -7,6 +7,7 @@ import type { AirfareCalendar } from "@hav/shared/airfare";
 import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
 import { type AirfareMotion, createAirfareMotion } from "./airfare-motion";
 import { type CityView, rangeShort, rangeText } from "./airfare-view";
+import { prefersReducedMotion } from "@hav/ui/lib/motion/reduced-motion";
 
 export type AirfareItem = { city: AirfareCalendar["cities"][number]; view: CityView };
 
@@ -78,7 +79,7 @@ export function useAirfareCalendar(items: AirfareItem[]) {
     const per = Math.max(1, Math.round(sc.clientWidth / w));
     const max = sc.scrollWidth - sc.clientWidth;
     const x = Math.max(0, Math.min(max, Math.round((sc.scrollLeft + dir * w * Math.min(7, per)) / w) * w));
-    sc.scrollTo({ left: x, behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    sc.scrollTo({ left: x, behavior: prefersReducedMotion() ? "auto" : "smooth" });
   }, []);
 
   return { airport, item, sel, grown, range, rootRef, chooseCity, chooseDay, jumpDay, page };

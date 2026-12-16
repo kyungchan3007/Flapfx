@@ -27,7 +27,7 @@ export function CurrencyMore() {
     <>
       <span className="min-w-0">
         <b className="block text-[1.0625rem] font-extrabold text-pin-ink">{MORE_TITLE}</b>
-        <span data-testid="currency-more-sub" className="mt-0.5 block text-small text-fg-2">
+        <span data-testid="currency-more-sub" className="mt-0.5 block text-note">
           {sub}
         </span>
       </span>
@@ -67,10 +67,10 @@ export function CurrencyMore() {
                 <span aria-hidden>✕</span>
               </button>
             </div>
-            <p className="mt-1 text-small text-fg-2">
+            <p className="mt-1 text-note">
               <span data-testid="currency-side-date">{date ?? "날짜 없음"}</span> 기준
             </p>
-            <p data-testid="currency-side-hint" className="mt-1 text-small text-fg-2">
+            <p data-testid="currency-side-hint" className="mt-1 text-note">
               {SIDE_HINT}
             </p>
             <div className="mt-3">
@@ -112,7 +112,7 @@ export function CurrencyMore() {
                 </Link>
               </li>
             ))}
-            {shown.length === 0 && <li className="px-2 py-3 text-small text-fg-2">{SEARCH_EMPTY}</li>}
+            {shown.length === 0 && <li className="px-2 py-3 text-note">{SEARCH_EMPTY}</li>}
           </ul>
         </SidePanel>
     </>

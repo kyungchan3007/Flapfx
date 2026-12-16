@@ -1,3 +1,5 @@
+@reference "tailwindcss";
+@reference "@hav/ui/tokens.css";
 /* "맨 위로" 버튼 (작업 0495) — 색 · 그림자는 토큰만 · 아래 위치는 tsx 가 inline bottom 으로 · --rt-h 는 바닥 고정 띠 높이와 같은 값 */
 .btt {
   --rt-h: 38px;
@@ -17,7 +19,7 @@
   cursor: pointer;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 0.2s ease;
+  transition: opacity var(--duration-quick) ease;
 }
 .btt[data-visible="true"] {
   opacity: 1;
@@ -27,7 +29,7 @@
 .btt:focus-visible {
   opacity: 1;
 }
-@media (min-width: 640px) {
+@variant sm {
   .btt {
     --rt-h: 40px;
     right: calc(32px + env(safe-area-inset-right, 0px));

@@ -1,3 +1,5 @@
+@reference "tailwindcss";
+@reference "@hav/ui/tokens.css";
 /* 12월 동남아 엽서 장 (작업 0436 · 시안 C) — 색은 토큰 · 엽서 안 풍경 그림 색만 예외 · 글자는 엽서 폭(cqw) */
 
 /* 칩 누르는 높이 44px — 늘어난 만큼 위아래 여백을 줄여 장 높이는 기본 hero 와 같게 */
@@ -255,7 +257,7 @@
   }
 }
 
-@media (max-width: 899px) {
+@variant max-tablet {
   .sc-stack {
     margin-top: 26px;
   }

@@ -41,7 +41,7 @@ function CountryRow({ r, signalOf, percentileOf, latestYear, order }: { r: Row; 
           <Link data-testid="price-band-link" href={countryPath(r.country)} onClick={(e) => side?.onLink(r.country, e, order)} className="tap-44 block text-[1.125rem] font-semibold text-fg hover:underline">
             {r.name}
           </Link>
-          <span className="block text-small text-fg-2">
+          <span className="block text-note">
             물가 <CountUp value={relativePct(r.relative)} />{yearNote(r.year, latestYear)}
           </span>
         </span>
@@ -51,7 +51,7 @@ function CountryRow({ r, signalOf, percentileOf, latestYear, order }: { r: Row; 
           <SignalPin signal={signal} text={rateBadgeText(signal, percentileOf[r.currency] ?? null)} />
         </Link>
       ) : (
-        r.currency && r.currency in signalOf ? <span className="shrink-0 text-small text-fg-2">신호 없음</span> : null
+        r.currency && r.currency in signalOf ? <span className="shrink-0 text-note">신호 없음</span> : null
       )}
     </li>
   );

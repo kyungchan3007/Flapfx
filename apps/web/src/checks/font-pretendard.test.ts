@@ -132,9 +132,12 @@ describe("큰 제목 · 큰 숫자 — 굵기 800 · 자간 -0.03em · 숫자는
   /** font-display 가 들어간 className 문자열 (첫 따옴표 · 백틱 · ${ 전까지) */
   const classes = (f: string) => [...stripTs(read(f)).matchAll(/className=\{?[`"']([^`"'$]*font-display[^`"'$]*)/g)].map((m) => m[1]);
   const FILES = [join(UI_SRC, "components/text/heading.tsx"), join(UI_SRC, "components/text/big-number.tsx"), join(UI_SRC, "components/layout/nav-bar.tsx"), join(UI_SRC, "components/data/flap-board.tsx"), join(WEB_SRC, "features/currencies/detail/currency-detail.tsx"), join(WEB_SRC, "features/import-calc/calculator/calc-result.tsx")];
+  // 작업 0582: 섹션 제목이 shared/text/heading.ts 상수로 옮겨 가면 그 상수도 같은 규칙으로 봄
+  const HEADING_TS = join(WEB_SRC, "shared/text/heading.ts");
+  const constants = existsSync(HEADING_TS) ? [...stripTs(read(HEADING_TS)).matchAll(/=\s*"([^"]*font-display[^"]*)"/g)].map((m) => [rel(HEADING_TS), m[1]!] as const) : [];
 
   it("font-display 를 쓰는 모든 곳이 font-extrabold(800) · 자간 -0.03em · font-normal 아님 · tracking-tight 아님", () => {
-    const all = FILES.flatMap((f) => classes(f).map((c) => [rel(f), c] as const));
+    const all = [...FILES.flatMap((f) => classes(f).map((c) => [rel(f), c] as const)), ...constants];
     expect(all.length, "font-display 사용처").toBeGreaterThanOrEqual(5);
     for (const [f, c] of all) {
       expect(c, `${f} 굵기`).toMatch(/\bfont-extrabold\b|\bfont-\[800\]/);

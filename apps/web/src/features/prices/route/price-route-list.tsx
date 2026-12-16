@@ -12,6 +12,7 @@ import { useRouteList } from "./use-route-list";
 import { rateBadgeText } from "../bands/bands";
 import { OutlineLink } from "@hav/ui/action/outline-link";
 import { countryPath } from "../country/country-view";
+import { colorOf, railOf, rowBarClass, rowLineClass, rowNameClass } from "./price-route-view";
 import { type UiStop, detailText } from "./route-ui";
 import { useSideContext } from "../side/use-side-context";
 import { barPct, budgetWon, cheaperText, digitCells, gapPct, signalChipTone, wonDigits, yearOnly } from "../common/price-text";
@@ -19,10 +20,6 @@ import { barPct, budgetWon, cheaperText, digitCells, gapPct, signalChipTone, won
 type Extra = { currency: string | null; year: number | null };
 type Props = { stops: UiStop[]; /** 처음 펼쳐질 줄 번호 */ start?: number; /** 내 여행지 ✕ */ onRemove?: () => void; extras: Record<string, Extra>; signalOf: Record<string, Signal | null>; percentileOf: Record<string, number | null>; latestYear?: number };
 
-/** 값 색 — 한국보다 낮으면 파랑 · 높으면 빨강 · 한국은 남색 */
-const colorOf = (v: number) => (v === 100 ? "var(--hav-pin-ink)" : v < 100 ? "var(--hav-pin-cheap)" : "var(--hav-pin-expensive)");
-/** 세로 선 색 — 한국 위아래는 한국 값 100 이 낮지 않으므로 빨강 쪽(체험판과 같음) */
-const railOf = (v: number) => (v < 100 ? "var(--hav-pin-cheap)" : "var(--hav-pin-expensive)");
 /** 막대 길이 기준 — 값 ÷ 120 */
 const BAR_MAX = 120;
 
@@ -34,9 +31,11 @@ function Round({ country, name, size }: { country: string; name: string; size: s
   );
 }
 
+const CHEVRON_STROKE = { fill: "none", stroke: "currentColor", strokeWidth: 1.5, strokeLinecap: "round", strokeLinejoin: "round" } as const;
+
 function Chevron() {
   return (
-    <svg aria-hidden viewBox="0 0 24 24" className="size-4 shrink-0 text-fg-2 transition-transform duration-[250ms] ease-[cubic-bezier(.3,.9,.3,1)] group-aria-expanded:rotate-180 motion-reduce:transition-none" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round">
+    <svg aria-hidden viewBox="0 0 24 24" className="size-4 shrink-0 text-fg-2 transition-transform duration-[250ms] ease-[cubic-bezier(.3,.9,.3,1)] group-aria-expanded:rotate-180 motion-reduce:transition-none" {...CHEVRON_STROKE}>
       <path d="m6 9 6 6 6-6" />
     </svg>
   );
@@ -111,7 +110,7 @@ export function PriceRouteList({ stops, start = 0, onRemove, extras, signalOf, p
                 <i className="absolute top-7 bottom-0 left-3.5 w-1" style={{ background: down }} />
                 <span className="absolute top-[1.3125rem] left-[0.5625rem] box-border size-3.5 rounded-full border-[3px] bg-card" style={{ borderColor: color }} />
               </div>
-              <div className={`min-w-0 border-b ${i === stops.length - 1 || on ? "border-transparent" : "border-line"}`}>
+              <div className={`min-w-0 border-b ${rowLineClass(i === stops.length - 1, on)}`}>
                 <button
                   type="button"
                   data-testid="route-row"
@@ -124,7 +123,7 @@ export function PriceRouteList({ stops, start = 0, onRemove, extras, signalOf, p
                   className="group flex min-h-14 w-full cursor-pointer items-center gap-3 max-[299px]:gap-2 border-0 bg-transparent p-0 text-left text-fg [-webkit-tap-highlight-color:transparent]"
                 >
                   <Round country={s.country} name={s.name} size="size-7" />
-                  <span className={`min-w-0 flex-1 text-[1.125rem] max-[299px]:text-[0.9375rem] ${on ? "font-bold" : "font-semibold"}`}>
+                  <span className={`min-w-0 flex-1 text-[1.125rem] max-[299px]:text-[0.9375rem] ${rowNameClass(on)}`}>
                     {s.name}
                     {s.country === "KR" && <span className="ml-2 rounded-[0.375rem] bg-sun px-2 py-0.5 align-[2px] text-[0.75rem] font-bold whitespace-nowrap">기준</span>}
                   </span>
@@ -142,7 +141,7 @@ export function PriceRouteList({ stops, start = 0, onRemove, extras, signalOf, p
                   </div>
                 )}
                 <div aria-hidden className="relative mb-3 h-1 rounded-[0.125rem] bg-surface-2">
-                  <b className={`absolute inset-y-0 left-0 rounded-[0.125rem] bg-(--c) transition-opacity duration-[250ms] motion-reduce:transition-none ${on ? "opacity-100" : "opacity-45"}`} style={{ width: barPct(s.value, BAR_MAX) }} />
+                  <b className={`absolute inset-y-0 left-0 rounded-[0.125rem] bg-(--c) transition-opacity duration-[250ms] motion-reduce:transition-none ${rowBarClass(on)}`} style={{ width: barPct(s.value, BAR_MAX) }} />
                   <u className="absolute -top-[3px] -bottom-[3px] w-0.5 bg-fg no-underline" style={{ left: barPct(100, BAR_MAX) }} />
                 </div>
                 <div id={`route-more-${s.country}`} hidden={!on}>

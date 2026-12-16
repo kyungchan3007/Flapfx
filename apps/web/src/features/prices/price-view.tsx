@@ -42,7 +42,7 @@ export function PriceView({ bands, missing, signalOf, percentileOf, latestYear, 
       </div>
       {f.bands.length > 0 ? <PriceBands bands={f.bands} signalOf={signalOf} percentileOf={percentileOf} latestYear={latestYear} unfolded /> : <EmptyState>이 통화를 쓰는 나라의 물가 자료가 없습니다</EmptyState>}
       {f.noData.length > 0 && (
-        <ul className="mt-4 space-y-1 text-small text-fg-2">
+        <ul className="mt-4 space-y-1 text-note">
           {f.noData.map((iso) => (
             <li key={iso}>
               {TRAVEL_COUNTRIES[iso]?.name ?? iso} · 물가 자료 없음

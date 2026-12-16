@@ -28,12 +28,25 @@ import { unitName } from "./currency-faq";
 import { detailFaq } from "./detail-faq";
 import { currencyListName, yearStats } from "./detail-view";
 import { bigRate } from "./range/redesign";
+import { SECTION_TITLE } from "@/shared/text/heading";
 
 const DOT = { cheap: "bg-pin-cheap", normal: "bg-pin-line", expensive: "bg-pin-expensive" } as const;
 
-export type DetailData = { code: string; rate: FxRate | null; signal: Fetched<CurrencySignal>; history: Fetched<FxHistory>; /** 물가 자료 — 쓰는 나라 물가 질문 (못 받았으면 null · 작업 0345) */ levels?: PriceLevels | null; problem: string | null; /** 함께 보는 지표 — 달러만 (다른 통화는 없음 · 모두 못 받았으면 null · 작업 0536) */ drivers?: DriversInput | null; };
+export type DetailData = {
+  code: string;
+  rate: FxRate | null;
+  signal: Fetched<CurrencySignal>;
+  history: Fetched<FxHistory>;
+  /** 물가 자료 — 쓰는 나라 물가 질문 (못 받았으면 null · 작업 0345) */
+  levels?: PriceLevels | null;
+  problem: string | null;
+  /** 함께 보는 지표 — 달러만 (다른 통화는 없음 · 모두 못 받았으면 null · 작업 0536) */
+  drivers?: DriversInput | null;
+  /** 지표 표의 원/달러 — 달러만 · 표 기간을 덮는 긴 기록 (1년 그래프 · 통계는 history · 작업 0594) */
+  driverHistory?: Fetched<FxHistory>;
+};
 
-export function CurrencyDetail({ code, rate, signal, history, levels = null, drivers }: DetailData) {
+export function CurrencyDetail({ code, rate, signal, history, levels = null, drivers, driverHistory }: DetailData) {
   const name = currencyName(code);
   // 오늘 환율이 없어도 다른 통화로 갈 수 있게 둘러보기 표는 그림
   if (!rate) {
@@ -50,6 +63,8 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null, dri
   const days = history.ok ? toUnit(history.data.rates, rate.unit) : [];
   const stats = yearStats(days);
   const peg = pegText(code);
+  // 긴 기록을 못 받았으면 1년 기록으로
+  const tableHistory = driverHistory?.ok ? driverHistory : history;
   const faq = detailFaq({ code, rate, signal, history, levels });
 
   return (
@@ -80,11 +95,11 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null, dri
                 {pinBasis(s.signal, s.percentile)}
               </span>
             )}
-            {!s && <span className="text-small text-fg-2">{"신호를 받지 못했습니다"}</span>}
+            {!s && <span className="text-note">{"신호를 받지 못했습니다"}</span>}
           </SwitchFade>
           {/* 달러에 고정된 통화(디르함 · 리얄 · 바레인 디나르)에만 한 줄 — 나머지 통화는 보이지 않는 자리도 두지 않음 (작업 0298) */}
           {peg && (
-            <p data-testid="peg-note" className="mt-2 text-small text-fg-2">
+            <p data-testid="peg-note" className="mt-2 text-note">
               {peg}
             </p>
           )}
@@ -92,7 +107,7 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null, dri
           {/* 한 줄 답 (작업 0345 · 시안 5-new) — 페이지에 이미 있는 값(오늘 값 · 1년 평균 · 1년 최저)으로만 */}
           {faq.answer && (
             <div data-testid="currency-answer" className="mt-5 border-l-4 border-sun pl-4">
-              <p className="text-small text-fg-2">{faq.answer.label}</p>
+              <p className="text-note">{faq.answer.label}</p>
               {/* 상자 높이 고정(작업 0366): 넓은 화면(lg) 한 줄 · 그보다 좁으면 두 줄 높이를 미리 잡음 — 통화를 바꿔도 상자 · 아래 카드가 움직이지 않음 */}
               <p className="mt-1 min-h-[1lh] text-[1.0625rem] leading-normal font-bold text-fg sm:text-[1.125rem] lg:min-h-[1lh]">{faq.answer.text}</p>
             </div>
@@ -120,7 +135,7 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null, dri
 
       {drivers !== undefined && (
         <div className="mt-12">
-          <FxDrivers view={fxDriversView(drivers, history.ok ? history.data.rates : [], kstDate())} />
+          <FxDrivers view={fxDriversView(drivers, tableHistory.ok ? tableHistory.data.rates : [], kstDate())} />
         </div>
       )}
 
@@ -142,7 +157,7 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null, dri
       {/* 자주 묻는 질문 (작업 0345 · 시안 6-new) — 처음 두 개 펼침 · 같은 문항이 FAQPage 구조화 자료에도 들어감 */}
       {faq.items.length > 0 && (
         <section data-testid="currency-faq" aria-labelledby="currency-faq-t" className="mt-16 max-w-[44rem]">
-          <h2 id="currency-faq-t" className="font-display text-[1.75rem] leading-tight font-extrabold tracking-display text-fg sm:text-[2.25rem]">
+          <h2 id="currency-faq-t" className={SECTION_TITLE}>
             {name}, 자주 묻는 질문
           </h2>
           <FaqList items={faq.items} linkText="나라 물가 자세히 보기" track="faq_open_currency" />

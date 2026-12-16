@@ -10,7 +10,25 @@ import { useChartBox } from "../../hooks/chart/use-chart-box";
 import { useChartTimeline } from "../../hooks/chart/use-chart-timeline";
 import { useElementWidth } from "../../hooks/view/use-element-width";
 import { type EaseName, type Span, ease, fmtNum, monotonePath, progressAt, textWidth } from "../../lib/chart/line-chart";
-import { type ChartMark, type ChartRef, type ChartSeries, type ChartTick, type LineChartProps, chartWidth, lineChartLayout } from "../../lib/chart/line-chart-layout";
+import {
+  type ChartMark,
+  type ChartRef,
+  type ChartSeries,
+  type ChartTick,
+  type LineChartProps,
+  chartWidth,
+  endBubblePos,
+  focusOpacity,
+  lineChartLayout,
+  markTagPos,
+  markTagX,
+  refColor,
+  refLabelX,
+  revealText,
+  sizes,
+  xTickPos,
+  yTickDy,
+} from "../../lib/chart/line-chart-layout";
 
 export type { ChartMark, ChartRef, ChartSeries, ChartTick, LineChartProps };
 
@@ -25,16 +43,17 @@ const MUTE = "var(--hav-fg-2)";
 
 /** 시간표 한 칸의 진행값 — 이징을 입혀 0~1 (움직임 줄이기 · 서버 첫 그림은 ms 가 Infinity 라 1) */
 const at = (ms: number, span: Span, e: EaseName = "out") => ease[e](progressAt(span, ms));
-/** data-reveal 글 — 최종은 "1" · 가운데는 소수 3자리 */
-const rv = (n: number) => (n >= 1 ? "1" : n <= 0 ? "0" : n.toFixed(3));
-
-export function LineChart({ aria, x: xr, y, y2, xTicks, series, marks = [], refs = [], height = 400, heightPhone = 320, pad, padPhone, focus = null, className = "" }: LineChartProps): ReactNode {
+export function LineChart({ aria, x: xr, y, y2, xTicks, series, marks = [], refs = [], height = 400, heightPhone = 320, pad, padPhone, focus = null, className = "", phoneEnd, footer }: LineChartProps): ReactNode {
   const { uid, box } = useChartBox();
   const W = chartWidth(useElementWidth(box, 720));
-  const { phone, H, L, R, T, B, PW, X, Y, yOf, shapes, marksBySeries, labelOf, xt, sched, placedEnds, cy, numSize } = lineChartLayout({ W, x: xr, y, y2, xTicks, series, marks, height, heightPhone, pad, padPhone });
+  const { phone, dotEnd, H, L, R, T, B, PW, X, Y, yOf, shapes, marksBySeries, labelOf, xt, sched, placedEnds, cy, numSize } = lineChartLayout({ W, x: xr, y, y2, xTicks, series, marks, height, heightPhone, pad, padPhone, phoneEnd });
   const { ref, ms, state } = useChartTimeline<HTMLDivElement>(sched.total + 40);
+  const z = sizes(phone);
   const gridA = at(ms, sched.grid);
   const axisA = at(ms, sched.axis);
+
+  // 끝 값 상자 — 최고 · 최저 꼬리표가 피할 자리
+  const bubbles = dotEnd ? [] : placedEnds.flatMap((pe, i) => (pe.last ? [{ x: pe.last.x + z.bubbleGap, y: cy[i] - pe.en.h / 2, h: pe.en.h }] : []));
 
   return (
     <div
@@ -78,7 +97,7 @@ export function LineChart({ aria, x: xr, y, y2, xTicks, series, marks = [], refs
           </filter>
         </defs>
 
-        <g data-testid="chart-grid" data-reveal={rv(gridA)} style={{ opacity: gridA }}>
+        <g data-testid="chart-grid" data-reveal={revealText(gridA)} style={{ opacity: gridA }}>
           {y.ticks.map((tk, i) => (
             <line key={tk.v} x1={L} x2={R} y1={Y(tk.v)} y2={Y(tk.v)} stroke={i === 0 ? GRID_BASE : GRID} strokeWidth={i === 0 ? 1.4 : 1} />
           ))}
@@ -89,12 +108,12 @@ export function LineChart({ aria, x: xr, y, y2, xTicks, series, marks = [], refs
             </g>
           ))}
         </g>
-        <g data-testid="chart-axis" data-reveal={rv(axisA)} style={{ opacity: axisA }} transform={`translate(0 ${(1 - axisA) * 6})`}>
+        <g data-testid="chart-axis" data-reveal={revealText(axisA)} style={{ opacity: axisA }} transform={`translate(0 ${(1 - axisA) * 6})`}>
           {y.ticks.map((tk) =>
             tk.t || tk.s ? (
               <g key={tk.v}>
                 {tk.t && (
-                  <text x={L - 10} y={Y(tk.v) + (tk.s && !phone ? -2 : 4)} textAnchor="end" fontSize={12} fontWeight={tk.on ? 700 : 400} fill={MUTE} className="font-sans">
+                  <text x={L - 10} y={Y(tk.v) + yTickDy(Boolean(tk.s) && !phone)} textAnchor="end" fontSize={12} fontWeight={tk.on ? 700 : 400} fill={MUTE} className="font-sans">
                     {tk.t}
                   </text>
                 )}
@@ -107,11 +126,9 @@ export function LineChart({ aria, x: xr, y, y2, xTicks, series, marks = [], refs
             ) : null,
           )}
           {xt.map((t, k) => {
-            const x = X(t.x);
-            const first = k === 0 && x - L < 24;
-            const last = k === xt.length - 1 && R - x < 24;
+            const pos = xTickPos({ x: X(t.x), k, count: xt.length, L, R });
             return (
-              <text key={t.x} data-testid="chart-xtick" x={first ? x - 4 : last ? x + 4 : x} y={B + (phone ? 19 : 21)} textAnchor={first ? "start" : last ? "end" : "middle"} fontSize={12} fontWeight={400} fill={MUTE} className="font-sans">
+              <text key={t.x} data-testid="chart-xtick" x={pos.x} y={B + z.xTickDy} textAnchor={pos.anchor} fontSize={12} fontWeight={400} fill={MUTE} className="font-sans">
                 {labelOf(t)}
               </text>
             );
@@ -120,7 +137,7 @@ export function LineChart({ aria, x: xr, y, y2, xTicks, series, marks = [], refs
 
         {refs.map((rf, i) => {
           const yy = yOf(rf.axis)(rf.v);
-          return <line key={i} data-testid="chart-ref" x1={L} x2={L + PW * at(ms, { at: 500, dur: 1100 }, "io")} y1={yy} y2={yy} stroke={rf.tone === "navy" ? "var(--hav-pin-ink)" : "var(--hav-pin-line)"} strokeWidth={1.6} strokeDasharray="6 5" />;
+          return <line key={i} data-testid="chart-ref" x1={L} x2={L + PW * at(ms, { at: 500, dur: 1100 }, "io")} y1={yy} y2={yy} stroke={refColor(rf.tone)} strokeWidth={1.6} strokeDasharray="6 5" />;
         })}
 
         {/* 선 하나 = 면 + 선 (면은 선 아래에 깔림) */}
@@ -129,13 +146,13 @@ export function LineChart({ aria, x: xr, y, y2, xTicks, series, marks = [], refs
           const line = at(ms, sc.line, "io");
           const rise = sc.area ? at(ms, sc.area) : 1;
           return (
-            <g key={s.id} data-testid="chart-series" data-series={s.id} opacity={focus && focus !== s.id ? 0.25 : 1}>
+            <g key={s.id} data-testid="chart-series" data-series={s.id} opacity={focusOpacity(focus, s.id, 0.25)}>
               {s.area !== undefined &&
                 runs.map((r, i) => (
-                  <path key={i} data-testid="chart-area" data-reveal={rv(rise)} d={`${monotonePath(r.map((p) => [p.x, p.y]))}L${r[r.length - 1].x.toFixed(1)},${B}L${r[0].x.toFixed(1)},${B}Z`} fill={`url(#${uid}g${k})`} clipPath={`url(#${uid}a${k})`} />
+                  <path key={i} data-testid="chart-area" data-reveal={revealText(rise)} d={`${monotonePath(r.map((p) => [p.x, p.y]))}L${r[r.length - 1].x.toFixed(1)},${B}L${r[0].x.toFixed(1)},${B}Z`} fill={`url(#${uid}g${k})`} clipPath={`url(#${uid}a${k})`} />
                 ))}
               <g clipPath={`url(#${uid}w${k})`}>
-                <path data-testid="chart-line" data-reveal={rv(line)} d={d} fill="none" stroke={s.color} strokeWidth={s.width ?? (phone ? 2.6 : 3.2)} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={s.dash} filter={`url(#${uid}f${k})`} />
+                <path data-testid="chart-line" data-reveal={revealText(line)} d={d} fill="none" stroke={s.color} strokeWidth={s.width ?? z.lineWidth} strokeLinecap="round" strokeLinejoin="round" strokeDasharray={s.dash} filter={`url(#${uid}f${k})`} />
               </g>
             </g>
           );
@@ -148,25 +165,15 @@ export function LineChart({ aria, x: xr, y, y2, xTicks, series, marks = [], refs
             const tone = TONES[m.tone];
             const e = at(ms, sched.series[k].marks[j], "back");
             const txt = phone && m.short ? m.short : m.text;
-            const tw = textWidth(txt, phone ? 11 : 12, true) + 18;
-            const th = phone ? 22 : 24;
-            let tx = m.place === "left" ? -tw - 14 : -tw / 2;
-            const ty = m.place === "below" ? 14 : m.place === "left" ? -th / 2 : -14 - th;
-            // 오른쪽 끝은 "같은 높이에 걸치는 끝 말풍선들의 왼쪽 − 6" 까지만 — 꼬리표가 말풍선 위로 넘어가 겹치지 않게
-            const top = pt.y + ty;
-            const bottom = top + th;
-            let limit = W - 4;
-            placedEnds.forEach((pe, j) => {
-              if (!pe.last) return;
-              const bx = pe.last.x + (phone ? 12 : 16);
-              const by = cy[j] - pe.en.h / 2;
-              if (bottom > by - 2 && top < by + pe.en.h + 2) limit = Math.min(limit, bx - 6);
-            });
-            tx = Math.max(4 - pt.x, Math.min(limit - pt.x - tw, tx));
+            const tw = textWidth(txt, z.markTextSize, true) + 18;
+            const th = z.markH;
+            const tag = markTagPos({ place: m.place, tw, th });
+            const { ty } = tag;
+            const tx = markTagX({ ...tag, tw, th, pt, W, bubbles });
             return (
-              <g key={`${sh.s.id}${j}`} data-testid="chart-mark" data-kind={m.kind} data-series={sh.s.id} data-reveal={rv(at(ms, sched.series[k].marks[j]))} transform={`translate(${pt.x} ${pt.y}) scale(${Math.max(0.0001, e)})`} opacity={e > 0 ? 1 : 0}>
-                <circle r={phone ? 9 : 11} fill={tone.dot} opacity={0.18} />
-                <circle r={phone ? 5 : 6.5} fill={tone.dot} stroke="var(--hav-card)" strokeWidth={2.5} filter={`url(#${uid}dot)`} />
+              <g key={`${sh.s.id}${j}`} data-testid="chart-mark" data-kind={m.kind} data-series={sh.s.id} data-reveal={revealText(at(ms, sched.series[k].marks[j]))} transform={`translate(${pt.x} ${pt.y}) scale(${Math.max(0.0001, e)})`} opacity={e > 0 ? 1 : 0}>
+                <circle r={z.markHaloR} fill={tone.dot} opacity={0.18} />
+                <circle r={z.markDotR} fill={tone.dot} stroke="var(--hav-card)" strokeWidth={2.5} filter={`url(#${uid}dot)`} />
                 <rect x={tx} y={ty} width={tw} height={th} rx={12} fill={tone.bg} stroke={tone.border} strokeWidth={1.2} />
                 <text x={tx + 9} y={ty + th / 2 + 4.2} fontSize={12} fontWeight={700} fill={tone.ink} className="font-sans">
                   {txt}
@@ -182,29 +189,35 @@ export function LineChart({ aria, x: xr, y, y2, xTicks, series, marks = [], refs
           const s = en.s;
           const sc = sched.series[k];
           const dotE = at(ms, sc.endDot, "back");
+          if (dotEnd)
+            return (
+              <g key={s.id} data-testid="chart-end-point" data-series={s.id} opacity={focusOpacity(focus, s.id, 0.3)}>
+                <g data-reveal={revealText(at(ms, sc.endDot))} transform={`translate(${last.x} ${last.y}) scale(${Math.max(0.0001, dotE)})`} opacity={dotE > 0 ? 1 : 0}>
+                  <circle r={4.5} fill={s.color} stroke="var(--hav-card)" strokeWidth={2} />
+                </g>
+              </g>
+            );
           const halo = at(ms, { at: sc.line.at + sc.line.dur, dur: 1000 }, "lin");
           const bubE = at(ms, sc.endBubble);
           const count = at(ms, sc.endCount);
-          const bx = last.x + (phone ? 12 : 16);
-          const by = cy[i] - en.h / 2;
+          const { bx, by, elbow } = endBubblePos({ last, cy: cy[i], h: en.h, gap: z.bubbleGap });
           const text = fmtNum(en.e.value * count, en.e.digits ?? 0) + (en.e.unit ?? "");
-          const elbow = Math.abs(cy[i] - last.y) > 4;
           return (
-            <g key={s.id} data-testid="chart-end" data-series={s.id} opacity={focus && focus !== s.id ? 0.3 : 1}>
+            <g key={s.id} data-testid="chart-end" data-series={s.id} opacity={focusOpacity(focus, s.id, 0.3)}>
               <circle cx={last.x} cy={last.y} r={8 + 18 * halo} fill="none" stroke={s.color} strokeWidth={2} opacity={halo > 0 && halo < 1 ? 0.5 * (1 - halo) : 0} />
-              <g data-testid="chart-end-dot" data-reveal={rv(at(ms, sc.endDot))} transform={`translate(${last.x} ${last.y}) scale(${Math.max(0.0001, dotE)})`} opacity={dotE > 0 ? 1 : 0}>
-                <circle r={phone ? 10 : 13} fill={s.color} opacity={0.16} />
-                <circle r={phone ? 6 : 7.5} fill={s.color} stroke="var(--hav-card)" strokeWidth={3} filter={`url(#${uid}dot)`} />
+              <g data-testid="chart-end-dot" data-reveal={revealText(at(ms, sc.endDot))} transform={`translate(${last.x} ${last.y}) scale(${Math.max(0.0001, dotE)})`} opacity={dotE > 0 ? 1 : 0}>
+                <circle r={z.endHaloR} fill={s.color} opacity={0.16} />
+                <circle r={z.endDotR} fill={s.color} stroke="var(--hav-card)" strokeWidth={3} filter={`url(#${uid}dot)`} />
               </g>
-              <g data-testid="chart-end-bubble" data-reveal={rv(bubE)} opacity={bubE} transform={`translate(${(1 - bubE) * -10} 0)`}>
+              <g data-testid="chart-end-bubble" data-reveal={revealText(bubE)} opacity={bubE} transform={`translate(${(1 - bubE) * -10} 0)`}>
                 {elbow ? <path d={`M${last.x + 7},${last.y} L${bx - 2},${cy[i]}`} stroke={s.color} strokeWidth={1.4} fill="none" opacity={0.6} /> : <path d={`M${bx + 1},${cy[i] - 5} L${bx - 5},${cy[i]} L${bx + 1},${cy[i] + 5}Z`} fill={s.color} />}
-                <rect x={bx} y={by} width={en.w} height={en.h} rx={phone ? 8 : 12} fill={s.color} filter={`url(#${uid}f${k})`} />
+                <rect x={bx} y={by} width={en.w} height={en.h} rx={z.bubbleRx} fill={s.color} filter={`url(#${uid}f${k})`} />
                 {!phone && (
                   <text x={bx + 12} y={by + 18} fontSize={12} fontWeight={600} fill="var(--hav-card)" opacity={0.85} className="font-sans">
                     {en.e.label}
                   </text>
                 )}
-                <text data-testid="chart-end-value" data-final={en.numTxt} data-reveal={rv(count)} x={bx + (phone ? 8 : 12)} y={by + (phone ? 18 : 40)} fontSize={numSize} fontWeight={800} fill="var(--hav-card)" className="font-display tabular-nums">
+                <text data-testid="chart-end-value" data-final={en.numTxt} data-reveal={revealText(count)} x={bx + z.valueDx} y={by + z.valueDy} fontSize={numSize} fontWeight={800} fill="var(--hav-card)" className="font-display tabular-nums">
                   {text}
                 </text>
               </g>
@@ -217,17 +230,18 @@ export function LineChart({ aria, x: xr, y, y2, xTicks, series, marks = [], refs
           const yy = yOf(rf.axis)(rf.v);
           const txt = phone && rf.short ? rf.short : rf.text;
           const tw = textWidth(txt, 12, true) + 16;
-          const lx = rf.at === "right" ? R - tw - 4 : L + 6;
+          const lx = refLabelX({ at: rf.at, L, R, tw });
           return (
             <g key={i} data-testid="chart-ref-label" opacity={at(ms, { at: 1200, dur: 500 })}>
               <rect x={lx} y={yy - 24} width={tw} height={20} rx={10} fill="var(--hav-card)" stroke={GRID_BASE} strokeWidth={1.2} />
-              <text x={lx + 8} y={yy - 10} fontSize={12} fontWeight={700} fill={rf.tone === "navy" ? "var(--hav-pin-ink)" : "var(--hav-pin-line)"} className="font-sans">
+              <text x={lx + 8} y={yy - 10} fontSize={12} fontWeight={700} fill={refColor(rf.tone)} className="font-sans">
                 {txt}
               </text>
             </g>
           );
         })}
       </svg>
+      {footer}
     </div>
   );
 }

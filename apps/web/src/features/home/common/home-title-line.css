@@ -1,3 +1,5 @@
+@reference "tailwindcss";
+@reference "@hav/ui/tokens.css";
 /* 홈 첫 화면 제목 한 줄 (작업 0553) — 색은 토큰 · 글 한 줄(nowrap · 잘림 없음) · 좁은 폭은 글자만 줄임 */
 .ht-wrap {
   max-width: 1200px;
@@ -23,7 +25,7 @@
 .hc .hp-inner {
   padding-top: 20px;
 }
-@media (max-width: 639px) {
+@variant max-sm {
   .ht-wrap {
     padding: 18px 22px 0;
   }

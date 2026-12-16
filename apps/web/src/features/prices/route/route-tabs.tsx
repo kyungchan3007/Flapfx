@@ -20,7 +20,7 @@ export function RouteTabs({ tabs, tab, note, onChoose }: { tabs: RouteTab[]; tab
           </button>
         ))}
       </div>
-      <p data-testid="route-note" className="mt-2.5 text-small text-fg-2">
+      <p data-testid="route-note" className="mt-2.5 text-note">
         {note}
       </p>
     </div>

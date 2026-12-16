@@ -1,3 +1,5 @@
+@reference "tailwindcss";
+@reference "@hav/ui/tokens.css";
 /* 블랙프라이데이 hero 스타일 (작업 0381) — 색 · 그림자는 모두 tokens.css 의 --hav-bf-* · 영수증 안 글자 · 여백은 em(카드 폭 cqw 가 글자 크기를 정함 · vw 쓰지 않음) */
 
 /* 기간 고르기는 캐러셀(carousel.css)이 html 의 data-hero 로 함 (작업 0385) */
@@ -402,24 +404,26 @@
 }
 
 /* 900 ~ 1199 — 나란히 · 글 최대 50vw · 영수증 30vw · 뒤 영수증 한 장 숨김 (1200 이상은 글 왼쪽 · 영수증 오른쪽 · 작업 0385) */
-@media (min-width: 900px) and (max-width: 1199px) {
-  .bf-inner {
-    grid-template-columns: minmax(0, 50vw) minmax(0, 30vw);
-    justify-content: space-between;
-  }
-  .bf-copy {
-    max-width: 50vw;
-  }
-  .bf-rcpt-wrap {
-    width: 30vw;
-  }
-  .bf-rcpt-back {
-    display: none;
+@variant tablet {
+  @media (max-width: 1199px) {
+    .bf-inner {
+      grid-template-columns: minmax(0, 50vw) minmax(0, 30vw);
+      justify-content: space-between;
+    }
+    .bf-copy {
+      max-width: 50vw;
+    }
+    .bf-rcpt-wrap {
+      width: 30vw;
+    }
+    .bf-rcpt-back {
+      display: none;
+    }
   }
 }
 
 /* 899 이하 — 영수증을 계산기 아래 가운데 */
-@media (max-width: 899px) {
+@variant max-tablet {
   .bf-inner {
     grid-template-columns: minmax(0, 1fr);
     justify-items: center;

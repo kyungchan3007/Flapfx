@@ -11,7 +11,7 @@ import type { CountryView } from "./country-model";
 export function CountryHeader({ v, facts }: { v: CountryView; facts: Facts }) {
   return (
     <div data-surface="dark" className="text-fg lg:flex lg:flex-1 lg:flex-col">
-      <nav data-testid="country-crumb" aria-label="경로" className="mb-3 text-small text-fg-2">
+      <nav data-testid="country-crumb" aria-label="경로" className="mb-3 text-note">
         <Link href="/prices" className="underline-offset-2 hover:underline">
           여행 물가
         </Link>

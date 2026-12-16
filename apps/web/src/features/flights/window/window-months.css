@@ -1,3 +1,5 @@
+@reference "tailwindcss";
+@reference "@hav/ui/tokens.css";
 /* 창밖 12달 달 고르기 막대 (작업 0496) — 넓은 화면은 세로 막대 · 휴대폰(폭 592 미만 · 홈 12달 가로 막대와 같은 기준)은 가로 막대 · 같은 버튼 한 벌을 CSS 폭 조건으로만 바꿈(자바스크립트 판정 없음 · 높이는 두 모양 모두 고정) */
 .wm-band {
   display: grid;
@@ -19,7 +21,7 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: background-color var(--duration-quick);
   container-type: inline-size; /* 열 폭에 맞춰 달 글자를 줄임(.wm-month) — 두 자리 달이 이웃과 겹치지 않게 · 휴대폰 가로 막대는 아래에서 해제 */
 }
 .wm-btn:hover {
@@ -79,9 +81,9 @@
   border-radius: 0.125rem;
   background: var(--color-figure);
   pointer-events: none;
-  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 450ms var(--ease-out-soft);
 }
-@media (max-width: 639.98px) {
+@variant max-sm {
   .wm-band {
     gap: 3px;
   }

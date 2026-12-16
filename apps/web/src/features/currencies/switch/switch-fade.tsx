@@ -7,7 +7,7 @@ import { useSwitchFrom } from "./use-switch-from";
 export function SwitchFade({ code, delay = 0, className = "", children }: { code: string; delay?: number; className?: string; children: ReactNode }) {
   const from = useSwitchFrom(code);
   return (
-    <span className={`${className} ${from ? "[@media(prefers-reduced-motion:no-preference)]:animate-[sw-in_.26s_cubic-bezier(.2,.8,.3,1)_both]" : ""}`} style={from ? { animationDelay: `${delay}ms` } : undefined}>
+    <span className={`${className} ${from ? "motion-safe:animate-[sw-in_.26s_cubic-bezier(.2,.8,.3,1)_both]" : ""}`} style={from ? { animationDelay: `${delay}ms` } : undefined}>
       {children}
     </span>
   );

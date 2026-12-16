@@ -18,7 +18,19 @@ const TONE_FILL = { cheap: "var(--hav-cheap)", normal: "var(--hav-normal)", expe
 /** compact: 시안 모양 — 낮은 그래프(높이 90) · 가로 기준선 3개 · 울트라마린 선 (작업 0170) */
 /** extremeText: 최고 · 최저 점 옆 금액 글 (작업 0175 · 글은 통화 화면이 만듦 — 카드와 같은 값) · 없으면 compact 는 라벨 없음 · 아니면 "최고 n" 기본 글 */
 /** draw: 화면에 처음 들어올 때 한 번 선이 그려지며 나타남 (작업 0219 · 움직임 줄이기면 없음 · 서버 첫 그림은 다 그려진 상태 · 기간을 바꿔도 다시 그리지 않음) */
-export function YearChart({ rates, unitText, title = "1년 흐름", average, lastTone, compact = false, extremeText, draw = false, tall = false }: { rates: { date: string; baseRate: number }[]; unitText: string; title?: string; average?: number; lastTone?: "cheap" | "normal" | "expensive" | null; compact?: boolean; extremeText?: { max: string; min: string }; draw?: boolean; tall?: boolean }) {
+type Props = {
+  rates: { date: string; baseRate: number }[];
+  unitText: string;
+  title?: string;
+  average?: number;
+  lastTone?: "cheap" | "normal" | "expensive" | null;
+  compact?: boolean;
+  extremeText?: { max: string; min: string };
+  draw?: boolean;
+  tall?: boolean;
+};
+
+export function YearChart({ rates, unitText, title = "1년 흐름", average, lastTone, compact = false, extremeText, draw = false, tall = false }: Props) {
   const H = compact && !tall ? H_COMPACT : H_FULL; // tall: 시안처럼 높게 (작업 0219)
   const { box, pw, rootRef, line } = useYearChart(W, draw);
   const v = yearChartView({ rates, unitText, title, average, compact, extremeText, W, H, pw, padY: PAD_Y });

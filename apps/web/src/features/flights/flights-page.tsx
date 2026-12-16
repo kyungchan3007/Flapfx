@@ -2,6 +2,7 @@
 // 큰 문장 · 카드는 지수로 계산 · 자료가 없으면 "준비 중" · 그래프 · 비행기 · 카드 없음 (숫자 · 달을 지어내지 않음)
 // 여행 타이밍 페이지 — 새 디자인(작업 0218 · 시안 A + 머리 글자판): 메뉴(파랑) 아래 흰 머리(제목 · 설명 + 글자판 세 줄) → 하늘 종이 위 탑승권 한 장(왼쪽 그래프 · 절취선 · 오른쪽 숫자) → 한 줄 띠(최고 · 최저 · 환율)
 // 큰 문장 · 글자판 · 숫자 · 띠는 지수로 계산 · 자료가 없으면 "준비 중" · 글자판 · 탑승권 · 띠 없음 (숫자 · 달을 지어내지 않음) · 사진 없음 (사진 파일 · 부품은 그대로 · 삭제는 0222)
+import { kstDate } from "@hav/shared/date";
 import { SiteNav } from "@/shared/nav/site-nav";
 import { FlapBoard } from "@hav/ui/data/flap-board";
 import { PageFooter } from "@hav/ui/layout/page-footer";
@@ -14,7 +15,7 @@ import { Title } from "@hav/ui/text/heading";
 import type { IndexPoint } from "./travel-index";
 import { FLIGHTS_FAILED, yoyCard } from "./flights-copy";
 import { DataEmpty } from "@hav/ui/feedback/data-empty";
-import { fxText, indexText, latestNumbers, yoyParts } from "./flights-view";
+import { fxMonthText, fxText, indexText, latestNumbers, yoyParts } from "./flights-view";
 import { type TravelItem, flightsPageView } from "./flights-page-view";
 import { signalDot } from "@/shared/signal/signal-tone";
 import type { AirfareCalendar } from "@hav/shared/airfare";
@@ -34,7 +35,7 @@ function YoyItem({ name, points }: { name: string; points: IndexPoint[] | null }
   if (!card || !n) return null;
   return (
     <div className="py-4 first:pt-0">
-      <p className="text-small text-fg-2">{card.label}</p>
+      <p className="text-note">{card.label}</p>
       <p className="mt-0.5 text-[2.25rem] leading-tight font-bold tracking-display text-fg tabular-nums">
         <CountUp value={n.value} digits={1} />
       </p>
@@ -104,7 +105,7 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
                         </div>
                         {cheaps && (
                           <div className="border-t border-line pt-4">
-                            <p className="text-small text-fg-2">{cheaps.label}</p>
+                            <p className="text-note">{cheaps.label}</p>
                             <div data-testid="cheap-board" className="mt-2">
                               <MiniBoard text={cheaps.value} label={`가장 저렴한 달 ${cheaps.value}`} />
                             </div>
@@ -125,14 +126,14 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
                         <span aria-hidden className="size-2.5 rounded-full bg-pin-expensive" />
                         {strip.max.period} 최고
                       </p>
-                      <p className="mt-1 text-small text-fg-2">{indexText(strip.max.value)}</p>
+                      <p className="mt-1 text-note">{indexText(strip.max.value)}</p>
                     </div>
                     <div data-testid="strip-min" data-fu={1} className="border-t border-line py-5 sm:border-t-0 sm:px-6">
                       <p className="flex items-center gap-2 text-[1.125rem] font-bold text-fg">
                         <span aria-hidden className="size-2.5 rounded-full bg-sun ring-1 ring-fg" />
                         {strip.min.period} 최저
                       </p>
-                      <p className="mt-1 text-small text-fg-2">{indexText(strip.min.value)}</p>
+                      <p className="mt-1 text-note">{indexText(strip.min.value)}</p>
                     </div>
                     {strip.fx && (
                       <div data-testid="strip-fx" data-fu={2} className="border-t border-line py-5 sm:border-t-0 sm:pl-6">
@@ -140,7 +141,7 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
                           <span aria-hidden className="size-2.5 rounded-full bg-pin-line" />
                           {fxText(strip.fx.value)}
                         </p>
-                        <p className="mt-1 text-small text-fg-2">{strip.fx.period} 월평균 · 한국수출입은행</p>
+                        <p className="mt-1 text-note">{fxMonthText(strip.fx.period, kstDate())} · 한국수출입은행</p>
                       </div>
                     )}
                   </FadeUpGroup>

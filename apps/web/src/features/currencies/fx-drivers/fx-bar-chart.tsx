@@ -1,4 +1,4 @@
-// 막대 그래프 — 0 기준선 · 음수는 아래(빨강) · 끝 값 · 발표 전 (작업 0536)
+// 막대 그래프 — 0 기준선 · 음수는 아래(빨강) · 마지막 값과 점선 (작업 0536 · 0596)
 import type { BarPlot } from "./fx-drivers-view";
 
 export function FxBarChart({ plot, months, selected }: { plot: BarPlot; months: string[]; selected: number | null }) {
@@ -24,14 +24,13 @@ export function FxBarChart({ plot, months, selected }: { plot: BarPlot; months: 
         </span>
       ))}
       {plot.cap && (
-        <span data-testid="fx-end" aria-hidden="true" className="fxd-cap" data-negative={plot.cap.negative || undefined} style={{ left: `${plot.cap.x}%`, top: `${plot.cap.y}%`, visibility: hidden }}>
-          {plot.cap.text}
-        </span>
-      )}
-      {plot.pending && (
-        <span className="fxd-pending" style={{ visibility: hidden }}>
-          발표 전
-        </span>
+        <>
+          {/* 마지막 막대 끝 → 값 글자 점선 — 양수는 칸 맨 위 · 음수는 칸 맨 아래 */}
+          <span data-testid="fx-cap-guide" aria-hidden="true" className="fxd-lead" data-negative={plot.cap.negative || undefined} style={{ left: `${plot.cap.x}%`, ...(plot.cap.negative ? { top: `${plot.cap.y}%` } : { height: `${plot.cap.y}%` }), visibility: hidden }} />
+          <span data-testid="fx-end" aria-hidden="true" className="fxd-cap" data-negative={plot.cap.negative || undefined} style={{ left: `${plot.cap.x}%`, visibility: hidden }}>
+            {plot.cap.text}
+          </span>
+        </>
       )}
     </>
   );

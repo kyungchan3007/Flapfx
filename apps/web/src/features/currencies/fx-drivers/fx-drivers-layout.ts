@@ -23,6 +23,26 @@ function tickValues(lo: number, hi: number): number[] {
   return finer.slice(0, 3);
 }
 
+/** 끝 값 글자 두 개가 겹치지 않는 세로 거리 (그래프 높이 %) */
+const LABEL_GAP = 15;
+
+/** 점을 이은 선 — 빈 칸에서 끊음 · 앞뒤가 빈 한 점도 둥근 끝으로 보임 */
+function pathOf(at: readonly (Point | null)[]): string {
+  return at
+    .map((p, i) => {
+      if (!p) return "";
+      if (at[i - 1]) return `L${p.x},${p.y}`;
+      return `M${p.x},${p.y}${at[i + 1] ? "" : "h0"}`;
+    })
+    .join("");
+}
+
+/** 기준 달에서 선을 둘로 — 그 달까지(실선) · 그 달부터(점선) · 기준 달 뒤에 값이 없으면 later 는 빈 글 */
+export function splitPath(at: readonly (Point | null)[], k: number): { path: string; later: string } {
+  const more = at.slice(k + 1).some((p) => p !== null);
+  return { path: pathOf(at.map((p, i) => (i <= k ? p : null))), later: more ? pathOf(at.map((p, i) => (i >= k ? p : null))) : "" };
+}
+
 /** 선 여러 개가 같은 눈금 · 빈 칸에서 끊음 · end 는 마지막으로 받은 달 · at 은 달마다의 점 */
 export function lineLayout(series: readonly (readonly (number | null)[])[]) {
   const all = series.flatMap(present);
@@ -34,17 +54,24 @@ export function lineLayout(series: readonly (readonly (number | null)[])[]) {
   const yOf = (v: number) => ((hi - v) / (hi - lo)) * 100;
   const lines = series.map((values) => {
     const at = values.map((v, i): Point | null => (v === null ? null : { x: values.length > 1 ? (i / (values.length - 1)) * 100 : 100, y: yOf(v) }));
-    const path = at
-      .map((p, i) => {
-        if (!p) return "";
-        if (at[i - 1]) return `L${p.x},${p.y}`;
-        return `M${p.x},${p.y}${at[i + 1] ? "" : "h0"}`; // 앞뒤가 빈 한 점도 둥근 끝으로 보임
-      })
-      .join("");
+    const path = pathOf(at);
     return { path, end: at.findLast((p) => p !== null) ?? null, at };
   });
   const ticks: Tick[] = all.length ? tickValues(lo, hi).map((value) => ({ value, y: yOf(value) })) : [];
   return { lines, ticks };
+}
+
+
+/**
+ * 끝 값 글자의 세로 자리 — 글자는 그래프 오른쪽 바깥 여백 · 높이는 가리키는 점 (작업 0595)
+ * 두 글자가 겹치면 가운데를 두고 위아래로 벌리고, 0 ~ 100 밖이면 간격을 둔 채 안으로
+ */
+export function endLabelYs(ys: readonly (number | null)[]): (number | null)[] {
+  const [a, b] = ys;
+  if (a === null || a === undefined || b === null || b === undefined || Math.abs(a - b) >= LABEL_GAP) return [...ys];
+  const middle = Math.min(100 - LABEL_GAP / 2, Math.max(LABEL_GAP / 2, (a + b) / 2));
+  const half = a <= b ? -LABEL_GAP / 2 : LABEL_GAP / 2;
+  return [middle + half, middle - half];
 }
 
 /** 두 선 사이 칠 — 둘 다 있는 달이 이어지는 구간마다 */
@@ -61,11 +88,16 @@ export function bandPath(a: readonly (Point | null)[], b: readonly (Point | null
     .join("");
 }
 
-/** 0 기준 막대 — 양수는 위 · 음수는 아래 · 위아래에 끝 값 글자가 들어갈 여유 10% */
+/** 음수 값 글자가 칸 맨 아래에 들어가는 몫 — 낮은 칸 104px 기준 약 17px */
+const CAP_ROOM = 0.16;
+
+/** 0 기준 막대 — 양수는 위 · 음수는 아래 · 위아래 여유 10% · 마지막 값이 음수면 아래에 값 글자 자리(막대가 들어가지 않음) */
 export function barLayout(values: readonly (number | null)[]) {
   const all = present(values);
   const top = Math.max(0, ...all) * 1.1;
-  const bottom = Math.min(0, ...all) * 1.1;
+  const min = Math.min(0, ...all);
+  const under = (all.at(-1) ?? 0) < 0;
+  const bottom = under ? Math.min(min * 1.1, (min - CAP_ROOM * top) / (1 - CAP_ROOM)) : min * 1.1;
   const span = top - bottom || 1;
   const yOf = (v: number) => ((top - v) / span) * 100;
   const zero = top === 0 && bottom === 0 ? 100 : yOf(0);
