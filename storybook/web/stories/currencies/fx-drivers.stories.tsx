@@ -200,19 +200,35 @@ export const Keyboard: Story = {
   },
 };
 
+/** 592 미만의 막대 카드는 줄 수만큼 높음(자료는 빌드 때 정해져 화면에서 바뀌지 않음) → 선 카드 높이만 그대로 · 막대 카드는 아래 빈 공간 없음 */
+const held = () => (narrow() ? ["rate-gap", "inflation"].map((id) => Math.round(rect(card(id)).height)) : size());
+const noBlank = async () => {
+  if (!narrow()) return;
+  for (const id of ["current-account", "foreign-portfolio"]) {
+    const c = card(id);
+    const last = [...all("fx-rows-empty", c), ...all("fx-rows-pending", c), ...all("fx-row", c)][0];
+    await expect(last, id).toBeTruthy();
+    const style = getComputedStyle(c);
+    await expect(rect(c).bottom - rect(last).bottom - parseFloat(style.paddingBottom) - parseFloat(style.borderBottomWidth), `${id} 카드 아래 빈 공간`).toBeLessThanOrEqual(2);
+  }
+};
+
 const steady: Play = async () => {
-  const before = size();
+  const before = held();
   await userEvent.click(byId(document.body, "show-empty"));
   await expect(all("fx-bar")).toHaveLength(0);
   for (const value of all("fx-value")) await expect(value.textContent).not.toMatch(/\d/);
-  await expect(size()).toEqual(before);
+  await expect(held()).toEqual(before);
+  await noBlank();
   await userEvent.click(byId(document.body, "show-failed"));
   await expect(section().textContent).toContain(FAILED);
   await expect(section().textContent).not.toMatch(/\d+(\.\d+)?\s*(%|억)/);
-  await expect(size()).toEqual(before);
+  await expect(held()).toEqual(before);
+  await noBlank();
   await expect(overflowX()).toBeLessThanOrEqual(0);
   await userEvent.click(byId(document.body, "show-partial"));
-  await expect(size()).toEqual(before);
+  await expect(held()).toEqual(before);
+  await noBlank();
   await expect(overflowX()).toBeLessThanOrEqual(0);
 };
 export const Steady: Story = { name: "자료 없음 · 받지 못함에도 높이 · 아래 줄 그대로", play: steady };
@@ -574,6 +590,14 @@ const rowsPlay: Play = async () => {
     const pending = visible("fx-rows-pending", c)[0];
     if (pending?.textContent?.trim() !== "26.11 · 26.12 발표 전" || lines(pending) !== 1) bad.push(`${id} 발표 전 줄 '${pending?.textContent}'`);
     else if (rect(pending).top < rect(rows.at(-1)!).bottom - 0.5) bad.push(`${id} 발표 전 줄이 맨 아래가 아님`);
+  }
+  // 줄 수는 실제 달 수 — 마지막 글 아래는 카드 안쪽 여백뿐
+  for (const [id] of BAR_CARDS) {
+    const c = card(id);
+    const last = [...visible("fx-rows-pending", c), ...visible("fx-row", c)][0];
+    if (!last) continue;
+    const blank = rect(c).bottom - rect(last).bottom - parseFloat(getComputedStyle(c).paddingBottom) - parseFloat(getComputedStyle(c).borderBottomWidth);
+    if (blank > 2) bad.push(`${id} 카드 아래 빈 공간 ${blank.toFixed(0)}px`);
   }
   for (const id of ["rate-gap", "inflation"]) if (all("fx-rows", card(id)).length || card(id).querySelectorAll("path[data-country]").length < 2) bad.push(`${id} 선 카드가 바뀜`);
   await expect(bad).toEqual([]);
