@@ -7,6 +7,15 @@ export type UpdateDay = { date: string; items: UpdateItem[] };
 
 export const UPDATES: UpdateDay[] = [
   {
+    date: "2026-12-16",
+    items: [
+      { kind: "개선", text: "통화 상세 지표 카드를 같은 달 값끼리 비교하도록 정리했습니다" },
+      { kind: "개선", text: "휴대폰 직구 계산기 그래프 값을 아래 목록으로 보기 쉽게 바꿨습니다" },
+      { kind: "새 기능", text: "환율 화면에 고시 기준 안내를 더했습니다 (실시간 시세 미반영)" },
+      { kind: "수정", text: "통화 · 즐겨찾기 · 탭을 중복으로 눌러도 마지막 선택만 반영되게 고쳤습니다" },
+    ],
+  },
+  {
     date: "2026-12-15",
     items: [
       { kind: "개선", text: "직구 계산기 결과에 면세 한도까지 남은 금액과 다음에 볼 링크를 더했습니다" },

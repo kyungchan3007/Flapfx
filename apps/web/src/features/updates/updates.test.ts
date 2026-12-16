@@ -22,6 +22,15 @@ import { UPDATES_HREF, UPDATES_LABEL, dayLabel, kindTone, sortUpdates } from "./
 
 /** 인계서 목록 그대로 — 글을 바꾸거나 더하지 않음 */
 const EXPECTED: [string, [string, string][]][] = [
+  [
+    "2026-12-16",
+    [
+      ["개선", "통화 상세 지표 카드를 같은 달 값끼리 비교하도록 정리했습니다"],
+      ["개선", "휴대폰 직구 계산기 그래프 값을 아래 목록으로 보기 쉽게 바꿨습니다"],
+      ["새 기능", "환율 화면에 고시 기준 안내를 더했습니다 (실시간 시세 미반영)"],
+      ["수정", "통화 · 즐겨찾기 · 탭을 중복으로 눌러도 마지막 선택만 반영되게 고쳤습니다"],
+    ],
+  ],
   ["2026-12-15", [["개선", "직구 계산기 결과에 면세 한도까지 남은 금액과 다음에 볼 링크를 더했습니다"], ["수정", "아주 큰 금액에서 합계 숫자 끝이 잘리던 문제를 고쳤습니다"]]],
   ["2026-12-14", [["새 페이지", "예산 50만 · 100만 · 200만 · 300만 원으로 갈 수 있는 여행지 페이지"]]],
   ["2026-12-12", [["개선", "홈 첫 화면 제목과 설명을 정리했습니다"]]],
@@ -51,9 +60,9 @@ const EXPECTED: [string, [string, string][]][] = [
 ];
 
 describe("UPDATES — 인계서 목록 그대로", () => {
-  it("날짜 11개 · 줄 21개", () => {
-    expect(UPDATES).toHaveLength(11);
-    expect(UPDATES.flatMap((d) => d.items)).toHaveLength(21);
+  it("날짜 12개 · 줄 25개", () => {
+    expect(UPDATES).toHaveLength(12);
+    expect(UPDATES.flatMap((d) => d.items)).toHaveLength(25);
   });
 
   it("날짜 · 꼬리표 · 문장이 인계서와 한 글자도 다르지 않음 (순서 포함)", () => {
@@ -76,7 +85,7 @@ describe("UPDATES — 인계서 목록 그대로", () => {
     const used = UPDATES.flatMap((d) => d.items.map((i) => i.kind));
     expect(used.every((k) => (UPDATE_KINDS as readonly string[]).includes(k))).toBe(true);
     const count = (k: string) => used.filter((u) => u === k).length;
-    expect([count("새 페이지"), count("새 기능"), count("개선"), count("수정")]).toEqual([3, 6, 8, 4]);
+    expect([count("새 페이지"), count("새 기능"), count("개선"), count("수정")]).toEqual([3, 7, 10, 5]);
   });
 
   it("날짜마다 줄이 하나 이상 · 글은 비어 있지 않고 앞뒤 공백 없음", () => {
@@ -104,8 +113,8 @@ describe("dayLabel — 화면에 보이는 날짜 글 (연도 없이)", () => {
     expect(dayLabel("2027-01-05")).toBe("1월 5일");
     expect(dayLabel("2026-12-03")).toBe("12월 3일");
   });
-  it("목록 날짜를 바꾸면 인계서에 적힌 화면 글과 같음 (12월 15일 ~ 12월 3일)", () => {
-    expect(UPDATES.map((d) => dayLabel(d.date))).toEqual(["12월 15일", "12월 14일", "12월 12일", "12월 11일", "12월 10일", "12월 9일", "12월 8일", "12월 6일", "12월 5일", "12월 4일", "12월 3일"]);
+  it("목록 날짜를 바꾸면 인계서에 적힌 화면 글과 같음 (12월 16일 ~ 12월 3일)", () => {
+    expect(UPDATES.map((d) => dayLabel(d.date))).toEqual(["12월 16일", "12월 15일", "12월 14일", "12월 12일", "12월 11일", "12월 10일", "12월 9일", "12월 8일", "12월 6일", "12월 5일", "12월 4일", "12월 3일"]);
   });
 });
 
