@@ -61,8 +61,9 @@ export type CalcResultView = ReturnType<typeof calcResultView>;
 /** 14자리 — $9,999,999,999 를 어느 통화로 바꿔도 덮는 원화 금액 */
 const HUGE_WON = 99_999_999_999_999;
 
-/** 가장 큰 상태 — 숨긴 층에 그려 카드 높이를 잡음 (작업 0584 · 폭마다 잰 최소 높이 목록을 대신함) */
-export const TALLEST: CalcResultInput & { sentence: string } = {
+/** 가장 큰 상태 — 숨긴 층에 그려 카드 높이를 잡음 (작업 0584 · 폭마다 잰 최소 높이 목록을 대신함)
+ * 합산 문장은 넣지 않음 — 넣으면 모든 상태의 카드가 커짐 · 문장이 뜰 때만 전처럼 늘어남 (412 폭 732 → 753px) */
+export const TALLEST: CalcResultInput = {
   result: {
     ok: true,
     priceKrw: HUGE_WON,
@@ -78,5 +79,4 @@ export const TALLEST: CalcResultInput & { sentence: string } = {
   rate: undefined,
   source: { kind: "customs", weekStart: "2026-00-00", label: "관세청 과세환율 · 2026-00-00 주 고시" },
   dutyRate: "100",
-  sentence: `물건 다섯 개 합계 ${Array(5).fill("₫9,999,999.99").join(" + ")} = ₫49,999,999.95 · 하나씩은 한도 안이지만 합치면 넘습니다`,
 };
