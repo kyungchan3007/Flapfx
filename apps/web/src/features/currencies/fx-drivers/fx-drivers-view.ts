@@ -182,6 +182,9 @@ export function fxDriversView(input: DriversInput | null, history: readonly { da
   const legendOf = (keys: (keyof DriversInput)[], values: (number | null)[]) =>
     keys.map((key, i) => `${NAME[COUNTRY[i]!]} ${lost(key) ? LOST : values[i] === null || values[i] === undefined ? NONE : `${num(values[i])}%`}`);
 
+  /** 그래프 이름 끝의 달 — 두 나라를 같은 달로 맞췄을 때만 */
+  const monthNote = (i: number) => (i < 0 ? "" : ` (${monthName(months[i]!)})`);
+
   // 한미 금리 차이 = 한국 − 미국 · 둘 다 있는 가장 최근 달
   const rate = [raw("krRate"), raw("usRate")].map((m) => along(months, (p) => m.get(p) ?? null));
   const [kr, us] = rate as [Values, Values];
@@ -233,7 +236,7 @@ export function fxDriversView(input: DriversInput | null, history: readonly { da
       unit: "%p",
       legend: rateLegend,
       month: rateShared < 0 ? undefined : monthName(months[rateShared]!),
-      label: `한미 금리 차이 ${MONTHS}개월 그래프, ${failed || (both < 0 && !oneLost) ? empty : rateLegend.join(", ")}`,
+      label: `한미 금리 차이 ${MONTHS}개월 그래프, ${failed || (both < 0 && !oneLost) ? empty : rateLegend.join(", ")}${monthNote(rateShared)}`,
       series: rate.map((values, i) => ({ name: NAME[COUNTRY[i]!], values })),
       ...rateLine,
     },
@@ -247,7 +250,7 @@ export function fxDriversView(input: DriversInput | null, history: readonly { da
       unit: "%",
       legend: cpiLegend,
       month: cpiShared < 0 ? undefined : monthName(months[cpiShared]!),
-      label: `물가상승률 ${MONTHS}개월 그래프, ${failed || (cpiBoth < 0 && !cpiLost) ? empty : cpiLegend.join(", ")}`,
+      label: `물가상승률 ${MONTHS}개월 그래프, ${failed || (cpiBoth < 0 && !cpiLost) ? empty : cpiLegend.join(", ")}${monthNote(cpiShared)}`,
       series: cpi.map((values, i) => ({ name: NAME[COUNTRY[i]!], values })),
       ...linePlot(context, cpi, [blank.krCpi, blank.usCpi], cpiShared),
     },
