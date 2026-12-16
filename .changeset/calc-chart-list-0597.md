@@ -1,5 +1,5 @@
 ---
-"@hav/web": patch
+"@hav/web": minor
 "@hav/ui": minor
 ---
 
