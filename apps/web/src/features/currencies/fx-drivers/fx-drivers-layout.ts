@@ -23,12 +23,19 @@ function tickValues(lo: number, hi: number): number[] {
   return finer.slice(0, 3);
 }
 
+/** 끝 값 글자 두 개가 겹치지 않는 세로 거리 (그래프 높이 %) */
+const LABEL_GAP = 15;
+/** 뒤로 이어지는 선에서 글자를 비키는 세로 거리 (그래프 높이 %) */
+const LABEL_CLEAR = 10;
+/** 선 위아래의 빈 공간 (그래프 높이 %) — 끝 점이 맨 위 · 아래여도 글자가 비키고 서로 밀 자리 */
+const LINE_MARGIN = LABEL_CLEAR + LABEL_GAP;
+
 /** 선 여러 개가 같은 눈금 · 빈 칸에서 끊음 · end 는 마지막으로 받은 달 · at 은 달마다의 점 */
 export function lineLayout(series: readonly (readonly (number | null)[])[]) {
   const all = series.flatMap(present);
   const min = all.length ? Math.min(...all) : 0;
   const max = all.length ? Math.max(...all) : 0;
-  const pad = max === min ? 0.5 : (max - min) * 0.1;
+  const pad = max === min ? 0.5 : ((max - min) * LINE_MARGIN) / (100 - 2 * LINE_MARGIN);
   const lo = min - pad;
   const hi = max + pad;
   const yOf = (v: number) => ((hi - v) / (hi - lo)) * 100;
@@ -47,10 +54,6 @@ export function lineLayout(series: readonly (readonly (number | null)[])[]) {
   return { lines, ticks };
 }
 
-/** 끝 값 글자 두 개가 겹치지 않는 세로 거리 (그래프 높이 %) */
-const LABEL_GAP = 15;
-/** 뒤로 이어지는 선에서 글자를 비키는 세로 거리 (그래프 높이 %) */
-const LABEL_CLEAR = 10;
 
 /**
  * 끝 값 글자의 세로 자리 — 가로는 끝 점 옆 (작업 0595)
