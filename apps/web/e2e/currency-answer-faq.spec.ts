@@ -17,7 +17,7 @@ const ld = (h: string) => [...h.matchAll(/<script type="application\/ld\+json">(
 test.describe("통화 상세 정적 HTML — 서버 첫 그림 (작업 0345)", () => {
   test("/currencies/JPY — 한 줄 답 · 질문 넷 · FAQPage 가 자바스크립트 없이 들어 있음 @wide", async ({ page }) => {
     const h = await html(page, "/currencies/JPY");
-    expect(h).toMatch(/한 줄 답 · \d{2}-\d{2}( 오전 고시| 한국은행 고시)? 기준/);
+    expect(h).toMatch(/한 줄 답 · \d{2}-\d{2}( 오전 고시| 한국은행 ECOS)? 기준/);
     // 작업 0379: 작업 0366 이 한 줄 답을 오늘 값 · 1년 평균 비교로 줄임(1년 최저는 자주 묻는 질문 첫 답에) — 새 문장 모양
     expect(h).toMatch(/1년 평균(보다 \d+% (낮|높)습니다|과 거의 같습니다)\./);
     const faq = ld(h).find((d) => d["@type"] === "FAQPage");
