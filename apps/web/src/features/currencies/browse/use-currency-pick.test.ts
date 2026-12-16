@@ -42,6 +42,15 @@ describe("통화 고르기 연타", () => {
     expect(push.mock.calls).toEqual([["/currencies/GBP", { scroll: false }]]);
   });
 
+  it("고르는 중에 지금 통화를 다시 누르면 앞 누름을 끊음 → 저장 · 이동 없음", async () => {
+    const h = hook();
+    void h.pick("EUR");
+    void h.pick("USD");
+    await settle();
+    expect(h.commit).not.toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
+  });
+
   it("끝난 뒤에 다시 고르면 다시 저장 · 이동", async () => {
     const h = hook();
     void h.pick("JPY");
