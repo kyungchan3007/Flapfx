@@ -28,7 +28,7 @@ const hiddenLink = () => [...document.querySelectorAll<HTMLElement>("span[aria-h
 const answer: Story["play"] = async () => {
   await ready();
   const box = byId(doc(), "currency-answer");
-  await expect(box).toHaveTextContent(/한 줄 답 · \d{2}-\d{2}( 오전 고시| 한국은행 고시)? 기준/);
+  await expect(box).toHaveTextContent(/한 줄 답 · \d{2}-\d{2}( 오전 고시| 한국은행 ECOS)? 기준/);
   await expect(box).toHaveTextContent(/1년 평균(보다 \d+% (낮|높)습니다|과 거의 같습니다)\./);
   const low = within(doc()).getAllByText("1년 최저")[0];
   await expect(rect(box).top).toBeLessThan(rect(low).top);
@@ -211,7 +211,7 @@ export const BadAmount: Story = {
       await userEvent.type(input, v);
     };
     const measure = () => [rect(note).height, rect(note).top + window.scrollY].map(round);
-    const SOURCE = /매매기준율 · \d{2}-\d{2}( 오전 고시| 고시)? · (한국수출입은행|한국은행 ECOS|해외 중앙은행 공개 환율)/;
+    const SOURCE = /\d{2}-\d{2}( 오전 고시)? · (한국수출입은행|한국은행 ECOS|해외 중앙은행 공개 환율)/;
     const alert = () => note.querySelector<HTMLElement>('[role="alert"]')!.innerText.trim();
     await fill("100");
     const ok = measure();
@@ -423,13 +423,14 @@ const noticeLines = (code: string, width: 270 | 320 | 390, want: [string, string
     await expect(label).toHaveTextContent(want[0]);
     await expect(line).toHaveTextContent(want[1]);
     await expect(notice).toHaveTextContent("실시간 시세 미반영");
+    await expect(line).not.toHaveTextContent("매매기준율");
     const wrapped = Object.entries({ label, line, notice }).filter(([, el]) => lines(el) !== 1).map(([key, el]) => `${key} ${lines(el)}줄: ${el.textContent}`);
     await expect(wrapped).toEqual([]);
     await expect(overflowX()).toBeLessThanOrEqual(0);
   },
 });
 const KOREAEXIM: [string, string] = ["12-04 오전 고시 기준", "12-04 오전 고시 · 한국수출입은행"];
-const ECOS_WORDS: [string, string] = ["12-04 한국은행 고시 기준", "12-04 고시 · 한국은행 ECOS"];
+const ECOS_WORDS: [string, string] = ["12-04 한국은행 ECOS 기준", "12-04 · 한국은행 ECOS"];
 const PUBLIC: [string, string] = ["12-04 기준", "12-04 · 해외 중앙은행 공개 환율"];
 export const Notice270 = noticeLines("USD", 270, KOREAEXIM);
 export const Notice320 = noticeLines("USD", 320, KOREAEXIM);

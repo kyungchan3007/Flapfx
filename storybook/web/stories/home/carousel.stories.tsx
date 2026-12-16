@@ -254,9 +254,9 @@ const noticeLine = (width: 270 | 320 | 390, city: string, want: string, latest =
 export const CardNotice270 = noticeLine(270, "방콕", "오전 고시 환율");
 export const CardNotice320 = noticeLine(320, "방콕", "오전 고시 환율");
 export const CardNotice390 = noticeLine(390, "방콕", "오전 고시 환율");
-export const CardNoticeEcos270 = noticeLine(270, "다낭", "한국은행 고시 환율");
-export const CardNoticeEcos320 = noticeLine(320, "다낭", "한국은행 고시 환율");
-export const CardNoticeEcos390 = noticeLine(390, "다낭", "한국은행 고시 환율");
+export const CardNoticeEcos270 = noticeLine(270, "다낭", "한국은행 환율");
+export const CardNoticeEcos320 = noticeLine(320, "다낭", "한국은행 환율");
+export const CardNoticeEcos390 = noticeLine(390, "다낭", "한국은행 환율");
 export const CardNoticePublic270 = noticeLine(270, "방콕", "공개 환율", PUBLIC_LATEST);
 export const CardNoticePublic320 = noticeLine(320, "방콕", "공개 환율", PUBLIC_LATEST);
 export const CardNoticePublic390 = noticeLine(390, "방콕", "공개 환율", PUBLIC_LATEST);
