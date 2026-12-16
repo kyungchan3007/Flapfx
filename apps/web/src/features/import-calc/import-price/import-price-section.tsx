@@ -99,13 +99,13 @@ function Chart({ rows }: { rows: { period: string; fx: number | null; price: num
   );
 }
 
-// 휴대폰 값 목록 — 범례를 겸함 (점 색 · 점선 + 글자)
+// 휴대폰 값 목록 — 범례를 겸함 (점 색 · 점선 + 글자) · 폭 280 미만은 좌우 여백 · 점 간격을 줄여 "진행 중" 줄도 한 줄
 function ValueList({ rows }: { rows: ListRow[] }) {
   return (
-    <ul data-testid="import-values" className="mx-3.5 mt-1 border-t border-line pt-1.5 pb-2 @min-[560px]:hidden">
+    <ul data-testid="import-values" className="mx-3.5 mt-1 border-t border-line pt-1.5 pb-2 @max-[280px]:mx-1.5 @min-[560px]:hidden">
       {rows.map((r) => (
         <li key={r.key} data-testid="import-value" data-key={r.key} className="flex items-center justify-between gap-3 py-1.5">
-          <span className="inline-flex items-center gap-2 text-note whitespace-nowrap">
+          <span className="inline-flex items-center gap-2 text-note whitespace-nowrap @max-[280px]:gap-1">
             {r.color ? <i aria-hidden className="size-2 rounded-full" style={{ background: r.color }} /> : <i aria-hidden className="w-3.5 border-t-2 border-dashed border-fg" />}
             {r.month ? `${r.label} · ${r.month}${r.ongoing}` : r.label}
           </span>
