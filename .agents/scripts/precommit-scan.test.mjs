@@ -270,6 +270,38 @@ test("0455 푸시 전: storybook/ 만(문서 포함) 바뀌면 건너뜀 · 코�
   for (const files of [["storybook/ui/stories/a.stories.tsx", "apps/web/src/a.ts"], ["apps/web/src/storybook/a.ts"]]) assert.equal(prePush(files).ran, true, `${files}`);
 });
 
+// 작업 0588 (#816) — 코드 모양 검사: css 도 대상 · 기준 목록에 없는 위반은 커밋 전에 막음
+test("0588 CLI: 새 코드 모양 위반은 막고 파일 · 줄 · 규칙을 보임 · css 포함", () => {
+  const dir = tmp("style-");
+  const git = (...a) => execFileSync("git", a, { cwd: dir, env: cleanEnv, stdio: "pipe" });
+  const stage = (name, text) => {
+    git("rm", "-rfq", "--cached", "--ignore-unmatch", ".");
+    mkdirSync(join(dir, name, ".."), { recursive: true });
+    writeFileSync(join(dir, name), text);
+    git("add", "-f", name);
+    const r = spawnSync("node", [SCRIPT], { cwd: dir, env: cleanEnv, encoding: "utf8" });
+    return { status: r.status, out: r.stdout + r.stderr };
+  };
+  try {
+    git("init", "-q");
+    for (const [name, text, rule] of [
+      ["apps/web/src/x/w.css", "\n@media (min-width: 700px) { .a { display: none; } }\n", "media-width"],
+      ["apps/web/src/x/m.css", "\n@media (prefers-reduced-motion: reduce) { .a { animation: none; } }\n", "reduced-motion"],
+      ["apps/web/src/x/l.ts", `\n// ${"a".repeat(300)}\n`, "line"],
+      ["apps/web/src/x/t.ts", "\nexport const v = (a: number) => (a > 1 ? 1 : a > 0 ? 2 : 3);\n", "nested-ternary"],
+      ["apps/web/src/x/c.tsx", '\nexport const A = ({ on }: { on: boolean }) => <i className={on ? "a" : "b"} />;\n', "class-condition"],
+    ]) {
+      const r = stage(name, text);
+      assert.notEqual(r.status, 0, name);
+      for (const part of [name, rule]) assert.ok(r.out.includes(part), `${part}\n${r.out}`);
+      assert.match(r.out, new RegExp(`${name.replace(/\./g, "\\.")}\\D{0,3}2\\b`), r.out);
+    }
+    assert.equal(stage("apps/web/src/x/ok.css", "@variant md { .a { display: none; } }\n").status, 0);
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
+});
+
 // 작업 0515 (#695) — npm install 이 저절로 바꾼 잠금 파일이 커밋에 섞이지 않게
 test("0515 같은 폴더 package.json 없이 스테이징한 잠금 파일만 걸림", () => {
   assert.deepEqual(lockfileOnly(["package-lock.json", "apps/web/src/a.ts"]), ["package-lock.json"]);
