@@ -11,7 +11,7 @@
 //     - top = 모든 몸통의 가장 위 y (음수일 수 있음 · 쓰는 쪽이 위 여백을 늘림)
 //   export function hbarWidth(value: number, lo: number, hi: number): number   // 가로 막대 폭 % = 20 + (값 − 최저) / (최고 − 최저) × 80 · 최고 = 최저면 20~100 사이 한 값
 import { describe, expect, it } from "vitest";
-import { type Rect, hbarWidth, placeMonthTags } from "./month-bars-layout";
+import { PHONE, type Rect, WIDE, hbarWidth, monthLabel, placeMonthTags, rowKind, sizes, tagStyle, tailX } from "./month-bars-layout";
 
 const hit = (a: Rect, b: Rect, gap = 0) => a.x < b.x + b.w + gap && b.x < a.x + a.w + gap && a.y < b.y + b.h + gap && b.y < a.y + a.h + gap;
 
@@ -82,5 +82,45 @@ describe("말풍선 자리", () => {
 
   it("말풍선이 없으면 빈 목록", () => {
     expect(placeMonthTags({ tags: [], obstacles: [], bounds }).boxes).toEqual([]);
+  });
+});
+
+// 작업 0586 — 월별 막대의 크기 표 · 글 색 · 꼬리 위치 (값은 옮기기 전과 같음)
+describe("크기 표 PHONE · WIDE", () => {
+  it("휴대폰 · 넓은 화면 값은 옮기기 전과 같음", () => {
+    expect(PHONE).toEqual({ height: 300, pad: { l: 34, r: 12, t: 56, b: 34 }, barRatio: 0.68, radius: 6, step: 80, bounce: 10, monthDy: 19, tagH: 24, tagPad: 18 });
+    expect(WIDE).toEqual({ height: 404, pad: { l: 58, r: 24, t: 90, b: 40 }, barRatio: 0.62, radius: 10, step: 90, bounce: 14, monthDy: 23, tagH: 30, tagPad: 24 });
+  });
+  it("sizes 가 화면에 맞는 표를 고름", () => {
+    expect(sizes(true)).toBe(PHONE);
+    expect(sizes(false)).toBe(WIDE);
+  });
+});
+
+describe("월 이름 · 말풍선 색 · 꼬리 위치 · 줄 종류", () => {
+  it("휴대폰은 숫자만", () => {
+    expect(monthLabel(5, true)).toBe("5");
+    expect(monthLabel(5, false)).toBe("5월");
+  });
+
+  it("말풍선 바탕 · 글 색 — 가장 싼 달만 진한 글", () => {
+    expect(tagStyle("high")).toEqual({ color: "var(--hav-pin-expensive)", ink: "var(--hav-card)" });
+    expect(tagStyle("low")).toEqual({ color: "var(--hav-sun)", ink: "var(--hav-pin-ink)" });
+    expect(tagStyle("now")).toEqual({ color: "var(--hav-pin-cheap)", ink: "var(--hav-card)" });
+  });
+
+  it("꼬리는 막대 가운데 · 말풍선 양 끝에서 10 안쪽", () => {
+    const box = { x: 100, y: 0, w: 80, h: 30 };
+    expect(tailX(box, 140)).toBe(140);
+    expect(tailX(box, 50)).toBe(110);
+    expect(tailX(box, 300)).toBe(170);
+  });
+
+  it("가로 막대 줄 종류 — 최고 · 최저가 이번 달보다 먼저", () => {
+    expect(rowKind({ tone: "high", now: true })).toBe("high");
+    expect(rowKind({ tone: "low" })).toBe("low");
+    expect(rowKind({ tone: "mid", now: true })).toBe("now");
+    expect(rowKind({ tone: "mid" })).toBeNull();
+    expect(rowKind({ tone: "none", now: false })).toBeNull();
   });
 });
