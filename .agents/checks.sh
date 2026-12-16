@@ -276,6 +276,7 @@ design_line() {
 # 4) 하네스
 step_harness() {
   [ -f .agents/scripts/structure-rules.mjs ] && run "코드 구조 규칙 (작업 0452)" node .agents/scripts/structure-rules.mjs
+  run "코드 모양 규칙 (작업 0588)" node .agents/scripts/code-style-rules.mjs
   run "하네스 자체 테스트" env -u LOOP node --test .agents/scripts/*.test.mjs
   run "작업 범위 (경고)" node .agents/scripts/scope-check.mjs
   run "변경 기록 (경고 · 작업 0313)" node .agents/scripts/changeset-check.mjs

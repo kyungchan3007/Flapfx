@@ -237,17 +237,18 @@ storybook/                    npm 워크스페이스 밖 · 설치 한 벌(packa
 | 규칙 | 막는 곳 |
 | --- | --- |
 | `*.tsx` 에서 React 기본 훅(`useState` · `useEffect` · `useLayoutEffect` · `useReducer` · `useMemo` · `useCallback` · `useRef` · `useSyncExternalStore` · `useTransition` · `useDeferredValue`) · `fetch` 를 직접 부르지 않음 → 커스텀 훅 `use-*.ts` | ESLint (`packages/config/eslint-rules.mjs`) |
+| 한 줄 300자 넘지 않음(ts · tsx · css) · 삼항 안 삼항 없음 · `className` 안에 삼항 · `&&` 없음 | 커밋 전 · 게이트 (`code-style-rules.mjs`) |
 | `hooks/` 바로 아래에 `use-*.ts(x)` 를 두지 않음 → `hooks/<도메인>/` | 커밋 전 · 게이트 (`.agents/scripts/structure-rules.mjs`) |
 | barrel(다시 내보내는 `index.ts(x)`): 앱(`apps/*`) 안에는 두지 않음(앱 진입점 `worker/index.ts` · `apps/api/src/index.ts` 예외) · 직접 경로 | 커밋 전 · 게이트 (`structure-rules.mjs`) |
 | 공용 패키지는 루트 index 하나로 모으지 않고 `exports` 로 종류별 경로 · 루트 index 의 `export *` 금지 | 같은 곳 |
 | 묶음 index 가 꼭 필요하면: 이름을 적어 다시 내보내기만(`export *` · 직접 코드 없음) · 그 패키지에 `sideEffects` · index 가 index 를 다시 내보내지 않음 | 같은 곳 |
 | 묶음에서 3D · 차트 · 부수 효과 모듈은 빼기 | 같은 곳 (경고만) |
 | 색은 `tokens.css` 의 토큰만 · hex · rgb(a) · hsl(a) 직접 값 금지 | 커밋 전(`.agents/scripts/raw-color.mjs`) · 단위 테스트 |
-| CSS 화면 폭은 이름 붙은 기준만(휴대폰 < 640 · 태블릿 < 900 · 데스크톱) · 폭 값을 직접 쓰지 않음 | (예정) 커밋 전 · 게이트 (#816) |
-| 움직임 줄이기(`prefers-reduced-motion`)는 토큰 층 한 곳에서만 | (예정) 커밋 전 · 게이트 (#816) |
-| 같은 className 이 여러 파일에 반복되면 아래 "CSS 세 층" 판단 순서로 확인 · 결정은 sdd "커밋 경고 판단" 칸 | (예정) 커밋 전 경고 · PR 댓글 (#816) · 막지 않음 |
+| CSS 화면 폭은 이름 붙은 기준만(휴대폰 < 640 · 태블릿 < 900 · 데스크톱) · 폭 값을 직접 쓰지 않음 | 커밋 전 · 게이트 (`.agents/scripts/code-style-rules.mjs`) |
+| 움직임 줄이기(`prefers-reduced-motion`)는 토큰 층 한 곳에서만 | 커밋 전 · 게이트 (`.agents/scripts/code-style-rules.mjs`) |
+| 같은 className 이 여러 파일에 반복되면 아래 "CSS 세 층" 판단 순서로 확인 · 결정은 sdd "커밋 경고 판단" 칸 | 커밋 전 경고 · develop 머지 PR 댓글 (`code-style-rules.mjs`) · 막지 않음 |
 
-예외 고치는 법: 색은 `.agents/raw-color-allow.json` 에 파일(CSS 는 선택자까지) · 이유를 적음(값이 꼭 필요한 곳 · 일러스트 그림 색만) · 보호 파일이라 사람 승인. ESLint 예외는 쓰는 곳 없는 보관 부품뿐(목록: `packages/config/kept-parts.json` · 색 검사도 같은 목록을 뺌).
+예외 고치는 법: 색은 `.agents/raw-color-allow.json` 에 파일(CSS 는 선택자까지) · 이유를 적음(값이 꼭 필요한 곳 · 일러스트 그림 색만) · 보호 파일이라 사람 승인. 코드 모양(`code-style-rules.mjs`)은 이미 있던 위반만 `.agents/code-style-baseline.json`(파일 → 규칙별 개수)에 두며, 줄이면 그 수도 줄임 (보호 파일). ESLint 예외는 쓰는 곳 없는 보관 부품뿐(목록: `packages/config/kept-parts.json` · 색 검사도 같은 목록을 뺌).
 
 ### CSS 세 층 (2026-12-16 · 작업 0578 · #817 · 사용자 결정)
 "어디까지 같이 쓰이나"로 나눈다. 억지로 공통 · 토큰을 만들지 않고 이 기준에 맞지 않는 곳만 고친다.
