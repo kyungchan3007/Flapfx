@@ -60,3 +60,23 @@ describe.each([
     expect(Math.abs(a! - b!) * (H / 100), "두 라벨 세로 거리(px)").toBeGreaterThanOrEqual(12);
   });
 });
+
+// 두 라벨이 그래프 맨 위 · 맨 아래에 몰릴 때 — 경계 안으로 옮긴 라벨이 다시 선에 걸리지 않음
+const edge = (kr: number[], us: number[]) => fxDriversView({ ...INPUT, krCpi: cpi(kr), usCpi: cpi(us) }, RATES, TODAY).cards.find((c) => c.id === "inflation")!.plot as LinePlot;
+const flat = (v: number) => Array.from({ length: 11 }, () => v);
+describe.each([
+  ["위 · 뒤 선 내려감", [...flat(2), 4.2, 4.1, 4.0], [...flat(2), 4.3]],
+  ["위 · 뒤 선 평평", [...flat(2), 4.2, 4.2, 4.2], [...flat(2), 4.3]],
+  ["위 · 두 값 같음 · 내려감", [...flat(2), 4.3, 4.1, 3.9], [...flat(2), 4.3]],
+  ["아래 · 뒤 선 올라감", [...flat(4), 2.0, 2.1, 2.2], [...flat(4), 2.1]],
+  ["아래 · 뒤 선 평평", [...flat(4), 2.0, 2.0, 2.0], [...flat(4), 2.1]],
+  ["아래 · 두 값 같음 · 올라감", [...flat(4), 2.0, 2.2, 2.4], [...flat(4), 2.0]],
+])("끝 라벨 · 경계 %s", (_name, kr, us) => {
+  it.each([180, 420])("그래프 너비 %ipx — 선 겹침 없음 · 그래프 안 · 라벨끼리 12px", (width) => {
+    const p = edge(kr, us);
+    expect(crosses(p, width)).toEqual([]);
+    const [a, b] = p.lines.map((l) => l.end!.labelY);
+    for (const y of [a!, b!]) expect(y >= 0 && y <= 100, `labelY ${a} · ${b}`).toBe(true);
+    expect(Math.abs(a! - b!) * (H / 100)).toBeGreaterThanOrEqual(12);
+  });
+});
