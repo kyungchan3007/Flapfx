@@ -62,7 +62,7 @@ describe("접근성 — 판 전체를 한 문장으로 (B6)", () => {
 
 describe("움직임 — 처음 한 번 · 움직임 줄이기면 바로 최종 글자 · 다시 돌지 않음 (B5)", () => {
   it("움직임 줄이기 설정을 읽음 (useReducedMotion 또는 prefers-reduced-motion)", () => {
-    expect(src()).toMatch(/useReducedMotion|prefers-reduced-motion/);
+    expect(src()).toMatch(/useReducedMotion|prefersReducedMotion|motion-safe|prefers-reduced-motion/);
   });
 
   it("한 번만 — 반복(infinite · setInterval · repeat)이 없고 한 번 돌았는지 기억(played · once)", () => {

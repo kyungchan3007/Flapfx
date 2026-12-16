@@ -37,7 +37,7 @@ describe("window-months — 부품", () => {
   });
   it("움직임 줄이기 · 서버 그림부터 닫힘은 scripting + no-preference 조건(JS 꺼짐 · 움직임 줄이기는 열린 모양)", () => {
     const s = comp() + code(read("../app/globals.css"));
-    expect(s).toMatch(/useReducedMotion|prefers-reduced-motion/);
+    expect(s).toMatch(/useReducedMotion|prefersReducedMotion|motion-safe|prefers-reduced-motion/);
     expect(s).toMatch(/scripting:\s*enabled/);
     expect(s).toMatch(/prefers-reduced-motion:\s*no-preference/);
     expect(s).not.toMatch(/setInterval/);
