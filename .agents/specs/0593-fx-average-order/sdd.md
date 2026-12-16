@@ -15,6 +15,9 @@
 - test
   - packages/shared/src/domain/currency.test.ts (날짜 역순 · 섞인 입력에서 예전 식과 toBe · 결과 정렬)
 
+## 계획 밖 변경 이유
+- .agents/specs/0592-fx-notice-copy/sdd.md: PR #841 리뷰 권함 · 확정 문구(ECOS 에 고시 없음 · 출처 줄 매매기준율 뺌)로 맞춤
+
 ## 위험
 - 없음에 가까움 (API 는 날짜순 입력 · 결과 같음)
 

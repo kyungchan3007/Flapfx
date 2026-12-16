@@ -5,9 +5,9 @@
 ## 접근
 - 출처별 문구는 순수 함수 한 곳 `apps/web/src/shared/rate/notice.ts` (세 화면이 씀 · 2곳 이상은 공통)
   - `noticeDate(date)`: `YYYY-MM-DD` → `MM-DD` (받은 기준일 그대로 · 주말이면 그 금요일 값이 이미 들어 있음)
-  - `noticeBasis(rate)`: ② 용 "12-16 오전 고시" · "12-16 한국은행 고시" · "12-16"
-  - `noticeSourceLine(rate)`: ③ 출처 줄 "12-16 오전 고시" · "12-16 고시" · "12-16" (뒤의 출처 이름은 지금처럼 SOURCE_NAME)
-  - `noticeCardLine(source)`: ④ "오전 고시 환율 · 실시간 시세 미반영" · "한국은행 고시 환율 · …" · "공개 환율 · …"
+  - `noticeBasis(rate)`: ② 용 "12-16 오전 고시" · "12-16 한국은행 ECOS" · "12-16" (ECOS 에 고시 쓰지 않음 · 사용자 결정)
+  - `noticeSourceLine(rate)`: ③ 출처 줄 "12-16 오전 고시" · "12-16" · "12-16" (매매기준율 뺌 · 뒤의 출처 이름은 지금처럼 SOURCE_NAME)
+  - `noticeCardLine(source)`: ④ "오전 고시 환율 · 실시간 시세 미반영" · "한국은행 환율 · …" · "공개 환율 · …"
   - `NOT_LIVE = "실시간 시세 미반영"`
   - 날짜 · 출처는 화면에 이미 있는 `rate.date` · `rate.source` 만 (지어내지 않음)
 - ② `features/currencies/detail/currency-faq.ts` label 만 바꿈 (줄 높이 그대로)
