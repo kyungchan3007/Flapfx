@@ -2,7 +2,7 @@
 //   받지 못한 달 · 발표 전 달은 null — 숫자를 지어내지 않음 · 빈 칸의 글은 "받지 못함"(요청 실패) · "발표 전"(받은 최신 달 뒤) · "값 없음" 을 가림 · 원인을 말하지 않고 같은 달 값을 나란히만 (DRV-03 · SIG-01)
 import { monthIndex, periodOfIndex, shortPeriod } from "@hav/shared/date";
 import { numberText, wonText } from "@hav/shared/format";
-import { type Bar, type Point, type Tick, bandPath, barLayout, lineLayout } from "./fx-drivers-layout";
+import { type Bar, type Point, type Tick, bandPath, barLayout, endLabelYs, lineLayout } from "./fx-drivers-layout";
 import { monthRates } from "./month-rate";
 
 /** 화면 이름 → indicator_points series */
@@ -61,8 +61,6 @@ const COUNTRY: Country[] = ["kr", "us"];
 const NAME = { kr: "한국", us: "미국" } as const;
 const NONE = "–";
 const LOST = "받지 못함";
-/** 끝 값 글자 두 개가 겹치지 않는 세로 거리 (그래프 높이 %) */
-const LABEL_GAP = 15;
 
 /** 받은 값 그대로 셋째 자리까지 · 끝 0 없음 */
 const num = (v: number) => String(Number(v.toFixed(3)));
@@ -98,23 +96,14 @@ function tipsOf({ months, rates, failed }: Context, x: (i: number) => number, ro
 /** shared = 두 나라 끝 값을 맞출 달 번호 · 음수면 선마다 마지막으로 받은 달 */
 function linePlot(context: Context, pair: Values[], blanks: Blank[], shared: number): { plot: LinePlot; tips: Tip[] } {
   const layout = lineLayout(pair);
-  const lines = layout.lines.map((line, i) => {
+  const drawn = layout.lines.map((line, i) => {
     const k = shared >= 0 ? shared : lastIndex(pair[i]!);
     const point = line.at[k];
-    return {
-      country: COUNTRY[i]!,
-      path: line.path,
-      at: line.at,
-      end: point ? { ...point, text: `${num(pair[i]![k]!)}%`, labelY: point.y } : null,
-    };
+    const next = point ? (line.at.slice(k + 1).filter((p) => p !== null).find((p) => p.y !== point.y) ?? line.at.slice(k + 1).find((p) => p !== null)) : undefined;
+    return { line, end: point ? { ...point, text: `${num(pair[i]![k]!)}%` } : null, next: next ? next.y : null };
   });
-  const [a, b] = lines.map((l) => l.end);
-  if (a && b && Math.abs(a.y - b.y) < LABEL_GAP) {
-    const middle = (a.y + b.y) / 2;
-    const half = a.y <= b.y ? -LABEL_GAP / 2 : LABEL_GAP / 2;
-    a.labelY = middle + half;
-    b.labelY = middle - half;
-  }
+  const labelYs = endLabelYs(drawn.map(({ end, next }) => end && { y: end.y, next }));
+  const lines = drawn.map(({ line, end }, i) => ({ country: COUNTRY[i]!, path: line.path, at: line.at, end: end && { ...end, labelY: labelYs[i]! } }));
   const plot: LinePlot = {
     kind: "line",
     ticks: layout.ticks.map((t: Tick) => ({ y: t.y, text: `${num(t.value)}%` })),
