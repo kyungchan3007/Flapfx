@@ -74,6 +74,10 @@ export function endLabelYs(ends: readonly ({ y: number; next: number | null } | 
     at[top] = middle - LABEL_GAP / 2;
     at[low] = middle + LABEL_GAP / 2;
   }
+  // 겹침을 풀다가 그래프 밖으로 나가면 둘의 간격을 둔 채 안으로 옮김
+  const inside = Math.max(0, -at[top]!) - Math.max(0, at[low]! - 100);
+  at[top] = at[top]! + inside;
+  at[low] = at[low]! + inside;
   return at;
 }
 
