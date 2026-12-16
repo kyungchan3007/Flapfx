@@ -115,7 +115,7 @@ describe("RollingNumber 부품 소스", () => {
     for (const f of ["rollCells", "rollText", "rollDelayMs", "rollSteps", "rollDurationMs"]) expect(s(), f).toMatch(new RegExp(`\\b${f}\\b`));
   });
   it("움직임 줄이기를 확인함 · 타이머로 숫자를 바꾸지 않음(웹 애니메이션) · 화면 읽기용 글 한 번", () => {
-    expect(s()).toMatch(/prefers-reduced-motion/);
+    expect(s()).toMatch(/prefers-reduced-motion|prefersReducedMotion/);
     expect(s()).toMatch(/\.animate\(/);
     expect(s()).not.toMatch(/setInterval/);
     expect(s()).toMatch(/aria-hidden/);
