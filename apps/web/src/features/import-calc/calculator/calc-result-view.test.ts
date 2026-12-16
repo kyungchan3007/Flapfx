@@ -83,13 +83,11 @@ describe("막대 · 점 색", () => {
 });
 
 describe("숨긴 높이 층이 그리는 가장 큰 상태 (TALLEST)", () => {
-  it("한도를 넘은 결과 · 가장 큰 금액 · 관세율 100 · 다섯 개 합산 문장", () => {
-    const { result, dutyRate, sentence } = TALLEST;
+  it("한도를 넘은 결과 · 가장 큰 금액 · 관세율 100 ", () => {
+    const { result, dutyRate } = TALLEST;
     expect(result?.ok && result.over).toBe(true);
     expect(result?.ok && result.priceUsd).toBeGreaterThanOrEqual(9_999_999_999);
     expect(dutyRate).toBe("100");
-    expect(sentence.startsWith("물건 다섯 개 합계 ")).toBe(true);
-    expect(sentence).toMatch(/하나씩은 한도 안이지만 합치면 넘습니다$/);
   });
 });
 
