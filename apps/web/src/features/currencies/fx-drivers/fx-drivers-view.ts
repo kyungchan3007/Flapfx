@@ -131,7 +131,7 @@ function barPlot(context: Context, values: Values, blank: Blank): { plot: BarPlo
     ticks: layout.ticks.map((t) => ({ y: t.y, text: `${numberText(t.value)}억` })),
     zero: layout.zero,
     bars: layout.bars,
-    cap: bar && typeof v === "number" ? { x: center(last), y: bar.negative ? layout.edge.negative : layout.edge.positive, text: `${numberText(v)}억`, negative: bar.negative } : null,
+    cap: bar && typeof v === "number" ? { x: center(last), y: bar.negative ? bar.top + bar.height : bar.top, text: `${numberText(v)}억`, negative: bar.negative } : null,
     pending: last >= 0 && last < n - 1,
   };
   const tips = tipsOf(context, center, (i) => [{ text: typeof values[i] === "number" ? `${numberText(values[i])}억 달러` : blank(i) }], () => []);
