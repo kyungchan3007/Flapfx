@@ -188,6 +188,11 @@ describe("물가상승률 — 두 나라 모두 있는 최근 달", () => {
     expect(card("inflation", { ...input, usCpi: null as never }).month ?? null).toBeNull();
     expect(c.series[0]!.values[view(input).months.indexOf("2026-11")]).toBe(yoy(krCpi, "2026-11"));
   });
+  it("그래프 aria label 에 그 달 — 두 선 카드 모두 · 한쪽을 못 받았으면 달 없음", () => {
+    expect(card("inflation", input).label).toMatch(/\(9월\)$/);
+    expect(card("rate-gap", { ...input, usRate: without(INPUT.usRate, "2026-11", "2026-12") }).label).toMatch(/\(10월\)$/);
+    expect(card("inflation", { ...input, usCpi: null as never }).label).not.toMatch(/\(\d+월\)/);
+  });
   it("같은 달까지 받았으면 그 마지막 달", () => {
     const c = card("inflation", { ...input, usCpi: index("2026-11", 0.3) });
     expect(c.legend).toEqual([`한국 ${shown(yoy(krCpi, "2026-11"))}`, `미국 ${shown(yoy(index("2026-11", 0.3), "2026-11"))}`]);

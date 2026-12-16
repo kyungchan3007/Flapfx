@@ -335,3 +335,29 @@ export const Colors: Story = {
     for (const b of bars) await expect(rect(b).width).toBeLessThanOrEqual(24);
   },
 };
+
+// 작업 0594: 한쪽 발표가 늦어 선이 더 이어질 때 — 끝 값 글자는 선 끝이 아니라 범례 달의 점 옆 (선 끝 값으로 읽히지 않게)
+const LAG = fxDriversView({ ...INPUT, usRate: INPUT.usRate.slice(0, -3), usCpi: INPUT.usCpi.slice(0, -3) }, RATES, TODAY);
+const lagged: Play = async () => {
+  await document.fonts.ready;
+  await expect(overflowX()).toBeLessThanOrEqual(0);
+  await expect(spill(section())).toEqual([]);
+  for (const id of ["rate-gap", "inflation"]) {
+    const labels = all("fx-end", card(id));
+    await expect(labels, id).toHaveLength(2);
+    for (const label of labels) {
+      const dot = rect(label.previousElementSibling!);
+      const text = rect(label);
+      const gap = Math.max(dot.left - text.right, text.left - dot.right, 0);
+      await expect(gap, `${id} '${label.textContent}' 점과의 가로 거리`).toBeLessThanOrEqual(16);
+    }
+    const [a, b] = labels.map(rect);
+    await expect(a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5, `${id} 끝 값 두 글자 겹침`).toBe(false);
+  }
+};
+const lag = (width: 270 | 320 | 390): Story => ({ name: `${width} — 늦은 발표 · 끝 값은 그 달 점 옆`, globals: at(width), render: () => <FxDrivers view={LAG} />, play: lagged });
+export const Lag270 = lag(270);
+export const Lag320 = lag(320);
+export const Lag390 = lag(390);
+export const Lag1280: Story = { ...lag(390), name: "1280 — 늦은 발표 · 끝 값은 그 달 점 옆", globals: at(1280) };
+
