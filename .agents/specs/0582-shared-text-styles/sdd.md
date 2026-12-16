@@ -63,6 +63,7 @@
 - apps/web/src/shared/trip/destination-row.tsx
 - packages/ui/src/components/layout/page-footer.tsx
 - apps/web/src/checks/font-pretendard.test.ts
+- apps/web/src/checks/font-readability.test.ts
 - apps/web/src/checks/class-names.test.ts
 - apps/web/src/checks/role-boundary.test.ts
 - .changeset/0582-shared-text-styles.md
