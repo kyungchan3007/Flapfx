@@ -51,6 +51,14 @@ describe("통화 고르기 연타", () => {
     expect(push).not.toHaveBeenCalled();
   });
 
+  it("진행 중인 흐름이 없을 때 지금 통화를 누르면 아무 일 없음", async () => {
+    const h = hook();
+    void h.pick("USD");
+    await settle();
+    expect(h.commit).not.toHaveBeenCalled();
+    expect(push).not.toHaveBeenCalled();
+  });
+
   it("끝난 뒤에 다시 고르면 다시 저장 · 이동", async () => {
     const h = hook();
     void h.pick("JPY");
