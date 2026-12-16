@@ -19,7 +19,9 @@ describe("수입물가 영역 — 진행 중인 달", () => {
     expect(t).toContain("원/달러 (12월 · 진행 중)");
     expect(t).toMatch(/전달보다 \+10원 · 진행 중/);
     expect(t).toContain("수입물가 (11월)");
-    expect(t.match(/진행 중/g)).toHaveLength(2);
+    // 작업 0597: 휴대폰 값 목록의 원/달러 줄에도 같은 판정
+    expect(t).toContain("원/달러 · 26.12 · 진행 중");
+    expect(t.match(/진행 중/g)).toHaveLength(3);
   });
   it("지난 달 값이면 표시 없음", () => {
     const t = text("2027-01-05T03:00:00Z");
