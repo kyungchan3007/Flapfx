@@ -37,7 +37,9 @@
 - 테스트 위치: 단위
   - `apps/web/src/checks/css-motion-tokens.test.ts`: 시즌 폴더 밖 앱 CSS 에 `0.2s` · `.2s` · 떠오름 곡선 · `cubic-bezier(0.22, 1, 0.36, 1)` 직접 값 없음 · `tokens.css` 에 두 토큰 있음 (주석 제외)
 - 따로 만든 Playwright 스크립트 금지
-- 커밋 경고 판단: (builder 가 커밋 경고를 보고 채움 · 경고 없으면 지움)
+- 커밋 경고 판단: 없음 (경고가 나오지 않음)
 
 ## 허점
--
+- 빌드 확인: 운영 · 어드민 빌드 CSS 모두 `--duration-quick` · `--ease-rise` · `--ease-out-soft` 정의가 한 번씩 나옴 (`@theme static` 으로 늘 정의 · 쓰이지 않아도 빠지지 않음) · 부르는 곳은 운영 `var(--duration-quick)` 3 · `var(--ease-rise)` 2 · `var(--ease-out-soft)` 4
+- 그대로 둔 것: `admin.css` 의 `animation-delay: calc(200ms + …)` 는 전환 시간이 아니라 늦춤이라 토큰으로 바꾸지 않음 · 시즌 화면 폴더(블랙프라이데이 · 12월 동남아) · 한 파일 안에서만 반복되는 값(어드민 `0.15s` 등)
+- 어드민 e2e · 스토리북은 돌리지 않음(어드민 e2e 는 없음 · 스토리북은 test 몫)

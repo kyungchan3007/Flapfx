@@ -275,8 +275,6 @@
   --radius-field: 0.5rem; /* 입력 칸 · 고르는 줄 */
   --radius-pill: 999px; /* 판정 핀 (둥근 알약) */
 
-  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1);
-
   /* 그림자 — 짙은 남색 잉크(rgb 22 36 110) 한 계열 · 화면 코드는 값을 직접 쓰지 않고 shadow-board 처럼 이름으로 부름 (작업 0215) */
   --shadow-board: 0 10px 24px rgba(22, 36, 110, 0.25); /* 출발 안내판 */
   --shadow-chip: 0 14px 30px -16px rgba(22, 36, 110, 0.7); /* 탑승권 단추 */
@@ -294,6 +292,14 @@
   --af-bar-soft: #9fb0e8; /* 항공권 달력 요일 막대 옅은 파랑 */
   --af-plane-shadow: rgba(22, 36, 110, 0.3); /* 항공권 달력 비행기 그림자 색 */
   --shadow-glass: 0 0 0 7px #eef2f5, 0 0 0 8px #c9d2db, inset 0 8px 18px rgba(22, 36, 110, 0.28); /* 창문 유리 */
+}
+
+/* 움직임 시간 · 곡선 (작업 0583) — 기능 폴더 CSS 가 var() 로 부름
+   static: Tailwind 가 쓰이지 않는 @theme 변수를 빌드에서 빼므로, 따로 처리되는 기능 CSS 가 부르는 변수가 빠지지 않게 늘 정의 */
+@theme static {
+  --duration-quick: 0.2s; /* 짧은 전환 (단추 · 접힘 화살표 · 배경색) */
+  --ease-rise: cubic-bezier(0.2, 0.7, 0.2, 1); /* 떠오르는 등장 */
+  --ease-out-soft: cubic-bezier(0.22, 1, 0.36, 1); /* 부드럽게 멈춤 */
 }
 
 /* 고정 상단 메뉴의 실제 높이 — nav-bar.tsx 와 같은 값 (고정 · 앵커 위치가 메뉴에 가려지지 않게 쓰는 곳은 이 변수만 봄)
