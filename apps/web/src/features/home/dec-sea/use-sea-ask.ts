@@ -6,6 +6,6 @@ import type { AskVariant } from "../hero/hero-ask";
 import { seaDetail } from "./sea-detail";
 import type { FareText } from "./sea-view";
 
-export function useSeaAsk(base: AskVariant, fares: Record<string, FareText>): AskVariant {
-  return useMemo(() => ({ ...base, facts: { ...base.facts, detail: seaDetail(fares) } }), [base, fares]);
+export function useSeaAsk(base: AskVariant, fares: Record<string, FareText>, notices: Record<string, string>): AskVariant {
+  return useMemo(() => ({ ...base, facts: { ...base.facts, detail: seaDetail(fares, notices) } }), [base, fares, notices]);
 }

@@ -21,7 +21,8 @@ const ASK: AskVariant = {
 };
 
 const NO_FARES: Record<string, FareText> = {};
+const NO_NOTICES: Record<string, string> = {};
 
-export function SeaAsk({ fares = NO_FARES }: { fares?: Record<string, FareText> }) {
-  return <HeroAsk variant={useSeaAsk(ASK, fares)} />;
+export function SeaAsk({ fares = NO_FARES, notices = NO_NOTICES }: { fares?: Record<string, FareText>; notices?: Record<string, string> }) {
+  return <HeroAsk variant={useSeaAsk(ASK, fares, notices)} />;
 }

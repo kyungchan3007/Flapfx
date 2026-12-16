@@ -43,3 +43,4 @@
 - 미리보기: /currencies/USD · /currencies/VND · 홈
 
 ## 계획과 달라진 점
+- ④ 카드는 `FactsCard` 라 파일 계획에 더함: `shared/facts/facts-card.tsx` · `facts.css`(줄 자리) · `dec-sea` 의 `sea-detail.ts` · `use-sea-ask.ts` · `sea-ask.tsx` · `sea-card-hero.tsx` · `hero/hero-pick-facts.tsx`(칸 값 전달) · 엽서(`sea-postcards.tsx`)는 그대로

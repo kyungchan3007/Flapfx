@@ -3,10 +3,12 @@
 import { eunNeun } from "@hav/shared/josa";
 import { currencyListName, rateMaxDigits } from "@hav/shared/currency";
 import { numberText } from "@hav/shared/format";
+import type { FxRate } from "@hav/shared/fx";
+import { noticeBasis } from "@/shared/rate/notice";
 import type { Signal } from "@hav/shared/signal";
 import { TRAVEL_COUNTRIES, countriesOf, countryPath, priceGapSentence } from "@hav/shared/travel";
 
-type Rate = { baseRate: number; unit: number; date: string };
+type Rate = { baseRate: number; unit: number; date: string; source: FxRate["source"] };
 type Stats = { min: number; avg: number };
 
 /** 단위 이름 — "엔" · "달러" · "유로" (통화 상세 목록 이름의 마지막 낱말 · 표에 없으면 통화 이름) */
@@ -30,7 +32,7 @@ const unitText = (code: string, rate: Rate) => `${rate.unit}${unitName(code)}`;
 /** 한 줄 답 (시안 5-new · 작업 0366 으로 줄임) — 오늘 값 · 1년 평균 값 · % 만 (1년 최저는 자주 묻는 질문 첫 답에) · 오늘 값이 없으면 null (상자 없음) · 1년 기록이 없으면 오늘 값만 */
 export function answerLine(p: { code: string; rate: Rate | null; stats: Stats | null }): { label: string; text: string } | null {
   if (!p.rate) return null;
-  const label = `한 줄 답 · ${p.rate.date} 기준`;
+  const label = `한 줄 답 · ${noticeBasis(p.rate)} 기준`;
   const head = `${unitText(p.code, p.rate)}${eunNeun(unitText(p.code, p.rate))} ${won(p.rate.baseRate)}`;
   if (!p.stats) return { label, text: `${head}입니다.` };
   const c = compare(p.rate, p.stats);

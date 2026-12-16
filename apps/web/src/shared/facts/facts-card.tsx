@@ -30,11 +30,13 @@ export type FactsCardProps = {
   extra?: FactsExtra | null;
   /** 없는 값 안내 한 줄 — 환율이 없으면 90일 막대 자리 · 있으면 설명 줄 자리 (칸 높이는 같음) */
   note?: string | null;
+  /** 고시 기준 한 줄 (작업 0592) — 넘기면 글이 없어도 줄 자리를 둠(높이 고정) · 안 넘기면 줄 없음 */
+  notice?: string | null;
   /** 빈 값 표시 */
   none?: ReactNode;
 };
 
-export function FactsCard({ id, prefix, live = true, facts, label = "오늘 숫자", mine = false, link = null, className = "", basis = "오늘 기준", extra = null, note = null, none = NONE }: FactsCardProps) {
+export function FactsCard({ id, prefix, live = true, facts, label = "오늘 숫자", mine = false, link = null, className = "", basis = "오늘 기준", extra = null, note = null, notice, none = NONE }: FactsCardProps) {
   const priceOnly = id === "country" && facts.fxNote !== null;
   const t = (k: string) => `${prefix ?? id}-${k}`;
   return (
@@ -127,6 +129,11 @@ export function FactsCard({ id, prefix, live = true, facts, label = "오늘 숫�
               )
             ) : (
               <span data-testid={t("fact-position")} className="whitespace-nowrap">{facts.positionText ?? none}</span>
+            )}
+            {notice !== undefined && (
+              <p data-testid={t("facts-notice")} className="facts-notice">
+                {notice}
+              </p>
             )}
             {id === "hero" && (
               <div>

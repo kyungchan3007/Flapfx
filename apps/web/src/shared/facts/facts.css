@@ -125,6 +125,13 @@
   font-size: 0.75rem;
   line-height: 1.5;
 }
+.facts-notice {
+  min-height: 1.5em;
+  margin: 0;
+  color: var(--hav-glass-fg-2);
+  font-size: 0.75rem;
+  line-height: 1.5;
+}
 .facts-ft a {
   color: var(--hav-fg);
   font-weight: 700;

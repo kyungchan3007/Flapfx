@@ -7,13 +7,14 @@ import { SEA_COPY } from "./sea-copy";
 import { type FareText, fareOf, missingLine } from "./sea-view";
 
 export const seaDetail =
-  (fares: Record<string, FareText>) =>
+  (fares: Record<string, FareText>, notices: Record<string, string> = {}) =>
   (hit: DestinationHit, facts: Facts): PickDetail => {
     const fare = fareOf(fares, hit.city);
     return {
       basis: `${TRAVEL_COUNTRIES[hit.country]?.name ?? ""} 기준`,
       extra: { name: SEA_COPY.fare, value: fare?.value ?? null, sub: fare?.date ?? null, spoken: fare?.spoken ?? `${SEA_COPY.fare} ${SEA_COPY.none}` },
       note: missingLine({ rate: facts.rateText !== null, price: facts.priceText !== null, fare: fare !== null }),
+      notice: notices[hit.country] ?? null,
       linkText: facts.rateText === null ? SEA_COPY.priceLink : null,
     };
   };
