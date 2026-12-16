@@ -47,6 +47,8 @@ export type DriverCard = {
   unit: string;
   fact?: string;
   legend?: string[];
+  /** 범례 · 끝 값의 달 — 두 선 카드에서 두 나라를 같은 달로 맞췄을 때만 */
+  month?: string;
   label: string;
   series: { name: string; values: Values }[];
   plot: LinePlot | BarPlot;
@@ -93,14 +95,19 @@ function tipsOf({ months, rates, failed }: Context, x: (i: number) => number, ro
       });
 }
 
-function linePlot(context: Context, pair: Values[], blanks: Blank[]): { plot: LinePlot; tips: Tip[] } {
+/** shared = 두 나라 끝 값을 맞출 달 번호 · 음수면 선마다 마지막으로 받은 달 */
+function linePlot(context: Context, pair: Values[], blanks: Blank[], shared: number): { plot: LinePlot; tips: Tip[] } {
   const layout = lineLayout(pair);
-  const lines = layout.lines.map((line, i) => ({
-    country: COUNTRY[i]!,
-    path: line.path,
-    at: line.at,
-    end: line.end && { ...line.end, text: `${num(pair[i]![lastIndex(pair[i]!)]!)}%`, labelY: line.end.y },
-  }));
+  const lines = layout.lines.map((line, i) => {
+    const k = shared >= 0 ? shared : lastIndex(pair[i]!);
+    const point = line.at[k];
+    return {
+      country: COUNTRY[i]!,
+      path: line.path,
+      at: line.at,
+      end: point ? { ...point, text: `${num(pair[i]![k]!)}%`, labelY: point.y } : null,
+    };
+  });
   const [a, b] = lines.map((l) => l.end);
   if (a && b && Math.abs(a.y - b.y) < LABEL_GAP) {
     const middle = (a.y + b.y) / 2;
@@ -182,7 +189,8 @@ export function fxDriversView(input: DriversInput | null, history: readonly { da
   const oneLost = lost("krRate") || lost("usRate");
   // 둘 다 받았으면 차이를 낸 달의 값 · 한쪽을 못 받았으면 받은 쪽의 최근 값
   const rateLegend = legendOf(["krRate", "usRate"], [kr, us].map((v) => v[oneLost ? lastIndex(v) : both] ?? null));
-  const rateLine = linePlot(context, rate, [blank.krRate, blank.usRate]);
+  const rateShared = oneLost ? -1 : both;
+  const rateLine = linePlot(context, rate, [blank.krRate, blank.usRate], rateShared);
   rateLine.plot.band = bandPath(rateLine.plot.lines[0]!.at, rateLine.plot.lines[1]!.at);
 
   const accountRaw = raw("currentAccount");
@@ -197,6 +205,7 @@ export function fxDriversView(input: DriversInput | null, history: readonly { da
   // 금리 차이와 같은 방식 — 둘 다 받았으면 두 나라 값이 모두 있는 최근 달 · 한쪽을 못 받았으면 받은 쪽의 최근 값
   const cpiBoth = cpi[0]!.findLastIndex((v, i) => v !== null && cpi[1]![i] !== null);
   const cpiLost = lost("krCpi") || lost("usCpi");
+  const cpiShared = cpiLost ? -1 : cpiBoth;
   const latest = cpi.map((v) => v[cpiLost ? lastIndex(v) : cpiBoth] ?? null);
   const cpiLegend = legendOf(["krCpi", "usCpi"], latest);
 
@@ -223,6 +232,7 @@ export function fxDriversView(input: DriversInput | null, history: readonly { da
       value: both < 0 ? null : num(kr[both]! - us[both]!),
       unit: "%p",
       legend: rateLegend,
+      month: rateShared < 0 ? undefined : monthName(months[rateShared]!),
       label: `한미 금리 차이 ${MONTHS}개월 그래프, ${failed || (both < 0 && !oneLost) ? empty : rateLegend.join(", ")}`,
       series: rate.map((values, i) => ({ name: NAME[COUNTRY[i]!], values })),
       ...rateLine,
@@ -236,9 +246,10 @@ export function fxDriversView(input: DriversInput | null, history: readonly { da
       value: latest[0] === null || latest[0] === undefined ? null : num(latest[0]),
       unit: "%",
       legend: cpiLegend,
+      month: cpiShared < 0 ? undefined : monthName(months[cpiShared]!),
       label: `물가상승률 ${MONTHS}개월 그래프, ${failed || (cpiBoth < 0 && !cpiLost) ? empty : cpiLegend.join(", ")}`,
       series: cpi.map((values, i) => ({ name: NAME[COUNTRY[i]!], values })),
-      ...linePlot(context, cpi, [blank.krCpi, blank.usCpi]),
+      ...linePlot(context, cpi, [blank.krCpi, blank.usCpi], cpiShared),
     },
   ];
 
