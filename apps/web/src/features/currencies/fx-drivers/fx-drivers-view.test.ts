@@ -155,3 +155,35 @@ describe("표기 — 받은 값 그대로 셋째 자리까지 · 끝 0 없음 (t
     expect(minus(c.value)).toBe("-0.875");
   });
 });
+
+// 작업 0594 (A2) — 실제 자료 모양: 미국 2025-10 CPI 미발표 → 미국의 2026-10 전년 대비가 없음 · 두 나라를 다른 달로 나란히 두지 않음
+describe("물가상승률 — 두 나라 모두 있는 최근 달", () => {
+  const months = (from: number, to: number) => Array.from({ length: to - from + 1 }, (_, i) => from + i).map((n) => `${Math.floor(n / 12)}-${String((n % 12) + 1).padStart(2, "0")}`);
+  const at = (p: string) => Number(p.slice(0, 4)) * 12 + Number(p.slice(5, 7)) - 1;
+  // 달마다 전년 대비가 다른 지수 — 어느 달 값을 골랐는지 숫자로 갈림
+  const index = (to: string, step: number) => months(at("2024-10"), at(to)).map((period, i) => ({ period, value: 100 + step * i + (i * i) / 100 }));
+  const krCpi = index("2026-11", 0.2);
+  const usCpi = index("2026-10", 0.3).filter((p) => p.period !== "2025-10");
+  const input = { ...INPUT, krCpi, usCpi };
+  const yoy = (list: typeof krCpi, period: string) => {
+    const of = (p: string) => list.find((x) => x.period === p)!.value;
+    return Math.round((of(period) / of(months(at(period) - 12, at(period) - 12)[0]!) - 1) * 1000) / 10;
+  };
+  const shown = (v: number) => `${Number(v.toFixed(3))}%`;
+
+  it("미국이 2026-09 까지면 큰 숫자 · 범례 모두 2026-09 의 값", () => {
+    const c = card("inflation", input);
+    expect(yoy(krCpi, "2026-09"), "자료 확인: 달마다 값이 달라야 함").not.toBe(yoy(krCpi, "2026-11"));
+    expect(c.value).toBe(String(Number(yoy(krCpi, "2026-09").toFixed(3))));
+    expect(c.legend).toEqual([`한국 ${shown(yoy(krCpi, "2026-09"))}`, `미국 ${shown(yoy(usCpi, "2026-09"))}`]);
+  });
+  it("같은 달까지 받았으면 그 마지막 달", () => {
+    const c = card("inflation", { ...input, usCpi: index("2026-11", 0.3) });
+    expect(c.legend).toEqual([`한국 ${shown(yoy(krCpi, "2026-11"))}`, `미국 ${shown(yoy(index("2026-11", 0.3), "2026-11"))}`]);
+  });
+  it("미국을 못 받았으면 한국은 받은 최근 값 · 미국은 '받지 못함'", () => {
+    const c = card("inflation", { ...input, usCpi: null as never });
+    expect(c.value).toBe(String(Number(yoy(krCpi, "2026-11").toFixed(3))));
+    expect(c.legend).toEqual([`한국 ${shown(yoy(krCpi, "2026-11"))}`, "미국 받지 못함"]);
+  });
+});
