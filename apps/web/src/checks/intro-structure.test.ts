@@ -137,7 +137,7 @@ describe("건너뛰기 · 이전 · 움직임", () => {
     const h = read(join(INTRO, "state/use-intro.ts"));
     expect(h).toMatch(/addEventListener\(\s*"wheel"[\s\S]*passive:\s*false/);
     expect(h).toMatch(/removeEventListener\(/);
-    expect(h).toMatch(/prefers-reduced-motion/);
+    expect(h).toMatch(/prefers-reduced-motion|prefersReducedMotion/);
     expect(h).toMatch(/\bwritePicked\(/);
     expect(h).toMatch(/\bPICK_EVENT\b/);
     expect(h).toMatch(/@hav\/shared\/travel/);

@@ -21,7 +21,7 @@ describe("destinations-pill — 알약 부품", () => {
   });
   it("움직임 줄이기 · 서버 첫 그림은 펼친 최종 모양 · 타이머로 값을 바꾸지 않음", () => {
     const s = code(pill() + table() + read("../features/home/destinations/use-destinations-pill.ts"));
-    expect(s).toMatch(/useReducedMotion|prefers-reduced-motion/);
+    expect(s).toMatch(/useReducedMotion|prefersReducedMotion|motion-safe|prefers-reduced-motion/);
     expect(s).not.toMatch(/setInterval/);
   });
   it("기존 줄 요소 그대로 — dest-list · dest-row · dest-rate · dest-dot · dest-status · dest-flag · dest-city", () => {

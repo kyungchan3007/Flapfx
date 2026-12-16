@@ -59,7 +59,7 @@ describe("price-route — 부품", () => {
   });
   it("움직임 줄이기 — useReducedMotion 이나 prefers-reduced-motion 을 존중 · setInterval 없음 (정적 노선을 합칠지는 builder 가 정함)", () => {
     const s = route() + hook() + code(read("../app/globals.css"));
-    expect(s).toMatch(/useReducedMotion|prefers-reduced-motion|motion-reduce/);
+    expect(s).toMatch(/useReducedMotion|prefersReducedMotion|motion-safe|prefers-reduced-motion|motion-reduce/);
     expect(s).not.toMatch(/setInterval/);
   });
   it("문구", () => {

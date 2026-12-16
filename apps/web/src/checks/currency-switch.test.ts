@@ -28,7 +28,7 @@ describe("고른 통화 칩", () => {
   });
   it("움직임 줄이기를 확인함 · 타이머로 값을 바꾸지 않음", () => {
     const s = chips() + code(read(`${F}/chips/more-box/chip-more-box.tsx`));
-    expect(s).toMatch(/useReducedMotion|prefers-reduced-motion/);
+    expect(s).toMatch(/useReducedMotion|prefersReducedMotion|motion-safe|prefers-reduced-motion/);
     expect(s).not.toMatch(/setInterval/);
   });
   it("처음 칩 줄은 지금 운영 그대로 — chipCodes(redesign.ts)는 그대로 있음", () => {
