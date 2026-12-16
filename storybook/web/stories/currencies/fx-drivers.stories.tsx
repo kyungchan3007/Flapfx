@@ -337,9 +337,11 @@ const rates = (list: number[]) => {
 };
 const KR = [2.0, 2.0, 2.2, 2.6, 3.1, 3.2, 2.8, 3.1, 3.0, 2.9, 3.0, 2.9];
 const US = [2.4, 2.4, 3.3, 3.8, 4.3, 3.5, 3.4, 3.4, 3.5, 3.6, 3.5, 3.7];
-/** 운영 모양 — 미국이 두 달 늦어 한국 선이 더 이어짐 · 경상수지 최댓값 504억(500억 눈금선 바로 위) */
+/** 경상수지 끝에서부터 두 달 (백만 달러) */
+const LAST_TWO: Record<number, number> = { 0: 50400, 1: 61300 };
+/** 운영 모양 — 미국이 두 달 늦어 한국 선이 더 이어짐 · 경상수지 끝 504억(500억 눈금선 바로 위) · 앞 달 613억(옆 막대가 더 높음) */
 const REAL = fxDriversView(
-  { ...INPUT, krCpi: rates([...KR, 2.8, 2.7]), usCpi: rates(US), usRate: INPUT.usRate.slice(0, -2), currentAccount: INPUT.currentAccount.map((p, i, a) => (i === a.length - 1 ? { ...p, value: 50400 } : p)) },
+  { ...INPUT, krCpi: rates([...KR, 2.8, 2.7]), usCpi: rates(US), usRate: INPUT.usRate.slice(0, -2), currentAccount: INPUT.currentAccount.map((p, i, a) => ({ ...p, value: LAST_TWO[a.length - 1 - i] ?? p.value })) },
   RATES,
   TODAY,
 );
