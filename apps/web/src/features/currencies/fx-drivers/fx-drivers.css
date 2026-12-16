@@ -162,6 +162,7 @@
     0 0 2px var(--hav-card),
     0 0 2px var(--hav-card),
     0 0 4px var(--hav-card);
+  width: max-content;
   top: 0;
   transform: translate(-50%, calc(-100% - 4px));
   transition: none;
@@ -269,6 +270,9 @@
 /* 막대 카드의 축 끝 글자 — 마지막 막대 바로 아래 가운데 */
 .fxd-axis-under {
   position: absolute;
+  /* 오른쪽 끝 가까이에서도 한 줄 */
+  width: max-content;
+  white-space: nowrap;
   transform: translateX(-50%);
 }
 .fxd-foot {
