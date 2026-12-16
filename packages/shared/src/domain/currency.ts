@@ -172,15 +172,32 @@ export function toUnit<T extends { baseRate: number; unit: number }>(rates: T[],
   return rates.map((r) => (r.unit === unit ? r : { ...r, baseRate: (r.baseRate / r.unit) * unit, unit }));
 }
 
-/** 환율 일별 → 달별 평균 (1단위당 원 = baseRate / unit) · 오래된 달부터 · 줄이 없는 달은 만들지 않음 (작업 0164 · 0165 가 함께 씀 — 기능 폴더끼리 가져오지 못해 여기 한 곳) */
-export function fxMonthlyAverage(rows: { date: string; baseRate: number; unit: number }[]): { period: string; value: number }[] {
-  const sums = new Map<string, { sum: number; n: number }>();
-  for (const r of rows) {
-    const k = r.date.slice(0, 7);
-    const s = sums.get(k) ?? { sum: 0, n: 0 };
-    s.sum += r.baseRate / r.unit;
-    s.n += 1;
-    sums.set(k, s);
+export type FxBucket = { period: string; avg: number; high: number; low: number; days: number };
+
+/** 그 날이 든 주의 월요일 (YYYY-MM-DD) */
+const mondayOf = (date: string): string => {
+  const d = new Date(`${date}T00:00:00Z`);
+  d.setUTCDate(d.getUTCDate() - ((d.getUTCDay() + 6) % 7));
+  return d.toISOString().slice(0, 10);
+};
+
+/** 환율 일별 → 주 · 달 구간 (1단위당 원 = baseRate / unit) · 날짜 순으로 더해 날 수로 나눔 · 중간 반올림 없음 · 줄이 없는 구간은 만들지 않음 · 오래된 구간부터 */
+export function fxBuckets(rows: { date: string; baseRate: number; unit: number }[], res: "week" | "month"): FxBucket[] {
+  const sums = new Map<string, { sum: number; high: number; low: number; days: number }>();
+  for (const r of [...rows].sort((a, b) => a.date.localeCompare(b.date))) {
+    const period = res === "month" ? r.date.slice(0, 7) : mondayOf(r.date);
+    const value = r.baseRate / r.unit;
+    const s = sums.get(period) ?? { sum: 0, high: value, low: value, days: 0 };
+    s.sum += value;
+    s.high = Math.max(s.high, value);
+    s.low = Math.min(s.low, value);
+    s.days += 1;
+    sums.set(period, s);
   }
-  return [...sums].map(([period, s]) => ({ period, value: s.sum / s.n })).sort((a, b) => a.period.localeCompare(b.period));
+  return [...sums].map(([period, s]) => ({ period, avg: s.sum / s.days, high: s.high, low: s.low, days: s.days }));
+}
+
+/** 달별 평균 (작업 0164 · 0165 가 함께 씀 — 기능 폴더끼리 가져오지 못해 여기 한 곳) */
+export function fxMonthlyAverage(rows: { date: string; baseRate: number; unit: number }[]): { period: string; value: number }[] {
+  return fxBuckets(rows, "month").map((b) => ({ period: b.period, value: b.avg }));
 }

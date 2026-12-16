@@ -28,7 +28,7 @@ export type FxRate = z.infer<typeof FxRate>;
 export const FxLatest = z.object({ date: IsoDate.nullable(), rates: z.array(FxRate) });
 export type FxLatest = z.infer<typeof FxLatest>;
 
-export const FxHistoryQuery = z.object({ days: z.coerce.number().int().min(1).max(1000).default(365) });
+export const FxHistoryQuery = z.object({ days: z.coerce.number().int().min(1).max(1000).default(365), res: z.enum(["day", "week", "month"]).default("day") });
 
 /** GET /fx/:currency/history */
 export const FxHistory = z.object({
@@ -37,6 +37,16 @@ export const FxHistory = z.object({
   rates: z.array(FxRate.pick({ date: true, unit: true, baseRate: true, ttb: true, tts: true, source: true })),
 });
 export type FxHistory = z.infer<typeof FxHistory>;
+
+/** res=week · month — 구간 평균 · 최고 · 최저(1 외화당 원) · last 는 원본 마지막 날 (작업 0591) */
+export const FxHistoryBuckets = z.object({
+  currency: z.string().length(3),
+  since: IsoDate,
+  res: z.enum(["week", "month"]),
+  last: z.object({ date: IsoDate, value: z.number().positive() }).nullable(),
+  points: z.array(z.object({ period: z.string(), avg: z.number().positive(), high: z.number().positive(), low: z.number().positive(), days: z.number().int().positive() })),
+});
+export type FxHistoryBuckets = z.infer<typeof FxHistoryBuckets>;
 
 export const CollectQuery = z.object({ date: IsoDate.optional() });
 

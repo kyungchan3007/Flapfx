@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import { FlightsPage } from "@/features/flights/flights-page";
-import { fxMonthlyAverage } from "@/features/flights/travel-index";
 import { api } from "@hav/shared/api";
 import { JsonLd } from "@/shared/seo/json-ld";
 import { logFetchFailure } from "@/shared/errors/fetch-log";
@@ -10,7 +9,7 @@ export const metadata: Metadata = pageMeta({ path: "/flights", title: "여행 �
 
 // 여행 품목 지수(통계청 KOSIS)는 빌드 때 우리 API 에서 — 두 품목 5년치 + 같은 기간 원/달러 · 발표 전이라 없으면 "준비 중" · 받으려다 실패하면 "받지 못함" 카드 (숫자를 만들지 않음 · 기술 이유는 로그에만 · 작업 0407)
 export default async function Page() {
-  const [air, tour, usd, airfare] = await Promise.all([api.indicator("kosis-cpi:air-fare", 60), api.indicator("kosis-cpi:package-tour", 60), api.history("USD", 1000), api.airfareCalendar()]);
+  const [air, tour, usd, airfare] = await Promise.all([api.indicator("kosis-cpi:air-fare", 60), api.indicator("kosis-cpi:package-tour", 60), api.historyBuckets("USD", 1000, "month"), api.airfareCalendar()]);
   logFetchFailure("여행 타이밍", "국제항공료 지수", air);
   logFetchFailure("여행 타이밍", "해외단체여행비 지수", tour);
   logFetchFailure("여행 타이밍", "항공권 달력", airfare);
@@ -22,7 +21,7 @@ export default async function Page() {
   return (
     <>
       <JsonLd data={breadcrumbLd([{ name: "여행 타이밍", path: "/flights" }])} />
-      <FlightsPage travel={travel} fxMonthly={usd.ok ? fxMonthlyAverage(usd.data.rates) : []} airfare={airfare.ok ? airfare.data : null} airFailed={!air.ok} />
+      <FlightsPage travel={travel} fxMonthly={usd.ok ? usd.data.points.map((p) => ({ period: p.period, value: p.avg })) : []} airfare={airfare.ok ? airfare.data : null} airFailed={!air.ok} />
     </>
   );
 }
