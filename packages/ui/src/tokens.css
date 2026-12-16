@@ -352,3 +352,20 @@
     outline-offset: 2px;
   }
 }
+
+/* 이름 붙은 글자 · 선 모양 (작업 0582 · CSS 세 층 2층) — 운영 · 어드민이 함께 쓰는 공통 부품 모양 */
+/* 보조 설명 글: 작은 글 크기 · 줄 높이 · 보조 글자색 (간격은 쓰는 곳에서) */
+@utility text-note {
+  font-size: var(--text-small);
+  line-height: var(--text-small--line-height);
+  color: var(--color-fg-2);
+}
+/* 안내판 가운데 가는 선 (굴러가는 숫자 · 한도 판 · 환전 판 뒤) */
+@utility mid-line {
+  position: absolute;
+  inset-inline: 0;
+  top: 50%;
+  z-index: -10;
+  height: 1px;
+  background-color: var(--color-on-band);
+}

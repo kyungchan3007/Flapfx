@@ -99,7 +99,7 @@ function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof wi
                 </b>
                 <span className="text-small whitespace-nowrap text-fg-2">2020년 = 100</span>
               </div>
-              <p data-testid="window-cmp" className="mt-1 min-h-[1.375rem] text-small text-fg-2">
+              <p data-testid="window-cmp" className="mt-1 min-h-[1.375rem] text-note">
                 {cur.cmp}
               </p>
             </div>

@@ -114,7 +114,7 @@ export default function DesignPage() {
         <div data-testid="motion-sample-count" className="text-number font-extrabold">
           예시 · <CountUp value={1338.8} digits={1} suffix="원" />
         </div>
-        <p className="mt-2 text-small text-fg-2">최종 값 근처에서 시작해 약 1초 · 움직임 줄이기를 켜면 바로 최종 값입니다.</p>
+        <p className="mt-2 text-note">최종 값 근처에서 시작해 약 1초 · 움직임 줄이기를 켜면 바로 최종 값입니다.</p>
         <div data-testid="motion-sample-slide" className="mt-10 max-w-xl">
           <SlideIn from="left">
             <Card title="탑승권 예시">왼쪽에서 제자리로 0.7초 동안 들어옵니다.</Card>

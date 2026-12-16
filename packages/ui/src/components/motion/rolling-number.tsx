@@ -27,7 +27,7 @@ function Digit({ digit, place, value, mounted, onMove, fromDigit, fromDir, start
     return (
       <span ref={cellRef} data-testid="roll-cell" data-kind="digit" data-digit={digit} className={`relative isolate inline-block flex-none overflow-hidden [container-type:size] ${board.cell} ${mask}`}>
         <span ref={stripRef} data-testid="roll-strip" data-strip={strip} className={`absolute inset-x-0 top-0 block will-change-transform ${draw}`} style={{ transform: startShift }} />
-        <span aria-hidden className="absolute inset-x-0 top-1/2 -z-10 h-px bg-on-band" />
+        <span aria-hidden className="mid-line" />
       </span>
     );
   return (
@@ -53,14 +53,14 @@ export function RollingNumber({ value, suffix = "", prefix = "", slot, className
       <span ref={rootRef} data-testid="rolling-number" data-slot={slot} data-value={rounded} data-final={final} data-state="idle" className={className}>
         {Array.from({ length: padCols(board.cols, cells.length, !!suffix) }, (_, i) => (
           <span key={`p${i}`} aria-hidden className={`${tile} ${board.cell}`}>
-            <span className="absolute inset-x-0 top-1/2 -z-10 h-px bg-on-band" />
+            <span className="mid-line" />
           </span>
         ))}
         {cells.map((c, i) =>
           c.kind === "comma" ? (
             <span key={`c${cells[i + 1]?.place}`} aria-hidden data-testid="roll-cell" data-kind="comma" className={`${tile} ${board.cell}`}>
               ,
-              <span className="absolute inset-x-0 top-1/2 -z-10 h-px bg-on-band" />
+              <span className="mid-line" />
             </span>
           ) : (
             digit(c)
@@ -69,7 +69,7 @@ export function RollingNumber({ value, suffix = "", prefix = "", slot, className
         {suffix && (
           <span data-testid="roll-suffix" aria-hidden="true" className={`${tile} ${board.cell}`}>
             {suffix}
-            <span className="absolute inset-x-0 top-1/2 -z-10 h-px bg-on-band" />
+            <span className="mid-line" />
           </span>
         )}
         <span data-testid="roll-sr" className="sr-only">

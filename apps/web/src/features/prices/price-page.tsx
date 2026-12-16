@@ -54,7 +54,7 @@ export function PricePage({ levels, signals, side = [], currency = null }: { lev
           )}
 
           {data && !signals.ok && (
-            <div className="mt-6 space-y-1 text-small text-fg-2">
+            <div className="mt-6 space-y-1 text-note">
               <p>오늘 환율 신호를 받지 못해 비워 두었습니다</p>
             </div>
           )}

@@ -34,7 +34,7 @@ function YoyItem({ name, points }: { name: string; points: IndexPoint[] | null }
   if (!card || !n) return null;
   return (
     <div className="py-4 first:pt-0">
-      <p className="text-small text-fg-2">{card.label}</p>
+      <p className="text-note">{card.label}</p>
       <p className="mt-0.5 text-[2.25rem] leading-tight font-bold tracking-display text-fg tabular-nums">
         <CountUp value={n.value} digits={1} />
       </p>
@@ -104,7 +104,7 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
                         </div>
                         {cheaps && (
                           <div className="border-t border-line pt-4">
-                            <p className="text-small text-fg-2">{cheaps.label}</p>
+                            <p className="text-note">{cheaps.label}</p>
                             <div data-testid="cheap-board" className="mt-2">
                               <MiniBoard text={cheaps.value} label={`가장 저렴한 달 ${cheaps.value}`} />
                             </div>
@@ -125,14 +125,14 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
                         <span aria-hidden className="size-2.5 rounded-full bg-pin-expensive" />
                         {strip.max.period} 최고
                       </p>
-                      <p className="mt-1 text-small text-fg-2">{indexText(strip.max.value)}</p>
+                      <p className="mt-1 text-note">{indexText(strip.max.value)}</p>
                     </div>
                     <div data-testid="strip-min" data-fu={1} className="border-t border-line py-5 sm:border-t-0 sm:px-6">
                       <p className="flex items-center gap-2 text-[1.125rem] font-bold text-fg">
                         <span aria-hidden className="size-2.5 rounded-full bg-sun ring-1 ring-fg" />
                         {strip.min.period} 최저
                       </p>
-                      <p className="mt-1 text-small text-fg-2">{indexText(strip.min.value)}</p>
+                      <p className="mt-1 text-note">{indexText(strip.min.value)}</p>
                     </div>
                     {strip.fx && (
                       <div data-testid="strip-fx" data-fu={2} className="border-t border-line py-5 sm:border-t-0 sm:pl-6">
@@ -140,7 +140,7 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
                           <span aria-hidden className="size-2.5 rounded-full bg-pin-line" />
                           {fxText(strip.fx.value)}
                         </p>
-                        <p className="mt-1 text-small text-fg-2">{strip.fx.period} 월평균 · 한국수출입은행</p>
+                        <p className="mt-1 text-note">{strip.fx.period} 월평균 · 한국수출입은행</p>
                       </div>
                     )}
                   </FadeUpGroup>

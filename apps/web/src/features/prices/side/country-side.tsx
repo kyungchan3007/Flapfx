@@ -30,7 +30,7 @@ export function CountrySide({ s, entry }: { s: ReturnType<typeof useCountrySide>
     >
       <div data-side-head className="shrink-0 px-5 pt-5 sm:px-6 sm:pt-6">
         <div className="flex items-center justify-between gap-3">
-          <p data-testid="country-side-crumb" className="text-small text-fg-2">
+          <p data-testid="country-side-crumb" className="text-note">
             {entry.crumb}
           </p>
           <button type="button" data-side-close data-testid="country-side-close" aria-label="닫기" onClick={s.onClose} className={NAV}>
@@ -74,7 +74,7 @@ export function CountrySide({ s, entry }: { s: ReturnType<typeof useCountrySide>
               <article key={c.kicker} data-testid="country-side-next-card" className="rounded-[1rem] border border-line bg-card p-4 text-fg">
                 <p className="text-[0.75rem] font-bold text-fg-2">{c.kicker}</p>
                 <p className="mt-0.5 text-[0.9375rem] font-bold">{c.title}</p>
-                <p className="mt-1 text-small text-fg-2">{c.say}</p>
+                <p className="mt-1 text-note">{c.say}</p>
                 <Link href={c.href} data-track={c.track} className="tap-44 mt-2 inline-block text-small font-bold text-fg underline-offset-2 hover:underline">
                   {c.link} ›
                 </Link>

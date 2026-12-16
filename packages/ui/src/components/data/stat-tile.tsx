@@ -4,9 +4,9 @@ import type { ReactNode } from "react";
 export function StatTile({ label, value, sub, className = "border-t-2 border-line pt-3", valueClassName = "text-number" }: { label: ReactNode; value: ReactNode; sub?: ReactNode; className?: string; valueClassName?: string }) {
   return (
     <div className={className}>
-      <dt className="text-small text-fg-2">{label}</dt>
+      <dt className="text-note">{label}</dt>
       <dd className={`mt-1 font-semibold text-fg tabular-nums ${valueClassName}`}>{value}</dd>
-      {sub && <dd className="mt-0.5 text-small text-fg-2">{sub}</dd>}
+      {sub && <dd className="mt-0.5 text-note">{sub}</dd>}
     </div>
   );
 }

@@ -69,7 +69,7 @@ export function TripSwitcher({ className = "" }: { className?: string }) {
           </ul>
         )}
         {s.empty && (
-          <p role="status" className="mt-2 text-small text-fg-2">
+          <p role="status" className="mt-2 text-note">
             찾는 여행지가 없습니다 · 도시나 나라 이름으로 찾아 보세요
           </p>
         )}
