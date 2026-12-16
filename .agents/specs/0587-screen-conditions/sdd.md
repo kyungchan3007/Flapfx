@@ -5,6 +5,7 @@
 ## 접근
 - 켜짐 · 꺼짐 두 상태: 요소에 `data-*` 속성(예: `data-on` · `data-start`)을 달고 className 은 Tailwind data 변형(`data-[on]:opacity-100`)으로 고정
   - 이미 data 속성이 있으면 그것을 씀 · 새 속성은 화면 읽기에 영향 없음
+  - (구현 중 추가) 사실 카드: `facts-st4` 클래스를 `data-four` 속성으로 바꾸며 `shared/facts/facts.css`(파일 계획 밖)의 선택자를 `.facts-st:where([data-four])` 로 옮김 (우선순위 그대로)
 - 상태가 셋 이상이거나 문구가 섞이면 그 폴더의 view 파일 함수(없으면 `*-view.ts` 새로)
 - 고정 className 이 아주 길면 같은 파일 안 상수로 나눔 · 주석은 여러 줄로
 - 대상 파일

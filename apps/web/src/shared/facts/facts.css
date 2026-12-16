@@ -173,14 +173,14 @@
   line-height: 1.5;
 }
 /* 넷째 칸(작업 0437) — 이름 · 값 모두 한 줄 · 네 칸이 좁은 화면에서도 한 줄 */
-.facts-st4 {
+.facts-st:where([data-four]) {
   grid-template-columns: repeat(4, minmax(0, 1fr));
 }
-.facts-st4 small {
+.facts-st:where([data-four]) small {
   white-space: nowrap;
 }
 @media (max-width: 499px) {
-  .facts-st4 {
+  .facts-st:where([data-four]) {
     grid-template-columns: repeat(4, auto);
     justify-content: space-between;
     gap: 6px;
@@ -210,7 +210,7 @@
     flex-basis: 100%;
   }
   .facts-st,
-  .facts-st4 {
+  .facts-st:where([data-four]) {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .facts-rng .facts-miss,
