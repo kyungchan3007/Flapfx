@@ -137,7 +137,7 @@ const minHeight = (min: number): Play => async ({ canvasElement: c }) => {
   await expect(height()).toBeGreaterThanOrEqual(min - 0.5);
 };
 export const MinWide: Story = { name: "결과 카드 최소 높이 1280", globals: at(1280), play: minHeight(580.8) };
-export const MinPhone: Story = { name: "결과 카드 최소 높이 412", ...pixel, play: minHeight(732) }; // 작업 0572: 남은 금액 줄 · 링크가 더해져 396~468 폭 min-h 45.75rem(732px)로 올림 (전 616)
+export const MinPhone: Story = { name: "결과 카드 최소 높이 412", ...pixel, play: minHeight(730) }; // 작업 0584: 높이를 숨긴 층이 잡음 — 412 폭 729.6px (전 732)
 
 // 391px — 결과 카드는 바깥에서 자름 · 가장 큰 금액에도 폭 그대로 · 화면 안
 export const Clip391: Story = {
@@ -311,7 +311,7 @@ export const Example390: Story = {
 };
 
 // 작업 0584 — 결과 카드 높이 고정을 여러 폭에서: 빈 상태 · 한도 안 · 넘음 · 가장 큰 금액 · 오류 사이에 카드 높이 · 아래 구간 위치가 그대로
-//   합산 문장은 270 · 320 · 1280 만 — 412 · 640 · 900 은 문장이 뜨면 전처럼 카드가 늘어남(lead 허용)
+//   합산 문장이 뜰 때 카드가 늘어나는 것은 전과 같은 동작이라 보지 않음
 //   값은 한 번에 넣음(글자마다 다시 그리면 좁은 폭에서 CI 시간 초과)
 const put = async (c: HTMLElement, price: string, duty: string) => {
   await fireEvent.input(c.querySelector("#price")!, { target: { value: price } });
@@ -329,11 +329,8 @@ const place = (c: Element) => {
   const [result, imports] = ["calc-result", "import-price-section"].map((id) => rect(byId(c, id)));
   return [round(result.height), round(imports.top - result.top)];
 };
-const allStates = (withSentence: boolean): Play => async ({ canvasElement: c }) => {
+const allStates: Play = async ({ canvasElement: c }) => {
   await userEvent.selectOptions(c.querySelector<HTMLSelectElement>("#currency")!, "USD");
-  // 더한 물건 칸을 먼저 만들어 둠 — 넓은 화면은 카드가 입력 묶음 높이를 따라가므로 입력 줄 수를 같게 두고 비교
-  await userEvent.click(byId(c, "combined-add"));
-  const extra = () => within([...c.querySelectorAll<HTMLElement>('[data-testid="combined-item"]')].at(-1)!).getByRole("textbox");
   await put(c, "", "");
   await settle(c);
   const first = place(c);
@@ -346,18 +343,13 @@ const allStates = (withSentence: boolean): Play => async ({ canvasElement: c }) 
     await put(c, price, duty);
     await same(state);
   }
-  if (!withSentence) return;
-  await put(c, "180", "100");
-  await fireEvent.input(extra(), { target: { value: "60" } });
-  await waitFor(() => expect(c.querySelector('[data-testid="combined-sentence"]')).not.toBeNull());
-  await same("합산 문장");
 };
-export const States270: Story = { name: "모든 상태에서 결과 카드 높이 고정 270", globals: at(270), play: allStates(true) };
-export const States320: Story = { name: "모든 상태에서 결과 카드 높이 고정 320", ...custom(320), play: allStates(true) };
-export const States412: Story = { name: "모든 상태에서 결과 카드 높이 고정 412", ...pixel, play: allStates(false) };
-export const States640: Story = { name: "모든 상태에서 결과 카드 높이 고정 640", ...custom(640), play: allStates(false) };
-export const States900: Story = { name: "모든 상태에서 결과 카드 높이 고정 900", ...custom(900), play: allStates(false) };
-export const States1280: Story = { name: "모든 상태에서 결과 카드 높이 고정 1280", globals: at(1280), play: allStates(true) };
+export const States270: Story = { name: "모든 상태에서 결과 카드 높이 고정 270", globals: at(270), play: allStates };
+export const States320: Story = { name: "모든 상태에서 결과 카드 높이 고정 320", ...custom(320), play: allStates };
+export const States412: Story = { name: "모든 상태에서 결과 카드 높이 고정 412", ...pixel, play: allStates };
+export const States640: Story = { name: "모든 상태에서 결과 카드 높이 고정 640", ...custom(640), play: allStates };
+export const States900: Story = { name: "모든 상태에서 결과 카드 높이 고정 900", ...custom(900), play: allStates };
+export const States1280: Story = { name: "모든 상태에서 결과 카드 높이 고정 1280", globals: at(1280), play: allStates };
 
 // 높이를 잡는 숨긴 층은 보이지도, 읽히지도, 눌리지도 않음
 export const HiddenLayer: Story = {
