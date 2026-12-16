@@ -205,11 +205,11 @@ export const Place: Story = {
   },
 };
 
-/** 시안 기준: 제목 한 줄이 더해진 만큼 hero 가 커짐 — 넓은 +17px · 휴대폰 +31px (전 높이는 같은 고정 자료 · 같은 폭의 이전 구현 값) */
+/** 시안 기준: 제목 한 줄이 더해진 만큼 hero 가 커짐 — 넓은 +17px · 휴대폰 +31px (전 높이는 같은 고정 자료 · 같은 폭의 이전 구현 값) · 작업 0592: 넓은 화면은 카드의 고시 기준 한 줄 20px 를 더함 */
 const grew = (before: number, plus: number): Play => async () => {
   await ready();
   await pause(800);
   await expect(Math.abs(heroBox().height - (before + plus))).toBeLessThanOrEqual(2);
 };
-export const HeroGrows1280: Story = { name: "1280 · hero 높이 = 전 + 17px @design", play: grew(772.6, 17) };
+export const HeroGrows1280: Story = { name: "1280 · hero 높이 = 전 + 37px @design", play: grew(772.6, 37) };
 export const HeroGrows390: Story = { name: "390 · hero 높이 = 전 + 31px @design", ...custom(390, 844), play: grew(1134.9, 31) };
