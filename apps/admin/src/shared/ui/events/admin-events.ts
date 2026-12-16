@@ -1,8 +1,9 @@
+import { prefersReducedMotion } from "@hav/ui/lib/motion/reduced-motion";
 // 어드민 화면끼리 주고받는 브라우저 이벤트 (작업 0303)
 //   adm-toast: 아래 알림 한 줄 · adm-pick: 찾기 창에서 고른 요소에 보냄(요소가 직접 처리하면 preventDefault → 아니면 그 판으로 스크롤)
 export const toast = (message: string) => window.dispatchEvent(new CustomEvent("adm-toast", { detail: message }));
 
-export const reduceMotion = () => typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const reduceMotion = prefersReducedMotion;
 
 /** 판으로 스크롤하고 잠깐 테두리로 알림 */
 export function flashPanel(el: Element | null) {

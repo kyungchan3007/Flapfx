@@ -1,3 +1,5 @@
+@reference "tailwindcss";
+@reference "@hav/ui/tokens.css";
 /* 환율과 함께 보는 지표 (작업 0536) — 색은 tokens.css 토큰만 · 그래프 칸 높이 고정(말풍선 · 자료 유무로 안 움직임) · 움직임 없음 */
 .fxd {
   --fxd-plot-h: 140px;
@@ -241,7 +243,7 @@
   white-space: nowrap;
   color: var(--hav-fg-2);
 }
-@media (max-width: 639px) {
+@variant max-sm {
   .fxd {
     --fxd-plot-h: 104px;
     --fxd-left: 2rem;

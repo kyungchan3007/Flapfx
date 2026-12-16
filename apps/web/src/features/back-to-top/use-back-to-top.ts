@@ -4,6 +4,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useFixedTicker } from "@/shared/ticker/use-fixed-ticker";
 import { backToTopBottom, backToTopVisible } from "./back-to-top-view";
+import { prefersReducedMotion } from "@hav/ui/lib/motion/reduced-motion";
 
 // 뒤를 막는 대화창(시트 · 패널) · 열린 메뉴 버튼 — 화면에 실제로 보일 때만 열림으로 침
 const OVERLAY = '[aria-modal="true"], header button[aria-expanded="true"]';
@@ -65,7 +66,7 @@ export function useBackToTop() {
   }, []);
 
   const onClick = useCallback(() => {
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduce = prefersReducedMotion();
     window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" });
     if (reduce) focusTop();
     else {

@@ -1,3 +1,5 @@
+@reference "tailwindcss";
+@reference "@hav/ui/tokens.css";
 /* 항공권 출발일 달력 (작업 0234) — 시안 .tmp/motion-pages/m-airfare.css 를 사이트 토큰으로 옮김 (파랑 = cheap · 남색 = fg · 옅은 면 = surface-2 · 빨강 = expensive · 노랑 = sun)
    움직임이 붙는 부분(고른 날 표시 · 비행기 · 글자판 · 탑승권)은 lib/airfare-motion.ts 가 data 속성으로 제어 */
 .af{--blue:var(--hav-cheap);--ink:var(--hav-fg);--sub:var(--hav-fg-2);--yellow:var(--hav-sun);--red:var(--hav-expensive);--line:var(--hav-line);--face:var(--hav-surface-2);
@@ -45,7 +47,7 @@
 /* 키보드 초점 고리 — 층 밖 all:unset 이 @layer base 의 공용 규칙을 이겨서 여기서 공용 값(var(--hav-ring))으로 다시 적음 (작업 0271) */
 .af-chips button:focus-visible,.af-nav button:focus-visible{outline:2px solid var(--hav-ring);outline-offset:2px}
 /* 휴대폰: 눌리는 자리만 44px — 보이지 않는 덧칸 · 가운데 기준 (작업 0268) */
-@media (max-width:639.98px){
+@variant max-sm{
   .af-chips button,.af-nav button{position:relative}
   .af-chips button::after{content:"";position:absolute;top:50%;left:50%;width:max(100%,44px);height:max(100%,44px);transform:translate(-50%,-50%)}
   /* 앞 · 뒤 단추는 사이가 6px 라 가운데로 넓히면 겹침 — 앞은 왼쪽으로만 · 뒤는 오른쪽으로만 넓힘 (보이는 위치 그대로) */
@@ -103,10 +105,21 @@
 .af-row .fill{display:block;height:100%;border-radius:10px;background:var(--af-bar-soft);width:100%;transform:translateX(-100%);transition:transform .7s cubic-bezier(.3,.9,.3,1),background-color .4s}
 .af-row.min .fill{background:var(--blue)}.af-row.min .w{color:var(--blue)}
 .af-row .v{text-align:right;font-variant-numeric:tabular-nums;font-weight:700}
-@media (max-width:900px){.af-card{grid-template-columns:1fr;padding:20px;border-radius:24px}}
+@variant max-tablet{.af-card{grid-template-columns:1fr;padding:20px;border-radius:24px}}
 /* 휴대폰(640 이하)에서만 바깥 테두리 카드를 없앰 — 탑승권 · 날짜 판이 구간 좌우 여백 선에 바로 닿음 · 641~900(한 단 태블릿)은 카드 그대로 · 넓은 화면(두 단)은 그대로 (작업 0263 · 시안 34 A안) */
-@media (max-width:640px){.af-card{border:0;background:none;padding:0}}
-@media (max-width:640px){.af{padding-top:48px;padding-bottom:48px}.af-track{--n:7}.af-stage{padding:14px 10px;border-radius:14px}.af-bar{padding:0 4px}.af-strip{padding:5px 4px;border-radius:14px}.af-d .dt{font-size:18px}.af-d .pr{font-size:12px}.af-legend{padding:0 4px}.af-cheap{padding:0 4px}.af-head{font-size:18px}}
+@variant max-sm{.af-card{border:0;background:none;padding:0}}
+@variant max-sm{
+  .af{padding-top:48px;padding-bottom:48px}
+  .af-track{--n:7}
+  .af-stage{padding:14px 10px;border-radius:14px}
+  .af-bar{padding:0 4px}
+  .af-strip{padding:5px 4px;border-radius:14px}
+  .af-d .dt{font-size:18px}
+  .af-d .pr{font-size:12px}
+  .af-legend{padding:0 4px}
+  .af-cheap{padding:0 4px}
+  .af-head{font-size:18px}
+}
 
 /* 가장 싼 출발 탑승권 — 처음 한 번 왼쪽에서 미끄러져 들어옴 (사이트 탑승권 모양 · 파인 동그라미 없음) */
 .af-pass{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:stretch;border:2px solid var(--ink);border-radius:14px;overflow:hidden;background:var(--hav-foam)}
@@ -122,7 +135,7 @@
 .af-pass .dates{display:grid;grid-template-columns:auto auto;gap:2px 18px;font-size:12px;color:var(--sub)}
 .af-pass .dates b{font-family:var(--head);font-size:16px;color:var(--ink);font-weight:800}
 /* 넓은 화면(901 이상): ICN 과 도착 공항 사이 점선(비행 경로)을 늘려 날짜 · 가격 칸 사이 빈 칸을 채우고 날짜를 가격 칸 쪽으로 붙임 (작업 0249 · 7번) */
-@media (min-width:901px){.af-pass .route{flex:1 1 auto;min-width:0}.af-pass .fly{flex:1 1 auto;width:auto}.af-pass .dates{gap:2px 24px;padding:0 .5rem 0 .75rem}}
+@variant tablet{.af-pass .route{flex:1 1 auto;min-width:0}.af-pass .fly{flex:1 1 auto;width:auto}.af-pass .dates{gap:2px 24px;padding:0 .5rem 0 .75rem}}
 .af-pass .stub{position:relative;display:flex;flex-direction:column;justify-content:center;gap:6px;padding:14px 20px;border-left:2px dashed var(--line);background:var(--face)}
 .af-pass .stub .lab{font-size:12px;font-weight:700;color:var(--sub)}
 /* 글자판 가격 — 칸마다 숫자가 굴러서 맞춰짐 (운영 출발 안내판 모양) */
@@ -136,7 +149,7 @@
 /* 비행기: 떠나는 칸에서 떠서 가장 싼 날 칸에 내려앉음 (날짜 띠가 따라 흐름) */
 .af-plane{position:absolute;left:0;top:0;width:26px;height:26px;margin:-13px 0 0 -13px;z-index:5;pointer-events:none;opacity:0}
 .af-plane svg{display:block;width:100%;height:100%;fill:var(--ink);filter:drop-shadow(0 3px 3px var(--af-plane-shadow))}
-@media (max-width:640px){
+@variant max-sm{
   .af-pass{grid-template-columns:1fr}
   .af-pass .stub{border-left:0;border-top:2px dashed var(--line);flex-direction:row;align-items:center;justify-content:space-between}
   .af-pass .main{gap:14px;padding:14px 16px}
@@ -158,8 +171,8 @@
 .af-facts .say{font-size:15px;line-height:1.6;color:var(--ink);margin-top:6px;max-width:34em}
 .af-note{grid-column:1/-1;margin:0;padding-top:16px;border-top:1px solid var(--line);font-size:13px;line-height:1.6;color:var(--sub)}
 .af-side,.af-facts{padding-top:4px}
-@media (max-width:900px){.af-facts{padding-top:20px;border-top:1px solid var(--line)}}
-@media (max-width:640px){.af-facts .big{font-size:28px}}
+@variant max-tablet{.af-facts{padding-top:20px;border-top:1px solid var(--line)}}
+@variant max-sm{.af-facts .big{font-size:28px}}
 
 @media (prefers-reduced-motion:reduce){.af-sel,.af-row .fill,.af-chips button,.af-pass .fly svg{transition:none}.af-sel[data-land]::before{animation:none}}
 /* 마우스를 올렸을 때 (작업 0293 · 시안 62) — 마우스가 있는 기기에서만 · 고른 것(aria-pressed=true)은 변화 없음 · 바탕 옅은 회색 · 테두리 파랑 · 새 색 없음 */
@@ -172,7 +185,7 @@
 /* 휴대폰(640 미만) 세로 달력 (작업 0496 추가 2) — 7일 = 한 쪽(한 열) · 쪽 넘김은 가로 스크롤 그대로(‹ › 한 쪽씩) · 줄 = 날짜 요일 · 막대 · 가격 · 늘 7줄이라 넘겨도 높이 같음 · 넓은 화면은 그대로 */
 .af-d .bar{display:none}
 .af-m{display:none}
-@media (max-width:639.98px){
+@variant max-sm{
   .af-w{display:none}
   .af-m{display:revert}
   .af-track{display:grid;grid-template-rows:repeat(7,44px);grid-auto-flow:column;grid-auto-columns:100%;row-gap:4px}
@@ -203,7 +216,7 @@
 }
 
 /* 세로 달력 새 달 줄 (작업 0496 추가 3) — 1일 줄만 "1월 1일 금" · 나머지는 "30 수" · 날짜 칸을 고정 폭으로 두어 막대 · 가격 칸이 밀리지 않음 */
-@media (max-width:639.98px){
+@variant max-sm{
   .af-d{grid-template-columns:3.25rem 1.75rem minmax(0,1fr) 3.25rem;column-gap:6px}
   .af-d .dt[data-mo]::before{content:attr(data-mo) " ";font-size:12px;font-weight:600;color:var(--sub)}
   .af-d .dt[data-mo]::after{content:"일";font-size:12px;font-weight:600;color:var(--sub)}

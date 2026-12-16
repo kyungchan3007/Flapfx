@@ -6,13 +6,14 @@
 //   - 비행기 사라지기 효과(fill: forwards)를 다음 비행 전에 지움 (두 번째 비행도 보임)
 //   - 움직임 줄이기(prefers-reduced-motion)는 움직임 없이 바로 최종 상태
 import { revealUnlessFocused } from "@hav/ui/lib/motion/reveal";
+import { prefersReducedMotion } from "@hav/ui/lib/motion/reduced-motion";
 
 const SEL = "airfare-sel";
 const q = (root: ParentNode, id: string) => root.querySelector<HTMLElement>(`[data-testid="${id}"]`);
 /** 휴대폰(640 미만)은 날짜 7개가 세로 한 쪽 · 쪽 넘김이 가로 스크롤 (CSS 가로 격자 열 = 한 쪽) */
 const ROWS = 7;
 const vertical = () => typeof matchMedia === "function" && matchMedia("(max-width: 639.98px)").matches;
-const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduced = prefersReducedMotion;
 
 export type ShowOpts = { animate: boolean; first: boolean; prev: number | null };
 export type PickOpts = { smooth?: boolean; defer?: boolean; roll?: boolean; fly?: boolean };

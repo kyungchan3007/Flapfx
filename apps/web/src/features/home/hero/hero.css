@@ -1,3 +1,5 @@
+@reference "tailwindcss";
+@reference "@hav/ui/tokens.css";
 /* 첫 화면 hero 스타일 (작업 0380 · 시안 '기본 · 울트라마린 탑승권') — 색 · 그림자는 모두 tokens.css 토큰 · 탑승권 안 글자 · 여백은 em 이고 묶음 폭(cqw)이 글자 크기를 정함(vw 쓰지 않음) · 노란 원(해 · 달) 없음 */
 
 .hp-hero {
@@ -536,15 +538,17 @@
 }
 
 /* 900 ~ 1199 — 나란히 · 글 칸 최대 47vw · 탑승권 40vw */
-@media (min-width: 900px) and (max-width: 1199px) {
-  .hp-inner {
-    grid-template-columns: minmax(0, 47vw) minmax(0, 40vw);
-    justify-content: space-between;
+@variant tablet {
+  @media (max-width: 1199px) {
+    .hp-inner {
+      grid-template-columns: minmax(0, 47vw) minmax(0, 40vw);
+      justify-content: space-between;
+    }
   }
 }
 
 /* 899 이하 — 탑승권을 글 아래 가운데 (최대 520px) */
-@media (max-width: 899px) {
+@variant max-tablet {
   .hp-inner {
     grid-template-columns: minmax(0, 1fr);
     min-height: 0;
@@ -613,7 +617,7 @@
 }
 
 /* 899 이하 — 두 hero 의 글 칸을 탑승권과 같은 가운데 기둥으로(최대 600 · 좌우 22px · 안전 영역) (작업 0393) */
-@media (max-width: 899px) {
+@variant max-tablet {
   .hp-inner {
     padding-inline: max(22px, env(safe-area-inset-left, 0px)) max(22px, env(safe-area-inset-right, 0px));
   }

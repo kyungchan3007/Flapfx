@@ -1,3 +1,5 @@
+@reference "tailwindcss";
+@reference "@hav/ui/tokens.css";
 /* hero 캐러셀 스타일 (작업 0385 · 0436) — 색은 모두 tokens.css 토큰 · 장들은 grid 한 칸에 겹침(높이 = 긴 장 · JS 로 재지 않음) · 초점 고리는 공통(data-surface 어두운 면 흰색) */
 
 .hc {
@@ -114,7 +116,7 @@ html:not([data-hero="sea"]) .hc-slide[data-slide="sea"] {
 }
 
 /* 900 이상: 알약은 hero 아래 가운데에 걸쳐 두고 장 아래에 자리를 비움 */
-@media (min-width: 900px) {
+@variant tablet {
   .hc-stack {
     padding-bottom: 64px;
   }
@@ -125,7 +127,7 @@ html:not([data-hero="sea"]) .hc-slide[data-slide="sea"] {
 }
 
 /* 899 이하: 점 · 멈춤은 그림 아래 흐름 안 · ‹ › 없음 */
-@media (max-width: 899px) {
+@variant max-tablet {
   /* 모바일은 장마다 글을 같은 높이(기본 hero 위 여백)에서 시작 · 세로 가운데 두지 않음 (작업 0492 · 데스크톱은 0398 그대로) */
   .hc-slide,
   .hc .hp-hero,
