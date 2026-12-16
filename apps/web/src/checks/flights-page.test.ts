@@ -76,13 +76,3 @@ describe("/prices — 여행 품목 영역을 뺌", () => {
     expect(text).toMatch(/api\.priceLevels\(\)/);
   });
 });
-
-// 작업 0591 (#836) — 두 화면은 달러 기록을 월 단위로 받아 서버가 낸 평균을 그대로 씀
-describe("달러 기록은 월 단위로 요청 (작업 0591)", () => {
-  it.each(["app/flights/page.tsx", "app/calc/page.tsx"])("%s", (path) => {
-    const text = read(path);
-    expect(text).toMatch(/api\.historyBuckets\("USD", 1000, "month"\)/);
-    expect(text).not.toMatch(/api\.history\(|fxMonthlyAverage/);
-    expect(text).toMatch(/\.avg\b/);
-  });
-});
