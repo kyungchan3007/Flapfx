@@ -1,6 +1,7 @@
 // 여행 물가 "물가 노선" 계산 — 순수 함수 (작업 0230 · 모션 3번 · 시안 .tmp/motion-pages/m-prices.js)
 //   정거장 = 지금 정적 자의 핀(구간마다 맨 위 두 나라 · lib/ruler.ts rulerPins) + 한국 · 값은 아래 세 칸 목록의 "물가 N (한국 100)" 과 같음 (추가 자료 없음 · 지어내지 않음)
 //   정거장(routeStops) · 카드 글(routeCardText) (작업 0266: 나라 단추로 고르면서 스크롤 진행 · 정거장 사이 위치 계산(routeFrame · routeValue · routeActive · routeHop · isMoving · ROUTE_STEP_VH)은 없앰)
+import { cheaperText } from "../common/price-text";
 import { rulerPins } from "./ruler";
 
 export type RouteBand = "cheap" | "mid" | "exp" | "base";
@@ -37,7 +38,15 @@ export function routeCardText(stop: { value: number; band: RouteBand }, _index?:
 /** 자 색 띠 — 싼 쪽 파랑 → 한국 근처 옅게 → 비싼 쪽 빨강 (정적 자와 같은 색 · 작업 0312 에 price-route.tsx 에서 옮김) */
 export function trackBg(lo: number, hi: number): string {
   const p = (v: number) => Math.min(100, Math.max(0, ((v - lo) / (hi - lo)) * 100));
-  return `linear-gradient(90deg, var(--hav-pin-cheap) 0%, color-mix(in srgb, var(--hav-pin-cheap) 78%, var(--hav-card)) ${p(60)}%, color-mix(in srgb, var(--hav-pin-cheap) 32%, var(--hav-card)) ${p(88)}%, color-mix(in srgb, var(--hav-pin-line) 10%, var(--hav-card)) ${p(100)}%, color-mix(in srgb, var(--hav-pin-expensive) 45%, var(--hav-card)) ${p(108)}%, var(--hav-pin-expensive) 100%)`;
+  const stops = [
+    "var(--hav-pin-cheap) 0%",
+    `color-mix(in srgb, var(--hav-pin-cheap) 78%, var(--hav-card)) ${p(60)}%`,
+    `color-mix(in srgb, var(--hav-pin-cheap) 32%, var(--hav-card)) ${p(88)}%`,
+    `color-mix(in srgb, var(--hav-pin-line) 10%, var(--hav-card)) ${p(100)}%`,
+    `color-mix(in srgb, var(--hav-pin-expensive) 45%, var(--hav-card)) ${p(108)}%`,
+    "var(--hav-pin-expensive) 100%",
+  ];
+  return `linear-gradient(90deg, ${stops.join(", ")})`;
 }
 
 /** 카드 숫자 — 움직이는 카드는 카운트업 값(반올림 · 예산은 천 원 단위) · 정적 카드는 받은 값 */
@@ -62,3 +71,71 @@ export const trailWidth = (x0: number, planeX: number) => `${Math.max(0, planeX 
 
 /** 한국이 아닌 정거장 (말 · 핀) */
 export const awayStops = <T extends { side: string }>(stops: T[]) => stops.filter((s) => s.side !== "kr");
+
+// 아래는 화면의 색 · 클래스 · 문구 판단 (작업 0585) — 화면(price-route · price-route-list)은 결과 문자열만 씀
+
+/** 값 색 — 한국보다 낮으면 파랑 · 높으면 빨강 · 한국은 남색 */
+export const colorOf = (v: number) => (v === 100 ? "var(--hav-pin-ink)" : v < 100 ? "var(--hav-pin-cheap)" : "var(--hav-pin-expensive)");
+/** 세로 선 색 — 한국 위아래는 한국 값 100 이 낮지 않으므로 빨강 쪽(체험판과 같음) */
+export const railOf = (v: number) => (v < 100 ? "var(--hav-pin-cheap)" : "var(--hav-pin-expensive)");
+
+/** 가로 노선의 구간 색 (점 · 핀 · 카드 띠) */
+export const PIN_COLOR: Record<RouteBand, string> = {
+  cheap: "var(--hav-pin-cheap)",
+  mid: "color-mix(in srgb, var(--hav-pin-cheap) 72%, var(--hav-card))",
+  base: "var(--hav-pin-ink)",
+  exp: "var(--hav-pin-expensive)",
+};
+
+/** "% 저렴합니다" · "% 비쌉니다" */
+export const pctSuffix = (v: number) => `% ${cheaperText(v)}`;
+
+/** 비행기 꼬리표 글 — 움직일 때만 */
+export const planeLabel = (moving: boolean, dir: string, nextName: string) => (moving ? `${dir === "forward" ? "→" : "←"} ${nextName}` : "");
+
+/** 칩 테두리 — 내 여행지는 노란 2px · 골라진 칩은 진하게 · 지나온 칩은 옅게 */
+function chipLine(mine: boolean, index: number, active: number): string {
+  if (mine) return "border-2 border-sun";
+  if (index === active) return "border border-fg";
+  return index < active ? "border border-fg/40" : "border border-line hover:border-cheap";
+}
+
+/** 정거장 칩 — 지금 · 지난 · 앞 */
+export function chipClass(stop: { mine?: boolean; index: number }, active: number): string {
+  const line = chipLine(!!stop.mine, stop.index, active);
+  if (stop.index === active) return `${line} bg-fg font-bold text-card [--hav-ring:var(--hav-ring-on-dark)]`;
+  return `${line} ${stop.index < active ? "text-fg" : "text-fg-2"} hover:bg-surface-2`;
+}
+
+/** 핀 · 줄기 · 덮개가 자에서 떨어지는 쪽 */
+export const awayClass = (up: boolean) => (up ? "bottom-[calc(var(--rh)-var(--tt)+2px)]" : "top-[calc(var(--tt)+24px)]");
+
+/** 핀 — 위 · 아래 자리와 켜짐 · 지남 */
+export function pinClass({ side, on, past }: { side: string; on: boolean; past: boolean }): string {
+  const up = side === "up";
+  const place = up ? "bottom-[calc(var(--rh)-var(--tt)+2px+var(--tier)*7rem)]" : "top-[calc(var(--tt)+24px+var(--tier)*7rem)]";
+  if (on) return `${place} ${up ? "-translate-y-1.5" : "translate-y-1.5"} scale-[1.12] opacity-100`;
+  return `${place} ${past ? "opacity-90" : "opacity-80"}`;
+}
+
+export const pinFlagClass = (mine?: boolean) => (mine ? "ring-sun" : "");
+export const dotClass = (on: boolean) => (on ? "scale-[1.35]" : "");
+export const krTagClass = (current: boolean) => (current ? "scale-[1.14]" : "");
+export const planeRingClass = (swap: number, sameValue: boolean) => (swap > 0 && !sameValue ? "after:animate-[route-ping_.8s_ease-out]" : "");
+export const planeIconClass = (flipped: boolean) => (flipped ? "-scale-x-100" : "");
+/** 움직이는 동안만 보임 */
+export const shownClass = (moving: boolean) => (moving ? "opacity-100" : "opacity-0");
+/** 움직이는 동안 카드 흐리게 */
+export const cardDimClass = (moving: boolean) => (moving ? "opacity-55 transition-opacity duration-200" : "transition-opacity duration-[250ms]");
+
+/** 카드가 바뀔 때 국기 · 이름 모션 — 처음 그림(swap 0)과 움직이지 않는 카드는 없음 */
+export const flagPopClass = (live: boolean, swap: number) => (live && swap > 0 ? "animate-[route-pop_.45s_cubic-bezier(.3,1.5,.5,1)]" : "");
+export const nameUpClass = (live: boolean, swap: number) => (live && swap > 0 ? "animate-[route-up_.42s_cubic-bezier(.2,.9,.3,1)]" : "");
+
+/** 글자판 한 칸 — 넘어가는 중 · 빈 칸 */
+export const flapClass = (out: boolean, ch: string) => `${out ? "[transform:rotateX(90deg)]" : ""} ${ch === " " ? "opacity-0" : ""}`;
+
+/** 세로 노선 줄 — 마지막 · 펼친 줄은 아랫선 없음 */
+export const rowLineClass = (last: boolean, on: boolean) => (last || on ? "border-transparent" : "border-line");
+export const rowNameClass = (on: boolean) => (on ? "font-bold" : "font-semibold");
+export const rowBarClass = (on: boolean) => (on ? "opacity-100" : "opacity-45");

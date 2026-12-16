@@ -1,0 +1,17 @@
+@reference "tailwindcss";
+@reference "@hav/ui/tokens.css";
+/* 정거장 카드 아랫줄 (작업 0585 에 price-route.tsx 의 선택자 묶음을 옮김) — 움직이는 카드는 넓은 화면에서 세 칸 가로 · 좁은 칸(700 이하)은 하루 예산을 아랫줄로 */
+@layer components {
+  .route-card-row {
+    @apply grid grid-cols-[calc(var(--route-tile-w)*3+0.5rem)_1fr_1.25fr] border-t-2 border-dashed border-line pt-(--route-row-pt) @max-[700px]:grid-cols-2 @max-[700px]:gap-y-(--route-row-gap);
+  }
+  .route-card-row > div {
+    @apply border-l border-line px-8 @max-[700px]:pr-0 @max-[700px]:pl-4;
+  }
+  .route-card-row > div:first-child {
+    @apply border-l-0 pl-0 @max-[700px]:pl-0;
+  }
+  .route-card-row > div:nth-child(3) {
+    @apply @max-[700px]:col-span-2 @max-[700px]:border-t @max-[700px]:border-l-0 @max-[700px]:pt-(--route-row-gap) @max-[700px]:pl-0;
+  }
+}
