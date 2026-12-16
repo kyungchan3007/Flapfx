@@ -77,7 +77,10 @@
   - `packages/ui/src/lib/motion/reduced-motion.test.ts`: window 없을 때 false · matchMedia 결과를 그대로 돌려줌
   - 기존 소스 검사 테스트 6곳: 새 이름도 받게 정규식만 넓힘
 - 따로 만든 Playwright 스크립트 금지
-- 커밋 경고 판단: (builder 가 커밋 경고를 보고 채움 · 경고 없으면 지움)
+- 커밋 경고 판단: 없음 (구현 커밋에 반복 className 경고가 나오지 않음)
 
 ## 허점
--
+- 문법 확인(빌드): `@reference "tailwindcss"` + `@reference "@hav/ui/tokens.css"` 뒤 `@variant max-sm · sm · max-tablet · tablet` 로 확정 · 빌드 CSS 에 `40rem` · `56.25rem` 으로 나오고 `@layer theme` 는 한 번 (Tailwind 기본 CSS 복제 없음)
+- 번들 크기(바꾸기 전 → 후, web 빌드 CSS 12개 합): 350,683 → 351,668 바이트 (+985 · 0.3%)
+- 남은 숫자 경계: `sea-board.css` 의 `@container sb (min-width: 900px)` 는 화면 폭이 아니라 상자 폭 질의라 그대로 · TS 의 `matchMedia("(max-width: 639.98px)")`(use-chip-sheet.ts · airfare-motion.ts)는 실행 중 질의라 CSS 이름을 쓸 수 없어 그대로(검사 대상 아님)
+- 정확히 640 · 900px 폭에서 항공권 달력 · 어드민 방문 표의 모양이 1px 경계만큼 바뀜(prd 가정)
