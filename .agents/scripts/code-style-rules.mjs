@@ -4,8 +4,12 @@
 //   --baseline: 지금 위반을 기준 목록 모양으로 출력 · --repeats [--changed <목록 파일>]: 반복 className 댓글 글
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, realpathSync } from "node:fs";
+import { createRequire } from "node:module";
 import { fileURLToPath } from "node:url";
-import ts from "typescript";
+
+// typescript 는 읽을 ts · tsx 가 있을 때만 불러옴 — 게이트 모래판(node_modules 없음)에서도 스크립트가 돎
+let ts;
+const loadTs = () => (ts ??= createRequire(import.meta.url)("typescript"));
 
 export const LINE_LIMIT = 300;
 export const BASELINE = ".agents/code-style-baseline.json";
@@ -33,7 +37,7 @@ const withoutComments = (text, css) => {
 
 const lineOf = (text, index) => text.slice(0, index).split("\n").length;
 
-const parse = (path, text) => ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, path.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
+const parse = (path, text) => loadTs() && ts.createSourceFile(path, text, ts.ScriptTarget.Latest, true, path.endsWith(".tsx") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
 
 // 안쪽 삼항에서 위로 올라갈 때 여기서 멈춤 — 태그 · 함수 · 객체 · 배열 안의 삼항은 "삼항 안 삼항" 이 아님
 const isBoundary = (n) => ts.isJsxElement(n) || ts.isJsxSelfClosingElement(n) || ts.isJsxFragment(n) || ts.isFunctionLike(n) || ts.isObjectLiteralExpression(n) || ts.isArrayLiteralExpression(n);
@@ -61,8 +65,9 @@ function sourceProblems(path, text, add) {
   });
 }
 
-// @media 안의 폭 조건 — (min-width: 640px) · (width < 40rem) 모두
-const WIDTH_QUERY = /@media[^{;]*\b(?:min-width|max-width|width)\b[^{;]*?\d(?:px|rem|em)\b[^{;]*/g;
+// @media 조건 부분에 폭(width · min-width · max-width)과 길이 값이 함께 있음 — (min-width: 640px) · (width < 40rem) · (640px <= width)
+const MEDIA_PRELUDE = /@media[^{;]*/g;
+const widthQuery = (prelude) => /\bwidth\b/.test(prelude) && /\d(?:px|rem|em)\b/.test(prelude);
 
 /** 파일 하나에서 걸리는 곳 → [{ path, line, rule }] */
 export function styleProblems(path, text) {
@@ -73,7 +78,9 @@ export function styleProblems(path, text) {
   if (TEST_FILE.test(path)) return found;
   const css = path.endsWith(".css");
   const code = withoutComments(text, css);
-  if (css) for (const m of code.matchAll(WIDTH_QUERY)) add(lineOf(code, m.index), "media-width");
+  if (css) {
+    for (const m of code.matchAll(MEDIA_PRELUDE)) if (widthQuery(m[0])) add(lineOf(code, m.index), "media-width");
+  }
   else sourceProblems(path, text, add);
   if (!MOTION_PLACES.has(path)) for (const m of code.matchAll(/prefers-reduced-motion/g)) add(lineOf(code, m.index), "reduced-motion");
   return found;
@@ -107,7 +114,7 @@ export function compareBaseline(counts, baseline, paths) {
 export function report(problems, { over, under }) {
   const blocked = over.flatMap(({ path, rule, count, base }) => [
     `${path}: ${RULE_NAMES[rule]} ${count}곳 (기준 ${base})`,
-    ...problems.filter((p) => p.path === path && p.rule === rule).map((p) => `  ${path}:${p.line}: ${RULE_NAMES[rule]}`),
+    ...problems.filter((p) => p.path === path && p.rule === rule).map((p) => `  ${path}:${p.line}: ${RULE_NAMES[rule]} [${rule}]`),
   ]);
   const notes = under.map(({ path, rule, count, base }) => `${path}: ${RULE_NAMES[rule]} ${base} → ${count} · ${BASELINE} 의 기준을 ${count}(으)로 줄이세요`);
   return { blocked, notes };
@@ -117,7 +124,7 @@ export function report(problems, { over, under }) {
 export function repeatedClasses(files) {
   const seen = new Map();
   for (const { path, text } of files) {
-    if (!path.endsWith(".tsx") || !isTarget(path) || TEST_FILE.test(path)) continue;
+    if (!path.endsWith(".tsx") || SKIP.test(path) || TEST_FILE.test(path)) continue;
     walk(parse(path, text), (node) => {
       if (!isClassName(node)) return;
       const value = ts.isJsxExpression(node.initializer) ? node.initializer.expression : node.initializer;
@@ -162,7 +169,7 @@ function main(argv) {
     process.stdout.write(`${JSON.stringify(sorted, null, 2)}\n`);
     return;
   }
-  const baseline = JSON.parse(readFileSync(BASELINE, "utf8"));
+  const baseline = existsSync(BASELINE) ? JSON.parse(readFileSync(BASELINE, "utf8")) : {};
   // 지운 · 옮긴 파일의 기준도 "줄이세요" 안내에 나오게 기준의 파일까지 견줌
   const paths = [...new Set([...files.map((f) => f.path), ...Object.keys(baseline)])];
   const { blocked, notes } = report(problems, compareBaseline(counts, baseline, paths));
