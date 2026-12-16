@@ -103,6 +103,13 @@ const oneLine: Play = async (context) => {
     await expect(leaf(text), text).toBeTruthy();
     await expect(lines(leaf(text)), text).toBe(1);
   }
+  // 작업 0594: 선 카드 두 장은 끝 값의 달을 범례 뒤에 · 좁은 폭에서도 보이고 한 줄
+  for (const id of ["rate-gap", "inflation"]) {
+    const [month] = all("fx-month", card(id));
+    await expect(month, `${id} 달 표시`).toBeVisible();
+    await expect(month.textContent).toMatch(/^\d{1,2}월$/);
+    await expect(lines(month.parentElement!), `${id} 범례 줄`).toBe(1);
+  }
 };
 
 export const W270: Story = { name: "270 — 넘침 없음 · 문구 한 줄", globals: at(270), play: oneLine };
