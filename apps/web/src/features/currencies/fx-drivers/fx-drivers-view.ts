@@ -37,8 +37,8 @@ export type BarPlot = {
   zero: number;
   bars: (Bar | null)[];
   cap: { x: number; y: number; text: string; negative: boolean } | null;
-  /** 마지막 받은 달 뒤에 발표 전 달이 있음 */
-  pending: boolean;
+  /** 가로축 양 끝 — 끝은 마지막 발표 달 (발표 전 달은 칸을 만들지 않음) */
+  axis: [string, string];
   list: BarRows;
 };
 /** 휴대폰 가로 막대 — 오래된 달 → 마지막 발표 달 · empty 는 받은 값이 하나도 없을 때의 글 · zero 는 음수가 있을 때만(가로 %) · pending 은 그 뒤 발표 전 달 한 줄 */
@@ -157,10 +157,12 @@ function barRows(months: string[], values: Values, blank: Blank): BarRows {
 }
 
 function barPlot(context: Context, values: Values, blank: Blank): { plot: BarPlot; tips: Tip[] } {
-  const layout = barLayout(values);
-  const n = values.length;
-  const center = (i: number) => ((i + 0.5) / n) * 100;
   const last = lastIndex(values);
+  // 받은 값이 하나도 없으면 15칸 그대로
+  const n = last < 0 ? values.length : last + 1;
+  const months = context.months.slice(0, n);
+  const layout = barLayout(values.slice(0, n));
+  const center = (i: number) => ((i + 0.5) / n) * 100;
   const bar = layout.bars[last];
   const v = values[last];
   const plot: BarPlot = {
@@ -169,10 +171,10 @@ function barPlot(context: Context, values: Values, blank: Blank): { plot: BarPlo
     zero: layout.zero,
     bars: layout.bars,
     cap: bar && typeof v === "number" ? { x: center(last), y: bar.negative ? bar.top + bar.height : bar.top, text: `${numberText(v)}억`, negative: bar.negative } : null,
-    pending: last >= 0 && last < n - 1,
+    axis: [shortPeriod(months[0]!), shortPeriod(months[n - 1]!)],
     list: barRows(context.months, values, blank),
   };
-  const tips = tipsOf(context, center, (i) => [{ text: typeof values[i] === "number" ? `${numberText(values[i])}억 달러` : blank(i) }], () => []);
+  const tips = tipsOf({ ...context, months }, center, (i) => [{ text: typeof values[i] === "number" ? `${numberText(values[i])}억 달러` : blank(i) }], () => []);
   return { plot, tips };
 }
 

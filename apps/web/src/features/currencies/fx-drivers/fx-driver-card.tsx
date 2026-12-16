@@ -10,7 +10,10 @@ type Props = { card: DriverCard; months: string[]; axis: [string, string]; pick:
 
 export function FxDriverCard({ card, months, axis, pick }: Props) {
   const tip = pick.index === null ? null : (card.tips[pick.index] ?? null);
-  const bars = card.plot.kind === "bar";
+  // 막대 카드는 칸 수와 가로축 끝이 자기 것 (발표 전 달 칸 없음)
+  const slots = card.plot.kind === "bar" ? card.plot.bars.length : null;
+  const [from, to] = card.plot.kind === "bar" ? card.plot.axis : axis;
+  const endX = card.plot.kind === "bar" && card.plot.cap ? card.plot.cap.x : null;
   const list = card.plot.kind === "bar" ? card.plot.list : null;
   // 막대 카드는 폭 592 미만에서 세로 막대 칸을 통째로 숨김(탭 · 낭독에서도 빠짐) · 가로 막대와 그래프 이름만 남김
   const wide = list ? "max-[592px]:hidden" : "";
@@ -31,7 +34,7 @@ export function FxDriverCard({ card, months, axis, pick }: Props) {
           : card.fact}
       </p>
       <div data-testid="fx-chart" role="group" aria-label={card.label} tabIndex={0} onKeyDown={pick.key} onBlur={pick.close} className={`fxd-chart ${wide}`}>
-        <div data-testid="fx-plot" className="fxd-plot" onPointerMove={(e) => pick.point(e, bars)} onPointerDown={(e) => pick.point(e, bars)} onPointerLeave={pick.leave}>
+        <div data-testid="fx-plot" className="fxd-plot" onPointerMove={(e) => pick.point(e, slots)} onPointerDown={(e) => pick.point(e, slots)} onPointerLeave={pick.leave}>
           {card.plot.kind === "line" ? <FxLineChart plot={card.plot} tip={tip} /> : <FxBarChart plot={card.plot} months={months} selected={tip ? pick.index : null} />}
           {card.missing && (
             <span data-testid="fx-missing" className="fxd-missing" data-kind={card.plot.kind}>
@@ -54,8 +57,14 @@ export function FxDriverCard({ card, months, axis, pick }: Props) {
           )}
         </div>
         <div className="fxd-axis" aria-hidden="true">
-          <span>{axis[0]}</span>
-          <span>{axis[1]}</span>
+          <span>{from}</span>
+          {endX === null ? (
+            <span>{to}</span>
+          ) : (
+            <span data-testid="fx-axis-end" className="fxd-axis-under" style={{ left: `${endX}%` }}>
+              {to}
+            </span>
+          )}
         </div>
       </div>
       {list && (
