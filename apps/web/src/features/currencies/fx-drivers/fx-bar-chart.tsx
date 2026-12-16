@@ -26,7 +26,7 @@ export function FxBarChart({ plot, months, selected }: { plot: BarPlot; months: 
       {plot.cap && (
         <>
           {/* 마지막 막대 끝 → 값 글자 점선 — 양수는 칸 맨 위 · 음수는 칸 맨 아래 */}
-          <span data-testid="fx-lead" aria-hidden="true" className="fxd-lead" data-negative={plot.cap.negative || undefined} style={{ left: `${plot.cap.x}%`, ...(plot.cap.negative ? { top: `${plot.cap.y}%` } : { height: `${plot.cap.y}%` }), visibility: hidden }} />
+          <span data-testid="fx-cap-guide" aria-hidden="true" className="fxd-lead" data-negative={plot.cap.negative || undefined} style={{ left: `${plot.cap.x}%`, ...(plot.cap.negative ? { top: `${plot.cap.y}%` } : { height: `${plot.cap.y}%` }), visibility: hidden }} />
           <span data-testid="fx-end" aria-hidden="true" className="fxd-cap" data-negative={plot.cap.negative || undefined} style={{ left: `${plot.cap.x}%`, visibility: hidden }}>
             {plot.cap.text}
           </span>
