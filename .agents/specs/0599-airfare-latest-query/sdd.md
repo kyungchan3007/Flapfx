@@ -15,6 +15,7 @@
 - apps/api/src/features/airfare/store.test.ts
 - apps/api/src/features/airfare/*.test.ts
 - .agents/specs/0599-airfare-latest-query/**
+- .changeset/airfare-latest-query-0599.md
 
 ## 계획 밖 변경 이유
 
