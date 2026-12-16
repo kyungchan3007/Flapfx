@@ -10,7 +10,8 @@ import { useChartBox } from "../../hooks/chart/use-chart-box";
 import { useChartTimeline } from "../../hooks/chart/use-chart-timeline";
 import { useElementWidth } from "../../hooks/view/use-element-width";
 import { ease, progressAt, textWidth } from "../../lib/chart/line-chart";
-import { type Rect, placeMonthTags } from "../../lib/chart/month-bars-layout";
+import { revealText } from "../../lib/chart/line-chart-layout";
+import { type Rect, type TagKind, monthLabel, placeMonthTags, rowKind, sizes, tagStyle, tailX } from "../../lib/chart/month-bars-layout";
 import "./month-bars.css";
 
 export type MonthBar = {
@@ -28,7 +29,6 @@ export type MonthBar = {
 
 const T0 = 450;
 const GROW = 650;
-const rv = (n: number) => (n >= 1 ? "1" : n <= 0 ? "0" : n.toFixed(3));
 const span = (ms: number, at: number, dur: number, e: keyof typeof ease = "out") => ease[e](progressAt({ at, dur }, ms));
 
 /** 위쪽만 둥근 막대 경로 */
@@ -43,8 +43,9 @@ export function MonthBars({ bars, ticks, aria, highText, lowText, nowText = "이
   const { uid, box } = useChartBox();
   const W = Math.max(280, useElementWidth(box, 720));
   const phone = W < 560;
-  const H = phone ? 300 : 404;
-  const pad = phone ? { l: 34, r: 12, t: 56, b: 34 } : { l: 58, r: 24, t: 90, b: 40 };
+  const z = sizes(phone);
+  const H = z.height;
+  const { pad } = z;
   const L = pad.l;
   const R = W - pad.r;
   const T = pad.t;
@@ -52,9 +53,9 @@ export function MonthBars({ bars, ticks, aria, highText, lowText, nowText = "이
   const PW = R - L;
   const PH = B - T;
   const slot = PW / 12;
-  const bw = slot * (phone ? 0.68 : 0.62);
-  const rad = phone ? 6 : 10;
-  const STEP = phone ? 80 : 90;
+  const bw = slot * z.barRatio;
+  const rad = z.radius;
+  const STEP = z.step;
   const hiAt = T0 + 11 * STEP + GROW - 150; // 모든 막대가 다 자란 뒤
   const total = hiAt + 260 + 120 + 480 + 40;
   const { ref, ms, state } = useChartTimeline<HTMLDivElement>(total);
@@ -70,7 +71,7 @@ export function MonthBars({ bars, ticks, aria, highText, lowText, nowText = "이
   const nowBar = bars.find((b) => b.now && b.rel !== null);
   const hasH = bars.some((b) => b.widthPct != null);
   const TAIL = 7;
-  const th = phone ? 24 : 30;
+  const th = z.tagH;
   // 값 글 칸(최종 높이 기준) — 말풍선이 걸리면 위로 올림
   const valueBox = (b: MonthBar): Rect | null => (b.value && b.rel !== null ? { x: X(b.month - 1) + bw / 2 - 20, y: topOf(b.rel, 1) - 19, w: 40, h: 15 } : null);
   const kinds = [
@@ -82,12 +83,12 @@ export function MonthBars({ bars, ticks, aria, highText, lowText, nowText = "이
     tags: kinds.map((k) => {
       const own = valueBox(k.bar);
       const top = own ? own.y : topOf(k.bar.rel ?? 0, 1);
-      return { key: k.key, cx: X(k.bar.month - 1) + bw / 2, w: textWidth(k.text, 12, true) + (phone ? 18 : 24), h: th, bottom: top - TAIL - 4 };
+      return { key: k.key, cx: X(k.bar.month - 1) + bw / 2, w: textWidth(k.text, 12, true) + z.tagPad, h: th, bottom: top - TAIL - 4 };
     }),
     obstacles: bars.flatMap((b) => valueBox(b) ?? []),
     bounds: { left: 4, right: W - 4 },
   });
-  const tagOf = (kind: "high" | "low" | "now", k: number) => {
+  const tagOf = (kind: TagKind, k: number) => {
     const spec = kinds.find((x) => x.key === kind);
     const box = placed.boxes.find((x) => x.key === kind);
     if (!spec || !box) return null;
@@ -96,16 +97,23 @@ export function MonthBars({ bars, ticks, aria, highText, lowText, nowText = "이
     const own = valueBox(b);
     const top = own ? own.y : topOf(b.rel ?? 0, 1);
     const e = span(ms, hiAt + 260 + k * 120, 480, "back");
-    const color = kind === "high" ? "var(--hav-pin-expensive)" : kind === "low" ? "var(--hav-sun)" : "var(--hav-pin-cheap)";
-    const ink = kind === "low" ? "var(--hav-pin-ink)" : "var(--hav-card)";
+    const { color, ink } = tagStyle(kind);
     const tipY = box.y + box.h + TAIL;
     const oy = tipY;
-    const tailX = Math.max(box.x + 10, Math.min(box.x + box.w - 10, cx));
+    const tx = tailX(box, cx);
     return (
-      <g key={kind} data-testid={kind === "now" ? "year-now" : "year-tag"} data-kind={kind === "now" ? undefined : kind} data-reveal={rv(span(ms, hiAt + 260 + k * 120, 480))} opacity={e > 0 ? 1 : 0} transform={`translate(${tailX} ${oy}) scale(${Math.max(0.0001, e)}) translate(${-tailX} ${-oy})`} filter={`url(#${uid}s${kind === "now" ? "high" : kind})`}>
+      <g
+        key={kind}
+        data-testid={kind === "now" ? "year-now" : "year-tag"}
+        data-kind={kind === "now" ? undefined : kind}
+        data-reveal={revealText(span(ms, hiAt + 260 + k * 120, 480))}
+        opacity={e > 0 ? 1 : 0}
+        transform={`translate(${tx} ${oy}) scale(${Math.max(0.0001, e)}) translate(${-tx} ${-oy})`}
+        filter={`url(#${uid}s${kind === "now" ? "high" : kind})`}
+      >
         {tipY < top - 4 && <line x1={cx} x2={cx} y1={tipY} y2={top - 2} stroke={color} strokeWidth={1.6} strokeDasharray="3 3" />}
         <rect x={box.x} y={box.y} width={box.w} height={box.h} rx={box.h / 2} fill={color} />
-        <path d={`M${tailX - 6},${box.y + box.h - 1} L${tailX},${tipY} L${tailX + 6},${box.y + box.h - 1}Z`} fill={color} />
+        <path d={`M${tx - 6},${box.y + box.h - 1} L${tx},${tipY} L${tx + 6},${box.y + box.h - 1}Z`} fill={color} />
         <text x={box.x + box.w / 2} y={box.y + box.h / 2 + 4.3} textAnchor="middle" fontSize={12} fontWeight={700} fill={ink} className="font-sans">
           {spec.text}
         </text>
@@ -151,12 +159,12 @@ export function MonthBars({ bars, ticks, aria, highText, lowText, nowText = "이
           </filter>
         </defs>
 
-        <g data-testid="chart-grid" data-reveal={rv(grid)} opacity={grid}>
+        <g data-testid="chart-grid" data-reveal={revealText(grid)} opacity={grid}>
           {ticks.map((tk) => (
             <line key={tk.f} x1={L} x2={R} y1={B - PH * tk.f} y2={B - PH * tk.f} stroke="color-mix(in srgb, var(--hav-pin-line) 16%, transparent)" strokeDasharray={tk.f === 1 ? undefined : "3 5"} />
           ))}
         </g>
-        <g data-testid="chart-axis" data-reveal={rv(axis)} opacity={axis}>
+        <g data-testid="chart-axis" data-reveal={revealText(axis)} opacity={axis}>
           {ticks.map((tk) => (
             <text key={tk.f} x={L - 10} y={B - PH * tk.f + 4} textAnchor="end" fontSize={12} fontWeight={600} fill="var(--hav-fg-2)" className="font-sans tabular-nums">
               {tk.t}
@@ -169,11 +177,11 @@ export function MonthBars({ bars, ticks, aria, highText, lowText, nowText = "이
           if (b.rel === null) return null;
           const grow = span(ms, T0 + i * STEP, GROW);
           const hi = b.tone === "high" || b.tone === "low";
-          const bounce = hi ? Math.sin(Math.PI * progressAt({ at: hiAt, dur: 520 }, ms)) * (phone ? 10 : 14) : 0;
+          const bounce = hi ? Math.sin(Math.PI * progressAt({ at: hiAt, dur: 520 }, ms)) * z.bounce : 0;
           const colorIn = hi ? span(ms, hiAt + 40, 420) : 0;
           const d = barPath(X(i), bw, topOf(b.rel, grow) - bounce, B, rad);
           return (
-            <g key={b.month} data-testid="year-bar" data-month={b.month} data-tone={b.tone} data-now={b.now ? "true" : undefined} data-reveal={rv(grow)} filter={`url(#${uid}smid)`}>
+            <g key={b.month} data-testid="year-bar" data-month={b.month} data-tone={b.tone} data-now={b.now ? "true" : undefined} data-reveal={revealText(grow)} filter={`url(#${uid}smid)`}>
               <path d={d} fill={`url(#${uid}${b.now && !hi ? "now" : "mid"})`} />
               {hi && <path d={d} fill={`url(#${uid}${b.tone})`} opacity={colorIn} filter={`url(#${uid}s${b.tone})`} />}
             </g>
@@ -181,8 +189,8 @@ export function MonthBars({ bars, ticks, aria, highText, lowText, nowText = "이
         })}
         <g opacity={labelsA} transform={`translate(0 ${(1 - labelsA) * 6})`}>
           {bars.map((b, i) => (
-            <text key={b.month} data-testid="year-month" x={X(i) + bw / 2} y={B + (phone ? 19 : 23)} textAnchor="middle" fontSize={12} fontWeight={b.tone === "high" || b.tone === "low" ? 700 : 400} fill={b.tone === "high" || b.tone === "low" ? "var(--hav-pin-ink)" : "var(--hav-fg-2)"} className="font-sans">
-              {phone ? String(b.month) : `${b.month}월`}
+            <text key={b.month} data-testid="year-month" x={X(i) + bw / 2} y={B + z.monthDy} textAnchor="middle" fontSize={12} fontWeight={b.tone === "high" || b.tone === "low" ? 700 : 400} fill={b.tone === "high" || b.tone === "low" ? "var(--hav-pin-ink)" : "var(--hav-fg-2)"} className="font-sans">
+              {monthLabel(b.month, phone)}
             </text>
           ))}
         </g>
@@ -190,9 +198,21 @@ export function MonthBars({ bars, ticks, aria, highText, lowText, nowText = "이
           if (b.rel === null || !b.value) return null;
           const hi = b.tone === "high" || b.tone === "low";
           const grow = span(ms, T0 + i * STEP, GROW);
-          const bounce = hi ? Math.sin(Math.PI * progressAt({ at: hiAt, dur: 520 }, ms)) * (phone ? 10 : 14) : 0;
+          const bounce = hi ? Math.sin(Math.PI * progressAt({ at: hiAt, dur: 520 }, ms)) * z.bounce : 0;
           return (
-            <text key={b.month} data-testid="year-value" data-month={b.month} x={X(i) + bw / 2} y={topOf(b.rel, grow) - bounce - 7} textAnchor="middle" fontSize={12} fontWeight={b.now ? 700 : 600} fill={b.now ? "var(--hav-pin-cheap)" : "var(--hav-fg)"} opacity={grow} className="font-sans tabular-nums">
+            <text
+              key={b.month}
+              data-testid="year-value"
+              data-month={b.month}
+              x={X(i) + bw / 2}
+              y={topOf(b.rel, grow) - bounce - 7}
+              textAnchor="middle"
+              fontSize={12}
+              fontWeight={b.now ? 700 : 600}
+              fill={b.now ? "var(--hav-pin-cheap)" : "var(--hav-fg)"}
+              opacity={grow}
+              className="font-sans tabular-nums"
+            >
               {b.value}
             </text>
           );
@@ -205,8 +225,8 @@ export function MonthBars({ bars, ticks, aria, highText, lowText, nowText = "이
         <ol data-testid="year-hbars" aria-label={aria} className="mb-h">
           {bars.flatMap((b) => {
             if (b.value == null || b.widthPct == null) return [];
-            const kind = b.tone === "high" ? "high" : b.tone === "low" ? "low" : b.now ? "now" : null;
-            const text = kind === "high" ? highText : kind === "low" ? lowText : nowText;
+            const kind = rowKind(b);
+            const text = { high: highText, low: lowText, now: nowText }[kind ?? "now"];
             return [
               <li key={b.month} data-testid="year-hrow" data-month={b.month} data-tone={b.tone} data-now={b.now ? "true" : "false"} className="mb-hrow">
                 <span data-testid="year-hmonth" className="mb-hm">{`${b.month}월`}</span>
