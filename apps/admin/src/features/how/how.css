@@ -6,7 +6,21 @@
 .adm-lane.team { position: relative; border: 1px dashed var(--a-line2); border-radius: 14px; padding: 28px 12px 12px; background: var(--a-hover); }
 .adm-teamlbl { position: absolute; top: 8px; left: 12px; font-size: 11px; color: var(--a-mute); }
 .adm-crew { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
-.adm-node { all: unset; box-sizing: border-box; cursor: pointer; display: flex; flex-direction: column; gap: 2px; padding: 10px 12px; border-radius: 10px; background: var(--a-panel); border: 1px solid var(--a-line2); position: relative; transition: border-color 0.2s, box-shadow 0.2s, transform 0.2s; min-width: 0; }
+.adm-node {
+  all: unset;
+  box-sizing: border-box;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: var(--a-panel);
+  border: 1px solid var(--a-line2);
+  position: relative;
+  transition: border-color var(--duration-quick), box-shadow var(--duration-quick), transform var(--duration-quick);
+  min-width: 0;
+}
 .adm-node b { font: 500 13px var(--a-mono); padding-right: 44px; overflow-wrap: anywhere; }
 .adm-node span { font-size: 12px; color: var(--a-mute); }
 .adm-node .nm { position: absolute; top: 10px; right: 10px; font-size: 10px; color: var(--a-sub); background: var(--a-sunk); border-radius: 4px; padding: 1px 5px; }
@@ -16,13 +30,13 @@
 .adm-arr { height: 1px; background: var(--a-line2); position: relative; }
 .adm-arr::after { content: ""; position: absolute; right: 0; top: -3px; border: 3.5px solid transparent; border-left: 5px solid var(--a-bar2); border-right: 0; }
 .adm-steps { list-style: none; margin: 16px 0 0; padding: 0; counter-reset: st; display: grid; gap: 2px; }
-.adm-steps li { counter-increment: st; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; padding: 6px 10px; border-radius: 8px; color: var(--a-mute); font-size: 13px; cursor: pointer; transition: color 0.2s, background 0.2s; }
+.adm-steps li { counter-increment: st; display: grid; grid-template-columns: 28px minmax(0, 1fr); gap: 8px; padding: 6px 10px; border-radius: 8px; color: var(--a-mute); font-size: 13px; cursor: pointer; transition: color var(--duration-quick), background var(--duration-quick); }
 .adm-steps li::before { content: counter(st, decimal-leading-zero); font: 400 12px var(--a-mono); }
 .adm-steps li.on { color: var(--a-ink); background: var(--a-sunk); }
 .adm-steps li.on::before { color: var(--a-blue); }
 .adm-steps li.done { color: var(--a-sub); }
 .adm-nd { margin-top: 16px; border-top: 1px solid var(--a-line); padding-top: 16px; }
-.adm-nd > div { animation: adm-fade 0.2s ease both; }
+.adm-nd > div { animation: adm-fade var(--duration-quick) ease both; }
 .adm-ndh { display: flex; gap: 10px; align-items: baseline; margin-bottom: 10px; }
 .adm-ndh b { font: 500 15px var(--a-mono); }
 .adm-ndh span { font-size: 13px; color: var(--a-mute); }
@@ -39,7 +53,7 @@
 .adm-tool .src { margin-top: auto; }
 .adm-cmd summary { cursor: pointer; font-size: 12px; color: var(--a-blue); list-style: none; display: inline-flex; gap: 6px; align-items: center; }
 .adm-cmd summary::-webkit-details-marker { display: none; }
-.adm-cmd summary::before { content: "›"; display: inline-block; transition: transform 0.2s; }
+.adm-cmd summary::before { content: "›"; display: inline-block; transition: transform var(--duration-quick); }
 .adm-cmd[open] summary::before { transform: rotate(90deg); }
 .adm-cmd pre { margin: 8px 0 0; padding: 10px 12px; background: var(--a-term); color: var(--a-term-text); border-radius: 8px; font: 400 12px/1.7 var(--a-mono); overflow-x: auto; white-space: pre; }
 .adm-herdr { display: grid; grid-template-columns: 1.3fr 1fr 1fr; gap: 6px; background: var(--a-term-deep); border-radius: 10px; padding: 6px; }

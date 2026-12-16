@@ -42,7 +42,7 @@
 .af-bar{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .af-range{font-family:var(--head);font-weight:800;font-size:15px;letter-spacing:-.02em}
 .af-nav{display:flex;gap:6px}
-.af-nav button{all:unset;cursor:pointer;width:32px;height:32px;border-radius:50%;background:var(--hav-foam);color:var(--ink);font-size:22px;line-height:30px;text-align:center;font-weight:700;box-shadow:var(--shadow-af-nav);transition:opacity .2s}
+.af-nav button{all:unset;cursor:pointer;width:32px;height:32px;border-radius:50%;background:var(--hav-foam);color:var(--ink);font-size:22px;line-height:30px;text-align:center;font-weight:700;box-shadow:var(--shadow-af-nav);transition:opacity var(--duration-quick)}
 .af-nav button:disabled{opacity:.35;cursor:default}
 /* 키보드 초점 고리 — 층 밖 all:unset 이 @layer base 의 공용 규칙을 이겨서 여기서 공용 값(var(--hav-ring))으로 다시 적음 (작업 0271) */
 .af-chips button:focus-visible,.af-nav button:focus-visible{outline:2px solid var(--hav-ring);outline-offset:2px}

@@ -21,7 +21,7 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
-  transition: background-color 0.2s;
+  transition: background-color var(--duration-quick);
   container-type: inline-size; /* 열 폭에 맞춰 달 글자를 줄임(.wm-month) — 두 자리 달이 이웃과 겹치지 않게 · 휴대폰 가로 막대는 아래에서 해제 */
 }
 .wm-btn:hover {
@@ -81,7 +81,7 @@
   border-radius: 0.125rem;
   background: var(--color-figure);
   pointer-events: none;
-  transition: transform 450ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: transform 450ms var(--ease-out-soft);
 }
 @variant max-sm {
   .wm-band {
