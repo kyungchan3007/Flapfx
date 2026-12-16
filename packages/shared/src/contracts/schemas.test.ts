@@ -18,8 +18,8 @@ describe("요청 검사", () => {
   });
 
   it("days: 기본 365 · 1~1000 · 글자 숫자도 받음", () => {
-    expect(FxHistoryQuery.parse({})).toEqual({ days: 365 });
-    expect(FxHistoryQuery.parse({ days: "30" })).toEqual({ days: 30 });
+    expect(FxHistoryQuery.parse({})).toEqual({ days: 365, res: "day" }); // 작업 0591: 묶는 단위 기본은 하루
+    expect(FxHistoryQuery.parse({ days: "30" })).toEqual({ days: 30, res: "day" });
     expect(FxHistoryQuery.safeParse({ days: "0" }).success).toBe(false);
   });
 
