@@ -74,6 +74,9 @@ const phone = (width: number, d = PAST, mark = ""): Story => ({
       await expect([lines(name), lines(num)], label).toEqual([1, 1]);
       await expect(rect(num).right).toBeLessThanOrEqual(rect(list).right + 0.5);
     }
+    // 값의 오른쪽 끝은 세 줄이 한 세로줄
+    const rights = rows.map((r) => Math.round(rect(r.lastElementChild!).right));
+    await expect(new Set(rights).size, `값 오른쪽 끝 ${rights.join(" ")}`).toBe(1);
     await expect(overflowX()).toBeLessThanOrEqual(0);
   },
 });
