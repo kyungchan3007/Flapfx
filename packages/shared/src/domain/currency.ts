@@ -181,10 +181,10 @@ const mondayOf = (date: string): string => {
   return d.toISOString().slice(0, 10);
 };
 
-/** 환율 일별 → 주 · 달 구간 (1단위당 원 = baseRate / unit) · 날짜 순으로 더해 날 수로 나눔 · 중간 반올림 없음 · 줄이 없는 구간은 만들지 않음 · 오래된 구간부터 */
+/** 환율 일별 → 주 · 달 구간 (1단위당 원 = baseRate / unit) · 받은 순서대로 더해 날 수로 나눔(부동소수 결과가 예전 월평균과 같게 · 작업 0593) · 중간 반올림 없음 · 줄이 없는 구간은 만들지 않음 · 오래된 구간부터 */
 export function fxBuckets(rows: { date: string; baseRate: number; unit: number }[], res: "week" | "month"): FxBucket[] {
   const sums = new Map<string, { sum: number; high: number; low: number; days: number }>();
-  for (const r of [...rows].sort((a, b) => a.date.localeCompare(b.date))) {
+  for (const r of rows) {
     const period = res === "month" ? r.date.slice(0, 7) : mondayOf(r.date);
     const value = r.baseRate / r.unit;
     const s = sums.get(period) ?? { sum: 0, high: value, low: value, days: 0 };
@@ -194,7 +194,7 @@ export function fxBuckets(rows: { date: string; baseRate: number; unit: number }
     s.days += 1;
     sums.set(period, s);
   }
-  return [...sums].map(([period, s]) => ({ period, avg: s.sum / s.days, high: s.high, low: s.low, days: s.days }));
+  return [...sums].map(([period, s]) => ({ period, avg: s.sum / s.days, high: s.high, low: s.low, days: s.days })).sort((a, b) => a.period.localeCompare(b.period));
 }
 
 /** 달별 평균 (작업 0164 · 0165 가 함께 씀 — 기능 폴더끼리 가져오지 못해 여기 한 곳) */
