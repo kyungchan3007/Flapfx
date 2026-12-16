@@ -10,8 +10,9 @@
   - 대기(스크롤 · 120ms) 뒤 차례가 바뀌었으면 저장 · 이동하지 않음 → 저장 · 이동은 마지막 통화로 한 번
   - 국기 출발 자리는 마지막 누름 것으로 (setFlyOrigin 을 차례 확인 뒤로 옮기지 않고, 누를 때마다 덮어써 마지막 값이 남음)
   - 진행 중에 지금 통화를 누르면(마지막 입력 = 지금 통화) 앞선 흐름을 끊고 저장 · 이동 없음 · 그래서 같은 통화 확인은 차례 번호를 올린 뒤에
-  - 모션 줄이기면 대기 없음 그대로
-  - busy 를 칩 줄 · 목록에 aria-busy 로 (disabled 쓰지 않음)
+  - 저장 · 이동 직전에 늘 짧은 모으기 창(120ms 상수 하나) · 그 뒤 차례 확인 → 실제 연타(클릭 사이 ~100ms)도 마지막 통화만 저장 · 이동 (리뷰 꼭 고침 · 스크롤이 없으면 await 가 바로 풀려 매번 실행되던 것)
+  - 모션 줄이기면 스크롤 애니메이션 · 스크롤 뒤 대기 없음 그대로 · 모으기 창은 움직임이 아니라 입력 모으기라 둠
+  - busy 를 칩 줄 · 목록(currency-table) 에 aria-busy 로 (disabled 쓰지 않음)
 - 같은 값 다시 누름 무시
   - 기간 칩 `features/currencies/period-chart/use-period-chart.ts`: 같은 id 면 아무것도 하지 않음
   - 노선 탭 `features/prices/route/use-route-tabs.ts`: 같은 탭이면 writeTab · 상태 변경 없음 (✕ 로 뺀 상태 유지 · 지금 동작 그대로)
@@ -27,6 +28,7 @@
   - apps/web/src/shared/tap/use-tap-guard.ts (새)
   - apps/web/src/features/currencies/browse/use-currency-pick.ts
   - apps/web/src/features/currencies/chips/currency-chips.tsx (aria-busy)
+  - apps/web/src/features/currencies/browse/currency-table.tsx (aria-busy)
   - apps/web/src/features/currencies/period-chart/use-period-chart.ts
   - apps/web/src/features/prices/route/use-route-tabs.ts
   - apps/web/src/features/currencies/browse/use-favorites.ts
@@ -52,4 +54,5 @@
 - 기록 없음
 
 ## 허점
-- 기록 없음
+- 테스트가 같은 틱에 호출을 몰아넣기만 해 실제 연타(클릭 사이 간격 · 스크롤 없음)를 놓침 → 가짜 타이머로 간격 둔 연타 테스트 더함 (리뷰가 잡음)
+- 파일 계획에 목록(currency-table.tsx)이 빠져 aria-busy 가 칩 줄에만 달림
