@@ -1,4 +1,5 @@
 // 선 그래프 배치 — 여백 · 눈금 · 선 모양 · 끝 말풍선 자리 · 시간표 (작업 0216 · 0312 에 line-chart.tsx 에서 옮김) · 순수 함수
+import type { ReactNode } from "react";
 import { breakRuns, chartSchedule, fmtNum, monotonePath, stackBubbles, textWidth } from "./line-chart";
 
 export type ChartSeries = {
@@ -38,6 +39,10 @@ export type LineChartProps = {
   /** 이 선만 또렷하게 (나머지는 옅게) — 범례 칩을 눌렀을 때 */
   focus?: string | null;
   className?: string;
+  /** 휴대폰 모양의 선 끝 — "bubble"(기본 · 큰 숫자 말풍선) · "dot"(작은 점만 · 좌우 여백 같음 · 값은 쓰는 쪽이 그래프 밖에 · 작업 0597) */
+  phoneEnd?: "bubble" | "dot";
+  /** 그래프 카드 안 아래에 놓을 것 */
+  footer?: ReactNode;
 };
 
 /** 휴대폰(폭 < 560) · 넓은 화면의 크기 값 (작업 0586 에 line-chart.tsx 에서 옮김) */
@@ -131,7 +136,7 @@ export const refLabelX = ({ at, L, R, tw }: { at: ChartRef["at"]; L: number; R: 
 /** 그래프 칸 너비 — 좁아도 280 */
 export const chartWidth = (measured: number) => Math.max(280, measured);
 
-export function lineChartLayout({ W, x: xr, y, y2, xTicks, series, marks = [], height = 400, heightPhone = 320, pad, padPhone }: Pick<LineChartProps, "x" | "y" | "y2" | "xTicks" | "series" | "marks" | "height" | "heightPhone" | "pad" | "padPhone"> & { W: number }) {
+export function lineChartLayout({ W, x: xr, y, y2, xTicks, series, marks = [], height = 400, heightPhone = 320, pad, padPhone, phoneEnd }: Pick<LineChartProps, "x" | "y" | "y2" | "xTicks" | "series" | "marks" | "height" | "heightPhone" | "pad" | "padPhone" | "phoneEnd"> & { W: number }) {
   const phone = W < 560;
   const H = phone ? heightPhone : height;
   const z = sizes(phone);
@@ -150,7 +155,9 @@ export function lineChartLayout({ W, x: xr, y, y2, xTicks, series, marks = [], h
     });
   const maxEnd = ends.reduce((a, b) => Math.max(a, b.w), 0);
   const L = pp.l;
-  const R = W - Math.max(pp.r, maxEnd + z.endMargin);
+  // 끝 점만 그리는 모양은 말풍선 자리가 없어 오른쪽 여백 = 왼쪽
+  const dotEnd = phone && phoneEnd === "dot";
+  const R = W - (dotEnd ? L : Math.max(pp.r, maxEnd + z.endMargin));
   const T = pp.t;
   const B = H - pp.b;
   const PW = R - L;
@@ -186,7 +193,7 @@ export function lineChartLayout({ W, x: xr, y, y2, xTicks, series, marks = [], h
     H,
     6,
   );
-  return { phone, H, pp, L, R, T, B, PW, PH, X, Y, Y2, yOf, ends, shapes, marksBySeries, labelOf, xt, sched, placedEnds, cy, numSize };
+  return { phone, dotEnd, H, pp, L, R, T, B, PW, PH, X, Y, Y2, yOf, ends, shapes, marksBySeries, labelOf, xt, sched, placedEnds, cy, numSize };
 }
 
 /** 눈금 솎기 — 끝(오른쪽)에서부터 글자 칸이 이웃과 겹치지 않는 것만 남김 · 처음은 늘 남김(겹치면 바로 안쪽 것을 뺌) */
