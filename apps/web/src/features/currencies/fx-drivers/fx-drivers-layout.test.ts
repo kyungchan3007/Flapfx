@@ -1,6 +1,6 @@
 // 작업 0536 — 그래프 좌표 (0 ~ 100 · 위가 0): 선 · 막대 · 0 기준선 · 눈금 2 ~ 3개 · 빈 칸은 그리지 않음
 import { describe, expect, it } from "vitest";
-import { barLayout, lineLayout } from "./fx-drivers-layout";
+import { barLayout, endLabelYs, lineLayout } from "./fx-drivers-layout";
 
 const inRange = (n: number) => Number.isFinite(n) && n >= 0 && n <= 100;
 const ticksOk = (ticks: { value: number; y: number }[]) => {
@@ -68,3 +68,34 @@ describe("barLayout", () => {
     expect(inRange(zero)).toBe(true);
   });
 });
+
+// 작업 0595 (PR #844 리뷰) — 두 라벨의 겹침을 푼 뒤에도 그래프(0~100) 안 · 간격 15 유지
+describe("endLabelYs — 위 · 아래 경계", () => {
+  const end = (y: number, next: number | null = null) => ({ y, next });
+  const check = (ys: (number | null)[], name: string) => {
+    for (const y of ys) {
+      expect(y, `${name} ${ys.join(" · ")}`).toBeGreaterThanOrEqual(0);
+      expect(y, `${name} ${ys.join(" · ")}`).toBeLessThanOrEqual(100);
+    }
+    expect(Math.abs(ys[0]! - ys[1]!), `${name} 간격 ${ys.join(" · ")}`).toBeGreaterThanOrEqual(15 - 1e-9);
+  };
+
+  it.each([
+    ["위 끝", [end(2), end(5)]],
+    ["위 끝 · 순서 반대", [end(5), end(2)]],
+    ["아래 끝", [end(95), end(98)]],
+    ["아래 끝 · 순서 반대", [end(98), end(95)]],
+    ["위 끝 · 윗선만 비킴(내림)", [end(2, 20), end(5)]],
+    ["위 끝 · 아랫선만 비킴(오름)", [end(2), end(5, 1)]],
+    ["아래 끝 · 아랫선만 비킴(오름)", [end(95), end(98, 80)]],
+    ["아래 끝 · 윗선만 비킴(내림)", [end(95, 99), end(98)]],
+    ["위 끝 · 둘 다 이어짐", [end(2, 30), end(5, 40)]],
+    ["아래 끝 · 둘 다 이어짐", [end(95, 60), end(98, 70)]],
+  ])("%s", (name, ends) => {
+    const ys = endLabelYs(ends);
+    check(ys, name);
+    // 위아래 순서는 점의 순서 그대로
+    expect(ys[0]! < ys[1]!).toBe(ends[0]!.y < ends[1]!.y);
+  });
+});
+
