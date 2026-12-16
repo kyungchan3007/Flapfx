@@ -2,7 +2,7 @@
 //   받지 못한 달 · 발표 전 달은 null — 숫자를 지어내지 않음 · 빈 칸의 글은 "받지 못함"(요청 실패) · "발표 전"(받은 최신 달 뒤) · "값 없음" 을 가림 · 원인을 말하지 않고 같은 달 값을 나란히만 (DRV-03 · SIG-01)
 import { monthIndex, periodOfIndex, shortPeriod } from "@hav/shared/date";
 import { numberText, wonText } from "@hav/shared/format";
-import { type Bar, type Point, type Tick, bandPath, barLayout, endLabelYs, freeLabelYs, lineLayout } from "./fx-drivers-layout";
+import { type Bar, type Point, type Tick, bandPath, barLayout, endLabelYs, lineLayout } from "./fx-drivers-layout";
 import { monthRates } from "./month-rate";
 
 /** 화면 이름 → indicator_points series */
@@ -47,8 +47,6 @@ export type DriverCard = {
   unit: string;
   fact?: string;
   legend?: string[];
-  /** 범례 · 끝 값의 달 — 두 선 카드에서 두 나라를 같은 달로 맞췄을 때만 */
-  month?: string;
   label: string;
   series: { name: string; values: Values }[];
   plot: LinePlot | BarPlot;
@@ -95,26 +93,16 @@ function tipsOf({ months, rates, failed }: Context, x: (i: number) => number, ro
 
 /** shared = 두 나라 끝 값을 맞출 달 번호 · 음수면 선마다 마지막으로 받은 달 */
 function linePlot(context: Context, pair: Values[], blanks: Blank[], shared: number): { plot: LinePlot; tips: Tip[] } {
-  /** 선마다 끝 점과 그 뒤로 이어지는 높이 */
-  const endsOf = (layout: ReturnType<typeof lineLayout>) =>
-    layout.lines.map((line, i) => {
-      const k = shared >= 0 ? shared : lastIndex(pair[i]!);
-      const point = line.at[k];
-      if (!point) return null;
-      const after = line.at.slice(k + 1).filter((p) => p !== null);
-      const next = after.find((p) => p.y !== point.y) ?? after[0];
-      return { ...point, text: `${num(pair[i]![k]!)}%`, next: next ? next.y : null };
-    });
-  // 글자가 그래프 밖으로 밀리는 쪽만 빈 공간을 넓혀 다시 그림
-  const first = lineLayout(pair);
-  const free = freeLabelYs(endsOf(first)).filter((y) => y !== null);
-  const room = { top: free.some((y) => y < 0), bottom: free.some((y) => y > 100) };
-  const layout = room.top || room.bottom ? lineLayout(pair, room) : first;
-  const ends = endsOf(layout);
-  const labelYs = endLabelYs(ends);
+  const layout = lineLayout(pair);
+  const ends = layout.lines.map((line, i) => {
+    const k = shared >= 0 ? shared : lastIndex(pair[i]!);
+    const point = line.at[k];
+    return point ? { ...point, text: `${num(pair[i]![k]!)}%` } : null;
+  });
+  const labelYs = endLabelYs(ends.map((end) => end?.y ?? null));
   const lines = layout.lines.map((line, i) => {
     const end = ends[i];
-    return { country: COUNTRY[i]!, path: line.path, at: line.at, end: end ? { x: end.x, y: end.y, text: end.text, labelY: labelYs[i]! } : null };
+    return { country: COUNTRY[i]!, path: line.path, at: line.at, end: end ? { ...end, labelY: labelYs[i]! } : null };
   });
   const plot: LinePlot = {
     kind: "line",
@@ -143,7 +131,7 @@ function barPlot(context: Context, values: Values, blank: Blank): { plot: BarPlo
     ticks: layout.ticks.map((t) => ({ y: t.y, text: `${numberText(t.value)}억` })),
     zero: layout.zero,
     bars: layout.bars,
-    cap: bar && typeof v === "number" ? { x: center(last), y: bar.negative ? bar.top + bar.height : bar.top, text: `${numberText(v)}억`, negative: bar.negative } : null,
+    cap: bar && typeof v === "number" ? { x: center(last), y: bar.negative ? layout.edge.negative : layout.edge.positive, text: `${numberText(v)}억`, negative: bar.negative } : null,
     pending: last >= 0 && last < n - 1,
   };
   const tips = tipsOf(context, center, (i) => [{ text: typeof values[i] === "number" ? `${numberText(values[i])}억 달러` : blank(i) }], () => []);
@@ -236,7 +224,6 @@ export function fxDriversView(input: DriversInput | null, history: readonly { da
       value: both < 0 ? null : num(kr[both]! - us[both]!),
       unit: "%p",
       legend: rateLegend,
-      month: rateShared < 0 ? undefined : monthName(months[rateShared]!),
       label: `한미 금리 차이 ${MONTHS}개월 그래프, ${failed || (both < 0 && !oneLost) ? empty : rateLegend.join(", ")}${monthNote(rateShared)}`,
       series: rate.map((values, i) => ({ name: NAME[COUNTRY[i]!], values })),
       ...rateLine,
@@ -250,7 +237,6 @@ export function fxDriversView(input: DriversInput | null, history: readonly { da
       value: latest[0] === null || latest[0] === undefined ? null : num(latest[0]),
       unit: "%",
       legend: cpiLegend,
-      month: cpiShared < 0 ? undefined : monthName(months[cpiShared]!),
       label: `물가상승률 ${MONTHS}개월 그래프, ${failed || (cpiBoth < 0 && !cpiLost) ? empty : cpiLegend.join(", ")}${monthNote(cpiShared)}`,
       series: cpi.map((values, i) => ({ name: NAME[COUNTRY[i]!], values })),
       ...linePlot(context, cpi, [blank.krCpi, blank.usCpi], cpiShared),
