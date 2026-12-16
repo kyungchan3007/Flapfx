@@ -26,18 +26,21 @@ function tickValues(lo: number, hi: number): number[] {
 /** 끝 값 글자 두 개가 겹치지 않는 세로 거리 (그래프 높이 %) */
 const LABEL_GAP = 15;
 /** 뒤로 이어지는 선에서 글자를 비키는 세로 거리 (그래프 높이 %) */
-const LABEL_CLEAR = 10;
-/** 선 위아래의 빈 공간 (그래프 높이 %) — 끝 점이 맨 위 · 아래여도 글자가 비키고 서로 밀 자리 */
-const LINE_MARGIN = LABEL_CLEAR + LABEL_GAP;
+const LABEL_CLEAR = 8;
+/** 선 위아래의 빈 공간 (그래프 높이에서 차지하는 몫) — 보통 · 끝 글자가 그쪽으로 밀려 나가는 그래프만 넓힘 */
+const EDGE = 1 / 12;
+const LABEL_ROOM = 0.2;
 
 /** 선 여러 개가 같은 눈금 · 빈 칸에서 끊음 · end 는 마지막으로 받은 달 · at 은 달마다의 점 */
-export function lineLayout(series: readonly (readonly (number | null)[])[]) {
+export function lineLayout(series: readonly (readonly (number | null)[])[], room: { top?: boolean; bottom?: boolean } = {}) {
   const all = series.flatMap(present);
   const min = all.length ? Math.min(...all) : 0;
   const max = all.length ? Math.max(...all) : 0;
-  const pad = max === min ? 0.5 : ((max - min) * LINE_MARGIN) / (100 - 2 * LINE_MARGIN);
-  const lo = min - pad;
-  const hi = max + pad;
+  const above = room.top ? LABEL_ROOM : EDGE;
+  const below = room.bottom ? LABEL_ROOM : EDGE;
+  const total = (max - min) / (1 - above - below);
+  const lo = max === min ? min - 0.5 : min - total * below;
+  const hi = max === min ? max + 0.5 : max + total * above;
   const yOf = (v: number) => ((hi - v) / (hi - lo)) * 100;
   const lines = series.map((values) => {
     const at = values.map((v, i): Point | null => (v === null ? null : { x: values.length > 1 ? (i / (values.length - 1)) * 100 : 100, y: yOf(v) }));
@@ -55,33 +58,47 @@ export function lineLayout(series: readonly (readonly (number | null)[])[]) {
 }
 
 
+type LabelEnd = { y: number; next: number | null } | null;
+
 /**
- * 끝 값 글자의 세로 자리 — 가로는 끝 점 옆 (작업 0595)
- * 끝 점 뒤로 선이 이어지면 다음 값이 오를 때 아래 · 내릴 때 위로 비킴 · 두 글자가 겹치면 비키지 않은 쪽을 더 밂
+ * 끝 값 글자의 세로 자리(경계 맞춤 전) — 가로는 끝 점 옆 (작업 0595)
+ * 끝 점 뒤로 선이 이어지면 다음 값이 오를 때 아래 · 내릴 때 위로 비킴
+ * 두 글자가 겹치면 비키지 않은 쪽을 비킨 글자 너머(선 반대쪽)로 보냄
  * next = 끝 점 뒤에서 처음으로 높이가 달라지는 점의 y · 끝 점과 같으면 평평하게 이어짐 · null 이면 이어지지 않음
  */
-export function endLabelYs(ends: readonly ({ y: number; next: number | null } | null)[]): (number | null)[] {
-  const shift = ends.map((e) => {
+export function freeLabelYs(ends: readonly LabelEnd[]): (number | null)[] {
+  const own = ends.map((e) => {
     if (!e || e.next === null) return 0;
     return e.next < e.y ? LABEL_CLEAR : -LABEL_CLEAR;
   });
-  const at = ends.map((e, i) => (e ? Math.min(100, Math.max(0, e.y + shift[i]!)) : null));
   const [a, b] = ends;
-  if (!a || !b) return at;
-  const [top, low] = a.y <= b.y ? [0, 1] : [1, 0];
-  if (at[low]! - at[top]! >= LABEL_GAP) return at;
-  if (shift[top] && !shift[low]) at[low] = at[top]! + LABEL_GAP;
-  else if (shift[low] && !shift[top]) at[top] = at[low]! - LABEL_GAP;
-  else {
-    const middle = (at[top]! + at[low]!) / 2;
-    at[top] = middle - LABEL_GAP / 2;
-    at[low] = middle + LABEL_GAP / 2;
+  if (!a || !b) return ends.map((e, i) => (e ? e.y + own[i]! : null));
+  // 이어지지 않는 글자도 끝 점이 가까우면 지나가는 선을 함께 비킴
+  const near = Math.abs(a.y - b.y) < LABEL_GAP;
+  const shift = own.map((s, i) => (s || !near ? s : own[1 - i]!));
+  const at = [a.y + shift[0]!, b.y + shift[1]!];
+  if (Math.abs(at[0]! - at[1]!) >= LABEL_GAP) return at;
+  // 비킨 쪽이 같으면(한쪽만 비켜도) 점에 가까운 글자는 두고 다른 글자를 선 반대쪽 바깥으로
+  const way = Math.sign(shift[0]!) || Math.sign(shift[1]!);
+  if (way && Math.sign(shift[0]!) !== -Math.sign(shift[1]!)) {
+    let kept = way * at[0]! <= way * at[1]! ? 0 : 1;
+    if (!shift[1 - kept]) kept = 1 - kept;
+    at[1 - kept] = at[kept]! + way * LABEL_GAP;
+    return at;
   }
-  // 겹침을 풀다가 그래프 밖으로 나가면 둘의 간격을 둔 채 안으로 옮김
-  const inside = Math.max(0, -at[top]!) - Math.max(0, at[low]! - 100);
-  at[top] = at[top]! + inside;
-  at[low] = at[low]! + inside;
+  const [top, low] = a.y <= b.y ? [0, 1] : [1, 0];
+  const middle = (at[top]! + at[low]!) / 2;
+  at[top] = middle - LABEL_GAP / 2;
+  at[low] = middle + LABEL_GAP / 2;
   return at;
+}
+
+/** 그래프 안(0 ~ 100)으로 — 두 글자는 간격을 둔 채 함께 옮김 (안전장치) */
+export function endLabelYs(ends: readonly LabelEnd[]): (number | null)[] {
+  const at = freeLabelYs(ends);
+  const shown = at.filter((y) => y !== null);
+  const inside = Math.max(0, -Math.min(...shown)) - Math.max(0, Math.max(...shown) - 100);
+  return at.map((y) => (y === null ? null : y + inside));
 }
 
 /** 두 선 사이 칠 — 둘 다 있는 달이 이어지는 구간마다 */
