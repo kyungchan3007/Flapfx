@@ -5,8 +5,9 @@
 //   서버 첫 그림 · 움직임 줄이기 = 가장 싼 달 · 열린 모양 · 숫자는 타이머가 아니라 requestAnimationFrame 으로
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { type ShadeState, type WindowScene, createWindowScene, grainUrl } from "./window-scene";
+import { prefersReducedMotion } from "@hav/ui/lib/motion/reduced-motion";
 
-const reducedNow = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedNow = prefersReducedMotion;
 
 /** 큰 숫자 — 달이 바뀌면 약 0.42초 동안 이전 값에서 새 값으로 (움직임 줄이기는 바로) */
 function useCountTo(target: number): number {

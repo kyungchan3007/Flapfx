@@ -5,8 +5,9 @@
 import { useLayoutEffect, useRef, useState } from "react";
 import { type SwitchSnapshot, takeFlyOrigin } from "../../switch/switch-memory";
 import { arcPoint } from "../../switch/switch-motion";
+import { prefersReducedMotion } from "@hav/ui/lib/motion/reduced-motion";
 
-const reducedNow = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reducedNow = prefersReducedMotion;
 
 export function useFlagFly(code: string, from: SwitchSnapshot | null) {
   const [flying, setFlying] = useState(() => from !== null && !reducedNow());

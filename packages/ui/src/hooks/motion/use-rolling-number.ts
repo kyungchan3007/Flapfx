@@ -3,8 +3,9 @@
 // 굴러가는 숫자 칸 · 판 상태 (작업 0227 · 0231 · 0312 에 rolling-number.tsx 에서 옮김) — 웹 애니메이션으로 띠를 굴림 · 움직임 줄이기면 바로 새 값
 import { type MutableRefObject, useCallback, useLayoutEffect, useRef, useState } from "react";
 import { ROLL_MID, ROLL_REPS, canRoll, rollDelayMs, rollDurationMs, rollShift, rollSteps } from "../../lib/motion/rolling-number";
+import { prefersReducedMotion } from "../../lib/motion/reduced-motion";
 
-const reduced = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+const reduced = prefersReducedMotion;
 
 
 type CellState = { pos: number; prev: number; init: boolean; anim: Animation | null; moving: boolean };

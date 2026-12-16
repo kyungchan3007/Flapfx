@@ -1,3 +1,5 @@
+@reference "tailwindcss";
+@reference "@hav/ui/tokens.css";
 /* 만드는 방식 (작업 0303) — admin.css 위에 */
 .adm-flow2 { display: grid; grid-template-columns: minmax(0, 1fr) 28px minmax(0, 1fr) 28px minmax(0, 2.4fr) 28px minmax(0, 1fr) 28px minmax(0, 1fr); align-items: center; padding: 8px 0 4px; }
 .adm-lane { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
@@ -128,4 +130,4 @@
 .adm-visits .r { border-top: 1px solid var(--a-line); }
 .adm-visits .r span { overflow-wrap: anywhere; }
 .adm-visits .r span:nth-child(n + 2) { font: 400 12px var(--a-mono); color: var(--a-sub); }
-@media (max-width: 640px) { .adm-visits .h, .adm-visits .r { padding-left: 16px; padding-right: 16px; gap: 8px; } }
+@variant max-sm { .adm-visits .h, .adm-visits .r { padding-left: 16px; padding-right: 16px; gap: 8px; } }

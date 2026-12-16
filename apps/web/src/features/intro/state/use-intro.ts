@@ -33,6 +33,7 @@ import { useIntroLoading } from "../loading/use-intro-loading";
 import { useIntroScene } from "../scene/use-intro-scene";
 import { INTRO_CLOSED_EVENT } from "./entry";
 import { useIntroModal } from "./use-intro-modal";
+import { prefersReducedMotion } from "@hav/ui/lib/motion/reduced-motion";
 
 /** 인트로가 쓰는 값 — 빌드 때 받은 환율 · 신호 · 물가 수준 · 국제항공료 지수 (없으면 빈 배열 · null) */
 export type IntroData = {
@@ -64,7 +65,7 @@ const safeStorage = (): Storage | null => {
 export function useIntro(data: IntroData) {
   const countries = useMemo(() => introCountries({ rates: data.rates, signals: data.signals, levels: data.levels }), [data]);
   // 움직임 줄이기 (prefers-reduced-motion) — 인트로는 마운트 뒤에만 그려지므로 여기서 읽어도 서버 HTML 과 어긋나지 않음
-  const [still] = useState<boolean>(() => window.matchMedia("(prefers-reduced-motion: reduce)").matches);
+  const [still] = useState<boolean>(() => prefersReducedMotion());
   const [month] = useState<number>(() => new Date().getMonth() + 1);
   const [today] = useState<string>(() => kstDate());
 

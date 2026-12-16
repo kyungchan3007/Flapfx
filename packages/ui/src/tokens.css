@@ -236,6 +236,9 @@
   /* 실시간 기록 · 터미널 느낌 — 글꼴 파일을 더 받지 않고 기기 글꼴만 */
   --font-mono: ui-monospace, "SF Mono", Menlo, Consolas, "D2Coding", monospace;
 
+  /* 화면 폭 기준 (작업 0579) — 휴대폰 < 40rem(640px · Tailwind 기본 sm) · 태블릿 < 56.25rem(900px) · 그 위는 데스크톱 · 기능 폴더 CSS 는 @reference 뒤 @variant max-sm · sm · max-tablet · tablet 으로 씀 */
+  --breakpoint-tablet: 56.25rem;
+
   /* 크기 단계 — Figma 텍스트 스타일 (모바일은 clamp 로 줄임 · 홈 모바일 제목 약 48) */
   /* 큰 제목 · 큰 숫자 자간 — font-display 를 쓰는 곳은 tracking-display (작업 0176 · 한곳에서) */
   --tracking-display: -0.03em;

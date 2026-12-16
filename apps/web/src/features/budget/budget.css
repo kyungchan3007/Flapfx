@@ -1,3 +1,5 @@
+@reference "tailwindcss";
+@reference "@hav/ui/tokens.css";
 /* 예산으로 여행지 찾기 (작업 0537) — 색은 토큰만 · 줄 높이 고정(입력이 바뀌어도 안 움직임) · 움직임 없음 */
 .bud {
   max-width: 72rem;
@@ -280,12 +282,12 @@
 .bud-date-short {
   display: none;
 }
-@media (max-width: 899px) {
+@variant max-tablet {
   .bud-top {
     grid-template-columns: minmax(0, 1fr);
   }
 }
-@media (max-width: 639px) {
+@variant max-sm {
   .bud {
     padding: 1.5rem 1rem 3rem;
   }
