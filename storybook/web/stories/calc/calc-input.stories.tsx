@@ -4,7 +4,7 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { colorIn } from "../_play/color";
 import { byId, rect } from "../_play/page";
 import { at } from "../_play/viewport";
-import { Calc } from "./calc";
+import { Calc, liveRows } from "./calc";
 
 const meta = { title: "운영/calc/입력", parameters: { layout: "fullscreen" }, globals: at(1280), render: () => <Calc /> } satisfies Meta;
 export default meta;
@@ -82,7 +82,7 @@ export const Announce: Story = {
     await fill(field(c, "#duty"), "8");
     await waitFor(() => expect(say.textContent).toMatch(/^모두 합쳐 예상 [\d,]+원 · \$150 줄이면 면세$/));
     const total = say.textContent!.replace("모두 합쳐 예상 ", "").replace(/원 · .*$/, "");
-    await expect([...byId(c, "calc-result").querySelectorAll("dl > div")].at(-1)!.textContent).toContain(total);
+    await expect(liveRows(byId(c, "calc-result")).at(-1)!.textContent).toContain(total);
     await fill(field(c, "#price"), "0");
     await waitFor(() => expect(say.textContent).toBe("물건 값은 0보다 커야 합니다"));
     await fill(field(c, "#price"), "");
