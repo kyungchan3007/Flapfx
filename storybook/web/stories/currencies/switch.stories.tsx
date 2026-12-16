@@ -280,3 +280,20 @@ export const Busy: Story = {
     await waitFor(() => expect(id("currency-chips")).not.toHaveAttribute("aria-busy", "true"), { timeout: 6000 });
   },
 };
+
+export const ListBusy: Story = {
+  name: "목록에서 고름 · 목록 aria-busy",
+  beforeEach: withMotion,
+  play: async () => {
+    const list = () => one('nav[aria-label="통화 목록"]')!;
+    const row = () => list().querySelector<HTMLAnchorElement>('a[href="/currencies/THB"]')!;
+    await waitFor(() => expect(row()).toBeVisible());
+    await expect(list()).not.toHaveAttribute("aria-busy", "true");
+    row().scrollIntoView({ block: "center" });
+    row().click();
+    await waitFor(() => expect(list()).toHaveAttribute("aria-busy", "true"), { interval: 10 });
+    await expect(row()).not.toHaveAttribute("aria-disabled");
+    await waitFor(() => expect(row()).toHaveAttribute("aria-current", "page"), { timeout: 6000 });
+    await waitFor(() => expect(list()).not.toHaveAttribute("aria-busy", "true"), { timeout: 6000 });
+  },
+};
