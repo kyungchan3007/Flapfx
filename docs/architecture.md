@@ -276,6 +276,7 @@ storybook/                    npm 워크스페이스 밖 · 설치 한 벌(packa
 | 패키지끼리 `../` import 금지 | (예정) eslint `no-restricted-imports` | `@hav/config` eslint |
 | `apps/web` 은 외부 환율 API를 직접 부르지 않음 | (예정) eslint · 테스트 | `@hav/config` eslint |
 | API 입력은 zod 검증을 거침 | 슬라이스 테스트 | `apps/api` 테스트 |
+| 토큰 없는 공개 쓰기 경로는 `writeLimit` 을 거침 · 관리 쓰기 경로는 토큰 | 단위 테스트 (작업 0590) | `apps/api/src/shared/http/write-limit.ts` |
 | API 라우트에 쿼리 금지 · 쿼리는 기능별 `store.ts` | 테스트 (작업 0127) | `apps/api/src/role-boundary.test.ts` |
 | API store 는 계산 없음 · 인증 머리글은 `auth.ts` 에서만 · 라우트 직접 safeParse 금지 · 도메인 오류 클래스 금지 · 도메인끼리 가져오기 금지 · `sync` · `plain` 은 패키지 없이 `.ts` 상대 경로만 · 도메인 하위 폴더는 sources · sync · collect · fixtures | 테스트 (작업 0404) | `apps/api/src/role-boundary.test.ts` |
 | 로그는 JSON 한 줄 · 비밀값 가림 | 테스트 (작업 0127) | `apps/api/src/shared/log.ts` |

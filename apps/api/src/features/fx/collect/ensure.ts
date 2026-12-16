@@ -14,19 +14,23 @@ export const ENSURE_GAP_MS = 20 * 60_000;
 export type EnsureResult = { done: false; why: "weekend" | "too-early" | "recent-run" } | ({ done: true } & DailyResult);
 
 export type EnsureDeps = DailyDeps & {
-  lastRunAt: () => Promise<string | null>;
   fallbackDate?: (today: string) => Promise<string | null>;
   /** 그 날짜에 예비 값으로 남은 통화 — 없으면 수출입은행만 다시 받음 */
   fallbackCurrencies?: (date: string) => Promise<string[]>;
 };
 
-export async function ensureToday(deps: EnsureDeps, now: Date = new Date()): Promise<EnsureResult> {
+/** 수집할 수 있는 시간이 아니면 그 이유 — 평일 · 한국 11:30 뒤 (경로가 20분 제한보다 먼저 확인) */
+export function ensureWindow(now: Date): "weekend" | "too-early" | null {
   const k = kstNow(now);
   const day = k.getUTCDay();
-  if (day === 0 || day === 6) return { done: false, why: "weekend" };
-  if (k.getUTCHours() * 60 + k.getUTCMinutes() < 11 * 60 + 30) return { done: false, why: "too-early" };
-  const last = await deps.lastRunAt();
-  if (last && now.getTime() - Date.parse(last) < ENSURE_GAP_MS) return { done: false, why: "recent-run" };
+  if (day === 0 || day === 6) return "weekend";
+  if (k.getUTCHours() * 60 + k.getUTCMinutes() < 11 * 60 + 30) return "too-early";
+  return null;
+}
+
+export async function ensureToday(deps: EnsureDeps, now: Date = new Date()): Promise<EnsureResult> {
+  const why = ensureWindow(now);
+  if (why) return { done: false, why };
   const today = kstDate(now);
   const r = await dailyFx(today, true, deps);
   if (!r.skipped) return { done: true, ...r };
