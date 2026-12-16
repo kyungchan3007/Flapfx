@@ -20,3 +20,6 @@ export async function enter(root: Element, price: string, duty = "") {
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 }
 export const slot = (root: Element, name: string) => root.querySelector<HTMLElement>(`[data-testid="calc-result"] [data-testid="rolling-number"][data-slot="${name}"]`);
+/** 작업 0584: 결과 카드의 보이는 층만 — 숨긴 높이 층([inert])의 같은 글 · 줄은 뺌 */
+export const HIDDEN = "[inert], [inert] *, script, style";
+export const liveRows = (card: Element) => [...card.querySelectorAll("dl > div")].filter((r) => !r.closest("[inert]"));

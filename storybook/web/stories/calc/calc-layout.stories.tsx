@@ -4,7 +4,7 @@ import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
 import { colorIn, contrast } from "../_play/color";
 import { byId, overflowX, rect, round } from "../_play/page";
 import { at, custom, pixel } from "../_play/viewport";
-import { Calc, enter } from "./calc";
+import { Calc, HIDDEN, enter, liveRows } from "./calc";
 
 const meta = { title: "운영/calc/배치", parameters: { layout: "fullscreen" }, render: () => <Calc /> } satisfies Meta;
 export default meta;
@@ -82,7 +82,7 @@ export const Phone: Story = {
     const c = ctx.canvasElement;
     await blue(ctx);
     // 결과 카드 아래에 빈칸이 남지 않음
-    const note = within(byId(c, "calc-result")).getByText("예상 금액입니다 · 세금은 통관 때 확정");
+    const note = within(byId(c, "calc-result")).getByText("예상 금액입니다 · 세금은 통관 때 확정", { ignore: HIDDEN });
     await expect(rect(byId(c, "calc-result")).bottom - rect(note).bottom).toBeLessThanOrEqual(84);
     // 제목 ~ 설명 사이가 작고 값을 바꿔도 그대로 · 수입물가 숫자 카드 두 장 나란히
     const lede = () => rect(c.querySelector("main section p")!).top;
@@ -257,7 +257,7 @@ const sizes = (c: Element) => {
 };
 const rows = (c: Element) => {
   const top = rect(byId(c, "calc-result")).top;
-  return [...byId(c, "calc-result").querySelectorAll("dl > div")].map((r) => Math.round(rect(r).top - top));
+  return liveRows(byId(c, "calc-result")).map((r) => Math.round(rect(r).top - top));
 };
 const fixedSize: Play = async ({ canvasElement: c }) => {
   await frames();
@@ -307,5 +307,71 @@ export const Example390: Story = {
     await userEvent.type(c.querySelector<HTMLInputElement>("#shipping")!, "xyz");
     await frames();
     await expect(Math.abs(height() - first)).toBeLessThanOrEqual(1);
+  },
+};
+
+// 작업 0584 — 결과 카드 높이 고정을 여러 폭에서: 빈 상태 · 한도 안 · 넘음 · 가장 큰 금액 · 오류 · 합산 문장 사이에 카드 높이 · 아래 구간 위치가 그대로
+//   값은 한 번에 넣음(글자마다 다시 그리면 좁은 폭에서 CI 시간 초과)
+const put = async (c: HTMLElement, price: string, duty: string) => {
+  await fireEvent.input(c.querySelector("#price")!, { target: { value: price } });
+  await fireEvent.input(c.querySelector("#duty")!, { target: { value: duty } });
+};
+const settle = async (c: HTMLElement) => {
+  const card = byId(c, "calc-result");
+  for (let i = 0; i < 40; i++) {
+    (card.getAnimations({ subtree: true }) as Animation[]).forEach((a) => a.finish());
+    await frames();
+    if (!card.querySelector('[data-testid="rolling-number"][data-state="rolling"]')) return;
+  }
+};
+const place = (c: Element) => {
+  const [result, imports] = ["calc-result", "import-price-section"].map((id) => rect(byId(c, id)));
+  return [round(result.height), round(imports.top - result.top)];
+};
+const allStates: Play = async ({ canvasElement: c }) => {
+  await userEvent.selectOptions(c.querySelector<HTMLSelectElement>("#currency")!, "USD");
+  // 더한 물건 칸을 먼저 만들어 둠 — 넓은 화면은 카드가 입력 묶음 높이를 따라가므로 입력 줄 수를 같게 두고 비교
+  await userEvent.click(byId(c, "combined-add"));
+  const extra = () => within([...c.querySelectorAll<HTMLElement>('[data-testid="combined-item"]')].at(-1)!).getByRole("textbox");
+  await put(c, "", "");
+  await settle(c);
+  const first = place(c);
+  const same = async (state: string) => {
+    await settle(c);
+    for (const [i, v] of place(c).entries()) await expect(Math.abs(v - first[i]), `${state} · ${i ? "아래 구간 위치" : "카드 높이"}`).toBeLessThanOrEqual(1);
+    await expect(overflowX(), state).toBeLessThanOrEqual(0);
+  };
+  for (const [state, price, duty] of [["한도 안", "100", ""], ["넘음 · 관세율 없음", "350", ""], ["넘음", "350", "8"], ["가장 큰 금액", "9999999999", "100"], ["가장 큰 금액 · 관세율 없음", "9999999999", ""], ["오류", "0", ""]]) {
+    await put(c, price, duty);
+    await same(state);
+  }
+  await put(c, "180", "100");
+  await fireEvent.input(extra(), { target: { value: "60" } });
+  await waitFor(() => expect(c.querySelector('[data-testid="combined-sentence"]')).not.toBeNull());
+  await same("합산 문장");
+};
+export const States270: Story = { name: "모든 상태에서 결과 카드 높이 고정 270", globals: at(270), play: allStates };
+export const States320: Story = { name: "모든 상태에서 결과 카드 높이 고정 320", ...custom(320), play: allStates };
+export const States412: Story = { name: "모든 상태에서 결과 카드 높이 고정 412", ...pixel, play: allStates };
+export const States640: Story = { name: "모든 상태에서 결과 카드 높이 고정 640", ...custom(640), play: allStates };
+export const States900: Story = { name: "모든 상태에서 결과 카드 높이 고정 900", ...custom(900), play: allStates };
+export const States1280: Story = { name: "모든 상태에서 결과 카드 높이 고정 1280", globals: at(1280), play: allStates };
+
+// 높이를 잡는 숨긴 층은 보이지도, 읽히지도, 눌리지도 않음
+export const HiddenLayer: Story = {
+  name: "숨긴 높이 층은 읽기 · 초점 · 클릭에서 빠짐",
+  globals: at(390),
+  play: async ({ canvasElement: c }) => {
+    await enter(c, "350", "8");
+    const card = byId(c, "calc-result");
+    const layers = card.querySelectorAll<HTMLElement>('[inert][aria-hidden="true"]');
+    await expect(layers).toHaveLength(1);
+    const layer = layers[0];
+    await expect(getComputedStyle(layer).visibility).toBe("hidden");
+    await expect(layer.querySelectorAll('[data-testid], [aria-live]')).toHaveLength(0);
+    await expect(rect(card).height).toBeGreaterThanOrEqual(rect(layer).height - 0.5);
+    await expect(within(card).getAllByRole("navigation", { name: "다음에 볼 것" })).toHaveLength(1);
+    await expect(within(card).getAllByRole("link")).toHaveLength(2);
+    await expect(liveRows(card)).toHaveLength(6);
   },
 };

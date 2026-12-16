@@ -6,7 +6,7 @@ import { byId, rect } from "../_play/page";
 import { rate } from "../_fixtures/fx";
 import { at } from "../_play/viewport";
 import { finishAnimations, withClock } from "../../../ui/stories/_play/clock";
-import { Calc, enter, slot } from "./calc";
+import { Calc, enter, slot, HIDDEN } from "./calc";
 
 const meta = { title: "운영/calc/값", parameters: { layout: "fullscreen" }, render: () => <Calc /> } satisfies Meta;
 export default meta;
@@ -70,7 +70,7 @@ export const Combined: Story = {
     await expect(sentence(c)).toHaveLength(1);
     await expect(sentence(c)[0]).toHaveTextContent("물건 두 개 합계 $180 + $60 = $240 · 하나씩은 한도 안이지만 합치면 넘습니다");
     await expect(byId(c, "calc-limit-bar")).toHaveAttribute("data-ratio", "1.2");
-    await expect(byId(c, "calc-result").textContent).toContain("넘");
+    await expect(byId(c, "calc-tag-top").textContent).toContain("넘");
     await expect(byId(c, "calc-result").contains(sentence(c)[0])).toBe(true);
     await expect(rect(sentence(c)[0]).top).toBeGreaterThanOrEqual(rect(byId(c, "calc-limit-bar")).bottom - 1);
   },
@@ -148,7 +148,7 @@ function wideFont() {
 }
 async function whole(c: HTMLElement) {
   const card = byId(c, "calc-result");
-  await expect(within(card).getByText("예상 금액입니다 · 세금은 통관 때 확정")).toBeVisible();
+  await expect(within(card).getByText("예상 금액입니다 · 세금은 통관 때 확정", { ignore: HIDDEN })).toBeVisible();
   const box = rect(card);
   const vw = document.documentElement.clientWidth;
   const out = [...card.querySelectorAll('[data-testid="rolling-number"], p, dt, dd')]
