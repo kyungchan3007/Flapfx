@@ -9,7 +9,7 @@
 | 3 | 루프 | 바꿀 파일 30개 넘음 | Full Loop (trace 씀) |
 | 4 | 범위 | test 가 보조 설명 글 43파일 74줄을 찾음 (lead 는 className 전체가 같은 것만 세어 15개를 빠트림) | 범위 줄이지 않고 계획에 15개 더함 |
 
-| 구현 | 치환 | `text-small text-fg-2` → `text-note` (58곳 · 계획 밖 14파일 포함) · 가는 선 `mid-line` 7곳 · 제목 상수 8곳 | 겹치는 글자 클래스가 있는 곳은 건너뜀(page-footer 하나) · 간격은 그대로 |
+| 구현 | 치환 | `text-small text-fg-2` → `text-note` (58곳 · 계획 밖 14파일 포함) · 가는 선 `mid-line` 7곳 · 제목 상수 8곳 | page-footer 는 처음에 건너뛰었다가 lead 판단(`[&_a]:text-fg` 는 안쪽 a 에만 걸려 이 요소의 글자 크기 · 색과 겹치지 않음)으로 `text-note` 로 바꿈 · 간격은 그대로 |
 
 ## 허점
 - 반복 className 을 셀 때 className 전체가 같은 것만 셈 → 다른 클래스와 섞인 곳이 빠짐 · 검사식(부분 일치)으로 세야 함

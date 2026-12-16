@@ -102,6 +102,5 @@
 - 커밋 경고 판단: 없음 (반복 className 경고는 이 묶음이 이름으로 바꾼 모양이라 남지 않음)
 
 ## 허점
-- 같은 요소에 다른 글자 크기 · 색 클래스가 겹쳐 바꾸지 않은 곳: `packages/ui/src/components/layout/page-footer.tsx` (`text-small text-fg-2` 와 자식 링크용 `[&_a]:text-fg` · `[&_a]:hover:text-fg` 가 같은 요소) · 다른 곳은 겹침 없음
 - `currency-more.tsx:63` 의 `text-[1.375rem] font-bold text-fg` 는 작은 섹션 제목과 `tracking-display` 가 달라 같은 모양이 아니라 그대로
 - 빌드 확인: `.text-note` · `.mid-line` 이 빌드 CSS 에 한 번씩 나오고, `.ts` 상수(`heading.ts`) 안 클래스(`text-[2.25rem]` · `text-[1.75rem]` · `text-[1.25rem]` · `text-[1.375rem]`)도 Tailwind 가 찾음 · 번들 CSS 351,668 → 351,892 바이트(+224)
