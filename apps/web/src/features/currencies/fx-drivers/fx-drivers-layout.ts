@@ -47,6 +47,36 @@ export function lineLayout(series: readonly (readonly (number | null)[])[]) {
   return { lines, ticks };
 }
 
+/** 끝 값 글자 두 개가 겹치지 않는 세로 거리 (그래프 높이 %) */
+const LABEL_GAP = 15;
+/** 뒤로 이어지는 선에서 글자를 비키는 세로 거리 (그래프 높이 %) */
+const LABEL_CLEAR = 10;
+
+/**
+ * 끝 값 글자의 세로 자리 — 가로는 끝 점 옆 (작업 0595)
+ * 끝 점 뒤로 선이 이어지면 다음 값이 오를 때 아래 · 내릴 때 위로 비킴 · 두 글자가 겹치면 비키지 않은 쪽을 더 밂
+ * next = 끝 점 뒤에서 처음으로 높이가 달라지는 점의 y · 끝 점과 같으면 평평하게 이어짐 · null 이면 이어지지 않음
+ */
+export function endLabelYs(ends: readonly ({ y: number; next: number | null } | null)[]): (number | null)[] {
+  const shift = ends.map((e) => {
+    if (!e || e.next === null) return 0;
+    return e.next < e.y ? LABEL_CLEAR : -LABEL_CLEAR;
+  });
+  const at = ends.map((e, i) => (e ? Math.min(100, Math.max(0, e.y + shift[i]!)) : null));
+  const [a, b] = ends;
+  if (!a || !b) return at;
+  const [top, low] = a.y <= b.y ? [0, 1] : [1, 0];
+  if (at[low]! - at[top]! >= LABEL_GAP) return at;
+  if (shift[top] && !shift[low]) at[low] = at[top]! + LABEL_GAP;
+  else if (shift[low] && !shift[top]) at[top] = at[low]! - LABEL_GAP;
+  else {
+    const middle = (at[top]! + at[low]!) / 2;
+    at[top] = middle - LABEL_GAP / 2;
+    at[low] = middle + LABEL_GAP / 2;
+  }
+  return at;
+}
+
 /** 두 선 사이 칠 — 둘 다 있는 달이 이어지는 구간마다 */
 export function bandPath(a: readonly (Point | null)[], b: readonly (Point | null)[]): string {
   const runs: [Point, Point][][] = [[]];
