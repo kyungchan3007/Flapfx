@@ -6,7 +6,8 @@ import { useCurrencyPick } from "./use-currency-pick";
 
 const push = vi.fn();
 vi.mock("next/navigation", () => ({ usePathname: () => "/currencies/USD", useRouter: () => ({ push }) }));
-vi.mock("motion/react", () => ({ useReducedMotion: () => false }));
+let reduce = false;
+vi.mock("motion/react", () => ({ useReducedMotion: () => reduce }));
 
 const CODES = ["USD", "JPY", "EUR", "THB", "GBP"];
 
@@ -26,6 +27,7 @@ const settle = () => vi.advanceTimersByTimeAsync(2000);
 beforeEach(() => {
   vi.useFakeTimers();
   push.mockClear();
+  reduce = false;
   vi.stubGlobal("document", { querySelector: () => null }); // 올라갈 자리 없음 → 스크롤 없이 진행
 });
 afterEach(() => {
@@ -40,6 +42,19 @@ describe("통화 고르기 연타", () => {
     await settle();
     expect(h.commit.mock.calls).toEqual([[CODES, "USD", "GBP"]]);
     expect(push.mock.calls).toEqual([["/currencies/GBP", { scroll: false }]]);
+  });
+
+  // 사람이 누르는 간격(약 100ms) — 같은 틱에 몰아 부르는 것만으로는 못 잡음 (PR #837 리뷰)
+  it.each([false, true])("스크롤 없이 100ms 간격 세 번 (움직임 줄이기 %s) → 저장 · 이동 한 번 · 마지막 통화", async (less) => {
+    reduce = less;
+    const h = hook();
+    for (const code of ["JPY", "EUR", "THB"]) {
+      void h.pick(code);
+      await vi.advanceTimersByTimeAsync(100);
+    }
+    await settle();
+    expect(h.commit.mock.calls).toEqual([[CODES, "USD", "THB"]]);
+    expect(push.mock.calls).toEqual([["/currencies/THB", { scroll: false }]]);
   });
 
   it("고르는 중에 지금 통화를 다시 누르면 앞 누름을 끊음 → 저장 · 이동 없음", async () => {
