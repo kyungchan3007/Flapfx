@@ -230,4 +230,21 @@ describe("fxBuckets", () => {
     expect(real.at(-1)!.date).toBe("2026-12-16");
     expect(months.reduce((n, b) => n + b.days, 0)).toBe(real.length);
   });
+
+  // 작업 0593: 날짜순이 아닌 입력도 예전처럼 입력 순서대로 더함 (부동소수 합은 순서에 따라 마지막 자리가 달라짐)
+  const reversed = [...real].reverse();
+  const mixed = [...real.filter((_, i) => i % 3 === 2), ...real.filter((_, i) => i % 3 === 0).reverse(), ...real.filter((_, i) => i % 3 === 1)];
+
+  it.each([
+    ["날짜 역순", reversed],
+    ["섞인 입력", mixed],
+  ])("%s — 월평균은 예전 식(입력순 합 ÷ 개수)과 마지막 자리까지 같고 오래된 달부터", (_name, rows) => {
+    const want = before(rows);
+    expect(want, "이 자료는 더하는 순서가 다르면 값이 달라져야 검사가 됨").not.toEqual(before(real));
+    const got = fxMonthlyAverage(rows);
+    expect(got.map((m) => m.period)).toEqual(want.map((w) => w.period));
+    got.forEach((m, i) => expect(m.value, m.period).toBe(want[i]!.value));
+    expect([got[0]!.period, got.at(-1)!.period]).toEqual(["2025-10", "2026-12"]);
+    expect(fxBuckets(rows, "week").map((b) => b.period)).toEqual(fxBuckets(real, "week").map((b) => b.period));
+  });
 });
