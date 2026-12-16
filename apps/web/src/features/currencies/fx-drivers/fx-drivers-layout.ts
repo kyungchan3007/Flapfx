@@ -88,21 +88,19 @@ export function bandPath(a: readonly (Point | null)[], b: readonly (Point | null
     .join("");
 }
 
-/** 막대 값 글자 한 줄이 들어가는 여백 (그래프 높이에서 차지하는 몫) — 낮은 칸 104px 기준 약 20px */
-const CAP_ROOM = 0.2;
+/** 막대 값 글자 반 높이 (그래프 높이에서 차지하는 몫) — 낮은 칸 104px 기준 약 9px */
+const CAP_HALF = 0.09;
 
-/** 0 기준 막대 — 양수는 위 · 음수는 아래 · 막대가 있는 쪽 끝에 가장 긴 막대의 값 글자 여백 */
+/** 0 기준 막대 — 양수는 위 · 음수는 아래 · 위아래 여유 10% · 값 글자(막대 끝 높이)의 반이 칸 안에 들어가게 */
 export function barLayout(values: readonly (number | null)[]) {
   const all = present(values);
   const max = Math.max(0, ...all);
   const min = Math.min(0, ...all);
-  const above = max > 0 ? CAP_ROOM : 0;
-  const below = min < 0 ? CAP_ROOM : 0;
-  const total = (max - min) / (1 - above - below) || 1;
-  const top = max + total * above;
-  const span = total;
+  const top = max && Math.max(max * 1.1, (max - CAP_HALF * min * 1.1) / (1 - CAP_HALF));
+  const bottom = min && Math.min(min * 1.1, (min - CAP_HALF * max * 1.1) / (1 - CAP_HALF));
+  const span = top - bottom || 1;
   const yOf = (v: number) => ((top - v) / span) * 100;
-  const zero = max === 0 && min === 0 ? 100 : yOf(0);
+  const zero = top === 0 && bottom === 0 ? 100 : yOf(0);
   const bars = values.map((v): Bar | null => (v === null ? null : { top: v > 0 ? yOf(v) : zero, height: (Math.abs(v) / span) * 100, negative: v < 0 }));
   // 0 과, 양쪽에서 가장 큰 보기 좋은 값 — 0 선에 너무 붙는 쪽은 글자가 겹쳐 뺌
   const side = (max: number) => niceSteps.findLast((s) => s <= max);
