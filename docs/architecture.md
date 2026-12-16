@@ -59,7 +59,7 @@
 | 무엇 | 언제 | 어떻게 |
 | --- | --- | --- |
 | 사이트 (Pages) | main 머지마다 · PR 마다 미리보기 | Cloudflare Pages ↔ GitHub 연결 |
-| API (Worker) | main 의 `checks` 가 통과하면 | `.github/workflows/deploy-api.yml` — D1 마이그레이션 → `wrangler deploy` → `/health` 확인 |
+| API (Worker) | main 에 머지되면 (main 은 따로 검사하지 않음 · 작업 0601) | `.github/workflows/deploy-api.yml` — D1 마이그레이션 → `wrangler deploy` → `/health` 확인 |
 | 사이트 다시 빌드 | 평일 03:30 UTC (수집 30분 뒤) | `.github/workflows/rebuild-site.yml` — Pages 배포 훅 |
 | 비밀값 | 사람이 GitHub Secrets 에 | `CLOUDFLARE_API_TOKEN` · `CLOUDFLARE_ACCOUNT_ID` · `PAGES_DEPLOY_HOOK` — 없으면 건너뜀 |
 

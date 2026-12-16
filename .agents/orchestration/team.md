@@ -154,7 +154,7 @@
   - main 반영(작업 0499 · #671 · develop 통째): 사용자가 "main 반영"이라고 할 때만 한다.
     1. develop 의 최신 gate · develop 머지 뒤 전체 e2e(`develop-e2e.yml`)가 통과한 시점을 고른다. 미완성 기능은 기능 플래그(`apps/web/src/shared/flags.ts`)로 꺼져 있어야 한다
     2. `npm run release:cut` 으로 그 시점을 통째로 `release/` 브랜치로 떼어 낸다(이름에 네 자리 숫자 묶음 금지 · 작업 번호로 읽힘). cherry-pick 하지 않는다
-    3. main 대상 PR 을 연다(제목: 운영 반영 날짜 (n): 내용). gate(운영 사이트 전체 e2e)가 통과하면 사용자가 확인하고 머지한다(사용자가 위임하면 lead 가 머지). 반영용 브랜치는 머지할 때 지운다
+    3. main 대상 PR 을 연다(제목: 운영 반영 날짜 (n): 내용). gate(검사 없이 통과 · 1번의 develop 전체 검사가 근거 · 작업 0601)가 통과하면 사용자가 확인하고 머지한다(사용자가 위임하면 lead 가 머지). 반영용 브랜치는 머지할 때 지운다
     4. release 에서 실패하면 develop 에서 고쳐 develop 에 머지한 뒤 다시 떼어 낸다(release 에서 직접 고치지 않음 · 두 브랜치가 갈라지지 않게)
     - develop 전용 경로는 `release:cut` 이 release 브랜치에서 빼고(커밋 하나 "운영 반영: develop 전용 경로 빼기") main 에 올리지 않는다: `rigs/` · `.claude/` · `HANDOFF.md` · `AGENTS.md` · `CLAUDE.md` · `.agents/specs/`(작업표 포함) · `.agents/orchestration/` · `docs/`(알리기 · 측정 자료 문서 포함) · `storybook/`. 목록은 `release-cut.mjs` 의 `DEV_ONLY_PATHS` 한 곳. main 에 이미 있는 파일은 지우지 않고 main 판으로 둔다(develop 의 바뀐 내용만 안 올라감). 코드 · 게이트 · 워크플로는 develop 에서 돈 그대로 간다
     - 첫 통째 반영 전에 main 을 develop 에 한 번 합친다(지난 cherry-pick 으로 갈라진 기록 정리)
