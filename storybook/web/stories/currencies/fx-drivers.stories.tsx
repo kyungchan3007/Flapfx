@@ -60,11 +60,13 @@ const spill = (box: Element) => {
 const all = (id: string, root: Element = section()) => [...root.querySelectorAll<HTMLElement>(`[data-testid="${id}"]`)];
 const card = (id: string) => section().querySelector<HTMLElement>(`[data-testid="fx-card"][data-card="${id}"]`)!;
 const shown = (id: string) => all(id).filter((e) => e.checkVisibility({ visibilityProperty: true }));
+/** 592 미만 — 막대 카드는 세로 그래프가 없어 말풍선 · 초점도 없음 */
+const narrow = () => window.innerWidth < 592;
 const tips = () => shown("fx-tip").map((t) => t.textContent ?? "");
 const monthOf = (text: string) => text.match(/\d{2}년 \d{1,2}월/)?.[0] ?? "";
 /** 네 카드 말풍선이 같은 달인지 보고 그 달을 돌려줌 */
 async function sameMonth() {
-  await waitFor(() => expect(tips()).toHaveLength(4));
+  await waitFor(() => expect(tips()).toHaveLength(narrow() ? 2 : 4));
   const months = tips().map(monthOf);
   await expect(new Set(months).size).toBe(1);
   await expect(months[0]).not.toBe("");
@@ -141,14 +143,17 @@ const tooltip: Play = async () => {
   await expect(await sameMonth()).toBe("26년 5월");
   const text = (id: string) => all("fx-tip", card(id))[0].textContent!;
   await expect(text("rate-gap")).toMatch(/한국 2\.5%.*미국 3\.75%/);
-  await expect(text("current-account")).toContain("101억 달러");
-  await expect(text("foreign-portfolio")).toContain("5억 달러");
+  if (!narrow()) {
+    await expect(text("current-account")).toContain("101억 달러");
+    await expect(text("foreign-portfolio")).toContain("5억 달러");
+  }
   await expect(text("inflation")).toMatch(/한국 2\.1%.*미국 2\.7%/);
   for (const t of tips()) await expect(t).toMatch(/원\/달러 1,490원$/);
   await waitFor(() => expect(shown("fx-end")).toHaveLength(0)); // 짧은 전환이 끝난 뒤
   await expect(overflowX()).toBeLessThanOrEqual(0);
   for (const c of all("fx-card")) {
-    const [tip] = all("fx-tip", c);
+    const [tip] = all("fx-tip", c).filter((t) => t.checkVisibility());
+    if (!tip) continue;
     await expect(rect(tip).left).toBeGreaterThanOrEqual(rect(c).left - 1);
     await expect(rect(tip).right).toBeLessThanOrEqual(rect(c).right + 1);
   }
@@ -160,11 +165,11 @@ export const HoverPhone: Story = { name: "올림 — 390", globals: at(390), pla
 export const HoverNarrow: Story = { name: "올림 — 270 에서 말풍선이 카드 안", globals: at(270), play: tooltip };
 
 export const Press: Story = {
-  name: "누름 — 네 카드에 말풍선",
+  name: "누름 — 390 · 선 카드 두 장에 말풍선",
   globals: at(390),
   play: async () => {
     const { userEvent: real } = await import("vitest/browser");
-    const plot = all("fx-plot", card("current-account"))[0];
+    const plot = all("fx-plot", card("rate-gap"))[0];
     plot.scrollIntoView({ block: "center" });
     await real.click(plot);
     await expect(await sameMonth()).toBe("26년 5월");
@@ -245,7 +250,15 @@ export const Read: Story = {
 const partial: Play = async () => {
   await userEvent.click(byId(document.body, "show-partial"));
   const missing = (id: string) => all("fx-missing", card(id));
-  for (const id of ["rate-gap", "current-account"]) {
+  if (narrow()) {
+    const [note] = all("fx-rows-empty", card("current-account"));
+    await expect(note).toBeVisible();
+    await expect(note.textContent).toContain("받지 못");
+    await expect(lines(note)).toBe(1);
+    await expect(spill(card("current-account"))).toEqual([]);
+    await expect(all("fx-rows-name", card("current-account"))[0].textContent).toMatch(/경상수지.*받지 못함/);
+  }
+  for (const id of narrow() ? ["rate-gap"] : ["rate-gap", "current-account"]) {
     const [note] = missing(id);
     await expect(note, id).toBeVisible();
     await expect(note.textContent).toBe("자료를 받지 못했습니다");
@@ -260,12 +273,12 @@ const partial: Play = async () => {
   await expect(card("rate-gap").textContent).toContain("한국 3%");
   await expect(all("fx-bar", card("current-account"))).toHaveLength(0);
   await expect(all("fx-bar", card("foreign-portfolio"))).toHaveLength(13);
-  const chart = all("fx-chart", card("current-account"))[0];
-  await expect(chart).toHaveAccessibleName(/경상수지.*받지 못함/);
+  const chart = all("fx-chart", card(narrow() ? "rate-gap" : "current-account"))[0];
+  if (!narrow()) await expect(chart).toHaveAccessibleName(/경상수지.*받지 못함/);
   chart.focus();
   await userEvent.keyboard("{ArrowLeft}");
   await sameMonth();
-  await expect(all("fx-tip", card("current-account"))[0].textContent).toContain("받지 못함");
+  if (!narrow()) await expect(all("fx-tip", card("current-account"))[0].textContent).toContain("받지 못함");
   await expect(all("fx-tip", card("rate-gap"))[0].textContent).toMatch(/한국 3%.*미국 받지 못함/);
   await expect(section().querySelector("table")!.textContent).toContain("받지 못함");
 };
@@ -408,6 +421,7 @@ const layout = (heights: { card: number; plot: number }): Play => async () => {
   const sides: string[] = [];
   for (const [i, c] of all("fx-card").entries()) {
     const name = TITLES[i];
+    if (narrow() && c.querySelector('[data-testid="fx-rows"]')) continue;
     const box = rect(c);
     const plotEl = all("fx-plot", c)[0];
     const plot = rect(plotEl);
@@ -506,4 +520,113 @@ const unmarked = (width: 390 | 1440): Story => ({
 });
 export const Same390 = unmarked(390);
 export const Same1440 = unmarked(1440);
+
+// 작업 0595 덧붙임: 592 미만에서 두 막대 카드는 줄(달 · 가로 막대 · 값) · 592 이상은 세로 막대 + 값 글자
+const BAR_CARDS = [["current-account", "경상수지"], ["foreign-portfolio", "외국인"]] as const;
+const visible = (id: string, root: Element) => all(id, root).filter((e) => e.checkVisibility({ visibilityProperty: true }) && rect(e).width > 0);
+const tableValues = (head: string) => {
+  const table = section().querySelector("table")!;
+  const column = [...table.querySelectorAll("thead th")].findIndex((th) => th.textContent!.includes(head));
+  return [...table.querySelectorAll("tbody tr")]
+    .map((tr) => ({ month: tr.children[0].textContent!, value: tr.children[column].textContent!.replace(/[^0-9.\-−]/g, "") }))
+    .filter((row) => /\d/.test(row.value));
+};
+const rowsPlay: Play = async () => {
+  await document.fonts.ready;
+  const bad: string[] = [];
+  for (const [id, head] of BAR_CARDS) {
+    const c = card(id);
+    const want = tableValues(head);
+    const list = visible("fx-rows", c)[0];
+    if (!list) {
+      bad.push(`${id} 줄 목록 없음`);
+      continue;
+    }
+    if (!list.closest('[aria-hidden="true"]')) bad.push(`${id} 줄 목록이 접근성 트리에 읽힘`);
+    if (visible("fx-bar", c).length || [...c.querySelectorAll(".fxd-cap, .fxd-tick")].some((e) => e.checkVisibility({ visibilityProperty: true }))) bad.push(`${id} 세로 그래프가 남음`);
+    const rows = visible("fx-row", list);
+    const got = rows.map((row) => {
+      const [, yy, mm] = row.children[0].textContent!.trim().match(/^(\d{2})\.(\d{1,2})$/) ?? [];
+      return { month: `${yy}년 ${Number(mm)}월`, value: row.children[2].textContent!.replace(/[^0-9.\-−]/g, "") };
+    });
+    if (JSON.stringify(got) !== JSON.stringify(want)) bad.push(`${id} 줄 값이 표와 다름: ${JSON.stringify(got.slice(-3))} ≠ ${JSON.stringify(want.slice(-3))}`);
+    const scale: number[] = [];
+    const zero = visible("fx-row-zero", list);
+    rows.forEach((row, i) => {
+      const [month, , value] = [...row.children] as HTMLElement[];
+      if (lines(month) !== 1 || lines(value) !== 1) bad.push(`${id} ${i}째 줄 줄바꿈`);
+      if (i && rect(row).top < rect(rows[i - 1]).bottom - 0.5) bad.push(`${id} ${i}째 줄 겹침`);
+      const weight = Number(getComputedStyle(value).fontWeight);
+      if (i === rows.length - 1 ? weight < 700 : weight >= 700) bad.push(`${id} ${i}째 줄 굵기 ${weight}`);
+      const bar = visible("fx-row-bar", row)[0];
+      const n = Number(got[i]?.value.replace("−", "-"));
+      if (!bar) return void (Math.abs(n) > 20 && bad.push(`${id} ${i}째 줄 막대 없음`));
+      const [b, track] = [rect(bar), rect(row.children[1])];
+      if (b.left < track.left - 0.5 || b.right > track.right + 0.5) bad.push(`${id} ${i}째 막대가 칸 밖`);
+      if (Math.abs(n) > 100) scale.push(b.width / Math.abs(n));
+      if (zero.length) {
+        const z = rect(zero[Math.min(i, zero.length - 1)]).left;
+        if (Math.abs((n < 0 ? b.right : b.left) - z) > 2) bad.push(`${id} ${i}째 막대가 0 기준선에서 떨어짐`);
+      }
+    });
+    if (Math.max(...scale) / Math.min(...scale) > 1.05) bad.push(`${id} 막대 길이가 값에 비례하지 않음`);
+    if (want.some((r) => /[-−]/.test(r.value)) && !zero.length) bad.push(`${id} 0 기준선 없음`);
+    const pending = visible("fx-rows-pending", c)[0];
+    if (pending?.textContent?.trim() !== "26.11 · 26.12 발표 전" || lines(pending) !== 1) bad.push(`${id} 발표 전 줄 '${pending?.textContent}'`);
+    else if (rect(pending).top < rect(rows.at(-1)!).bottom - 0.5) bad.push(`${id} 발표 전 줄이 맨 아래가 아님`);
+  }
+  for (const id of ["rate-gap", "inflation"]) if (all("fx-rows", card(id)).length || card(id).querySelectorAll("path[data-country]").length < 2) bad.push(`${id} 선 카드가 바뀜`);
+  await expect(bad).toEqual([]);
+  await expect(overflowX()).toBeLessThanOrEqual(0);
+  await expect(spill(section())).toEqual([]);
+};
+const rowsAt = (width: number): Story => ({ name: `${width} — 막대 카드는 가로 막대 · 값은 표와 같음`, ...custom(width), render: () => <FxDrivers view={VIEWS.full} />, play: rowsPlay });
+export const Rows270 = rowsAt(270);
+export const Rows320 = rowsAt(320);
+export const Rows390 = rowsAt(390);
+export const Rows591 = rowsAt(591);
+
+const columnsAt = (width: number): Story => ({
+  name: `${width} — 막대 카드는 세로 막대 · 줄 목록 없음`,
+  ...custom(width),
+  render: () => <FxDrivers view={VIEWS.full} />,
+  play: async () => {
+    await document.fonts.ready;
+    for (const [id] of BAR_CARDS) {
+      await expect(visible("fx-rows", card(id)), id).toHaveLength(0);
+      await expect(visible("fx-bar", card(id)), id).toHaveLength(13);
+      await expect(card(id).querySelector(".fxd-cap")!.checkVisibility(), id).toBe(true);
+    }
+  },
+});
+export const Columns592 = columnsAt(592);
+export const Columns768 = columnsAt(768);
+export const Columns1440 = columnsAt(1440);
+
+/** 숨긴 세로 그래프는 탭 정지 · 낭독에서 빠지고 이름만 남음 */
+const focusAt = (width: 591 | 592): Story => ({
+  name: `${width} — 막대 카드 탭 정지 ${width < 592 ? 0 : 2} · 그래프 이름은 읽힘`,
+  ...custom(width),
+  render: () => <FxDrivers view={VIEWS.full} />,
+  play: async () => {
+    const stops: string[] = [];
+    (document.activeElement as HTMLElement | null)?.blur();
+    for (let i = 0; i < 8; i++) {
+      await userEvent.tab();
+      const id = (document.activeElement as HTMLElement).closest<HTMLElement>('[data-testid="fx-card"]')?.dataset.card;
+      if (id && !stops.includes(id)) stops.push(id);
+    }
+    const want = width < 592 ? ["rate-gap", "inflation"] : ["rate-gap", "current-account", "foreign-portfolio", "inflation"];
+    await expect(stops).toEqual(want);
+    for (const [id, title] of BAR_CARDS) {
+      const name = all("fx-rows-name", card(id))[0];
+      await expect(getComputedStyle(name).display === "none", id).toBe(width >= 592);
+      await expect(name.textContent, id).toContain(title);
+      await expect(name.textContent, id).toContain("15개월 그래프");
+      await expect(name.closest("[aria-hidden]"), id).toBeNull();
+    }
+  },
+});
+export const Focus591 = focusAt(591);
+export const Focus592 = focusAt(592);
 
