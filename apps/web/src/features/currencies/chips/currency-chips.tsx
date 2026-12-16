@@ -23,7 +23,7 @@ const CHIP = [
 
 export function CurrencyChips({ codes }: { codes: string[] }) {
   const { current, row, shown, hidden, more, leaving, flip, open, setOpen, ready, phone, listRef } = useChipRow(codes);
-  const { pick } = useCurrencyPick(codes, commitPick);
+  const { pick, busy } = useCurrencyPick(codes, commitPick);
   const { btnRef, mounted: sheetMounted, open: sheetOpen, show, close: closeSheet, onItem, panelRef, backdropRef, onKeyDown } = useChipSheet((code) => pick(code));
   if (row.length === 0) return null;
   const chip = (code: string, leave: boolean) => {
@@ -51,7 +51,7 @@ export function CurrencyChips({ codes }: { codes: string[] }) {
     );
   };
   return (
-    <nav data-testid="currency-chips" data-ready={ready ? "" : undefined} aria-label="자주 보는 통화" className="relative w-full min-w-0 grow">
+    <nav data-testid="currency-chips" data-ready={ready ? "" : undefined} aria-label="자주 보는 통화" aria-busy={busy || undefined} className="relative w-full min-w-0 grow">
       <ul ref={listRef} className="flex gap-2 pb-1 max-sm:-mt-1 max-sm:overflow-hidden max-sm:pt-1 sm:overflow-x-auto">
         {shown.map((code) => chip(code, false))}
         {leaving.map((code) => chip(code, true))}
