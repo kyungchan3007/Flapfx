@@ -29,7 +29,7 @@ function Head({ hiddenOnPhone }: { hiddenOnPhone: boolean }) {
 
 export function CurrencyTable({ items }: { items: ListItem[] }) {
   const { current } = useCurrencyList(items);
-  const { pick } = useCurrencyPick(items.map((i) => i.currency), commitPick); // 고르면 환율 자리까지 올라간 뒤 전환 (작업 0231)
+  const { pick, busy } = useCurrencyPick(items.map((i) => i.currency), commitPick); // 고르면 환율 자리까지 올라간 뒤 전환 (작업 0231)
   const byCode = new Map(items.map((i) => [i.currency, i]));
   const rows = rateRows(items.map((i) => ({ currency: i.currency, latest: i.latest, max: i.max, signal: i.signal })));
   const [first, second] = splitColumns(rows);
@@ -73,7 +73,7 @@ export function CurrencyTable({ items }: { items: ListItem[] }) {
   };
 
   return (
-    <nav aria-label="통화 목록" className="min-w-0">
+    <nav aria-label="통화 목록" aria-busy={busy || undefined} className="min-w-0">
       <div className="grid gap-x-12 lg:grid-cols-2">
         {[first, second].map((col, k) => (
           <div key={k} data-testid="currency-col" className="min-w-0">
