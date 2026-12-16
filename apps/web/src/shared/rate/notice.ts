@@ -6,10 +6,10 @@ type Dated = Pick<FxRate, "date" | "source">;
 
 export const NOT_LIVE = "실시간 시세 미반영";
 
-/** 출처마다 다른 말 — 수출입은행만 오전 고시 · 예비(해외 중앙은행 공개 환율)는 고시가 아님 */
+/** 출처마다 다른 말 — 수출입은행만 오전 고시 · ECOS(서울외국환중개 작성 · 한국은행 통계)와 예비(해외 중앙은행 공개 환율)에는 "고시" 를 쓰지 않음 */
 const WORDS: Record<Source, { basis: string; line: string; card: string }> = {
   koreaexim: { basis: "오전 고시", line: "오전 고시", card: "오전 고시 환율" },
-  ecos: { basis: "한국은행 고시", line: "고시", card: "한국은행 고시 환율" },
+  ecos: { basis: "한국은행 ECOS", line: "", card: "한국은행 환율" },
   frankfurter: { basis: "", line: "", card: "공개 환율" },
 };
 
