@@ -361,3 +361,55 @@ export const Lag320 = lag(320);
 export const Lag390 = lag(390);
 export const Lag1280: Story = { ...lag(390), name: "1280 — 늦은 발표 · 끝 값은 그 달 점 옆", globals: at(1280) };
 
+// 작업 0595: 끝 라벨 글자를 이어지는 선이 지나지 않음 (취소선처럼 보였음) — 실제 화면의 선분과 글자 상자로 확인
+const rates = (list: number[]) => {
+  const values = Array.from({ length: 12 }, () => 100);
+  for (const [i, r] of list.entries()) values.push(values[i] * (1 + r / 100));
+  return values.map((value, i) => ({ period: new Date(Date.UTC(2024, 9 + i, 1)).toISOString().slice(0, 7), value }));
+};
+const KR = [2.0, 2.0, 2.2, 2.6, 3.1, 3.2, 2.8, 3.1, 3.0, 2.9, 3.0, 2.9];
+const US = [2.4, 2.4, 3.3, 3.8, 4.3, 3.5, 3.4, 3.4, 3.5, 3.6, 3.5, 3.7];
+const trailing = (after: number[]) => fxDriversView({ ...INPUT, krCpi: rates([...KR, ...after]), usCpi: rates(US) }, RATES, TODAY);
+const struck = () => {
+  const box = card("inflation");
+  const svg = box.querySelector("svg")!.getBoundingClientRect();
+  const segments = [...box.querySelectorAll<SVGPathElement>("path.fxd-line")].flatMap((path) => {
+    const points = [...path.getAttribute("d")!.matchAll(/([ML])([\d.]+),([\d.]+)/g)].map((m) => ({ move: m[1] === "M", x: svg.left + (Number(m[2]) / 100) * svg.width, y: svg.top + (Number(m[3]) / 100) * svg.height }));
+    return points.slice(1).flatMap((to, i) => (to.move ? [] : [{ country: path.dataset.country, from: points[i], to }]));
+  });
+  return all("fx-end", box).flatMap((label) => {
+    const range = document.createRange();
+    range.selectNodeContents(label);
+    const r = range.getBoundingClientRect();
+    return segments
+      .filter(({ from, to }) =>
+        Array.from({ length: 201 }, (_, s) => s / 200).some((s) => {
+          const x = from.x + (to.x - from.x) * s;
+          const y = from.y + (to.y - from.y) * s;
+          return x > r.left && x < r.right && y > r.top + 2 && y < r.bottom - 2;
+        }),
+      )
+      .map(({ country }) => `'${label.textContent}' ↔ ${country} 선`);
+  });
+};
+const clear = (width: 270 | 390 | 1280, after: number[]): Story => ({
+  name: `${width} — 끝 값 글자를 지나는 선 없음 (뒤 ${after.join(" · ")})`,
+  globals: at(width),
+  render: () => <FxDrivers view={trailing(after)} />,
+  play: async () => {
+    await document.fonts.ready;
+    await expect(all("fx-end", card("inflation")).map((e) => e.textContent)).toEqual(["2.9%", "3.7%"]);
+    await expect(struck()).toEqual([]);
+    await expect(spill(card("inflation"))).toEqual([]);
+  },
+});
+export const ClearDown270 = clear(270, [2.8, 2.7]);
+export const ClearDown390 = clear(390, [2.8, 2.7]);
+export const ClearDown1280 = clear(1280, [2.8, 2.7]);
+export const ClearUp270 = clear(270, [3.0, 3.1]);
+export const ClearUp390 = clear(390, [3.0, 3.1]);
+export const ClearUp1280 = clear(1280, [3.0, 3.1]);
+export const ClearFlat270 = clear(270, [2.9, 2.9]);
+export const ClearFlat390 = clear(390, [2.9, 2.9]);
+export const ClearFlat1280 = clear(1280, [2.9, 2.9]);
+
