@@ -107,7 +107,7 @@ function ValueList({ rows }: { rows: ListRow[] }) {
         <li key={r.key} data-testid="import-value" data-key={r.key} className="flex items-center justify-between gap-3 py-1.5">
           <span className="inline-flex items-center gap-2 text-note whitespace-nowrap">
             {r.color ? <i aria-hidden className="size-2 rounded-full" style={{ background: r.color }} /> : <i aria-hidden className="w-3.5 border-t-2 border-dashed border-fg" />}
-            {r.month ? `${r.label} · ${r.month}` : r.label}
+            {r.month ? `${r.label} · ${r.month}${r.ongoing}` : r.label}
           </span>
           <span className="font-bold whitespace-nowrap text-fg tabular-nums">{r.value}</span>
         </li>
