@@ -26,7 +26,7 @@
   - apps/web/src/features/currencies/fx-drivers/fx-bar-chart.tsx
   - apps/web/src/features/currencies/fx-drivers/fx-driver-card.tsx (필요하면)
   - apps/web/src/features/currencies/fx-drivers/fx-drivers.css
-  - .changeset/*.md ("@hav/web": patch)
+  - .changeset/*.md ("@hav/web": minor)
 - test
   - fx-drivers-layout.test.ts · fx-drivers-label.test.ts · fx-drivers-view.test.ts (라벨 바깥 · 점 높이 · 막대 값 여백 · 범례 달 없음 · aria 달 있음)
   - storybook currencies 함께 보는 지표 스토리 (270~1600 · 좌우 여백 같음 · 네 카드 시작 · 끝 · 겹침 · 범례 한 줄 · 카드 높이)
