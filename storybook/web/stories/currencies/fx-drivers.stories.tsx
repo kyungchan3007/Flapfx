@@ -390,7 +390,8 @@ const layout = (heights: { card: number; plot: number }): Play => async () => {
       const [a, b] = ends.map(textRect);
       const dots = ends.map((e) => rect(e.previousElementSibling!));
       const mid = (r: DOMRect) => r.top + r.height / 2;
-      if (hit(a, b)) bad.push(`${name} 끝 값 두 글자 겹침`);
+      // 줄 상자는 글자보다 위아래로 넓음 — 글자끼리는 2px 까지의 상자 겹침으로 닿지 않음
+      if (hit(a, b) && Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2) bad.push(`${name} 끝 값 두 글자 겹침`);
       const apart = Math.abs(mid(dots[0]) - mid(dots[1])) >= Math.max(a.height, b.height) + 4;
       [a, b].forEach((r, k) => {
         if (r.left < plot.right - 0.5) bad.push(`${name} 끝 값 '${ends[k].textContent}' 그래프 안 (${Math.round(plot.right - r.left)}px)`);
