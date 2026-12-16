@@ -17,7 +17,6 @@
   - 기간 칩 `features/currencies/period-chart/use-period-chart.ts`: 같은 id 면 아무것도 하지 않음
   - 노선 탭 `features/prices/route/use-route-tabs.ts`: 같은 탭이면 writeTab · 상태 변경 없음 (✕ 로 뺀 상태 유지 · 지금 동작 그대로)
   - 캐러셀 점은 이미 같은 슬라이드 무시(use-hero-carousel pick) · 이전/다음 · 밀기는 늘 다른 슬라이드라 그대로
-- (리뷰 반영) 저장 · 이동 직전에 늘 120ms(`PICK_WAIT`) 모음 · 모션 줄이기도 둠(올라감 움직임은 없음) · 통화 목록 nav 에도 aria-busy (파일 계획에 `currency-table.tsx` 더함)
 - 노선 탭 저장도 모음(PRD "연타 중 저장 쓰기 한 번" 에 노선 탭 포함)
 - 고르기 흐름은 모듈에 하나(`sharedGuard`) — 칩 · 표 · 더보기가 서로의 앞선 누름도 끊음 · 지금 통화를 다시 누르면 진행 중인 것을 끊음
 - 저장 모으기: 즐겨찾기 `features/currencies/browse/use-favorites.ts` 의 쓰기를 coalesce (상태는 바로 바뀌고 저장만 모음)
