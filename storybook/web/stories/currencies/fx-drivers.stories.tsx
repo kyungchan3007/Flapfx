@@ -395,6 +395,13 @@ const marked = (c: HTMLElement, month: string): string[] => {
   for (const d of c.querySelectorAll(".fxd-dot")) if (rect(d).left + rect(d).width / 2 > guideX + 1) bad.push("기준 달 뒤에 점");
   return bad;
 };
+/** 막대 값 글자는 눈금선 위에 와도 됨 — 글자가 눈금선보다 뒤에 그려지고(위) 카드 바탕색 테두리가 선을 가림 */
+const masked = (value: Element, plot: Element) => {
+  const svg = plot.querySelector("svg")!;
+  const shadow = getComputedStyle(value).textShadow;
+  const paper = getComputedStyle(value.closest('[data-testid="fx-card"]')!).backgroundColor;
+  return value.matches(".fxd-cap") && !!(svg.compareDocumentPosition(value) & Node.DOCUMENT_POSITION_FOLLOWING) && shadow.includes(paper);
+};
 const layout = (heights: { card: number; plot: number }): Play => async () => {
   await document.fonts.ready;
   const bad: string[] = [];
@@ -421,12 +428,22 @@ const layout = (heights: { card: number; plot: number }): Play => async () => {
     // 눈금선 · 0 선
     const svg = plotEl.querySelector("svg");
     const gridY = svg ? [...svg.querySelectorAll("line")].map((l) => rect(l).top) : [...plotEl.querySelectorAll<HTMLElement>(".fxd-grid, .fxd-zero")].map((l) => rect(l).top);
-    const values = [...all("fx-end", c), ...all("fx-cap", c)];
+    const values = all("fx-end", c);
+    if (c.querySelector('[data-testid="fx-bar"]') && !c.querySelector(".fxd-cap")) bad.push(`${name} 막대 값 글자 없음`);
     for (const v of values) {
       const r = textRect(v);
       if (!inside(r) || lines(v) !== 1) bad.push(`${name} 값 '${v.textContent}' 카드 밖`);
-      if (gridY.some((y) => y > r.top + 2 && y < r.bottom - 2 && r.left < plot.right - 0.5)) bad.push(`${name} 값 '${v.textContent}' 눈금선에 겹침`);
+      if (!masked(v, plotEl) && gridY.some((y) => y > r.top + 2 && y < r.bottom - 2 && r.left < plot.right - 0.5)) bad.push(`${name} 값 '${v.textContent}' 눈금선에 겹침`);
       if (all("fx-bar", c).some((b) => hit(r, rect(b)))) bad.push(`${name} 값 '${v.textContent}' 막대에 겹침`);
+    }
+    // 막대 값(위치 B · 작업 0595) — 마지막 값 막대 오른쪽 빈칸 · 양수는 막대 위 끝 · 음수는 아래 끝 높이
+    for (const cap of c.querySelectorAll<HTMLElement>(".fxd-cap")) {
+      const bar = all("fx-bar", c).at(-1)!;
+      const [r, b] = [textRect(cap), rect(bar)];
+      const side = r.left - b.right;
+      if (side < -1 || side > 8) bad.push(`${name} 값 '${cap.textContent}' 막대 오른쪽에서 ${side.toFixed(1)}px`);
+      const off = r.top + r.height / 2 - (bar.hasAttribute("data-negative") ? b.bottom : b.top);
+      if (Math.abs(off) > 3) bad.push(`${name} 값 '${cap.textContent}' 막대 끝 높이에서 ${off.toFixed(1)}px`);
     }
     // 선 카드 끝 값 — 그래프 오른쪽 바깥 · 점 높이(두 점이 가까우면 벌림) · 서로 안 겹침
     const ends = all("fx-end", c);
