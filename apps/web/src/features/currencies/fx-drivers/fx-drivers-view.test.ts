@@ -1,7 +1,7 @@
 // 작업 0536 (#737) — 환율과 함께 보는 지표: 15개월 축 · 카드 4장 값 · 발표 전 칸 · 지어내지 않음
 import { describe, expect, it } from "vitest";
 import { INPUT, MONTHS, NO_POINTS, RATES, TODAY } from "./fx-drivers.fixture";
-import { fxDriversView } from "./fx-drivers-view";
+import { type LinePlot, fxDriversView } from "./fx-drivers-view";
 
 /** 카드 이름은 사용자 확인 전 — 바뀌면 여기만 */
 const TITLES = ["한미 금리 차이", "경상수지", "외국인 증권투자", "물가상승률"];
@@ -176,6 +176,17 @@ describe("물가상승률 — 두 나라 모두 있는 최근 달", () => {
     expect(yoy(krCpi, "2026-09"), "자료 확인: 달마다 값이 달라야 함").not.toBe(yoy(krCpi, "2026-11"));
     expect(c.value).toBe(String(Number(yoy(krCpi, "2026-09").toFixed(3))));
     expect(c.legend).toEqual([`한국 ${shown(yoy(krCpi, "2026-09"))}`, `미국 ${shown(yoy(usCpi, "2026-09"))}`]);
+  });
+  // data 대조: 범례는 9월인데 그래프 끝 라벨이 11월이었음 — 끝 라벨도 범례와 같은 달 · 선과 값은 받은 달까지 그대로
+  it("그래프 끝 라벨 · 끝 점도 2026-09 · 카드에 '9월' 표시 · 선의 값은 지우지 않음", () => {
+    const c = card("inflation", input);
+    const lines = (c.plot as LinePlot).lines;
+    const at = view(input).months.indexOf("2026-09");
+    expect(lines.map((l) => l.end!.text)).toEqual([shown(yoy(krCpi, "2026-09")), shown(yoy(usCpi, "2026-09"))]);
+    for (const l of lines) expect([l.end!.x, l.end!.y]).toEqual([l.at[at]!.x, l.at[at]!.y]);
+    expect(c.month).toBe("9월");
+    expect(card("inflation", { ...input, usCpi: null as never }).month ?? null).toBeNull();
+    expect(c.series[0]!.values[view(input).months.indexOf("2026-11")]).toBe(yoy(krCpi, "2026-11"));
   });
   it("같은 달까지 받았으면 그 마지막 달", () => {
     const c = card("inflation", { ...input, usCpi: index("2026-11", 0.3) });
