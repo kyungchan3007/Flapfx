@@ -1,5 +1,5 @@
 // 막대 카드의 휴대폰 모양 — 달마다 한 줄 가로 막대 (작업 0595) · 그리기만
-//   폭 592 미만에서만 보임(CSS) · 값이 비거나 못 받아도 자리 높이는 같음 · 같은 값이 아래 지표 표에 있어 aria-hidden
+//   폭 592 미만에서만 보임(CSS) · 같은 값이 아래 지표 표에 있어 aria-hidden
 import type { BarRows } from "./fx-drivers-view";
 
 export function FxBarRows({ list }: { list: BarRows }) {
