@@ -1,0 +1,483 @@
+{
+  "apps/admin/src/app/globals.css": {
+    "line": 1
+  },
+  "apps/admin/src/features/geo/bots/bots-view.ts": {
+    "nested-ternary": 1
+  },
+  "apps/admin/src/features/geo/common/geo-bars.ts": {
+    "nested-ternary": 1
+  },
+  "apps/admin/src/features/geo/common/geo-table.tsx": {
+    "nested-ternary": 1,
+    "class-condition": 1
+  },
+  "apps/admin/src/features/geo/days/day-chart.tsx": {
+    "class-condition": 3
+  },
+  "apps/admin/src/features/geo/rename/questions-table.tsx": {
+    "class-condition": 3
+  },
+  "apps/admin/src/features/how/flow/flow-view.ts": {
+    "nested-ternary": 2
+  },
+  "apps/admin/src/features/how/flow/how-flow.tsx": {
+    "class-condition": 1
+  },
+  "apps/admin/src/features/how/herdr/how-herdr.tsx": {
+    "class-condition": 1
+  },
+  "apps/admin/src/features/how/how.css": {
+    "media-width": 3
+  },
+  "apps/admin/src/features/instagram/ig-section.tsx": {
+    "nested-ternary": 2
+  },
+  "apps/admin/src/features/log/status/status-board.tsx": {
+    "class-condition": 4
+  },
+  "apps/admin/src/features/log/status/status-text.ts": {
+    "nested-ternary": 1
+  },
+  "apps/admin/src/features/log/team/work-flow.tsx": {
+    "class-condition": 1
+  },
+  "apps/admin/src/features/marketing/drafts/drafts.ts": {
+    "nested-ternary": 1
+  },
+  "apps/admin/src/features/traffic/errors-body.tsx": {
+    "nested-ternary": 1
+  },
+  "apps/admin/src/features/traffic/search-country-view.ts": {
+    "nested-ternary": 1
+  },
+  "apps/admin/src/features/traffic/traffic-page.tsx": {
+    "class-condition": 1
+  },
+  "apps/admin/src/shared/ui/admin.css": {
+    "media-width": 3,
+    "reduced-motion": 1
+  },
+  "apps/admin/src/shared/ui/bars/bars.tsx": {
+    "class-condition": 2
+  },
+  "apps/admin/src/shared/ui/shell/admin-shell.tsx": {
+    "class-condition": 1
+  },
+  "apps/admin/worker/gate/admin-token-lib.test.ts": {
+    "line": 1
+  },
+  "apps/admin/worker/gate/pages.ts": {
+    "line": 2
+  },
+  "apps/api/scripts/data-check-rules.ts": {
+    "nested-ternary": 2
+  },
+  "apps/api/scripts/ga4-sync.ts": {
+    "line": 2
+  },
+  "apps/api/scripts/geo-ask.ts": {
+    "nested-ternary": 1
+  },
+  "apps/api/src/features/admin/visits.ts": {
+    "nested-ternary": 1
+  },
+  "apps/api/src/features/airfare/collect.ts": {
+    "nested-ternary": 1
+  },
+  "apps/api/src/features/fx/sources/ecos-fx.ts": {
+    "nested-ternary": 1
+  },
+  "apps/api/src/features/ga4/instagram.ts": {
+    "nested-ternary": 1
+  },
+  "apps/api/src/features/ga4/sync/clicks.test.ts": {
+    "line": 1
+  },
+  "apps/api/src/features/ga4/sync/report.ts": {
+    "line": 2
+  },
+  "apps/api/src/features/ga4/sync/search-countries.test.ts": {
+    "line": 1
+  },
+  "apps/api/src/features/geo/questions.ts": {
+    "nested-ternary": 2
+  },
+  "apps/api/src/features/geo/sync/ask.ts": {
+    "line": 1
+  },
+  "apps/api/src/features/ig/sync/insights.ts": {
+    "line": 1
+  },
+  "apps/api/src/features/signal/signal.ts": {
+    "nested-ternary": 1
+  },
+  "apps/api/src/features/tasks/sync/items.ts": {
+    "line": 1
+  },
+  "apps/api/src/shared/plain/guards.ts": {
+    "nested-ternary": 1
+  },
+  "apps/api/src/shared/plain/sql.ts": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/app/globals.css": {
+    "media-width": 1,
+    "reduced-motion": 2
+  },
+  "apps/web/src/checks/font-pretendard.test.ts": {
+    "line": 1
+  },
+  "apps/web/src/checks/pages-redesign.test.ts": {
+    "line": 1
+  },
+  "apps/web/src/checks/prices-route.test.ts": {
+    "line": 1
+  },
+  "apps/web/src/features/back-to-top/back-to-top.css": {
+    "reduced-motion": 1
+  },
+  "apps/web/src/features/budget/budget-rank.ts": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/features/budget/budget.css": {
+    "media-width": 1
+  },
+  "apps/web/src/features/currencies/browse/currency-table.tsx": {
+    "class-condition": 2,
+    "nested-ternary": 1
+  },
+  "apps/web/src/features/currencies/browse/list.ts": {
+    "line": 1
+  },
+  "apps/web/src/features/currencies/browse/rate-table.ts": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/features/currencies/chips/more-box/chip-more-box.tsx": {
+    "line": 2,
+    "class-condition": 1
+  },
+  "apps/web/src/features/currencies/converter/converter.tsx": {
+    "class-condition": 2
+  },
+  "apps/web/src/features/currencies/converter/use-converter.ts": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/features/currencies/detail/currency-faq.ts": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/features/currencies/detail/header/currency-kicker.tsx": {
+    "class-condition": 1
+  },
+  "apps/web/src/features/currencies/fx-drivers/fx-driver-card.tsx": {
+    "class-condition": 1
+  },
+  "apps/web/src/features/currencies/fx-drivers/fx-drivers-view.ts": {
+    "nested-ternary": 2
+  },
+  "apps/web/src/features/currencies/fx-drivers/use-fx-drivers.ts": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/features/currencies/more/currency-more.tsx": {
+    "class-condition": 1
+  },
+  "apps/web/src/features/currencies/period-chart/chart-axes.ts": {
+    "nested-ternary": 3
+  },
+  "apps/web/src/features/currencies/period-chart/period-chart.tsx": {
+    "class-condition": 2
+  },
+  "apps/web/src/features/currencies/period-chart/period-mobile.tsx": {
+    "class-condition": 1
+  },
+  "apps/web/src/features/currencies/search/currency-search.tsx": {
+    "line": 1,
+    "class-condition": 1
+  },
+  "apps/web/src/features/currencies/switch/switch-fade.tsx": {
+    "class-condition": 1
+  },
+  "apps/web/src/features/flights/calendar/airfare-calendar.css": {
+    "line": 1,
+    "media-width": 1,
+    "reduced-motion": 1
+  },
+  "apps/web/src/features/flights/calendar/airfare-calendar.tsx": {
+    "class-condition": 3
+  },
+  "apps/web/src/features/flights/calendar/airfare-motion.ts": {
+    "nested-ternary": 2
+  },
+  "apps/web/src/features/flights/calendar/airfare-view.ts": {
+    "line": 1,
+    "nested-ternary": 1
+  },
+  "apps/web/src/features/flights/flights-copy.ts": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/features/flights/flights-page.tsx": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/features/flights/graph/flights-graph-view.ts": {
+    "nested-ternary": 3
+  },
+  "apps/web/src/features/flights/graph/flights-graph.tsx": {
+    "class-condition": 2
+  },
+  "apps/web/src/features/flights/graph/metric-list.tsx": {
+    "class-condition": 1
+  },
+  "apps/web/src/features/flights/window/window-months-view.ts": {
+    "nested-ternary": 3
+  },
+  "apps/web/src/features/flights/window/window-months.css": {
+    "media-width": 1
+  },
+  "apps/web/src/features/flights/window/window-months.tsx": {
+    "line": 2,
+    "class-condition": 4,
+    "nested-ternary": 4
+  },
+  "apps/web/src/features/flights/window/window-scene.ts": {
+    "nested-ternary": 3
+  },
+  "apps/web/src/features/home/blackfriday/bf-hero.css": {
+    "line": 1,
+    "media-width": 2,
+    "reduced-motion": 1
+  },
+  "apps/web/src/features/home/blackfriday/bf-hero.tsx": {
+    "line": 1
+  },
+  "apps/web/src/features/home/blackfriday/bf-receipt-view.tsx": {
+    "class-condition": 1
+  },
+  "apps/web/src/features/home/carousel/carousel.css": {
+    "reduced-motion": 1
+  },
+  "apps/web/src/features/home/carousel/hero-carousel.tsx": {
+    "line": 1
+  },
+  "apps/web/src/features/home/common/destinations.test.ts": {
+    "line": 2
+  },
+  "apps/web/src/features/home/common/home-title-line.css": {
+    "media-width": 2
+  },
+  "apps/web/src/features/home/dec-sea/sea-board.css": {
+    "reduced-motion": 1
+  },
+  "apps/web/src/features/home/dec-sea/sea-view.ts": {
+    "nested-ternary": 3
+  },
+  "apps/web/src/features/home/dec-sea/sea.css": {
+    "media-width": 1,
+    "reduced-motion": 1
+  },
+  "apps/web/src/features/home/destinations/destination-table.tsx": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/features/home/hero/hero-pass.ts": {
+    "nested-ternary": 4
+  },
+  "apps/web/src/features/home/hero/hero-pick.ts": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/features/home/hero/hero.css": {
+    "media-width": 4,
+    "reduced-motion": 1
+  },
+  "apps/web/src/features/home/home.tsx": {
+    "line": 1
+  },
+  "apps/web/src/features/home/no-photos.test.ts": {
+    "line": 1
+  },
+  "apps/web/src/features/home/timing/fare-rank.css": {
+    "reduced-motion": 1
+  },
+  "apps/web/src/features/home/timing/use-fare-motion.ts": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/features/home/timing/year-bars-view.ts": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/features/import-calc/calc-page.tsx": {
+    "line": 1
+  },
+  "apps/web/src/features/import-calc/calculator/calc-copy.ts": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/features/import-calc/calculator/calc-form.tsx": {
+    "nested-ternary": 1,
+    "class-condition": 5
+  },
+  "apps/web/src/features/import-calc/calculator/calc-result-view.ts": {
+    "nested-ternary": 3
+  },
+  "apps/web/src/features/import-calc/calculator/calc-result.tsx": {
+    "class-condition": 4,
+    "nested-ternary": 3
+  },
+  "apps/web/src/features/import-calc/import-price/import-price.ts": {
+    "nested-ternary": 2
+  },
+  "apps/web/src/features/intro/bubbles/bubble-budget.tsx": {
+    "class-condition": 4
+  },
+  "apps/web/src/features/intro/loading/intro-loading.tsx": {
+    "class-condition": 1
+  },
+  "apps/web/src/features/intro/pass/boarding-pass.tsx": {
+    "nested-ternary": 1,
+    "class-condition": 1
+  },
+  "apps/web/src/features/intro/pass/intro-cells.tsx": {
+    "class-condition": 1
+  },
+  "apps/web/src/features/intro/scene/scene.ts": {
+    "nested-ternary": 2
+  },
+  "apps/web/src/features/intro/state/flow.test.ts": {
+    "line": 1
+  },
+  "apps/web/src/features/intro/state/flow.ts": {
+    "nested-ternary": 4
+  },
+  "apps/web/src/features/intro/state/use-intro-modal.ts": {
+    "nested-ternary": 2
+  },
+  "apps/web/src/features/intro/state/use-intro.ts": {
+    "nested-ternary": 2
+  },
+  "apps/web/src/features/prices/bands/price-bands.tsx": {
+    "line": 1,
+    "nested-ternary": 1
+  },
+  "apps/web/src/features/prices/budget/budget-planner.tsx": {
+    "nested-ternary": 3
+  },
+  "apps/web/src/features/prices/common/price-text.ts": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/features/prices/country/country-view.ts": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/features/prices/country/next-card-view.ts": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/features/prices/route/price-route-view.ts": {
+    "nested-ternary": 4
+  },
+  "apps/web/src/features/prices/route/route-tabs.tsx": {
+    "class-condition": 1
+  },
+  "apps/web/src/features/prices/route/route-ui.ts": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/features/prices/side/country-side.tsx": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/shared/facts/facts-card.tsx": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/shared/facts/facts.css": {
+    "media-width": 4
+  },
+  "apps/web/src/shared/facts/facts.test.ts": {
+    "line": 1
+  },
+  "apps/web/src/shared/facts/facts.ts": {
+    "nested-ternary": 8
+  },
+  "apps/web/src/shared/prices/route-tabs.ts": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/shared/rate/freshness-note.tsx": {
+    "class-condition": 1
+  },
+  "apps/web/src/shared/rate/fx-schedule.ts": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/shared/rate/year-chart-scale.ts": {
+    "nested-ternary": 2
+  },
+  "apps/web/src/shared/seo/sitemap-entries.ts": {
+    "nested-ternary": 1
+  },
+  "apps/web/src/shared/ticker/ticker.css": {
+    "reduced-motion": 1
+  },
+  "apps/web/src/shared/trip/destination-search.ts": {
+    "nested-ternary": 3
+  },
+  "apps/web/src/shared/trip/pick-trip.tsx": {
+    "line": 1,
+    "class-condition": 1
+  },
+  "apps/web/src/shared/trip/trip-switcher.tsx": {
+    "class-condition": 2
+  },
+  "packages/shared/src/domain/travel.ts": {
+    "nested-ternary": 2
+  },
+  "packages/ui/src/components/action/outline-link.tsx": {
+    "line": 1
+  },
+  "packages/ui/src/components/data/flap-board.tsx": {
+    "line": 1,
+    "class-condition": 1
+  },
+  "packages/ui/src/components/feedback/data-empty.tsx": {
+    "class-condition": 1
+  },
+  "packages/ui/src/components/feedback/error-board.css": {
+    "reduced-motion": 1
+  },
+  "packages/ui/src/components/form/button.tsx": {
+    "line": 1
+  },
+  "packages/ui/src/components/layout/nav-bar.tsx": {
+    "line": 1,
+    "class-condition": 2
+  },
+  "packages/ui/src/components/text/emph.tsx": {
+    "line": 1,
+    "nested-ternary": 4
+  },
+  "packages/ui/src/components/text/heading.tsx": {
+    "class-condition": 2,
+    "nested-ternary": 1
+  },
+  "packages/ui/src/hooks/chart/use-chart-timeline.ts": {
+    "nested-ternary": 2
+  },
+  "packages/ui/src/lib/chart/extreme-labels.ts": {
+    "nested-ternary": 4
+  },
+  "packages/ui/src/styles/base.css": {
+    "reduced-motion": 1
+  },
+  "packages/ui/src/tokens.css": {
+    "media-width": 2
+  },
+  "storybook/ui/stories/data/month-bars-motion.stories.tsx": {
+    "nested-ternary": 2
+  },
+  "storybook/ui/stories/data/month-bars.stories.tsx": {
+    "nested-ternary": 4
+  },
+  "storybook/web/stories/_play/motion.ts": {
+    "nested-ternary": 1,
+    "reduced-motion": 2
+  },
+  "storybook/web/stories/errors/not-found.stories.tsx": {
+    "reduced-motion": 1
+  },
+  "storybook/web/stories/home/carousel.stories.tsx": {
+    "reduced-motion": 1
+  },
+  "storybook/web/stories/shell/page-checks.stories.tsx": {
+    "nested-ternary": 1
+  }
+}

@@ -4,9 +4,10 @@
 //   경로에서 me(예시 자리) · runner(CI 기계)는 내 PC 가 아니라 통과
 //   찾은 값은 출력하지 않는다(파일 · 줄 · 종류만)
 import { execFileSync } from "node:child_process";
-import { realpathSync } from "node:fs";
+import { readFileSync, realpathSync } from "node:fs";
 import { basename, dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
+import { BASELINE, compareBaseline, countProblems, repeatedClasses, report, styleProblems, trackedTargets } from "./code-style-rules.mjs";
 import { findRawColors } from "./raw-color.mjs";
 import { barrelWarnings, structureProblems } from "./structure-rules.mjs";
 
@@ -64,18 +65,46 @@ const lockfileHelp = (paths) =>
 
 const git = (args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
 
+/** 스테이징한 내용의 코드 모양 (작업 0588) — 기준 목록보다 늘면 막음 */
+function codeStyle(staged) {
+  const problems = staged.flatMap((f) => styleProblems(f.path, f.text));
+  let baseline = {};
+  try {
+    baseline = JSON.parse(git(["show", `:${BASELINE}`]));
+  } catch {
+    // 기준 목록이 없으면 0 으로 견줌
+  }
+  return report(problems, compareBaseline(countProblems(problems), baseline, staged.map((f) => f.path)));
+}
+
+/** 스테이징한 tsx 가 낀 반복 className — 막지 않는 알림 */
+function repeatWarnings(staged) {
+  const changed = new Set(staged.map((f) => f.path).filter((p) => p.endsWith(".tsx")));
+  if (changed.size === 0) return [];
+  const others = trackedTargets().filter((p) => p.endsWith(".tsx") && !changed.has(p));
+  const files = [...staged, ...others.map((path) => ({ path, text: readFileSync(path, "utf8") }))];
+  return repeatedClasses(files)
+    .filter((r) => r.paths.some((p) => changed.has(p)))
+    .map((r) => `같은 className 이 ${r.paths.length}개 파일에 있습니다: "${r.className}"`);
+}
+
 function main() {
   const files = git(["diff", "--cached", "--name-only", "-z", "--diff-filter=ACMR"]).split("\0").filter(Boolean);
   const problems = [];
+  const staged = [];
   for (const path of files) {
     if (blockedFile(path)) { problems.push(`${path}: 올리면 안 되는 파일`); continue; }
     const text = git(["show", `:${path}`]);
     if (text.includes("\0")) continue; // 그림 · 글꼴 같은 이진 파일
+    staged.push({ path, text });
     for (const f of scan(text, path)) problems.push(`${f.path}:${f.line}: ${f.kind}`);
     for (const why of structureProblems(path, text)) problems.push(`${path}: ${why}`);
     for (const note of barrelWarnings(path, text)) console.warn(`(경고) ${path}: ${note}`);
     for (const f of findRawColors(text, path)) problems.push(`${f.path}:${f.line}: 색 값 ${f.value} — packages/ui/src/tokens.css 의 토큰을 쓰세요`);
   }
+  const style = codeStyle(staged);
+  problems.push(...style.blocked);
+  for (const note of [...style.notes, ...repeatWarnings(staged)]) console.warn(`(경고) ${note}`);
   const locks = process.env.ALLOW_LOCKFILE === "1" ? [] : lockfileOnly(files);
   if (locks.length > 0) {
     console.error(lockfileHelp(locks));
