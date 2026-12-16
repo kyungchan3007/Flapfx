@@ -55,7 +55,15 @@ export function CalcForm({ form }: { form: ReturnType<typeof useCalcForm> }) {
               <div key={i} data-testid="combined-item" className="mt-3">
                 <div className="flex items-center gap-2">
                   <div className="min-w-0 flex-1">
-                    <UnitInput unit={input.currency} aria-label={`더한 물건 ${i + 1} 값`} inputMode="decimal" autoComplete="off" {...field.bind(value, (e) => setExtra(i, e.target.value), MONEY, `extra-${i}`)} aria-invalid={extraError?.index === i} aria-describedby={extraError?.index === i ? errorId(`extra-${i}`) : field.note(`extra-${i}`) ? noteId(`extra-${i}`) : undefined} />
+                    <UnitInput
+                      unit={input.currency}
+                      aria-label={`더한 물건 ${i + 1} 값`}
+                      inputMode="decimal"
+                      autoComplete="off"
+                      {...field.bind(value, (e) => setExtra(i, e.target.value), MONEY, `extra-${i}`)}
+                      aria-invalid={extraError?.index === i}
+                      aria-describedby={extraError?.index === i ? errorId(`extra-${i}`) : field.note(`extra-${i}`) ? noteId(`extra-${i}`) : undefined}
+                    />
                   </div>
                   <button type="button" data-testid="combined-remove" aria-label="물건 지우기" onClick={() => removeItem(i)} className="tap-44 grid size-11 shrink-0 place-items-center rounded-[0.875rem] border-2 border-field-line text-fg-2 hover:border-cheap/60 hover:text-fg">
                     <span aria-hidden>✕</span>
