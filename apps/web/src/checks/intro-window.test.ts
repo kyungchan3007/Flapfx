@@ -56,12 +56,14 @@ describe("그리기 (intro.tsx · window-transition.tsx)", () => {
   });
 
   it("끝이 시작되면(phase ≠ 0) 위쪽 띠 · 출처 줄이 안 보임", () => {
-    expect(ui.match(/s\.phase === 0 \? "opacity-100" : "opacity-0"/g)?.length).toBeGreaterThanOrEqual(2);
+    // 작업 0587: 삼항 대신 data-start 속성 + data 변형 · 태그 하나에 속성과 두 클래스가 함께 있어야 함
+    const tags = ui.match(/data-start=\{s\.phase === 0 \? "" : undefined\} className="[^"]*\bopacity-0\b[^"]*data-\[start\]:opacity-100/g);
+    expect(tags?.length).toBeGreaterThanOrEqual(2);
   });
 
   it("인트로 층이 끝에 사라짐 — 투명해짐(phase 3) · 덮개 바탕은 끝 동안 불투명하지 않음", () => {
     expect(ui).toMatch(/opacity:\s*s\.phase >= 3 \? 0 : 1/);
-    expect(ui).toMatch(/s\.phase === 0 \? "bg-surface" : ""/);
+    expect(ui).toMatch(/data-start=\{s\.phase === 0 \? "" : undefined\}\s+className="[^"]*data-\[start\]:bg-surface/);
   });
 
   it("파랑 면은 메뉴 띠와 같은 토큰(bg-pin-cheap) · 로고는 흰 flap + 노랑 fx · e2e 표시 @design", () => {
