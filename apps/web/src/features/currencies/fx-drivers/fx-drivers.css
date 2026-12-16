@@ -158,18 +158,16 @@
   color: var(--hav-fg);
 }
 .fxd-cap {
-  /* 자기 막대 바로 위 · 아래 — 눈금선이 지나가지 않게 바탕색 테두리 (작업 0595) */
+  /* 자기 막대 오른쪽 빈칸 · 막대 끝 높이 (left 는 막대 가운데 · 여기서 막대 반 폭만큼 밂) — 눈금선이 지나가지 않게 바탕색 테두리 (작업 0595) */
   text-shadow:
     0 0 2px var(--hav-card),
     0 0 2px var(--hav-card),
     0 0 4px var(--hav-card);
-  transform: translate(-50%, calc(-100% - 4px));
+  margin-left: calc(min(2%, 12px) + 3px);
+  transform: translateY(-50%);
   font-size: 0.75rem;
   font-weight: 700;
   color: var(--hav-fg);
-}
-.fxd-cap[data-negative] {
-  transform: translate(-50%, 4px);
 }
 /* 막대 · 끝 값과 겹치지 않게 아래 기간 글자 줄의 오른쪽 여백에 둠 (좁은 카드는 빈 달 칸이 글자보다 좁음) */
 .fxd-pending {
@@ -272,6 +270,9 @@
   .fxd-tick,
   .fxd-mark-text {
     font-size: 0.625rem;
+  }
+  .fxd-cap {
+    font-size: 0.6875rem;
   }
   .fxd-end {
     left: calc(100% + 0.375rem);
