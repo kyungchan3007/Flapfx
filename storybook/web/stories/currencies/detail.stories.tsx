@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { fullMotion } from "../_play/motion";
 import { byId, lines, overflowX, rect, round, spill } from "../_play/page";
 import { at, custom, pixel } from "../_play/viewport";
 import { CurrencyPage, onPath } from "./page";
@@ -162,6 +163,40 @@ export const Period: Story = {
       await userEvent.click(tabs.getByRole("button", { name }));
       await expect(tabs.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
     }
+  },
+};
+
+// 작업 0589 — 지금 보는 기간을 다시 눌러도 그래프가 처음부터 다시 움직이지 않음 (다시 그리기 0)
+export const PeriodAgain: Story = {
+  name: "지금 기간 다시 누름 · 그래프 그대로",
+  beforeEach: () => {
+    const motionBack = fullMotion();
+    const pathBack = onPath("/currencies/USD")();
+    return () => {
+      pathBack();
+      motionBack();
+    };
+  },
+  play: async () => {
+    await ready();
+    const flow = byId(doc(), "year-flow");
+    const tabs = within(within(flow).getByRole("group", { name: "기간" }));
+    const quarter = tabs.getByRole("button", { name: "3개월" });
+    await userEvent.click(quarter);
+    await expect(quarter).toHaveAttribute("aria-pressed", "true");
+    chart().scrollIntoView({ block: "center" });
+    await waitFor(() => expect(chart()).toHaveAttribute("data-state", "done"), { timeout: 8000 });
+    await new Promise((done) => setTimeout(done, 500));
+    const svg = chart();
+    let changed = 0;
+    const observer = new MutationObserver((list) => (changed += list.length));
+    observer.observe(svg, { subtree: true, childList: true, attributes: true });
+    for (let i = 0; i < 5; i++) await userEvent.click(quarter);
+    await new Promise((done) => setTimeout(done, 500));
+    observer.disconnect();
+    await expect(chart()).toBe(svg);
+    await expect(svg).toHaveAttribute("data-state", "done");
+    await expect(changed).toBe(0);
   },
 };
 

@@ -255,3 +255,28 @@ const tableStays = (name: string, width: 390 | 1280): Story => ({
 });
 export const TableStays = tableStays("둘러보기 표 — 통화를 바꿔도 높이 · 위치 그대로", 1280);
 export const TableStaysPhone = tableStays("둘러보기 표 — 통화를 바꿔도 높이 · 위치 그대로 · 390", 390);
+
+// 작업 0589 — 칩 연타: 진행 중에는 aria-busy 로만 알리고 (disabled 없음 · 높이 그대로) 마지막 통화로 감
+export const Busy: Story = {
+  name: "칩 연타 · aria-busy · 높이 그대로",
+  beforeEach: withMotion,
+  play: async () => {
+    const nav = await waitFor(() => id("currency-chips"));
+    await waitFor(() => expect(chip("THB")).toBeVisible());
+    await expect(nav).not.toHaveAttribute("aria-busy", "true");
+    window.scrollTo(0, 600); // 환율 자리가 위로 벗어남 → 올라가는 동안이 진행 중
+    await waitFor(() => expect(window.scrollY).toBeGreaterThan(300));
+    const height = () => [rect(nav).height, document.documentElement.scrollHeight].map(Math.round);
+    const before = height();
+    chip("EUR").click();
+    chip("THB").click();
+    await waitFor(() => expect(nav).toHaveAttribute("aria-busy", "true"), { interval: 10 });
+    await expect(height()).toEqual(before);
+    for (const code of ["EUR", "THB"]) {
+      await expect(chip(code)).not.toHaveAttribute("aria-disabled");
+      await expect(chip(code)).not.toHaveAttribute("disabled");
+    }
+    await waitFor(() => expect(chip("THB")).toHaveAttribute("aria-current", "page"), { timeout: 6000 });
+    await waitFor(() => expect(id("currency-chips")).not.toHaveAttribute("aria-busy", "true"), { timeout: 6000 });
+  },
+};
