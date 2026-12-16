@@ -103,13 +103,6 @@ const oneLine: Play = async (context) => {
     await expect(leaf(text), text).toBeTruthy();
     await expect(lines(leaf(text)), text).toBe(1);
   }
-  // 작업 0594: 선 카드 두 장은 끝 값의 달을 범례 뒤에 · 좁은 폭에서도 보이고 한 줄
-  for (const id of ["rate-gap", "inflation"]) {
-    const [month] = all("fx-month", card(id));
-    await expect(month, `${id} 달 표시`).toBeVisible();
-    await expect(month.textContent).toMatch(/^\d{1,2}월$/);
-    await expect(lines(month.parentElement!), `${id} 범례 줄`).toBe(1);
-  }
 };
 
 export const W270: Story = { name: "270 — 넘침 없음 · 문구 한 줄", globals: at(270), play: oneLine };
@@ -336,32 +329,7 @@ export const Colors: Story = {
   },
 };
 
-// 작업 0594: 한쪽 발표가 늦어 선이 더 이어질 때 — 끝 값 글자는 선 끝이 아니라 범례 달의 점 옆 (선 끝 값으로 읽히지 않게)
-const LAG = fxDriversView({ ...INPUT, usRate: INPUT.usRate.slice(0, -3), usCpi: INPUT.usCpi.slice(0, -3) }, RATES, TODAY);
-const lagged: Play = async () => {
-  await document.fonts.ready;
-  await expect(overflowX()).toBeLessThanOrEqual(0);
-  await expect(spill(section())).toEqual([]);
-  for (const id of ["rate-gap", "inflation"]) {
-    const labels = all("fx-end", card(id));
-    await expect(labels, id).toHaveLength(2);
-    for (const label of labels) {
-      const dot = rect(label.previousElementSibling!);
-      const text = rect(label);
-      const gap = Math.max(dot.left - text.right, text.left - dot.right, 0);
-      await expect(gap, `${id} '${label.textContent}' 점과의 가로 거리`).toBeLessThanOrEqual(16);
-    }
-    const [a, b] = labels.map(rect);
-    await expect(a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5, `${id} 끝 값 두 글자 겹침`).toBe(false);
-  }
-};
-const lag = (width: 270 | 320 | 390): Story => ({ name: `${width} — 늦은 발표 · 끝 값은 그 달 점 옆`, globals: at(width), render: () => <FxDrivers view={LAG} />, play: lagged });
-export const Lag270 = lag(270);
-export const Lag320 = lag(320);
-export const Lag390 = lag(390);
-export const Lag1280: Story = { ...lag(390), name: "1280 — 늦은 발표 · 끝 값은 그 달 점 옆", globals: at(1280) };
-
-// 작업 0595: 끝 라벨 글자를 이어지는 선이 지나지 않음 (취소선처럼 보였음) — 실제 화면의 선분과 글자 상자로 확인
+// 작업 0595 (사용자 결정): 그래프 칸은 카드 가운데 · 끝 값은 오른쪽 바깥 여백의 점 높이 · 막대 값은 위쪽 여백 · 범례 달 없음 · 카드 높이 그대로
 const rates = (list: number[]) => {
   const values = Array.from({ length: 12 }, () => 100);
   for (const [i, r] of list.entries()) values.push(values[i] * (1 + r / 100));
@@ -369,47 +337,90 @@ const rates = (list: number[]) => {
 };
 const KR = [2.0, 2.0, 2.2, 2.6, 3.1, 3.2, 2.8, 3.1, 3.0, 2.9, 3.0, 2.9];
 const US = [2.4, 2.4, 3.3, 3.8, 4.3, 3.5, 3.4, 3.4, 3.5, 3.6, 3.5, 3.7];
-const trailing = (after: number[]) => fxDriversView({ ...INPUT, krCpi: rates([...KR, ...after]), usCpi: rates(US) }, RATES, TODAY);
-const struck = () => {
-  const box = card("inflation");
-  const svg = box.querySelector("svg")!.getBoundingClientRect();
-  const segments = [...box.querySelectorAll<SVGPathElement>("path.fxd-line")].flatMap((path) => {
-    const points = [...path.getAttribute("d")!.matchAll(/([ML])([\d.]+),([\d.]+)/g)].map((m) => ({ move: m[1] === "M", x: svg.left + (Number(m[2]) / 100) * svg.width, y: svg.top + (Number(m[3]) / 100) * svg.height }));
-    return points.slice(1).flatMap((to, i) => (to.move ? [] : [{ country: path.dataset.country, from: points[i], to }]));
-  });
-  return all("fx-end", box).flatMap((label) => {
-    const range = document.createRange();
-    range.selectNodeContents(label);
-    const r = range.getBoundingClientRect();
-    return segments
-      .filter(({ from, to }) =>
-        Array.from({ length: 201 }, (_, s) => s / 200).some((s) => {
-          const x = from.x + (to.x - from.x) * s;
-          const y = from.y + (to.y - from.y) * s;
-          return x > r.left && x < r.right && y > r.top + 2 && y < r.bottom - 2;
-        }),
-      )
-      .map(({ country }) => `'${label.textContent}' ↔ ${country} 선`);
-  });
+/** 운영 모양 — 미국이 두 달 늦어 한국 선이 더 이어짐 · 경상수지 최댓값 504억(500억 눈금선 바로 위) */
+const REAL = fxDriversView(
+  { ...INPUT, krCpi: rates([...KR, 2.8, 2.7]), usCpi: rates(US), usRate: INPUT.usRate.slice(0, -2), currentAccount: INPUT.currentAccount.map((p, i, a) => (i === a.length - 1 ? { ...p, value: 50400 } : p)) },
+  RATES,
+  TODAY,
+);
+/** 두 나라 끝 값이 같아 두 글자가 부딪힐 때 */
+const TIE = fxDriversView({ ...INPUT, krCpi: rates([...KR, 2.8, 2.7]), usCpi: rates([...US.slice(0, -1), 2.9]) }, RATES, TODAY);
+const textRect = (el: Element) => {
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  return range.getBoundingClientRect();
 };
-const clear = (width: 270 | 390 | 1280, after: number[]): Story => ({
-  name: `${width} — 끝 값 글자를 지나는 선 없음 (뒤 ${after.join(" · ")})`,
-  globals: at(width),
-  render: () => <FxDrivers view={trailing(after)} />,
-  play: async () => {
-    await document.fonts.ready;
-    await expect(all("fx-end", card("inflation")).map((e) => e.textContent)).toEqual(["2.9%", "3.7%"]);
-    await expect(struck()).toEqual([]);
-    await expect(spill(card("inflation"))).toEqual([]);
-  },
+const hit = (a: DOMRect, b: DOMRect) => a.left < b.right - 0.5 && a.right > b.left + 0.5 && a.top < b.bottom - 0.5 && a.bottom > b.top + 0.5;
+const layout = (heights: { card: number; plot: number }): Play => async () => {
+  await document.fonts.ready;
+  const bad: string[] = [];
+  const sides: string[] = [];
+  for (const [i, c] of all("fx-card").entries()) {
+    const name = TITLES[i];
+    const box = rect(c);
+    const plotEl = all("fx-plot", c)[0];
+    const plot = rect(plotEl);
+    const [left, right] = [plot.left - box.left, box.right - plot.right];
+    sides.push(`${Math.round(left)}/${Math.round(right)}`);
+    if (Math.abs(left - right) > 1) bad.push(`${name} 좌우 여백 ${left} · ${right}`);
+    if (Math.abs(box.height - heights.card) > 0.5) bad.push(`${name} 카드 높이 ${box.height}`);
+    if (Math.abs(plot.height - heights.plot) > 0.5) bad.push(`${name} 그래프 높이 ${plot.height}`);
+    const fact = c.querySelector(".fxd-fact")!;
+    if (lines(fact) !== 1) bad.push(`${name} 범례 ${lines(fact)}줄`);
+    if (all("fx-month", c).length) bad.push(`${name} 달 표시가 남음`);
+    const inside = (r: DOMRect) => r.left >= box.left - 0.5 && r.right <= box.right + 0.5;
+    // 눈금 글자 — 왼쪽 여백 안 · 한 줄
+    for (const t of c.querySelectorAll<HTMLElement>(".fxd-tick")) {
+      const r = textRect(t);
+      if (!inside(r) || r.right > plot.left + 0.5 || lines(t) !== 1) bad.push(`${name} 눈금 '${t.textContent}'`);
+    }
+    // 눈금선 · 0 선
+    const svg = plotEl.querySelector("svg");
+    const gridY = svg ? [...svg.querySelectorAll("line")].map((l) => rect(l).top) : [...plotEl.querySelectorAll<HTMLElement>(".fxd-grid, .fxd-zero")].map((l) => rect(l).top);
+    const values = [...all("fx-end", c), ...all("fx-cap", c)];
+    for (const v of values) {
+      const r = textRect(v);
+      if (!inside(r) || lines(v) !== 1) bad.push(`${name} 값 '${v.textContent}' 카드 밖`);
+      if (gridY.some((y) => y > r.top + 2 && y < r.bottom - 2 && r.left < plot.right - 0.5)) bad.push(`${name} 값 '${v.textContent}' 눈금선에 겹침`);
+      if (all("fx-bar", c).some((b) => hit(r, rect(b)))) bad.push(`${name} 값 '${v.textContent}' 막대에 겹침`);
+    }
+    // 선 카드 끝 값 — 그래프 오른쪽 바깥 · 점 높이(두 점이 가까우면 벌림) · 서로 안 겹침
+    const ends = all("fx-end", c);
+    if (ends.length === 2) {
+      const [a, b] = ends.map(textRect);
+      const dots = ends.map((e) => rect(e.previousElementSibling!));
+      const mid = (r: DOMRect) => r.top + r.height / 2;
+      if (hit(a, b)) bad.push(`${name} 끝 값 두 글자 겹침`);
+      const apart = Math.abs(mid(dots[0]) - mid(dots[1])) >= Math.max(a.height, b.height) + 4;
+      [a, b].forEach((r, k) => {
+        if (r.left < plot.right - 0.5) bad.push(`${name} 끝 값 '${ends[k].textContent}' 그래프 안 (${Math.round(plot.right - r.left)}px)`);
+        if (apart && Math.abs(mid(r) - mid(dots[k])) > 2) bad.push(`${name} 끝 값 '${ends[k].textContent}' 점 높이에서 ${Math.round(Math.abs(mid(r) - mid(dots[k])))}px`);
+      });
+    }
+  }
+  await expect(new Set(sides).size, `네 카드 그래프 시작 · 끝: ${sides.join(" ")}`).toBe(1);
+  await expect(bad).toEqual([]);
+  await expect(overflowX()).toBeLessThanOrEqual(0);
+  await expect(spill(section())).toEqual([]);
+};
+const NARROW = { card: 257.09, plot: 104 };
+const WIDE = { card: 303.89, plot: 140 };
+const fitted = (width: number, view: typeof REAL, what: string): Story => ({
+  name: `${width} — ${what} · 가운데 · 끝 값 바깥 · 겹침 없음 · 높이 그대로`,
+  ...custom(width),
+  render: () => <FxDrivers view={view} />,
+  play: layout(width < 640 ? NARROW : WIDE),
 });
-export const ClearDown270 = clear(270, [2.8, 2.7]);
-export const ClearDown390 = clear(390, [2.8, 2.7]);
-export const ClearDown1280 = clear(1280, [2.8, 2.7]);
-export const ClearUp270 = clear(270, [3.0, 3.1]);
-export const ClearUp390 = clear(390, [3.0, 3.1]);
-export const ClearUp1280 = clear(1280, [3.0, 3.1]);
-export const ClearFlat270 = clear(270, [2.9, 2.9]);
-export const ClearFlat390 = clear(390, [2.9, 2.9]);
-export const ClearFlat1280 = clear(1280, [2.9, 2.9]);
+export const Fit270 = fitted(270, REAL, "운영 모양");
+export const Fit320 = fitted(320, REAL, "운영 모양");
+export const Fit390 = fitted(390, REAL, "운영 모양");
+export const Fit639 = fitted(639, REAL, "운영 모양");
+export const Fit640 = fitted(640, REAL, "운영 모양");
+export const Fit768 = fitted(768, REAL, "운영 모양");
+export const Fit1280 = fitted(1280, REAL, "운영 모양");
+export const Fit1440 = fitted(1440, REAL, "운영 모양");
+export const Fit1600 = fitted(1600, REAL, "운영 모양");
+export const Tie270 = fitted(270, TIE, "끝 값이 같음");
+export const Tie390 = fitted(390, TIE, "끝 값이 같음");
+export const Tie1280 = fitted(1280, TIE, "끝 값이 같음");
 
