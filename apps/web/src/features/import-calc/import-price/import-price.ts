@@ -1,6 +1,7 @@
 // 원/달러 월평균 · 수입물가지수를 같은 달끼리 맞추기 — 순수 함수 (작업 0165)
 //   환율이 오르면 수입물가가 따라 오르는지 한 차트에서 보려고 · 한쪽만 있는 달은 null (가운데를 채우지 않음) · 자료가 없으면 "준비 중"
 import { fxMonthlyAverage } from "@hav/shared/currency";
+import { isOngoingMonth } from "@hav/shared/date";
 
 export type MonthPoint = { period: string; value: number };
 export type FxDay = { date: string; baseRate: number; unit: number };
@@ -42,6 +43,8 @@ export function importPriceKpis(rows: AlignedMonth[]): { price: Kpi | null; fx: 
 /** 카운트업 소수 자리 — 값이 보이는 만큼(끝 0 제외 · 최대 max) · 정수면 0 (작업 0221 · formatCount 끝 글 = numberText 지금 글) */
 /** KPI 기간 "2026-10" → "10월" (모양이 다르면 그대로) */
 export const kpiPeriodText = (period: string): string => (period.length >= 7 ? `${Number(period.slice(5, 7))}월` : period);
+/** 아직 끝나지 않은 달이면 뒤에 붙이는 글 (카드 기간 · 전달 대비) */
+export const ongoingText = (period: string, today: string): string => (isOngoingMonth(period, today) ? " · 진행 중" : "");
 
 export function kpiDigits(value: number, max = 2): number {
   const frac = (Number(value.toFixed(max)).toString().split(".")[1] ?? "").length;

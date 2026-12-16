@@ -194,7 +194,10 @@ export function fxDriversView(input: DriversInput | null, history: readonly { da
   const portfolioNow = compared(months, portfolio, portfolioRaw, 1, "전달");
 
   const cpi = [raw("krCpi"), raw("usCpi")].map((m) => along(months, (p) => yearOverYear(m, p)));
-  const latest = cpi.map((v) => v[lastIndex(v)] ?? null);
+  // 금리 차이와 같은 방식 — 둘 다 받았으면 두 나라 값이 모두 있는 최근 달 · 한쪽을 못 받았으면 받은 쪽의 최근 값
+  const cpiBoth = cpi[0]!.findLastIndex((v, i) => v !== null && cpi[1]![i] !== null);
+  const cpiLost = lost("krCpi") || lost("usCpi");
+  const latest = cpi.map((v) => v[cpiLost ? lastIndex(v) : cpiBoth] ?? null);
   const cpiLegend = legendOf(["krCpi", "usCpi"], latest);
 
   const barCard = (id: "current-account" | "foreign-portfolio", title: string, key: "currentAccount" | "foreignPortfolio", values: Values, now: ReturnType<typeof compared>): DriverCard => {
@@ -229,11 +232,11 @@ export function fxDriversView(input: DriversInput | null, history: readonly { da
     {
       id: "inflation",
       title: "물가상승률",
-      missing: lost("krCpi") || lost("usCpi"),
+      missing: cpiLost,
       value: latest[0] === null || latest[0] === undefined ? null : num(latest[0]),
       unit: "%",
       legend: cpiLegend,
-      label: `물가상승률 ${MONTHS}개월 그래프, ${failed || (latest.every((v) => v === null) && !lost("krCpi") && !lost("usCpi")) ? empty : cpiLegend.join(", ")}`,
+      label: `물가상승률 ${MONTHS}개월 그래프, ${failed || (cpiBoth < 0 && !cpiLost) ? empty : cpiLegend.join(", ")}`,
       series: cpi.map((values, i) => ({ name: NAME[COUNTRY[i]!], values })),
       ...linePlot(context, cpi, [blank.krCpi, blank.usCpi]),
     },

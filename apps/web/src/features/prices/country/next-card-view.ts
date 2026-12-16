@@ -1,13 +1,16 @@
 // 다음으로 볼 것 카드 셋의 글 (작업 0344 · 시안 2-new · 0361 에서 나라 페이지 · 여행 물가 사이드바가 같이 쓰도록 tsx 에서 꺼냄) — 순수 함수
+import { fxGiven } from "@/shared/rate/fx-schedule";
 import type { CountryView } from "./country-model";
 
 export type NextCard = { track: string; kicker: string; title: string; big: string; say: string; href: string; link: string };
 
 /** 카드의 글 — 순서 고정 (환전 · 항공권 · 예산) · 보이는 카드만 1 부터 번호를 매김 · fxOnlyIfRate = 오늘 환율이 있을 때만 환전 카드(여행 물가 사이드바) — 나라 페이지는 환율이 없어도 "자료 없음" 카드로 보임 */
 export function nextCards(v: CountryView, o: { fxOnlyIfRate?: boolean } = {}): NextCard[] {
+  // 받지 못한 통화와 다루지 않는 통화를 가림 — 다루지 않는 통화는 상세 화면이 없어 둘러보기로
+  const given = fxGiven(v.currency);
   const fx: NextCard = v.exchange
     ? { track: "country_next_fx", kicker: "1 · 환전", title: v.exchange.title, big: `${v.exchange.value} / ${v.exchange.unit}`, say: v.exchange.note, href: `/currencies/${v.currency}`, link: "환율 1년 흐름 보기" }
-    : { track: "country_next_fx", kicker: "1 · 환전", title: "환전은 지금 해도 될까", big: "자료 없음", say: "이 나라 통화의 오늘 환율을 받지 못했습니다", href: v.currency ? `/currencies/${v.currency}` : "/currencies", link: "통화 둘러보기" };
+    : { track: "country_next_fx", kicker: "1 · 환전", title: "환전은 지금 해도 될까", big: "자료 없음", say: given ? "이 나라 통화의 오늘 환율을 받지 못했습니다" : "환율 미제공 통화", href: given ? `/currencies/${v.currency}` : "/currencies", link: "통화 둘러보기" };
   const f = v.flight;
   const air: NextCard =
     f.kind === "fare"

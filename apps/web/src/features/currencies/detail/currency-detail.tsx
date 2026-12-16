@@ -42,9 +42,11 @@ export type DetailData = {
   problem: string | null;
   /** 함께 보는 지표 — 달러만 (다른 통화는 없음 · 모두 못 받았으면 null · 작업 0536) */
   drivers?: DriversInput | null;
+  /** 지표 표의 원/달러 — 달러만 · 표 기간을 덮는 긴 기록 (1년 그래프 · 통계는 history · 작업 0594) */
+  driverHistory?: Fetched<FxHistory>;
 };
 
-export function CurrencyDetail({ code, rate, signal, history, levels = null, drivers }: DetailData) {
+export function CurrencyDetail({ code, rate, signal, history, levels = null, drivers, driverHistory }: DetailData) {
   const name = currencyName(code);
   // 오늘 환율이 없어도 다른 통화로 갈 수 있게 둘러보기 표는 그림
   if (!rate) {
@@ -61,6 +63,8 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null, dri
   const days = history.ok ? toUnit(history.data.rates, rate.unit) : [];
   const stats = yearStats(days);
   const peg = pegText(code);
+  // 긴 기록을 못 받았으면 1년 기록으로
+  const tableHistory = driverHistory?.ok ? driverHistory : history;
   const faq = detailFaq({ code, rate, signal, history, levels });
 
   return (
@@ -131,7 +135,7 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null, dri
 
       {drivers !== undefined && (
         <div className="mt-12">
-          <FxDrivers view={fxDriversView(drivers, history.ok ? history.data.rates : [], kstDate())} />
+          <FxDrivers view={fxDriversView(drivers, tableHistory.ok ? tableHistory.data.rates : [], kstDate())} />
         </div>
       )}
 

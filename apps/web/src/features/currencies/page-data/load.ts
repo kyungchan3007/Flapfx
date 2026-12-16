@@ -17,11 +17,23 @@ async function loadDrivers(): Promise<DriversInput | null> {
   return Object.fromEntries(got.map(({ key, res }) => [key, res.ok ? res.data.points : null])) as DriversInput;
 }
 
+/** 지표 표의 원/달러가 덮는 일 수 — 표 첫 달(14달 전) 1일부터 오늘까지 */
+const DRIVER_HISTORY_DAYS = 460;
+
 export async function loadDetail(code: string): Promise<DetailData> {
-  const [latest, signal, history, levels, drivers] = await Promise.all([api.latest(), api.signal(code), api.history(code, 365), api.priceLevels(), code === "USD" ? loadDrivers() : undefined]);
+  const usd = code === "USD";
+  const [latest, signal, history, levels, drivers, driverHistory] = await Promise.all([
+    api.latest(),
+    api.signal(code),
+    api.history(code, 365),
+    api.priceLevels(),
+    usd ? loadDrivers() : undefined,
+    usd ? api.history(code, DRIVER_HISTORY_DAYS) : undefined,
+  ]);
   logFetchFailure(`통화 ${code}`, "오늘 환율", latest);
   logFetchFailure(`통화 ${code}`, "신호", signal);
   logFetchFailure(`통화 ${code}`, "1년 기록", history);
+  if (driverHistory) logFetchFailure(`통화 ${code}`, "지표 표 기록", driverHistory);
   const rate = latest.ok ? (latest.data.rates.find((r) => r.currency === code) ?? null) : null;
-  return { code, rate, signal, history, levels: levels.ok ? levels.data : null, problem: latest.ok ? null : latest.reason, drivers };
+  return { code, rate, signal, history, levels: levels.ok ? levels.data : null, problem: latest.ok ? null : latest.reason, drivers, driverHistory };
 }
