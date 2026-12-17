@@ -1,64 +1,139 @@
-// 작업 0170 → 작업 0267 → 작업 0466(누가 만드나요 삭제) — 소개(/about) 기준 카드 8개 → 작업 0496(카드마다 짧은 불릿 points · 자료 출처 카드 추가) (사용자 결정: 41번 · 팀 추천 문구)
-// 환율 · 낮음 · 보통 · 높음 판정 · 여행 물가 · 항공료 지수 · 항공권 출발일 달력 · 직구 계산 · 방문 통계
-// 글은 사용자가 본 문구(handoff 표 · 6번 · 7번은 사용자 결정 문구)라 그대로 고정 — 판정 설명은 사이트 신호 규칙(최근 90일 백분위 · SIG-05)
-//
-//   export const ABOUT_CARDS: readonly { id: string; title: string; points: readonly string[] }[]  // 8개 · 이 순서 · 불릿 하나 = 사실 하나
+// 작업 0609 (이슈 #871) — 소개(/about) 문구 원본: 규칙 숫자는 받은 규칙에서 읽고 · 신호 규칙을 못 받으면 숫자 없는 문장 · 문장은 명사형
+//   기준: .agents/specs/0609-about-redesign/prd.md "지킬 것" · sdd "검증 계획"
+//   aboutCopy(rule, duty) · signalRatio(rule) 의 모양은 builder 구현(criteria.ts)을 따름
+import type { SignalRule } from "@hav/shared/signal";
 import { describe, expect, it } from "vitest";
-import { ABOUT_CARDS } from "./criteria";
+import { aboutCopy, signalRatio, type AboutCopy } from "./criteria";
 
-const card = (title: string) => ABOUT_CARDS.find((c) => c.title === title);
-const text = (title: string) => (card(title)?.points ?? []).join("\n");
+const RULE: SignalRule = { windowDays: 90, cheapAt: 0.3, expensiveAt: 0.7, minCoverage: 0.8 };
+const DUTY = { usList: 200, other: 150 };
 
-// 작업 0496: 사실은 그대로 · 문장만 짧은 불릿으로 (prd "FAQ · /about 기준 카드: 사실은 남기고 문장만 줄임")
-const EXPECTED: [string, string[]][] = [
-  ["환율", ["한국수출입은행 매매기준율 · 평일 낮 12시 수신", "베트남 동 · 필리핀 페소 · 대만 달러는 한국은행 ECOS 매매기준율", "수신 실패 시 13시 30분 · 15시 재시도", "그래도 없으면 해외 중앙은행 공개 환율 값"]],
-  ["낮음 · 보통 · 높음 판정", ["최근 90일 중 오늘 환율의 위치로 판정", "낮은 쪽 30% 안이면 낮음 · 높은 쪽 30% 안이면 높음", "그 사이는 보통 · 미래 예측 아닌 현재 위치"]],
-  ["여행 물가", ["세계은행 나라별 물가 수준 · 한국 = 100", "가계 소비 구매력평가(PA.NUS.PRVT.PP) ÷ 시장 환율(PA.NUS.FCRF)", "100 미만이면 한국보다 낮은 물가", "세계은행 자료에 없는 대만은 IMF 값"]],
-  ["항공료 지수", ["통계청 국제항공료 · 해외단체여행비 지수 (2020년 = 100)", "실제 항공권 값이 아니라 달마다 오르내리는 정도"]],
-  ["항공권 출발일 달력", ["인천 출발 · 1주 체류 왕복 최저가 · 출발일마다", "수집일 기준 가격 · 결제 가격과 차이 가능"]],
-  ["직구 계산", ["면세 한도 · 미국 목록통관 200달러 · 그 밖 150달러", "관세청이 주마다 고시하는 과세환율로 원화 환산", "과세환율이 없으면 수출입은행 환율로 어림"]],
-  ["방문 통계", ["쿠키 미사용", "AI · 검색 봇 방문과 AI 서비스에서 넘어온 방문만 날짜별 횟수 집계", "개인 정보 미저장"]],
-  ["자료 출처", ["환율 · 한국수출입은행 · 한국은행 ECOS (없는 날은 해외 중앙은행 공개 환율)", "물가 · 세계은행 · 대만은 IMF", "항공료 지수 · 통계청 KOSIS", "과세환율 · 관세청", "수입물가지수 · 한국은행 ECOS", "3D 모델 · Kenney (CC0)"]],
-];
+/** 문구 모든 글자 — 이름 · 설명 · 불릿 · 출처 전부 */
+function strings(c: AboutCopy): string[] {
+  return [
+    ...c.head.lines, c.head.lead, ...c.head.badges,
+    ...c.uses.flatMap((u) => [u.title, u.desc, u.cta]),
+    c.signal.title, c.signal.desc, c.signal.reading, ...c.signal.labels.flatMap((l) => [l.name, l.note]),
+    ...c.cards.flatMap((k) => [k.title, k.desc, ...k.points]),
+    ...c.notes, ...c.sources.flat(), ...c.privacy,
+  ];
+}
+/** 문장(끝맺음 검사 대상) — 판정 이름(낮음 · 보통 · 높음)과 제목은 제외 */
+function sentences(c: AboutCopy): string[] {
+  return [
+    c.head.lead, ...c.head.badges, ...c.uses.map((u) => u.desc), c.signal.desc, c.signal.reading,
+    ...c.cards.flatMap((k) => [k.desc, ...k.points]), ...c.notes, ...c.privacy,
+  ];
+}
 
-describe("기준 카드 8개 (작업 0267 · 0466 · 0496)", () => {
-  it("제목 · 순서 — 항공료 지수 · 항공권 출발일 달력은 판정 · 물가 뒤 · 자료 출처는 마지막", () => {
-    expect(ABOUT_CARDS.map((c) => c.title)).toEqual(EXPECTED.map(([t]) => t));
-    expect(ABOUT_CARDS).toHaveLength(8);
+describe("막대 비율 — 신호 규칙에서 (cheapAt · expensiveAt − cheapAt · 1 − expensiveAt)", () => {
+  it("지금 규칙 0.3 · 0.7 이면 30 · 40 · 30", () => {
+    expect(signalRatio(RULE)).toEqual([30, 40, 30]);
   });
 
-  it("id 는 서로 다르고 불릿은 비지 않음", () => {
-    expect(new Set(ABOUT_CARDS.map((c) => c.id)).size).toBe(8);
-    for (const c of ABOUT_CARDS) {
-      expect(c.points.length, c.title).toBeGreaterThan(0);
-      for (const p of c.points) expect(p.trim().length, `${c.title} 불릿`).toBeGreaterThan(0);
+  it("규칙을 바꾸면 비율이 따라감 (화면 파일에 숫자가 박혀 있지 않음)", () => {
+    expect(signalRatio({ ...RULE, cheapAt: 0.2, expensiveAt: 0.8 })).toEqual([20, 60, 20]);
+    expect(signalRatio({ ...RULE, cheapAt: 0.25, expensiveAt: 0.9 })).toEqual([25, 65, 10]);
+  });
+
+  it("어떤 규칙이든 세 칸 합이 100", () => {
+    for (const [a, b] of [[0.333, 0.667], [0.1, 0.95], [0.3, 0.7], [0.45, 0.55]] as const) {
+      const r = signalRatio({ ...RULE, cheapAt: a, expensiveAt: b });
+      expect(r[0] + r[1] + r[2], `${a} ${b}`).toBe(100);
     }
   });
+});
 
-  it("불릿은 정한 문구 그대로 — 여덟 칸 모두 · 한 불릿 = 사실 하나(한 줄)", () => {
-    for (const [title, points] of EXPECTED) expect(card(title)?.points, title).toEqual(points);
-    for (const c of ABOUT_CARDS) for (const p of c.points) expect(p, `${c.title} 불릿에 줄바꿈 없음`).not.toContain("\n");
+describe("규칙 숫자가 문장으로 — 받은 값 그대로", () => {
+  it("90일 · 30% 가 신호 규칙에서 읽힘", () => {
+    const s = aboutCopy(RULE, DUTY).signal;
+    expect(s.ratio).toEqual([30, 40, 30]);
+    expect(s.desc).toContain("90일");
+    expect(s.reading).toContain("90일");
+    expect(s.reading).toContain("30%");
+    expect(s.labels.map((l) => l.note).join(" ")).toContain("30%");
   });
 
-  it("옛 글이 남지 않음 — 옛 제목(싼 편 · 비싼 편 신호) · '쿠키 없는 방문 수만' · 달러 기호 표기($200) · 옛 '1년 평균' 판정", () => {
-    const all = ABOUT_CARDS.map((c) => `${c.title} ${c.points.join(" ")}`).join("\n");
-    for (const old of ["싼 편 · 비싼 편 신호", "쿠키 없는 방문 수만", "$200", "$150", "1년 평균", "평일 12시", "대만은 비교에서 뺌"]) expect(all, old).not.toContain(old);
+  it("규칙을 바꿔 넣으면 문장이 따라감 · 옛 숫자가 남지 않음", () => {
+    const c = aboutCopy({ ...RULE, windowDays: 60, cheapAt: 0.2, expensiveAt: 0.8 }, DUTY);
+    expect(c.signal.ratio).toEqual([20, 60, 20]);
+    const all = strings(c).join("\n");
+    expect(all).toContain("60일");
+    expect(all).toContain("20%");
+    expect(all).not.toContain("90일");
+    expect(all).not.toContain("30%");
   });
 
-  it("사실 — 판정 규칙 30% · 90일 · 받는 시각 12시 · 13시 30분 · 15시 · 면세 한도 200 · 150달러 · 예측하지 않음 · 지표 코드", () => {
-    expect(text("낮음 · 보통 · 높음 판정")).toMatch(/90일[\s\S]*30%[\s\S]*30%/);
-    expect(text("낮음 · 보통 · 높음 판정")).toContain("미래 예측 아닌 현재 위치");
-    const rate = text("환율");
-    for (const s of ["12시", "13시 30분", "15시", "한국은행 ECOS", "베트남 동", "필리핀 페소", "대만 달러", "해외 중앙은행 공개 환율"]) expect(rate, s).toContain(s);
-    expect(rate, "예비 · Frankfurter 글자 없음").not.toMatch(/Frankfurter|예비/);
-    const imp = text("직구 계산");
-    for (const s of ["200달러", "150달러", "과세환율", "수출입은행"]) expect(imp, s).toContain(s);
-    for (const s of ["PA.NUS.PRVT.PP", "PA.NUS.FCRF", "대만"]) expect(text("여행 물가"), s).toContain(s);
-    for (const s of ["세계은행", "통계청", "관세청", "한국은행", "한국수출입은행"]) expect(text("자료 출처"), s).toContain(s);
+  it("면세 한도 200 · 150달러가 넘긴 값 그대로 · 바꿔 넣으면 따라감", () => {
+    const tax = (d: { usList: number; other: number }) => aboutCopy(RULE, d).cards.find((k) => k.title === "직구 세금")!.points.join("\n");
+    expect(tax(DUTY)).toContain("미국 200달러");
+    expect(tax(DUTY)).toContain("그 밖 150달러");
+    expect(tax({ usList: 300, other: 100 })).toContain("미국 300달러");
+    expect(tax({ usList: 300, other: 100 })).toContain("그 밖 100달러");
+    expect(tax({ usList: 300, other: 100 })).not.toContain("200달러");
+  });
+});
+
+describe("신호 규칙을 못 받음 (빌드 때 API 실패) — 숫자를 지어내지 않음", () => {
+  const c = aboutCopy(null, DUTY);
+
+  it("막대 비율 없음 · 판정 설명 · 이름표 · 읽기 글에 숫자 없음", () => {
+    expect(c.signal.ratio).toBeNull();
+    for (const t of [c.signal.desc, c.signal.reading, ...c.signal.labels.flatMap((l) => [l.name, l.note])]) expect(t, t).not.toMatch(/\d/);
   });
 
-  it("항공권 자료의 제공처 이름은 넣지 않음(화면에 적혀 있지 않음 · 사용자 결정 대기)", () => {
-    const all = ABOUT_CARDS.map((c) => c.points.join("\n")).join("\n");
-    for (const name of ["SerpApi", "구글 항공권", "Google", "serpapi"]) expect(all, name).not.toContain(name);
+  it("알아 둘 점에도 기간 숫자 없음 · 판정 이름 셋은 그대로", () => {
+    for (const n of c.notes) expect(n, n).not.toMatch(/\d/);
+    expect(c.signal.labels.map((l) => l.name)).toEqual(["낮음", "보통", "높음"]);
   });
+
+  it("면세 한도는 규칙과 따로 라우트 값이라 신호 실패여도 그대로", () => {
+    expect(c.cards.find((k) => k.title === "직구 세금")!.points.join("\n")).toContain("미국 200달러");
+  });
+});
+
+describe("구성 — 사용자가 확정한 시안 (prd 구성)", () => {
+  const c = aboutCopy(RULE, DUTY);
+
+  it("머리: 두 줄 제목 · 작은 표시 셋", () => {
+    expect(c.head.lines).toEqual(["환전 · 직구 시점을", "숫자로 보는 곳"]);
+    expect(c.head.badges).toEqual(["평일 낮 12시 갱신", "무료 · 가입 불필요", "쿠키 미사용"]);
+  });
+
+  it("할 수 있는 일: 링크 카드 셋 · 환전 시점 → /#today · 여행지 고르기 → /budget · 직구 결제액 → /calc", () => {
+    expect(c.uses.map((u) => [u.title, u.href])).toEqual([["환전 시점", "/#today"], ["여행지 고르기", "/budget"], ["직구 결제액", "/calc"]]);
+  });
+
+  it("숫자 읽는 법: 판정 큰 카드 + 작은 카드 넷 (여행 물가 · 직구 세금 · 항공료 지수 · 항공권 달력)", () => {
+    expect(c.cards.map((k) => k.title)).toEqual(["여행 물가", "직구 세금", "항공료 지수", "항공권 달력"]);
+  });
+
+  it("알아 둘 점 불릿 넷 · 자료 출처 여섯 줄(이름 · 기관) · 개인 정보 불릿 둘", () => {
+    expect(c.notes).toHaveLength(4);
+    expect(c.sources).toHaveLength(6);
+    for (const [name, org] of c.sources) expect([name, org].every((t) => t.length > 0), name).toBe(true);
+    expect(c.privacy).toHaveLength(2);
+  });
+
+  it("'만든 방식' 칸은 없음 (사용자 결정)", () => {
+    expect(strings(c).join("\n")).not.toContain("만든 방식");
+  });
+});
+
+describe("문장 규칙 — 명사형 · 개발 문서 말 없음", () => {
+  for (const [name, rule] of [["규칙 있음", RULE], ["규칙 없음", null]] as const) {
+    const c = aboutCopy(rule, DUTY);
+
+    it(`${name}: '음 · 아님 · 없음' 으로 끝나는 문장 없음 (판정 이름 낮음 · 높음 은 문장이 아님)`, () => {
+      expect(sentences(c).filter((s) => /(음|아님|없음)$/.test(s.trim()))).toEqual([]);
+    });
+
+    it(`${name}: 긴 줄표 없음`, () => {
+      expect(strings(c).filter((s) => /[—–]/.test(s))).toEqual([]);
+    });
+
+    it(`${name}: 지표 코드 · 재시도 시각 같은 개발 문서 말이 화면 글에 없음`, () => {
+      expect(strings(c).filter((s) => /PA\.NUS|PRVT|FCRF|13시 30분|15시|재시도|ECOS|매매기준율/.test(s))).toEqual([]);
+    });
+  }
 });
