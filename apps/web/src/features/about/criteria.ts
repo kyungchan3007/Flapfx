@@ -45,7 +45,7 @@ export function aboutCopy(rule: SignalRule | null, duty: DutyLimits): AboutCopy 
       title: "낮음 · 보통 · 높음",
       desc: rule ? `지난 ${days}과 비교한 오늘 환율` : "지난 기간과 비교한 오늘 환율",
       ratio,
-      columns: (ratio ?? [3, 4, 3]).map((r) => `${r}fr`).join(" "),
+      columns: (ratio ?? [1, 1, 1]).map((r) => `${r}fr`).join(" "),
       labels: ratio ? [{ name: "낮음", note: `싼 쪽 ${ratio[0]}%` }, { name: "보통", note: "중간" }, { name: "높음", note: `비싼 쪽 ${ratio[2]}%` }] : [{ name: "낮음", note: "싼 쪽" }, { name: "보통", note: "중간" }, { name: "높음", note: "비싼 쪽" }],
       reading: ratio ? `${days} 중 싼 쪽 ${ratio[0]}% 안이면 낮음, 비싼 쪽 ${ratio[2]}% 안이면 높음, 그 사이는 보통` : "기간 중 싼 쪽이면 낮음, 비싼 쪽이면 높음, 그 사이는 보통",
     },
