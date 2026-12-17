@@ -15,7 +15,7 @@ function strings(c: AboutCopy): string[] {
     ...c.uses.flatMap((u) => [u.title, u.desc, u.cta]),
     c.signal.title, c.signal.desc, c.signal.reading, ...c.signal.labels.flatMap((l) => [l.name, l.note]),
     ...c.cards.flatMap((k) => [k.title, k.desc, ...k.points]),
-    ...c.notes, ...c.sources.flat(), ...c.privacy,
+    ...c.notes, ...c.sources.flatMap((x) => [x.name, x.org]), ...c.privacy,
   ];
 }
 /** 문장(끝맺음 검사 대상) — 판정 이름(낮음 · 보통 · 높음)과 제목은 제외 */
@@ -54,6 +54,11 @@ describe("규칙 숫자가 문장으로 — 받은 값 그대로", () => {
     expect(s.labels.map((l) => l.note).join(" ")).toContain("30%");
   });
 
+  it("막대 · 이름표 칸 비율 문자열은 criteria 가 만들어 넘김 (화면에 숫자를 적지 않음)", () => {
+    expect(aboutCopy(RULE, DUTY).signal.columns).toBe("30fr 40fr 30fr");
+    expect(aboutCopy({ ...RULE, cheapAt: 0.2, expensiveAt: 0.8 }, DUTY).signal.columns).toBe("20fr 60fr 20fr");
+  });
+
   it("규칙을 바꿔 넣으면 문장이 따라감 · 옛 숫자가 남지 않음", () => {
     const c = aboutCopy({ ...RULE, windowDays: 60, cheapAt: 0.2, expensiveAt: 0.8 }, DUTY);
     expect(c.signal.ratio).toEqual([20, 60, 20]);
@@ -80,6 +85,14 @@ describe("신호 규칙을 못 받음 (빌드 때 API 실패) — 숫자를 지�
   it("막대 비율 없음 · 판정 설명 · 이름표 · 읽기 글에 숫자 없음", () => {
     expect(c.signal.ratio).toBeNull();
     for (const t of [c.signal.desc, c.signal.reading, ...c.signal.labels.flatMap((l) => [l.name, l.note])]) expect(t, t).not.toMatch(/\d/);
+  });
+
+  it("이름표 칸 배치값은 3fr 4fr 3fr (숫자 문장이 아니라 배치)", () => {
+    expect(c.signal.columns).toBe("3fr 4fr 3fr");
+  });
+
+  it("화면 글 어디에도 기간 · 퍼센트 숫자(90일 · 30% 같은 것)가 없음", () => {
+    expect(strings(c).filter((t) => /\d+\s*일|\d+\s*%/.test(t))).toEqual([]);
   });
 
   it("알아 둘 점에도 기간 숫자 없음 · 판정 이름 셋은 그대로", () => {
@@ -111,7 +124,7 @@ describe("구성 — 사용자가 확정한 시안 (prd 구성)", () => {
   it("알아 둘 점 불릿 넷 · 자료 출처 여섯 줄(이름 · 기관) · 개인 정보 불릿 둘", () => {
     expect(c.notes).toHaveLength(4);
     expect(c.sources).toHaveLength(6);
-    for (const [name, org] of c.sources) expect([name, org].every((t) => t.length > 0), name).toBe(true);
+    for (const { name, org } of c.sources) expect([name, org].every((t) => t.length > 0), name).toBe(true);
     expect(c.privacy).toHaveLength(2);
   });
 

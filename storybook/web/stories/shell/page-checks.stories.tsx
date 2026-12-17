@@ -10,6 +10,7 @@ import type { TickerItem } from "@/shared/ticker/ticker";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SkipLink } from "@/features/skip-link/skip-link";
 import { AboutPage } from "@/features/about/about-page";
+import { signalList } from "../_fixtures/currencies";
 import { FlightsPage } from "@/features/flights/flights-page";
 import { setPathname } from "../../mocks/next-navigation";
 import { Calc } from "../calc/calc";
@@ -36,7 +37,7 @@ const onRoute = (path: string) => () => {
 };
 const SCREENS = {
   home: { render: () => <HomePage />, setup: onDefaultHero },
-  about: { render: () => <AboutPage {...({} as Parameters<typeof AboutPage>[0])} />, setup: onRoute("/about") },
+  about: { render: () => <AboutPage signals={{ ok: true, data: signalList }} duty={{ usList: 200, other: 150, source: "관세청" } as never} />, setup: onRoute("/about") },
   calc: { render: () => <Calc />, setup: onRoute("/calc") },
   currencies: { render: () => <CurrencyPage code="USD" />, setup: onPath("/currencies") },
   usd: { render: () => <CurrencyPage code="USD" />, setup: onPath("/currencies/USD") },
