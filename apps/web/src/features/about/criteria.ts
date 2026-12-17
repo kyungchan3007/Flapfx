@@ -10,7 +10,7 @@ export type AboutUse = { title: string; desc: string; cta: string; href: string 
 export type AboutCardData = { title: string; desc: string; points: readonly string[] };
 /** 판정 막대 — ratio 는 cheapAt · (expensiveAt − cheapAt) · (1 − expensiveAt) 를 퍼센트로 (합 100) · 규칙을 못 받으면 null */
 export type AboutSource = { name: string; org: string };
-export type AboutSignal = { title: string; desc: string; ratio: readonly [number, number, number] | null; labels: readonly { name: string; note: string }[]; reading: string };
+export type AboutSignal = { title: string; desc: string; ratio: readonly [number, number, number] | null; columns: string; labels: readonly { name: string; note: string }[]; reading: string };
 
 export type AboutCopy = {
   head: { lines: readonly [string, string]; lead: string; badges: readonly string[] };
@@ -45,6 +45,7 @@ export function aboutCopy(rule: SignalRule | null, duty: DutyLimits): AboutCopy 
       title: "낮음 · 보통 · 높음",
       desc: rule ? `지난 ${days}과 비교한 오늘 환율` : "지난 기간과 비교한 오늘 환율",
       ratio,
+      columns: (ratio ?? [3, 4, 3]).map((r) => `${r}fr`).join(" "),
       labels: ratio ? [{ name: "낮음", note: `싼 쪽 ${ratio[0]}%` }, { name: "보통", note: "중간" }, { name: "높음", note: `비싼 쪽 ${ratio[2]}%` }] : [{ name: "낮음", note: "싼 쪽" }, { name: "보통", note: "중간" }, { name: "높음", note: "비싼 쪽" }],
       reading: ratio ? `${days} 중 싼 쪽 ${ratio[0]}% 안이면 낮음, 비싼 쪽 ${ratio[2]}% 안이면 높음, 그 사이는 보통` : "기간 중 싼 쪽이면 낮음, 비싼 쪽이면 높음, 그 사이는 보통",
     },
