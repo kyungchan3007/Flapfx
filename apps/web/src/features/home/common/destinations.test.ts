@@ -100,9 +100,9 @@ describe("destinationRows", () => {
     for (const r of rows) expect(r).not.toHaveProperty("pct");
   });
 
-  it("신호가 없으면 핀 · 눈금 대신 '신호 없음' (SIG-03)", () => {
+  it("신호가 없으면 핀 · 눈금 대신 '판정 전' (SIG-03)", () => {
     const rows = destinationRows([sig("JPY", null, null), ...SIGNALS.slice(1)], RATES, DEST);
-    expect(rows[0]).toMatchObject({ signal: null, position: null, percentile: null, pinText: null, note: "신호 없음", rateText: "912원" });
+    expect(rows[0]).toMatchObject({ signal: null, position: null, percentile: null, pinText: null, note: "판정 전", rateText: "912원" });
     expect(rows[1].note).toBeNull();
   });
 
@@ -112,7 +112,7 @@ describe("destinationRows", () => {
   });
 
   it("통화가 없는 도착지는 링크 없음", () => {
-    expect(destinationRows([], [], [{ id: "x", name: "어딘가" }])[0]).toMatchObject({ href: null, rateText: null, signal: null, pinText: null, note: "신호 없음" });
+    expect(destinationRows([], [], [{ id: "x", name: "어딘가" }])[0]).toMatchObject({ href: null, rateText: null, signal: null, pinText: null, note: "판정 전" });
   });
 });
 

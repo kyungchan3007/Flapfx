@@ -130,19 +130,19 @@ describe("받지 못함 · 발표 전 · 값 없음 (trace 6번)", () => {
     const v = partial({ currentAccount: null });
     expect(v.failed).toBe(false);
     expect(v.cards.map((c) => c.missing)).toEqual([false, true, false, false]);
-    expect(v.cards[1]).toMatchObject({ value: null, fact: "받지 못함" });
-    expect(new Set(cells(v, "경상수지(억 달러)"))).toEqual(new Set(["받지 못함"]));
+    expect(v.cards[1]).toMatchObject({ value: null, fact: "미수신" });
+    expect(new Set(cells(v, "경상수지(억 달러)"))).toEqual(new Set(["미수신"]));
     expect(v.cards[2].value).toBe("9");
   });
   it("두 선 중 하나만 실패: 받은 쪽은 최근 값 · 차이는 내지 않음", () => {
     const c = partial({ usRate: null }).cards[0];
-    expect(c).toMatchObject({ missing: true, value: null, legend: ["한국 3%", "미국 받지 못함"] });
-    expect(c.tips.at(-1)!.rows.map((r) => r.text)).toEqual(["한국 3%", "미국 받지 못함"]);
+    expect(c).toMatchObject({ missing: true, value: null, legend: ["한국 3%", "미국 미수신"] });
+    expect(c.tips.at(-1)!.rows.map((r) => r.text)).toEqual(["한국 3%", "미국 미수신"]);
   });
   it("발표 전은 받은 최신 달 뒤만 · 그 앞의 빈 칸은 값 없음", () => {
     const v = view({ ...INPUT, currentAccount: without(INPUT.currentAccount, "2026-03") });
     const column = cells(v, "경상수지(억 달러)");
-    expect(column[MONTHS.indexOf("2026-03")]).toBe("값 없음");
+    expect(column[MONTHS.indexOf("2026-03")]).toBe("자료 미제공");
     expect(column.slice(-2)).toEqual(["발표 전", "발표 전"]);
   });
 });
@@ -200,7 +200,7 @@ describe("물가상승률 — 두 나라 모두 있는 최근 달", () => {
   it("미국을 못 받았으면 한국은 받은 최근 값 · 미국은 '받지 못함'", () => {
     const c = card("inflation", { ...input, usCpi: null as never });
     expect(c.value).toBe(String(Number(yoy(krCpi, "2026-11").toFixed(3))));
-    expect(c.legend).toEqual([`한국 ${shown(yoy(krCpi, "2026-11"))}`, "미국 받지 못함"]);
+    expect(c.legend).toEqual([`한국 ${shown(yoy(krCpi, "2026-11"))}`, "미국 미수신"]);
   });
 });
 

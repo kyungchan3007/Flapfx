@@ -99,7 +99,7 @@ test.describe("직구 계산 — 숫자 굴러가기 (작업 0227 · 모션 4번
     expect(v.total, "한도 안 합계 = 물건 값").toBe(v.price);
     await expect(roll(page, "taxable"), "한도 안 과세 가격 자리").toHaveCount(0);
     await expect(tid(page, "calc-tag-bottom")).toContainText("0원");
-    await expect(tid(page, "calc-tag-top")).toContainText("면세 한도 안");
+    await expect(tid(page, "calc-tag-top")).toContainText("면세 한도 이내");
     await setInputs(page, { price: "400", duty: "8" });
     await expect.poll(async () => await roll(page, "vat").count(), { timeout: 2000 }).toBe(1);
     await settleAll(page, "넘음");

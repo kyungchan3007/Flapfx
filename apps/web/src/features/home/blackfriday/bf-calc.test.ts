@@ -66,21 +66,21 @@ describe("입력 전 · 틀린 입력 — 결과 숫자를 내지 않음", () =>
 });
 
 describe("한도 안 — 면세", () => {
-  it("미국 180달러 → 약 252,000원 · 한도까지 $20 남음", () => {
-    expect(us("180")).toMatchObject({ kind: "ok", krw: 252_000, krwText: "약 252,000원", over: false, leftUsd: 20, overUsd: 0, judge: "면세 · 한도까지 $20 남음" });
+  it("미국 180달러 → 약 252,000원 · 한도까지 잔여 $20", () => {
+    expect(us("180")).toMatchObject({ kind: "ok", krw: 252_000, krwText: "약 252,000원", over: false, leftUsd: 20, overUsd: 0, judge: "면세 · 한도까지 잔여 $20" });
   });
 
   it("한도와 같으면 면세 · 남음 $0", () => {
-    expect(us("200")).toMatchObject({ over: false, leftUsd: 0, judge: "면세 · 한도까지 $0 남음" });
+    expect(us("200")).toMatchObject({ over: false, leftUsd: 0, judge: "면세 · 한도까지 잔여 $0" });
   });
 
   it("천 단위 쉼표 · 공백 · 소수 입력도 계산 (1,00 이 아니라 쉼표는 자리 구분)", () => {
     expect(us(" 1,000 ")).toMatchObject({ over: true });
-    expect(us("149.5")).toMatchObject({ kind: "ok", krw: 209_300, over: false, leftUsd: 50.5, judge: "면세 · 한도까지 $50.5 남음" });
+    expect(us("149.5")).toMatchObject({ kind: "ok", krw: 209_300, over: false, leftUsd: 50.5, judge: "면세 · 한도까지 잔여 $50.5" });
   });
 
   it("그 밖 나라 120달러 → 한도 150 · $30 남음", () => {
-    expect(other("120")).toMatchObject({ over: false, leftUsd: 30, judge: "면세 · 한도까지 $30 남음" });
+    expect(other("120")).toMatchObject({ over: false, leftUsd: 30, judge: "면세 · 한도까지 잔여 $30" });
   });
 
   it("한도 대비 비율(막대) — 100달러는 미국 한도의 절반", () => {

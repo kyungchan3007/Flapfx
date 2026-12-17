@@ -178,7 +178,7 @@ describe("boardRows — 출발 안내판 두 줄", () => {
   });
 
   it("환율이 없는 나라는 '환율 없음' (지어내지 않음)", () => {
-    expect(boardRows("타이베이", hit("TWN", "타이베이"))).toEqual(["ICN → 타이베이", "환율 없음"]);
+    expect(boardRows("타이베이", hit("TWN", "타이베이"))).toEqual(["ICN → 타이베이", "환율 미제공"]);
   });
 
   it("각 줄은 12자까지만", () => {
@@ -217,7 +217,7 @@ describe("금액 · 환율 계산", () => {
 
   it("budgetLine — '1,000,000원 ≈ 111,111 엔화' · 환율이 없으면 '… · 환율 없음'", () => {
     expect(budgetLine(by("JPN"), 1_000_000)).toBe(`1,000,000원 ≈ 111,111 ${currencyName("JPY")}`);
-    expect(budgetLine(by("TWN"), 1_000_000)).toBe("1,000,000원 · 환율 없음");
+    expect(budgetLine(by("TWN"), 1_000_000)).toBe("1,000,000원 · 환율 미제공");
   });
 
   it("rateNote · pinLine · priceLine — 2단계 글", () => {
@@ -262,7 +262,7 @@ describe("airfareInfo — 이번 달 항공료 (홈 여행 타이밍과 같은 �
   it("그 밖의 달 — 달 평균 대비 퍼센트 (2월 +5% · 1월 −5% · 6월 같음)", () => {
     expect(airfareInfo(year(SHAPE), 2)).toEqual({ line: "2월 국제항공료 지수는 1년 중 평균보다 5% 높습니다", cell: "2월 · 평균보다 5% 높음" });
     expect(airfareInfo(year(SHAPE), 1)).toEqual({ line: "1월 국제항공료 지수는 1년 중 평균보다 5% 낮습니다", cell: "1월 · 평균보다 5% 낮음" });
-    expect(airfareInfo(year(SHAPE), 6)).toEqual({ line: "6월 국제항공료 지수는 1년 중 평균과 같습니다", cell: "6월 · 평균과 같음" });
+    expect(airfareInfo(year(SHAPE), 6)).toEqual({ line: "6월 국제항공료 지수는 1년 중 평균과 같습니다", cell: "6월 · 평균 수준" });
   });
 
   it("몇 달만 받았으면 '1년 중' 대신 '받은 달 중' (없는 달을 비교한 척하지 않음)", () => {
@@ -273,10 +273,10 @@ describe("airfareInfo — 이번 달 항공료 (홈 여행 타이밍과 같은 �
 
   it("그 달 값이 없거나 받은 달이 2개 미만이면 '없음' — 지어내지 않음", () => {
     const part = [100, 110].map((value, i) => ({ period: `2026-0${i + 1}`, value }));
-    expect(airfareInfo(part, 11)).toEqual({ line: "국제항공료 지수를 아직 받지 못했습니다", cell: "없음" });
-    expect(airfareInfo([{ period: "2026-11", value: 100 }], 11)).toEqual({ line: "국제항공료 지수를 아직 받지 못했습니다", cell: "없음" });
-    expect(airfareInfo(null, 11).cell).toBe("없음");
-    expect(airfareInfo([], 11).cell).toBe("없음");
+    expect(airfareInfo(part, 11)).toEqual({ line: "국제항공료 지수를 아직 받지 못했습니다", cell: "자료 미제공" });
+    expect(airfareInfo([{ period: "2026-11", value: 100 }], 11)).toEqual({ line: "국제항공료 지수를 아직 받지 못했습니다", cell: "자료 미제공" });
+    expect(airfareInfo(null, 11).cell).toBe("자료 미제공");
+    expect(airfareInfo([], 11).cell).toBe("자료 미제공");
     expect(airfareInfo(undefined, 11).line).toBe("국제항공료 지수를 아직 받지 못했습니다");
   });
 
@@ -284,7 +284,7 @@ describe("airfareInfo — 이번 달 항공료 (홈 여행 타이밍과 같은 �
     const flat = year(Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i + 1, 120])));
     expect(airfareInfo(flat, 1).cell).toBe("1월 · 1년 중 최저");
     expect(airfareInfo(flat, 12).cell).toBe("12월 · 1년 중 최고");
-    expect(airfareInfo(flat, 5).cell).toBe("5월 · 평균과 같음");
+    expect(airfareInfo(flat, 5).cell).toBe("5월 · 평균 수준");
   });
 });
 
@@ -313,7 +313,7 @@ describe("ticketOf — 탑승권 내용", () => {
 
   it("값이 없으면 '환율 없음' · '판정 없음' · '데이터 없음' · 바코드 XXX0 (지어내지 않음)", () => {
     const t = ticketOf({ ...base, country: by("MAC"), city: "마카오", airfare: "없음" });
-    expect(t.rows.map((r) => r.value)).toEqual(["이번 달 11월", "환율 없음", "환율 없음", "판정 없음", "데이터 없음", "없음"]);
+    expect(t.rows.map((r) => r.value)).toEqual(["이번 달 11월", "환율 미제공", "환율 미제공", "판정 전", "자료 미제공", "없음"]);
     expect(t.code).toBe("20261116XXX0");
   });
 });

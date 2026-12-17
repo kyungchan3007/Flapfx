@@ -38,12 +38,12 @@ describe("예산 안 · 밖", () => {
     expect(r.within).toBe(4);
     expect(r.rows.map((x) => x.rank)).toEqual([1, 2, 3, 4, null, null, null]);
     expect(r.rows.map((x) => x.over)).toEqual([false, false, false, false, true, true, true]);
-    expect(row("하노이").rest).toBe("33만 6천원 남음");
-    expect(row("도쿄").rest).toBe("1천원 모자람");
-    expect(row("뉴욕").rest).toBe("135만 3천원 모자람");
+    expect(row("하노이").rest).toBe("잔여 33만 6천원");
+    expect(row("도쿄").rest).toBe("부족 1천원");
+    expect(row("뉴욕").rest).toBe("부족 135만 3천원");
   });
   it("합계가 예산과 같으면 안", () => {
-    expect(row("하노이", 664_000)).toMatchObject({ over: false, rank: 1, rest: "0원 남음" });
+    expect(row("하노이", 664_000)).toMatchObject({ over: false, rank: 1, rest: "잔여 0원" });
   });
   it("예산 칩 값마다", () => {
     expect([500_000, 1_000_000, 2_000_000, 3_000_000].map((b) => rank(b).within)).toEqual([0, 4, 6, 7]);
