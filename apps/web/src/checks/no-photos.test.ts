@@ -69,16 +69,15 @@ describe("/about — 사진 없는 머리", () => {
     expect(about).not.toMatch(/PhotoHeader|photo-header/);
     expect(about).not.toMatch(/<Eyebrow>소개<\/Eyebrow>/); // 메뉴 이름을 다시 적은 라벨 삭제 (작업 0265)
     expect(about).toMatch(/<Title as="h1"/);
-    expect(about).toContain("어떤 자료를,");
-    expect(about).toContain("어떤 기준으로 보여 주나요");
+    expect(about).toContain('id="about-title"'); // 제목 문구는 criteria.ts(작업 0609)
   });
 
   it("머리 데이터 표시 — data-testid=about-head (e2e 가 찾음)", () => {
     expect(about).toMatch(/data-testid="about-head"/);
   });
 
-  it("기준 카드 8개(ABOUT_CARDS) · 푸터는 업데이트 내역 링크만(작업 0496 → 0575)", () => {
-    expect(about).toMatch(/data-testid="criteria-card"/);
+  it("판정 카드 표시(about-signal) · 푸터는 업데이트 내역 링크만(작업 0496 → 0575 → 0609)", () => {
+    expect(about).toMatch(/data-testid="about-signal"/);
     // 작업 0575: 목적 없는 문구 삭제 · 푸터에는 업데이트 내역 링크만
     expect(about).not.toContain("숫자의 출처는 화면 아래에");
     expect(about).toContain("UpdatesLink");
