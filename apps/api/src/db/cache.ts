@@ -31,6 +31,22 @@ export function cached(opts: { bucketMs?: number } = {}): MiddlewareHandler<{ Bi
   };
 }
 
+// LIKE 패턴 글자: 경로 안의 \ % _ 는 글자 그대로 (escape '\') · 앞의 % 는 와일드카드
+const likeLiteral = (path: string, tail: string) => `'%|${path.replace(/[\\%_]/g, "\\$&").replaceAll("'", "''")}${tail}' escape '\\'`;
+
+const deleteWhere = (paths: readonly string[]) =>
+  `delete from api_cache where ${paths.map((p) => `key like ${likeLiteral(p, "")} or key like ${likeLiteral(p, "?%")}`).join(" or ")}`;
+
+/** 지정한 경로(쿼리 붙은 것 포함)의 키만 지우는 SQL — 키 = `버전|구간|경로?쿼리`
+ *  `%|/tasks` 는 `|/v1/tasks` · `|/tasks-x` 로 끝나는 키를 고르지 않음 (경로 앞은 `|` · 끝은 경로 끝 또는 `?`)
+ *  동기화 스크립트도 같은 SQL 을 씀 — 이 파일은 타입 import 만 유지 (node strip-types) */
+export const clearApiCacheForSql = (paths: readonly string[]) => `${deleteWhere(paths)};\n`;
+
+/** 지정한 경로의 캐시만 지움 — 한 응답이 바뀔 때(작업 목록). 실패해도 던지지 않음 */
+export async function clearApiCacheFor(d1: D1Database, paths: readonly string[]) {
+  await safe(() => d1.prepare(deleteWhere(paths)).run());
+}
+
 /** 자료가 바뀌면 모든 캐시를 지움 — 환율 · 물가 저장 뒤 */
 export async function clearApiCache(d1: D1Database) {
   await safe(() => d1.prepare("delete from api_cache").run());
