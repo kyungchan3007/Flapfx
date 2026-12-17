@@ -5,7 +5,7 @@
 ## 한눈에
 - 룰: 모든 에이전트가 처음 읽는 규칙 · 50줄 이내
 - 훅: 규칙을 말로만 두지 않고 실행 전에 막는 검사
-- 에이전트: OpenRig 팀 다섯 자리 + 독립 리뷰 + 읽기 전용 서브에이전트 셋
+- 에이전트: OpenRig 팀 다섯 자리 + 독립 리뷰 + 읽기 전용 서브에이전트 넷
 - 커맨드: 사람이 손으로 부르는 짧은 입구 다섯 개
 - 스킬: 작업과 상관없이 되풀이되는 절차 네 개
 - 작업서(prd · sdd): 작업 하나마다 무엇 · 왜 · 어떻게 · 완료 기준
@@ -49,7 +49,9 @@
   - code-finder (Haiku): 코드 · 사용처 찾기 · builder 용
   - log-reader (Haiku): 이슈 · PR · CI 로그 요약 · lead 용
   - spec-reader (Haiku): e2e spec · 실패 로그 요약 · test 용
+  - data-reader (Haiku): 수집 상태 · 워크플로 결과 요약 · data 용
   - 모두 읽기 전용 · 판단은 부른 자리가 함
+  - 훅 subagent-guard: 팀 자리의 CI 로그 직접 읽기 · builder · test 의 세 번째 검색을 막고 서브에이전트로 안내
 
 ## 커맨드
 - [.claude/commands](../.claude/commands)
