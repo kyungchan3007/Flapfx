@@ -430,8 +430,8 @@ export function useIntro(data: IntroData) {
             route: `ICN→${pick.city}`,
             month: `${month}월 출발`,
             budget: budgetLine(cur, budget),
-            signal: cur.signal ? `${cur.currencyLabel ?? ""} · 최근 ${data.windowDays}일 중 ${cur.signal === "cheap" ? "낮은 편" : cur.signal === "normal" ? "보통" : "높은 편"}` : "판정 없음",
-            price: cur.price === null ? "데이터 없음" : `${cur.country} ${cur.price} (한국 100)`,
+            signal: cur.signal ? `${cur.currencyLabel ?? ""} · 최근 ${data.windowDays}일 중 ${cur.signal === "cheap" ? "낮은 편" : cur.signal === "normal" ? "보통" : "높은 편"}` : "판정 전",
+            price: cur.price === null ? "자료 미제공" : `${cur.country} ${cur.price} (한국 100)`,
             when: `이번 달 ${airfare.cell}`,
           }
         : null,

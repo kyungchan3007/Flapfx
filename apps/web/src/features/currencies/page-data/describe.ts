@@ -10,6 +10,6 @@ export function describeCurrency(code: string, rate: Pick<FxRate, "date" | "base
   const name = `${currencyName(code)}(${code})`;
   if (!rate) return `${name} 환율 · 1년 흐름 · 환율 계산기 — Flapfx`;
   const t = rateText(rate);
-  const where = signal ? ` · ${LABEL[signal]} (예측 아님)` : "";
+  const where = signal ? ` · ${LABEL[signal]} (예측 제외)` : "";
   return `${name} ${rate.date} 기준 ${t.value}${t.unit}${where} · 원 ↔ ${code} 환율 계산기 · 1개월 ~ 1년 흐름`;
 }

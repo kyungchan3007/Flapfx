@@ -45,7 +45,7 @@ export function summaryLine(result: CalcResult | null): string {
   if (!result) return "물건 값을 넣으면 결과가 보입니다";
   if (!result.ok) return result.reason;
   const won = `${numberText(result.priceKrw)}원`;
-  if (!result.over) return `${won} · 면세 한도 안`;
+  if (!result.over) return `${won} · 면세 한도 이내`;
   // 한도 넘음 — 합계가 있으면 합계 · 관세율이 없어 합계를 못 구하면 물건 값 + 안내 (작업 0296 · 숫자는 계산 결과에서만)
   const total = result.tax?.total ?? null;
   return total !== null ? `모두 합쳐 약 ${numberText(total)}원` : `물건 값 ${won} · 관세율 필요`;
@@ -87,9 +87,9 @@ export function announceLine(result: CalcResult | null): string {
   if (!result) return "";
   if (!result.ok) return result.reason;
   const left = leftLine(result)?.text ?? "";
-  if (!result.over) return `면세 한도 안 · 세금 없음 · ${left}`;
+  if (!result.over) return `면세 한도 이내 · 세금 0원 · ${left}`;
   const total = result.tax?.total ?? null;
-  return `${total !== null ? `모두 합쳐 예상 ${numberText(total)}원` : "면세 한도 넘음 · 관세율을 넣으면 합계"} · ${left}`;
+  return `${total !== null ? `모두 합쳐 예상 ${numberText(total)}원` : "면세 한도 초과 · 관세율 입력 시 합계"} · ${left}`;
 }
 
 /** 한도 막대 너비 — 넘으면 끝까지 (작업 0312 에 calc-result.tsx 에서 옮김) */

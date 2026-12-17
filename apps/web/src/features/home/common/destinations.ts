@@ -79,7 +79,7 @@ export function destinationRows(signals: SignalRow[], rates: RateRow[], destinat
       position: hasSignal ? (s?.percentile ?? null) : null,
       percentile: hasSignal ? (s?.percentile ?? null) : null,
       pinText: hasSignal && s?.signal ? pinBasis(s.signal, s.percentile) : null,
-      note: hasSignal ? null : "신호 없음",
+      note: hasSignal ? null : "판정 전",
       href: currency ? `/currencies/${currency}` : null,
     };
   });

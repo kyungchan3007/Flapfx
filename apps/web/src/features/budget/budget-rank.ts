@@ -116,7 +116,7 @@ export function rankBudget({ calendar, levels, budget, daily }: Input): BudgetRa
     return {
       ...r,
       totalText: manText(r.total),
-      rest: over ? `${manText(r.total - budget)} 모자람` : `${manText(budget - r.total)} 남음`,
+      rest: over ? `부족 ${manText(r.total - budget)}` : `잔여 ${manText(budget - r.total)}`,
       over,
       rank: over ? null : i + 1,
       airShare: share(r.air),

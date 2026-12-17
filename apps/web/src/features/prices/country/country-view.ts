@@ -44,7 +44,7 @@ export function compareCountries(base: string, rows: { country: string; relative
   const rest = others.filter((r) => TRAVEL_COUNTRIES[r.country].region !== meta.region);
   return [...same, ...rest].slice(0, limit).map((r) => {
     const pct = Math.round((r.relative / me.relative - 1) * 100);
-    const diffText = pct === 0 ? `${meta.name}${gwaWa(meta.name)} 거의 같음` : `${meta.name}보다 ${Math.abs(pct)}% ${pct > 0 ? "비쌈" : "쌈"}`;
+    const diffText = pct === 0 ? `${meta.name}${gwaWa(meta.name)} 비슷한 수준` : `${meta.name}보다 ${Math.abs(pct)}% ${pct > 0 ? "비쌈" : "쌈"}`;
     return { country: r.country, name: TRAVEL_COUNTRIES[r.country].name, index: Math.round(r.relative * 100), diffText };
   });
 }
@@ -64,7 +64,7 @@ export function flightCard(p: { code: string; calendar: AirfareCalendar | null; 
     const best = c.days.reduce((a, b) => (b.price < a.price ? b : a));
     return { kind: "fare", city: c.city, big: `${numberText(best.price)}원부터`, say: `${md(best.depart)} · 1주 왕복 · ${md(c.fetchedOn)} 가격`, depart: best.depart, fetchedOn: c.fetchedOn };
   }
-  if (!p.timing) return { kind: "none", say: "자료 없음" };
+  if (!p.timing) return { kind: "none", say: "자료 미제공" };
   const span = p.timing.complete ? "1년 중" : "받은 달 중";
   return { kind: "timing", month: p.timing.cheapest, big: `${p.timing.cheapest}월`, say: `통계청 국제항공료 지수로 보면 ${span} 가장 낮은 달` };
 }
