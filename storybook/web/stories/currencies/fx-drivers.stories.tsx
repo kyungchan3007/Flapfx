@@ -15,7 +15,7 @@ import { onPath } from "./page";
 
 /** 카드 이름은 사용자 확인 전 — 바뀌면 여기만 */
 const TITLES = ["한미 금리 차이", "경상수지", "외국인 증권투자", "물가상승률"];
-const COPY = ["환율과 함께 보는 지표", "같은 달 원/달러와 함께 봅니다.", "한국은행 ECOS · 원인 단정 아님"];
+const COPY = ["환율과 함께 보는 지표", "같은 달 원/달러와 함께 봅니다.", "한국은행 ECOS · 원인 단정 제외"];
 const FAILED = "지표를 받지 못했습니다";
 
 /** 계열 하나(미국 금리) · 막대 계열 하나(경상수지)의 요청이 실패 */
@@ -265,7 +265,7 @@ const partial: Play = async () => {
     await expect(note.textContent).toContain("받지 못");
     await expect(lines(note)).toBe(1);
     await expect(spill(card("current-account"))).toEqual([]);
-    await expect(all("fx-rows-name", card("current-account"))[0].textContent).toMatch(/경상수지.*받지 못함/);
+    await expect(all("fx-rows-name", card("current-account"))[0].textContent).toMatch(/경상수지.*미수신/);
   }
   for (const id of narrow() ? ["rate-gap"] : ["rate-gap", "current-account"]) {
     const [note] = missing(id);
@@ -278,19 +278,19 @@ const partial: Play = async () => {
   for (const id of ["foreign-portfolio", "inflation"]) await expect(missing(id), id).toHaveLength(0);
   await expect(all("fx-value", card("rate-gap"))[0].textContent).not.toMatch(/\d/);
   await expect(all("fx-value", card("current-account"))[0].textContent).not.toMatch(/\d/);
-  await expect(card("rate-gap").textContent).toContain("미국 받지 못함");
+  await expect(card("rate-gap").textContent).toContain("미국 미수신");
   await expect(card("rate-gap").textContent).toContain("한국 3%");
   await expect(all("fx-bar", card("current-account"))).toHaveLength(0);
   await expect(all("fx-bar", card("foreign-portfolio"))).toHaveLength(13);
   const chart = all("fx-chart", card(narrow() ? "rate-gap" : "current-account"))[0];
-  if (!narrow()) await expect(chart).toHaveAccessibleName(/경상수지.*받지 못함/);
+  if (!narrow()) await expect(chart).toHaveAccessibleName(/경상수지.*미수신/);
   chart.focus();
   await userEvent.keyboard("{ArrowLeft}");
   // 26년 12월 — 받지 못한 막대 카드는 15칸 그대로라 말풍선 · 발표한 달까지만 있는 외국인 카드는 없음
   await sameMonth(narrow() ? 2 : 3);
-  if (!narrow()) await expect(all("fx-tip", card("current-account"))[0].textContent).toContain("받지 못함");
-  await expect(all("fx-tip", card("rate-gap"))[0].textContent).toMatch(/한국 3%.*미국 받지 못함/);
-  await expect(section().querySelector("table")!.textContent).toContain("받지 못함");
+  if (!narrow()) await expect(all("fx-tip", card("current-account"))[0].textContent).toContain("미수신");
+  await expect(all("fx-tip", card("rate-gap"))[0].textContent).toMatch(/한국 3%.*미국 미수신/);
+  await expect(section().querySelector("table")!.textContent).toContain("미수신");
 };
 export const Partial: Story = { name: "계열 하나만 받지 못함 — 그 카드에만 알림", play: partial };
 export const PartialNarrow: Story = { name: "계열 하나만 받지 못함 — 270 에서 한 줄 · 넘침 없음", globals: at(270), play: partial };

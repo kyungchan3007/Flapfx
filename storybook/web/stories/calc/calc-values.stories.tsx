@@ -22,7 +22,7 @@ export const BigNumber: Story = {
     await enter(c, "100", "");
     await expect(num(c, "big")).not.toBeNull();
     await expect([num(c, "big"), num(c, "big")]).toEqual([num(c, "price"), num(c, "total")]);
-    await expect(byId(c, "calc-tag-top").textContent).toContain("면세 한도 안");
+    await expect(byId(c, "calc-tag-top").textContent).toContain("면세 한도 이내");
     await expect(note(c)).toHaveLength(0);
 
     await enter(c, "400", "8");

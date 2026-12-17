@@ -81,7 +81,7 @@ const fits: Play = async () => {
 const oneLine: Play = async (context) => {
   await fits(context);
   await expect(lines(title()), "제목").toBe(1);
-  const texts = ["예산으로 여행지 찾기", sentence("100만", 4), "예산 (1명)", "하루 쓰는 돈 (한국 기준)", "예산을 넘는 곳 3곳", narrow() ? "항공권 12.9 기준 · 체류비 어림" : "항공권 12월 9일 기준 · 체류비는 어림값", "쿠알라룸푸르", "하노이", "66만 4천원", "33만 6천원 남음", "187만 6천원", "87만 6천원 모자람", "135만 3천원 모자람"];
+  const texts = ["예산으로 여행지 찾기", sentence("100만", 4), "예산 (1명)", "하루 쓰는 돈 (한국 기준)", "예산을 넘는 곳 3곳", narrow() ? "항공권 12.9 기준 · 체류비 어림" : "항공권 12월 9일 기준 · 체류비는 어림값", "쿠알라룸푸르", "하노이", "66만 4천원", "잔여 33만 6천원", "187만 6천원", "부족 87만 6천원", "부족 135만 3천원"];
   for (const text of texts) {
     await expect(leaf(text), text).toBeTruthy();
     await expect(lines(leaf(text)), text).toBe(1);
