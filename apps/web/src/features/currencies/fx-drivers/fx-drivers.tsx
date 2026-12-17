@@ -21,7 +21,7 @@ export function FxDrivers({ view }: { view: DriversView }) {
           <FxDriverCard key={card.id} card={card} months={view.months} axis={view.axis} pick={pick} />
         ))}
       </div>
-      <p className="fxd-foot">한국은행 ECOS · 원인 단정 아님</p>
+      <p className="fxd-foot">한국은행 ECOS · 원인 단정 제외</p>
       <p aria-live="polite" className="sr-only">
         {pick.announce !== null &&
           view.cards.map((card) => {

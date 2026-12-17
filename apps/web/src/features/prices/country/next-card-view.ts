@@ -10,7 +10,7 @@ export function nextCards(v: CountryView, o: { fxOnlyIfRate?: boolean } = {}): N
   const given = fxGiven(v.currency);
   const fx: NextCard = v.exchange
     ? { track: "country_next_fx", kicker: "1 · 환전", title: v.exchange.title, big: `${v.exchange.value} / ${v.exchange.unit}`, say: v.exchange.note, href: `/currencies/${v.currency}`, link: "환율 1년 흐름 보기" }
-    : { track: "country_next_fx", kicker: "1 · 환전", title: "환전은 지금 해도 될까", big: "자료 없음", say: given ? "이 나라 통화의 오늘 환율을 받지 못했습니다" : "환율 미제공 통화", href: given ? `/currencies/${v.currency}` : "/currencies", link: "통화 둘러보기" };
+    : { track: "country_next_fx", kicker: "1 · 환전", title: "환전은 지금 해도 될까", big: "자료 미제공", say: given ? "이 나라 통화의 오늘 환율을 받지 못했습니다" : "환율 미제공 통화", href: given ? `/currencies/${v.currency}` : "/currencies", link: "통화 둘러보기" };
   const f = v.flight;
   const air: NextCard =
     f.kind === "fare"

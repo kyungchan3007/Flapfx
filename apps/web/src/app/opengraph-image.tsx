@@ -32,7 +32,7 @@ export default async function Image() {
           <span>일까?</span>
         </div>
       </div>
-      <div style={{ position: "absolute", left: 72, top: 372, display: "flex", fontSize: 26, fontWeight: 500, color: "#D3DEF7" }}>매일 받은 환율이 최근 90일 중 어디쯤인지 · 예측 아님</div>
+      <div style={{ position: "absolute", left: 72, top: 372, display: "flex", fontSize: 26, fontWeight: 500, color: "#D3DEF7" }}>매일 받은 환율이 최근 90일 중 어디쯤인지 · 예측 제외</div>
       <div style={{ position: "absolute", left: 72, right: 72, bottom: 56, display: "flex", gap: 6, padding: 14, borderRadius: 14, background: "#16246E" }}>
         {CELLS.map((c, i) => (
           <div key={i} style={{ position: "relative", flex: 1, height: 58, display: "flex", alignItems: "center", justifyContent: "center", borderRadius: 5, background: "#1F3190", color: "#FFFFFF", fontSize: 32, fontWeight: 800 }}>

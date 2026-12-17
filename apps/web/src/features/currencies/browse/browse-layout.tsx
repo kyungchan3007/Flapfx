@@ -40,7 +40,7 @@ export function BrowseLayout({ latest, signals, changes, children }: { latest: F
           </MoreProvider>
         </div>
       </section>
-      <PageFooter width="max-w-page">최근 {windowDays}일 중 오늘 값의 위치 · 예측 · 투자 조언 아님 · 수출입은행 ·{" "}
+      <PageFooter width="max-w-page">최근 {windowDays}일 중 오늘 값의 위치 · 예측 · 투자 조언 제외 · 수출입은행 ·{" "}
           <TextLink href="/about" className="whitespace-nowrap">
             출처 전체 · 판단 기준
           </TextLink>

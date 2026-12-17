@@ -45,6 +45,11 @@
 
 ## 목록 밖에서 더한 곳
 <!-- builder: 파일:줄 · 옛 문구 → 새 문구 -->
+- apps/web/src/features/prices/price-view.tsx:48 · 물가 자료 없음 → 물가 자료 미제공
+- apps/web/src/features/prices/bands/price-bands.tsx:54 · 신호 없음 → 판정 전
+- apps/web/src/features/flights/flights-copy.ts:36 · 작년 값 없음 → 작년 자료 미제공
+- 후보 중 보이는 문자열이 없어 안 바꾼 곳: app/currencies/[code]/page.tsx · app/flights/page.tsx · destination-table.tsx · rate-table.ts · packages/shared/src/client/api.ts · data-empty.tsx (주석만)
+- 안 바꾼 곳: next-card-view.ts "이 나라 통화의 오늘 환율을 받지 못했습니다" · fx-drivers-view.ts "자료를 받지 못했습니다" (문장 · 평서문 규칙) · flow.ts 주석의 옛 낱말
 
 ## 파일 계획
 - apps/web/src/features/about/criteria.ts

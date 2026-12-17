@@ -69,7 +69,7 @@ const MONTHS = 15;
 const COUNTRY: Country[] = ["kr", "us"];
 const NAME = { kr: "한국", us: "미국" } as const;
 const NONE = "–";
-const LOST = "받지 못함";
+const LOST = "미수신";
 
 /** 받은 값 그대로 셋째 자리까지 · 끝 0 없음 */
 const num = (v: number) => String(Number(v.toFixed(3)));
@@ -138,7 +138,7 @@ const rowMonth = (p: string) => `${p.slice(2, 4)}.${Number(p.slice(5, 7))}`;
 
 function barRows(months: string[], values: Values, blank: Blank): BarRows {
   const last = lastIndex(values);
-  if (last < 0) return { rows: [], zero: null, pending: null, empty: blank(0) === LOST ? "자료를 받지 못했습니다" : "받은 값 없음" };
+  if (last < 0) return { rows: [], zero: null, pending: null, empty: blank(0) === LOST ? "자료를 받지 못했습니다" : "미수신" };
   const have = values.filter((v) => v !== null);
   const min = Math.min(0, ...have);
   const span = Math.max(0, ...have) - min || 1;
@@ -184,7 +184,7 @@ function compared(months: string[], values: Values, raw: Map<string, number>, ba
   if (last < 0) return null;
   const period = months[last]!;
   const before = raw.get(periodOfIndex(monthIndex(period) - back));
-  return { month: monthName(period), value: numberText(values[last]!), fact: `${monthName(period)} · ${word} ${before === undefined ? "값 없음" : `${numberText(eok(before))}억`}` };
+  return { month: monthName(period), value: numberText(values[last]!), fact: `${monthName(period)} · ${word} ${before === undefined ? "자료 미제공" : `${numberText(eok(before))}억`}` };
 }
 
 export function fxDriversView(input: DriversInput | null, history: readonly { date: string; baseRate: number }[], today: string): DriversView {
@@ -193,11 +193,11 @@ export function fxDriversView(input: DriversInput | null, history: readonly { da
   const failed = input === null;
   const context: Context = { months, rates: monthRates(history), failed };
   const raw = (key: keyof DriversInput) => byPeriod(input?.[key] ?? []);
-  const empty = failed ? LOST : "받은 값 없음";
+  const empty = failed ? LOST : "미수신";
   const lost = (key: keyof DriversInput) => input === null || input[key] === null;
   const blankOf = (key: keyof DriversInput): Blank => {
     const latest = (input?.[key] ?? []).reduce((max, p) => (p.period > max ? p.period : max), "");
-    return (i) => (lost(key) ? LOST : latest && months[i]! > latest ? "발표 전" : "값 없음");
+    return (i) => (lost(key) ? LOST : latest && months[i]! > latest ? "발표 전" : "자료 미제공");
   };
   const blank = {
     krRate: blankOf("krRate"),

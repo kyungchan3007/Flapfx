@@ -33,7 +33,7 @@ export function yoyCard(name: string, points: IndexPoint[] | null | undefined): 
   const label = `${name} · ${Number(latest.period.slice(5, 7))}월`;
   const value = latest.value.toFixed(1);
   const prev = points.find((p) => p.period === `${Number(latest.period.slice(0, 4)) - 1}${latest.period.slice(4)}`);
-  if (!prev || !(prev.value > 0)) return { label, value, signal: null, pinText: "작년 값 없음" };
+  if (!prev || !(prev.value > 0)) return { label, value, signal: null, pinText: "작년 자료 미제공" };
   const yoy = (latest.value / prev.value - 1) * 100;
   const signal: Signal = yoy >= YOY_EDGE ? "expensive" : yoy <= -YOY_EDGE ? "cheap" : "normal";
   return { label, value, signal, pinText: `작년보다 ${yoy >= 0 ? "+" : "-"}${Math.abs(yoy).toFixed(1)}%` };

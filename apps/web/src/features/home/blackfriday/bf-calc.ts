@@ -39,7 +39,7 @@ export function bfCalc(input: { amount: string; route: Route }, picked: BfPicked
     leftUsd,
     overUsd,
     ratio: amount / limit,
-    judge: over ? `한도 초과 ${usd(overUsd)} · 관부가세 대상` : `면세 · 한도까지 ${usd(leftUsd)} 남음`,
+    judge: over ? `한도 초과 ${usd(overUsd)} · 관부가세 대상` : `면세 · 한도까지 잔여 ${usd(leftUsd)}`,
     estimated: picked.source.kind === "bank",
     sourceLabel: picked.source.label,
   };
