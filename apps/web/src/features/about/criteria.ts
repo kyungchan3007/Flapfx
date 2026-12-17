@@ -9,6 +9,7 @@ export type DutyLimits = { usList: number; other: number };
 export type AboutUse = { title: string; desc: string; cta: string; href: string };
 export type AboutCardData = { title: string; desc: string; points: readonly string[] };
 /** 판정 막대 — ratio 는 cheapAt · (expensiveAt − cheapAt) · (1 − expensiveAt) 를 퍼센트로 (합 100) · 규칙을 못 받으면 null */
+export type AboutSource = { name: string; org: string };
 export type AboutSignal = { title: string; desc: string; ratio: readonly [number, number, number] | null; labels: readonly { name: string; note: string }[]; reading: string };
 
 export type AboutCopy = {
@@ -17,7 +18,7 @@ export type AboutCopy = {
   signal: AboutSignal;
   cards: readonly AboutCardData[];
   notes: readonly string[];
-  sources: readonly (readonly [string, string])[];
+  sources: readonly AboutSource[];
   privacy: readonly string[];
 };
 
@@ -54,7 +55,14 @@ export function aboutCopy(rule: SignalRule | null, duty: DutyLimits): AboutCopy 
       { title: "항공권 달력", desc: "인천 출발 1주 왕복 · 날짜별 최저가", points: [] },
     ],
     notes: ["참고용 정보 제공", rule ? `지난 ${days} 기준 · 앞날 예측 제외` : "지난 기간 기준 · 앞날 예측 제외", "실시간 시세 미반영", "실제 결제 · 환전 금액과 차이 가능"],
-    sources: [["환율", "한국수출입은행 · 한국은행"], ["나라별 물가", "세계은행 · 대만은 IMF"], ["항공료 지수", "통계청"], ["과세환율", "관세청"], ["수입물가", "한국은행"], ["3D 모델", "Kenney (CC0)"]],
+    sources: [
+      { name: "환율", org: "한국수출입은행 · 한국은행" },
+      { name: "나라별 물가", org: "세계은행 · 대만은 IMF" },
+      { name: "항공료 지수", org: "통계청" },
+      { name: "과세환율", org: "관세청" },
+      { name: "수입물가", org: "한국은행" },
+      { name: "3D 모델", org: "Kenney (CC0)" },
+    ],
     privacy: ["쿠키 미사용 · 개인 정보 미저장", "날짜별 방문 횟수만 집계"],
   };
 }

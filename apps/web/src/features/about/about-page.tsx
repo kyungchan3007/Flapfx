@@ -1,6 +1,6 @@
 // 소개 페이지 (작업 0609 · 이슈 #871) — 머리 · 할 수 있는 일 · 숫자 읽는 법 · 알아 둘 점 · 자료 출처 · 개인 정보 · 문구는 criteria.ts 가 만들고 여기는 그리기만
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import type { Fetched } from "@hav/shared/api";
 import type { SignalList } from "@hav/shared/signal";
 import { PageFooter } from "@hav/ui/layout/page-footer";
@@ -131,14 +131,12 @@ export function AboutPage({ signals, duty }: { signals: Fetched<SignalList>; dut
 
         <Section id="about-src" title="자료 출처">
           <dl className="m-0 grid grid-cols-[minmax(6.5rem,max-content)_1fr] [&>:nth-last-child(-n+2)]:border-b">
-            {copy.sources.flatMap(([name, org]) => [
-              <dt key={`${name}-t`} className="border-t border-line py-3 font-semibold text-fg">
-                {name}
-              </dt>,
-              <dd key={`${name}-d`} className="m-0 border-t border-line py-3 pl-6 text-fg-2">
-                {org}
-              </dd>,
-            ])}
+            {copy.sources.map((src) => (
+              <Fragment key={src.name}>
+                <dt className="border-t border-line py-3 font-semibold text-fg">{src.name}</dt>
+                <dd className="m-0 border-t border-line py-3 pl-6 text-fg-2">{src.org}</dd>
+              </Fragment>
+            ))}
           </dl>
         </Section>
 
