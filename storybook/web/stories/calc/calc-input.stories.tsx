@@ -77,7 +77,7 @@ export const Announce: Story = {
     await expect(say).toHaveAttribute("aria-live", "polite");
     await expect(say).toHaveAttribute("aria-atomic", "true");
     await expect(say).toHaveClass("sr-only");
-    await waitFor(() => expect(say.textContent).toBe("면세 한도 안 · 세금 없음 · $20 더 사도 면세")); // 작업 0572: 뒤에 남은 금액 문장
+    await waitFor(() => expect(say.textContent).toBe("면세 한도 이내 · 세금 0원 · $20 더 사도 면세")); // 작업 0572: 뒤에 남은 금액 문장
     await fill(field(c, "#price"), "350");
     await fill(field(c, "#duty"), "8");
     await waitFor(() => expect(say.textContent).toMatch(/^모두 합쳐 예상 [\d,]+원 · \$150 줄이면 면세$/));

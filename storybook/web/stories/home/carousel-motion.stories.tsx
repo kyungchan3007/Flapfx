@@ -169,7 +169,7 @@ export const NoRateCard: Story = {
     await waitFor(() => expect(front().dataset.city).toBe("다낭"), { timeout: 4000 });
     await expect(id("sea-fact-rate").textContent).toMatch(/\d/);
     await expect(id("sea-fact-rate")).toHaveTextContent("동");
-    await expect(spoken(front())).not.toContain("값 없음");
+    await expect(spoken(front())).not.toContain("자료 미제공");
   },
 };
 
@@ -204,9 +204,9 @@ export const NoRateBoard: Story = {
     for (const code of ["DAD", "CEB"]) {
       const rate = row(code).querySelector<HTMLElement>('[data-testid="sea-rate"]')!;
       await expect(rate.textContent).toMatch(/\d/);
-      await expect(rate).not.toHaveTextContent("값 없음");
+      await expect(rate).not.toHaveTextContent("자료 미제공");
     }
-    for (const code of ["BKK", "DAD", "DPS", "CXR", "CEB", "SIN"]) await expect(row(code).textContent).toMatch(/\d|값 없음/);
+    for (const code of ["BKK", "DAD", "DPS", "CXR", "CEB", "SIN"]) await expect(row(code).textContent).toMatch(/\d|자료 미제공/);
   },
 };
 
