@@ -31,6 +31,9 @@
 - .changeset/about-redesign-0609.md (등급 확인 뒤)
 - .agents/specs/0609-about-redesign/**
 
+## 커밋 경고 판단
+- "grid gap-3" 4개 파일 반복: 한 줄짜리 Tailwind 유틸리티 묶음(간격 값 하나)이라 토큰 · 공통 부품으로 올리지 않음 · 기능 폴더에 둠 (CSS 세 층 3층)
+
 ## 계획 밖 변경 이유
 
 ## 위험
