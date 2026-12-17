@@ -147,7 +147,10 @@
 - CI 단계를 빼서 검사가 사라지는 변경은 하지 않는다
 - 완료는 PR 최신 커밋의 CI gate 가 COMPLETED + SUCCESS 일 때만 말한다(기준: [verdict.md](verdict.md))
 - 실행 횟수에 비례해 D1 을 읽거나 쓰는 구조는 하루 양(실행 횟수 × 행 수)을 sdd 에 적는다(한도: 하루 쓰기 10만 · 읽기 500만 행)
-- 넓게 읽는 일 · CI 로그는 자리 서브에이전트에 먼저 맡긴다(lead `log-reader` · builder `code-finder` · test `spec-reader` · 정의: `rigs/hav/agents/*/subagents/`). 필요한 자리가 직접 부르고, 무엇을 읽을지 · 알고 싶은 것 · 범위만 쓴다
+- 읽기 서브에이전트(Haiku · 읽기 전용 · 정의: `rigs/hav/agents/*/subagents/`): lead `log-reader` · builder `code-finder` · test `spec-reader` · data `data-reader`
+  - 언제 맡기는지는 자리별 role.md. 필요한 자리가 직접 부르고, 무엇을 읽을지 · 알고 싶은 것 · 범위만 쓴다
+  - 훅(`.agents/scripts/subagent-guard.mjs`)이 팀 자리의 CI 로그 직접 읽기와 builder · test 의 세 번째 검색을 막는다
+  - lead 는 작업서 끝에 "읽기 · 찾기 · CI 로그는 자리 서브에이전트" 한 줄을 넣는다
 - PR 마다 자리별 토큰: `bash .tmp/token-per-pr.sh <시작 ISO> [끝 ISO]`(작업서를 넘긴 시각 ~ 머지 시각) → 머지 직전 PR 댓글 하나에 자리마다 한 줄
 - 남의 범위를 바꿔야 하면 lead 에게 요청. 부탁받은 범위만 하고 끝나면 보고하고 멈춤
 - 비밀값은 코드 · 로그 · 커밋에 쓰지 않는다
