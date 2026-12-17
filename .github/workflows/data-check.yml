@@ -33,7 +33,7 @@ jobs:
           CI: "1"
         run: |
           d="$RUNNER_TEMP/in"; mkdir -p "$d"
-          npx wrangler d1 execute hav-db --remote --json --command "SELECT date, currency, unit, base_rate AS baseRate, source FROM fx_rates WHERE date >= date('now','-10 day') ORDER BY currency, date" > "$d/fx.json"
+          npx wrangler d1 execute hav-db --remote --json --command "SELECT date, currency, unit, base_rate AS baseRate, source FROM fx_rates WHERE date >= date('now','-10 day') ORDER BY +currency, date" > "$d/fx.json"
           npx wrangler d1 execute hav-db --remote --json --command "SELECT airport, fetched_on AS fetchedOn, depart, return_date AS returnDate, price FROM airfare_calendar WHERE fetched_on >= date('now','-7 day')" > "$d/airfare.json"
           npx wrangler d1 execute hav-db --remote --json --command "SELECT series, period, value, source FROM indicator_points WHERE length(period) = 7 AND period >= strftime('%Y-%m','now','-6 month')" > "$d/monthly.json"
           # D1 사용량 — 못 받아도 계속 (리포트에 "받지 못함")
