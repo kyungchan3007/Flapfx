@@ -86,7 +86,7 @@ pods:
               phase: after_ready
               idempotent: true
       - id: data
-        agent_ref: "path:NPM_ROOT/@openrig/cli/daemon/specs/agents/research/analyst"
+        agent_ref: "local:agents/data"
         runtime: claude-code
         model: sonnet
         profile: default
