@@ -87,8 +87,8 @@ describe("신호 규칙을 못 받음 (빌드 때 API 실패) — 숫자를 지�
     for (const t of [c.signal.desc, c.signal.reading, ...c.signal.labels.flatMap((l) => [l.name, l.note])]) expect(t, t).not.toMatch(/\d/);
   });
 
-  it("이름표 칸 배치값은 3fr 4fr 3fr (숫자 문장이 아니라 배치)", () => {
-    expect(c.signal.columns).toBe("3fr 4fr 3fr");
+  it("이름표 칸은 균등 1fr 1fr 1fr (막대가 없으니 규칙 비율을 쓰지 않음)", () => {
+    expect(c.signal.columns).toBe("1fr 1fr 1fr");
   });
 
   it("화면 글 어디에도 기간 · 퍼센트 숫자(90일 · 30% 같은 것)가 없음", () => {
