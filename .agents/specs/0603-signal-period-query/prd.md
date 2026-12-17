@@ -20,3 +20,4 @@
 - [ ] 실행 계획에 `SCAN fx_rates` 없음 (node:sqlite · EXPLAIN QUERY PLAN)
 - [ ] data 자리: 운영 D1 옛 · 새 쿼리 줄 수 · 순서 · 값 같음 · 읽은 행 줄어듦 · #856 댓글
 - [ ] 데이터 점검 워크플로 쿼리 별도 PR (사용자 승인 대기)
+  - PR #863 · 본 PR 머지와 무관
