@@ -26,6 +26,15 @@
             "command": "node \"$CLAUDE_PROJECT_DIR/.agents/scripts/hook-bypass-guard.mjs\""
           }
         ]
+      },
+      {
+        "matcher": "Bash|Grep|Glob|Agent|Task",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.agents/scripts/subagent-guard.mjs\""
+          }
+        ]
       }
     ],
     "Stop": [
@@ -45,6 +54,16 @@
           {
             "type": "command",
             "command": "node \"$CLAUDE_PROJECT_DIR/.agents/scripts/activity.mjs\""
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.agents/scripts/subagent-guard.mjs\""
           }
         ]
       }
