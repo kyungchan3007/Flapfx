@@ -2,9 +2,8 @@
 import { ACTIVITY_KEEP, type ActivityEvent, type ActivityIn, snagOf } from "./contract";
 import { desc, gt, lte, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import { clearApiCacheFor } from "../../db/cache";
+import { clearApiCacheFor, TASKS_CACHE_PATHS } from "../../db/cache";
 import { activityEvents, taskSnags } from "../../db/schema";
-import { TASKS_CACHE_PATHS } from "../tasks/cache-paths";
 
 export type ActivityStore = {
   add(e: ActivityIn, at: string): Promise<ActivityEvent>;

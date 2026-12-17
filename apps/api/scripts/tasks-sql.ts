@@ -2,8 +2,7 @@
 //   node --experimental-strip-types apps/api/scripts/tasks-sql.ts < .tmp/items.json > .tmp/tasks.sql
 import { readFileSync } from "node:fs";
 import { toRows, toSql } from "../src/features/tasks/sync/items.ts";
-import { clearApiCacheForSql } from "../src/db/cache.ts";
-import { TASKS_CACHE_PATHS } from "../src/features/tasks/cache-paths.ts";
+import { clearApiCacheForSql, TASKS_CACHE_PATHS } from "../src/db/cache.ts";
 import { SNAPSHOT_KEYS } from "../src/db/snapshot-keys.ts";
 import { parseJsonStream as parseItems, snapshotSql } from "../src/features/tasks/sync/team-snapshot.ts";
 

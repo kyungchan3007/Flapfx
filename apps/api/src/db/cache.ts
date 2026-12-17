@@ -31,6 +31,12 @@ export function cached(opts: { bucketMs?: number } = {}): MiddlewareHandler<{ Bi
   };
 }
 
+// 작업 목록 응답 캐시 (작업 0607) — 경로 · 활동 기록 · 동기화 스크립트가 함께 씀 (도메인끼리 가져오지 않으므로 db 에 둠)
+//   구간 5분: 동기화 · 막힘 기록은 바로 지우므로 구간은 "놓친 변경의 최대 지연"만 정함 (상태 API 와 같음)
+//   경로 둘: 같은 응답이 /v1/tasks 와 옛 주소 /tasks 로 나감 → 키가 둘
+export const TASKS_BUCKET_MS = 5 * 60_000;
+export const TASKS_CACHE_PATHS = ["/v1/tasks", "/tasks"] as const;
+
 // LIKE 패턴 글자: 경로 안의 \ % _ 는 글자 그대로 (escape '\') · 앞의 % 는 와일드카드
 const likeLiteral = (path: string, tail: string) => `'%|${path.replace(/[\\%_]/g, "\\$&").replaceAll("'", "''")}${tail}' escape '\\'`;
 
