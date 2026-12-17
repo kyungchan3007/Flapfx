@@ -56,6 +56,8 @@
 - .agents/specs/0607-tasks-response-cache/**
 
 ## 계획 밖 변경 이유
+- apps/api/src/db/sqlite-d1.testkit.ts (새) — test 가 만든 테스트용 D1 (api_cache · 세 표를 메모리 SQLite 로)
+- 경로 상수 TASKS_CACHE_PATHS · TASKS_BUCKET_MS 는 tasks 폴더가 아니라 db/cache.ts 에 둠 — activity 가 tasks 를 가져오면 기능끼리 가져오기를 막는 구조 테스트에 걸림 (파일 계획 안)
 
 ## 위험
 - 운영 키 모양이 코드와 다르면 지우는 조건이 아무것도 못 고름 → 옛 목록이 최대 5분 남음 · data 자리가 운영 D1 `select key from api_cache where <조건> limit 20` 으로 머지 전 확인 (읽기만)
