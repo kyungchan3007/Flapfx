@@ -22,9 +22,9 @@ describe("metricRows — 지표마다 한 줄", () => {
     expect(metricRows(shuffled, null, [...fx].reverse())).toEqual(metricRows(yoy(100, 125.2), null, fx));
   });
 
-  it("기준 안의 변화는 기호 없이 · 작년 값이 없으면 '작년 값 없음'", () => {
+  it("기준 안의 변화는 기호 없이 · 작년 값이 없으면 '작년 자료 미제공'", () => {
     expect(metricRows(yoy(100, 100.1), null, [])[0]!.change).toEqual({ kind: "flat", text: "작년보다 +0.1%" });
-    expect(metricRows([at("2026-11", 100)], null, [])[0]!.change).toEqual({ kind: "none", text: "작년 값 없음" });
+    expect(metricRows([at("2026-11", 100)], null, [])[0]!.change).toEqual({ kind: "none", text: "작년 자료 미제공" });
   });
 
   it("자료가 없는 지표는 줄이 없음", () => {

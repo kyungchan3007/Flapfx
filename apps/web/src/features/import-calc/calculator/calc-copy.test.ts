@@ -68,7 +68,7 @@ describe("summaryLine — 휴대폰 결과 요약 (작업 0208)", () => {
     expect(summaryLine(calc({ ...base, price: "0" }, RATES))).toBe("물건 값은 0보다 커야 합니다");
   });
   it("한도 안 — 원화 금액 · 면세 한도 안", () => {
-    expect(summaryLine(calc(input, RATES))).toBe("252,000원 · 면세 한도 안");
+    expect(summaryLine(calc(input, RATES))).toBe("252,000원 · 면세 한도 이내");
   });
   it("한도 넘음 — 관세율이 있으면 '모두 합쳐 약 합계원' · 없으면 '물건 값 N원 · 관세율 필요' (작업 0296 · 0496 · 금액을 지어내지 않음)", () => {
     const withRate = calc({ ...input, price: "201", dutyRate: "8" }, RATES);
@@ -95,14 +95,14 @@ describe("announceLine — 낭독기 알림 한 줄 (작업 0461)", () => {
   });
 
   it("면세 — '면세 한도 안 · 세금 없음'", () => {
-    expect(announceLine(calc(input, RATES))).toBe("면세 한도 안 · 세금 없음 · $20 더 사도 면세");
+    expect(announceLine(calc(input, RATES))).toBe("면세 한도 이내 · 세금 0원 · $20 더 사도 면세");
   });
 
   it("한도 넘음 · 관세율 없음 — 합계를 지어내지 않고 관세율 안내", () => {
     const line = announceLine(noDuty);
     expect(line).toContain("관세율");
     expect(line).not.toMatch(/모두 합쳐 (예상|약) [\d,]+원/);
-    expect(line).toBe("면세 한도 넘음 · 관세율을 넣으면 합계 · $150 줄이면 면세"); // 작업 0572: 지금 문장 + " · " + 남은 금액 문장
+    expect(line).toBe("면세 한도 초과 · 관세율 입력 시 합계 · $150 줄이면 면세"); // 작업 0572: 지금 문장 + " · " + 남은 금액 문장
   });
 
   it("오류 — 오류 글 그대로", () => {

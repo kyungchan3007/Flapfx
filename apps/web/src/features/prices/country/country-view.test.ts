@@ -90,8 +90,8 @@ describe("견줘 볼 나라 (시안 2-new · sdd: 같은 지역 · 물가 차이
     expect(compareCountries("JPN", rows([["VNM", 0.46]]))).toEqual([]);
   });
 
-  it("반올림해 0 이면 '거의 같음' · limit 로 개수를 바꿈", () => {
-    expect(compareCountries("JPN", rows([["JPN", 1.12], ["HKG", 1.121]]))[0].diffText).toBe("일본과 거의 같음");
+  it("반올림해 0 이면 '비슷한 수준' · limit 로 개수를 바꿈", () => {
+    expect(compareCountries("JPN", rows([["JPN", 1.12], ["HKG", 1.121]]))[0].diffText).toBe("일본과 비슷한 수준");
     expect(compareCountries("JPN", rows(asia), 2)).toHaveLength(2);
   });
 });
@@ -144,9 +144,9 @@ describe("항공권 카드 (요구: 8개 도시 나라 / 국제항공료 지수 
   });
 
   it("도시 달력도 지수도 없으면 '자료 없음' · 그 도시에 가격이 하나도 없어도 같음", () => {
-    expect(flightCard({ code: "MAC", calendar: null, timing: null })).toEqual({ kind: "none", say: "자료 없음" });
-    expect(flightCard({ code: "JPN", calendar: { fetchedOn: null, cities: [] }, timing: null })).toEqual({ kind: "none", say: "자료 없음" });
-    expect(flightCard({ code: "JPN", calendar: { fetchedOn: "2026-11-23", cities: [city("도쿄", "NRT", [])] }, timing: null })).toEqual({ kind: "none", say: "자료 없음" });
+    expect(flightCard({ code: "MAC", calendar: null, timing: null })).toEqual({ kind: "none", say: "자료 미제공" });
+    expect(flightCard({ code: "JPN", calendar: { fetchedOn: null, cities: [] }, timing: null })).toEqual({ kind: "none", say: "자료 미제공" });
+    expect(flightCard({ code: "JPN", calendar: { fetchedOn: "2026-11-23", cities: [city("도쿄", "NRT", [])] }, timing: null })).toEqual({ kind: "none", say: "자료 미제공" });
   });
 
   it("도시 달력이 비어도 지수가 있으면 그 나라도 '떠나기 싼 달'", () => {
@@ -181,7 +181,7 @@ describe("자주 묻는 질문 (시안 6-new · 처음 두 개 펼침 · 답은 
   });
 
   it("값이 없는 문항은 통째로 뺌 — 통화 없는 나라는 환전 문항 없음 · 예산 · 항공권 자료 없으면 그 문항 없음 (지어내지 않음)", () => {
-    const mac = countryFaq({ ...base, name: "마카오", relative: 1.0, exchange: null, flight: { kind: "none", say: "자료 없음" } });
+    const mac = countryFaq({ ...base, name: "마카오", relative: 1.0, exchange: null, flight: { kind: "none", say: "자료 미제공" } });
     expect(mac.map((i) => i.q)).toEqual(["마카오 물가는 한국보다 비싼가요?", "마카오 여행 하루 예산은 얼마인가요?"]);
     expect(countryFaq({ ...base, budget: null }).some((i) => i.q.includes("예산"))).toBe(false);
   });
