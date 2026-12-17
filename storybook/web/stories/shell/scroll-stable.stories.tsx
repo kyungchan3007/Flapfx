@@ -5,6 +5,7 @@ import { type ReactNode, useEffect, useState } from "react";
 import { expect } from "storybook/test";
 import NotFound from "@/app/not-found";
 import { AboutPage } from "@/features/about/about-page";
+import { signalList } from "../_fixtures/currencies";
 import { clearSwitch } from "@/features/currencies/switch/switch-memory";
 import { FlightsPage } from "@/features/flights/flights-page";
 import { setPathname } from "../../mocks/next-navigation";
@@ -71,7 +72,7 @@ const SCREENS = {
   macau: country("MAC"),
   flights: { render: () => <FlightsPage travel={travel} fxMonthly={fxMonthly} airfare={airfare} />, setup: onRoute("/flights") },
   calc: { render: () => <Calc />, setup: onRoute("/calc") },
-  about: { render: () => <AboutPage {...({} as Parameters<typeof AboutPage>[0])} />, setup: onRoute("/about") },
+  about: { render: () => <AboutPage signals={{ ok: true, data: signalList }} duty={{ usList: 200, other: 150, source: "관세청" } as never} />, setup: onRoute("/about") },
   missing: { render: () => <NotFound />, setup: onRoute("/no-such-page") },
 } satisfies Record<string, Screen>;
 
