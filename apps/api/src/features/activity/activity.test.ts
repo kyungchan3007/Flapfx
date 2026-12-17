@@ -1,3 +1,5 @@
+import { OTHER_KEYS, TASK_KEYS, sqliteD1 } from "../../db/sqlite-d1.testkit";
+import { d1ActivityStore } from "./store";
 import { ActivityIn, looksSecret, snagOf } from "./contract";
 import { describe, expect, it } from "vitest";
 import type { Env } from "../../shared/env";
@@ -67,5 +69,43 @@ describe("작업별 막힘 (작업 0075)", () => {
     expect(snagOf({ kind: "gate", ok: null, task: "0070" })).toBeNull();
     expect(snagOf({ kind: "test", ok: false, task: "0070" })).toBeNull();
     expect(snagOf({ kind: "blocked", ok: false, task: null })).toBeNull();
+  });
+});
+
+describe("막힘 기록 뒤 작업 목록 캐시 지우기 (작업 0607)", () => {
+  const seeded = () => {
+    const t = sqliteD1();
+    t.seed([...TASK_KEYS, ...OTHER_KEYS]);
+    return t;
+  };
+  const AT = "2026-12-17T05:00:00.000Z";
+
+  it("막힘(blocked) 기록 뒤 작업 목록 키만 지워짐", async () => {
+    const t = seeded();
+    await d1ActivityStore(t.d1).add(ActivityIn.parse({ kind: "blocked", label: "막음", task: "0607" }), AT);
+    expect(t.keys()).toEqual([...OTHER_KEYS].sort());
+  });
+
+  it("게이트 실패 기록 뒤에도 지워짐", async () => {
+    const t = seeded();
+    await d1ActivityStore(t.d1).add(ActivityIn.parse({ kind: "gate", label: "gate", ok: false, task: "0607" }), AT);
+    expect(t.keys()).toEqual([...OTHER_KEYS].sort());
+  });
+
+  it("일반 기록(수정 · 통과한 게이트 · 작업 번호 없는 막힘)은 지우지 않음", async () => {
+    const t = seeded();
+    const store = d1ActivityStore(t.d1);
+    await store.add(ActivityIn.parse({ kind: "edit", label: "코드 수정", file: "a.ts", task: "0607" }), AT);
+    await store.add(ActivityIn.parse({ kind: "gate", label: "gate", ok: true, task: "0607" }), AT);
+    await store.add(ActivityIn.parse({ kind: "blocked", label: "막음" }), AT);
+    expect(t.keys()).toEqual([...TASK_KEYS, ...OTHER_KEYS].sort());
+  });
+
+  it("지우기가 실패해도 기록은 성공 · 막힘 줄도 남음", async () => {
+    const t = sqliteD1({ failDeleteCache: true });
+    t.seed(TASK_KEYS);
+    const ev = await d1ActivityStore(t.d1).add(ActivityIn.parse({ kind: "blocked", label: "막음", task: "0607" }), AT);
+    expect(ev.task).toBe("0607");
+    expect(t.db.prepare("select blocked from task_snags where task = '0607'").get()).toEqual({ blocked: 1 });
   });
 });

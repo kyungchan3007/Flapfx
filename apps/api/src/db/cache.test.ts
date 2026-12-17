@@ -1,7 +1,8 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
 import type { Env } from "../shared/env";
-import { cacheKey, cached, clearApiCache } from "./cache";
+import { cacheKey, cached, clearApiCache, clearApiCacheFor } from "./cache";
+import { OTHER_KEYS, TASK_KEYS, sqliteD1 } from "./sqlite-d1.testkit";
 
 /** api_cache 만 흉내 내는 가짜 D1 — select · insert or replace · delete */
 function fakeD1() {
@@ -99,5 +100,28 @@ describe("읽기 응답 캐시 (작업 0083)", () => {
     } finally {
       Date.now = realNow;
     }
+  });
+});
+
+describe("경로 지정 지우기 (작업 0607)", () => {
+  it("작업 목록 경로(쿼리 붙은 것 포함)만 지우고 다른 키는 남김", async () => {
+    const t = sqliteD1();
+    t.seed([...TASK_KEYS, ...OTHER_KEYS]);
+    await clearApiCacheFor(t.d1, ["/v1/tasks", "/tasks"]);
+    expect(t.keys()).toEqual([...OTHER_KEYS].sort());
+  });
+
+  it("경로 하나만 주면 그 경로만 지움 (/tasks 는 |/v1/tasks 로 끝나는 키를 고르지 않음)", async () => {
+    const t = sqliteD1();
+    t.seed([...TASK_KEYS, ...OTHER_KEYS]);
+    await clearApiCacheFor(t.d1, ["/tasks"]);
+    expect(t.keys()).toContain("v1|2026-12-17T05:00|/v1/tasks");
+    expect(t.keys()).not.toContain("v1|2026-12-17T05:00|/tasks");
+    expect(t.keys()).not.toContain("v1|2026-12-17T05:00|/v1/tasks?x=1" + "!");
+  });
+
+  it("지우기가 실패해도 던지지 않음", async () => {
+    const t = sqliteD1({ failDeleteCache: true });
+    await expect(clearApiCacheFor(t.d1, ["/v1/tasks", "/tasks"])).resolves.toBeUndefined();
   });
 });
