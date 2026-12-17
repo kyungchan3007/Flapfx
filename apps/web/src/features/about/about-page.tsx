@@ -95,13 +95,13 @@ export function AboutPage({ signals, duty }: { signals: Fetched<SignalList>; dut
               </SectionTitle>
               <p className="mt-1.5 text-body text-fg-2">{signal.desc}</p>
               {signal.ratio && (
-                <div aria-hidden className="mt-4 grid gap-[3px]" style={{ gridTemplateColumns: signal.ratio.map((r) => `${r}fr`).join(" ") }}>
+                <div aria-hidden className="mt-4 grid gap-[3px]" style={{ gridTemplateColumns: signal.columns }}>
                   <div className="h-3 rounded-[3px] bg-accent" />
                   <div className="h-3 rounded-[3px] bg-line" />
                   <div className="h-3 rounded-[3px] bg-expensive" />
                 </div>
               )}
-              <div aria-hidden className="mt-2 grid gap-[3px] text-[0.8125rem] leading-snug text-fg-2" style={{ gridTemplateColumns: (signal.ratio ?? [3, 4, 3]).map((r) => `${r}fr`).join(" ") }}>
+              <div aria-hidden className="mt-2 grid gap-[3px] text-[0.8125rem] leading-snug text-fg-2" style={{ gridTemplateColumns: signal.columns }}>
                 {signal.labels.map((l, i) => (
                   <span key={l.name} className={LABEL_ALIGN[i]}>
                     <b className="block text-[0.9375rem] text-fg">{l.name}</b>
