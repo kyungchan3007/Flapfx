@@ -48,6 +48,8 @@
 - apps/web/src/features/prices/price-view.tsx:48 · 물가 자료 없음 → 물가 자료 미제공
 - apps/web/src/features/prices/bands/price-bands.tsx:54 · 신호 없음 → 판정 전
 - apps/web/src/features/flights/flights-copy.ts:36 · 작년 값 없음 → 작년 자료 미제공
+- apps/web/src/features/import-calc/calculator/calc-result.tsx:73 · 면세 한도 안 ($N) → 면세 한도 이내 ($N) (넓은 화면 결과 도장 · e2e calc-roll 이 잡음)
+- apps/web/src/features/import-calc/calculator/calc-result.tsx:71 · 면세 한도 $N 넘음 · 세금 붙음 → 면세 한도 $N 초과 · 세금 붙음
 - 후보 중 보이는 문자열이 없어 안 바꾼 곳: app/currencies/[code]/page.tsx · app/flights/page.tsx · destination-table.tsx · rate-table.ts · packages/shared/src/client/api.ts · data-empty.tsx (주석만)
 - 안 바꾼 곳: next-card-view.ts "이 나라 통화의 오늘 환율을 받지 못했습니다" · fx-drivers-view.ts "자료를 받지 못했습니다" (문장 · 평서문 규칙) · flow.ts 주석의 옛 낱말
 

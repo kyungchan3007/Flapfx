@@ -68,9 +68,9 @@ function TicketTop({ id, result: r, view, combinedSentence, ghost }: Part & { co
       <div className="flex h-14 flex-col items-start justify-center">
         {r?.ok &&
           (r.over ? (
-            <p className="text-[1.125rem] font-semibold text-sun max-[320px]:text-[0.875rem] max-[320px]:leading-tight">면세 한도 ${r.limitUsd} 넘음 · 세금 붙음</p>
+            <p className="text-[1.125rem] font-semibold text-sun max-[320px]:text-[0.875rem] max-[320px]:leading-tight">면세 한도 ${r.limitUsd} 초과 · 세금 붙음</p>
           ) : (
-            <Stamp className="whitespace-nowrap">면세 한도 안 (${r.limitUsd})</Stamp>
+            <Stamp className="whitespace-nowrap">면세 한도 이내 (${r.limitUsd})</Stamp>
           ))}
         {/* 합계를 못 구할 때만(한도 넘음 · 관세율 없음) 큰 숫자가 물건 값임을 알림 — 같은 h-14 칸 안 (작업 0296) */}
         {view.totalMissing && <p className="mt-0.5 text-[0.75rem] leading-[1.2] text-foam">아래 금액은 물건 값입니다 · 관세율을 넣으면 합계로 바뀝니다</p>}
