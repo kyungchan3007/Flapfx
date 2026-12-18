@@ -24,7 +24,7 @@ export function TripSwitcher({ className = "" }: { className?: string }) {
                 data-testid="pick-chip"
                 aria-pressed={on}
                 onClick={() => s.choose(hit)}
-                className={`tap-44 flex min-h-9 items-center gap-2 rounded-pill border-2 px-3 text-small font-bold transition-colors ${on ? "border-pin-cheap bg-pin-cheap text-foam" : "border-line bg-card text-fg hover:bg-surface-2"}`}
+                className={`press tap-44 flex min-h-9 items-center gap-2 rounded-pill border-2 px-3 text-small font-bold ${on ? "border-pin-cheap bg-pin-cheap text-foam" : "border-line bg-card text-fg hover:bg-surface-2"}`}
               >
                 <Flag country={country?.flag ?? null} label={`${country?.name ?? hit.city} 국기`} className="h-3.5 w-5 shrink-0" />
                 {hit.city}
@@ -61,7 +61,7 @@ export function TripSwitcher({ className = "" }: { className?: string }) {
                 onClick={() => s.choose(hit)}
                 onMouseDown={(e) => e.preventDefault()}
                 onMouseMove={() => i !== s.active && s.setActive(i)}
-                className={`cursor-pointer border-b border-line px-4 py-3 text-body text-fg last:border-b-0 ${i === s.active ? "bg-surface-2" : ""}`}
+                className={`press-fade cursor-pointer border-b border-line px-4 py-3 text-body text-fg last:border-b-0 ${i === s.active ? "bg-surface-2" : ""}`}
               >
                 {hit.label}
               </li>

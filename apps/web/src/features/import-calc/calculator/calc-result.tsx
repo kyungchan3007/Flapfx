@@ -145,7 +145,7 @@ function TicketBottom({ id, result: r, view, ghost }: Part) {
                 {l.label}
               </span>
             ) : (
-              <Link key={l.href} href={l.href} className={className}>
+              <Link key={l.href} href={l.href} className={`press-fade ${className}`}>
                 {l.label}
               </Link>
             );

@@ -1,5 +1,5 @@
 // 카운트업 값 계산 — 순수 함수 (작업 0216) · 부품 CountUp · 훅 useCountUp 이 씀
-// 0 이 아니라 최종 값 근처(85%)에서 시작해 약 1초 동안 최종 값으로 · 끝에서 느려짐 · 소수 자리 · 쉼표는 최종 값 그대로
+// 0 이 아니라 최종 값 바로 근처에서 시작해 약 1초 동안 최종 값으로 · 끝에서 느려짐 · 소수 자리 · 쉼표는 최종 값 그대로
 
 /** 움직이는 시간 (ms) */
 export const COUNT_UP_MS = 1000;
@@ -7,7 +7,9 @@ export const COUNT_UP_MS = 1000;
 /** 값을 바꿀 때 이전 값 → 새 값 시간 (ms · 계산기 결과 · 작업 0219) */
 export const COUNT_TO_MS = 600;
 
-const START_RATIO = 0.85;
+/** 시작 값이 최종 값에서 떨어지는 정도 — 1% 와 마지막 자리 3칸 중 큰 쪽 (작업 0613) */
+const START_GAP_RATIO = 0.01;
+const START_GAP_STEPS = 3;
 
 const clamp01 = (t: number) => (Number.isFinite(t) ? Math.min(1, Math.max(0, t)) : 0);
 const roundTo = (v: number, digits: number) => {
@@ -15,10 +17,14 @@ const roundTo = (v: number, digits: number) => {
   return Math.round(v * k) / k;
 };
 
-/** 시작 값 — 최종 값의 85% (소수 자리에 맞춰 반올림) · 0 이면 0 */
+/** 시작 값 — 보이는 값에서 0 쪽으로 1% 와 마지막 자리 3칸 중 큰 쪽만큼 · 0 을 넘지 않음 · 0 이거나 숫자가 아니면 0 */
 export function countUpStart(final: number, digits = 0): number {
   if (!Number.isFinite(final) || final === 0) return 0;
-  return roundTo(final * START_RATIO, digits);
+  const shown = roundTo(final, digits);
+  const size = Math.abs(shown);
+  const gap = Math.max(size * START_GAP_RATIO, START_GAP_STEPS / 10 ** digits);
+  const start = roundTo(Math.max(size - gap, 0), digits);
+  return start === 0 ? 0 : Math.sign(shown) * start;
 }
 
 /** 끝에서 느려지는 곡선 (ease-out cubic) · 범위 밖은 자름 */

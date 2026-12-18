@@ -48,7 +48,7 @@ export function CalcForm({ form }: { form: ReturnType<typeof useCalcForm> }) {
               {COMBINED_NOTE}
             </p>
             <details data-testid="combined-detail" className="mt-1 text-note">
-              <summary className="cursor-pointer font-semibold text-accent">합산과세란</summary>
+              <summary className="press-fade cursor-pointer font-semibold text-accent">합산과세란</summary>
               <p className="mt-1">{COMBINED_DETAIL}</p>
             </details>
             {extras.map((value, i) => (
@@ -65,7 +65,7 @@ export function CalcForm({ form }: { form: ReturnType<typeof useCalcForm> }) {
                       aria-describedby={extraError?.index === i ? errorId(`extra-${i}`) : field.note(`extra-${i}`) ? noteId(`extra-${i}`) : undefined}
                     />
                   </div>
-                  <button type="button" data-testid="combined-remove" aria-label="물건 지우기" onClick={() => removeItem(i)} className="tap-44 grid size-11 shrink-0 place-items-center rounded-[0.875rem] border-2 border-field-line text-fg-2 hover:border-cheap/60 hover:text-fg">
+                  <button type="button" data-testid="combined-remove" aria-label="물건 지우기" onClick={() => removeItem(i)} className="press tap-44 grid size-11 shrink-0 place-items-center rounded-[0.875rem] border-2 border-field-line text-fg-2 hover:border-cheap/60 hover:text-fg">
                     <span aria-hidden>✕</span>
                   </button>
                 </div>
@@ -79,7 +79,8 @@ export function CalcForm({ form }: { form: ReturnType<typeof useCalcForm> }) {
                 </p>
               </div>
             ))}
-            <button type="button" data-testid="combined-add" disabled={!canAdd} onClick={addItem} className="tap-44 mt-3 inline-flex min-h-11 items-center rounded-pill border-2 border-field-line px-4 text-small font-bold text-fg hover:border-cheap/60 disabled:cursor-not-allowed disabled:opacity-50">
+            <button type="button" data-testid="combined-add" disabled={!canAdd} onClick={addItem}
+              className="press tap-44 mt-3 inline-flex min-h-11 items-center rounded-pill border-2 border-field-line px-4 text-small font-bold text-fg hover:border-cheap/60 disabled:cursor-not-allowed disabled:opacity-50">
               {ADD_ITEM_LABEL}
             </button>
           </div>
@@ -94,7 +95,7 @@ export function CalcForm({ form }: { form: ReturnType<typeof useCalcForm> }) {
             {(Object.keys(ROUTE_LABEL) as Route[]).map((k) => {
               const on = input.route === k;
               return (
-                <label key={k} data-ring-host className={`relative flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-[0.875rem] border-2 bg-card px-4 text-base text-fg transition-colors ${on ? "border-fg font-semibold" : "border-field-line hover:border-cheap/60"}`}>
+                <label key={k} data-ring-host className={`relative flex min-h-14 cursor-pointer items-center justify-between gap-3 rounded-[0.875rem] border-2 bg-card px-4 text-base text-fg ${on ? "transition-colors border-fg font-semibold" : "press-fade border-field-line hover:border-cheap/60"}`}>
                   <input type="radio" name="route" value={k} checked={on} onChange={set("route")} className="absolute inset-0 size-full cursor-pointer opacity-0" />
                   <span>
                     {ROUTE_LABEL[k]} · {DUTY_FREE_USD[k]}달러

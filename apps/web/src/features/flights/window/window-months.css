@@ -21,7 +21,7 @@
   background: transparent;
   color: inherit;
   cursor: pointer;
-  transition: background-color var(--duration-quick);
+  transition: background-color var(--duration-quick), scale 100ms, opacity 100ms;
   container-type: inline-size; /* 열 폭에 맞춰 달 글자를 줄임(.wm-month) — 두 자리 달이 이웃과 겹치지 않게 · 휴대폰 가로 막대는 아래에서 해제 */
 }
 .wm-btn:hover {

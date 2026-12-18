@@ -6,7 +6,7 @@ export function ErrorLinks() {
   return (
     <div className="mt-8 flex flex-wrap gap-x-7 gap-y-3">
       {ERROR_LINKS.map((l) => (
-        <Link key={l.href} href={l.href} className="border-b-2 border-cheap pb-0.5 text-body font-semibold text-cheap hover:text-fg">
+        <Link key={l.href} href={l.href} className="press-fade border-b-2 border-cheap pb-0.5 text-body font-semibold text-cheap hover:text-fg">
           {l.label} ›
         </Link>
       ))}

@@ -14,7 +14,7 @@ export function RouteTabs({ tabs, tab, note, onChoose }: { tabs: RouteTab[]; tab
             data-tab={t.id}
             aria-selected={t.id === tab}
             onClick={() => onChoose(t.id)}
-            className={`tap-44 inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-pill border px-4 text-[0.9375rem] font-bold whitespace-nowrap transition-colors duration-200 ${t.id === tab ? "border-fg bg-fg text-card" : "border-line bg-card text-fg hover:border-fg"}`}
+            className={`press tap-44 inline-flex min-h-11 cursor-pointer items-center justify-center gap-1.5 rounded-pill border px-4 text-[0.9375rem] font-bold whitespace-nowrap [--tw-duration:200ms] ${t.id === tab ? "border-fg bg-fg text-card" : "border-line bg-card text-fg hover:border-fg"}`}
           >
             {t.label}
           </button>

@@ -340,6 +340,33 @@
   }
 }
 
+/* 누르는 동안 반응 (작업 0613) — press: 작은 칩 · 둥근 단추는 살짝 줄어듦 · press-fade: 글자 링크 · 넓은 카드 · 줄 · 이미 움직이는 요소는 흐려짐 · disabled · 이미 고른 것은 반응 없음
+   transform 이 아니라 scale 속성 (위치 잡기 transform 과 따로) · 색 전환까지 여기서 정하니 transition-colors 를 같이 붙이지 않음 */
+@utility press {
+  transition-property: color, background-color, border-color, scale, opacity;
+  transition-duration: var(--tw-duration, var(--default-transition-duration)), var(--tw-duration, var(--default-transition-duration)), var(--tw-duration, var(--default-transition-duration)), 100ms, 100ms;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+
+  &:active:not(:disabled, [aria-disabled="true"], [aria-current]:not([aria-current="false"]), [aria-pressed="true"], [aria-selected="true"]:not([role="option"])) {
+    scale: 0.97;
+
+    @media (prefers-reduced-motion: reduce) {
+      scale: none;
+      opacity: 0.6;
+    }
+  }
+}
+
+@utility press-fade {
+  transition-property: color, background-color, border-color, scale, opacity;
+  transition-duration: var(--tw-duration, var(--default-transition-duration)), var(--tw-duration, var(--default-transition-duration)), var(--tw-duration, var(--default-transition-duration)), 100ms, 100ms;
+  transition-timing-function: var(--tw-ease, var(--default-transition-timing-function));
+
+  &:active:not(:disabled, [aria-disabled="true"], [aria-current]:not([aria-current="false"]), [aria-pressed="true"], [aria-selected="true"]:not([role="option"])) {
+    opacity: 0.6;
+  }
+}
+
 /* 키보드 초점 고리 하나 (작업 0269 · 시안 43) — 2px 실선 · 바깥 간격 2px · 색은 면마다 --hav-ring (밝은 면 #2438A8 · 파란 · 남색 면 흰색)
    컴포넌트마다 따로 고리 값을 적지 않음 · 마우스 · 손가락으로 누를 때는 :focus-visible 이 아니라 고리가 없음 · 잘리는 곳만 그곳에서 안쪽(outline-offset 음수)으로 덮어씀 */
 /* 칸 전체가 눌리는 라벨 안의 숨은 입력(라디오 등)은 보이지 않으니 라벨(data-ring-host)이 고리를 그림 */

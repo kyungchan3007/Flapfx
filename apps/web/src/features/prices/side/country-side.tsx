@@ -9,7 +9,7 @@ import Link from "next/link";
 import type { SideEntry } from "./side-view";
 import type { useCountrySide } from "./use-country-side";
 
-const NAV = "tap-44 grid size-11 place-items-center rounded-full border-2 border-line text-[1.25rem] font-bold text-fg hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent";
+const NAV = "press tap-44 grid size-11 place-items-center rounded-full border-2 border-line text-[1.25rem] font-bold text-fg hover:bg-surface-2 disabled:cursor-not-allowed disabled:opacity-35 disabled:hover:bg-transparent";
 
 export function CountrySide({ s, entry }: { s: ReturnType<typeof useCountrySide>; entry: SideEntry }) {
   const swap = s.swaps > 0 ? (s.dir === 1 ? "animate-[side-swap-next_.32s_cubic-bezier(.2,.8,.2,1)] motion-reduce:animate-none" : "animate-[side-swap-prev_.32s_cubic-bezier(.2,.8,.2,1)] motion-reduce:animate-none") : "";
@@ -75,7 +75,7 @@ export function CountrySide({ s, entry }: { s: ReturnType<typeof useCountrySide>
                 <p className="text-[0.75rem] font-bold text-fg-2">{c.kicker}</p>
                 <p className="mt-0.5 text-[0.9375rem] font-bold">{c.title}</p>
                 <p className="mt-1 text-note">{c.say}</p>
-                <Link href={c.href} data-track={c.track} className="tap-44 mt-2 inline-block text-small font-bold text-fg underline-offset-2 hover:underline">
+                <Link href={c.href} data-track={c.track} className="press-fade tap-44 mt-2 inline-block text-small font-bold text-fg underline-offset-2 hover:underline">
                   {c.link} ›
                 </Link>
               </article>

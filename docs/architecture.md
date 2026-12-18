@@ -255,6 +255,7 @@ storybook/                    npm 워크스페이스 밖 · 설치 한 벌(packa
 1. 공통 기준값 = `packages/ui` 토큰: 색 · 글자 크기 · 간격 · 둥근 정도 · 화면 폭 기준 · 움직임 시간 · 움직임 줄이기 규칙
 2. 공통 부품 모양 = 두 곳 이상에서 쓰는 모양(보조 설명 글 · 섹션 제목 · 카드 틀 등): 운영만 쓰면 `apps/web/src/shared` · 어드민도 쓰면 `packages/ui`
 3. 그 화면만의 모양 = 기능 폴더 안 CSS · 그 안의 값은 1층 토큰을 씀
+- 누르는 동안 반응은 유틸 `press`(작은 칩 · 둥근 단추) · `press-fade`(글자 링크 · 넓은 카드 · 줄) — `packages/ui/src/tokens.css` · `transition-colors` 와 같이 붙이지 않음
 
 애매할 때 판단 순서
 - 값 하나(색 · 폭 · 시간)가 겹치면 토큰

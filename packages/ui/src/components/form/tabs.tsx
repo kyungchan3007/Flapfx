@@ -15,7 +15,7 @@ export function Tabs({ items, defaultValue }: { items: TabItem[]; defaultValue?:
           <BaseTabs.Tab
             key={t.value}
             value={t.value}
-            className="shrink-0 py-3 text-sm font-semibold text-fg-2 transition-colors hover:text-fg data-active:text-fg"
+            className="press-fade shrink-0 py-3 text-sm font-semibold text-fg-2 hover:text-fg data-active:text-fg"
           >
             {t.label}
           </BaseTabs.Tab>

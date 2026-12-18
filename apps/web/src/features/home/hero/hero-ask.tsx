@@ -62,7 +62,7 @@ export function HeroAsk({ variant: v = BASE }: { variant?: AskVariant }) {
             {...field.bind(a.query, a.onChange, NO_DIGITS)}
             onKeyDown={a.onKey}
           />
-          <button type="submit" data-testid={v.testid.go}>
+          <button type="submit" className="press" data-testid={v.testid.go}>
             {v.button}
           </button>
         </form>
@@ -72,6 +72,7 @@ export function HeroAsk({ variant: v = BASE }: { variant?: AskVariant }) {
               <li
                 key={`${hit.country}-${hit.city}`}
                 id={a.ids.option(i)}
+                className="press-fade"
                 role="option"
                 aria-selected={i === a.active}
                 onClick={() => a.pick(hit)}
@@ -97,7 +98,7 @@ export function HeroAsk({ variant: v = BASE }: { variant?: AskVariant }) {
       <ul aria-label="자주 찾는 곳" className="hp-chips hp-rise" data-i="3">
         {a.chips.map((hit) => (
           <li key={`${hit.country}-${hit.city}`}>
-            <button type="button" data-testid={v.testid.chip} data-city={hit.city} aria-pressed={a.isPicked(hit)} onClick={() => a.pick(hit)}>
+            <button type="button" className="press" data-testid={v.testid.chip} data-city={hit.city} aria-pressed={a.isPicked(hit)} onClick={() => a.pick(hit)}>
               <Flag country={TRAVEL_COUNTRIES[hit.country]?.flag ?? null} label={`${TRAVEL_COUNTRIES[hit.country]?.name ?? hit.city} 국기`} className="h-3.5 w-5 shrink-0" />
               {hit.city}
             </button>

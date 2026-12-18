@@ -25,7 +25,7 @@ export function PeriodChart({ rates, unit = 1, unitText, unitWord = "", lastTone
               type="button"
               aria-pressed={p.id === id}
               onClick={() => setId(p.id)}
-              className={`tap-44 rounded-pill px-4 py-1.5 text-small font-bold transition-colors max-sm:flex-1 ${p.id === id ? "bg-pin-ink text-foam" : "text-fg hover:bg-surface-2"}`}
+              className={`press tap-44 rounded-pill px-4 py-1.5 text-small font-bold max-sm:flex-1 ${p.id === id ? "bg-pin-ink text-foam" : "text-fg hover:bg-surface-2"}`}
             >
               {p.label}
             </button>
