@@ -230,7 +230,7 @@ function Route({ stops, rt, extras, signalOf, percentileOf, latestYear }: { stop
                 data-mine={s.mine ? "true" : undefined}
                 className={`flex items-center rounded-pill text-[0.8125rem] whitespace-nowrap transition-colors duration-[250ms] ${chipClass(s, active)}`}
               >
-                <button type="button" onClick={() => goto(s.index)} className="press tap-44 flex cursor-pointer items-center gap-1.5 rounded-pill py-[0.3125rem] pr-2.5 pl-1.5">
+                <button type="button" aria-current={s.index === active ? "true" : undefined} onClick={() => goto(s.index)} className="press tap-44 flex cursor-pointer items-center gap-1.5 rounded-pill py-[0.3125rem] pr-2.5 pl-1.5">
                   <RouteFlag country={s.country} name={s.name} className="size-4 ring-0" />
                   {s.name}
                   {s.mine && (
