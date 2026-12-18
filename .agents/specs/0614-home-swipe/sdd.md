@@ -32,7 +32,7 @@
 - 취소(pointercancel): 속도 0 으로 지금 장 제자리
 - 정리 순서: data-drag 를 둔 채 inline style 을 지움 → 레이아웃을 한 번 읽음 → data-drag 를 뗌. 바로 떼면 옆 장이 0.35초 동안 겹쳐 비침
 - 점 · 단추 · 자동 넘김으로 장이 바뀌거나, 움직임 줄이기 · 기간이 바뀌거나, 화면에서 사라지면 스프링을 멈추고 바로 정리
-- 누름 막기: 방향이 "x" 로 정해졌거나 움직이던 장을 잡았으면, 뗀 뒤 400ms 안의 click 하나를 onClickCapture 에서 막음. 키보드 click(detail 0)은 막지 않음
+- 누름 막기: 방향이 "x" 로 정해졌거나 움직이던 장을 장 칸(.hc-stack) 안에서 잡았으면(점 · 단추를 누른 것은 막지 않음), 뗀 뒤 400ms 안의 click 하나를 onClickCapture 에서 막음. 키보드 click(detail 0)은 막지 않음
 - 움직임 줄이기: 그리기 없이 방향 판정 뒤 놓은 거리를 swipeDirection 으로 보고 바로 go()
 
 ### 상태 — use-hero-carousel.ts
