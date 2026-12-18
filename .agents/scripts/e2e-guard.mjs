@@ -11,7 +11,7 @@ import { basename, join, resolve } from "node:path";
 import { changedFiles, currentSpec, git } from "./lib.mjs";
 import { loopMode } from "./loop-mode.mjs";
 
-const RULE = "규칙: team.md test 절 · verdict.md \"로컬 확인\" — develop PR 은 e2e 없음 · 전체 e2e 는 main 으로 가는 PR 에서 CI 가 돕니다";
+const RULE = "규칙: team.md test 절 · verdict.md \"로컬 확인\" — develop PR 은 고른 spec · 전체 e2e 는 develop 머지 뒤 CI 가 돕니다";
 
 /** 값을 하나 받는 playwright 옵션 — 다음 낱말은 걸러내기 인자가 아님 */
 const VALUE_OPTS = new Set([

@@ -1,3 +1,6 @@
+import { sqliteD1 } from "../../db/sqlite-d1.testkit";
+import { app } from "../../index";
+import type { Env } from "../../shared/env";
 import { TasksSummary } from "@hav/shared/tasks";
 import { describe, expect, it } from "vitest";
 import { summarize } from "./summary";
@@ -67,5 +70,74 @@ describe("GET /tasks 응답", () => {
 
   it("막힘이 없는 예전 응답도 통과 — 웹이 API 보다 먼저 배포돼도 깨지지 않음", () => {
     expect(TasksSummary.parse({ names: {}, done: [], syncedAt: null })).toMatchObject({ snags: {}, snagsSince: null });
+  });
+});
+
+describe("GET /v1/tasks · /tasks 응답 캐시 (작업 0607)", () => {
+  const at = (iso: string) => ((Date.now = () => Date.parse(iso)), undefined);
+  const realNow = Date.now;
+  const setup = () => {
+    const t = sqliteD1();
+    t.db.prepare("insert into github_items (number, kind, task, name, url, merged_at, synced_at) values (52, 'issue', '0052', '이름', ?, null, '2026-12-17T05:00:00.000Z')").run(`${U}/issues/52`);
+    const env = { DB: t.d1, CF_VERSION_METADATA: { id: "v1", tag: "", timestamp: "" } } as Env;
+    const itemReads = () => t.sqls.filter((q) => /github_items/.test(q) && /select/i.test(q)).length;
+    return { t, env, itemReads };
+  };
+
+  it("같은 구간에 두 번 부르면 두 번째는 x-cache hit · 세 표를 다시 읽지 않음 · 값 같음", async () => {
+    try {
+      at("2026-12-17T05:01:00Z");
+      const { env, itemReads } = setup();
+      const a = await app.request("/v1/tasks", {}, env);
+      expect(a.headers.get("x-cache")).toBe("miss");
+      const reads = itemReads();
+      expect(reads).toBeGreaterThan(0);
+      at("2026-12-17T05:04:30Z");
+      const b = await app.request("/v1/tasks", {}, env);
+      expect(b.headers.get("x-cache")).toBe("hit");
+      expect(itemReads()).toBe(reads);
+      expect(await b.json()).toEqual(await a.json());
+    } finally {
+      Date.now = realNow;
+    }
+  });
+
+  it("캐시에서 답한 응답에도 cache-control: public, max-age=60", async () => {
+    try {
+      at("2026-12-17T05:01:00Z");
+      const { env } = setup();
+      const a = await app.request("/v1/tasks", {}, env);
+      const b = await app.request("/v1/tasks", {}, env);
+      expect(a.headers.get("cache-control")).toBe("public, max-age=60");
+      expect(b.headers.get("x-cache")).toBe("hit");
+      expect(b.headers.get("cache-control")).toBe("public, max-age=60");
+    } finally {
+      Date.now = realNow;
+    }
+  });
+
+  it("옛 주소 /tasks 도 같은 구간 캐시 · cache-control 같음", async () => {
+    try {
+      at("2026-12-17T05:01:00Z");
+      const { env } = setup();
+      await app.request("/tasks", {}, env);
+      const b = await app.request("/tasks", {}, env);
+      expect(b.headers.get("x-cache")).toBe("hit");
+      expect(b.headers.get("cache-control")).toBe("public, max-age=60");
+    } finally {
+      Date.now = realNow;
+    }
+  });
+
+  it("다음 5분 구간이면 새로 읽음", async () => {
+    try {
+      at("2026-12-17T05:01:00Z");
+      const { env } = setup();
+      await app.request("/v1/tasks", {}, env);
+      at("2026-12-17T05:05:00Z");
+      expect((await app.request("/v1/tasks", {}, env)).headers.get("x-cache")).toBe("miss");
+    } finally {
+      Date.now = realNow;
+    }
   });
 });

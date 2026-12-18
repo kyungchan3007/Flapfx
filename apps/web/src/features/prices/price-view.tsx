@@ -45,7 +45,7 @@ export function PriceView({ bands, missing, signalOf, percentileOf, latestYear, 
         <ul className="mt-4 space-y-1 text-note">
           {f.noData.map((iso) => (
             <li key={iso}>
-              {TRAVEL_COUNTRIES[iso]?.name ?? iso} · 물가 자료 없음
+              {TRAVEL_COUNTRIES[iso]?.name ?? iso} · 물가 자료 미제공
             </li>
           ))}
         </ul>

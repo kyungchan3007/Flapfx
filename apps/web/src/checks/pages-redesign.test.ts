@@ -113,10 +113,10 @@ describe("직구 계산 /calc (P4 · SR-CALC-01)", () => {
 });
 
 describe("소개 /about (P7 · SR-ABT-01)", () => {
-  it("큰 제목 · 기준 카드 7개(ABOUT_CARDS) 표시", () => {
-    expect(T.about).toContain("어떤 자료를, 어떤 기준으로 보여 주나요");
-    expect(T.about).toMatch(/\bABOUT_CARDS\b/);
-    expect(T.about).toMatch(/data-testid="criteria-card"/);
+  it("큰 제목 · 판정 카드(about-signal) 표시 (작업 0609 개편)", () => {
+    expect(T.about).toContain("숫자로 보는 곳");
+    expect(T.about).toContain("aboutCopy");
+    expect(T.about).toMatch(/data-testid="about-signal"/);
   });
 });
 

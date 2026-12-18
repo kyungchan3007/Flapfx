@@ -11,7 +11,7 @@
 //       label `${name} · ${최근 달 월}월` (Figma 의 "이번 달" 대신 실제 달 — 월 자료는 발표가 늦어 "이번 달" 로 쓰면 틀린 말이 될 수 있음)
 //       value 최근 달 지수 소수 첫째 자리 (112.4) · 작년 같은 달 값이 있으면 yoy = (이번 / 작년 − 1) × 100
 //       signal = yoy ≥ +1 → "expensive" · yoy ≤ −1 → "cheap" · 그 사이 → "normal" (1% 경계는 가정 — lead 판단)
-//       pinText = `작년보다 ${부호 소수 첫째 자리}%` (예 "작년보다 +6.1%" · "작년보다 -2.3%") · 작년 값이 없으면 signal null · pinText "작년 값 없음"
+//       pinText = `작년보다 ${부호 소수 첫째 자리}%` (예 "작년보다 +6.1%" · "작년보다 -2.3%") · 작년 값이 없으면 signal null · pinText "작년 자료 미제공"
 //   cheapMonthsCard(airCheap: number | null, tourCheap: number | null): { label: "가장 저렴한 달 (3년 평균)"; value: string; note: "같은 달 평균 기준" } | null
 //     - value = 있는 달만 " · " 로 (`4월 · 11월` · 하나면 `4월`) · 둘 다 없으면 null (카드 숨김)
 import { describe, expect, it } from "vitest";
@@ -48,8 +48,8 @@ describe("yoyCard — 작년 대비 카드", () => {
     expect(yoyCard("국제항공료", pts)?.label).toBe("국제항공료 · 9월");
   });
 
-  it("작년 같은 달 값이 없으면 판정 없이 '작년 값 없음'", () => {
-    expect(yoyCard("국제항공료", [{ period: "2026-09", value: 106.1 }])).toEqual({ label: "국제항공료 · 9월", value: "106.1", signal: null, pinText: "작년 값 없음" });
+  it("작년 같은 달 값이 없으면 판정 없이 '작년 자료 미제공'", () => {
+    expect(yoyCard("국제항공료", [{ period: "2026-09", value: 106.1 }])).toEqual({ label: "국제항공료 · 9월", value: "106.1", signal: null, pinText: "작년 자료 미제공" });
   });
 
   it("자료가 없으면 null (카드 숨김)", () => {

@@ -51,7 +51,7 @@ function CountryRow({ r, signalOf, percentileOf, latestYear, order }: { r: Row; 
           <SignalPin signal={signal} text={rateBadgeText(signal, percentileOf[r.currency] ?? null)} />
         </Link>
       ) : (
-        r.currency && r.currency in signalOf ? <span className="shrink-0 text-note">신호 없음</span> : null
+        r.currency && r.currency in signalOf ? <span className="shrink-0 text-note">판정 전</span> : null
       )}
     </li>
   );

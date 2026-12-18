@@ -71,7 +71,7 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
             </div>
             <div className="dates">
               <span>출발</span>
-              <span>돌아옴</span>
+              <span>귀국</span>
               <b data-testid="airfare-dep">{dotDay(picked.day.depart)}</b>
               <b data-testid="airfare-ret">{dotDay(picked.day.return)}</b>
             </div>

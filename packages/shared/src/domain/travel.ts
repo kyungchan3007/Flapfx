@@ -134,7 +134,7 @@ export const bandOf = (relative: number): Band => (relative < BAND_EDGE.cheap ? 
 /** 1.2 → "20% 비쌈" · 0.52 → "48% 쌈" · 반올림해 0 이면 "거의 같음" */
 export function relativeText(relative: number): string {
   const pct = Math.round((relative - 1) * 100);
-  if (pct === 0) return "거의 같음";
+  if (pct === 0) return "비슷한 수준";
   return pct > 0 ? `${pct}% 비쌉니다` : `${-pct}% 저렴합니다`;
 }
 

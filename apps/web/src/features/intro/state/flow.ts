@@ -107,7 +107,7 @@ export function convertBudget(krw: number, base: number | null, per: number | nu
 }
 
 const unitOf = (c: IntroCountry) => (c.per === 100 ? 100 : 1);
-const rateShort = (c: IntroCountry) => (c.base === null ? "환율 없음" : `${unitOf(c)}${c.currencyShort ?? ""} ${wonText(c.base)}`);
+const rateShort = (c: IntroCountry) => (c.base === null ? "환율 미제공" : `${unitOf(c)}${c.currencyShort ?? ""} ${wonText(c.base)}`);
 
 /** 1단계 출발 안내판 두 줄 — 각 줄 12자까지만 */
 export function boardRows(query: string, hit: Hit | null): [string, string] {
@@ -118,11 +118,11 @@ export function boardRows(query: string, hit: Hit | null): [string, string] {
 /** 2단계 환전 결과 한 줄 — "1,000,000원 ≈ 111,111 엔화" · 환율이 없으면 "… · 환율 없음" */
 export function budgetLine(c: IntroCountry, krw: number): string {
   const v = convertBudget(krw, c.base, c.per);
-  return v === null ? `${formatWon(krw)}원 · 환율 없음` : `${formatWon(krw)}원 ≈ ${formatWon(v)} ${c.currencyLabel ?? ""}`.trimEnd();
+  return v === null ? `${formatWon(krw)}원 · 환율 미제공` : `${formatWon(krw)}원 ≈ ${formatWon(v)} ${c.currencyLabel ?? ""}`.trimEnd();
 }
 
 const rateNum = (c: IntroCountry) => (c.base === null ? "" : c.base.toLocaleString("ko-KR", { maximumFractionDigits: 2 }));
-export const rateNote = (c: IntroCountry): string => (c.base === null ? "환율 없음" : `오늘 매매기준율 ${unitOf(c)} ${c.currencyLabel} = ${rateNum(c)}원`);
+export const rateNote = (c: IntroCountry): string => (c.base === null ? "환율 미제공" : `오늘 매매기준율 ${unitOf(c)} ${c.currencyLabel} = ${rateNum(c)}원`);
 
 
 /** 2단계 판정 한 줄 — 환율이 없으면 계산하지 못했다고 · 신호가 없으면 판정을 못 냈다고 (지어내지 않음) */
@@ -133,7 +133,7 @@ export function pinLine(c: IntroCountry, windowDays = 90): string {
 }
 export const priceLine = (c: IntroCountry): string => (c.price === null ? "물가 데이터는 아직 없습니다" : `물가는 ${c.country} ${c.price} · 한국을 100으로 볼 때 (세계은행)`);
 
-const NO_AIRFARE = { line: "국제항공료 지수를 아직 받지 못했습니다", cell: "없음" };
+const NO_AIRFARE = { line: "국제항공료 지수를 아직 받지 못했습니다", cell: "자료 미제공" };
 
 /** 3단계 이번 달 항공료 — 홈 여행 타이밍과 같은 최근 36개월 같은 달 평균 · 가장 낮은/높은 달 · 평균 대비 % · 값이 없으면 "없음" */
 export function airfareInfo(points: { period: string; value: number }[] | null | undefined, month: number): { line: string; cell: string } {
@@ -152,7 +152,7 @@ export function airfareInfo(points: { period: string; value: number }[] | null |
   if (month === priciest) return { line: `${month}월은 국제항공료 지수가 ${span} 가장 높은 달입니다`, cell: `${month}월 · ${span} 최고` };
   const mean = months.reduce((s, m) => s + avg[m].avg, 0) / months.length;
   const pct = Math.round((avg[month].avg / mean - 1) * 100);
-  if (pct === 0) return { line: `${month}월 국제항공료 지수는 ${span} 평균과 같습니다`, cell: `${month}월 · 평균과 같음` };
+  if (pct === 0) return { line: `${month}월 국제항공료 지수는 ${span} 평균과 같습니다`, cell: `${month}월 · 평균 수준` };
   const dir = pct > 0 ? "높" : "낮";
   return { line: `${month}월 국제항공료 지수는 ${span} 평균보다 ${Math.abs(pct)}% ${dir}습니다`, cell: `${month}월 · 평균보다 ${Math.abs(pct)}% ${dir}음` };
 }
@@ -170,10 +170,10 @@ export function ticketOf(a: { country: IntroCountry; city: string; budget: numbe
     route: [ORIGIN, a.city],
     rows: [
       { label: "출발", value: `이번 달 ${a.month}월` },
-      { label: "환전", value: conv === null ? "환율 없음" : `${formatWon(Math.round(a.budget / 10000))}만 원 ≈ ${formatWon(conv)} ${c.currencyLabel}` },
-      { label: "환율", value: c.base === null ? "환율 없음" : `${unitOf(c)} ${c.currencyLabel} = ${rateNum(c)}원` },
-      { label: "판정", value: c.signal ? SIGNAL_TEXT[c.signal] : "판정 없음" },
-      { label: "물가", value: c.price === null ? "데이터 없음" : `${c.country} ${c.price}` },
+      { label: "환전", value: conv === null ? "환율 미제공" : `${formatWon(Math.round(a.budget / 10000))}만 원 ≈ ${formatWon(conv)} ${c.currencyLabel}` },
+      { label: "환율", value: c.base === null ? "환율 미제공" : `${unitOf(c)} ${c.currencyLabel} = ${rateNum(c)}원` },
+      { label: "판정", value: c.signal ? SIGNAL_TEXT[c.signal] : "판정 전" },
+      { label: "물가", value: c.price === null ? "자료 미제공" : `${c.country} ${c.price}` },
       { label: "항공료", value: a.airfare },
     ],
     code: `${a.today.replaceAll("-", "")}${c.currency ?? "XXX"}${c.base === null ? "0" : String(Math.round(c.base * 100))}`,

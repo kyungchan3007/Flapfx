@@ -31,6 +31,28 @@ export function cached(opts: { bucketMs?: number } = {}): MiddlewareHandler<{ Bi
   };
 }
 
+// 작업 목록 응답 캐시 (작업 0607) — 경로 · 활동 기록 · 동기화 스크립트가 함께 씀 (도메인끼리 가져오지 않으므로 db 에 둠)
+//   구간 5분: 동기화 · 막힘 기록은 바로 지우므로 구간은 "놓친 변경의 최대 지연"만 정함 (상태 API 와 같음)
+//   경로 둘: 같은 응답이 /v1/tasks 와 옛 주소 /tasks 로 나감 → 키가 둘
+export const TASKS_BUCKET_MS = 5 * 60_000;
+export const TASKS_CACHE_PATHS = ["/v1/tasks", "/tasks"] as const;
+
+// LIKE 패턴 글자: 경로 안의 \ % _ 는 글자 그대로 (escape '\') · 앞의 % 는 와일드카드
+const likeLiteral = (path: string, tail: string) => `'%|${path.replace(/[\\%_]/g, "\\$&").replaceAll("'", "''")}${tail}' escape '\\'`;
+
+const deleteWhere = (paths: readonly string[]) =>
+  `delete from api_cache where ${paths.map((p) => `key like ${likeLiteral(p, "")} or key like ${likeLiteral(p, "?%")}`).join(" or ")}`;
+
+/** 지정한 경로(쿼리 붙은 것 포함)의 키만 지우는 SQL — 키 = `버전|구간|경로?쿼리`
+ *  `%|/tasks` 는 `|/v1/tasks` · `|/tasks-x` 로 끝나는 키를 고르지 않음 (경로 앞은 `|` · 끝은 경로 끝 또는 `?`)
+ *  동기화 스크립트도 같은 SQL 을 씀 — 이 파일은 타입 import 만 유지 (node strip-types) */
+export const clearApiCacheForSql = (paths: readonly string[]) => `${deleteWhere(paths)};\n`;
+
+/** 지정한 경로의 캐시만 지움 — 한 응답이 바뀔 때(작업 목록). 실패해도 던지지 않음 */
+export async function clearApiCacheFor(d1: D1Database, paths: readonly string[]) {
+  await safe(() => d1.prepare(deleteWhere(paths)).run());
+}
+
 /** 자료가 바뀌면 모든 캐시를 지움 — 환율 · 물가 저장 뒤 */
 export async function clearApiCache(d1: D1Database) {
   await safe(() => d1.prepare("delete from api_cache").run());

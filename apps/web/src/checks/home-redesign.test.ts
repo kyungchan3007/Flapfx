@@ -87,9 +87,9 @@ describe("도착지 줄 핀 근거 숫자 (작업 0170 추가 요청)", () => {
 });
 
 describe("자료가 없을 때 문구 (H1 · H8) — 숫자를 지어내지 않음", () => {
-  it("오늘 환율이 없을 때 · 신호가 없을 때 문구가 코드에 있음 (lib 의 NO_RATE_COPY · '신호 없음')", () => {
+  it("오늘 환율이 없을 때 · 신호가 없을 때 문구가 코드에 있음 (lib 의 NO_RATE_COPY · '판정 전')", () => {
     expect(HOME_ALL).toMatch(/NO_RATE_COPY|오늘 환율을 아직 받지 못했습니다/);
-    expect(HOME_ALL).toContain("신호 없음");
+    expect(HOME_ALL).toContain("판정 전");
     expect(HOME_ALL).toContain("국제항공료 지수를 아직 받지 못했습니다");
   });
 

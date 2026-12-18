@@ -2,6 +2,7 @@
 import { ACTIVITY_KEEP, type ActivityEvent, type ActivityIn, snagOf } from "./contract";
 import { desc, gt, lte, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
+import { clearApiCacheFor, TASKS_CACHE_PATHS } from "../../db/cache";
 import { activityEvents, taskSnags } from "../../db/schema";
 
 export type ActivityStore = {
@@ -26,6 +27,8 @@ export function d1ActivityStore(d1: D1Database, keep = ACTIVITY_KEEP): ActivityS
             target: taskSnags.task,
             set: snag === "blocked" ? { blocked: sql`${taskSnags.blocked} + 1`, updatedAt: at } : { failed: sql`${taskSnags.failed} + 1`, updatedAt: at },
           });
+        // 작업 목록 응답에 막힘이 들어 있음 → 그 캐시만 지움 (실패해도 기록은 성공)
+        await clearApiCacheFor(d1, TASKS_CACHE_PATHS);
       }
       // 오래된 기록 지움 — 새 id 기준 keep 개만
       await db.delete(activityEvents).where(lte(activityEvents.id, row.id - keep));

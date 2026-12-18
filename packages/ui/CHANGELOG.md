@@ -2,6 +2,14 @@
 
 공통 UI(packages/ui) 변경 기록: 버전은 Changesets 로 올린다 (`.changeset/README.md`)
 
+## 1.3.1
+
+### 수정
+
+- 89931c1: 화면의 짧은 설명 · 빈 값 표시 문구를 명사형으로 맞춤
+- Updated dependencies [89931c1]
+  - @hav/shared@1.4.1
+
 ## 1.3.0
 
 ### 기능

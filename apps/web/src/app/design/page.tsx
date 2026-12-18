@@ -104,7 +104,7 @@ export default function DesignPage() {
         <div className="mt-10 flex flex-wrap items-center gap-3">
           <Button>바로 계산</Button>
           <Button variant="secondary">자세히</Button>
-          <Tooltip content="최근 90일 안에서 오늘 값의 위치 (예측 아님)">
+          <Tooltip content="최근 90일 안에서 오늘 값의 위치 (예측 제외)">
             <Button variant="ghost">신호는 어떻게 계산하나요?</Button>
           </Tooltip>
         </div>
