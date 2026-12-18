@@ -11,7 +11,8 @@ export function useFlapOnce<T extends HTMLElement>() {
     const slide = el.closest("[data-testid='hero-slide']");
     const on = () => {
       if (slide && slide.getAttribute("data-active") !== "true") return false;
-      el.setAttribute("data-flip", "on");
+      // 밀어서 들어온 장은 글자가 이미 보였음 — 다시 접지 않고 끝냄 (작업 0614)
+      if (!slide?.closest("[data-drag]")) el.setAttribute("data-flip", "on");
       return true;
     };
     if (on() || !slide) return;
