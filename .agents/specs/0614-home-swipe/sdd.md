@@ -20,7 +20,9 @@
 - 시작: pointerType "touch" · isPrimary 일 때만
   - 빼는 곳: 환율 띠(.rt) 안 · input · select · textarea · [role="listbox"] 안 · 가로로 스크롤되는 요소(overflow-x auto/scroll 이고 내용이 더 넓음) 안
 - 이어지는 move · up · cancel 은 window 에 붙였다가 끝나면 뗌. 만지던 요소가 다시 그려져 사라져도 끝을 놓치지 않음. setPointerCapture 는 쓰지 않음
-- 방향이 "x" 로 정해진 점을 원점으로 삼음(10px 만큼 튀지 않음). 자리 x = 잡을 때 자리 + (지금 − 원점) · ±폭으로 자름
+- 방향이 "x" 로 정해지면 원점 = 처음 닿은 점에서 그 방향으로 10px(DRAG_SLOP) 간 점. 10px 만큼 튀지 않으면서, 첫 이동 이벤트 하나가 멀리 가도 10px 을 뺀 거리가 그대로 남음
+  - 속도 표본은 처음 닿은 점부터 방향이 정해지기 전 이동까지 모두 넣음 (빠른 손짓은 이동 이벤트가 하나뿐일 수 있음 · 리뷰 지적)
+  자리 x = 잡을 때 자리 + (지금 − 원점) · ±폭으로 자름
 - 그리기: 장 요소의 style 을 직접 바꿈. 매 프레임 React 상태 변경 없음
   - 지금 장 translateX(x) · 옆 장 하나만(x < 0 이면 다음 장 x + 폭 · x > 0 이면 이전 장 x − 폭) 보이게 · 나머지 장은 숨김
   - 옆 장은 inline opacity 1 · visibility visible 만. inert · aria-hidden 은 React 가 주는 그대로
@@ -72,6 +74,7 @@
 - 단위 carousel.test.ts: lockAxis · releaseVelocity(멈췄다 놓음 0 · 표본 1개 0) · settleTarget(위 예 모두 · 넓은 폭 240 기준). 기존 swipeDirection 확인은 그대로
 - 스토리 carousel-swipe.stories.tsx (390 폭 · fullMotion · PointerEvent pointerType "touch" · 스프링은 withClock)
   - 따라오기: 방향이 정해진 뒤 움직인 만큼 장이 움직임 · 옆 장이 붙어 들어옴 · 옆 장은 inert · aria-hidden 유지
+  - 이동 이벤트 하나로 끝난 빠른 손짓(닿음 → −80px 이동 한 번 → 뗌) → 다음 장 · 반대쪽은 이전 장
   - 느리게 조금 → 제자리 · 빠르게 튕김 → 다음 장 · 첫 장에서 오른쪽으로 → 마지막 장 · 알림 polite
   - 넘어가는 중 다시 잡기 → 잡은 순간 자리가 그대로
   - 세로 먼저 → 장 그대로 · pointercancel → 제자리
