@@ -21,6 +21,7 @@
 - pageMeta 에 선택값 canonical: 주면 alternates.canonical 과 og:url 이 그 주소. 안 주면 지금과 같음
 - /currencies → `/currencies/${DEFAULT_CODE}` · /budget → budgetPath("100"). 기본 예산 칩이 100 이 맞는지 코드에서 확인하고 상수로 이음
 - sitemap.ts: /currencies 와 /budget 을 뺌. PUBLIC_PAGES 를 쓰는 다른 곳은 그대로. 경로 이동 표시(BreadcrumbList)도 그대로
+  - 환율을 못 받거나 비었으면 통화 페이지는 DEFAULT_CODE 하나만 만들어짐 → 사이트맵에도 그 주소를 날짜 없이 넣음 (리뷰 꼭 고침 · 대표 주소가 빠지지 않게)
 - 통화별 물가 첫 제목: prices-copy.ts 에 순수 함수 currencyHeadline(통화 이름, 값 있는 나라 줄, 자료 없는 나라 수)
   - 값 있는 나라 1곳: "엔화 쓰는 일본은 한국보다 12% 비쌉니다" (기준 · 비슷함 문장은 pickedHeadline 과 같음)
   - 2곳 이상 · 자료 없는 나라 0곳: "유로 쓰는 나라 중 포르투갈이 가장 저렴합니다" (조사 이/가)
