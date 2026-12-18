@@ -162,8 +162,9 @@ export const FarePlate: Story = {
     plate.scrollIntoView({ block: "center" });
     await waitFor(() => expect(plate).toHaveAttribute("data-phase"));
     const legend = id("year-legend-now").parentElement!;
-    await waitFor(() => expect(rect(plate).top).toBeGreaterThanOrEqual(rect(legend).bottom - 1));
-    await expect(rect(plate).bottom).toBeLessThanOrEqual(rect(id("year-note")).top + 1);
+    // 지수 안내 문구는 지수 그래프 설명 — 범례 → 안내 문구 → 항공료 카드 (작업 0613)
+    await waitFor(() => expect(rect(id("year-note")).top).toBeGreaterThanOrEqual(rect(legend).bottom - 1));
+    await waitFor(() => expect(rect(plate).top).toBeGreaterThanOrEqual(rect(id("year-note")).bottom - 1));
     await expect(rect(id("fare-rank-line")).height).toBeCloseTo(3, 0);
     await expect(rect(id("fare-rank-line")).top).toBeLessThanOrEqual(rect(plate).top + 3);
     const list = id("fare-rank-list");
