@@ -1,4 +1,4 @@
-// 작업 0617 — 요약 숫자 · 최고 · 최저 표시는 점이 아무리 많아도 원본 날짜 목록 기준 (그래프 그리기에서만 점을 줄임)
+// 작업 0617 — 요약 숫자 · 최고 · 최저 표시는 받은 날짜 목록 전체 기준
 import { describe, expect, it } from "vitest";
 import { cardRateText } from "../detail/detail-view";
 import { periodChartView } from "./period-chart-view";

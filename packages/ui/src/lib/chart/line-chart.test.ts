@@ -366,43 +366,22 @@ describe("lineChartLayout phoneEnd 선택지", () => {
   });
 });
 
-// 작업 0617 — 선 그리기 전에 점 줄이기 (pts · 최고 · 최저 · 끝은 원본) · 배치 결과 기억
-describe("lineChartLayout 점 줄이기", () => {
+// 작업 0617 — 배치 결과 기억 (점 줄이기는 작업 0621 에서 뺌)
+describe("lineChartLayout 그린 선 기억", () => {
   type Point = { x: number; v: number };
   const make = (n: number): Point[] => Array.from({ length: n }, (_, i) => ({ x: i, v: i === Math.floor(n * 0.4) ? 990 : i === Math.floor(n * 0.7) ? 10 : 500 + Math.sin(i / 9) * 100 + ((i * 13) % 17) }));
   type Extra = { W?: number; max?: number; x?: [number, number]; maxStep?: number };
   const layout = (points: Point[], { W = 720, max = 1000, x = [0, points.at(-1)!.x], maxStep }: Extra = {}) =>
     lineChartLayout({ W, x, y: { min: 0, max, ticks: [] }, xTicks: [], series: [{ id: "a", color: "red", points, maxStep }] });
-  /** 줄이기 전 계산 — 원본 점을 모두 이음 */
+  /** 원본 점을 모두 이은 선 */
   const full = (l: ReturnType<typeof layout>, maxStep = Number.POSITIVE_INFINITY) => breakRuns(l.shapes[0].pts, maxStep).map((r) => monotonePath(r.map((q) => [q.x, q.y]))).join("");
-  const curves = (d: string) => d.match(/C/g)?.length ?? 0;
 
-  it("점이 폭 이하면 선이 바뀌기 전과 글자까지 같음", () => {
+  it("선은 원본 점을 모두 이은 것과 글자까지 같음", () => {
     for (const W of [720, 900]) {
       const l = layout(make(365), { W });
       expect(365).toBeLessThanOrEqual(l.PW);
       expect(l.shapes[0].d).toBe(full(l));
     }
-  });
-  it("점이 많으면 줄여 그림 · pts 는 원본 그대로 · 최고 · 최저 · 처음 · 끝 점 자리는 원본", () => {
-    const points = make(4000);
-    const l = layout(points);
-    const { pts, runs, d, minY } = l.shapes[0];
-    const drawn = runs.flat();
-    expect(pts).toHaveLength(4000);
-    expect(drawn.length).toBeLessThanOrEqual(l.PW + 4);
-    expect(curves(d)).toBe(drawn.length - 1);
-    for (const i of [0, 1600, 2800, 3999]) expect(drawn, `원본 ${i}번 점`).toContainEqual(pts[i]);
-    expect(minY).toBe(Math.min(...pts.map((q) => q.y)));
-  });
-  it("끊긴 구간은 줄인 뒤에도 끊긴 채", () => {
-    const points = make(4000).map((q, i) => ({ x: i < 2000 ? i : i + 1000, v: q.v }));
-    const l = layout(points, { maxStep: 1 });
-    const { pts, runs, d } = l.shapes[0];
-    expect(runs).toHaveLength(2);
-    expect(d.match(/M/g)).toHaveLength(2);
-    expect([runs[0].at(-1), runs[1][0]]).toEqual([pts[1999], pts[2000]]);
-    expect(runs.flat().length).toBeLessThan(4000);
   });
   it("같은 자료 · 같은 폭과 축이면 다시 계산하지 않음", () => {
     const points = make(4000);
