@@ -1,4 +1,4 @@
-// 작업 0539 (#743) — sitemap 의 /budget 갱신일 = 항공권 달력 받은 날 (/flights 와 같음 · 받지 못하면 넣지 않음)
+// 작업 0539 (#743) — sitemap 의 예산 페이지 갱신일 = 항공권 달력 받은 날 (/flights 와 같음 · 받지 못하면 넣지 않음)
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
 const { airfareCalendar } = vi.hoisted(() => ({ airfareCalendar: vi.fn() }));
@@ -31,15 +31,21 @@ describe("sitemap /budget/<금액>", () => {
   });
 });
 
-describe("sitemap /budget", () => {
-  it("갱신일은 환율 기준일이 아니라 항공권을 받은 날 · /flights 와 같음", async () => {
-    expect(await dateOf("/budget")).toBe("2026-12-09");
+// 작업 0619 — 대표 주소가 따로 있는 /budget · /currencies 는 사이트맵에서 뺌 (대표 주소만 남음)
+describe("sitemap 대표 주소", () => {
+  const paths = async () => (await sitemap()).map((e) => new URL(e.url).pathname);
+
+  it("/budget · /currencies 는 없고 /budget/100 · /currencies/USD 는 있음 · /flights 날짜는 그대로", async () => {
+    const all = await paths();
+    expect(all).not.toContain("/budget");
+    expect(all).not.toContain("/currencies");
+    expect(all).toEqual(expect.arrayContaining(["/budget/100", "/currencies/USD", "/flights", "/prices"]));
     expect(await dateOf("/flights")).toBe("2026-12-09");
   });
-  it("항공권을 못 받았거나 자료가 없으면 날짜를 넣지 않음", async () => {
+  it("항공권 자료가 없으면 /flights 에 날짜를 넣지 않음", async () => {
     for (const answer of [{ ok: false, reason: "down" }, { ok: true, data: { fetchedOn: null, cities: [] } }]) {
       airfareCalendar.mockResolvedValue(answer);
-      const entry = (await sitemap()).find((e) => e.url.endsWith("/budget"))!;
+      const entry = (await sitemap()).find((e) => e.url.endsWith("/flights"))!;
       expect(entry).toBeDefined();
       expect(entry).not.toHaveProperty("lastModified");
     }

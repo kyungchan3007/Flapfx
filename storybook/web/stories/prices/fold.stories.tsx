@@ -1,7 +1,10 @@
 // 접은 폴드 270 폭 — 노선 카드 하루 예산 (작업 0511 · #666 11번)
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor } from "storybook/test";
-import { byId, lines, rect, spill } from "../_play/page";
+import { expect, userEvent, waitFor, within } from "storybook/test";
+import { PricePage } from "@/features/prices/price-page";
+import { countryTargets } from "@/features/prices/country/country-view";
+import { levels, levelsOk, side, signalsOk } from "../_fixtures/prices";
+import { byId, lines, overflowX, rect, spill } from "../_play/page";
 import { at, custom } from "../_play/viewport";
 import { Country, Prices, onPrices } from "./page";
 
@@ -123,3 +126,52 @@ export const Names: Story = {
   },
 };
 export const Names320: Story = { ...Names, name: "320 · 노선 이름 · 묶음 목록 (4번 경계)", globals: at(320) };
+
+// 작업 0619 — 통화별 페이지의 첫 제목은 그 통화를 쓰는 나라 기준 · 다른 통화 나라를 골라 둬도 바뀌지 않음
+const currencyTitle = (code: string, title: RegExp, width: 270 | 320 | 390): Story => ({
+  name: `${width} · ${code} 첫 제목 — 그 통화 나라 · 넘침 없음`,
+  globals: at(width),
+  beforeEach: onPrices(`/prices/currency/${code}`, { country: "IND", city: "DEL", budget: 1000000 }),
+  render: () => <PricePage levels={levelsOk} signals={signalsOk} side={side} currency={code} />,
+  play: async () => {
+    const h1 = await waitFor(() => {
+      const el = document.querySelector<HTMLElement>('[data-surface="dark"] h1');
+      if (!el) throw new Error("첫 제목 없음");
+      return el;
+    });
+    await document.fonts.ready;
+    await waitFor(() => expect(h1).toHaveTextContent(title));
+    await expect(h1).not.toHaveTextContent("인도");
+    await waitFor(() => expect(spill(h1)).toEqual([]));
+    await expect(h1.scrollWidth).toBeLessThanOrEqual(h1.clientWidth + 1);
+    await expect(overflowX()).toBeLessThanOrEqual(0);
+  },
+});
+export const TitleJPY270 = currencyTitle("JPY", /엔화 쓰는 일본은 한국보다 22% 저렴합니다/, 270);
+export const TitleEUR270 = currencyTitle("EUR", /유로 쓰는 나라 중 .+[이가] 가장 저렴합니다/, 270);
+export const TitleEUR320 = currencyTitle("EUR", /유로 쓰는 나라 중 .+[이가] 가장 저렴합니다/, 320);
+
+// 작업 0619 — 접힌 나라의 링크도 첫 화면 HTML 에 있음 · 보이지 않고 낭독 · 초점에서 빠짐
+const hiddenLinks: Story["play"] = async () => {
+  const bands = await waitFor(() => byId(document.body, "price-bands"));
+  const links = () => [...bands.querySelectorAll<HTMLAnchorElement>('section a[href^="/prices/"]')];
+  await waitFor(() => expect(links().length).toBeGreaterThan(0));
+  await expect(new Set(links().map((a) => a.getAttribute("href"))).size).toBe(countryTargets(levels).length);
+  const hidden = links().filter((a) => !a.checkVisibility());
+  await expect(hidden.length).toBeGreaterThan(0);
+  for (const a of hidden) {
+    await expect(a.textContent).not.toBe("");
+    await expect(a.closest("li")!.getClientRects()).toHaveLength(0);
+    a.focus();
+    await expect(document.activeElement).not.toBe(a);
+  }
+  const read = within(bands).getAllByRole("link");
+  await expect(hidden.filter((a) => read.includes(a))).toEqual([]);
+  // 보이는 마지막 줄 아래에는 선이 없음 — 숨은 줄이 뒤에 있어도
+  for (const list of bands.querySelectorAll("section ul")) {
+    const last = [...list.children].filter((li) => li.checkVisibility()).at(-1)!;
+    await expect(getComputedStyle(last).borderBottomWidth).toBe("0px");
+  }
+};
+export const HiddenLinks270: Story = { name: "270 · 접힌 나라 링크 — HTML 에만 · 선 없음", play: hiddenLinks };
+export const HiddenLinks1280: Story = { name: "1280 · 접힌 나라 링크 — HTML 에만 · 선 없음", globals: at(1280), play: hiddenLinks };

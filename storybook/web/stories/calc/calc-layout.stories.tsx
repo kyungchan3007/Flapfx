@@ -369,3 +369,17 @@ export const HiddenLayer: Story = {
     await expect(liveRows(card)).toHaveLength(6);
   },
 };
+
+// 작업 0619 — 크기 맞춤용 금액 · 날짜는 그림(CSS)으로만 · 화면의 글(검색 · AI 가 읽는 것)에 남지 않음
+export const HiddenLayerText: Story = {
+  name: "숨긴 높이 층의 글에 크기 맞춤용 금액 · 날짜가 없음",
+  globals: at(390),
+  play: async ({ canvasElement: c }) => {
+    const layer = await waitFor(() => byId(c, "calc-result").querySelector<HTMLElement>('[inert][aria-hidden="true"]')!);
+    await expect(layer.textContent).not.toMatch(/\d{1,3}(,\d{3})+/);
+    await expect(layer.textContent).not.toMatch(/\d{4}-\d{2}-\d{2}|\d{2}-\d{2}/);
+    const drawn = [...layer.querySelectorAll<HTMLElement>("[data-text]")];
+    await expect(drawn.length).toBeGreaterThan(0);
+    for (const el of drawn) await expect(getComputedStyle(el, "::before").content).toBe(JSON.stringify(el.dataset.text));
+  },
+};
