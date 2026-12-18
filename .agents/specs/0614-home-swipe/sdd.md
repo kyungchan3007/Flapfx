@@ -39,6 +39,10 @@
 - 멈춤 조건에 "만지는 중 · 자리 잡는 중"을 더함(hover · focused 와 같은 ref 방식). pointerdown 에 켜고 자리를 잡은 뒤 끔. 남은 시간 계산은 지금 것 그대로
 - 한 장만 있는 기간(inPeriod 아님)에는 훅이 아무것도 하지 않음
 
+### 안내판 글자 넘김 — dec-sea/use-flap-once.ts
+- 장이 켜질 때 바깥에 [data-drag] 가 있으면(밀어서 들어옴) data-flip 을 붙이지 않고 관찰을 끝냄. 이미 보인 글자를 다시 접지 않음 · 그 뒤 다시 들어와도 넘기지 않음
+- 자동 넘김 · 점 · 단추로 처음 들어오면 지금처럼 한 번 넘김
+
 ### 모양 — carousel.css
 - html[data-hero="sea"] .hc-stack: touch-action: pan-y pinch-zoom
 - .hc-stack[data-drag]: overflow-x: clip · 안쪽 .hc-slide 는 transition: none · will-change: transform
@@ -47,6 +51,7 @@
 - apps/web/src/features/home/carousel/carousel.ts · carousel.test.ts
 - apps/web/src/features/home/carousel/use-hero-carousel.ts · use-hero-swipe.ts(새)
 - apps/web/src/features/home/carousel/hero-carousel.tsx · carousel.css
+- apps/web/src/features/home/dec-sea/use-flap-once.ts
 - storybook/web/stories/home/carousel-swipe.stories.tsx(새)
 - .changeset/0614-home-swipe.md (`"@hav/web": minor` · 사용자 답에 따라 바뀔 수 있음)
 - .agents/specs/0614-home-swipe/**
@@ -55,7 +60,7 @@
 -
 
 ## 위험
-- 안내판 장의 글자 넘김(use-flap-once)은 data-active 가 켜질 때 시작함 → 들어오는 동안 빈 판으로 보이지 않는지 builder 가 코드로 확인 · 비면 lead 에게 알림
+- 안내판 글자 넘김은 놓는 순간 시작해, 보이던 글자가 접혔다 펴짐(builder 확인) → 밀어서 들어오면 건너뜀
 - 장 안에 이미 transform 을 쓰는 요소가 있음 → 장(.hc-slide) 바깥 틀만 움직임
 - 장에 transform 이 걸린 동안 안쪽 position: fixed 기준이 바뀜 → hero · dec-sea CSS 에 fixed 없음(확인함)
 - 터치 뒤 브라우저가 흉내 낸 mouseenter 로 자동 넘김이 멈춰 있을 수 있음 → 원래 있던 동작 · 이번에 바꾸지 않음
@@ -72,6 +77,7 @@
   - 밀고 난 뒤 click 은 막힘 · 그냥 누르기는 됨 · 입력 칸과 환율 띠에서 시작하면 장 그대로
   - 미는 동안 자동 넘김 없음 · 끝난 뒤 이어감
   - 미는 동안 · 전 · 후 hero 높이와 다음 요소 위치 같음 · 페이지 가로 넘침 0 · 끝난 뒤 inline style 과 data-drag 가 남지 않음
+  - 첫 장에서 밀어서 안내판으로 → data-flip 이 붙지 않음 · 점으로 처음 들어가면 붙음
   - 움직임 줄이기: 미는 동안 transform 없음 · 놓으면 바로 바뀜
 - 로컬은 새로 쓰거나 고친 단위 · 스토리만. 전체는 CI. 따로 만든 Playwright 스크립트 금지
 
