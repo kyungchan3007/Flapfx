@@ -6,6 +6,7 @@
 //   - 비행기 사라지기 효과(fill: forwards)를 다음 비행 전에 지움 (두 번째 비행도 보임)
 //   - 움직임 줄이기(prefers-reduced-motion)는 움직임 없이 바로 최종 상태
 import { revealUnlessFocused } from "@hav/ui/lib/motion/reveal";
+import { rollRows, rollShift } from "@hav/ui/lib/motion/rolling-number";
 import { prefersReducedMotion } from "@hav/ui/lib/motion/reduced-motion";
 
 const SEL = "airfare-sel";
@@ -33,10 +34,9 @@ function makeRoll() {
   let prevChars: string[] = [];
   return (board: HTMLElement, value: number) => {
     const chars = [...Math.round(value).toLocaleString("ko-KR"), "원"];
-    const digits = "0123456789".repeat(3).split("").map((d) => `<span>${d}</span>`).join("");
+    const digits = rollRows().map((d) => `<span>${d}</span>`).join("");
     board.innerHTML = chars.map((ch) => (/\d/.test(ch) ? `<span class="c"><span class="s">${digits}</span></span>` : `<span class="c ${ch === "," ? "k" : "w"}"><span class="g">${ch}</span></span>`)).join("");
     const cells = [...board.querySelectorAll<HTMLElement>(".c")];
-    const h = cells[0]?.getBoundingClientRect().height || 36;
     const rm = reduced();
     let place = 0;
     for (let i = chars.length - 1; i >= 0; i--) {
@@ -48,9 +48,10 @@ function makeRoll() {
       const old = prevChars[i];
       const prev = old && /\d/.test(old) ? 10 + Number(old) : 0;
       const from = rm ? to : to <= prev ? prev - 10 : prev; // 늘 아래로 굴러감
-      strip.style.transform = `translateY(${-to * h}px)`;
+      // 자리는 띠 높이의 비율 — 폭이 바뀌어 칸 높이(36 ↔ 30)가 달라져도 그대로 맞음 (작업 0618)
+      strip.style.transform = rollShift(to);
       if (!rm) {
-        strip.animate([{ transform: `translateY(${-from * h}px)` }, { transform: `translateY(${-(to + 0.18) * h}px)`, offset: 0.85 }, { transform: `translateY(${-to * h}px)` }], {
+        strip.animate([{ transform: rollShift(from) }, { transform: rollShift(to + 0.18), offset: 0.85 }, { transform: rollShift(to) }], {
           duration: 700 + place * 60,
           delay: place * 70,
           easing: "cubic-bezier(.4,0,.2,1)",
