@@ -6,6 +6,7 @@ import { setPathname } from "../../mocks/next-navigation";
 import { airfare, fxMonthly, travel } from "../_fixtures/flights";
 import { frames } from "../../../ui/stories/_play/clock";
 import { colorIn } from "../_play/color";
+import { fullMotion } from "../_play/motion";
 import { byId, lines, overflowX, rect, round, spill } from "../_play/page";
 import { at, custom, pixel } from "../_play/viewport";
 
@@ -565,5 +566,168 @@ export const ThisMonthOnPage: Story = {
     const month = new Date(Date.now() + 9 * 3_600_000).getUTCMonth() + 1;
     const marked = all("window-month").filter((b) => b.querySelector(".wm-now")).map((b) => Number(b.dataset.month));
     await expect(marked).toEqual([month]);
+  },
+};
+
+// 작업 0618 — 보는 중에 폭이 바뀜. 칸 높이는 640 이상 36 · 미만 30 · 스토리 안에서는 화면 폭 대신 칸 높이만 바꿈
+const board = () => id("airfare-board");
+function cellHeight(px: number) {
+  const style = document.head.appendChild(document.createElement("style"));
+  style.textContent = `.af-board .c{height:${px}px !important}.af-board .c .s>*,.af-board .c .g{height:${px}px !important;line-height:${px}px !important}`;
+  return () => style.remove();
+}
+/** 칸마다 창 안에 보이는 글자를 이어 붙인 것 — 숫자가 칸에 어긋나 있으면 "?" */
+const boardText = () =>
+  [...board().querySelectorAll<HTMLElement>(".c")]
+    .map((cell) => {
+      const strip = cell.querySelector(".s");
+      if (!strip) return text(cell);
+      const c = rect(cell);
+      const fit = [...strip.children].find((row) => Math.abs(rect(row).top - c.top) <= 1 && Math.abs(rect(row).height - c.height) <= 1);
+      return fit ? text(fit) : "?";
+    })
+    .join("");
+const boardWant = () => `${Number(board().dataset.final).toLocaleString("ko-KR")}원`;
+const rolled = () => waitFor(() => expect(board().getAnimations({ subtree: true })).toHaveLength(0), { timeout: 6000 });
+const otherDay = () => all("airfare-day").find((c) => c.dataset.price !== board().dataset.final)!;
+async function calendarReady() {
+  await ready();
+  id("airfare-pass").scrollIntoView({ block: "center" });
+  await frames(3);
+  await waitFor(() => expect(board().querySelector(".c")).not.toBeNull());
+  await rolled();
+}
+const boardResized = (from: number, to: number): Story["play"] => async () => {
+  await calendarReady();
+  await expect(Math.round(rect(board().querySelector(".c")!).height)).toBe(from);
+  await expect(boardText()).toBe(boardWant());
+  const back = cellHeight(to);
+  try {
+    // 스타일을 넣은 직후에는 아직 옛 높이일 수 있어, 높이가 바뀐 것을 먼저 확인
+    await waitFor(() => expect(Math.round(rect(board().querySelector(".c")!).height)).toBe(to));
+    await expect(boardText()).toBe(boardWant());
+    // 바뀐 높이에서 다른 날을 골라도 맞음
+    await userEvent.click(otherDay());
+    await rolled();
+    await expect(boardText()).toBe(boardWant());
+  } finally {
+    back();
+  }
+};
+export const BoardShorter: Story = { name: "금액 — 멈춘 뒤 칸이 36 → 30 이 돼도 숫자가 칸에 맞음", play: boardResized(36, 30) };
+export const BoardTaller: Story = { name: "390 · 금액 — 멈춘 뒤 칸이 30 → 36 이 돼도 숫자가 칸에 맞음", ...custom(390), play: boardResized(30, 36) };
+export const BoardResizedWhileRolling: Story = {
+  name: "금액 — 굴러가는 도중에 칸 높이가 바뀌어도 끝나면 맞음",
+  beforeEach: fullMotion,
+  play: async () => {
+    await calendarReady();
+    const before = boardWant();
+    await userEvent.click(otherDay());
+    await waitFor(() => expect(boardWant()).not.toBe(before));
+    await expect(board().getAnimations({ subtree: true }).length).toBeGreaterThan(0);
+    const back = cellHeight(30);
+    try {
+      await rolled();
+      await expect(Math.round(rect(board().querySelector(".c")!).height)).toBe(30);
+      await expect(boardText()).toBe(boardWant());
+    } finally {
+      back();
+    }
+  },
+};
+
+/** 도시 칩에 걸리는 움직임 — 걸리는 순간의 첫 지점(화면 자리)을 적어 둠 */
+function watchMoves() {
+  const moves: { el: Element; first: DOMRect }[] = [];
+  const real = Element.prototype.animate;
+  Element.prototype.animate = function (this: Element, ...args: Parameters<Element["animate"]>) {
+    const motion = real.apply(this, args);
+    if (this.matches('[data-testid="airfare-chip"]')) {
+      motion.pause();
+      motion.currentTime = 0;
+      moves.push({ el: this, first: this.getBoundingClientRect() });
+      motion.play();
+    }
+    return motion;
+  };
+  return { moves, stop: () => void (Element.prototype.animate = real) };
+}
+const cityGroup = () => document.querySelector<HTMLElement>(".af-cities")!;
+const chipsStill = () => waitFor(() => expect(all("airfare-chip").flatMap((c) => c.getAnimations())).toHaveLength(0));
+/** 둘째 칩을 골라 자리 이동이 켜진 상태(고른 도시 있음)로 만듦 */
+async function chipPicked() {
+  await ready();
+  id("airfare-section").scrollIntoView();
+  await waitFor(() => expect(id("airfare-more")).toBeVisible());
+  await frames(3);
+  const code = rowCodes()[1];
+  await userEvent.click(rowChip(code));
+  await waitFor(() => expect(rowCodes()[0]).toBe(code));
+  await chipsStill();
+}
+
+export const ChipsResized: Story = {
+  name: "칩 — 폭이 바뀌어 줄이 달라질 때는 움직임 없음",
+  ...custom(1440),
+  beforeEach: fullMotion,
+  play: async () => {
+    await chipPicked();
+    const full = rowCodes().length;
+    const watch = watchMoves();
+    try {
+      Object.assign(cityGroup().style, { left: "60px", width: "360px" });
+      await waitFor(() => expect(rowCodes().length).toBeLessThan(full));
+      await frames(3);
+      await expect(watch.moves).toHaveLength(0);
+      Object.assign(cityGroup().style, { left: "", width: "" });
+      await waitFor(() => expect(rowCodes()).toHaveLength(full));
+      await frames(3);
+      await expect(watch.moves).toHaveLength(0);
+    } finally {
+      watch.stop();
+      cityGroup().removeAttribute("style");
+    }
+  },
+};
+
+/** 누른 칩이 맨 앞으로 갈 때, 움직인 칩마다 첫 지점이 누르기 직전 자리 */
+async function movesFromHere(code: string) {
+  const before = new Map(all("airfare-chip").map((c) => [c as Element, rect(c)]));
+  const watch = watchMoves();
+  try {
+    await userEvent.click(rowChip(code));
+    await waitFor(() => expect(rowCodes()[0]).toBe(code));
+    const moved = watch.moves.filter((m) => before.has(m.el));
+    await expect(moved.length, "고를 때 자리 이동이 있음").toBeGreaterThanOrEqual(2);
+    for (const { el, first } of moved) {
+      await expect(Math.abs(first.left - before.get(el)!.left), `${text(el)} 출발 가로 자리`).toBeLessThanOrEqual(2);
+      await expect(Math.abs(first.top - before.get(el)!.top), `${text(el)} 출발 세로 자리`).toBeLessThanOrEqual(2);
+    }
+  } finally {
+    watch.stop();
+  }
+  await chipsStill();
+}
+
+export const ChipsPickAfterShift: Story = {
+  name: "칩 — 자리만 바뀐 뒤 · 창 폭이 바뀐 뒤에 골라도 지금 자리에서 출발",
+  ...custom(1440),
+  beforeEach: fullMotion,
+  play: async () => {
+    await chipPicked();
+    const width = Object.getOwnPropertyDescriptor(window, "innerWidth")!;
+    try {
+      // 줄은 그대로 · 자리만 옮김 (위쪽 내용 · 글꼴이 바뀐 경우)
+      cityGroup().style.left = "60px";
+      await movesFromHere(rowCodes()[2]);
+      // 창 폭이 바뀐 뒤 (스토리에서는 창을 못 바꿔 innerWidth 만 바꾸고 resize 를 알림)
+      Object.defineProperty(window, "innerWidth", { configurable: true, get: () => 1000 });
+      cityGroup().style.left = "";
+      window.dispatchEvent(new Event("resize"));
+      await movesFromHere(rowCodes()[2]);
+    } finally {
+      Object.defineProperty(window, "innerWidth", width);
+      cityGroup().removeAttribute("style");
+    }
   },
 };

@@ -4,7 +4,7 @@ import { expect, userEvent, waitFor } from "storybook/test";
 import { commitPick } from "@/features/currencies/chips/use-recent-currencies";
 import { recentMarkScript } from "@/features/currencies/chips/recent-chips";
 import { codes } from "../_fixtures/currencies";
-import { withClock } from "../../../ui/stories/_play/clock";
+import { frames, withClock } from "../../../ui/stories/_play/clock";
 import { fullMotion } from "../_play/motion";
 import { byId, overflowX, rect } from "../_play/page";
 import { at } from "../_play/viewport";
@@ -80,6 +80,75 @@ export const Push: Story = {
       await expect(byId(doc(), "chip-more")).toHaveTextContent("더보기 +1");
       motions.forEach((a) => a.finish());
     });
+  },
+};
+
+// 작업 0618 — 창 폭이 바뀐 뒤 줄이 달라지면 남는 칩은 옛 자리에서 날아오지 않음 (스토리에서는 innerWidth 만 바꾸고 resize 를 알림)
+export const PushAfterResize: Story = {
+  name: "밀림 — 높이만 바뀐 resize 는 그대로 · 폭이 바뀐 뒤에는 남는 칩이 움직이지 않음",
+  beforeEach: Push.beforeEach,
+  play: async () => {
+    await ready();
+    const stayed = () => chips().filter((c) => c.dataset.leaving !== "true").flatMap((c) => c.closest("li")!.getAnimations());
+    const width = Object.getOwnPropertyDescriptor(window, "innerWidth")!;
+    const real = window.innerWidth;
+    try {
+      // 주소창처럼 높이만 바뀜 → 지금처럼 밀림
+      window.dispatchEvent(new Event("resize"));
+      commitPick(codes, "JPY", NEW);
+      await waitFor(() => expect(rowCodes()[0]).toBe(NEW));
+      await expect(stayed().length).toBeGreaterThan(0);
+      await waitFor(() => expect(chipMotions()).toEqual([]));
+      await waitFor(() => expect(chips().filter((c) => c.dataset.leaving === "true")).toHaveLength(0));
+      Object.defineProperty(window, "innerWidth", { configurable: true, get: () => real - 200 });
+      window.dispatchEvent(new Event("resize"));
+      commitPick(codes, "JPY", "GBP");
+      await waitFor(() => expect(rowCodes()[0]).toBe("GBP"));
+      await expect(stayed()).toEqual([]);
+    } finally {
+      Object.defineProperty(window, "innerWidth", width);
+    }
+  },
+};
+
+/** 남아 있는 칩마다 지금 보이는 가로 자리 */
+const places = () => new Map(chips().filter((c) => c.dataset.leaving !== "true").map((c) => [c.dataset.code!, rect(c).x]));
+
+// 작업 0618 — 밀리는 도중(420ms 안)에 다른 통화를 골라도 칩이 뒤(왼쪽)로 튀지 않고 보이던 자리에서 이어 감
+export const PushAgainMidway: Story = {
+  name: "밀림 — 움직이는 중에 다시 골라도 뒤로 튀지 않음",
+  beforeEach: Push.beforeEach,
+  play: async () => {
+    await ready();
+    const real = Element.prototype.animate;
+    // 걸리는 움직임은 바로 멈춰 시각을 손으로 정함
+    Element.prototype.animate = function (this: Element, ...args: Parameters<Element["animate"]>) {
+      const motion = real.apply(this, args);
+      if (this.querySelector('[data-testid="chip"]')) {
+        motion.pause();
+        motion.currentTime = 0;
+      }
+      return motion;
+    };
+    try {
+      commitPick(codes, "JPY", NEW);
+      await waitFor(() => expect(chip("GBP")).toHaveAttribute("data-leaving", "true"));
+      await waitFor(() => expect(chipMotions().length).toBeGreaterThan(0));
+      chipMotions().forEach((a) => (a.currentTime = 120));
+      const before = places();
+      const other = chip("USD")!;
+      other.addEventListener("click", (e) => e.preventDefault(), { once: true });
+      other.click();
+      const second = codes.find((c) => c !== NEW && !FIVE.includes(c))!;
+      commitPick(codes, NEW, second);
+      await waitFor(() => expect(chip(second)).not.toBeUndefined());
+      await frames(2);
+      const jumps = [...places()].filter(([code, x]) => before.has(code) && x < before.get(code)! - 2).map(([code, x]) => `${code} ${Math.round(before.get(code)!)} → ${Math.round(x)}`);
+      await expect(jumps).toEqual([]);
+    } finally {
+      Element.prototype.animate = real;
+      chipMotions().forEach((a) => a.finish());
+    }
   },
 };
 
