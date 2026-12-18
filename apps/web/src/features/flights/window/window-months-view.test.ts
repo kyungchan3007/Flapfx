@@ -107,6 +107,33 @@ describe("windowMonths — 달이 모자랄 때 · 같은 값 · 없음", () => 
   });
 });
 
+// 작업 0615 — 이번 달 표시 (nowMonth 는 사이트를 만든 시각의 한국 달 · 부르는 쪽이 넘김)
+describe("windowMonths — 이번 달 · 휴대폰 꼬리표(rowTag)", () => {
+  const at = (now: number | null, month: number) => windowMonths(fixture(), now)!.months.find((m) => m.month === month)!;
+  const nows = (now: number | null) => windowMonths(fixture(), now)!.months.filter((m) => m.now).map((m) => m.month);
+  it("이번 달 하나만 now · 넘기지 않으면 없음", () => {
+    expect(nows(1)).toEqual([1]);
+    expect(nows(null)).toEqual([]);
+    expect(windowMonths(fixture())!.months.filter((m) => m.now)).toEqual([]);
+  });
+  it("보통 달이 이번 달이면 '이번 달' · 색(tone) · 꼬리표(tag)는 그대로", () => {
+    expect(at(1, 1)).toMatchObject({ now: true, rowTag: "이번 달", tone: null, tag: null });
+  });
+  it("가장 저렴한 · 비싼 달과 겹치면 한 꼬리표", () => {
+    expect(at(11, 11)).toMatchObject({ now: true, rowTag: "이번 달 · 최저", tone: "low", tag: "가장 저렴한 달" });
+    expect(at(5, 5)).toMatchObject({ now: true, rowTag: "이번 달 · 최고", tone: "high", tag: "가장 비싼 달" });
+  });
+  it("다른 달의 rowTag 는 tag 그대로 · cmp 는 바뀌지 않음", () => {
+    const w = windowMonths(fixture(), 1)!;
+    for (const m of w.months.filter((x) => !x.now)) expect(m.rowTag).toBe(m.tag);
+    expect(w.months.map((m) => m.cmp)).toEqual(windowMonths(fixture())!.months.map((m) => m.cmp));
+  });
+  it("이번 달 값이 없으면 어느 달에도 표시 없음", () => {
+    const w = windowMonths(fixture([100, 110, 105, null, null, null, null, null, null, null, null, null]), 4)!;
+    expect(w.months.map((m) => [m.month, m.now, m.rowTag])).toEqual([[1, false, "가장 저렴한 달"], [2, false, "가장 비싼 달"], [3, false, null]]);
+  });
+});
+
 describe("flapChars — 글자판 '1월' · '11월'", () => {
   it("한 자리 달은 앞 칸이 빔", () => {
     expect(flapChars(1)).toEqual(["", "1", "월"]);

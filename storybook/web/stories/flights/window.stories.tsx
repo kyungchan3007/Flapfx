@@ -5,11 +5,13 @@ import { useEffect, useState } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { expect, userEvent, waitFor } from "storybook/test";
 import { FlightsPage } from "@/features/flights/flights-page";
+import { WindowMonths } from "@/features/flights/window/window-months";
 import { setPathname } from "../../mocks/next-navigation";
 import { withClock, type Clock, finishAnimations, frames as nextFrames } from "../../../ui/stories/_play/clock";
 import { airfare, fxMonthly, travel } from "../_fixtures/flights";
 import { fullMotion } from "../_play/motion";
-import { byId, rect } from "../_play/page";
+import { colorIn } from "../_play/color";
+import { byId, lines, overflowX, rect, round } from "../_play/page";
 import { at, custom } from "../_play/viewport";
 
 const MOUNT = "story:flights-mount";
@@ -253,4 +255,86 @@ export const TicketSlides: Story = {
       { timeout: 5000 },
     );
   },
+};
+
+// 작업 0615 — 이번 달 표시 (nowMonth 를 직접 넘겨 날짜에 기대지 않음 · 고정 자료: 가장 저렴한 달 11 · 가장 비싼 달 8 · 3월은 보통 달)
+const points = travel[0].points;
+const MID = 3;
+const LOW = 11;
+const HIGH = 8;
+const buttons = () => [...document.querySelectorAll<HTMLElement>('[data-testid="window-month"]')];
+const button = (m: number) => document.querySelector<HTMLElement>(`[data-testid="window-month"][data-month="${m}"]`)!;
+const hit = (p: DOMRect, q: DOMRect) => p.left < q.right - 0.5 && q.left < p.right - 0.5 && p.top < q.bottom - 0.5 && q.top < p.bottom - 0.5;
+const barColor = (m: number) => getComputedStyle(button(m).querySelector(".wm-bar")!).backgroundColor;
+const token = (name: string) => colorIn(doc(), `var(--color-${name})`);
+// 막대 위치 · 높이 · "다시 보기" 위치 · 단추 높이 — 어느 달을 골라도 그대로여야 함
+const layout = () => [rect(id("window-band")).top + window.scrollY, rect(id("window-band")).height, rect(id("window-replay")).top + window.scrollY, ...buttons().map((b) => rect(b).height)].map(round);
+
+/** phone 이면 가로 막대(꼬리표), 아니면 세로 막대(막대 위 글) */
+const thisMonth = (now: number, phone: boolean, tag: string, color: string): Story["play"] => async () => {
+  await waitFor(() => expect(button(now)).toBeVisible());
+  const value = button(now).dataset.value!;
+  await expect([button(LOW).dataset.tone, button(HIGH).dataset.tone, button(MID).dataset.tone]).toEqual(["low", "high", "mid"]);
+  const marks = document.querySelectorAll(".wm-now");
+  await expect(marks).toHaveLength(1);
+  const mark = button(now).querySelector<HTMLElement>(".wm-now")!;
+  await expect(mark).toHaveTextContent("이번 달");
+  await expect(button(now)).toHaveAccessibleName(`${now}월 ${phone ? tag : "이번 달"} ${value} 지수`);
+  const check = async () => {
+    if (phone) {
+      await expect(mark).not.toBeVisible();
+      const shown = button(now).querySelector<HTMLElement>(".wm-tag")!;
+      await expect(shown).toBeVisible();
+      await expect(shown).toHaveTextContent(tag);
+      await expect(lines(shown)).toBe(1);
+      for (const b of buttons()) await expect(lines(b), `${b.dataset.month}월 한 줄`).toBe(1);
+      await expect(getComputedStyle(shown).backgroundColor).toBe(token(color));
+    } else {
+      await expect(mark).toBeVisible();
+      await expect(lines(mark)).toBe(1);
+      await waitFor(() => expect(barColor(now)).toBe(token(color)));
+      const box = rect(mark);
+      const others = [...document.querySelectorAll('.wm-bar, .wm-month, [data-testid="window-cmp"]')];
+      for (const o of others) await expect(hit(box, rect(o)), `"이번 달"이 ${o.textContent || o.className} 와 겹침`).toBe(false);
+      await expect(box.left).toBeGreaterThanOrEqual(0);
+      await expect(box.right).toBeLessThanOrEqual(window.innerWidth);
+    }
+    await expect(overflowX()).toBeLessThanOrEqual(0);
+  };
+  await check();
+  const before = layout();
+  // 열두 달 모두 · 마지막에 이번 달
+  await expect(buttons()).toHaveLength(12);
+  for (const m of [...buttons().map((b) => Number(b.dataset.month)), now]) {
+    await userEvent.click(button(m));
+    await waitFor(() => expect(button(m)).toHaveAttribute("aria-pressed", "true"));
+    await expect(layout(), `${m}월 고른 뒤 높이`).toEqual(before);
+  }
+  // 이번 달을 골라도 고른 표시와 이번 달을 둘 다 알아볼 수 있음
+  await check();
+  if (!phone) await waitFor(() => expect(getComputedStyle(button(now).querySelector(".wm-bar")!).boxShadow).not.toBe("none"));
+};
+const nowStory = (width: 270 | 800 | 1280, now: number, tag: string, color: string): Story => ({
+  ...custom(width),
+  render: () => <WindowMonths points={points} nowMonth={now} />,
+  play: thisMonth(now, width < 592, tag, color),
+});
+
+export const ThisMonth: Story = { ...nowStory(1280, MID, "이번 달", "pin-cheap"), name: "이번 달 — 파란 막대 + 글 · 겹침 없음 · 골라도 높이 그대로" };
+export const ThisMonth800: Story = { ...nowStory(800, MID, "이번 달", "pin-cheap"), name: "800 · 이번 달" };
+export const ThisMonthPhone: Story = { ...nowStory(270, MID, "이번 달", "pin-cheap"), name: "270 · 이번 달 — 파란 꼬리표 · 달마다 한 줄" };
+export const ThisMonthLow: Story = { ...nowStory(1280, LOW, "이번 달 · 최저", "sun"), name: "이번 달 = 가장 저렴한 달 — 노랑 그대로 + 글" };
+export const ThisMonthLowPhone: Story = { ...nowStory(270, LOW, "이번 달 · 최저", "sun"), name: "270 · 이번 달 · 최저 한 줄" };
+export const ThisMonthHigh: Story = { ...nowStory(800, HIGH, "이번 달 · 최고", "pin-expensive"), name: "이번 달 = 가장 비싼 달 — 빨강 그대로 + 글" };
+export const ThisMonthHighPhone: Story = { ...nowStory(270, HIGH, "이번 달 · 최고", "pin-expensive"), name: "270 · 이번 달 · 최고 한 줄" };
+
+const unmarked: Story["play"] = async () => {
+  await waitFor(() => expect(buttons().length).toBeGreaterThan(0));
+  await expect(document.querySelectorAll(".wm-now")).toHaveLength(0);
+  for (const b of buttons()) await expect(b.textContent).not.toContain("이번 달");
+};
+export const ThisMonthMissing: Story = {
+  name: "이번 달 값이 없으면 표시 없음",
+  render: () => <WindowMonths points={points.filter((p) => Number(p.period.slice(5, 7)) !== MID)} nowMonth={MID} />,
+  play: unmarked,
 };

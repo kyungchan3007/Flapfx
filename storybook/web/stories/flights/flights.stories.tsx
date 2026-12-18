@@ -478,3 +478,92 @@ async function graphKept() {
 }
 export const Graph640: Story = { name: "640 · 그래프 · 오른쪽 칸 그대로 · 목록 없음", ...custom(640), play: graphKept };
 export const Graph768: Story = { name: "768 · 그래프 · 오른쪽 칸 그대로 · 목록 없음", globals: at(768), play: graphKept };
+
+// 작업 0615 — 고른 도시가 줄 맨 앞에 남음 (고정 자료 16곳 · 처음 순서의 첫 도시 NRT)
+const rowCodes = () => all("airfare-chip").filter((e) => e.checkVisibility()).map((e) => e.dataset.airport!);
+const rowChip = (code: string) => document.querySelector<HTMLElement>(`[data-testid="airfare-chip"][data-airport="${code}"]`)!;
+const paneChip = (code: string) => document.querySelector<HTMLElement>(`[data-testid="airfare-pane-chip"][data-airport="${code}"]`)!;
+const TOTAL = airfare.cities.length;
+/** 고른 순서가 줄 앞에 · 그 뒤는 처음 순서 · 칸에서 빠진 도시는 판 · 개수가 맞고 줄은 한 줄 */
+async function rowIs(picked: string[], initial: string[]) {
+  await waitFor(async () => {
+    const row = rowCodes();
+    await expect(row.slice(0, picked.length)).toEqual(picked);
+    const rest = initial.filter((c) => !picked.includes(c));
+    await expect(row.slice(picked.length)).toEqual(rest.slice(0, row.length - picked.length));
+    const inPane = all("airfare-pane-chip").map((e) => e.dataset.airport!);
+    await expect([...row, ...inPane].sort()).toEqual(airfare.cities.map((c) => c.airport).sort());
+    await expect(id("airfare-more")).toHaveTextContent(`도시 ${TOTAL - row.length}곳 더`);
+    await expect(chipRowProblems()).toEqual([]);
+  });
+}
+
+export const PickedOrder: Story = {
+  name: "고른 도시가 맨 앞에 남음 · 초점 · 더보기 개수 · 높이 그대로",
+  ...custom(1440),
+  play: async () => {
+    await ready();
+    id("airfare-section").scrollIntoView();
+    await waitFor(() => expect(id("airfare-more")).toBeVisible());
+    await frames(3);
+    const initial = rowCodes();
+    await expect(initial.length).toBeGreaterThanOrEqual(3);
+    const where = () => [rect(id("airfare-pass")).top + window.scrollY, rect(id("airfare-section")).height, rect(document.querySelector(".af-row-chips")!).height].map(round);
+    const before = where();
+    const fromPane = async (code: string) => {
+      await userEvent.click(id("airfare-more"));
+      await userEvent.click(paneChip(code));
+      await expect(id("airfare-more")).toHaveFocus(); // 판에서 고르면 지금처럼 더보기 단추로
+      await expect(id("airfare-to")).toHaveTextContent(code);
+    };
+    const fromRow = async (code: string) => {
+      const chip = rowChip(code);
+      await userEvent.click(chip);
+      await waitFor(() => expect(rowCodes()[0]).toBe(code));
+      await expect(rowChip(code)).toBe(chip);
+      await expect(chip).toHaveFocus();
+      await expect(chip).toHaveAttribute("aria-pressed", "true");
+    };
+
+    await fromPane("HAN");
+    await rowIs(["HAN"], initial);
+    await fromRow(initial[1]);
+    await rowIs([initial[1], "HAN"], initial);
+    await fromRow("HAN");
+    await rowIs(["HAN", initial[1]], initial);
+    await fromPane("DPS");
+    await rowIs(["DPS", "HAN", initial[1]], initial);
+    await expect(where()).toEqual(before);
+  },
+};
+
+export const PickedOrderPhone: Story = {
+  name: "390 · 시트에서 고른 도시가 맨 앞 · 초점은 더보기",
+  ...custom(390),
+  play: async () => {
+    await ready();
+    id("airfare-section").scrollIntoView();
+    await waitFor(() => expect(id("airfare-more")).toBeVisible());
+    await frames(3);
+    const top = () => round(rect(id("airfare-pass")).top + window.scrollY);
+    const before = top();
+    await userEvent.click(id("airfare-more"));
+    await waitFor(() => expect(paneChip("HAN")).toBeVisible());
+    await userEvent.click(paneChip("HAN"));
+    await waitFor(() => expect(document.querySelector('[role="dialog"]')).toBeNull());
+    await waitFor(() => expect(rowCodes()[0]).toBe("HAN"));
+    await waitFor(() => expect(id("airfare-more")).toHaveFocus());
+    await waitFor(() => expect(chipRowProblems()).toEqual([]));
+    await expect(top()).toBe(before);
+  },
+};
+
+export const ThisMonthOnPage: Story = {
+  name: "여행 타이밍 화면이 한국 시간 이번 달을 넘김",
+  play: async () => {
+    await ready();
+    const month = new Date(Date.now() + 9 * 3_600_000).getUTCMonth() + 1;
+    const marked = all("window-month").filter((b) => b.querySelector(".wm-now")).map((b) => Number(b.dataset.month));
+    await expect(marked).toEqual([month]);
+  },
+};

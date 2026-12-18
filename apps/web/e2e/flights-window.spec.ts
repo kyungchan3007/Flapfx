@@ -7,7 +7,7 @@
 //       덮개 [data-testid="window-shade"] — 창 안을 덮는 층 · 열릴 때 transform 으로 위로 올라감 (덮은 비율 = 덮개 상자와 창 상자가 겹친 세로 길이 ÷ 창 높이 · 닫힘 1 → 열림 0 · 투명도로 가리는 방식 아님)
 //         서버가 그린 첫 그림부터 닫힘(CSS @media (scripting: enabled) and (prefers-reduced-motion: no-preference) 안에서만 · JS 꺼짐 · 움직임 줄이기는 열린 모양)
 //     오른쪽(휴대폰은 아래): 글자판 [data-testid="window-flap"] 글 "11월"(aria-hidden · 한 자리 달은 "1월") · [data-testid="window-season"] "가을" + 작은 글 "늦가을 · 건초" · [data-testid="window-tag"] ("N월 가장 쌈" · "N월 가장 비쌈" · 그 밖 달은 글 없음)
-//       라벨 "이 달의 국제항공료 지수" · "국제항공료 지수 · 같은 달 평균" · 큰 숫자 [data-testid="window-value"] data-final="119.8" (소수 한 자리 · 달이 바뀌면 약 0.4초 카운트업 뒤 data-final 과 같은 글) · "2020년 = 100" · 비교 글 [data-testid="window-cmp"]
+//       라벨 "고른 달의 국제항공료 지수" · "국제항공료 지수 · 같은 달 평균" · 큰 숫자 [data-testid="window-value"] data-final="119.8" (소수 한 자리 · 달이 바뀌면 약 0.4초 카운트업 뒤 data-final 과 같은 글) · "2020년 = 100" · 비교 글 [data-testid="window-cmp"]
 //       달 고르기 [data-testid="window-band"] role="group" aria-label="달 고르기" 안에 [data-testid="window-month"] 버튼(값이 있는 달마다) data-month=1~12 data-value="119.8" aria-pressed 이름 = 내용("N월 [가장 저렴한 달] 119.8 지수" · aria-label 없음) · [data-testid="window-replay"] 버튼 "↻ 다시 보기" · [data-testid="window-note"] 설명 글
 //   값: 홈 12달 막대와 같은 계산(같은 달 평균) — 가장 싼 달 · 가장 비싼 달 · 높낮이 순서가 홈과 같음 (단위 테스트가 값 · 문구를 확인: lib/window-months.test.ts)
 //   움직임: 처음부터 닫힌 채 시작 → 화면에 보이면 바로(0.6초 안) 올라감 · 닫히는 모습은 보이면 안 됨(다른 페이지에서 클라이언트 이동으로 와도) · '다시 보기'를 누를 때만 닫혔다 열림 → 1월부터 12월까지 지나 가장 싼 달에서 멈춤
@@ -64,8 +64,12 @@ test.describe("여행 타이밍 — 창밖으로 보는 12달 (작업 0229 · �
       expect(pressed, `${m}월 눌림 표시`).toEqual([m]);
       await expect(tid(page, "window-view")).toHaveAttribute("aria-label", `비행기 창밖 풍경. ${m}월, ${season} · ${desc}`);
       const mbtn = tid(page, "window-month").and(page.locator(`[data-month="${m}"]`));
-      const tagShown = tag !== "" && (await mbtn.locator(".wm-tag").isVisible()); // 꼬리표는 휴대폰 가로 막대에서만 보임 · 안 보이면 이름에도 없음
-      await expect(mbtn).toHaveAccessibleName(`${m}월 ${tagShown ? `${tag} ` : ""}${v} 지수`); // 작업 0498: aria-label 없이 버튼 내용이 이름 · 보이는 글 순서 그대로 + 끝에 "지수"
+      // 작업 0615: 이번 달(사이트를 만든 시각의 달)이면 이름에 "이번 달" — 넓은 화면은 막대 위 글 · 휴대폰은 꼬리표("이번 달 · 최저"처럼 합침)
+      const isNow = (await mbtn.locator(".wm-now").count()) > 0;
+      const nowShown = isNow && (await mbtn.locator(".wm-now").isVisible());
+      const rowTag = !isNow ? tag : tag === "" ? "이번 달" : `이번 달 · ${m === low ? "최저" : "최고"}`;
+      const shown = [nowShown ? "이번 달" : "", (await mbtn.locator(".wm-tag").isVisible()) ? rowTag : ""].filter(Boolean).map((t) => `${t} `).join("");
+      await expect(mbtn).toHaveAccessibleName(`${m}월 ${shown}${v} 지수`); // 작업 0498: aria-label 없이 버튼 내용이 이름 · 보이는 글 순서 그대로 + 끝에 "지수"
     }
   });
 });
