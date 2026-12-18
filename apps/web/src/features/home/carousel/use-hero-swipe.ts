@@ -5,7 +5,7 @@
 import { animate } from "motion/react";
 import { type MouseEvent, type PointerEvent as ReactPointerEvent, useLayoutEffect, useState } from "react";
 import { flushSync } from "react-dom";
-import { type SlideId, SLIDES, lockAxis, nextSlide, prevSlide, releaseVelocity, settleTarget, swipeDirection } from "./carousel";
+import { type SlideId, DRAG_SLOP, SLIDES, lockAxis, nextSlide, prevSlide, releaseVelocity, settleTarget, swipeDirection } from "./carousel";
 
 const SPRING = { type: "spring", visualDuration: 0.35, bounce: 0 } as const;
 /** 밀고 뗀 뒤 따라오는 click 을 막는 시간(ms) */
@@ -123,6 +123,7 @@ function createSwipe() {
     const p = press;
     if (!p || !stack || e.pointerId !== p.pointerId) return;
     p.last = e.clientX;
+    p.samples.push({ x: e.clientX, t: performance.now() }); // 방향이 정해지기 전 이동도 속도에 넣음
     if (!p.moved) {
       const axis = lockAxis(e.clientX - p.x0, e.clientY - p.y0);
       if (!axis) return;
@@ -134,10 +135,10 @@ function createSwipe() {
         return;
       }
       p.moved = true;
-      p.origin = e.clientX; // 방향이 정해진 점이 원점 — 그만큼 튀지 않음
+      // 처음 닿은 점에서 DRAG_SLOP 만큼 간 점이 원점 — 튀지 않고, 이동 이벤트 하나로 온 빠른 손짓도 거리가 남음
+      p.origin = p.x0 + Math.sign(e.clientX - p.x0) * DRAG_SLOP;
       if (!env.still) stack.setAttribute("data-drag", "");
     }
-    p.samples.push({ x: e.clientX, t: performance.now() });
     if (env.still) return;
     x = Math.max(-width, Math.min(width, p.base + e.clientX - p.origin));
     paint(stack, current, x, width);
@@ -190,7 +191,7 @@ function createSwipe() {
         window.removeEventListener("pointerup", up);
         window.removeEventListener("pointercancel", cancel);
       };
-      press = { pointerId: e.pointerId, x0: e.clientX, y0: e.clientY, last: e.clientX, origin: e.clientX, base: x, moved: false, caught, onSlide: found.contains(target), samples: [], off };
+      press = { pointerId: e.pointerId, x0: e.clientX, y0: e.clientY, last: e.clientX, origin: e.clientX, base: x, moved: false, caught, onSlide: found.contains(target), samples: [{ x: e.clientX, t: performance.now() }], off };
       env.setBusy(true);
     },
     /** 밀고 뗀 자리의 링크 · 단추는 누르지 않음 · 키보드 click(detail 0)은 그대로 */
