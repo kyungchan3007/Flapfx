@@ -28,7 +28,7 @@
 - .agents/specs/0616-monthly-request/**
 
 ## 계획 밖 변경 이유
--
+- apps/web/src/features/import-calc/import-price/import-price-ongoing.test.ts (test): `ImportPriceSection` 의 입력이 일별 줄에서 월 점(`fx`)으로 바뀌어 고정 입력만 같은 값의 월 점으로 옮김 · 기대값은 그대로
 
 ## 위험
 - 웹 빌드는 운영 API 를 부름. 응답 검사가 실패하면 그래프가 빠짐 → 미리보기에서 두 화면의 그래프를 확인
