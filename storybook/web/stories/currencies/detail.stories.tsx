@@ -200,6 +200,40 @@ export const PeriodAgain: Story = {
   },
 };
 
+// 작업 0617 — 처음 움직임 중에 기간을 이어 눌러도 마지막 기간만 최종 모양으로 · 높이 · 아래 위치 그대로
+export const PeriodRapid: Story = {
+  name: "처음 움직임 중 기간 이어 누름 → 마지막 기간의 최종 모양",
+  globals: at(1280),
+  beforeEach: PeriodAgain.beforeEach,
+  play: async () => {
+    await ready();
+    const flow = byId(doc(), "year-flow");
+    const tabs = within(within(flow).getByRole("group", { name: "기간" }));
+    chart().scrollIntoView({ block: "center" });
+    await waitFor(() => expect(chart()).toHaveAttribute("data-state", "playing"), { timeout: 4000 });
+    const where = () => [rect(flow).height, rect(flow).bottom + window.scrollY].map(round);
+    const before = where();
+    const line = () => chart().querySelector('[data-testid="chart-line"]')!;
+    const final = async (name: string) => {
+      await expect(tabs.getByRole("button", { name })).toHaveAttribute("aria-pressed", "true");
+      await expect(chart().getAttribute("aria-label")).toMatch(new RegExp(`^${name} 흐름`));
+      await expect(chart()).toHaveAttribute("data-state", "done");
+      for (const e of chart().querySelectorAll("[data-reveal]")) await expect(e.getAttribute("data-reveal")).toBe("1");
+      const end = chart().querySelector('[data-testid="chart-end-value"]')!;
+      await expect(end.textContent).toBe(end.getAttribute("data-final"));
+      await expect(where()).toEqual(before);
+    };
+    await userEvent.click(tabs.getByRole("button", { name: "1개월" }));
+    await final("1개월");
+    const month = line().getAttribute("d");
+    for (const name of ["3개월", "1년", "1개월"]) await userEvent.click(tabs.getByRole("button", { name }));
+    await final("1개월");
+    await expect(line().getAttribute("d")).toBe(month);
+    await new Promise((done) => setTimeout(done, 500));
+    await final("1개월");
+  },
+};
+
 export const BadAmount: Story = {
   name: "틀린 금액에도 기준일 · 출처 줄 · 밀림 없음",
   play: async () => {
