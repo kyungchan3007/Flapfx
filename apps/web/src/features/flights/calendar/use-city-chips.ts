@@ -77,8 +77,8 @@ export function useCityChips(airports: string[], selected: string, choose: (airp
   }, [phone, sheetMounted, closeSheet]);
 
   const layout = sizedLayout(airports, sizes, picked, selected);
-  // 고른 뒤 줄이 바뀔 때만 밀림 — 첫 그림에서 폭을 재 줄어드는 것은 움직이지 않음
-  const flip = useChipFlip(layout.row.join(","), picked.length > 0 && !reduce);
+  // 고른 뒤 줄이 바뀔 때만 밀림 — 첫 그림에서 폭을 재 줄어드는 것 · 폭이나 글꼴 때문에 줄이 바뀌는 것은 움직이지 않음
+  const flip = useChipFlip(layout.row.join(","), picked.length > 0 && !reduce, picked.join(","));
   /** 줄에 없는 도시 수 */
   const count = airports.length - layout.row.length;
   /** 넓은 화면의 판이 열림 */
