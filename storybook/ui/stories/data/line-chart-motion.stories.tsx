@@ -1,6 +1,7 @@
 // 선 그래프 등장 움직임 — e2e calc-chart · currency-chart · flights-chart · axis-clear 에서 옮김 (작업 0510 · 멈춘 시계)
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { LineChart } from "@hav/ui/data/line-chart";
+import { cloneElement } from "react";
 import { expect } from "storybook/test";
 import { allowMotion, withClock } from "../_play/clock";
 
@@ -120,6 +121,24 @@ export const Reduced: Story = {
     for (const [k, v] of Object.entries(reveals())) await expect([k, v]).toEqual([k, 1]);
     await expect(texts()).toEqual(finals());
   },
+};
+
+// 작업 0617 — still 이면 화면에 들어오기 전부터 최종 모양 (움직이는 브라우저에서도)
+export const Still: Story = {
+  name: "still — 처음부터 최종 모양",
+  beforeEach: allowMotion,
+  render: () => <div style={{ paddingTop: "calc(100vh + 40px)" }}>{cloneElement(chart, { still: true })}</div>,
+  play: () => withClock(async (clock) => {
+    await clock.paint();
+    for (let i = 0; i < 3; i++) {
+      await expect(root()).toHaveAttribute("data-state", "done");
+      for (const [k, v] of Object.entries(reveals())) await expect([k, v]).toEqual([k, 1]);
+      await expect(texts()).toEqual(finals());
+      show();
+      await clock.paint();
+      await clock.advance(200);
+    }
+  }),
 };
 
 // 폭에 따라 배치가 달라지는 곳은 경계 폭 스토리를 따로 둠 — 실행기가 폭을 돌지 않음 (작업 0513)
