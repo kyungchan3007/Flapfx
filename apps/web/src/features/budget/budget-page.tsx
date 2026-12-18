@@ -14,6 +14,8 @@ import { BudgetSummary } from "./budget-summary";
 import { useBudgetRank } from "./use-budget-rank";
 import "./budget.css";
 import { UpdatesLink } from "@/shared/footer/updates-link";
+import { FaqSection } from "@/shared/faq/faq-section";
+import { budgetFaq } from "./budget-faq";
 
 /** pageBudget — 금액별 고정 페이지의 금액 (/budget 은 없음 · 기본 100만원) */
 export function BudgetPage({ calendar, levels, pageBudget }: { calendar: AirfareCalendar | null; levels: PriceLevels | null; pageBudget?: number }) {
@@ -61,6 +63,7 @@ export function BudgetPage({ calendar, levels, pageBudget }: { calendar: Airfare
           )}
           {view.skipped.length > 0 && <p data-testid="budget-skipped">{`물가 자료가 없어 뺀 도시 · ${view.skipped.join(" · ")}`}</p>}
         </div>
+        <FaqSection id="budget-faq" title="예산 여행, 자주 묻는 질문" items={budgetFaq(view, input.budget.value, input.daily.value)} />
       </main>
       <PageFooter width="max-w-6xl">
         자료: 세계은행 · IMF 외 ·{" "}

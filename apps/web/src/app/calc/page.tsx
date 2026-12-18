@@ -1,12 +1,13 @@
 import type { Metadata } from "next";
 import { CalcPage } from "@/features/import-calc/calc-page";
+import { calcFaq } from "@/features/import-calc/calc-faq";
 import type { CustomsRate } from "@/features/import-calc/common/customs-rate";
 import { type Fetched, api } from "@hav/shared/api";
 import type { FxLatest } from "@hav/shared/fx";
 import { logFetchFailure } from "@/shared/errors/fetch-log";
 import { monthPoints } from "@/shared/rate/month-points";
 import { JsonLd } from "@/shared/seo/json-ld";
-import { breadcrumbLd, pageMeta } from "@/shared/seo/seo";
+import { breadcrumbLd, faqLd, pageMeta } from "@/shared/seo/seo";
 
 export const metadata: Metadata = pageMeta({ path: "/calc", title: "직구 계산기 · 면세 한도 · 관세 · 부가세 예상 · Flapfx", description: "해외 직구 물건 값을 원화로 · 면세 한도 안인지 · 넘으면 관세 · 부가세 예상" });
 
@@ -26,9 +27,11 @@ export default async function Page() {
     const p = f.ok ? f.data.points.at(-1) : undefined;
     if (p) customs[c] = { perUnit: p.value, weekStart: p.period };
   });
+  const faq = faqLd(calcFaq());
   return (
     <>
       <JsonLd data={breadcrumbLd([{ name: "직구 계산기", path: "/calc" }])} />
+      {faq && <JsonLd data={faq} />}
       <CalcPage latest={latest} customs={customs} trend={trend.ok ? trend.data.points : null} usdMonths={usd.ok ? monthPoints(usd.data.points) : null} importPrice={price.ok ? price.data.points : null} />
     </>
   );

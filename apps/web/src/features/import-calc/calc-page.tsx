@@ -20,6 +20,8 @@ import { CalcForm } from "./calculator/calc-form";
 import { CustomsSection } from "./customs/customs-section";
 import { ImportPriceSection } from "./import-price/import-price-section";
 import { UpdatesLink } from "@/shared/footer/updates-link";
+import { FaqSection } from "@/shared/faq/faq-section";
+import { calcFaq } from "./calc-faq";
 
 export function CalcPage({ latest, customs, trend, usdMonths, importPrice }: { latest: Fetched<FxLatest>; customs: Record<string, CustomsRate>; trend: Point[] | null; usdMonths: MonthPoint[] | null; importPrice: MonthPoint[] | null }) {
   const hasRates = latest.ok && latest.data.rates.length > 0;
@@ -67,6 +69,7 @@ export function CalcPage({ latest, customs, trend, usdMonths, importPrice }: { l
               <CustomsSection points={trend} bank={latest.ok ? latest.data.rates.find((r) => r.currency === "USD") : undefined} />
             </ImportPriceSection>
           </FadeUpGroup>
+          <FaqSection id="calc-faq" title="직구 세금, 자주 묻는 질문" items={calcFaq()} />
         </div>
         </div>
       </main>

@@ -1,6 +1,7 @@
 // 여행 타이밍 페이지 값 (작업 0170 · 0218 · 0312 에 flights-page.tsx 에서 옮김) · 순수 함수 — 자료가 없으면 "준비 중"(지어내지 않음)
 import { koreaMonth } from "@/shared/airfare/airfare";
 import { FLIGHTS_FAILED, cheapMonthsCard, flightsHeadline } from "./flights-copy";
+import { flightsFaq } from "./flights-faq";
 import { flightsBoard, stripStats } from "./flights-view";
 import { averageYears, cheapMonth, type IndexPoint } from "./travel-index";
 
@@ -27,5 +28,6 @@ export function flightsPageView(travel: TravelItem[], fxMonthly: IndexPoint[], f
     cheaps: cheapMonthsCard(airCheap, tourCheap, Math.max(averageYears(air ?? []), averageYears(tour ?? []))),
     board: ready ? flightsBoard({ airCheap, tourCheap, air, tour }) : null,
     strip: ready ? stripStats(air, fxMonthly) : null,
+    faq: flightsFaq(air, tour),
   };
 }
