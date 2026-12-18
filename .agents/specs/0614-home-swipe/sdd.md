@@ -15,9 +15,10 @@
 - `swipeDirection` · `SWIPE_MIN` 은 움직임 줄이기일 때만 씀 (그대로)
 
 ### 따라오기 — 새 훅 use-hero-swipe.ts
-- 장이 있는 칸(.hc-stack)에 onPointerDown · onClickCapture 만 붙임. 제목 · 점 줄 · 환율 띠는 이 칸 밖이라 저절로 빠짐
+- hero 전체(section .hc)에 onPointerDown · onClickCapture 를 붙임. 제목 줄 · 점 줄에서 시작해도 밀림 · 움직이는 것은 .hc-stack 안의 장뿐
+  - data-drag 는 .hc-stack 에 · 폭도 .hc-stack 으로 잼
 - 시작: pointerType "touch" · isPrimary 일 때만
-  - 빼는 곳: input · select · textarea · [role="listbox"] 안 · 가로로 스크롤되는 요소(overflow-x auto/scroll 이고 내용이 더 넓음) 안
+  - 빼는 곳: 환율 띠(.rt) 안 · input · select · textarea · [role="listbox"] 안 · 가로로 스크롤되는 요소(overflow-x auto/scroll 이고 내용이 더 넓음) 안
 - 이어지는 move · up · cancel 은 window 에 붙였다가 끝나면 뗌. 만지던 요소가 다시 그려져 사라져도 끝을 놓치지 않음. setPointerCapture 는 쓰지 않음
 - 방향이 "x" 로 정해진 점을 원점으로 삼음(10px 만큼 튀지 않음). 자리 x = 잡을 때 자리 + (지금 − 원점) · ±폭으로 자름
 - 그리기: 장 요소의 style 을 직접 바꿈. 매 프레임 React 상태 변경 없음
@@ -44,7 +45,7 @@
 - 자동 넘김 · 점 · 단추로 처음 들어오면 지금처럼 한 번 넘김
 
 ### 모양 — carousel.css
-- html[data-hero="sea"] .hc-stack: touch-action: pan-y pinch-zoom
+- html[data-hero="sea"] .hc > :not(.rt): touch-action: pan-y pinch-zoom (환율 띠는 움직임 줄이기에서 가로 스크롤을 써야 해 뺌)
 - .hc-stack[data-drag]: overflow-x: clip · 안쪽 .hc-slide 는 transition: none · will-change: transform
 
 ## 파일 계획
@@ -75,6 +76,7 @@
   - 넘어가는 중 다시 잡기 → 잡은 순간 자리가 그대로
   - 세로 먼저 → 장 그대로 · pointercancel → 제자리
   - 밀고 난 뒤 click 은 막힘 · 그냥 누르기는 됨 · 입력 칸과 환율 띠에서 시작하면 장 그대로
+  - 제목 줄 · 점 줄에서 시작해도 장이 따라옴 · 제목과 점 줄의 위치는 그대로
   - 미는 동안 자동 넘김 없음 · 끝난 뒤 이어감
   - 미는 동안 · 전 · 후 hero 높이와 다음 요소 위치 같음 · 페이지 가로 넘침 0 · 끝난 뒤 inline style 과 data-drag 가 남지 않음
   - 첫 장에서 밀어서 안내판으로 → data-flip 이 붙지 않음 · 점으로 처음 들어가면 붙음
