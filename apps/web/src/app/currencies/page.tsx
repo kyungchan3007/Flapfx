@@ -5,7 +5,7 @@ import { DEFAULT_CODE } from "@/features/currencies/browse/route";
 import { JsonLd } from "@/shared/seo/json-ld";
 import { breadcrumbLd, pageMeta } from "@/shared/seo/seo";
 
-export const metadata: Metadata = pageMeta({ path: "/currencies" });
+export const metadata: Metadata = pageMeta({ path: "/currencies", canonical: `/currencies/${DEFAULT_CODE}` });
 
 // /currencies — 달러를 먼저 보여 줌
 export default async function Page() {

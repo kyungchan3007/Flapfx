@@ -2,6 +2,7 @@
 // 가장 싼 달 = low(노랑) · 가장 비싼 달 = high(빨강) · 나머지 값 있는 달 = mid(연한 파랑) · 값 없는 달 = none (막대 없음 · 지어내지 않음)
 import type { AirfareCalendar } from "@hav/shared/airfare";
 import { hbarWidth } from "@hav/ui/lib/chart/month-bars-layout";
+import { koreaMonth } from "@/shared/airfare/airfare";
 import { type FareRank, fareRank } from "./fare-rank-view";
 import type { TravelTiming } from "./travel-timing";
 
@@ -38,8 +39,7 @@ export function yearAria(t: TravelTiming, nowMonth: number | null = null): strin
 }
 
 const KST_MS = 9 * 60 * 60 * 1000;
-/** 한국 시간(UTC+9) 달 1~12 */
-export const koreaMonth = (now: Date): number => new Date(now.getTime() + KST_MS).getUTCMonth() + 1;
+export { koreaMonth };
 /** 한국 시간 날짜 "YYYY-MM-DD" */
 export const koreaToday = (now: Date): string => new Date(now.getTime() + KST_MS).toISOString().slice(0, 10);
 

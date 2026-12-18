@@ -138,7 +138,7 @@ export function FactsCard({ id, prefix, live = true, facts, label = "오늘 숫�
             {id === "hero" && (
               <div>
                 {link && (
-                  <a data-testid={t("fact-link")} href={link.href}>
+                  <a data-testid={t("fact-link")} href={link.href} className="press-fade tap-44">
                     {link.text}
                   </a>
                 )}

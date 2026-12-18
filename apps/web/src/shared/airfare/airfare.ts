@@ -11,6 +11,9 @@ const man = (v: number) => (v / 10000).toFixed(1);
 const md = (iso: string) => `${Number(iso.slice(5, 7))}월 ${Number(iso.slice(8, 10))}일`;
 const dot = (iso: string) => `${iso.slice(5, 7)}.${iso.slice(8, 10)}`;
 
+/** 한국 시간(UTC+9) 달 1~12 */
+export const koreaMonth = (now: Date): number => new Date(now.getTime() + 9 * 60 * 60 * 1000).getUTCMonth() + 1;
+
 export function weekdayLabel(iso: string): string {
   return WEEKDAYS[weekdayIndex(iso)];
 }

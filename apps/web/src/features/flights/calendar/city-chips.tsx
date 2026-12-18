@@ -3,6 +3,7 @@
 // 도시 칩 한 줄 + 더보기 판 (작업 0437 · 시안 B) — 그리기만 · 나누기 · 열고 닫기는 use-city-chips
 //   판은 줄 아래에 겹쳐 떠 아래 내용을 밀지 않음 · 휴대폰은 판 대신 바텀 시트(city-sheet · 작업 0511) · 숨은 재기 줄(af-measure)은 낭독기 · 초점에서 빠짐
 import { Flag } from "@hav/ui/data/flag";
+import type { RefCallback } from "react";
 import { AIRPORT_FLAG } from "./airfare-view";
 import { CitySheet } from "./city-sheet";
 import { useCityChips } from "./use-city-chips";
@@ -11,8 +12,8 @@ export type CityChip = { airport: string; city: string };
 
 export function CityChips({ cities, airports, names, selected, onChoose }: { cities: CityChip[]; airports: string[]; names: Record<string, string>; selected: string; onChoose: (airport: string) => void }) {
   const { rootRef, measureRef, moreRef, ...c } = useCityChips(airports, selected, onChoose);
-  const chip = (testid: string, airport: string, choose: (a: string) => void) => (
-    <button key={airport} type="button" data-testid={testid} data-airport={airport} aria-pressed={airport === selected} onClick={() => choose(airport)}>
+  const chip = (testid: string, airport: string, choose: (a: string) => void, ref?: RefCallback<HTMLElement>) => (
+    <button key={airport} ref={ref} type="button" data-testid={testid} data-airport={airport} aria-pressed={airport === selected} onClick={() => choose(airport)}>
       <span data-testid="airfare-chip-flag" className="fl">
         <Flag country={AIRPORT_FLAG[airport] ?? null} label="" className="h-full w-full" />
       </span>
@@ -35,10 +36,10 @@ export function CityChips({ cities, airports, names, selected, onChoose }: { cit
   return (
     <>
       <div ref={rootRef} className="af-cities" role="group" aria-label="도시 고르기" onKeyDown={c.onKey} onBlur={(e) => c.onBlur(e.relatedTarget)}>
-        <div className="af-chips af-row-chips">{c.row.map((a) => chip("airfare-chip", a, c.choose))}</div>
+        <div className="af-chips af-row-chips">{c.row.map((a) => chip("airfare-chip", a, c.choose, c.flip(a)))}</div>
         {c.count > 0 && (
           <>
-            <button ref={moreRef} type="button" data-testid="airfare-more" className="af-more" aria-haspopup={c.phone ? "dialog" : undefined} aria-expanded={c.open} aria-controls={c.phone ? undefined : c.panelId} aria-label={c.name} onClick={c.toggle}>
+            <button ref={moreRef} type="button" data-testid="airfare-more" className="press af-more" aria-haspopup={c.phone ? "dialog" : undefined} aria-expanded={c.open} aria-controls={c.phone ? undefined : c.panelId} aria-label={c.name} onClick={c.toggle}>
               {/* 화살표는 장식 — 낭독에서 숨김 (작업 0471) · 한 덩어리로 감싸 단추 안 간격은 그대로 */}
               <span>
                 {c.words}

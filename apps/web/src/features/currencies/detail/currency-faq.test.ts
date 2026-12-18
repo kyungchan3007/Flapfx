@@ -8,7 +8,7 @@
 //   export type FaqCountry = { country: string; name: string; relative: number | null; year: number | null }
 //   export function faqCountry(code: string, rows: { country: string; relative: number; year: number }[] | null): FaqCountry | null   // 그 통화를 쓰는 첫 나라(TRAVEL_COUNTRIES 순서) · 물가 줄이 없으면 relative · year 는 null · 쓰는 나라가 없으면 null
 //   export type CurrencyFaqItem = { q: string; a: string; open: boolean; href: string | null }
-//   export function currencyFaq(p: { code: string; name: string; rate: { baseRate: number; unit: number; date: string } | null; stats: { min: number; avg: number } | null; signal: 'cheap'|'normal'|'expensive'|null; country: FaqCountry | null }): CurrencyFaqItem[]
+//   export function currencyFaq(p: { code: string; name: string; rate: { baseRate: number; unit: number; date: string } | null; stats: { min: number; avg: number } | null; signal: 'cheap'|'normal'|'expensive'|null; windowDays: number; country: FaqCountry | null }): CurrencyFaqItem[]
 //       name = currencyName(code) 예 "엔화" · signal = 90일 신호 단계(작업 0438) · 첫 문항 answer { verdict, lines: { label, value }[] } · a 는 구조화 데이터용 짧은 문장
 //   apps/web/src/app/currencies/[code]/page.tsx — JsonLd 로 faqLd(items) (작업 0344 에 만든 apps/web/src/shared/seo/seo.ts 의 faqLd)
 // 주소는 작업 0344 의 countryPath(code) = "/prices/JPN"
@@ -113,7 +113,7 @@ describe("쓰는 나라 (질문 셋)", () => {
 });
 
 describe("자주 묻는 질문 넷 (시안 6-new · 처음 두 개 펼침)", () => {
-  const base = { code: "JPY", name: "엔화", rate: JPY, stats: STATS, signal: "normal" as const, country: { country: "JPN", name: "일본", relative: 1.12, year: 2025 } };
+  const base = { code: "JPY", name: "엔화", rate: JPY, stats: STATS, signal: "normal" as const, windowDays: 90, country: { country: "JPN", name: "일본", relative: 1.12, year: 2025 } };
 
   it("질문 문장 — 시안 6-new 그대로 · 순서 · 처음 두 개만 펼침", () => {
     const f = currencyFaq(base);
@@ -173,14 +173,15 @@ describe("자주 묻는 질문 넷 (시안 6-new · 처음 두 개 펼침)", () 
 // 작업 0438 — 첫 답: 결론 한 줄 + 근거 짧은 줄 셋 (사용자 결정: 핵심이 한눈에 들어오게 짧은 줄로)
 describe("첫 답 — 결론 · 근거 줄 · 구조화 데이터용 짧은 문장 (작업 0438)", () => {
   type P = Parameters<typeof currencyFaq>[0];
-  const USD: P = { code: "USD", name: "달러", rate: { baseRate: 1326.1, unit: 1, date: "2026-12-03", source: "koreaexim" as const }, stats: { min: 1322.6, avg: 1441.3 }, signal: "cheap", country: null };
+  const USD: P = { code: "USD", name: "달러", rate: { baseRate: 1326.1, unit: 1, date: "2026-12-03", source: "koreaexim" as const }, stats: { min: 1322.6, avg: 1441.3 }, signal: "cheap", windowDays: 90, country: null };
   const first = (over: Partial<P> = {}) => currencyFaq({ ...USD, ...over })[0];
   const lines = (over: Partial<P> = {}) => first(over).answer?.lines.map((l) => `${l.label} ${l.value}`);
 
   it("결론 셋 — 신호 낮음 · 보통 · 높음", () => {
-    expect(first().answer?.verdict).toBe("네, 싼 편입니다.");
-    expect(first({ signal: "normal" }).answer?.verdict).toBe("보통입니다.");
-    expect(first({ signal: "expensive" }).answer?.verdict).toBe("비싼 편입니다.");
+    // 작업 0619 — 어느 기간을 본 판단인지 함께 · 화면은 좁은 폭 한 줄을 위해 짧게
+    expect(first().answer?.verdict).toBe("최근 90일 중 싼 편입니다.");
+    expect(first({ signal: "normal" }).answer?.verdict).toBe("최근 90일 중 보통입니다.");
+    expect(first({ signal: "expensive" }).answer?.verdict).toBe("최근 90일 중 비싼 편입니다.");
   });
   it("신호가 없으면 결론 없음 · 근거는 그대로 · 문장에도 결론을 지어내지 않음", () => {
     expect(first({ signal: null }).answer?.verdict).toBeNull();
@@ -195,21 +196,21 @@ describe("첫 답 — 결론 · 근거 줄 · 구조화 데이터용 짧은 문�
     expect(lines({ rate: { baseRate: 1322.6, unit: 1, date: "2026-12-03", source: "koreaexim" as const } })?.[2]).toBe("1년 최저와 같음");
     const same = { stats: { min: 1300, avg: 1326.1 } };
     expect(lines(same)?.[1]).toBe("1년 평균과 거의 같음");
-    expect(first(same).a).toBe("네, 싼 편입니다. 오늘 1,326.1원으로 1년 평균과 거의 같습니다.");
+    expect(first(same).a).toBe("네, 최근 90일 중에는 싼 편입니다. 오늘 1,326.1원으로 1년 평균과 거의 같습니다.");
   });
   it("값 없음 — 1년 기록이 없으면 오늘 줄만 · 오늘 값이 없으면 '자료 없음'", () => {
     expect(lines({ stats: null })).toEqual(["오늘 1,326.1원"]);
-    expect(first({ stats: null }).a).toBe("네, 싼 편입니다. 오늘 1,326.1원입니다.");
+    expect(first({ stats: null }).a).toBe("네, 최근 90일 중에는 싼 편입니다. 오늘 1,326.1원입니다.");
     expect(first({ rate: null, stats: null }).a).toBe("자료 없음");
     expect(first({ rate: null, stats: null }).answer).toBeUndefined();
   });
   it("구조화 데이터용 a — 작업서 문장 그대로", () => {
-    expect(first().a).toBe("네, 싼 편입니다. 오늘 1,326.1원으로 1년 평균보다 8% 낮습니다.");
+    expect(first().a).toBe("네, 최근 90일 중에는 싼 편입니다. 오늘 1,326.1원으로 1년 평균보다 8% 낮습니다.");
   });
   it("단위가 1 이 아니면(100엔) 오늘 값 앞에 단위", () => {
     const jpy = { code: "JPY", name: "엔화", rate: JPY, stats: STATS };
     expect(lines(jpy)).toEqual(["오늘 100엔 846.76원", "1년 평균보다 7% 낮음", "1년 최저와 1.6% 차이"]);
-    expect(first(jpy).a).toBe("네, 싼 편입니다. 오늘 100엔 846.76원으로 1년 평균보다 7% 낮습니다.");
+    expect(first(jpy).a).toBe("네, 최근 90일 중에는 싼 편입니다. 오늘 100엔 846.76원으로 1년 평균보다 7% 낮습니다.");
   });
   it("내부 용어 없음 · 나눠 그리는 답은 첫 문항만", () => {
     expect(JSON.stringify(first())).not.toMatch(/신호|하위|상위|백분위/);
@@ -219,27 +220,62 @@ describe("첫 답 — 결론 · 근거 줄 · 구조화 데이터용 짧은 문�
 
 // e2e verdict-lines "자주 묻는 질문 1 의 답은 판정 줄과 같은 결론" 에서 옮김 (작업 0510)
 describe("첫 답의 결론 = 판정 줄의 판정", () => {
-  const RESULT: Record<string, string> = { 낮음: "네, 싼 편입니다.", 보통: "보통입니다.", 높음: "비싼 편입니다." };
-  const first = (signal: "cheap" | "normal" | "expensive" | null) => currencyFaq({ code: "JPY", name: "엔화", rate: JPY, stats: STATS, signal, country: null })[0];
+  // 작업 0619 — 화면(short)과 구조화 자료(long)의 결론
+  const RESULT: Record<string, { short: string; long: string }> = {
+    낮음: { short: "최근 90일 중 싼 편입니다.", long: "네, 최근 90일 중에는 싼 편입니다." },
+    보통: { short: "최근 90일 중 보통입니다.", long: "최근 90일 중에는 보통입니다." },
+    높음: { short: "최근 90일 중 비싼 편입니다.", long: "최근 90일 중에는 비싼 편입니다." },
+  };
+  const first = (signal: "cheap" | "normal" | "expensive" | null) => currencyFaq({ code: "JPY", name: "엔화", rate: JPY, stats: STATS, signal, windowDays: 90, country: null })[0];
   it.each(["cheap", "normal", "expensive"] as const)("%s — 판정 줄 끝 낱말과 같은 결론 · 오늘 값 · 지운 설명 문장 없음", (signal) => {
     const conclusion = RESULT[pinBasis(signal, 0.12).split(" · ").at(-1)!];
     const { a, answer } = first(signal);
-    expect(answer?.verdict).toBe(conclusion);
-    expect(a).toContain(conclusion);
+    expect(answer?.verdict).toBe(conclusion.short);
+    expect(a).toContain(conclusion.long);
     expect(a).toMatch(/오늘 .*\d[\d,.]*원/);
     expect(a).not.toMatch(/최근 \d+일 중 (\d+%의 날보다|가장 (낮|높)습니다)|최근 \d+일 중간 수준/);
   });
   it("신호가 없으면 결론 없음", () => {
-    for (const c of Object.values(RESULT)) expect(first(null).a).not.toContain(c);
+    for (const c of Object.values(RESULT)) expect(first(null).a).not.toContain(c.long);
+    expect(first(null).a).not.toMatch(/최근|편입니다/);
   });
 });
 
 // e2e verdict-lines "질문 1 의 답" 에서 옮김 (작업 0510) — 결론 셋 · 신호 없음 · 오늘 값 줄은 위 0438 묶음에 있음
 describe("첫 답은 지운 설명 문장이 아님 (작업 0351 · 0510)", () => {
   it.each(["cheap", "normal", "expensive", null] as const)("신호 %s — 문장 · 근거 줄 어디에도 옛 설명이 없음", (signal) => {
-    const first = currencyFaq({ code: "JPY", name: "엔", rate: { baseRate: 912.3, unit: 100, date: "2026-12-03", source: "koreaexim" as const }, stats: { min: 880, avg: 950 }, signal, country: null })[0];
+    const first = currencyFaq({ code: "JPY", name: "엔", rate: { baseRate: 912.3, unit: 100, date: "2026-12-03", source: "koreaexim" as const }, stats: { min: 880, avg: 950 }, signal, windowDays: 90, country: null })[0];
     const text = JSON.stringify([first.a, first.answer]);
     expect(text).toMatch(/오늘 .*\d[\d,.]*원/);
     expect(text).not.toMatch(/최근 \d+일 중 (\d+%의 날보다|가장 (낮|높)습니다)|최근 \d+일 중간 수준/);
+  });
+});
+
+// 작업 0619 — 90일 판단과 1년 비교의 방향이 다를 때만 "다만" 으로 이음 (글만 읽어도 맞는 답)
+describe("첫 답 — 90일 판단 + 1년 비교", () => {
+  const said = (signal: "cheap" | "normal" | "expensive" | null, baseRate: number, over: { stats?: null; windowDays?: number } = {}) =>
+    currencyFaq({ code: "USD", name: "달러", rate: { baseRate, unit: 1, date: "2026-12-03", source: "koreaexim" as const }, stats: over.stats === null ? null : { min: 1200, avg: 1400 }, signal, windowDays: over.windowDays ?? 90, country: null })[0].a;
+  const HIGHER = 1484; // 1년 평균보다 6% 높음
+  const LOWER = 1316; // 6% 낮음
+  const SAME = 1400;
+
+  it.each([
+    ["cheap", HIGHER, "네, 최근 90일 중에는 싼 편입니다. 오늘 1,484원이며, 다만 1년 평균보다는 6% 높습니다."],
+    ["cheap", LOWER, "네, 최근 90일 중에는 싼 편입니다. 오늘 1,316원으로 1년 평균보다 6% 낮습니다."],
+    ["cheap", SAME, "네, 최근 90일 중에는 싼 편입니다. 오늘 1,400원으로 1년 평균과 거의 같습니다."],
+    ["normal", HIGHER, "최근 90일 중에는 보통입니다. 오늘 1,484원으로 1년 평균보다 6% 높습니다."],
+    ["normal", LOWER, "최근 90일 중에는 보통입니다. 오늘 1,316원으로 1년 평균보다 6% 낮습니다."],
+    ["normal", SAME, "최근 90일 중에는 보통입니다. 오늘 1,400원으로 1년 평균과 거의 같습니다."],
+    ["expensive", HIGHER, "최근 90일 중에는 비싼 편입니다. 오늘 1,484원으로 1년 평균보다 6% 높습니다."],
+    ["expensive", LOWER, "최근 90일 중에는 비싼 편입니다. 오늘 1,316원이며, 다만 1년 평균보다는 6% 낮습니다."],
+    ["expensive", SAME, "최근 90일 중에는 비싼 편입니다. 오늘 1,400원으로 1년 평균과 거의 같습니다."],
+    [null, HIGHER, "오늘 1,484원으로 1년 평균보다 6% 높습니다."],
+  ] as const)("%s · 오늘 %s", (signal, rate, text) => {
+    expect(said(signal, rate)).toBe(text);
+  });
+
+  it("1년 기록이 없으면 비교 없음 · 기간 숫자는 받은 값 그대로", () => {
+    expect(said("expensive", LOWER, { stats: null })).toBe("최근 90일 중에는 비싼 편입니다. 오늘 1,316원입니다.");
+    expect(said("cheap", LOWER, { windowDays: 60 })).toMatch(/^네, 최근 60일 중에는 /);
   });
 });

@@ -17,7 +17,7 @@ export function NextCards({ v }: { v: CountryView }) {
             <p className="mt-1 text-[1rem] font-bold">{c.title}</p>
             <p className="mt-3 text-[1.5rem] leading-tight font-bold tracking-display tabular-nums sm:text-[1.75rem]">{c.big}</p>
             <p className="mt-1 text-note">{c.say}</p>
-            <Link href={c.href} data-track={c.track} className="mt-4 inline-block text-small font-bold text-fg underline-offset-2 hover:underline">
+            <Link href={c.href} data-track={c.track} className="press-fade mt-4 inline-block text-small font-bold text-fg underline-offset-2 hover:underline">
               {c.link} ›
             </Link>
           </article>

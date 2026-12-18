@@ -2,7 +2,7 @@
 //   기준: .tmp/redesign-1118/F/chart.js 의 monotone · lineChart (곡선 · 눈금 · 최고/최저 점 · 끝 말풍선 · 시간표)
 //   부품 계약: monotonePath · valueScale · extremeIndices · stackBubbles · chartSchedule · progressAt
 import { describe, expect, it } from "vitest";
-import { chartSchedule, extremeIndices, monotonePath, progressAt, stackBubbles, valueScale } from "./line-chart";
+import { breakRuns, chartSchedule, extremeIndices, monotonePath, progressAt, stackBubbles, valueScale } from "./line-chart";
 import { PHONE, WIDE, endBubblePos, focusOpacity, lineChartLayout, markTagPos, markTagX, refColor, refLabelX, revealText, sizes, xTickPos, yTickDy } from "./line-chart-layout";
 
 type P = [number, number];
@@ -363,5 +363,41 @@ describe("lineChartLayout phoneEnd 선택지", () => {
 
   it("넓은 화면(560 이상)은 켜도 그대로", () => {
     for (const W of [560, 900]) expect(box(W, { phoneEnd: "dot" })).toEqual(box(W));
+  });
+});
+
+// 작업 0617 — 배치 결과 기억 (점 줄이기는 작업 0621 에서 뺌)
+describe("lineChartLayout 그린 선 기억", () => {
+  type Point = { x: number; v: number };
+  const make = (n: number): Point[] => Array.from({ length: n }, (_, i) => ({ x: i, v: i === Math.floor(n * 0.4) ? 990 : i === Math.floor(n * 0.7) ? 10 : 500 + Math.sin(i / 9) * 100 + ((i * 13) % 17) }));
+  type Extra = { W?: number; max?: number; x?: [number, number]; maxStep?: number };
+  const layout = (points: Point[], { W = 720, max = 1000, x = [0, points.at(-1)!.x], maxStep }: Extra = {}) =>
+    lineChartLayout({ W, x, y: { min: 0, max, ticks: [] }, xTicks: [], series: [{ id: "a", color: "red", points, maxStep }] });
+  /** 원본 점을 모두 이은 선 */
+  const full = (l: ReturnType<typeof layout>, maxStep = Number.POSITIVE_INFINITY) => breakRuns(l.shapes[0].pts, maxStep).map((r) => monotonePath(r.map((q) => [q.x, q.y]))).join("");
+
+  it("선은 원본 점을 모두 이은 것과 글자까지 같음", () => {
+    for (const W of [720, 900]) {
+      const l = layout(make(365), { W });
+      expect(365).toBeLessThanOrEqual(l.PW);
+      expect(l.shapes[0].d).toBe(full(l));
+    }
+  });
+  it("같은 자료 · 같은 폭과 축이면 다시 계산하지 않음", () => {
+    const points = make(4000);
+    expect(layout(points).shapes[0].runs).toBe(layout(points).shapes[0].runs);
+  });
+  it.each([
+    ["폭", { W: 420 }],
+    ["세로 축", { max: 2000 }],
+    ["가로 범위", { x: [-1000, 4999] as [number, number] }],
+    ["끊는 간격", { maxStep: 1 }],
+  ])("%s 이 바뀌면 새 선 · 되돌리면 처음과 같음", (_name, extra) => {
+    const points = make(4000).map((q, i) => ({ x: i < 2000 ? i : i + 1000, v: q.v })); // 가운데 빈 구간
+    const first = layout(points).shapes[0].d;
+    const changed = layout(points, extra).shapes[0].d;
+    expect(changed).not.toBe(first);
+    expect(changed).toBe(layout([...points], extra).shapes[0].d);
+    expect(layout(points).shapes[0].d).toBe(first);
   });
 });

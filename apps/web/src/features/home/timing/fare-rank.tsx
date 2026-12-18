@@ -51,7 +51,7 @@ export function FareRankPlate({ rank }: { rank: FareRank }) {
         ))}
       </ol>
       <div className="fr-more">
-        <Link data-testid="fare-rank-link" href="/flights" prefetch={false} className="tap-44 inline-flex items-center gap-1.5 border-b-2 border-cheap pb-0.5 font-bold text-cheap hover:text-fg">
+        <Link data-testid="fare-rank-link" href="/flights" prefetch={false} className="press-fade tap-44 inline-flex items-center gap-1.5 border-b-2 border-cheap pb-0.5 font-bold text-cheap hover:text-fg">
           도시 {rank.cityCount}곳 요금 모두 보기 ›
         </Link>
       </div>

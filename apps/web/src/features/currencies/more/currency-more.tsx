@@ -63,7 +63,7 @@ export function CurrencyMore() {
               <h2 id="currency-side-title" className="text-[1.375rem] font-bold text-fg">
                 {SIDE_TITLE}
               </h2>
-              <button type="button" data-side-close data-testid="currency-sidebar-close" aria-label="닫기" onClick={onClose} className="tap-44 grid size-11 place-items-center rounded-full border-2 border-line text-fg hover:bg-surface-2">
+              <button type="button" data-side-close data-testid="currency-sidebar-close" aria-label="닫기" onClick={onClose} className="press tap-44 grid size-11 place-items-center rounded-full border-2 border-line text-fg hover:bg-surface-2">
                 <span aria-hidden>✕</span>
               </button>
             </div>
@@ -95,7 +95,7 @@ export function CurrencyMore() {
                   data-track-currency={r.currency}
                   aria-current={r.current ? "page" : undefined}
                   onClick={(e) => void onRow(r.currency, e)}
-                  className={`${ROW_GRID} rounded-[0.5rem] px-2 py-2.5 hover:bg-surface-2 aria-[current=page]:bg-surface-2`}
+                  className={`press-fade ${ROW_GRID} rounded-[0.5rem] px-2 py-2.5 hover:bg-surface-2 aria-[current=page]:bg-surface-2`}
                 >
                   <span data-fly-to={r.currency} className="block">
                     <CurrencyFlag currency={r.currency} className="h-[1.1875rem] w-7 rounded-[3px]" />

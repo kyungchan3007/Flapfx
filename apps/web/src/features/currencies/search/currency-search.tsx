@@ -63,7 +63,7 @@ export function CurrencySearch({ codes }: { codes: string[] }) {
             aria-selected={i === active}
             onClick={() => choose(hit.code)}
             onMouseMove={() => i !== active && setActive(i)}
-            className={`cursor-pointer border-b border-line px-4 py-3 text-body text-fg last:border-b-0 ${i === active ? "bg-surface-2" : ""}`}
+            className={`press-fade cursor-pointer border-b border-line px-4 py-3 text-body text-fg last:border-b-0 ${i === active ? "bg-surface-2" : ""}`}
           >
             {hitText(hit)}
           </li>

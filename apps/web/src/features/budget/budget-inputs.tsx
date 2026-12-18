@@ -29,7 +29,7 @@ export function BudgetInputs({ budget, daily, choose, pageBudget }: ReturnType<t
           const current = pageBudget === chip.value;
           return (
             // 지금 페이지 칩은 주소가 그대로라 칸의 값만 되돌림
-            <Link key={chip.value} href={budgetPath(chip.slug)} scroll={false} className="bud-chip" data-on={budget.typed === chip.value || undefined} aria-current={current ? "page" : undefined} onClick={current ? () => choose(chip.value) : undefined}>
+            <Link key={chip.value} href={budgetPath(chip.slug)} scroll={false} className="press bud-chip" data-on={budget.typed === chip.value || undefined} aria-current={current ? "page" : undefined} onClick={current ? () => choose(chip.value) : undefined}>
               {chip.text}
             </Link>
           );

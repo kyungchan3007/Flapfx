@@ -24,7 +24,7 @@ export function NavBar({ title, accent = "fx", logo, links, action }: { title: s
       {/* 덮개 — nav 보다 먼저 그려 메뉴 판 아래에 깔림 · 장식이라 낭독 · 초점에서 빠짐(키보드는 Esc) */}
       {open && <div aria-hidden onClick={dismiss} className="absolute inset-x-0 top-full h-[calc(100dvh-3.5rem)] bg-scrim/45 sm:hidden" />}
       <nav className="relative mx-auto flex h-14 max-w-page items-center justify-between gap-6 text-fg sm:h-18 sm:justify-start sm:gap-4 md:gap-14">
-        <a href="/" className="tap-44 flex shrink-0 items-center gap-2 font-display text-[1.375rem] font-extrabold tracking-[-0.05em] text-foam sm:text-[1.75rem]">
+        <a href="/" className="press-fade tap-44 flex shrink-0 items-center gap-2 font-display text-[1.375rem] font-extrabold tracking-[-0.05em] text-foam sm:text-[1.75rem]">
           {logo}
           <span>
             {head}
@@ -42,7 +42,7 @@ export function NavBar({ title, accent = "fx", logo, links, action }: { title: s
           aria-expanded={open}
           aria-controls={menuId}
           onClick={toggle}
-          className="tap-44 -mr-2 inline-flex size-10 items-center justify-center rounded-[0.625rem] text-foam sm:hidden"
+          className="press tap-44 -mr-2 inline-flex size-10 items-center justify-center rounded-[0.625rem] text-foam sm:hidden"
         >
           <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
             {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
@@ -60,7 +60,7 @@ export function NavBar({ title, accent = "fx", logo, links, action }: { title: s
                 href={l.href}
                 aria-current={l.current ? "page" : undefined}
                 onClick={() => close()}
-                className={`block rounded-full px-3.5 py-2 whitespace-nowrap transition-colors sm:px-2 sm:py-1.5 md:px-3.5 ${l.current ? "bg-foam font-bold text-pin-cheap" : "text-foam/85 hover:bg-foam/10 hover:text-foam"}`}
+                className={`press-fade block rounded-full px-3.5 py-2 whitespace-nowrap sm:px-2 sm:py-1.5 md:px-3.5 ${l.current ? "bg-foam font-bold text-pin-cheap" : "text-foam/85 hover:bg-foam/10 hover:text-foam"}`}
               >
                 {l.label}
               </a>

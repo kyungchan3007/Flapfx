@@ -8,16 +8,18 @@ import { TextLink } from "@hav/ui/text/text-link";
 import type { CSSProperties } from "react";
 import { SiteNav } from "@/shared/nav/site-nav";
 import { BudgetInputs } from "./budget-inputs";
-import { rankBudget } from "./budget-rank";
+import { DEFAULT_CHIP, rankBudget } from "./budget-rank";
 import { BudgetRow } from "./budget-row";
 import { BudgetSummary } from "./budget-summary";
 import { useBudgetRank } from "./use-budget-rank";
 import "./budget.css";
 import { UpdatesLink } from "@/shared/footer/updates-link";
+import { FaqSection } from "@/shared/faq/faq-section";
+import { budgetFaq } from "./budget-faq";
 
 /** pageBudget — 금액별 고정 페이지의 금액 (/budget 은 없음 · 기본 100만원) */
 export function BudgetPage({ calendar, levels, pageBudget }: { calendar: AirfareCalendar | null; levels: PriceLevels | null; pageBudget?: number }) {
-  const input = useBudgetRank(pageBudget ?? 1_000_000);
+  const input = useBudgetRank(pageBudget ?? DEFAULT_CHIP.value);
   const view = rankBudget({ calendar, levels, budget: input.budget.value, daily: input.daily.value });
   const row = (r: (typeof view.rows)[number]) => <BudgetRow key={r.city} row={r} line={view.line} />;
   return (
@@ -61,6 +63,7 @@ export function BudgetPage({ calendar, levels, pageBudget }: { calendar: Airfare
           )}
           {view.skipped.length > 0 && <p data-testid="budget-skipped">{`물가 자료가 없어 뺀 도시 · ${view.skipped.join(" · ")}`}</p>}
         </div>
+        <FaqSection id="budget-faq" title="예산 여행, 자주 묻는 질문" items={budgetFaq(view, input.budget.value, input.daily.value)} />
       </main>
       <PageFooter width="max-w-6xl">
         자료: 세계은행 · IMF 외 ·{" "}

@@ -80,7 +80,7 @@ function Row({ row, f, motion }: { row: DestinationRowData; f: PillFrame; motion
     </div>
   );
   return row.href ? (
-    <Link href={row.href} aria-label={rowLinkLabel(row)} style={rowStyle} className="block hover:bg-surface-2/60">
+    <Link href={row.href} aria-label={rowLinkLabel(row)} style={rowStyle} className="press-fade transition-none! block hover:bg-surface-2/60">
       {body}
     </Link>
   ) : (

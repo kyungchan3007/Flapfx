@@ -2,7 +2,7 @@
 //
 // builder 가 만들 것 — packages/ui/src/lib/motion/count-up.ts
 //   export const COUNT_UP_MS = 1000                                  // 약 1초
-//   export function countUpStart(final: number, digits = 0): number  // 0 이 아니라 최종 값 근처(85%)에서 시작 · 소수 자리에 맞춰 반올림 · 최종 값이 0 이면 0
+//   export function countUpStart(final: number, digits = 0): number  // 보이는 값에서 0 쪽으로 1% 와 마지막 자리 3칸 중 큰 쪽만큼 떨어져 시작 (작업 0613 · 그 전 85%) · 0 을 넘지 않음 · 최종 값이 0 이거나 숫자가 아니면 0
 //   export function easeOut(t: number): number                       // 0..1 → 0..1 · 끝에서 느려짐 · 범위 밖은 자름
 //   export function countUpValue(final: number, progress: number, digits = 0): number  // 시작 값 → 최종 값 · progress 0 = 시작 값 · 1 = 정확히 최종 값 · 소수 자리에 맞춰 반올림
 //   export const COUNT_TO_MS = 600                                   // 값을 바꿀 때 이전 값 → 새 값 시간 (작업 0219 · 계산기 결과)
@@ -29,20 +29,30 @@ describe("formatCount — 쉼표 · 소수 자리", () => {
   });
 });
 
-describe("countUpStart — 최종 값 근처에서 시작", () => {
-  it("0 이 아니고 최종 값보다 작음 · 85% 근처", () => {
-    const s = countUpStart(1000);
-    expect(s).toBeGreaterThan(0);
-    expect(s).toBeLessThan(1000);
-    expect(s).toBeCloseTo(850, 0);
+describe("countUpStart — 최종 값 바로 근처에서 시작 (작업 0613)", () => {
+  it("큰 값은 1% 만큼 아래", () => {
+    expect(countUpStart(1000)).toBe(990);
+    expect(countUpStart(835.72, 2)).toBe(827.36);
+    expect(countUpStart(1338.8, 1)).toBe(1325.4);
   });
-  it("소수 자리에 맞춰 반올림", () => {
-    expect(countUpStart(1338.8, 1)).toBe(1138.0);
-    expect(Number.isInteger(countUpStart(1338.8, 0))).toBe(true);
+  it("작은 값은 보이는 마지막 자리 3칸 아래 · 두 쪽이 같으면 그 값", () => {
+    expect(countUpStart(48)).toBe(45);
+    expect(countUpStart(1.25, 2)).toBe(1.22);
+    expect(countUpStart(300)).toBe(297);
   });
-  it("최종 값이 0 이면 0 · 음수는 최종 값 쪽(덜 음수)에서 시작하지 않고 같은 비율", () => {
+  it("보이는 값(소수 자리에 맞춰 반올림한 값)이 기준", () => {
+    expect(countUpStart(47.6)).toBe(45);
+  });
+  it("0 을 넘어가지 않음", () => {
+    expect(countUpStart(2)).toBe(0);
+    expect(countUpStart(-2)).toBe(0); // toBe 는 -0 을 0 으로 치지 않음
+  });
+  it("음수는 0 에 가까운 쪽에서 시작", () => {
+    expect(countUpStart(-100)).toBe(-97);
+  });
+  it("0 이거나 숫자가 아니면 0", () => {
     expect(countUpStart(0)).toBe(0);
-    expect(Math.abs(countUpStart(-100))).toBeLessThan(100);
+    expect(countUpStart(Number.NaN)).toBe(0);
   });
 });
 

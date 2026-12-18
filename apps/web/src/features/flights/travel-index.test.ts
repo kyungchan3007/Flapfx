@@ -8,13 +8,11 @@
 //     - 가장 최근 달로부터 36개월(최근 달 포함)만 보고 달(1~12)마다 평균 · n 은 쓴 값의 수 · 값이 없는 달은 키가 없음
 //   cheapMonth(points: IndexPoint[]): number | null
 //     - 1~12월 모두 값이 2개 이상일 때만 평균이 가장 낮은 달(1~12)을 고름 · 같으면 앞선 달 · 모자라면 null (고르지 않음)
-//   fxMonthlyAverage(rows: { date: string /* YYYY-MM-DD */; baseRate: number; unit: number }[]): IndexPoint[]
-//     - 원/달러 등 환율 일별 줄 → 달별 평균(1단위당 원 = baseRate / unit) · period 오름차순 · 줄이 없는 달은 만들지 않음
 //   travelView(points: IndexPoint[] | null | undefined)
 //     : { kind: "preparing" } | { kind: "ready"; trend: IndexPoint[] /* 오래된 것부터 */; latest: IndexPoint; yoy: number | null; cheapMonth: number | null }
 //     - 없거나 빈 배열이면 { kind: "preparing" } ("준비 중" · 숫자 없음)
 import { describe, expect, it } from "vitest";
-import { type IndexPoint, averageYears, cheapMonth, fxMonthlyAverage, monthlyAverages, travelView, yoyChange } from "./travel-index";
+import { type IndexPoint, averageYears, cheapMonth, monthlyAverages, travelView, yoyChange } from "./travel-index";
 
 /** from ~ to (YYYY-MM · 양끝 포함) 달마다 f(월) 값 */
 function series(from: string, to: string, f: (month: number, year: number) => number): IndexPoint[] {
@@ -87,25 +85,6 @@ describe("달별 평균 · 싼 달", () => {
 
   it("값이 같으면 앞선 달", () => {
     expect(cheapMonth(series("2023-11", "2026-10", () => 100))).toBe(1);
-  });
-});
-
-describe("환율 월평균", () => {
-  it("일별 → 달별 평균 · 오래된 달부터", () => {
-    const r = fxMonthlyAverage([
-      { date: "2026-10-02", baseRate: 1400, unit: 1 },
-      { date: "2026-10-30", baseRate: 1420, unit: 1 },
-      { date: "2026-09-15", baseRate: 1380, unit: 1 },
-    ]);
-    expect(r).toEqual([{ period: "2026-09", value: 1380 }, { period: "2026-10", value: 1410 }]);
-  });
-
-  it("100 단위 통화(엔)는 1단위당 원으로 맞춤 — 900 / 100 = 9", () => {
-    expect(fxMonthlyAverage([{ date: "2026-10-02", baseRate: 900, unit: 100 }])).toEqual([{ period: "2026-10", value: 9 }]);
-  });
-
-  it("줄이 없으면 빈 배열", () => {
-    expect(fxMonthlyAverage([])).toEqual([]);
   });
 });
 

@@ -57,6 +57,51 @@ test("밖 쓰기: 쓰기 대상만 뽑는다", () => {
   assert.deepEqual(writeTargets("cat /etc/hosts && echo hi 2>/dev/null"), []); // 2> 는 표준 에러 리다이렉션, /dev 는 어차피 허용
 });
 
+// 작업 0612 — 훅이 잘못 막은 실제 명령 (따옴표 속 글자를 경로로 읽음 · 실행 위치를 모름)
+const bash = (command, cwd) => ({ tool_name: "Bash", tool_input: { command }, cwd });
+
+test("밖 쓰기: 따옴표 · 주석 속 글자는 쓰기 대상이 아님", () => {
+  const root = "/work/app";
+  for (const c of [
+    `npx vitest run x 2>&1 | grep -E "^ FAIL" | sed 's/.*label.test.ts > //'`,
+    String.raw`cat a.html | sed 's/<[^>]*class="\([^"]*\)"[^>]*>/[\1]/g' | head`,
+    "env | sed 's/=.*/=<설정됨>/'",
+    `rig send lead "키는 /v1/fx/<통화>/history?days=365 뿐; rm /tmp/x 는 예시"`,
+    "ls # 예: echo a > /tmp/x",
+  ]) assert.equal(decide(bash(c), root), null, c);
+});
+
+test("밖 쓰기: 상대 경로는 명령이 실행되는 위치에서 계산", () => {
+  const root = "/work/app";
+  const wt = "/work/app/.tmp/wt-1";
+  assert.equal(decide(bash("mkdir -p ../msg && mv a.png ../msg/a.png", wt), root), null);
+  assert.equal(decide(bash("cd .tmp/wt-1/apps/web && x > ../../.tmp/a.log"), root), null);
+  assert.equal(decide(bash("git fetch -q; cd .tmp/wt-1 && x > ../a.log"), root), null);
+  assert.ok(decide(bash("mkdir -p ../../../msg", wt), root));
+  assert.ok(decide(bash("git fetch -q; cd /work/app && touch ../a", wt), root), "가운데 cd 도 따라감");
+  assert.ok(decide(bash("(cd apps && ls); touch ../a", root), root), "괄호 안 cd 는 밖에 남지 않음");
+  assert.ok(decide(bash("cd \"$D\" && touch ../a", wt), root), "모르는 위치는 저장소 최상위로 봄");
+});
+
+test("밖 쓰기: 따옴표를 거쳐 실제로 쓰는 명령은 계속 막음", () => {
+  const root = "/work/app";
+  for (const c of [
+    'echo a > "/tmp/x y"',
+    "bash -c 'echo a > /tmp/x'",
+    'timeout 5 sh -lc "rm -f /tmp/x"',
+    'eval "echo a > /tmp/x"',
+    'echo "$(date > /tmp/x)"',
+    'echo "`date > /tmp/x`"',
+    `awk '{print > "/tmp/x"}' a.txt`,
+    "echo it\\'s > /tmp/x",
+    "# don't\necho a > /tmp/x",
+    "echo a >> /tmp/x; echo 'b'",
+    "cp $(cat list) /tmp/x",
+    "rm -f \\\n  /tmp/x",
+    "cat a | tee 'b' \"/tmp/x\"",
+  ]) assert.ok(decide(bash(c), root), c);
+});
+
 test("밖 쓰기: 프로젝트 안 · /dev 는 허용, 밖은 차단", () => {
   const root = "/work/app";
   assert.ok(!isOutside("src/a.ts", root));
@@ -1345,6 +1390,20 @@ test("e2e 훅: spec 이름이 아닌 걸러내기 인자 · --only-changed 는 �
   }
 });
 
+// 작업 0612 — 출력 저장(> · 2>&1 · &) 을 걸러내기 인자로 읽어 허용된 spec 을 막음
+test("e2e 훅: 출력 저장은 걸러내기 인자가 아님 · 저장할 파일 이름도 spec 으로 치지 않음", () => {
+  const deps = { allowed: pick(["a.spec.ts"]), loop: quick };
+  for (const c of [
+    "npx playwright test e2e/a.spec.ts --project=wide 2>&1 | tail -15",
+    "npx playwright test e2e/a.spec.ts > ../../.tmp/a.log 2>&1; tail ../../.tmp/a.log",
+    "npx playwright test e2e/a.spec.ts &> .tmp/a.log",
+    "npx playwright test e2e/a.spec.ts >>.tmp/a.log 2>/dev/null &",
+  ]) assert.equal(decideE2e(e2eEvent(c), "/repo", deps), null, c);
+  assert.match(decideE2e(e2eEvent("npx playwright test > a.spec.ts"), "/repo", deps) ?? "", /전체 실행/);
+  assert.match(decideE2e(e2eEvent("npx playwright test e2e/b.spec.ts 2>&1"), "/repo", deps) ?? "", /바꾸지 않은 spec/);
+  assert.match(decideE2e(e2eEvent("npx playwright test prices 2>&1"), "/repo", deps) ?? "", /걸러내기 인자\(prices\)/);
+});
+
 test("e2e 훅: --last-failed · --list 는 통과", () => {
   const deps = { allowed: pick(["a.spec.ts"]), loop: quick };
   assert.equal(decideE2e(e2eEvent("npx playwright test --last-failed"), "/repo", deps), null);
@@ -1521,7 +1580,8 @@ sbTest("0455 R5 · R8 npm run storybook:ui · 설치 전 안내 · 빌드 결과
 const sbParts = (base, skip = () => false) => sbWalk(base).filter((f) => f.endsWith(".tsx") && !/\.(test|stories)\.tsx$/.test(f)).map((f) => f.slice(base.length + 1, -".tsx".length)).filter((p) => !skip(p));
 
 // 작업 0575: web shared 부품 13 → 14 (푸터 업데이트 내역 링크 shared/footer/updates-link.tsx · 사용자 승인 12-15)
-for (const [layer, base, count, skip] of [["web", "apps/web/src/shared", 14, (p) => p.startsWith("seo/")], ["admin", "apps/admin/src/shared/ui", 7, undefined]]) {
+// 작업 0620: web shared 부품 14 → 15 (세 화면이 함께 쓰는 질문 구역 shared/faq/faq-section.tsx)
+for (const [layer, base, count, skip] of [["web", "apps/web/src/shared", 15, (p) => p.startsWith("seo/")], ["admin", "apps/admin/src/shared/ui", 7, undefined]]) {
   sbTest(`0455 R9~R11 ${layer}: 부품마다 스토리 하나 · npm run storybook:${layer} · 검사 프로젝트`, () => {
     const parts = sbParts(base, skip);
     assert.equal(parts.length, count);

@@ -7,6 +7,8 @@ import { TRAVEL_CITIES, TRAVEL_COUNTRIES, budgetOf } from "@hav/shared/travel";
 import { cheapestDay } from "@/shared/airfare/airfare";
 
 export const DAYS = 7;
+/** 화면이 처음 보여 주는 하루 쓰는 돈 — 입력 칸과 구조화 자료가 함께 씀 (작업 0620) */
+export const DEFAULT_DAILY = 100_000;
 /** 예산 칩 — slug 는 금액별 고정 페이지 주소 조각 (작업 0560 · 라우트 · 사이트맵 · 칩 링크가 함께 씀) */
 export const CHIPS = [
   { text: "50만", value: 500_000, slug: "50" },
@@ -15,6 +17,8 @@ export const CHIPS = [
   { text: "300만", value: 3_000_000, slug: "300" },
 ];
 export const budgetPath = (slug: string) => `/budget/${slug}`;
+/** /budget 이 처음 보여 주는 금액 — 대표 주소도 이 금액의 페이지 (작업 0619) */
+export const DEFAULT_CHIP = CHIPS[1]!;
 
 export type BudgetRow = {
   city: string;
@@ -49,6 +53,8 @@ export type BudgetRank = {
   dateLine: string;
   /** 360 미만에서 보이는 짧은 기준일 줄 */
   dateShort: string;
+  /** 순위에 든 도시들이 항공권을 받은 가장 이른 날 · 가장 늦은 날 (작업 0620) · 없으면 null */
+  dates: { first: string; last: string } | null;
 };
 
 const thousand = (v: number) => Math.round(v / 1000) * 1000;
@@ -88,7 +94,7 @@ export function rankBudget({ calendar, levels, budget, daily }: Input): BudgetRa
   const cities = calendar?.cities.filter((c) => c.days.length > 0) ?? [];
   if (!levels || cities.length === 0) {
     // 못 받았다는 글은 본문에 한 번만 — 요약 카드는 빈 값
-    return { failed: true, title, answer: null, summary: { count: "–", lines: ["", ""] }, within: 0, line: 0, rows: [], inside: [], outside: [], skipped: [], dateLine: "", dateShort: "" };
+    return { failed: true, title, answer: null, summary: { count: "–", lines: ["", ""] }, within: 0, line: 0, rows: [], inside: [], outside: [], skipped: [], dateLine: "", dateShort: "", dates: null };
   }
 
   const skipped: string[] = [];
@@ -126,6 +132,7 @@ export function rankBudget({ calendar, levels, budget, daily }: Input): BudgetRa
   });
   const within = rows.filter((r) => !r.over).length;
   const cheapest = rows[0];
+  const days = [...fetched].sort();
 
   return {
     failed: false,
@@ -142,5 +149,6 @@ export function rankBudget({ calendar, levels, budget, daily }: Input): BudgetRa
     outside: rows.slice(within),
     skipped,
     ...dateLinesOf(fetched),
+    dates: days.length > 0 ? { first: days[0]!, last: days.at(-1)! } : null,
   };
 }

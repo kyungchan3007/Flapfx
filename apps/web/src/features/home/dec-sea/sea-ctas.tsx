@@ -9,10 +9,10 @@ export function SeaCtas() {
   const openSea = useSeaPrices();
   return (
     <div className="sb-ctas">
-      <Link href="/prices" className="sb-btn sb-main" onClick={openSea}>
+      <Link href="/prices" className="press sb-btn sb-main" onClick={openSea}>
         {SEA_COPY.pricesButton}
       </Link>
-      <Link href={SEA_COPY.flightsHref} className="sb-btn sb-ghost">
+      <Link href={SEA_COPY.flightsHref} className="press sb-btn sb-ghost">
         {SEA_COPY.flightsButton}
       </Link>
     </div>

@@ -19,7 +19,7 @@ export function CitySheet({ panelRef, backdropRef, onKeyDown, onClose, children 
         <h2 id="city-sheet-title" className={SHEET_TITLE}>
           도시 더 보기
         </h2>
-        <button type="button" data-side-close data-testid="city-sheet-close" aria-label="닫기" onClick={onClose} className="tap-44 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-2 border-line text-fg hover:bg-surface-2">
+        <button type="button" data-side-close data-testid="city-sheet-close" aria-label="닫기" onClick={onClose} className="press tap-44 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-2 border-line text-fg hover:bg-surface-2">
           <span aria-hidden>✕</span>
         </button>
       </div>

@@ -29,7 +29,7 @@ export function PickTrip({ label, changeLabel, testId = "pick-trip-open", classN
         data-testid={testId}
         aria-haspopup="dialog"
         onClick={s.show}
-        className={`min-h-11 rounded-pill ${BUTTON[variant]} ${className}`}
+        className={`press min-h-11 rounded-pill ${BUTTON[variant]} ${className}`}
       >
         {s.picked ? (changeLabel ?? label) : label}
       </button>
@@ -48,7 +48,7 @@ export function PickTrip({ label, changeLabel, testId = "pick-trip-open", classN
               <h2 id={s.ids.title} className="text-[1.375rem] leading-tight font-bold text-cheap">
                 어디로 떠나세요?
               </h2>
-              <button type="button" onClick={s.close} aria-label="닫기" className="-mt-1 -mr-2 grid size-11 place-items-center rounded-pill text-[1.375rem] text-fg-2 hover:bg-surface-2">
+              <button type="button" onClick={s.close} aria-label="닫기" className="press -mt-1 -mr-2 grid size-11 place-items-center rounded-pill text-[1.375rem] text-fg-2 hover:bg-surface-2">
                 ×
               </button>
             </div>
@@ -78,7 +78,7 @@ export function PickTrip({ label, changeLabel, testId = "pick-trip-open", classN
                       aria-selected={i === s.active}
                       onClick={() => s.choose(hit)}
                       onMouseMove={() => i !== s.active && s.setActive(i)}
-                      className={`cursor-pointer border-b border-line px-4 py-3 text-body last:border-b-0 ${i === s.active ? "bg-surface-2" : ""}`}
+                      className={`press-fade cursor-pointer border-b border-line px-4 py-3 text-body last:border-b-0 ${i === s.active ? "bg-surface-2" : ""}`}
                     >
                       {hit.label}
                     </li>
@@ -95,7 +95,7 @@ export function PickTrip({ label, changeLabel, testId = "pick-trip-open", classN
             <ul className="mt-2 flex flex-wrap gap-2">
               {s.popular.map((hit) => (
                 <li key={`${hit.country}-${hit.city}`}>
-                  <button type="button" data-testid="pick-chip" onClick={() => s.choose(hit)} className="min-h-11 rounded-pill border-2 border-cheap px-4 text-body text-cheap hover:bg-surface-2">
+                  <button type="button" data-testid="pick-chip" onClick={() => s.choose(hit)} className="press min-h-11 rounded-pill border-2 border-cheap px-4 text-body text-cheap hover:bg-surface-2">
                     {hit.city}
                   </button>
                 </li>

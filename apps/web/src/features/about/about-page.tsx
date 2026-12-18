@@ -78,7 +78,7 @@ export function AboutPage({ signals, duty }: { signals: Fetched<SignalList>; dut
         <Section id="about-use" title="할 수 있는 일">
           <div className="grid gap-3 sm:grid-cols-3">
             {copy.uses.map((u) => (
-              <Link key={u.href} href={u.href} className="block rounded-[0.625rem] border border-line px-5 py-[1.125rem] transition-colors hover:border-cheap focus-visible:border-cheap">
+              <Link key={u.href} href={u.href} className="press-fade block rounded-[0.625rem] border border-line px-5 py-[1.125rem] hover:border-cheap focus-visible:border-cheap">
                 <b className="block text-[1.125rem] leading-snug text-fg">{u.title}</b>
                 <span className="mt-1.5 block text-[0.9375rem] leading-normal text-fg-2">{u.desc}</span>
                 <span className="mt-3 inline-block text-[0.875rem] font-semibold text-cheap">{u.cta}</span>

@@ -25,6 +25,8 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
     // footer: 푸터 "업데이트 내역" 링크 — 홈 · 항공권 · 여행 물가 · 나라 · 통화 · 예산 · 직구 · 소개 · 오류 · 없는 페이지 10곳이 함께 씀 (기능 폴더끼리 가져오기 금지라 shared 로 · 작업 0575)
     const allowed = [
       "airfare/airfare.ts", // 작업 0483: 웹만 쓰는 파일을 @hav/shared 에서 옮김 (아래 rate · trip · seo · prices 의 같은 표시 포함)
+      "chips/push-front.ts", // 작업 0615: 고른 값을 맨 앞에 · 통화 칩과 항공 도시 칩이 함께 씀
+      "chips/use-chip-flip.ts", // 작업 0615: 칩 자리바꿈 움직임 · 통화 · 도시 칩이 함께 씀
       "chart/line-path.ts", // 작업 0517: 선 경로 계산 (/flights 작은 선 · 통화 흐름이 함께 씀)
       "customs/customs-rate.ts",
       "customs/parse-amount.ts",
@@ -35,6 +37,7 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
       "errors/use-crash-screen.ts",
       "facts/facts-card.tsx",
       "facts/facts.ts",
+      "faq/faq-section.tsx", // 작업 0620: 자주 묻는 질문 구역 · 여행 타이밍 · 예산 · 직구가 함께 씀
       "footer/updates-link.tsx", // 작업 0575: 푸터 업데이트 내역 링크 · 10곳이 함께 씀
       "nav/nav-links.ts",
       "nav/site-nav.tsx",
@@ -55,6 +58,7 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
       "seo/verification.ts",
       "rate/currency-flag.tsx",
       "rate/freshness.ts",
+      "rate/month-points.ts", // 작업 0616: 월 단위 기록 → 그래프 점 · /flights · /calc 가 함께 씀
       "rate/notice.ts", // 작업 0592: 환율 고시 기준 문구 · 통화 상세 · 환전 칸 · 홈 카드가 함께 씀
       "rate/fx-schedule.ts",
       "rate/freshness-note.tsx",

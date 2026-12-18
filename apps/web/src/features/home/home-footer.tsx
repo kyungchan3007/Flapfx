@@ -7,7 +7,7 @@ export function HomeFooter() {
     <PageFooter width="max-w-page">
       <p>
         자료: 수출입은행 외 ·{" "}
-        <a href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</a>
+        <a href="/about" className="press-fade whitespace-nowrap">출처 전체 · 판단 기준</a>
         <UpdatesLink />
       </p>
     </PageFooter>

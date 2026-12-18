@@ -7,7 +7,7 @@ export const UPDATES_LABEL = "업데이트 내역";
 
 export function UpdatesLink() {
   return (
-    <Link href={UPDATES_HREF} className="ml-4 inline-flex min-h-11 min-w-11 items-center whitespace-nowrap max-sm:ml-0 max-sm:flex max-sm:w-fit">
+    <Link href={UPDATES_HREF} className="press-fade ml-4 inline-flex min-h-11 min-w-11 items-center whitespace-nowrap max-sm:ml-0 max-sm:flex max-sm:w-fit">
       {UPDATES_LABEL}
     </Link>
   );

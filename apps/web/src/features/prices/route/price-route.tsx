@@ -100,7 +100,7 @@ function Card({ stop, n, extra, latestYear, signalOf, percentileOf, live, swap =
           <p className="h-(--route-name-h) overflow-hidden text-(length:--route-name) leading-[1.2] font-bold tracking-display">
             <span key={swap} data-testid="route-card-name" className={`block ${nameUpClass(live, swap)}`}>
               {stop.country === "KR" ? stop.name : (
-                <Link data-testid="route-card-link" href={countryPath(stop.country)} className="hover:underline">
+                <Link data-testid="route-card-link" href={countryPath(stop.country)} className="press-fade hover:underline">
                   {stop.name}
                 </Link>
               )}
@@ -230,7 +230,7 @@ function Route({ stops, rt, extras, signalOf, percentileOf, latestYear }: { stop
                 data-mine={s.mine ? "true" : undefined}
                 className={`flex items-center rounded-pill text-[0.8125rem] whitespace-nowrap transition-colors duration-[250ms] ${chipClass(s, active)}`}
               >
-                <button type="button" onClick={() => goto(s.index)} className="tap-44 flex cursor-pointer items-center gap-1.5 rounded-pill py-[0.3125rem] pr-2.5 pl-1.5">
+                <button type="button" aria-current={s.index === active ? "true" : undefined} onClick={() => goto(s.index)} className="press tap-44 flex cursor-pointer items-center gap-1.5 rounded-pill py-[0.3125rem] pr-2.5 pl-1.5">
                   <RouteFlag country={s.country} name={s.name} className="size-4 ring-0" />
                   {s.name}
                   {s.mine && (
@@ -240,7 +240,7 @@ function Route({ stops, rt, extras, signalOf, percentileOf, latestYear }: { stop
                   )}
                 </button>
                 {s.mine && (
-                  <button type="button" data-testid="route-mine-remove" aria-label="이 노선에서 빼기" onClick={rt.remove} className="mr-1.5 grid size-6 cursor-pointer place-items-center rounded-full text-[0.75rem] hover:bg-surface-2">
+                  <button type="button" data-testid="route-mine-remove" aria-label="이 노선에서 빼기" onClick={rt.remove} className="press mr-1.5 grid size-6 cursor-pointer place-items-center rounded-full text-[0.75rem] hover:bg-surface-2">
                     <span aria-hidden>✕</span>
                   </button>
                 )}
