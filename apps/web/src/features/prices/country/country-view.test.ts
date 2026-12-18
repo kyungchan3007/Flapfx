@@ -17,7 +17,7 @@
 import type { AirfareCalendar } from "@hav/shared/airfare";
 import type { PriceLevels } from "@hav/shared/prices";
 import { describe, expect, it } from "vitest";
-import { compareCountries, countryFaq, countryPath, countryTargets, flightCard, moreCountriesText, oneLineAnswer } from "./country-view";
+import { compareCountries, countryFaq, countryPath, countryTargets, flightCard, moreCountriesText, oneLineAnswer, rateSignalSentence } from "./country-view";
 
 const lv = (rows: [string, number][]): PriceLevels => ({ base: "KOR", rows: rows.map(([country, relative]) => ({ country, year: 2025, level: relative * 100, relative, source: "worldbank" })) });
 
@@ -218,5 +218,22 @@ describe("견줘 볼 나라 — 링크 주소", () => {
     for (const h of hrefs) expect(h).toMatch(/^\/prices\/[A-Z]{3}$/);
     expect(hrefs).not.toContain(countryPath("JPN"));
     expect(new Set(hrefs).size).toBe(4);
+  });
+});
+
+// 작업 0619 — 환전 답의 환율 문장 ("낮음입니다" 대신 서술어 · 반올림은 shared percentileText 와 같음)
+describe("rateSignalSentence", () => {
+  it.each([
+    ["cheap", 0.28, "최근 90일 중 72%의 날보다 낮습니다"],
+    ["expensive", 0.83, "최근 90일 중 83%의 날보다 높습니다"],
+    ["cheap", 0, "최근 90일 중 가장 낮습니다"],
+    ["expensive", 1, "최근 90일 중 가장 높습니다"],
+    ["normal", 0.5, "최근 90일 중간 수준입니다"],
+  ] as const)("%s · %s", (signal, percentile, text) => {
+    expect(rateSignalSentence(signal, percentile, 90)).toBe(text);
+  });
+  it("신호 · 백분위가 없으면 null — 문장을 뺌", () => {
+    expect(rateSignalSentence(null, 0.3, 90)).toBeNull();
+    expect(rateSignalSentence("cheap", null, 90)).toBeNull();
   });
 });

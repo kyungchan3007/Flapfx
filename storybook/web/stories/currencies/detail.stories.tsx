@@ -475,3 +475,16 @@ export const NoticeEcos390 = noticeLines("VND", 390, ECOS_WORDS);
 export const NoticePublic270 = noticeLines("USD", 270, PUBLIC, "frankfurter");
 export const NoticePublic320 = noticeLines("USD", 320, PUBLIC, "frankfurter");
 export const NoticePublic390 = noticeLines("USD", 390, PUBLIC, "frankfurter");
+
+// 작업 0619 — 첫 질문의 결론은 어느 기간을 본 판단인지 함께 · 좁은 폭에서도 한 줄
+const firstVerdict: Story["play"] = async () => {
+  await ready();
+  await document.fonts.ready;
+  const verdict = await waitFor(() => within(doc()).getByText(/^최근 \d+일 중 (싼 편|보통|비싼 편)입니다\.$/));
+  verdict.scrollIntoView({ block: "center" });
+  await waitFor(() => expect(lines(verdict)).toBe(1));
+  await expect(overflowX()).toBeLessThanOrEqual(0);
+};
+export const FirstVerdict270: Story = { name: "270 · 첫 질문 결론 — 기간과 함께 한 줄", globals: at(270), play: firstVerdict };
+export const FirstVerdict320: Story = { name: "320 · 첫 질문 결론 — 기간과 함께 한 줄", ...custom(320), play: firstVerdict };
+export const FirstVerdict390: Story = { name: "390 · 첫 질문 결론 — 기간과 함께 한 줄", globals: at(390), play: firstVerdict };

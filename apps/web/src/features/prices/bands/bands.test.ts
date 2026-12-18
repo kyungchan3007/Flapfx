@@ -32,3 +32,18 @@ describe("rateBadgeText — '환율 하위 3% · 낮음' (작업 0212)", () => {
     expect(rateBadgeText("normal", null)).toBe("환율 보통");
   });
 });
+
+// 작업 0619 — 접혀서 가려지는 나라 (첫 HTML 에 링크만 남김)
+import { foldedRows, shownRows } from "./bands";
+
+describe("foldedRows", () => {
+  const list = ["VNM", "IND", "THA", "IDN"];
+  it("접혀 있으면 보이는 줄 뒤의 나머지 · 보이는 줄과 합치면 전부", () => {
+    expect(foldedRows(list, false, 2)).toEqual(["THA", "IDN"]);
+    expect([...shownRows(list, false, 2), ...foldedRows(list, false, 2)]).toEqual(list);
+  });
+  it("펼쳤거나 나라가 적으면 없음", () => {
+    expect(foldedRows(list, true, 2)).toEqual([]);
+    expect(foldedRows(["VNM"], false, 2)).toEqual([]);
+  });
+});
