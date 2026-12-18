@@ -3,7 +3,8 @@
 // 칩 줄 밀림 — FLIP (작업 0231): 그리기 전 자리(옛 자리)를 기억해 두었다가 바뀐 뒤 옛 자리에서 새 자리로 미끄러짐
 //   새 칩은 작게 커지며 들어오고 · 밀려 나가는 칩(data-leaving)은 오른쪽으로 빠지며 사라짐 · 움직임 줄이기 · 다른 탭이 바꾼 것(enabled 거짓)은 움직임 없이 바로
 //   자리는 문서 기준(스크롤이 바뀌어도 같게) · 처음 그림은 움직이지 않음
-//   옛 자리는 누르는 순간에 다시 잼 · 창 폭이 바뀐 뒤 아직 누르지 않았으면 옛 자리가 틀리므로 움직이지 않음 (작업 0618)
+//   창 폭이 바뀐 뒤 아직 누르지 않았으면 옛 자리가 틀리므로 움직이지 않음 (작업 0618)
+//   누르는 순간에 옛 자리를 다시 잼 — cause 를 준 곳은 늘 · 안 준 곳은 폭이 바뀐 뒤 첫 누름만 (누른 뒤 늦게 줄이 바뀌면 그때 잰 자리는 지나간 자리)
 //   cause 를 주면 그 값이 앞 그림과 달라졌을 때만 움직임 (폭 · 글꼴 때문에 줄이 바뀌는 것은 제외)
 import { type RefCallback, useCallback, useEffect, useLayoutEffect, useRef } from "react";
 
@@ -27,6 +28,7 @@ export function useChipFlip(signature: string, enabled: boolean, cause?: string)
   /** 누른 뒤 아직 다시 그리지 않음 */
   const clicked = useRef(false);
   const running = useRef(new WeakMap<HTMLElement, Animation>());
+  const always = cause !== undefined;
 
   useEffect(() => {
     let width = window.innerWidth;
@@ -38,6 +40,7 @@ export function useChipFlip(signature: string, enabled: boolean, cause?: string)
     };
     // 잡기 단계 — 눌러서 줄이 바뀌기 전의, 화면에 보이는 자리
     const measure = () => {
+      if (!always && !stale.current) return;
       prev.current = positions(els.current);
       stale.current = false;
       clicked.current = true;
@@ -48,7 +51,7 @@ export function useChipFlip(signature: string, enabled: boolean, cause?: string)
       window.removeEventListener("resize", resize);
       document.removeEventListener("click", measure, true);
     };
-  }, []);
+  }, [always]);
 
   useLayoutEffect(() => {
     const moved = cause === undefined || cause !== prevCause.current;
