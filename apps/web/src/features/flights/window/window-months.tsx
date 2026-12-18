@@ -6,7 +6,7 @@
 //   지수는 페이지가 이미 받는 air-fare 로 계산(추가 API 없음) · 값이 없는 달은 없는 채로(지어내지 않음) · 숫자 · 달은 화면 읽기에도 같은 글 (글자판은 aria-hidden)
 import { useFlapChar, useWindowMonths } from "./use-window-months";
 import { WINDOW_ART } from "./window-art-colors";
-import { type IndexPoint, barHeightPx, barWidthPct, flapChars, monthValues, oneDecimal, periodRange, windowMonths, windowNote, windowPick } from "./window-months-view";
+import { type IndexPoint, barHeightPx, barWidthPct, flapChars, longestCmp, monthValues, oneDecimal, periodRange, windowMonths, windowNote, windowPick } from "./window-months-view";
 import "./window-months.css";
 
 function FlapCell({ char }: { char: string }) {
@@ -74,21 +74,24 @@ function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof wi
           </div>
           <div className="relative flex min-w-0 flex-col px-11 pt-[2.375rem] pb-[2.125rem] max-[760px]:px-[1.125rem] max-[760px]:pt-6 max-[760px]:pb-[1.375rem]">
             <p className="text-small font-semibold text-fg-2">고른 달의 국제항공료 지수</p>
+            {/* 계절 · 꼬리표 폭을 고정 — 달마다 줄바꿈이 같아 아래 막대 · 단추가 움직이지 않음 (작업 0615) */}
             <div className="mt-2.5 flex flex-wrap items-center gap-x-[1.125rem] gap-y-3">
               <div data-testid="window-flap" aria-hidden="true" className="flex gap-1">
                 {chars.map((c, i) => (
                   <FlapCell key={i} char={c} />
                 ))}
               </div>
-              <div data-testid="window-season" className="text-[1.375rem] leading-snug font-bold">
+              <div data-testid="window-season" className="min-w-[8rem] text-[1.375rem] leading-snug font-bold">
                 {cur.season}
-                <small className="block text-small font-normal text-fg-2">{cur.desc}</small>
+                <small className="block text-small font-normal whitespace-nowrap text-fg-2">{cur.desc}</small>
               </div>
-              <span
-                data-testid="window-tag"
-                className={`inline-flex h-[1.875rem] items-center rounded-[6px] px-3.5 whitespace-nowrap text-[0.8125rem] font-bold ${cur.tone === "low" ? "bg-sun text-fg" : cur.tone === "high" ? "bg-pin-expensive text-on-accent" : "hidden"}`}
-              >
-                {cur.tag ?? ""}
+              <span className="flex w-[7.5rem]">
+                <span
+                  data-testid="window-tag"
+                  className={`inline-flex h-[1.875rem] items-center rounded-[6px] px-3.5 whitespace-nowrap text-[0.8125rem] font-bold ${cur.tone === "low" ? "bg-sun text-fg" : cur.tone === "high" ? "bg-pin-expensive text-on-accent" : "invisible"}`}
+                >
+                  {cur.tag ?? ""}
+                </span>
               </span>
             </div>
             <div className="mt-6 border-t border-line pt-5">
@@ -99,8 +102,8 @@ function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof wi
                 </b>
                 <span className="text-small whitespace-nowrap text-fg-2">2020년 = 100</span>
               </div>
-              <p data-testid="window-cmp" className="mt-1 min-h-[1.375rem] text-note">
-                {cur.cmp}
+              <p data-testid="window-cmp" data-longest={longestCmp(months)} className="mt-1 grid min-h-[1.375rem] text-note after:invisible after:content-[attr(data-longest)] after:[grid-area:1/1]">
+                <span className="[grid-area:1/1]">{cur.cmp}</span>
               </p>
             </div>
             <div className="relative mt-6 pb-3">

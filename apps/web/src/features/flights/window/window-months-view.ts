@@ -60,6 +60,9 @@ export function windowMonths(points: IndexPoint[] | null | undefined, nowMonth: 
   return { months, lowest: low.month, highest: high.month, complete };
 }
 
+/** 가장 긴 비교 글 — 비교 글 자리를 미리 잡는 데 씀 (작업 0615) */
+export const longestCmp = (months: { cmp: string }[]): string => months.reduce((a, m) => (m.cmp.length > a.length ? m.cmp : a), "");
+
 /** 글자판 "1월" · "11월" — 한 자리 달은 앞 칸이 빔 */
 export function flapChars(month: number): [string, string, string] {
   const s = String(month);
