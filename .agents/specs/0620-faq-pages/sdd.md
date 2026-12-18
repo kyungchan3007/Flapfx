@@ -54,7 +54,8 @@
 - .agents/specs/0620-faq-pages/**
 
 ## 계획 밖 변경 이유
--
+- features/budget/budget-rank.ts: 첫 · 셋째 답에 필요한 받은 날(dates)과 기본 하루 금액 상수(DEFAULT_DAILY)를 둠. use-budget-rank.ts 는 클라이언트 모듈이라 서버 라우트가 그 값을 가져올 수 없음
+- 기본 예산은 0619 머지 전이라 CHIPS[1] 을 씀 → rebase 때 DEFAULT_CHIP 으로 바꿈
 
 ## 위험
 - 0619 와 budget-page.tsx · app/budget/page.tsx 가 겹침 → 0619 머지 뒤 rebase

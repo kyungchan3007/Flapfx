@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import { FlightsPage } from "@/features/flights/flights-page";
+import { flightsFaq } from "@/features/flights/flights-faq";
 import { monthPoints } from "@/shared/rate/month-points";
 import { api } from "@hav/shared/api";
 import { JsonLd } from "@/shared/seo/json-ld";
 import { logFetchFailure } from "@/shared/errors/fetch-log";
-import { breadcrumbLd, pageMeta } from "@/shared/seo/seo";
+import { breadcrumbLd, faqLd, pageMeta } from "@/shared/seo/seo";
 
 export const metadata: Metadata = pageMeta({ path: "/flights", title: "여행 타이밍 · 항공료 · 단체여행비 물가지수 · Flapfx", description: "국제항공료 · 해외단체여행비 소비자물가지수 — 작년 같은 달과 비교하고 어느 달이 싼 편인지 · 원/달러 환율 월평균과 나란히" });
 
@@ -18,10 +19,12 @@ export default async function Page() {
     { key: "air-fare", name: "국제항공료", points: air.ok ? air.data.points : null },
     { key: "package-tour", name: "해외단체여행비", points: tour.ok ? tour.data.points : null },
   ];
+  const faq = faqLd(flightsFaq(air.ok ? air.data.points : null, tour.ok ? tour.data.points : null));
   // 항공권 출발일 달력(작업 0234)은 못 받으면 구역이 "아직 받지 못했습니다"로 — 빌드를 멈추지 않음 (없어도 다른 구역은 그대로)
   return (
     <>
       <JsonLd data={breadcrumbLd([{ name: "여행 타이밍", path: "/flights" }])} />
+      {faq && <JsonLd data={faq} />}
       <FlightsPage travel={travel} fxMonthly={usd.ok ? monthPoints(usd.data.points) : []} airfare={airfare.ok ? airfare.data : null} airFailed={!air.ok} />
     </>
   );

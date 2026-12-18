@@ -3,8 +3,9 @@ import type { Metadata } from "next";
 import { BudgetPage } from "@/features/budget/budget-page";
 import { CHIPS, budgetPath } from "@/features/budget/budget-rank";
 import { loadBudget } from "@/features/budget/load";
+import { budgetPageFaq } from "@/features/budget/budget-faq";
 import { JsonLd } from "@/shared/seo/json-ld";
-import { breadcrumbLd, pageMeta } from "@/shared/seo/seo";
+import { breadcrumbLd, faqLd, pageMeta } from "@/shared/seo/seo";
 
 // 예산 칩 금액마다 정적 페이지 — 그 밖의 금액 주소는 404 (작업 0560)
 export const dynamicParams = false;
@@ -31,9 +32,11 @@ export default async function Page({ params }: Props) {
   const chip = chipOf((await params).amount);
   if (!chip) notFound();
   const data = await loadBudget();
+  const faq = faqLd(budgetPageFaq(data, chip.value));
   return (
     <>
       <JsonLd data={breadcrumbLd([{ name: "예산으로 여행지 찾기", path: "/budget" }, { name: `${chip.text}원`, path: budgetPath(chip.slug) }])} />
+      {faq && <JsonLd data={faq} />}
       <BudgetPage key={chip.slug} {...data} pageBudget={chip.value} />
     </>
   );
