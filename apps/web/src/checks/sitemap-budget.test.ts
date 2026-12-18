@@ -1,8 +1,8 @@
 // 작업 0539 (#743) — sitemap 의 예산 페이지 갱신일 = 항공권 달력 받은 날 (/flights 와 같음 · 받지 못하면 넣지 않음)
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-const { airfareCalendar } = vi.hoisted(() => ({ airfareCalendar: vi.fn() }));
-vi.mock("@hav/shared/api", () => ({ api: { latest: async () => ({ ok: true, data: { rates: [{ currency: "USD", date: "2026-12-10" }] } }), airfareCalendar } }));
+const { airfareCalendar, latest } = vi.hoisted(() => ({ airfareCalendar: vi.fn(), latest: vi.fn() }));
+vi.mock("@hav/shared/api", () => ({ api: { latest, airfareCalendar } }));
 vi.mock("@/features/prices/country/load", () => ({ loadTargets: async () => [] }));
 
 import sitemap from "../app/sitemap";
@@ -10,6 +10,7 @@ import sitemap from "../app/sitemap";
 const dateOf = async (path: string) => (await sitemap()).find((e) => e.url.endsWith(path))?.lastModified;
 
 beforeEach(() => {
+  latest.mockReset().mockResolvedValue({ ok: true, data: { rates: [{ currency: "USD", date: "2026-12-10" }] } });
   airfareCalendar.mockReset().mockResolvedValue({ ok: true, data: { fetchedOn: "2026-12-09", cities: [] } });
 });
 
@@ -41,6 +42,22 @@ describe("sitemap 대표 주소", () => {
     expect(all).not.toContain("/currencies");
     expect(all).toEqual(expect.arrayContaining(["/budget/100", "/currencies/USD", "/flights", "/prices"]));
     expect(await dateOf("/flights")).toBe("2026-12-09");
+  });
+  const usd = async () => (await sitemap()).filter((e) => new URL(e.url).pathname === "/currencies/USD");
+
+  it.each([
+    ["환율 요청 실패", { ok: false, reason: "down" }],
+    ["환율 빈 목록", { ok: true, data: { rates: [] } }],
+  ])("%s — 대표 주소 /currencies/USD 는 한 번 있고 날짜 없음", async (_name, answer) => {
+    latest.mockResolvedValue(answer);
+    const found = await usd();
+    expect(found).toHaveLength(1);
+    expect(found[0]).not.toHaveProperty("lastModified");
+  });
+  it("환율이 있으면 /currencies/USD 는 한 번만 · 날짜는 환율 기준일", async () => {
+    const found = await usd();
+    expect(found).toHaveLength(1);
+    expect(found[0].lastModified).toBe("2026-12-10");
   });
   it("항공권 자료가 없으면 /flights 에 날짜를 넣지 않음", async () => {
     for (const answer of [{ ok: false, reason: "down" }, { ok: true, data: { fetchedOn: null, cities: [] } }]) {
