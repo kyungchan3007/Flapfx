@@ -1,10 +1,10 @@
 // 직구 계산 본문 + 입력 도구 (작업 0508)
 import { expect, userEvent, waitFor } from "storybook/test";
 import { CalcPage } from "@/features/import-calc/calc-page";
-import { customs, customsTrend, importPrice, latest, usdDays } from "../_fixtures/fx";
+import { customs, customsTrend, importPrice, latest, usdMonths } from "../_fixtures/fx";
 
 /** rates: 이 스토리에만 더 둘 통화 */
-export const Calc = ({ rates = [] }: { rates?: typeof latest.rates }) => <CalcPage latest={{ ok: true, data: { ...latest, rates: [...latest.rates, ...rates] } }} customs={customs} trend={customsTrend} usdDays={usdDays} importPrice={importPrice} />;
+export const Calc = ({ rates = [] }: { rates?: typeof latest.rates }) => <CalcPage latest={{ ok: true, data: { ...latest, rates: [...latest.rates, ...rates] } }} customs={customs} trend={customsTrend} usdMonths={usdMonths} importPrice={importPrice} />;
 
 const input = (root: Element, selector: string) => root.querySelector<HTMLInputElement>(selector)!;
 async function fill(el: HTMLInputElement, text: string) {

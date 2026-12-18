@@ -57,6 +57,7 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
       "seo/verification.ts",
       "rate/currency-flag.tsx",
       "rate/freshness.ts",
+      "rate/month-points.ts", // 작업 0616: 월 단위 기록 → 그래프 점 · /flights · /calc 가 함께 씀
       "rate/notice.ts", // 작업 0592: 환율 고시 기준 문구 · 통화 상세 · 환전 칸 · 홈 카드가 함께 씀
       "rate/fx-schedule.ts",
       "rate/freshness-note.tsx",

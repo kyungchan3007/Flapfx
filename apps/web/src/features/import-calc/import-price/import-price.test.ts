@@ -2,33 +2,13 @@
 //
 // builder 가 만들 것 — apps/web/src/features/import-calc/import-price/import-price.ts (순수 함수 · 화면 상태 없음)
 //   export type MonthPoint = { period: string /* YYYY-MM */; value: number }
-//   export type FxDay = { date: string /* YYYY-MM-DD */; baseRate: number; unit: number }
-//   monthlyFx(rows: FxDay[]): MonthPoint[]
-//     - 일별 환율 → 달별 평균(1단위당 원 = baseRate / unit) · period 오름차순 · 줄이 없는 달은 만들지 않음
 //   alignMonthly(fx: MonthPoint[], price: MonthPoint[]): { period: string; fx: number | null; price: number | null }[]
 //     - 두 자료의 달을 합쳐 오름차순 · 같은 달끼리 한 줄 · 한쪽만 있는 달은 없는 쪽이 null (지어내지 않음 · 가운데를 채우지 않음)
-//   importPriceView(fxRows: FxDay[] | null | undefined, price: MonthPoint[] | null | undefined)
+//   importPriceView(fx: MonthPoint[] | null | undefined, price: MonthPoint[] | null | undefined)   // 작업 0616: 월 점을 받음 (화면에서 평균을 다시 내지 않음)
 //     : { kind: "preparing" } | { kind: "ready"; rows: { period: string; fx: number | null; price: number | null }[]; both: number /* 둘 다 있는 달 수 */ }
 //     - 수입물가가 없거나 비었거나, 환율이 없거나, 둘 다 있는 달이 하나도 없으면 { kind: "preparing" } ("준비 중" · 숫자 없음)
-//   (0164 travel-price 의 fxMonthlyAverage 와 같은 계산 — 두 기능이 따로 머지돼도 되게 각자 둠 · 합칠지는 lead 판단)
 import { describe, expect, it } from "vitest";
-import { alignMonthly, importPriceKpis, importPriceView, monthlyFx } from "./import-price";
-
-describe("환율 월평균", () => {
-  it("일별 → 달별 평균 · 오래된 달부터", () => {
-    expect(
-      monthlyFx([
-        { date: "2026-10-02", baseRate: 1400, unit: 1 },
-        { date: "2026-10-30", baseRate: 1420, unit: 1 },
-        { date: "2026-09-15", baseRate: 1380, unit: 1 },
-      ]),
-    ).toEqual([{ period: "2026-09", value: 1380 }, { period: "2026-10", value: 1410 }]);
-  });
-  it("100 단위 통화는 1단위당 원으로 맞춤 · 줄이 없으면 빈 배열", () => {
-    expect(monthlyFx([{ date: "2026-10-02", baseRate: 900, unit: 100 }])).toEqual([{ period: "2026-10", value: 9 }]);
-    expect(monthlyFx([])).toEqual([]);
-  });
-});
+import { alignMonthly, importPriceKpis, importPriceView } from "./import-price";
 
 describe("같은 달끼리 맞추기", () => {
   const fx = [{ period: "2026-07", value: 1380 }, { period: "2026-08", value: 1390 }, { period: "2026-10", value: 1410 }];
@@ -55,11 +35,11 @@ describe("같은 달끼리 맞추기", () => {
 });
 
 describe("importPriceView — 자료가 없으면 '준비 중'", () => {
-  const days = [{ date: "2026-08-03", baseRate: 1390, unit: 1 }, { date: "2026-10-05", baseRate: 1410, unit: 1 }];
+  const months = [{ period: "2026-08", value: 1390 }, { period: "2026-10", value: 1410 }];
   const price = [{ period: "2026-08", value: 135 }, { period: "2026-09", value: 136 }];
 
   it("수입물가가 null · undefined · 빈 배열 → preparing (환율만 있어도 숫자를 보이지 않음)", () => {
-    for (const p of [null, undefined, []]) expect(importPriceView(days, p), String(p)).toEqual({ kind: "preparing" });
+    for (const p of [null, undefined, []]) expect(importPriceView(months, p), String(p)).toEqual({ kind: "preparing" });
   });
 
   it("환율이 없어도 preparing", () => {
@@ -67,11 +47,11 @@ describe("importPriceView — 자료가 없으면 '준비 중'", () => {
   });
 
   it("둘 다 있지만 겹치는 달이 하나도 없으면 preparing", () => {
-    expect(importPriceView([{ date: "2026-01-05", baseRate: 1300, unit: 1 }], price)).toEqual({ kind: "preparing" });
+    expect(importPriceView([{ period: "2026-01", value: 1300 }], price)).toEqual({ kind: "preparing" });
   });
 
   it("겹치는 달이 있으면 ready · rows 는 맞춘 결과 · both 는 둘 다 있는 달 수 (한쪽만 있는 달은 null 로 남김)", () => {
-    const v = importPriceView(days, price);
+    const v = importPriceView(months, price);
     expect(v).toEqual({
       kind: "ready",
       both: 1,
@@ -81,6 +61,14 @@ describe("importPriceView — 자료가 없으면 '준비 중'", () => {
         { period: "2026-10", fx: 1410, price: null },
       ],
     });
+  });
+});
+
+// 작업 0616
+describe("importPriceView — 받은 월평균을 그대로 씀", () => {
+  it("긴 소수도 다시 계산 · 반올림하지 않음", () => {
+    const v = importPriceView([{ period: "2026-08", value: 1390.1234567890123 }], [{ period: "2026-08", value: 135 }]);
+    expect(v).toMatchObject({ kind: "ready", rows: [{ period: "2026-08", fx: 1390.1234567890123, price: 135 }] });
   });
 });
 
