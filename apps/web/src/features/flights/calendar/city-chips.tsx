@@ -38,7 +38,7 @@ export function CityChips({ cities, airports, names, selected, onChoose }: { cit
         <div className="af-chips af-row-chips">{c.row.map((a) => chip("airfare-chip", a, c.choose))}</div>
         {c.count > 0 && (
           <>
-            <button ref={moreRef} type="button" data-testid="airfare-more" className="af-more" aria-haspopup={c.phone ? "dialog" : undefined} aria-expanded={c.open} aria-controls={c.phone ? undefined : c.panelId} aria-label={c.name} onClick={c.toggle}>
+            <button ref={moreRef} type="button" data-testid="airfare-more" className="press af-more" aria-haspopup={c.phone ? "dialog" : undefined} aria-expanded={c.open} aria-controls={c.phone ? undefined : c.panelId} aria-label={c.name} onClick={c.toggle}>
               {/* 화살표는 장식 — 낭독에서 숨김 (작업 0471) · 한 덩어리로 감싸 단추 안 간격은 그대로 */}
               <span>
                 {c.words}
