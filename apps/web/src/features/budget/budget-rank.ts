@@ -15,6 +15,8 @@ export const CHIPS = [
   { text: "300만", value: 3_000_000, slug: "300" },
 ];
 export const budgetPath = (slug: string) => `/budget/${slug}`;
+/** /budget 이 처음 보여 주는 금액 — 대표 주소도 이 금액의 페이지 (작업 0619) */
+export const DEFAULT_CHIP = CHIPS[1]!;
 
 export type BudgetRow = {
   city: string;

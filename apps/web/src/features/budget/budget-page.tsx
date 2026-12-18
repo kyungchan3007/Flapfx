@@ -8,7 +8,7 @@ import { TextLink } from "@hav/ui/text/text-link";
 import type { CSSProperties } from "react";
 import { SiteNav } from "@/shared/nav/site-nav";
 import { BudgetInputs } from "./budget-inputs";
-import { rankBudget } from "./budget-rank";
+import { DEFAULT_CHIP, rankBudget } from "./budget-rank";
 import { BudgetRow } from "./budget-row";
 import { BudgetSummary } from "./budget-summary";
 import { useBudgetRank } from "./use-budget-rank";
@@ -17,7 +17,7 @@ import { UpdatesLink } from "@/shared/footer/updates-link";
 
 /** pageBudget — 금액별 고정 페이지의 금액 (/budget 은 없음 · 기본 100만원) */
 export function BudgetPage({ calendar, levels, pageBudget }: { calendar: AirfareCalendar | null; levels: PriceLevels | null; pageBudget?: number }) {
-  const input = useBudgetRank(pageBudget ?? 1_000_000);
+  const input = useBudgetRank(pageBudget ?? DEFAULT_CHIP.value);
   const view = rankBudget({ calendar, levels, budget: input.budget.value, daily: input.daily.value });
   const row = (r: (typeof view.rows)[number]) => <BudgetRow key={r.city} row={r} line={view.line} />;
   return (

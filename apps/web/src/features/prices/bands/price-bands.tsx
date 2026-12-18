@@ -16,7 +16,7 @@ import { countryPath } from "../country/country-view";
 import { usePriceBands } from "./use-price-bands";
 import { type PriceBand, rateBadgeText } from "./bands";
 import { relativePct, yearNote } from "../common/price-text";
-import { allRows, hiddenCount, renderedOrder, shownRows } from "./bands";
+import { allRows, foldedRows, hiddenCount, renderedOrder, shownRows } from "./bands";
 import { useSideContext } from "../side/use-side-context";
 
 const BAND_TITLE: Record<Band, string> = { cheap: "한국보다 싼 곳", similar: "비슷한 곳", pricey: "한국보다 비싼 곳" };
@@ -79,9 +79,17 @@ export function PriceBands({ bands, signalOf, percentileOf = {}, latestYear, unf
               <span data-testid="band-mark" aria-hidden className={`size-3 shrink-0 rounded-pill ${BAND_MARK[b.id]}`} />
               {BAND_TITLE[b.id]}
             </SectionTitle>
-            <ul className="mt-3 [&>li:last-child]:border-b-0">
+            <ul className="mt-3 [&>li:last-child]:border-b-0 [&>li:has(+li[hidden])]:border-b-0">
               {shownRows(b.rows, open, FOLDED).map((r) => (
                 <CountryRow key={r.country} r={r} signalOf={signalOf} percentileOf={percentileOf} latestYear={latestYear} order={order} />
+              ))}
+              {/* 접힌 나라의 링크 — 화면 · 낭독 · 초점에서는 빠지고 첫 HTML 에만 있음 (작업 0619) */}
+              {foldedRows(b.rows, open, FOLDED).map((r) => (
+                <li key={r.country} hidden>
+                  <Link href={countryPath(r.country)} prefetch={false}>
+                    {r.name}
+                  </Link>
+                </li>
               ))}
             </ul>
           </section>

@@ -23,11 +23,15 @@ function compare(rate: Rate, stats: Stats) {
   const gap = Math.round(((rate.baseRate - stats.min) / stats.min) * 1000) / 10;
   return {
     avgGap: pct === 0 ? null : `${Math.abs(pct)}% ${pct < 0 ? "낮" : "높"}`,
+    avgSide: Math.sign(pct),
     minGap: gap === 0 ? null : `${gap.toFixed(1)}%`,
   };
 }
 
 const unitText = (code: string, rate: Rate) => `${rate.unit}${unitName(code)}`;
+
+/** 90일 신호와 1년 평균 비교의 방향이 다른가 — 싼 편인데 평균보다 높음 · 비싼 편인데 낮음 (작업 0619) */
+const opposed = (signal: Signal | null, avgSide: number) => (signal === "cheap" && avgSide > 0) || (signal === "expensive" && avgSide < 0);
 
 /** 한 줄 답 (시안 5-new · 작업 0366 으로 줄임) — 오늘 값 · 1년 평균 값 · % 만 (1년 최저는 자주 묻는 질문 첫 답에) · 오늘 값이 없으면 null (상자 없음) · 1년 기록이 없으면 오늘 값만 */
 export function answerLine(p: { code: string; rate: Rate | null; stats: Stats | null }): { label: string; text: string } | null {
@@ -68,11 +72,13 @@ export type FaqAnswer = { verdict: string | null; lines: { label: string; value:
 /** a 는 한 문단 답(구조화 자료 FAQPage 에도 씀) · answer 가 있으면 화면은 그것을 그림 */
 export type CurrencyFaqItem = { q: string; a: string; open: boolean; href: string | null; answer?: FaqAnswer };
 
-const VERDICT: Record<Signal, string> = { cheap: "네, 싼 편입니다.", normal: "보통입니다.", expensive: "비싼 편입니다." };
+/** 결론 — 어느 기간을 본 판단인지 함께 적음 (작업 0619) · 화면(short)은 좁은 폭 한 줄을 위해 짧게 */
+const VERDICT: Record<Signal, { lead: string; word: string }> = { cheap: { lead: "네, ", word: "싼 편입니다." }, normal: { lead: "", word: "보통입니다." }, expensive: { lead: "", word: "비싼 편입니다." } };
+const verdictOf = (signal: Signal, windowDays: number) => ({ long: `${VERDICT[signal].lead}최근 ${windowDays}일 중에는 ${VERDICT[signal].word}`, short: `최근 ${windowDays}일 중 ${VERDICT[signal].word}` });
 
 /** "지금 싼 편인가요?" 의 답 — 단위가 1 이 아니면(100엔) 오늘 값 앞에 단위를 붙임 · 받지 못한 값의 줄은 뺌 */
-function cheapAnswer(code: string, rate: Rate, stats: Stats | null, signal: Signal | null): { a: string; answer: FaqAnswer } {
-  const verdict = signal ? VERDICT[signal] : null;
+function cheapAnswer(code: string, rate: Rate, stats: Stats | null, signal: Signal | null, windowDays: number): { a: string; answer: FaqAnswer } {
+  const verdict = signal ? verdictOf(signal, windowDays) : null;
   const today = `${rate.unit === 1 ? "" : `${unitText(code, rate)} `}${won(rate.baseRate)}`;
   const lines = [{ label: "오늘", value: today }];
   let said = `오늘 ${today}입니다.`;
@@ -81,18 +87,19 @@ function cheapAnswer(code: string, rate: Rate, stats: Stats | null, signal: Sign
     lines.push(c.avgGap ? { label: "1년 평균보다", value: `${c.avgGap}음` } : { label: "1년 평균과", value: "거의 같음" });
     lines.push({ label: "1년 최저와", value: c.minGap ? `${c.minGap} 차이` : "같음" });
     said = `오늘 ${today}으로 ${c.avgGap ? `1년 평균보다 ${c.avgGap}습니다.` : "1년 평균과 거의 같습니다."}`;
+    if (opposed(signal, c.avgSide)) said = `오늘 ${today}이며, 다만 1년 평균보다는 ${c.avgGap}습니다.`;
   }
-  return { a: verdict ? `${verdict} ${said}` : said, answer: { verdict, lines } };
+  return { a: verdict ? `${verdict.long} ${said}` : said, answer: { verdict: verdict?.short ?? null, lines } };
 }
 
 const NONE = "자료 없음";
 const SCHEDULE = "평일 12시 이후 수출입은행 값을 받습니다. 베트남 동 · 필리핀 페소 · 대만 달러는 한국은행 ECOS 값을 받습니다. 못 받으면 12:10 ~ 17:40 에 30분마다 다시 시도하고, 주말 · 공휴일은 직전 영업일 값입니다.";
 
 /** 자주 묻는 질문 — 지금 싼 편인가 · 큰 금액은 원화로 얼마 · 쓰는 나라 물가 · 환율은 언제 바뀌나 · 처음 두 개 펼침 · 쓰는 나라가 여행지 표에 없으면 물가 질문만 뺌 */
-export function currencyFaq(p: { code: string; name: string; rate: Rate | null; stats: Stats | null; signal: Signal | null; country: FaqCountry | null }): CurrencyFaqItem[] {
+export function currencyFaq(p: { code: string; name: string; rate: Rate | null; stats: Stats | null; signal: Signal | null; windowDays: number; country: FaqCountry | null }): CurrencyFaqItem[] {
   const big = bigAmount(p.code);
   const r = p.rate;
-  const cheap = r ? cheapAnswer(p.code, r, p.stats, p.signal) : { a: NONE };
+  const cheap = r ? cheapAnswer(p.code, r, p.stats, p.signal, p.windowDays) : { a: NONE };
   const exchange = r ? `${big.text}${eunNeun(big.text)} 약 ${numberText(Math.round((big.amount * r.baseRate) / r.unit))}원입니다 (${r.date} 매매기준율). 송금 · 현찰은 수수료에 따라 다릅니다.` : NONE;
   const c = p.country;
   const items: Omit<CurrencyFaqItem, "open">[] = [

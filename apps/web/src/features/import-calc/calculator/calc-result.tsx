@@ -38,12 +38,17 @@ export function CalcResult({ combinedSentence = null, ...input }: Props) {
   );
 }
 
+/** 숨긴 층의 금액 · 날짜 글 — CSS 로 그려 첫 HTML 의 본문 글에 남지 않음 (작업 0619) · 글꼴 · 줄바꿈은 같음 */
+function Drawn({ text, className = "" }: { text: string; className?: string }) {
+  return <span data-text={text} className={`before:content-[attr(data-text)] ${className}`} />;
+}
+
 /** 굴러가는 숫자 · 숨긴 층은 같은 크기의 고정 글 */
 function Num({ ghost, value, slot, prefix = "", suffix = "", className = "" }: { ghost: boolean; value: number; slot: string; prefix?: string; suffix?: string; className?: string }) {
   if (!ghost) return <RollingNumber slot={slot} value={value} prefix={prefix} suffix={suffix} className={className} />;
   return (
     <span className={`inline-flex items-center whitespace-nowrap tabular-nums ${className}`}>
-      <span className="leading-[1.18em]">{`${prefix}${numberText(value)}${suffix}`}</span>
+      <Drawn text={`${prefix}${numberText(value)}${suffix}`} className="leading-[1.18em]" />
     </span>
   );
 }
@@ -121,7 +126,7 @@ function TicketBottom({ id, result: r, view, ghost }: Part) {
         <p data-testid={id("calc-left")} className="mb-3 flex h-11 items-center gap-2 overflow-hidden rounded-xl bg-surface-2 px-3.5 text-small font-semibold whitespace-nowrap text-fg">
           <span aria-hidden className={`size-2 flex-none rounded-full ${left.dotClass}`} />
           <span>
-            {left.amount && <b className="font-extrabold tabular-nums">{left.amount}</b>}
+            {left.amount && <b className="font-extrabold tabular-nums">{ghost ? <Drawn text={left.amount} /> : left.amount}</b>}
             {left.rest}
           </span>
         </p>
@@ -132,7 +137,7 @@ function TicketBottom({ id, result: r, view, ghost }: Part) {
           <Row k={CALC_ROW_NAMES.taxable} v={amounts.taxable == null ? "0원" : won(amounts.taxable, "taxable")} amount={amounts.taxable} />
           <Row k={view.dutyName} v={won(amounts.duty, "duty")} amount={r.tax?.duty} />
           <Row k={CALC_ROW_NAMES.vat} v={won(amounts.vat, "vat")} amount={r.tax?.vat} />
-          <Row k="적용 환율" v={view.rateText} />
+          <Row k="적용 환율" v={ghost ? <Drawn text={view.rateText} /> : view.rateText} />
           <Row k="모두 합쳐 예상" v={view.totalMissing ? "관세율을 넣으면 계산합니다" : won(amounts.total, "total")} amount={amounts.total} total soft={view.totalMissing} />
         </List>
       )}
