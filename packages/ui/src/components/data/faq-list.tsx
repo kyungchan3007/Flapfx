@@ -7,7 +7,7 @@ export function FaqList({ items, linkText = "자세히 보기", track }: { items
     <div className="mt-4 border-t border-line">
       {items.map((it) => (
         <details key={it.q} data-testid="faq-item" open={it.open} className="group border-b border-line py-4">
-          <summary data-track={track} data-track-when={track ? "closed" : undefined} className="flex cursor-pointer list-none items-center justify-between gap-4 text-[1.0625rem] font-bold text-fg [&::-webkit-details-marker]:hidden">
+          <summary data-track={track} data-track-when={track ? "closed" : undefined} className="press-fade flex cursor-pointer list-none items-center justify-between gap-4 text-[1.0625rem] font-bold text-fg [&::-webkit-details-marker]:hidden">
             {it.q}
             <span aria-hidden className="text-fg-2 group-open:hidden">+</span>
             <span aria-hidden className="hidden text-fg-2 group-open:inline">−</span>
@@ -27,7 +27,7 @@ export function FaqList({ items, linkText = "자세히 보기", track }: { items
             <p className="mt-2 text-note">{it.a}</p>
           )}
           {it.href && (
-            <a data-testid="faq-link" href={it.href} className="tap-44 mt-2 inline-block text-small font-bold text-fg underline-offset-2 hover:underline">
+            <a data-testid="faq-link" href={it.href} className="press-fade tap-44 mt-2 inline-block text-small font-bold text-fg underline-offset-2 hover:underline">
               {linkText} ›
             </a>
           )}

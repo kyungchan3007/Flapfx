@@ -24,7 +24,7 @@ export default function Error({ error }: { error: Error & { digest?: string } })
             {CRASH_TITLE}
           </Title>
           <p className="mt-6 text-lead text-fg-2">{CRASH_LEAD}</p>
-          <button type="button" onClick={reload} className="tap-44 mt-8 rounded-pill bg-cheap px-6 py-3 text-body font-bold text-on-accent">
+          <button type="button" onClick={reload} className="press tap-44 mt-8 rounded-pill bg-cheap px-6 py-3 text-body font-bold text-on-accent">
             {CRASH_RETRY}
           </button>
           <ErrorLinks />

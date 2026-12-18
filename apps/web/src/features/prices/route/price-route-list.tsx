@@ -120,7 +120,7 @@ export function PriceRouteList({ stops, start = 0, onRemove, extras, signalOf, p
                   aria-expanded={on}
                   aria-controls={`route-more-${s.country}`}
                   onClick={() => toggle(i)}
-                  className="group flex min-h-14 w-full cursor-pointer items-center gap-3 max-[299px]:gap-2 border-0 bg-transparent p-0 text-left text-fg [-webkit-tap-highlight-color:transparent]"
+                  className="press-fade group flex min-h-14 w-full cursor-pointer items-center gap-3 max-[299px]:gap-2 border-0 bg-transparent p-0 text-left text-fg [-webkit-tap-highlight-color:transparent]"
                 >
                   <Round country={s.country} name={s.name} size="size-7" />
                   <span className={`min-w-0 flex-1 text-[1.125rem] max-[299px]:text-[0.9375rem] ${rowNameClass(on)}`}>
@@ -135,7 +135,7 @@ export function PriceRouteList({ stops, start = 0, onRemove, extras, signalOf, p
                     <b data-testid="route-mine-tag" className="rounded-[0.375rem] bg-sun px-2 py-0.5 text-[0.75rem] font-bold text-fg">
                       내 여행지
                     </b>
-                    <button type="button" data-testid="route-mine-remove" aria-label="이 노선에서 빼기" onClick={onRemove} className="tap-44 inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-pill border border-line px-2.5 text-[0.75rem] text-fg-2 hover:bg-surface-2">
+                    <button type="button" data-testid="route-mine-remove" aria-label="이 노선에서 빼기" onClick={onRemove} className="press tap-44 inline-flex min-h-8 cursor-pointer items-center gap-1 rounded-pill border border-line px-2.5 text-[0.75rem] text-fg-2 hover:bg-surface-2">
                       <span aria-hidden>✕</span> 빼기
                     </button>
                   </div>

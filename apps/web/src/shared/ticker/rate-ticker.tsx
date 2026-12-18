@@ -15,7 +15,7 @@ function Items({ items, copy }: { items: TickerItem[]; copy?: boolean }) {
     <ul className="rt-row" aria-hidden={copy || undefined}>
       {items.map((it) => (
         <li key={it.code}>
-          <Link href={it.href} prefetch={false} data-testid={copy ? undefined : "rate-ticker-item"} tabIndex={copy ? -1 : undefined} className="rt-item">
+          <Link href={it.href} prefetch={false} data-testid={copy ? undefined : "rate-ticker-item"} tabIndex={copy ? -1 : undefined} className="press-fade rt-item">
             <span aria-hidden className="rt-flag">
               <Flag country={it.flag} label={it.name} className="h-4 w-6" />
             </span>

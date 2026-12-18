@@ -2,5 +2,5 @@
 import type { AnchorHTMLAttributes } from "react";
 
 export function TextLink({ className = "", ...rest }: AnchorHTMLAttributes<HTMLAnchorElement>) {
-  return <a className={`text-accent underline underline-offset-2 hover:decoration-2 ${className}`} {...rest} />;
+  return <a className={`press-fade text-accent underline underline-offset-2 hover:decoration-2 ${className}`} {...rest} />;
 }

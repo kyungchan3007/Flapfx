@@ -38,7 +38,7 @@ function CountryRow({ r, signalOf, percentileOf, latestYear, order }: { r: Row; 
       <span className="flex min-w-0 items-center gap-3">
         <Flag country={TRAVEL_COUNTRIES[r.country]?.flag ?? null} label={`${r.name} 국기`} className="h-4 w-6 shrink-0" />
         <span className="min-w-0">
-          <Link data-testid="price-band-link" href={countryPath(r.country)} onClick={(e) => side?.onLink(r.country, e, order)} className="tap-44 block text-[1.125rem] font-semibold text-fg hover:underline">
+          <Link data-testid="price-band-link" href={countryPath(r.country)} onClick={(e) => side?.onLink(r.country, e, order)} className="press-fade tap-44 block text-[1.125rem] font-semibold text-fg hover:underline">
             {r.name}
           </Link>
           <span className="block text-note">
@@ -47,7 +47,7 @@ function CountryRow({ r, signalOf, percentileOf, latestYear, order }: { r: Row; 
         </span>
       </span>
       {r.currency && signal ? (
-        <Link href={`/currencies/${r.currency}`} aria-label={spokenName([rateBadgeText(signal, percentileOf[r.currency] ?? null)], `${r.name} 통화 상세`)} className="tap-44 shrink-0 hover:[&>span]:underline">
+        <Link href={`/currencies/${r.currency}`} aria-label={spokenName([rateBadgeText(signal, percentileOf[r.currency] ?? null)], `${r.name} 통화 상세`)} className="press-fade tap-44 shrink-0 hover:[&>span]:underline">
           <SignalPin signal={signal} text={rateBadgeText(signal, percentileOf[r.currency] ?? null)} />
         </Link>
       ) : (
@@ -100,7 +100,7 @@ export function PriceBands({ bands, signalOf, percentileOf = {}, latestYear, unf
               type="button"
               onClick={toggle}
               aria-expanded
-              className="min-h-11 rounded-pill border-2 border-cheap bg-card px-6 text-body font-semibold text-cheap hover:bg-surface-2"
+              className="press min-h-11 rounded-pill border-2 border-cheap bg-card px-6 text-body font-semibold text-cheap hover:bg-surface-2"
             >
               나라 접기
             </button>
@@ -110,7 +110,7 @@ export function PriceBands({ bands, signalOf, percentileOf = {}, latestYear, unf
               type="button"
               onClick={toggle}
               aria-expanded={false}
-              className="tap-44 border-b-2 border-cheap pb-0.5 max-[320px]:w-full text-body font-bold text-cheap hover:text-fg"
+              className="press-fade tap-44 border-b-2 border-cheap pb-0.5 max-[320px]:w-full text-body font-bold text-cheap hover:text-fg"
             >
               {`나라 더 보기 (${more}곳) ›`}
             </button>

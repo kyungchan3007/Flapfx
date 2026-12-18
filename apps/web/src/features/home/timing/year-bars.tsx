@@ -23,7 +23,7 @@ export function YearBars({ timing, calendar = null }: { timing: TravelTiming; ca
               {timing.cheapest}월이 가장 저렴합니다
             </Title>
           </div>
-          <Link data-fu={3} data-testid="year-link" href="/flights" prefetch={false} className="tap-44 max-sm:after:h-[52px]! inline-flex items-center gap-1.5 border-b-2 border-cheap pb-0.5 font-bold text-cheap hover:text-fg">
+          <Link data-fu={3} data-testid="year-link" href="/flights" prefetch={false} className="press-fade tap-44 max-sm:after:h-[52px]! inline-flex items-center gap-1.5 border-b-2 border-cheap pb-0.5 font-bold text-cheap hover:text-fg">
             항공료 그래프 자세히 ›
           </Link>
         </div>
@@ -42,8 +42,8 @@ export function YearBars({ timing, calendar = null }: { timing: TravelTiming; ca
           <li className="inline-flex items-center gap-2"><i aria-hidden className="inline-block h-1.5 w-[1.125rem] rounded-pill bg-pin-cheap/25" />나머지 달</li>
           {nowMonth !== null && <li data-testid="year-legend-now" className="inline-flex items-center gap-2"><i aria-hidden className="inline-block h-1.5 w-[1.125rem] rounded-pill bg-pin-cheap" />이번 달({nowMonth}월)</li>}
         </ul>
-        {rank && <FareRankPlate rank={rank} />}
         <p data-fu={4} data-testid="year-note" className="mt-4 text-note">실제 요금이 아닌 지수 · 통계청 (2020 = 100)</p>
+        {rank && <FareRankPlate rank={rank} />}
       </FadeUpGroup>
     </section>
   );

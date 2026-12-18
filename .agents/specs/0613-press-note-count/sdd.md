@@ -63,7 +63,8 @@
 - .agents/specs/0613-press-note-count/**
 
 ## 계획 밖 변경 이유
--
+- 눌림 조건의 aria-selected 제외에서 role="option" 은 뺌 — 도시 · 통화 제안 줄의 aria-selected 는 "고름"이 아니라 마우스 · 키보드 강조라, 그대로 두면 마우스를 올린 줄이 눌려도 반응이 없음
+- 고른 상태가 class 로만 갈리는 곳(converter · chip-more-box 칩 · calc-form 라디오 label)은 고른 쪽에 transition-colors 를 남김 (지금 색 전환 시간 그대로)
 
 ## 위험
 - class 문자열을 정확히 비교하는 기존 단위 테스트가 깨질 수 있음 → test 가 기대값을 고침
@@ -78,7 +79,7 @@
   - 스토리 sections.stories.tsx FarePlate(166줄): 순서를 범례 → 안내 문구 → 항공료 카드로 고침
   - 스토리 facts-card.stories.tsx: 휴대폰 폭에서 링크 가운데 위아래 21px 이 그 링크로 눌림 · 덧칸이 카드 밖으로 안 나감
 - 로컬은 고친 단위와 스토리만. 전체는 CI. 따로 만든 Playwright 스크립트 금지
-- 커밋 경고 판단:
+- 커밋 경고 판단: 같은 className 반복 경고는 이번에 새로 만든 묶음이 아니라 그대로 둠 (누르는 반응은 press · press-fade 유틸로 한 곳에 모음)
 
 ## 허점
 -

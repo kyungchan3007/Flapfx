@@ -24,7 +24,7 @@ export function ChipMoreSheet({ codes, panelRef, backdropRef, onKeyDown, onClose
           <h2 id="chip-sheet-title" data-testid="chip-sheet-title" className={SHEET_TITLE}>
             통화 더 보기
           </h2>
-          <button type="button" data-side-close data-testid="chip-sheet-close" aria-label="닫기" onClick={onClose} className="tap-44 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-2 border-line text-fg hover:bg-surface-2">
+          <button type="button" data-side-close data-testid="chip-sheet-close" aria-label="닫기" onClick={onClose} className="press tap-44 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-2 border-line text-fg hover:bg-surface-2">
             <span aria-hidden>✕</span>
           </button>
         </div>
@@ -41,7 +41,7 @@ export function ChipMoreSheet({ codes, panelRef, backdropRef, onKeyDown, onClose
               data-code={code}
               scroll={false}
               onClick={(e) => onChoose(code, e)}
-              className="tap-44 flex h-full items-center gap-2.5 rounded-[0.875rem] border-2 border-line bg-card px-3 py-2.5 text-fg hover:bg-surface-2"
+              className="press-fade tap-44 flex h-full items-center gap-2.5 rounded-[0.875rem] border-2 border-line bg-card px-3 py-2.5 text-fg hover:bg-surface-2"
             >
               <CurrencyFlag currency={code} className="h-4 w-6 shrink-0" />
               <span className="min-w-0">
@@ -53,7 +53,7 @@ export function ChipMoreSheet({ codes, panelRef, backdropRef, onKeyDown, onClose
         ))}
       </ul>
       <div className="shrink-0 border-t border-line px-5 py-3">
-        <Link data-testid="chip-sheet-all" href="/currencies" onClick={onClose} className="tap-44 inline-flex items-center border-b-2 border-cheap pb-0.5 font-bold text-cheap hover:text-fg">
+        <Link data-testid="chip-sheet-all" href="/currencies" onClick={onClose} className="press-fade tap-44 inline-flex items-center border-b-2 border-cheap pb-0.5 font-bold text-cheap hover:text-fg">
           통화 전체 목록 보기 ›
         </Link>
       </div>

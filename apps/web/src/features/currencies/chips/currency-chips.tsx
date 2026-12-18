@@ -16,7 +16,7 @@ import { ChipMoreBox } from "./more-box/chip-more-box";
 
 /** 통화 칩 — 고른 칩은 aria-current 로 (작업 0587) */
 const CHIP = [
-  "tap-44 flex focus-visible:outline-offset-[-4px] items-center gap-2 rounded-pill border-2 px-3.5 py-1.5 text-small font-bold transition-colors",
+  "press tap-44 flex focus-visible:outline-offset-[-4px] items-center gap-2 rounded-pill border-2 px-3.5 py-1.5 text-small font-bold",
   "border-line bg-card text-fg not-aria-[current=page]:hover:bg-surface-2",
   "aria-[current=page]:border-pin-ink aria-[current=page]:bg-pin-ink aria-[current=page]:text-foam aria-[current=page]:[--hav-ring:var(--hav-ring-on-dark)]",
 ].join(" ");

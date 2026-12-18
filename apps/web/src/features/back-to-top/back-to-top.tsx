@@ -9,7 +9,7 @@ export function BackToTop() {
   return (
     <button
       type="button"
-      className="btt"
+      className="press btt"
       data-testid="back-to-top"
       data-visible={visible ? "true" : "false"}
       aria-label="맨 위로"

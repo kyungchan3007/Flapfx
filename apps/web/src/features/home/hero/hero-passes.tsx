@@ -60,7 +60,7 @@ export function HeroPasses({ tags, monthLabel }: { tags: FxTag[]; monthLabel: st
               </div>
               <div className="hp-go" data-on={String(c.id === deck.pickedId)}>
                 {c.id === deck.pickedId && (
-                  <a data-testid="hero-pass-go" href="/flights" tabIndex={c.id === deck.order[0] ? 0 : -1}>
+                  <a className="press-fade" data-testid="hero-pass-go" href="/flights" tabIndex={c.id === deck.order[0] ? 0 : -1}>
                     {c.city} 항공권 날짜 보기 ›
                   </a>
                 )}

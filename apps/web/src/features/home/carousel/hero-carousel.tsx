@@ -20,22 +20,22 @@ export function HeroCarousel({ slides, title = null, ticker = null }: { slides: 
         ))}
       </div>
       <div className="hc-nav">
-        <button type="button" data-testid="hero-prev" aria-label={CAROUSEL_COPY.prev} className="hc-arrow" onClick={c.prev}>
+        <button type="button" data-testid="hero-prev" aria-label={CAROUSEL_COPY.prev} className="press hc-arrow" onClick={c.prev}>
           ‹
         </button>
         <div role="group" data-testid="hero-tabs" aria-label={CAROUSEL_COPY.dots} className="hc-tabs">
           {SLIDES.map((id) => (
-            <button key={id} type="button" data-testid="hero-tab" data-slide={id} aria-label={dotName(id)} aria-current={id === c.active ? "true" : undefined} aria-controls={`hc-slide-${id}`} className="hc-tab" onClick={() => c.pick(id)}>
+            <button key={id} type="button" data-testid="hero-tab" data-slide={id} aria-label={dotName(id)} aria-current={id === c.active ? "true" : undefined} aria-controls={`hc-slide-${id}`} className="press hc-tab" onClick={() => c.pick(id)}>
               <span className="hc-dot" aria-hidden="true">
                 {id === c.active && c.auto && <span key={c.epoch} data-testid="hero-progress" className="hc-fill" style={{ "--dur": `${SLIDE_MS[id]}ms` } as CSSProperties} />}
               </span>
             </button>
           ))}
         </div>
-        <button type="button" data-testid="hero-next" aria-label={CAROUSEL_COPY.next} className="hc-arrow" onClick={c.next}>
+        <button type="button" data-testid="hero-next" aria-label={CAROUSEL_COPY.next} className="press hc-arrow" onClick={c.next}>
           ›
         </button>
-        <button type="button" data-testid="hero-play" data-play="" aria-label={c.auto ? CAROUSEL_COPY.stop : CAROUSEL_COPY.play} className="hc-arrow hc-play" onClick={c.toggle}>
+        <button type="button" data-testid="hero-play" data-play="" aria-label={c.auto ? CAROUSEL_COPY.stop : CAROUSEL_COPY.play} className="press hc-arrow hc-play" onClick={c.toggle}>
           <svg viewBox="0 0 12 12" width="12" height="12" aria-hidden="true">
             <path d={c.auto ? "M2 1h3v10H2zM7 1h3v10H7z" : "M2 1l9 5-9 5z"} fill="currentColor" />
           </svg>

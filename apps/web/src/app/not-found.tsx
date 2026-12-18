@@ -30,7 +30,7 @@ export default function NotFound() {
         </div>
       </main>
       <PageFooter width="max-w-page">
-        <Link href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</Link>
+        <Link href="/about" className="press-fade whitespace-nowrap">출처 전체 · 판단 기준</Link>
         <UpdatesLink />
       </PageFooter>
     </>
