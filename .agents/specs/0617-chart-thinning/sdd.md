@@ -18,6 +18,7 @@
 ### 기간 칩 (apps/web)
 - `use-period-chart.ts`: 기간마다 자른 날 · 그래프 값 · 휴대폰 값 · 변화를 처음 볼 때 한 번 계산해 기억. 자료가 바뀌면 새로 계산
   - 그래프 값의 points 배열이 같은 것으로 남아 위의 기억도 함께 쓰임
+  - 기억하는 자리는 훅 파일의 모듈 WeakMap(자료 배열별 · 키는 기간 · 단위 · 단위 글). React 컴파일러 린트가 useMemo 안에서 캐시를 바꾸는 것을 막아 이렇게 함
 - 칩을 한 번이라도 다른 기간으로 바꾸면 `still`
 - 요약 숫자는 지금처럼 원본 날짜 목록으로 계산 (periodChartView · periodMobileView · detail-faq 의 계산 식은 안 바꿈)
 
