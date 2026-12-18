@@ -1,7 +1,6 @@
 // 선 그래프 배치 — 여백 · 눈금 · 선 모양 · 끝 말풍선 자리 · 시간표 (작업 0216 · 0312 에 line-chart.tsx 에서 옮김) · 순수 함수
 import type { ReactNode } from "react";
 import { breakRuns, chartSchedule, fmtNum, monotonePath, stackBubbles, textWidth } from "./line-chart";
-import { thinRun } from "./thin-points";
 
 export type ChartSeries = {
   id: string;
@@ -140,11 +139,11 @@ type Drawn = { key: string; runs: { x: number; y: number }[][]; d: string };
 /** 그리는 선 기억 — 움직이는 동안 프레임마다 다시 계산하지 않음 · points 배열마다 마지막 것 하나 */
 const drawnByPoints = new WeakMap<ChartSeries["points"], Drawn>();
 
-/** 끊긴 구간마다 점을 줄인 선과 그 모양 — key 는 좌표를 정하는 값 전부 · pts 는 줄이지 않은 화면 좌표 */
+/** 끊긴 구간으로 나눈 선과 그 모양 — key 는 좌표를 정하는 값 전부 · pts 는 화면 좌표 */
 function drawnLine(points: ChartSeries["points"], key: string, pts: { x: number; y: number }[], step: number): Drawn {
   const old = drawnByPoints.get(points);
   if (old?.key === key) return old;
-  const runs = breakRuns(pts, step).map(thinRun);
+  const runs = breakRuns(pts, step);
   const drawn = { key, runs, d: runs.map((r) => monotonePath(r.map((p) => [p.x, p.y]))).join("") };
   drawnByPoints.set(points, drawn);
   return drawn;
