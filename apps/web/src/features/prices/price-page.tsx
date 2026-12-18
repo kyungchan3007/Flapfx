@@ -9,7 +9,7 @@ import { PageFooter } from "@hav/ui/layout/page-footer";
 import { TextLink } from "@hav/ui/text/text-link";
 import { DataEmpty } from "@hav/ui/feedback/data-empty";
 import { PRICES_EMPTY } from "./prices-copy";
-import { pricesHeadline } from "./prices-copy";
+import { headerView } from "./prices-copy";
 import { BudgetPlanner } from "./budget/budget-planner";
 import { PricesHeader } from "./prices-header";
 import { PriceView } from "./price-view";
@@ -23,7 +23,7 @@ export function PricePage({ levels, signals, side = [], currency = null }: { lev
   const data = levels.ok ? travelBands(levels.data) : null;
   const { signalOf, percentileOf, latestOf } = signalMaps(signals);
   const rows = data ? allRows(data.bands) : [];
-  const headline = pricesHeadline(rows);
+  const head = headerView(currency, rows);
 
   return (
     <>
@@ -34,7 +34,7 @@ export function PricePage({ levels, signals, side = [], currency = null }: { lev
         <div className="grid grid-cols-[minmax(1rem,1fr)_minmax(0,var(--container-page))_minmax(1rem,1fr)] sm:grid-cols-[minmax(2rem,1fr)_minmax(0,var(--container-page))_minmax(2rem,1fr)]">
           <div data-testid="prices-band" aria-hidden className="col-span-3 col-start-1 row-start-1 bg-pin-cheap" />
           <div className="col-start-2 row-start-1 pt-10 pb-32 sm:pt-14 lg:pr-[calc(28.25rem+3.5rem)] lg:pb-10">
-            <PricesHeader rows={rows.map((r) => ({ country: r.country, name: r.name, relative: r.relative, year: r.year }))} title={headline ? headline.title : "여행 물가 자료를 받지 못했습니다"} />
+            <PricesHeader rows={head.rows.map((r) => ({ country: r.country, name: r.name, relative: r.relative, year: r.year }))} title={(data && head.title) || "여행 물가 자료를 받지 못했습니다"} />
           </div>
           {data && data.bands.length > 0 && (
             <div className="relative z-10 col-start-2 row-start-2 -mt-24 pb-2 lg:row-start-1 lg:mt-[3.25rem] lg:-mb-20 lg:ml-auto lg:w-[28.25rem] lg:self-start lg:pb-0">

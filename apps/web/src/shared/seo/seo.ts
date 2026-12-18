@@ -9,14 +9,15 @@ import { SITE_DESCRIPTION, SITE_NAME, SITE_URL } from "../site";
 export const HOME_DESCRIPTION = "한국수출입은행 환율이 최근 90일 중 낮은지 높은지 신호로 알려 주고 · 여행 물가와 직구 세금 예상까지 한 곳에서 보여 줍니다";
 
 /** 페이지 메타 — canonical · og:url 은 같은 주소 · og · twitter 제목 · 설명을 명시 (페이지에서 openGraph 를 쓰면 공통 값이 통째로 바뀌므로 siteName · locale · type 도 여기서 같이) */
-export function pageMeta(p: { path: string; title?: string; description?: string }): Metadata {
+export function pageMeta(p: { path: string; /** 같은 내용의 대표 주소가 따로 있을 때 (작업 0619) */ canonical?: string; title?: string; description?: string }): Metadata {
+  const url = p.canonical ?? p.path;
   const title = p.title ?? SITE_NAME;
   const description = p.description ?? SITE_DESCRIPTION;
   return {
     ...(p.title ? { title: p.title } : {}),
     ...(p.description ? { description: p.description } : {}),
-    alternates: { canonical: p.path },
-    openGraph: { siteName: SITE_NAME, locale: "ko_KR", type: "website", url: p.path, title, description },
+    alternates: { canonical: url },
+    openGraph: { siteName: SITE_NAME, locale: "ko_KR", type: "website", url, title, description },
     twitter: { card: "summary_large_image", title, description },
   };
 }

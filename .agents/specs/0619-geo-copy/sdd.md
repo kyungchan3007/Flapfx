@@ -49,7 +49,8 @@
 - .agents/specs/0619-geo-copy/**
 
 ## 계획 밖 변경 이유
--
+- features/budget/budget-rank.ts · budget-page.tsx: 기본 금액 상수(DEFAULT_CHIP)를 화면과 대표 주소가 함께 씀
+- features/prices/bands/bands.ts: 접힌 나라 줄 계산(foldedRows) — tsx 는 계산하지 않음
 
 ## 위험
 - 대표 주소를 옮기면 /currencies · /budget 은 검색 결과에서 빠질 수 있음 (의도)
@@ -68,4 +69,4 @@
 - gate 뒤 미리보기 HTML 에서 완료 기준의 글 · 링크 수를 다시 셈
 
 ## 허점
--
+- 한 줄 답의 "다만 1년 평균보다는 N% 낮습니다." 는 270 폭에서 두 줄(상자 49.5 → 75px)이라 적용하지 않고 원래 글로 둠 (320 · 390 은 한 줄)

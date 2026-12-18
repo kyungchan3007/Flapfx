@@ -7,7 +7,7 @@ import { type MonthPoint, TRAVEL_COUNTRIES, monthTiming, travelBands } from "@ha
 import { budgetOf, wonText } from "../budget/budget";
 import { pickedHeadline } from "../prices-copy";
 import { eunNeun, gwaWa } from "@hav/shared/josa";
-import { type CompareItem, type FaqItem, type FlightCard, compareCountries, countryFaq, countryTargets, flightCard, moreCountriesText, oneLineAnswer } from "./country-view";
+import { type CompareItem, type FaqItem, type FlightCard, compareCountries, countryFaq, countryTargets, flightCard, moreCountriesText, oneLineAnswer, rateSignalSentence } from "./country-view";
 
 export type CountryInput = {
   code: string;
@@ -66,7 +66,8 @@ export function countryView(i: CountryInput): CountryView | null {
 
   const { per, label, one } = rateLine(i, meta.currency);
   const sig = i.signal && i.signal.signal !== null ? percentileText(i.signal.signal, i.signal.percentile, i.signal.windowDays) : null;
-  const sigSentence = sig && meta.currency ? `${currencyName(meta.currency)} 환율은 ${sig}입니다` : null;
+  const said = i.signal ? rateSignalSentence(i.signal.signal, i.signal.percentile, i.signal.windowDays) : null;
+  const sigSentence = said && meta.currency ? `${currencyName(meta.currency)} 환율은 ${said}` : null;
 
   const flight = flightCard({ code: i.code, calendar: i.calendar, timing: monthTiming(i.airPoints) });
   const b = budgetOf(DAILY, DAYS, row.relative, per !== null && i.rate ? per / i.rate.unit : null);

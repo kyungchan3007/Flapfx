@@ -17,6 +17,17 @@ export function countryTargets(levels: PriceLevels | null): string[] {
   return codes.length > 0 ? codes : [DEFAULT_COUNTRY];
 }
 
+/** 환율 신호 문장 (작업 0619) — 반올림 · 기준은 shared percentileText 와 같고 끝을 서술어로 · 백분위가 없으면 null (문장을 뺌) */
+export function rateSignalSentence(signal: "cheap" | "normal" | "expensive" | null, percentile: number | null, windowDays: number): string | null {
+  if (signal === null || percentile === null) return null;
+  const span = `최근 ${windowDays}일`;
+  if (percentile === 0) return `${span} 중 가장 낮습니다`;
+  if (percentile === 1) return `${span} 중 가장 높습니다`;
+  if (signal === "cheap") return `${span} 중 ${Math.round((1 - percentile) * 100)}%의 날보다 낮습니다`;
+  if (signal === "expensive") return `${span} 중 ${Math.round(percentile * 100)}%의 날보다 높습니다`;
+  return `${span} 중간 수준입니다`;
+}
+
 const money = (v: number) => numberText(v, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** 오늘 기준 한 줄 답 (시안 1-new) — 통화가 없는 나라 · 오늘 값이 없으면 null (상자 없음) · 1년 평균을 못 받았으면 평균 비교만 뺌 */

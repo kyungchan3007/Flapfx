@@ -14,8 +14,10 @@ export function detailFaq(d: Input): { answer: { label: string; text: string } |
   const s = d.signal.ok ? d.signal.data : null;
   const rate = { baseRate: d.rate.baseRate, unit: d.rate.unit, date: d.rate.date, source: d.rate.source };
   const two = stats && { min: stats.min, avg: stats.avg };
+  // 신호가 없으면 기간은 글에 쓰이지 않음
+  const judged = { signal: s?.signal ?? null, windowDays: s?.rule.windowDays ?? 0 };
   return {
     answer: answerLine({ code: d.code, rate, stats: two }),
-    items: currencyFaq({ code: d.code, name: currencyName(d.code), rate, stats: two, signal: s?.signal ?? null, country: faqCountry(d.code, d.levels?.rows ?? null) }),
+    items: currencyFaq({ code: d.code, name: currencyName(d.code), rate, stats: two, ...judged, country: faqCountry(d.code, d.levels?.rows ?? null) }),
   };
 }
