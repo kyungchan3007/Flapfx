@@ -48,7 +48,7 @@ export function CurrencyTable({ items }: { items: ListItem[] }) {
           aria-current={on ? "page" : undefined}
           scroll={false}
           onClick={(e) => void pick(r.currency, e)}
-          className={`press-fade ${GRID} py-[0.6875rem] hover:bg-surface-2 aria-[current=page]:bg-surface-2 aria-[current=page]:shadow-[inset_3px_0_0_var(--hav-pin-ink)] aria-[current=page]:[&>span:first-child]:pl-3`}
+          className={`press-fade ${GRID} py-[0.6875rem] hover:bg-surface-2 aria-[current=page]:bg-surface-2 aria-[current=page]:shadow-[inset_3px_0_0_var(--hav-pin-ink)] aria-[current=page]:[&>span:first-child]:pl-3 max-[359px]:aria-[current=page]:[&>span:nth-child(2)]:pl-3`}
         >
           <span className="flex min-w-0 items-center gap-3">
             <span aria-hidden className="flex shrink-0">
