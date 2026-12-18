@@ -51,6 +51,18 @@ export function words(segment) {
   return out;
 }
 
+/** 출력 저장 · 입력(> 파일 · 2>&1 · < 파일)과 끝의 & 를 뺀다 — playwright 인자가 아님 (작업 0612) */
+function dropRedirects(args) {
+  const out = [];
+  for (let i = 0; i < args.length; i++) {
+    if (args[i] === "&") continue;
+    const m = /^(?:\d*|&)(?:>>|>\||>|<)(.*)$/.exec(args[i]);
+    if (!m) out.push(args[i]);
+    else if (!m[1]) i++; // 파일 이름이 다음 낱말
+  }
+  return out;
+}
+
 /** 명령을 조각으로 — && · || · ; · | · 줄바꿈 (따옴표 안은 자르지 않음) */
 export function segments(command) {
   const out = [];
@@ -97,10 +109,10 @@ export function e2eRuns(command) {
     if (rest.length === 0) continue;
     if (rest.some((x) => basename(x) === "checks.sh")) { runs.push({ kind: "checks", args: [], env }); continue; }
     const pw = rest.findIndex((x, j) => basename(x) === "playwright" && rest[j + 1] === "test");
-    if (pw >= 0) { runs.push({ kind: "e2e", args: rest.slice(pw + 2), env }); continue; }
+    if (pw >= 0) { runs.push({ kind: "e2e", args: dropRedirects(rest.slice(pw + 2)), env }); continue; }
     const runner = ["npm", "pnpm", "yarn", "bun", "turbo", "npx"].includes(basename(rest[0]));
     const script = rest.indexOf("test:e2e");
-    if (runner && script >= 0) runs.push({ kind: "e2e", args: rest.slice(script + 1).filter((x) => x !== "--"), env });
+    if (runner && script >= 0) runs.push({ kind: "e2e", args: dropRedirects(rest.slice(script + 1)).filter((x) => x !== "--"), env });
   }
   return runs;
 }
