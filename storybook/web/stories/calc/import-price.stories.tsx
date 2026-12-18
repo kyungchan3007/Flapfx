@@ -10,9 +10,9 @@ function data(end: string) {
   const [y, m] = end.split("-").map(Number);
   const months = Array.from({ length: 15 }, (_, i) => new Date(Date.UTC(y, m - 15 + i, 1)).toISOString().slice(0, 7));
   const price = months.slice(0, 13).map((period, i) => ({ period, value: i === 12 ? 156.86 : 140 + i }));
-  const fxRows = months.map((month, i) => ({ date: `${month}-02`, baseRate: i === 14 ? 1324 : 1450 - i * 5, unit: 1 }));
+  const fx = months.map((period, i) => ({ period, value: i === 14 ? 1324 : 1450 - i * 5 })); // 작업 0616: 월 점
   const short = (p: string) => `${p.slice(2, 4)}.${p.slice(5, 7)}`;
-  return { price, fxRows, base: months[0], rows: [["price", `수입물가 · ${short(months[12])}`, "156.86"], ["fx", `원/달러 · ${short(months[14])}`, "1,324원"], ["base", `기준 · ${short(months[0])}`, "100"]] as const };
+  return { price, fx, base: months[0], rows: [["price", `수입물가 · ${short(months[12])}`, "156.86"], ["fx", `원/달러 · ${short(months[14])}`, "1,324원"], ["base", `기준 · ${short(months[0])}`, "100"]] as const };
 }
 /** 끝난 달 · 오늘이 속한 달(한국 날짜) — 실행하는 날과 상관없이 같은 판정 */
 const PAST = data("2025-12");
@@ -20,7 +20,7 @@ const NOW = data(new Date(Date.now() + 9 * 3_600_000).toISOString().slice(0, 7))
 const section = (d: ReturnType<typeof data>) => () => (
   <div className="px-4 pb-10 sm:px-8">
     <div className="mx-auto max-w-page">
-      <ImportPriceSection fxRows={d.fxRows} price={d.price} />
+      <ImportPriceSection fx={d.fx} price={d.price} />
     </div>
   </div>
 );

@@ -4,12 +4,12 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ImportPriceSection } from "./import-price-section";
 
-const fxRows = ["2026-10-15", "2026-11-16", "2026-12-15"].map((date, i) => ({ date, baseRate: 1300 + i * 10, unit: 1 }));
+const fx = ["2026-10", "2026-11", "2026-12"].map((period, i) => ({ period, value: 1300 + i * 10 })); // 작업 0616: 월 점
 const price = ["2026-10", "2026-11"].map((period, i) => ({ period, value: 130 + i }));
-const text = (now: string, rows = fxRows) => {
+const text = (now: string) => {
   vi.useFakeTimers();
   vi.setSystemTime(new Date(now));
-  return renderToStaticMarkup(createElement(ImportPriceSection, { fxRows: rows, price })).replace(/<!--.*?-->/g, "").replace(/<[^>]+>/g, "");
+  return renderToStaticMarkup(createElement(ImportPriceSection, { fx, price })).replace(/<!--.*?-->/g, "").replace(/<[^>]+>/g, "");
 };
 afterEach(() => vi.useRealTimers());
 
