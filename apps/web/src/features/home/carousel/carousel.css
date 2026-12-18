@@ -34,6 +34,19 @@
   transition: opacity 0.35s;
 }
 
+/* 손가락으로 밀기 (작업 0614) — 세로 스크롤 · 두 손가락 확대는 브라우저에 · 환율 띠는 움직임 줄이기에서 가로 스크롤을 써야 해 뺌 */
+html[data-hero="sea"] .hc > :not(.rt) {
+  touch-action: pan-y pinch-zoom;
+}
+/* 미는 동안 · 자리를 잡는 동안 — 장은 style 로 움직이므로 전환을 끄고 옆으로 넘친 부분을 자름 */
+.hc-stack[data-drag] {
+  overflow-x: clip;
+}
+.hc-stack[data-drag] .hc-slide {
+  transition: none;
+  will-change: transform;
+}
+
 /* 기간이 끝났으면 여행 타이밍 한 장 · 점 · ‹ › · 멈춤 없음 (html data-hero 는 head 스크립트가 첫 그림 전에 정함) */
 html:not([data-hero="sea"]) .hc-slide:not([data-slide="sea"]),
 html:not([data-hero="sea"]) .hc-nav {

@@ -5,9 +5,10 @@
 //   멈춤 · 재생 단추: stopped 를 사람이 바꿈 · 움직임 줄이기면 처음부터 꺼짐 · 사람이 넘긴 때만 aria-live polite
 //   세 장은 home 이 서버에서 만들어 넘긴 요소라 여기 상태가 바뀌어도 hero 안은 다시 그려지지 않음
 import { useStill } from "@hav/ui/hooks/motion/use-still";
-import { type FocusEvent, type FormEvent, type TouchEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { type FocusEvent, type FormEvent, useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { HERO_ATTR, heroOf } from "../dec-sea/sea-period";
-import { type SlideId, SLIDES, isEntryField, nextSlide, prevSlide, remainingMs, slideMs, swipeDirection } from "./carousel";
+import { type SlideId, SLIDES, isEntryField, nextSlide, prevSlide, remainingMs, slideMs } from "./carousel";
+import { useHeroSwipe } from "./use-hero-swipe";
 
 const none = () => () => {};
 /** 기간 안(12월 동남아)인가 — 서버 그림은 기간 안으로 두고 붙은 뒤 지금 시각으로 맞춤 (보이는 쪽은 CSS 가 html data-hero 로 먼저 정함) */
@@ -25,7 +26,7 @@ export function useHeroCarousel() {
   const left = useRef(slideMs(SLIDES[0]));
   const startedAt = useRef(0);
   const fresh = useRef(true);
-  const touchX = useRef<number | null>(null);
+  const touching = useRef(false); // 만지는 중 · 자리 잡는 중
 
   const active: SlideId = inPeriod ? shown.id : "sea";
   const auto = inPeriod && !(stopped ?? still);
@@ -69,7 +70,18 @@ export function useHeroCarousel() {
     return () => root.removeAttribute("data-slide");
   }, [active]);
 
-  const hold = useCallback(() => setHeld(hover.current || focused.current), []);
+  const hold = useCallback(() => setHeld(hover.current || focused.current || touching.current), []);
+
+  const swipe = useHeroSwipe({
+    enabled: inPeriod,
+    still,
+    active,
+    go,
+    setBusy: (busy) => {
+      touching.current = busy;
+      hold();
+    },
+  });
 
   const bind = {
     onMouseEnter: () => {
@@ -100,17 +112,7 @@ export function useHeroCarousel() {
     onInput: (e: FormEvent<HTMLElement>) => {
       if (isEntryField((e.target as HTMLElement).tagName)) setStopped(true);
     },
-    onTouchStart: (e: TouchEvent<HTMLElement>) => {
-      touchX.current = e.touches[0]?.clientX ?? null;
-    },
-    onTouchEnd: (e: TouchEvent<HTMLElement>) => {
-      const x0 = touchX.current;
-      touchX.current = null;
-      if (x0 === null) return;
-      const dir = swipeDirection((e.changedTouches[0]?.clientX ?? x0) - x0);
-      if (dir === "next") go(nextSlide(active));
-      if (dir === "prev") go(prevSlide(active));
-    },
+    ...swipe,
   };
 
   return {

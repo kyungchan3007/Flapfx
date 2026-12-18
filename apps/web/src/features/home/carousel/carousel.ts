@@ -10,6 +10,15 @@ export const SLIDE_MS: Record<SlideId, number> = { card: 7000, board: 7000, sea:
 /** 옆으로 밀기 최소 거리(px) */
 export const SWIPE_MIN = 50;
 
+/** 가로 · 세로를 정하는 최소 움직임(px · 작업 0614) */
+export const DRAG_SLOP = 10;
+/** 놓은 속도를 재는 구간(ms) */
+const VELOCITY_WINDOW_MS = 100;
+/** 놓은 속도(px/초)에 곱해 도착 자리를 어림하는 값(초 · 감속 0.998) */
+const GLIDE_S = 0.499;
+/** 넘어가는 기준 거리의 최대(px) */
+const SETTLE_MAX = 240;
+
 /** 접근성 이름에 쓰는 장 제목 */
 export const SLIDE_LABEL: Record<SlideId, string> = { card: "12월엔 동남아로", board: "12월 동남아, 물가는 한국의 절반", sea: "여행 타이밍" };
 
@@ -35,6 +44,30 @@ export const prevSlide = (id: SlideId): SlideId => at(id, -1);
 export function swipeDirection(dx: number): "next" | "prev" | null {
   if (dx <= -SWIPE_MIN) return "next";
   if (dx >= SWIPE_MIN) return "prev";
+  return null;
+}
+
+/** 미는 방향 — 아직 모르면 null · 같으면 세로(페이지 스크롤이 먼저) */
+export function lockAxis(dx: number, dy: number): "x" | "y" | null {
+  if (Math.abs(dx) < DRAG_SLOP && Math.abs(dy) < DRAG_SLOP) return null;
+  return Math.abs(dx) > Math.abs(dy) ? "x" : "y";
+}
+
+/** 놓은 속도(px/초 · 오른쪽 +) — now 앞 100ms 안의 첫 · 마지막 표본으로 · 멈췄다 놓으면 0 */
+export function releaseVelocity(samples: { x: number; t: number }[], now: number): number {
+  const recent = samples.filter((s) => now - s.t <= VELOCITY_WINDOW_MS);
+  if (recent.length < 2) return 0;
+  const first = recent[0];
+  const last = recent[recent.length - 1];
+  return last.t === first.t ? 0 : ((last.x - first.x) / (last.t - first.t)) * 1000;
+}
+
+/** 놓았을 때 갈 장 — 도착 자리가 폭의 절반(최대 240px)을 넘으면 · 되돌리는 쪽으로 튕기면 제자리 */
+export function settleTarget(x: number, velocity: number, width: number): "next" | "prev" | null {
+  const landing = x + velocity * GLIDE_S;
+  const threshold = Math.min(width / 2, SETTLE_MAX);
+  if (x < 0 && landing <= -threshold) return "next";
+  if (x > 0 && landing >= threshold) return "prev";
   return null;
 }
 
