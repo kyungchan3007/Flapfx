@@ -64,6 +64,7 @@
 - .agents/specs/0613-press-note-count/**
 
 ## 계획 밖 변경 이유
+- 도착지 줄 링크의 press-fade 는 펼침이 끝난 상태(motion false)에서만 붙임 — 펼치는 동안 opacity 전환이 인라인 값을 늦춰 깜빡임 · 끝 모양이 어긋남. 안쪽 dest-row 는 첫 그림 opacity 0 규칙([data-boot])이 있어 옮기지 않음
 - price-route 노선 단추에 aria-current 를 더함 — 고른 상태가 부모 span 의 data-active 에만 있어 고른 노선도 줄어들었음 (낭독기에도 지금 노선으로 읽힘)
 - 눌림 조건의 aria-selected 제외에서 role="option" 은 뺌 — 도시 · 통화 제안 줄의 aria-selected 는 "고름"이 아니라 마우스 · 키보드 강조라, 그대로 두면 마우스를 올린 줄이 눌려도 반응이 없음
 - 고른 상태가 class 로만 갈리는 곳(converter · chip-more-box 칩 · calc-form 라디오 label)은 고른 쪽에 transition-colors 를 남김 (지금 색 전환 시간 그대로)

@@ -29,6 +29,8 @@ function Row({ row, f, motion }: { row: DestinationRowData; f: PillFrame; motion
   const pos = row.position === null ? null : 0.5 + (row.position - 0.5) * f.move; // 가운데 선 → 오늘 자리
   const rowStyle = motion ? { opacity: f.row, transform: `translateY(${(1 - f.row) * 10}px)` } : undefined;
   const statusStyle = motion ? { opacity: f.status, transform: `translateY(${(1 - f.status) * 4}px)` } : undefined;
+  // 눌림 반응은 펼침이 끝난 뒤에만 — 펼치는 동안에는 opacity transition 이 프레임별 인라인 값을 늦춤
+  const linkClass = motion ? "block hover:bg-surface-2/60" : "press-fade block hover:bg-surface-2/60";
   const body = (
     <div data-testid="dest-row" className="grid grid-cols-[minmax(0,1fr)_auto] items-center gap-x-4 gap-y-4 py-5 sm:grid-cols-[minmax(0,1.1fr)_minmax(0,1.7fr)_minmax(0,0.8fr)] sm:gap-x-8 sm:gap-y-0">
       <div className="flex min-w-0 items-center gap-4 max-[319px]:col-span-2">
@@ -80,7 +82,7 @@ function Row({ row, f, motion }: { row: DestinationRowData; f: PillFrame; motion
     </div>
   );
   return row.href ? (
-    <Link href={row.href} aria-label={rowLinkLabel(row)} style={rowStyle} className="press-fade block hover:bg-surface-2/60">
+    <Link href={row.href} aria-label={rowLinkLabel(row)} style={rowStyle} className={linkClass}>
       {body}
     </Link>
   ) : (
