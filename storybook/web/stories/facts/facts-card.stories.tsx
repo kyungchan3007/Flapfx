@@ -1,4 +1,5 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { expect, within } from "storybook/test";
 import type { Facts } from "@/shared/facts/facts";
 import { FactsCard } from "@/shared/facts/facts-card";
 import { at } from "../_play/viewport";
@@ -38,3 +39,22 @@ export const Missing: Story = {
 export const Default270: Story = { ...Default, name: "기본 · 270", globals: at(270) };
 export const Default1280: Story = { ...Default, name: "기본 · 1280", globals: at(1280) };
 export const Missing1280: Story = { ...Missing, name: "오류 · 1280", globals: at(1280) };
+
+// 휴대폰에서 아래 링크는 보이는 글(20px)보다 넓게 눌림 — 누르는 높이 44px (작업 0613)
+export const LinkTapArea: Story = {
+  ...Default,
+  name: "휴대폰 · 링크 누르는 높이 44px",
+  globals: at(390),
+  play: async ({ canvasElement }) => {
+    await document.fonts.ready;
+    const link = within(canvasElement).getByTestId("hero-fact-link");
+    link.scrollIntoView({ block: "center" });
+    const r = link.getBoundingClientRect();
+    const [x, y] = [r.left + r.width / 2, r.top + r.height / 2];
+    for (const dy of [-21, 0, 21]) await expect(document.elementFromPoint(x, y + dy), `가운데에서 ${dy}px`).toBe(link);
+    // 덧칸(44px)이 카드 밖으로 나가지 않음
+    const card = within(canvasElement).getByTestId("hero-facts").getBoundingClientRect();
+    await expect(y - 22).toBeGreaterThanOrEqual(card.top);
+    await expect(y + 22).toBeLessThanOrEqual(card.bottom);
+  },
+};
