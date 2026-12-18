@@ -35,6 +35,26 @@ export const Table: Story = {
   },
 };
 
+/** 지금 보는 통화 줄 — 아랫줄 금액이 이름 줄의 국기와 같은 세로선이고 왼쪽 3px 선과 겹치지 않음 (작업 0622 · #893) */
+export const CurrentInset: Story = {
+  name: "270 · 지금 보는 통화 줄 · 금액이 왼쪽 선과 안 겹침",
+  play: async () => {
+    await waitFor(() => expect(shown("currency-row").length).toBeGreaterThan(0));
+    const rows = shown("currency-row");
+    const current = document.querySelector<HTMLElement>('[data-testid="currency-row"] [aria-current="page"]')!;
+    await expect(current).not.toBeNull();
+    const range = document.createRange();
+    range.selectNodeContents(current.querySelector('[data-testid="currency-rate"]')!);
+    const amount = range.getBoundingClientRect();
+    const flag = rect(current.querySelector("span[aria-hidden]")!);
+    await expect(Math.abs(amount.left - flag.left)).toBeLessThanOrEqual(1);
+    await expect(amount.left - rect(current).left).toBeGreaterThan(3);
+    await expect(Math.round(rect(current).height)).toBe(70);
+    for (const row of rows) await expect(spill(row)).toEqual([]);
+    await expect(document.documentElement.scrollWidth - document.documentElement.clientWidth).toBe(0);
+  },
+};
+
 export const TablePhone: Story = {
   name: "390 · 이름과 환율은 같은 줄 그대로",
   globals: at(390),
