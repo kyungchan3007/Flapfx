@@ -37,6 +37,7 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
       "errors/use-crash-screen.ts",
       "facts/facts-card.tsx",
       "facts/facts.ts",
+      "faq/faq-section.tsx", // 작업 0620: 자주 묻는 질문 구역 · 여행 타이밍 · 예산 · 직구가 함께 씀
       "footer/updates-link.tsx", // 작업 0575: 푸터 업데이트 내역 링크 · 10곳이 함께 씀
       "nav/nav-links.ts",
       "nav/site-nav.tsx",

@@ -1,7 +1,9 @@
 // 직구 본문 배치 · 간격 · 색 — e2e calc-blue · calc-gap · calc-design · calc-title · calc-redesign · calc-combined · copy-dash · pages 에서 옮김 (작업 0508)
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
+import { calcFaq } from "@/features/import-calc/calc-faq";
 import { colorIn, contrast } from "../_play/color";
+import { faqSection, faqWorks } from "../_play/faq";
 import { byId, overflowX, rect, round } from "../_play/page";
 import { at, custom, pixel } from "../_play/viewport";
 import { Calc, HIDDEN, enter, liveRows } from "./calc";
@@ -383,3 +385,11 @@ export const HiddenLayerText: Story = {
     for (const el of drawn) await expect(getComputedStyle(el, "::before").content).toBe(JSON.stringify(el.dataset.text));
   },
 };
+
+// 작업 0620 — 과세환율 구역 다음의 자주 묻는 질문
+const faq: Play = async ({ canvasElement: c }) => {
+  await faqWorks("calc-faq", calcFaq());
+  await expect(rect(faqSection("calc-faq")!).top).toBeGreaterThanOrEqual(rect(byId(c, "customs-section")).bottom - 1);
+};
+export const Faq: Story = { name: "자주 묻는 질문 — 셋 · 앞 둘 펼침 · 키보드 · 과세환율 아래", globals: at(1280), play: faq };
+export const Faq270: Story = { name: "270 · 자주 묻는 질문 — 넘침 없음", globals: at(270), play: faq };
