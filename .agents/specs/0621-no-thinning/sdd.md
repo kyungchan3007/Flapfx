@@ -17,7 +17,7 @@
 - .agents/specs/0621-no-thinning/**
 
 ## 계획 밖 변경 이유
--
+- apps/web/src/features/currencies/period-chart/period-chart-view.test.ts: 첫 줄 주석의 '점을 줄임' 설명만 고침 (테스트 내용은 그대로)
 
 ## 위험
 - 지금 점 수는 모두 폭 이하라 thinRun 은 받은 배열을 그대로 돌려줌 → 빼도 선 글자가 같음
