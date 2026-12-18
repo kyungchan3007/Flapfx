@@ -1,7 +1,7 @@
 // 예산 여행 자주 묻는 질문 (작업 0620) — 순수 함수 · 화면(고른 금액)과 구조화 자료(처음 금액)가 같이 씀 · 값이 없는 문항은 뺌
 import type { AirfareCalendar } from "@hav/shared/airfare";
 import type { PriceLevels } from "@hav/shared/prices";
-import { type BudgetRank, CHIPS, DAYS, DEFAULT_DAILY, manText, rankBudget } from "./budget-rank";
+import { type BudgetRank, DAYS, DEFAULT_CHIP, DEFAULT_DAILY, manText, rankBudget } from "./budget-rank";
 
 const TAIL = `왕복 항공권 최저가와 ${DAYS}일 체류비를 더한 어림값입니다.`;
 const monthDay = (iso: string) => `${Number(iso.slice(5, 7))}월 ${Number(iso.slice(8, 10))}일`;
@@ -33,6 +33,6 @@ export function budgetFaq(view: BudgetRank, budget: number, daily: number): { q:
 }
 
 /** 페이지를 처음 열었을 때의 문항 (구조화 자료) — budget 이 없으면 /budget 의 기본 금액 */
-export function budgetPageFaq(data: { calendar: AirfareCalendar | null; levels: PriceLevels | null }, budget: number = CHIPS[1]!.value) {
+export function budgetPageFaq(data: { calendar: AirfareCalendar | null; levels: PriceLevels | null }, budget: number = DEFAULT_CHIP.value) {
   return budgetFaq(rankBudget({ ...data, budget, daily: DEFAULT_DAILY }), budget, DEFAULT_DAILY);
 }
