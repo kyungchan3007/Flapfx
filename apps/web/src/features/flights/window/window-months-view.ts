@@ -24,10 +24,13 @@ export const SEASONS: { season: "겨울" | "봄" | "여름" | "가을"; desc: st
 
 export const seasonOf = (month: number) => SEASONS[Math.min(12, Math.max(1, month)) - 1];
 
-export type WindowMonth = { month: number; avg: number; text: string; season: string; desc: string; tone: "high" | "low" | null; tag: string | null; cmp: string };
+export type WindowMonth = { month: number; avg: number; text: string; season: string; desc: string; tone: "high" | "low" | null; tag: string | null; cmp: string; /** 이번 달 */ now: boolean; /** 휴대폰 줄 꼬리표 */ rowTag: string | null };
 export type WindowMonths = { months: WindowMonth[]; lowest: number; highest: number; complete: boolean };
 
-export function windowMonths(points: IndexPoint[] | null | undefined): WindowMonths | null {
+/** 좁은 줄의 이번 달 꼬리표 */
+const NOW_TAG = { low: "이번 달 · 최저", high: "이번 달 · 최고", mid: "이번 달" } as const;
+
+export function windowMonths(points: IndexPoint[] | null | undefined, nowMonth: number | null = null): WindowMonths | null {
   const avg = monthlyAverages(points ?? []);
   const have = Object.entries(avg)
     .map(([m, v]) => ({ month: Number(m), avg: v.avg }))
@@ -49,7 +52,10 @@ export function windowMonths(points: IndexPoint[] | null | undefined): WindowMon
     const tone = m.month === low.month ? "low" : m.month === high.month ? "high" : null;
     const cmp = tone === "low" ? `${span} 중 가장 낮은 달` : tone === "high" ? `${span} 중 가장 높은 달 · ${low.month}월보다 ${diff} 높음` : `${low.month}월보다 ${diff} 높음`;
     const tag = tone === "low" ? "가장 저렴한 달" : tone === "high" ? "가장 비싼 달" : null;
-    return { month: m.month, avg: m.avg, text, season, desc, tone, tag, cmp } satisfies WindowMonth;
+    const now = m.month === nowMonth;
+    // 좁은 줄에는 알약이 하나 — 이번 달이 최저 · 최고면 합쳐 씀
+    const rowTag = now ? NOW_TAG[tone ?? "mid"] : tag;
+    return { month: m.month, avg: m.avg, text, season, desc, tone, tag, cmp, now, rowTag } satisfies WindowMonth;
   });
   return { months, lowest: low.month, highest: high.month, complete };
 }

@@ -2,7 +2,10 @@
 
 // 도시 칩 한 줄 · 더보기 판 상태 (작업 0437) — 폭을 재서 chip-row 로 나눔 · 폭 · 글꼴이 바뀌면 다시 · 고르면 닫힘 · Esc 닫힘(초점은 더보기 단추) · 바깥을 누르면 닫힘
 //   휴대폰(640 미만)은 판 대신 아래에서 뜨는 시트 — 열기 · 닫기 · 초점 · 스크롤 잠금은 공통 use-chip-sheet (작업 0511)
+import { pushFront } from "@/shared/chips/push-front";
+import { useChipFlip } from "@/shared/chips/use-chip-flip";
 import { useChipSheet, usePhone } from "@/shared/sheet/use-chip-sheet";
+import { useReducedMotion } from "motion/react";
 import { type KeyboardEvent, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import { type ChipSizes, moreLabel, sizedLayout } from "./airfare-chips";
 
@@ -12,7 +15,14 @@ export function useCityChips(airports: string[], selected: string, choose: (airp
   const rootRef = useRef<HTMLDivElement>(null);
   const measureRef = useRef<HTMLDivElement>(null);
   const phone = usePhone();
-  const sheet = useChipSheet(choose);
+  const [picked, setPicked] = useState<string[]>([]); // 고른 순서 · 저장하지 않음
+  const reduce = !!useReducedMotion();
+  /** 줄 · 판 · 시트 어디서 골라도 맨 앞으로 */
+  const pick = (airport: string) => {
+    setPicked((list) => pushFront(list, airport));
+    choose(airport);
+  };
+  const sheet = useChipSheet(pick);
   const { btnRef: moreRef, mounted: sheetMounted, close: closeSheet } = sheet;
   const panelId = useId();
   const [sizes, setSizes] = useState<ChipSizes | null>(null);
@@ -66,7 +76,9 @@ export function useCityChips(airports: string[], selected: string, choose: (airp
     if (!phone && sheetMounted) closeSheet();
   }, [phone, sheetMounted, closeSheet]);
 
-  const layout = sizedLayout(airports, sizes, selected);
+  const layout = sizedLayout(airports, sizes, picked, selected);
+  // 고른 뒤 줄이 바뀔 때만 밀림 — 첫 그림에서 폭을 재 줄어드는 것은 움직이지 않음
+  const flip = useChipFlip(layout.row.join(","), picked.length > 0 && !reduce);
   /** 줄에 없는 도시 수 */
   const count = airports.length - layout.row.length;
   /** 넓은 화면의 판이 열림 */
@@ -78,6 +90,7 @@ export function useCityChips(airports: string[], selected: string, choose: (airp
   };
   return {
     ...layout,
+    flip,
     rootRef,
     measureRef,
     moreRef,
@@ -97,12 +110,12 @@ export function useCityChips(airports: string[], selected: string, choose: (airp
     /** 재기에 쓰는 가장 넓은 단추 글 */
     widest: moreLabel(airports.length, narrow).text,
     toggle: () => (phone ? sheet.show() : setOpen(!shown)),
-    choose,
+    choose: pick,
     /** 시트에서 고름 — 먼저 닫고 고름 */
     chooseInSheet: (airport: string) => void sheet.choose(airport),
     /** 판에서 고름 — 닫고 초점은 더보기 단추로(고른 칩이 판에서 줄로 옮겨 감) */
     chooseInPanel: (airport: string) => {
-      choose(airport);
+      pick(airport);
       close();
     },
     onKey: (e: KeyboardEvent) => {

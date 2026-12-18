@@ -48,7 +48,7 @@ function YoyItem({ name, points }: { name: string; points: IndexPoint[] | null }
 }
 
 export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = false }: { travel: TravelItem[]; fxMonthly: IndexPoint[]; airfare?: AirfareCalendar | null; /** 국제항공료 지수를 받으려다 실패함 — 발표 전이라 없는 것("준비 중")과 다름 (작업 0407) */ airFailed?: boolean }) {
-  const { air, graphAir, tour, ready, headline, failed, cheaps, board, strip } = flightsPageView(travel, fxMonthly, airFailed);
+  const { air, nowMonth, graphAir, tour, ready, headline, failed, cheaps, board, strip } = flightsPageView(travel, fxMonthly, airFailed);
   return (
     <>
       <SiteNav page="flights" />
@@ -75,7 +75,7 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
           </div>
         </section>
         {/* hero 바로 아래 새 구역 — 창밖으로 보는 12달 (작업 0229 · 모션 1번) · 지수가 없으면 구역 없음 */}
-        <WindowMonths points={air} />
+        <WindowMonths points={air} nowMonth={nowMonth} />
         {/* 창밖 12달 바로 아래 새 구역 — 인천 출발 1주 왕복의 출발일별 최저가 (작업 0234) · 기존 구역은 그대로 */}
         <AirfareCalendarSection calendar={airfare} />
         {/* 표 뒤 구간 — 옅은 면(surface-2) · 절취선 끝 동그라미(홈)는 없고 점선만 (작업 0218 사용자 결정: 동그라미 없음) */}

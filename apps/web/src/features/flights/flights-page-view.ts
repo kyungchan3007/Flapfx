@@ -1,4 +1,5 @@
 // 여행 타이밍 페이지 값 (작업 0170 · 0218 · 0312 에 flights-page.tsx 에서 옮김) · 순수 함수 — 자료가 없으면 "준비 중"(지어내지 않음)
+import { koreaMonth } from "@/shared/airfare/airfare";
 import { FLIGHTS_FAILED, cheapMonthsCard, flightsHeadline } from "./flights-copy";
 import { flightsBoard, stripStats } from "./flights-view";
 import { averageYears, cheapMonth, type IndexPoint } from "./travel-index";
@@ -6,7 +7,7 @@ import { averageYears, cheapMonth, type IndexPoint } from "./travel-index";
 export type TravelItem = { key: string; name: string; points: IndexPoint[] | null };
 
 /** failed — 국제항공료 지수를 받으려다 실패함(발표 전이라 아직 없는 것과 다름) · 기본 false */
-export function flightsPageView(travel: TravelItem[], fxMonthly: IndexPoint[], failed = false) {
+export function flightsPageView(travel: TravelItem[], fxMonthly: IndexPoint[], failed = false, now: Date = new Date()) {
   const air = travel.find((t) => t.key === "air-fare")?.points ?? null;
   const tour = travel.find((t) => t.key === "package-tour")?.points ?? null;
   const airCheap = air ? cheapMonth(air) : null;
@@ -16,6 +17,8 @@ export function flightsPageView(travel: TravelItem[], fxMonthly: IndexPoint[], f
   const graphAir = ready ? air : null;
   return {
     air,
+    /** 사이트를 만든 시각의 한국 시간 달 — 홈 12달 막대와 같음 */
+    nowMonth: koreaMonth(now),
     graphAir,
     tour,
     ready,
