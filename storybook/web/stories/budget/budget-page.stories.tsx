@@ -2,9 +2,12 @@
 //   작업 0560: 칩은 금액별 고정 페이지 링크(주소 이동은 e2e budget-pages) · 첫 문장은 입력을 따라 바뀜
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor } from "storybook/test";
+import { budgetFaq } from "@/features/budget/budget-faq";
+import { DEFAULT_DAILY, rankBudget } from "@/features/budget/budget-rank";
 import { CALENDAR, LEVELS } from "@/features/budget/budget.fixture";
 import { BudgetPage } from "@/features/budget/budget-page";
 import { colorIn } from "../_play/color";
+import { faqSection, faqWorks } from "../_play/faq";
 import { byId, lines, overflowX, rect } from "../_play/page";
 import { at, custom } from "../_play/viewport";
 
@@ -40,9 +43,12 @@ const current = () => chips().filter((b) => b.getAttribute("aria-current") === "
 /** h1 아래 첫 문장 */
 const answer = () => page().querySelector<HTMLElement>(".bud-lede")!;
 const sentence = (amount: string, within: number) => `12월 9일 기준 ${amount}원으로 갈 수 있는 곳 ${within}곳`;
+/** 맨 아래 질문 구역의 높이 — 첫 답은 금액에 따라 줄 수가 달라짐 (작업 0620) · 구역 위의 자리 · 높이는 그대로여야 함 */
+const faqHeight = () => (faqSection("budget-faq") ? rect(faqSection("budget-faq")!).height : 0);
 const size = () => ({
-  height: Math.round(rect(page()).height),
-  below: Math.round(rect(byId(document.body, "below")).top + window.scrollY),
+  height: Math.round(rect(page()).height - faqHeight()),
+  faqTop: Math.round(rect(faqSection("budget-faq")!).top + window.scrollY),
+  below: Math.round(rect(byId(document.body, "below")).top + window.scrollY - faqHeight()),
   rows: all("budget-row").length,
   // 위 선(1px)은 목록의 첫 칸인지에 따라 옮겨 다녀 뺌 — 전체 높이는 height 가 봄
   each: all("budget-row").map((r) => r.clientHeight).sort(),
@@ -249,5 +255,29 @@ export const Look: Story = {
   play: async () => {
     for (const b of chips()) await expect(Math.round(rect(b).height)).toBeGreaterThanOrEqual(44);
     await expect(getComputedStyle(summary()).backgroundColor).toBe(colorIn(page(), "var(--hav-pin-ink)"));
+  },
+};
+
+// 작업 0620 — 맨 아래 자주 묻는 질문 · 첫 질문은 고른 금액을 따라감
+const items = (budget: number) => budgetFaq(rankBudget({ calendar: CALENDAR, levels: LEVELS, budget, daily: DEFAULT_DAILY }), budget, DEFAULT_DAILY);
+const faq: Play = async () => {
+  await faqWorks("budget-faq", items(1_000_000));
+};
+export const Faq: Story = { name: "자주 묻는 질문 — 셋 · 앞 둘 펼침 · 키보드", play: faq };
+export const Faq270: Story = { name: "270 · 자주 묻는 질문 — 넘침 없음", globals: at(270), play: faq };
+export const FaqFollows: Story = {
+  name: "390 · 예산을 바꾸면 첫 질문과 답이 바뀌고 위 자리는 그대로",
+  globals: at(390),
+  play: async () => {
+    const section = () => faqSection("budget-faq")!;
+    const first = () => section().querySelector('[data-testid="faq-item"]')!;
+    const top = () => Math.round(rect(section()).top + window.scrollY);
+    const before = top();
+    for (const [won, budget] of [["2000000", 2_000_000], ["500000", 500_000]] as const) {
+      await type(budgetField(), won);
+      await waitFor(() => expect(first().querySelector("summary")!.firstChild!.textContent).toBe(items(budget)[0]!.q));
+      await expect(first().querySelector("p")!.textContent).toBe(items(budget)[0]!.a);
+      await waitFor(() => expect(top()).toBe(before));
+    }
   },
 };

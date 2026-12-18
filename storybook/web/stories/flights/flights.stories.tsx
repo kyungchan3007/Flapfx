@@ -1,11 +1,13 @@
 // 여행 타이밍 — 탑승권 · 선 그래프 · 달력 · 도시 칩 · e2e flights-* · a11y-name-match · airfare-calendar 에서 옮김 (작업 0508)
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor } from "storybook/test";
+import { flightsFaq } from "@/features/flights/flights-faq";
 import { FlightsPage } from "@/features/flights/flights-page";
 import { setPathname } from "../../mocks/next-navigation";
 import { airfare, fxMonthly, travel } from "../_fixtures/flights";
 import { frames } from "../../../ui/stories/_play/clock";
 import { colorIn } from "../_play/color";
+import { faqSection, faqWorks } from "../_play/faq";
 import { fullMotion } from "../_play/motion";
 import { byId, lines, overflowX, rect, round, spill } from "../_play/page";
 import { at, custom, pixel } from "../_play/viewport";
@@ -729,5 +731,23 @@ export const ChipsPickAfterShift: Story = {
       Object.defineProperty(window, "innerWidth", width);
       cityGroup().removeAttribute("style");
     }
+  },
+};
+
+// 작업 0620 — 맨 아래 자주 묻는 질문 (구조화 자료와 같은 함수의 글)
+const pointsOf = (key: string) => travel.find((t) => t.key === key)?.points ?? null;
+const faq: Story["play"] = async () => {
+  await ready();
+  await faqWorks("flights-faq", flightsFaq(pointsOf("air-fare"), pointsOf("package-tour")));
+  await expect(rect(faqSection("flights-faq")!).top).toBeGreaterThanOrEqual(rect(id("airfare-section")).bottom - 1);
+};
+export const Faq: Story = { name: "자주 묻는 질문 — 셋 · 앞 둘 펼침 · 키보드 · 맨 아래", play: faq };
+export const Faq270: Story = { name: "270 · 자주 묻는 질문 — 넘침 없음", globals: at(270), play: faq };
+export const FaqNoIndex: Story = {
+  name: "지수 없음 — 질문 구역 없음",
+  render: () => <FlightsPage travel={travel.map((t) => ({ ...t, points: null }))} fxMonthly={fxMonthly} airfare={airfare} />,
+  play: async () => {
+    await ready();
+    await expect(faqSection("flights-faq")).toBeNull();
   },
 };
