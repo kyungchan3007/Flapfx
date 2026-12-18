@@ -57,7 +57,6 @@
 - features/budget/budget-rank.ts: 첫 · 셋째 답에 필요한 받은 날(dates)과 기본 하루 금액 상수(DEFAULT_DAILY)를 둠. use-budget-rank.ts 는 클라이언트 모듈이라 서버 라우트가 그 값을 가져올 수 없음
 - .agents/scripts/harness.test.mjs (보호 파일): web shared 부품 수 14 → 15. 질문 구역(shared/faq/faq-section.tsx)을 세 화면이 함께 씀. 숫자와 주석만 바꾸고 검사는 느슨하게 하지 않음 · harness-approved 라벨은 팀이 달지 않음
 - storybook/web/stories/faq/faq-section.stories.tsx(새): 같은 검사가 부품마다 스토리 하나를 요구함
-- 기본 예산은 0619 머지 전이라 CHIPS[1] 을 씀 → rebase 때 DEFAULT_CHIP 으로 바꿈
 
 ## 위험
 - 0619 와 budget-page.tsx · app/budget/page.tsx 가 겹침 → 0619 머지 뒤 rebase
