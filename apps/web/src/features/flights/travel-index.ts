@@ -32,9 +32,6 @@ export function averageYears(points: IndexPoint[]): number {
   return Math.max(0, ...Object.values(monthlyAverages(points)).map((a) => a.n));
 }
 
-/** 환율 일별 → 달별 평균 — 0165 직구 화면과 같은 계산이라 @hav/shared/currency 한 곳에 두고 다시 내보냄 */
-export { fxMonthlyAverage } from "@hav/shared/currency";
-
 export type TravelView = { kind: "preparing" } | { kind: "ready"; trend: IndexPoint[]; latest: IndexPoint; yoy: number | null; cheapMonth: number | null };
 
 export function travelView(points: IndexPoint[] | null | undefined): TravelView {
