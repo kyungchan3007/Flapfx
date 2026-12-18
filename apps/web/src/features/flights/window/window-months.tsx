@@ -21,8 +21,8 @@ function FlapCell({ char }: { char: string }) {
   );
 }
 
-export function WindowMonths({ points }: { points: IndexPoint[] | null }) {
-  const data = windowMonths(points);
+export function WindowMonths({ points, nowMonth = null }: { points: IndexPoint[] | null; /** 이번 달 — 브라우저에서 시각을 읽지 않고 받음 */ nowMonth?: number | null }) {
+  const data = windowMonths(points, nowMonth);
   // 지수가 없으면 구역 자체가 없음 (hero 의 안내가 "준비 중" 을 이미 말함 · 숫자를 지어내지 않음)
   if (!data) return null;
   return <WindowSection data={data} range={periodRange(points)} />;
@@ -73,7 +73,7 @@ function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof wi
             </div>
           </div>
           <div className="relative flex min-w-0 flex-col px-11 pt-[2.375rem] pb-[2.125rem] max-[760px]:px-[1.125rem] max-[760px]:pt-6 max-[760px]:pb-[1.375rem]">
-            <p className="text-small font-semibold text-fg-2">이 달의 국제항공료 지수</p>
+            <p className="text-small font-semibold text-fg-2">고른 달의 국제항공료 지수</p>
             <div className="mt-2.5 flex flex-wrap items-center gap-x-[1.125rem] gap-y-3">
               <div data-testid="window-flap" aria-hidden="true" className="flex gap-1">
                 {chars.map((c, i) => (
@@ -113,6 +113,7 @@ function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof wi
                     data-month={m.month}
                     data-value={m.text}
                     data-tone={m.tone ?? "mid"}
+                    data-now={m.now || undefined}
                     aria-pressed={m.month === cur.month}
                     onClick={() => pick(m.month)}
                     className="press wm-btn"
@@ -121,7 +122,12 @@ function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof wi
                       <span className="wm-bar" style={{ ["--vh" as string]: `${barHeightPx(m.text, vmin, vmax)}px`, ["--vw" as string]: `${barWidthPct(m.text, vmin, vmax)}%` }} />
                     </span>
                     <span className="wm-month">{m.month}월</span>{" "}
-                    <span className="wm-tag">{m.tag ?? ""}</span>{" "}
+                    {m.now && (
+                      <>
+                        <span className="wm-now">이번 달</span>{" "}
+                      </>
+                    )}
+                    <span className="wm-tag">{m.rowTag ?? ""}</span>{" "}
                     <span className="wm-val">{m.text}</span>
                     <span className="wm-srv sr-only">{m.text}</span>
                     <span className="sr-only"> 지수</span>

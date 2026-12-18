@@ -7,7 +7,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { chipRow, phoneRow, visibleChips } from "./recent-chips";
 import { usePhone } from "@/shared/sheet/use-chip-sheet";
 import { useChipFit } from "./use-chip-fit";
-import { useChipFlip } from "./use-chip-flip";
+import { useChipFlip } from "@/shared/chips/use-chip-flip";
 import { useCurrentCode } from "../browse/use-currency-list";
 import { useRecentCurrencies } from "./use-recent-currencies";
 
