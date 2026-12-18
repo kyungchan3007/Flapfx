@@ -61,14 +61,16 @@ function finger(target: Element, pointerType: "touch" | "mouse" = "touch") {
   };
 }
 type Finger = ReturnType<typeof finger>;
-/** 방향이 정해지는 첫 움직임 — 이 점이 원점이 됨 */
+/** 방향이 정해지는 첫 움직임(px) */
 const SLOP = 12;
+/** 원점 — 처음 닿은 점에서 미는 쪽으로 10px 간 점 */
+const ORIGIN = 10;
 /** 가로로 잡아 원점에서 to 만큼 민 상태 */
 async function drag(clock: Clock, f: Finger, to: number) {
-  const s = Math.sign(to) * SLOP;
+  const s = Math.sign(to);
   f.down();
-  await f.move(clock, s);
-  for (const part of [0.5, 1]) await f.move(clock, s + to * part);
+  await f.move(clock, s * SLOP);
+  for (const part of [0.5, 1]) await f.move(clock, s * ORIGIN + to * part);
 }
 /** 멈춘 채 잠깐 둠 — 놓은 속도 0 (구현이 가짜 시계를 보든 이벤트의 실제 시각을 보든 100ms 를 넘게) */
 async function rest(clock: Clock) {
@@ -102,8 +104,8 @@ export const Follow: Story = {
       const f = finger(slide("card"));
       f.down();
       await f.move(clock, -SLOP);
-      await expect(Math.abs(offset("card")), "방향이 정해질 때 튀지 않음").toBeLessThanOrEqual(1);
-      await f.move(clock, -SLOP - 60);
+      await expect(Math.abs(offset("card") + (SLOP - ORIGIN)), "10px 을 뺀 만큼만 움직임").toBeLessThanOrEqual(1);
+      await f.move(clock, -ORIGIN - 60);
       await expect(Math.abs(offset("card") + 60)).toBeLessThanOrEqual(1);
       await expect(Math.abs(offset("board") - (W - 60)), "다음 장이 붙어 들어옴").toBeLessThanOrEqual(1);
       await expect(seen("board")).toBe(true);
@@ -114,12 +116,12 @@ export const Follow: Story = {
       }
       await expect(layout()).toEqual(before);
       await expect(overflowX()).toBeLessThanOrEqual(0);
-      await f.move(clock, -SLOP + 60);
+      await f.move(clock, -ORIGIN + 60);
       await expect(Math.abs(offset("card") - 60)).toBeLessThanOrEqual(1);
       await expect(Math.abs(offset("sea") - (60 - W)), "이전 장이 붙어 들어옴").toBeLessThanOrEqual(1);
       await expect(seen("sea")).toBe(true);
       await expect(seen("board")).toBe(false);
-      await f.move(clock, -SLOP - 60);
+      await f.move(clock, -ORIGIN - 60);
       await rest(clock);
       f.up();
       await settle(clock);
@@ -155,6 +157,29 @@ export const Flick: Story = lands("빠르고 짧게 튕기면 다음 장 · 알�
 export const Far: Story = lands("절반 넘게 밀고 멈췄다 놓아도 다음 장", -240, true, "board");
 export const Wrap: Story = lands("첫 장에서 오른쪽으로 튕기면 마지막 장", 40, false, "sea");
 
+export const SingleMove: Story = {
+  name: "이동 이벤트 하나로 끝난 빠른 손짓 — 왼쪽은 다음 장 · 오른쪽은 이전 장",
+  beforeEach: fullMotion,
+  play: async () => {
+    await ready();
+    await withClock(async (clock) => {
+      const flick = async (from: Slide, dx: number, want: Slide) => {
+        const f = finger(slide(from));
+        f.down();
+        await clock.tick(16);
+        await f.move(clock, dx);
+        await expect(Math.abs(offset(from) - (dx - Math.sign(dx) * ORIGIN)), "10px 을 뺀 거리가 남음").toBeLessThanOrEqual(1);
+        f.up();
+        await clock.tick(16);
+        await expect(activeSlide()).toBe(want);
+        await settle(clock);
+      };
+      await flick("card", -80, "board");
+      await flick("board", 80, "card");
+    });
+  },
+};
+
 export const CatchAgain: Story = {
   name: "넘어가는 중에 다시 잡으면 보이던 자리에서 이어짐",
   beforeEach: fullMotion,
@@ -181,8 +206,8 @@ export const CatchAgain: Story = {
       }
       await expect(Math.abs(offset("board") - caught), "잡고 있는 동안 멈춤").toBeLessThanOrEqual(1);
       await g.move(clock, SLOP);
-      await expect(Math.abs(offset("board") - caught), "다시 밀기 시작할 때 튀지 않음").toBeLessThanOrEqual(1);
-      await g.move(clock, SLOP + 30);
+      await expect(Math.abs(offset("board") - (caught + SLOP - ORIGIN)), "다시 밀기 시작할 때 10px 을 뺀 만큼만").toBeLessThanOrEqual(1);
+      await g.move(clock, ORIGIN + 30);
       await expect(Math.abs(offset("board") - (caught + 30))).toBeLessThanOrEqual(1);
       await rest(clock);
       g.up();
