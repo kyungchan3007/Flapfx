@@ -52,11 +52,13 @@ const rowProblems = (page: Page) =>
 
 test.describe("더보기 판", () => {
 
-  test("판에서 고름 → 닫힘 · 탑승권 도시 바뀜 · 줄에 눌린 칩으로 보임(칸 수 그대로) · 초점이 사라지지 않음 @critical", async ({ page }) => {
+  test("판에서 고름 → 닫힘 · 탑승권 도시 바뀜 · 줄 맨 앞에 눌린 칩으로 보임 · 초점이 사라지지 않음 @critical", async ({ page }) => {
     for (const w of [1440, 390]) {
       await open(page, w);
       test.skip(!(await more(page).isVisible()), "판에 넣을 도시가 없는 빌드");
-      const count = (await rowAirports(page)).length;
+      /** 줄의 칩 수 + 더보기 개수 = 전체 도시 수 (짧은 칩이 앞에 오면 칸 수는 늘 수 있음 · 작업 0615) */
+      const total = async () => (await rowAirports(page)).length + Number((await more(page).innerText()).match(/\d+/)![0]);
+      const before = await total();
       await openPane(page);
       const picked = (await paneAirports(page)).at(-1)!;
       await paneChip(page, picked).click();
@@ -64,8 +66,8 @@ test.describe("더보기 판", () => {
       await expect(more(page)).toHaveAttribute("aria-expanded", "false");
       await expect(tid(page, "airfare-to")).toContainText(picked);
       const row = await rowAirports(page);
-      expect(row.at(-1), `${w}`).toBe(picked);
-      expect(row.length, `${w} 줄 칸 수`).toBeLessThanOrEqual(count);
+      expect(row[0], `${w}`).toBe(picked); // 작업 0615: 고른 도시가 맨 앞
+      expect(await total(), `${w} 더보기 개수 = 줄에 없는 도시 수`).toBe(before);
       await expect(page.locator(`[data-testid="airfare-chip"][data-airport="${picked}"]`)).toHaveAttribute("aria-pressed", "true");
       await expect(page.locator('[data-testid="airfare-chip"][aria-pressed="true"]')).toHaveCount(1);
       expect(await rowProblems(page), `${w}`).toEqual([]);
