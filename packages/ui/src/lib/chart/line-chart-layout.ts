@@ -1,6 +1,7 @@
 // 선 그래프 배치 — 여백 · 눈금 · 선 모양 · 끝 말풍선 자리 · 시간표 (작업 0216 · 0312 에 line-chart.tsx 에서 옮김) · 순수 함수
 import type { ReactNode } from "react";
 import { breakRuns, chartSchedule, fmtNum, monotonePath, stackBubbles, textWidth } from "./line-chart";
+import { thinRun } from "./thin-points";
 
 export type ChartSeries = {
   id: string;
@@ -43,6 +44,8 @@ export type LineChartProps = {
   phoneEnd?: "bubble" | "dot";
   /** 그래프 카드 안 아래에 놓을 것 */
   footer?: ReactNode;
+  /** 처음 움직임 없이 · 움직이는 중이면 끊고 바로 최종 모양 (작업 0617) */
+  still?: boolean;
 };
 
 /** 휴대폰(폭 < 560) · 넓은 화면의 크기 값 (작업 0586 에 line-chart.tsx 에서 옮김) */
@@ -133,6 +136,20 @@ export const refColor = (tone: ChartRef["tone"]) => (tone === "navy" ? "var(--ha
 /** 기준선 꼬리표 가로 자리 */
 export const refLabelX = ({ at, L, R, tw }: { at: ChartRef["at"]; L: number; R: number; tw: number }) => (at === "right" ? R - tw - 4 : L + 6);
 
+type Drawn = { key: string; runs: { x: number; y: number }[][]; d: string };
+/** 그리는 선 기억 — 움직이는 동안 프레임마다 다시 계산하지 않음 · points 배열마다 마지막 것 하나 */
+const drawnByPoints = new WeakMap<ChartSeries["points"], Drawn>();
+
+/** 끊긴 구간마다 점을 줄인 선과 그 모양 — key 는 좌표를 정하는 값 전부 · pts 는 줄이지 않은 화면 좌표 */
+function drawnLine(points: ChartSeries["points"], key: string, pts: { x: number; y: number }[], step: number): Drawn {
+  const old = drawnByPoints.get(points);
+  if (old?.key === key) return old;
+  const runs = breakRuns(pts, step).map(thinRun);
+  const drawn = { key, runs, d: runs.map((r) => monotonePath(r.map((p) => [p.x, p.y]))).join("") };
+  drawnByPoints.set(points, drawn);
+  return drawn;
+}
+
 /** 그래프 칸 너비 — 좁아도 280 */
 export const chartWidth = (measured: number) => Math.max(280, measured);
 
@@ -172,8 +189,9 @@ export function lineChartLayout({ W, x: xr, y, y2, xTicks, series, marks = [], h
     const Ys = yOf(s.axis);
     const pts = s.points.map((p) => ({ x: X(p.x), y: Ys(p.v) }));
     const step = s.maxStep === undefined ? Number.POSITIVE_INFINITY : (s.maxStep / (xr[1] - xr[0] || 1)) * PW + 0.5;
-    const runs = breakRuns(pts, step);
-    return { s, k, pts, runs, d: runs.map((r) => monotonePath(r.map((p) => [p.x, p.y]))).join(""), minY: Math.min(...pts.map((p) => p.y), B) };
+    const ax = s.axis === "y2" && y2 ? y2 : y;
+    const { runs, d } = drawnLine(s.points, [xr[0], xr[1], ax.min, ax.max, L, PW, B, PH, s.maxStep].join(), pts, step);
+    return { s, k, pts, runs, d, minY: Math.min(...pts.map((p) => p.y), B) };
   });
   // 최고 · 최저 점이 나타나는 때 = 선 머리(왼쪽 → 오른쪽 · 가로 비율)가 그 자리를 지날 때
   const marksBySeries = shapes.map((sh) => marks.filter((m) => m.series === sh.s.id && sh.pts[m.index]));

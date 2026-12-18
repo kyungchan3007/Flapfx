@@ -43,11 +43,11 @@ const MUTE = "var(--hav-fg-2)";
 
 /** 시간표 한 칸의 진행값 — 이징을 입혀 0~1 (움직임 줄이기 · 서버 첫 그림은 ms 가 Infinity 라 1) */
 const at = (ms: number, span: Span, e: EaseName = "out") => ease[e](progressAt(span, ms));
-export function LineChart({ aria, x: xr, y, y2, xTicks, series, marks = [], refs = [], height = 400, heightPhone = 320, pad, padPhone, focus = null, className = "", phoneEnd, footer }: LineChartProps): ReactNode {
+export function LineChart({ aria, x: xr, y, y2, xTicks, series, marks = [], refs = [], height = 400, heightPhone = 320, pad, padPhone, focus = null, className = "", phoneEnd, footer, still }: LineChartProps): ReactNode {
   const { uid, box } = useChartBox();
   const W = chartWidth(useElementWidth(box, 720));
   const { phone, dotEnd, H, L, R, T, B, PW, X, Y, yOf, shapes, marksBySeries, labelOf, xt, sched, placedEnds, cy, numSize } = lineChartLayout({ W, x: xr, y, y2, xTicks, series, marks, height, heightPhone, pad, padPhone, phoneEnd });
-  const { ref, ms, state } = useChartTimeline<HTMLDivElement>(sched.total + 40);
+  const { ref, ms, state } = useChartTimeline<HTMLDivElement>(sched.total + 40, still);
   const z = sizes(phone);
   const gridA = at(ms, sched.grid);
   const axisA = at(ms, sched.axis);
