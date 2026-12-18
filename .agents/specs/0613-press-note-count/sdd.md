@@ -42,6 +42,7 @@
   - 칩: currency-chips(CHIP) · chip-more-box 칩 · converter 금액 칩 · period-chart · flights-graph · trip-switcher · route-tabs · price-route 노선 단추(233) · price-route-list 138 · budget-inputs(bud-chip) · city-chips · airfare-calendar 112 · hero-ask 100
   - 둥근 단추: chip-more-box 27 · 49 · 53 · chip-more-sheet 27 · currency-more 66 · city-sheet 22 · country-side(NAV) · calc-form 68 · 82 · price-route 243 · pick-trip 51 · back-to-top · airfare-calendar 100 · 101 · hero-carousel(hc-arrow · hc-tab) · nav-bar 메뉴 단추(38)
   - 알약 단추: pick-trip 27 · 98 · window-months 109 · 135 · price-bands 99 · sea-ctas · error.tsx · global-error.tsx · hero-ask 65 · ui data-empty
+  - 도시 더보기 단추: city-chips 의 .af-more 단추(폭 재는 span 은 뺌)
 - press-fade
   - 카드 · 줄: about-page 81 · compare-list · destination-table 83 · currency-table 46 · currency-more(BUTTON · 89) · chip-more-sheet 38 · calc-form 라디오 label(97) · price-route-list 114 · airfare-calendar 날짜(127) · rate-ticker(rt-item) · hero-passes 63 · ui faq-list summary · outline-link(휴대폰에서 전체 폭)
   - 고르는 목록 줄(role="option"): hero-ask 75 · currency-search 62 · trip-switcher 59 · pick-trip 77
