@@ -1,6 +1,8 @@
 import { Hono } from "hono";
 import { describe, expect, it } from "vitest";
+import { z } from "zod";
 import type { Env } from "../shared/env";
+import { validate } from "../shared/http/validate";
 import { cacheKey, cached, clearApiCache, clearApiCacheFor } from "./cache";
 import { OTHER_KEYS, TASK_KEYS, sqliteD1 } from "./sqlite-d1.testkit";
 
@@ -25,12 +27,15 @@ function fakeD1() {
   return { rows, d1: d1 as unknown as D1Database };
 }
 
+const Query = z.object({ days: z.coerce.number().int().default(365), res: z.enum(["day", "week"]).default("day") });
+
+/** /x 는 쿼리를 받는 경로(입력 검사 → 캐시) · /plain 은 쿼리를 받지 않는 경로 */
 function appWith(status = 200) {
   let calls = 0;
-  const app = new Hono<{ Bindings: Env }>().get("/x", cached(), (c) => {
-    calls++;
-    return c.json({ n: calls }, status as 200);
-  });
+  const count = () => ({ n: ++calls });
+  const app = new Hono<{ Bindings: Env }>()
+    .get("/x", validate("query", Query), cached(), (c) => c.json(count(), status as 200))
+    .get("/plain", cached(), (c) => c.json(count()));
   return { app, calls: () => calls };
 }
 
@@ -55,7 +60,8 @@ describe("읽기 응답 캐시 (작업 0083)", () => {
     await app.request("/x?days=2", {}, { DB: d1 } as Env);
     await app.request("/x?days=2", {}, { DB: d1, CF_VERSION_METADATA: { id: "v2", tag: "", timestamp: "" } } as Env);
     expect(calls()).toBe(3);
-    expect(cacheKey("v1", "2026-10-30", "https://a.dev/fx/USD/history?days=365")).toBe("v1|2026-10-30|/fx/USD/history?days=365");
+    expect(cacheKey("v1", "2026-10-30", "https://a.dev/fx/USD/history?x=1", { days: 365 })).toBe("v1|2026-10-30|/fx/USD/history?days=365");
+    expect(cacheKey("v1", "2026-10-30", "https://a.dev/signal?x=1")).toBe("v1|2026-10-30|/signal");
   });
 
   it("200 이 아니면 저장 안 함", async () => {
@@ -100,6 +106,36 @@ describe("읽기 응답 캐시 (작업 0083)", () => {
     } finally {
       Date.now = realNow;
     }
+  });
+});
+
+describe("캐시 우회 막기 (작업 0625)", () => {
+  /** 차례로 부르고 처리기가 돈 횟수를 돌려줌 */
+  async function callsFor(...paths: string[]) {
+    const { d1 } = fakeD1();
+    const { app, calls } = appWith();
+    for (const p of paths) expect((await app.request(p, {}, { DB: d1 } as Env)).status).toBe(200);
+    return calls();
+  }
+
+  it("쿼리를 받지 않는 경로는 무엇을 붙여도 같은 캐시", async () => {
+    expect(await callsFor("/plain", "/plain?x=1", "/plain?x=2&y=3")).toBe(1);
+  });
+
+  it("쿼리를 받는 경로는 모르는 값을 붙여도 같은 캐시", async () => {
+    expect(await callsFor("/x?days=30", "/x?days=30&x=1", "/x?x=2&days=30")).toBe(1);
+  });
+
+  it("순서가 다르거나 기본값을 생략해도 같은 캐시", async () => {
+    expect(await callsFor("/x", "/x?days=365", "/x?res=day&days=365", "/x?days=365&res=day", "/x?days=0365")).toBe(1);
+  });
+
+  it("경로를 다르게 인코딩해도 같은 캐시", async () => {
+    expect(await callsFor("/plain", "/%70lain", "/pl%61in")).toBe(1);
+  });
+
+  it("실제로 쓰는 값이 다르면 다른 캐시", async () => {
+    expect(await callsFor("/x?days=30", "/x?days=31", "/x?days=30&res=week", "/plain")).toBe(4);
   });
 });
 
