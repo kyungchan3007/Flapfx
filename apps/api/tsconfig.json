@@ -6,5 +6,5 @@
     "allowImportingTsExtensions": true,
     "erasableSyntaxOnly": true
   },
-  "include": ["src", "scripts", "worker-configuration.d.ts", "drizzle.config.ts", "vitest.config.ts"]
+  "include": ["src", "scripts", "load", "worker-configuration.d.ts", "drizzle.config.ts", "vitest.config.ts"]
 }
