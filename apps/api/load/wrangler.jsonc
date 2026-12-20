@@ -1,0 +1,11 @@
+// 부하 테스트 전용 로컬 설정 (작업 0624) — 배포하지 않음 · 운영 DB id · 예약 실행 · 비밀값 없음
+{
+  "$schema": "../../../node_modules/wrangler/config-schema.json",
+  "name": "load-test-local",
+  "main": "worker.ts",
+  "compatibility_date": "2026-10-20",
+  "compatibility_flags": ["nodejs_compat"],
+  "workers_dev": false,
+  "send_metrics": false,
+  "d1_databases": [{ "binding": "DB", "database_name": "load-db", "database_id": "local-only", "migrations_dir": "../drizzle/migrations" }]
+}
