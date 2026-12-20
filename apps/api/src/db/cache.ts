@@ -30,15 +30,18 @@ const today = () => new Date().toISOString().slice(0, 10);
 const bucketOf = (bucketMs?: number) => (bucketMs ? new Date(Math.floor(Date.now() / bucketMs) * bucketMs).toISOString().slice(0, 16) : today());
 
 /** GET 응답 캐시 — 200 만 저장 · 응답 머리에 x-cache: hit | miss
- *  쿼리를 받는 경로는 validate("query", …) 를 앞에 두고 처리기도 c.req.valid("query") 만 읽음 — 검사기가 없으면 쿼리는 키에 안 들어감
+ *  쿼리를 받는 경로는 validate("query", …) 를 앞에 두고 처리기도 c.req.valid("query") 만 읽음 — 검사기가 없으면 쿼리는 키에 안 들어감 (그대로 읽는 것은 eslint.config.mjs 가 막음 · 작업 0626)
  *  bucketMs: 하루보다 자주 바뀌는 응답(사이트 상태 · 작업 0105)은 그 구간마다 새로 — 보는 사람이 많아도 구간마다 D1 을 한 번만 */
 export function cached(opts: { bucketMs?: number } = {}): MiddlewareHandler<{ Bindings: Env }> {
   return async (c, next) => {
-    const key = cacheKey(c.env.CF_VERSION_METADATA?.id ?? "dev", bucketOf(opts.bucketMs), c.req.url, c.req.valid("query" as never) as QueryValues | undefined);
+    const checkedQuery = () => c.req.valid("query" as never) as QueryValues | undefined;
+    const query = checkedQuery();
+    const key = cacheKey(c.env.CF_VERSION_METADATA?.id ?? "dev", bucketOf(opts.bucketMs), c.req.url, query);
     const hit = await safe(() => c.env.DB.prepare("select body from api_cache where key = ?").bind(key).first<{ body: string }>());
     if (hit) return c.body(hit.body, 200, { "content-type": "application/json; charset=UTF-8", "x-cache": "hit" });
     await next();
     if (c.res.status !== 200) return;
+    if (checkedQuery() !== query) return; // 쿼리 검사가 캐시보다 뒤에 있음 → 이름에 값이 빠졌으므로 저장하지 않음 (작업 0626)
     const body = await c.res.clone().text();
     await safe(() => c.env.DB.prepare("insert or replace into api_cache (key, body, saved_at) values (?, ?, ?)").bind(key, body, new Date().toISOString()).run());
     c.res.headers.set("x-cache", "miss");
