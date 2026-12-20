@@ -137,6 +137,15 @@ describe("캐시 우회 막기 (작업 0625)", () => {
   it("실제로 쓰는 값이 다르면 다른 캐시", async () => {
     expect(await callsFor("/x?days=30", "/x?days=31", "/x?days=30&res=week", "/plain")).toBe(4);
   });
+
+  it("쿼리 검사가 캐시보다 뒤에 있으면 저장하지 않음 — 다른 값이 섞이지 않게 (작업 0626)", async () => {
+    const { d1, rows } = fakeD1();
+    const app = new Hono<{ Bindings: Env }>().get("/late", cached(), validate("query", Query), (c) => c.json({ days: c.req.valid("query").days }));
+    const days = async (n: number) => (await app.request(`/late?days=${n}`, {}, { DB: d1 } as Env)).json();
+    expect(await days(30)).toEqual({ days: 30 });
+    expect(await days(365)).toEqual({ days: 365 });
+    expect(rows.size).toBe(0);
+  });
 });
 
 describe("경로 지정 지우기 (작업 0607)", () => {
