@@ -17,8 +17,8 @@ const items: TickerItem[] = [
 
 const meta = {
   title: "운영/ticker/바닥 띠 숨김",
-  // color-contrast: 기존 바닥 띠 스토리와 같은 예외(#551 시안 대기) · 다른 규칙은 계속 막음
-  parameters: { layout: "fullscreen", a11y: { config: { rules: [{ id: "color-contrast", enabled: false }] } } },
+  // 반투명 바닥 띠 금액 글자만 대비 검사에서 뺌(작업 0523 사용자 결정 · back-to-top 스토리와 같음)
+  parameters: { layout: "fullscreen", a11y: { config: { rules: [{ id: "color-contrast", selector: "*:not(.rt-amount)" }] } } },
   beforeEach: () => {
     window.scrollTo(0, 0);
     setPathname("/flights");
