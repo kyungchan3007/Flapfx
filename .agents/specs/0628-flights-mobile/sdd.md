@@ -55,7 +55,7 @@
     3. |y - prev.y| < TICKER_STEP 이면 prev 그대로 (천천히 움직여도 쌓여서 판정됨)
     4. 그 밖은 { y, away: y > prev.y }
 - 새 use-ticker-away.ts: `useTickerAway(pathname)` → boolean. scroll 을 passive + rAF 로 묶어 읽음 · 방향이 바뀔 때만 다시 그림 · 주소가 바뀌면 지금 자리에서 보임으로 다시 시작
-- fixed-ticker.tsx 가 RateTicker 에 `away` 를 넘기고 RateTicker 는 `data-away` 만 달음. hero 는 넘기지 않음
+- fixed-ticker.tsx 가 RateTicker 에 `away` 를 넘기고 RateTicker 는 `data-away` 만 달음(숨길 때만 · 보일 때는 속성 자체가 없음). hero 는 넘기지 않음
 - ticker.css, max-sm 에서만
   - 고정 띠 transition: transform (토큰 --duration-quick · --ease-out-soft)
   - `.rt[data-variant="fixed"][data-away]:not(:has(:focus-visible))` → translateY(calc(100% + 24px)). 24px 은 위쪽 그림자까지 감추는 값
