@@ -1,0 +1,34 @@
+"use client";
+
+// 바닥 고정 환율 띠가 휴대폰에서 내려 읽는 동안 숨는지 (작업 0628) — 판정은 ticker.ts 의 nextTickerScroll · 여기서는 스크롤을 passive + rAF 로 묶어 읽고 방향이 바뀔 때만 다시 그림
+//   주소가 바뀌면 지금 자리에서 보임으로 다시 시작 · 폭은 재지 않음(CSS 가 640 미만에서만 숨김)
+import { usePathname } from "next/navigation";
+import { useEffect, useState } from "react";
+import { type TickerScroll, nextTickerScroll } from "./ticker";
+
+export function useTickerAway(): boolean {
+  const pathname = usePathname(); // .tsx 는 next/navigation 훅을 직접 부르지 않아(role-boundary) 이 훅이 읽음
+  // 어느 주소에서 정한 값인지 함께 둠 — 주소가 바뀌면 값이 저절로 "보임"이 됨
+  const [state, setState] = useState({ pathname, away: false });
+  useEffect(() => {
+    let st: TickerScroll = { y: Math.max(0, window.scrollY), away: false };
+    let raf = 0;
+    const read = () => {
+      raf = 0;
+      const max = document.documentElement.scrollHeight - window.innerHeight;
+      const next = nextTickerScroll(st, window.scrollY, max);
+      if (next === st) return;
+      st = next;
+      setState((cur) => (cur.pathname === pathname && cur.away === next.away ? cur : { pathname, away: next.away }));
+    };
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(read);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      if (raf) cancelAnimationFrame(raf);
+    };
+  }, [pathname]);
+  return state.pathname === pathname && state.away;
+}

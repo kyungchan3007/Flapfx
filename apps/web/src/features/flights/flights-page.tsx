@@ -22,6 +22,8 @@ import type { AirfareCalendar } from "@hav/shared/airfare";
 import { AirfareCalendarSection } from "./calendar/airfare-calendar";
 import { FlightsGraph } from "./graph/flights-graph";
 import { FlightsMetricList } from "./graph/metric-list";
+import { PeakSheet } from "./graph/peak-sheet";
+import { STRIP_DOT, StripStat } from "./strip-stat";
 import { MiniBoard } from "./mini-board";
 import { WindowMonths } from "./window/window-months";
 import { UpdatesLink } from "@/shared/footer/updates-link";
@@ -94,7 +96,8 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
                         {graphAir && <FlightsGraph air={graphAir} tour={tour} fx={fxMonthly} />}
                       </div>
                       <div className="mt-2 hidden max-sm:block">
-                        {graphAir && <FlightsMetricList air={graphAir} tour={tour} fx={fxMonthly} cheaps={cheaps} />}
+                        {graphAir && <FlightsMetricList air={graphAir} tour={tour} fx={fxMonthly} />}
+                        <PeakSheet cheaps={cheaps} strip={strip} />
                       </div>
                     </div>
                     <div className="relative border-t-2 border-dashed border-line px-5 py-6 max-sm:hidden sm:px-8 sm:py-8 lg:border-t-0 lg:border-l-2">
@@ -121,28 +124,16 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
                   </div>
                 </SlideIn>
                 {strip && (
-                  <FadeUpGroup data-testid="flights-strip" className="mt-8 grid border-t border-line sm:grid-cols-3 sm:divide-x sm:divide-line">
+                  <FadeUpGroup data-testid="flights-strip" className="mt-8 grid border-t border-line max-sm:hidden sm:grid-cols-3 sm:divide-x sm:divide-line">
                     <div data-testid="strip-max" data-fu={0} className="py-5 sm:pr-6">
-                      <p className="flex items-center gap-2 text-[1.125rem] font-bold text-fg">
-                        <span aria-hidden className="size-2.5 rounded-full bg-pin-expensive" />
-                        {strip.max.period} 최고
-                      </p>
-                      <p className="mt-1 text-note">{indexText(strip.max.value)}</p>
+                      <StripStat dot={STRIP_DOT.max} title={`${strip.max.period} 최고`} sub={indexText(strip.max.value)} />
                     </div>
                     <div data-testid="strip-min" data-fu={1} className="border-t border-line py-5 sm:border-t-0 sm:px-6">
-                      <p className="flex items-center gap-2 text-[1.125rem] font-bold text-fg">
-                        <span aria-hidden className="size-2.5 rounded-full bg-sun ring-1 ring-fg" />
-                        {strip.min.period} 최저
-                      </p>
-                      <p className="mt-1 text-note">{indexText(strip.min.value)}</p>
+                      <StripStat dot={STRIP_DOT.min} title={`${strip.min.period} 최저`} sub={indexText(strip.min.value)} />
                     </div>
                     {strip.fx && (
                       <div data-testid="strip-fx" data-fu={2} className="border-t border-line py-5 sm:border-t-0 sm:pl-6">
-                        <p className="flex items-center gap-2 text-[1.125rem] font-bold text-fg">
-                          <span aria-hidden className="size-2.5 rounded-full bg-pin-line" />
-                          {fxText(strip.fx.value)}
-                        </p>
-                        <p className="mt-1 text-note">{fxMonthText(strip.fx.period, kstDate())} · 한국수출입은행</p>
+                        <StripStat dot={STRIP_DOT.fx} title={fxText(strip.fx.value)} sub={`${fxMonthText(strip.fx.period, kstDate())} · 한국수출입은행`} />
                       </div>
                     )}
                   </FadeUpGroup>
