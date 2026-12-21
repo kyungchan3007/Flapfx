@@ -11,7 +11,7 @@
 //   export function splitColumns<T>(rows: T[]): [T[], T[]]
 //     앞 절반(홀수면 앞이 하나 더) · 뒤 절반 · 순서 유지 · 빈 배열은 [[], []]
 import { describe, expect, it } from "vitest";
-import { dropFromHigh, dropText, rateRows, splitColumns, barWidth } from "./rate-table";
+import { BRIEF_ROWS, allText, barWidth, dropFromHigh, dropText, isExtraRow, rateRows, splitColumns } from "./rate-table";
 
 describe("dropFromHigh — 90일 최고보다 얼마나 낮은지 (작업 0260)", () => {
   it("(오늘 − 최고) ÷ 최고 · 0 이하의 분수", () => {
@@ -121,5 +121,22 @@ describe("barWidth — 막대 길이는 내린 폭에 비례", () => {
       { currency: "E", latest: null, max: null, signal: null },
     ]);
     expect(rows.map((r) => barWidth(r.bar, 120))).toEqual(["120.0px", "60.0px", "30.0px", "0.0px", "0.0px"]);
+  });
+});
+
+// 작업 0629 (#908) — 휴대폰에서 앞 5줄만 보이는 둘러보기 표
+//   export const BRIEF_ROWS = 5 · export function isExtraRow(index: number): boolean (index >= 5) · export function allText(count: number): string (`${count}개 통화 모두 보기`)
+describe("휴대폰 둘러보기 표 — 앞 5줄만 (작업 0629)", () => {
+  it("BRIEF_ROWS 는 5", () => {
+    expect(BRIEF_ROWS).toBe(5);
+  });
+  it("isExtraRow — 순번 0 ~ 4 는 보임 · 5 부터 접음", () => {
+    expect([0, 1, 2, 3, 4].map(isExtraRow)).toEqual([false, false, false, false, false]);
+    expect(isExtraRow(5)).toBe(true);
+    expect(isExtraRow(24)).toBe(true);
+  });
+  it("allText — 통화 수가 글에 그대로", () => {
+    expect(allText(25)).toBe("25개 통화 모두 보기");
+    expect(allText(6)).toBe("6개 통화 모두 보기");
   });
 });

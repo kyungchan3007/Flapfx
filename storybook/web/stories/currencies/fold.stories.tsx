@@ -37,7 +37,10 @@ export const Table: Story = {
 
 /** 지금 보는 통화 줄 — 아랫줄 금액이 이름 줄의 국기와 같은 세로선이고 왼쪽 3px 선과 겹치지 않음 (작업 0622 · #893) */
 export const CurrentInset: Story = {
-  name: "270 · 지금 보는 통화 줄 · 금액이 왼쪽 선과 안 겹침",
+  // 작업 0629: 휴대폰은 앞 5줄만 보임 — 달러는 접히므로 앞 5줄에 드는 캐나다 달러 화면에서 확인 (표 순서: CAD · IDR · BHD · CHF · MYR)
+  name: "270 · 지금 보는 통화 줄(앞 5줄) · 금액이 왼쪽 선과 안 겹침",
+  beforeEach: onPath("/currencies/CAD"),
+  render: () => <CurrencyPage code="CAD" />,
   play: async () => {
     await waitFor(() => expect(shown("currency-row").length).toBeGreaterThan(0));
     const rows = shown("currency-row");
