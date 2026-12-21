@@ -66,7 +66,8 @@
 - apps/web/src/shared/sheet/detail-sheet.tsx (features/flights/detail-sheet.tsx 에서 옮김)
 - apps/web/src/features/flights/{window/window-months.tsx,calendar/airfare-calendar.tsx,graph/peak-sheet.tsx} (가져오는 경로만)
 - apps/web/src/features/currencies/fx-drivers/{fx-drivers.tsx,fx-drivers.css,fx-row-view.ts(새),fx-driver-row.tsx(새),fx-sheet-body.tsx(새),fx-announce.tsx(새)}
-- apps/web/src/features/currencies/browse/{browse-list.tsx,currency-table.tsx,currency-table.css(새),rate-table.ts,use-browse-all.ts(새)}
+- apps/web/src/features/currencies/browse/{browse-list.tsx,currency-table.tsx,currency-table.css(새),rate-table.ts}
+- apps/web/src/features/currencies/more/use-browse-all.ts(새)
 - apps/web/src/features/currencies/more/{more-provider.tsx,use-more-context.ts,use-picked-currency.ts,use-currency-more.ts,currency-more.tsx}
 - apps/web/src/features/currencies/detail/currency-detail.tsx
 - apps/web/src/features/currencies/period-chart/period-mobile.tsx
@@ -103,7 +104,8 @@
 - 읽기 · 찾기 · CI 로그는 자리 서브에이전트
 
 ## 계획과 달라진 점
--
+- `use-browse-all.ts` 는 browse/ 가 아니라 more/ 에 둠: browse/ 의 훅(use-*.ts)이 5개가 되어 role-boundary("한 폴더에 4개 초과 금지")에 걸림 · 이 훅은 more 컨텍스트만 읽음
+- `MoreValue.opener` 는 ref 가 아니라 `{ set, open }` 객체: 컨텍스트로 받은 ref 의 .current 를 effect 에서 바꾸면 react compiler 규칙(immutability)에 걸림 · 객체는 use-picked-currency.ts 의 useMemo 로 한 번 만들고 안쪽 ref 에 넣고 뺌 · 동작은 같음
 
 ## 커밋 경고 판단
 -

@@ -3,7 +3,7 @@
 // 휴대폰(640 미만) "최고 · 최저 보기" (작업 0628) — 지표 목록 아래 단추 하나 · 누르면 시트: 가장 저렴한 달 글자판 → 최고 → 최저 (원/달러는 목록에 있어 넣지 않음)
 //   글자판 자료는 metricCheap(cheaps) · 최고 최저는 strip · 한쪽이 없으면 그 부분만 빼고 둘 다 없으면 단추도 없음 (숫자를 지어내지 않음)
 import { useChipSheet } from "@/shared/sheet/use-chip-sheet";
-import { DetailSheet, SheetButton } from "../detail-sheet";
+import { DetailSheet, SheetButton } from "@/shared/sheet/detail-sheet";
 import { indexText } from "../flights-view";
 import { MiniBoard } from "../mini-board";
 import { STRIP_DOT, StripStat } from "../strip-stat";

@@ -152,7 +152,7 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null, dri
         )}
       </p>
 
-      <BrowseList />
+      <BrowseList brief />
 
       {/* 자주 묻는 질문 (작업 0345 · 시안 6-new) — 처음 두 개 펼침 · 같은 문항이 FAQPage 구조화 자료에도 들어감 */}
       {faq.items.length > 0 && (
