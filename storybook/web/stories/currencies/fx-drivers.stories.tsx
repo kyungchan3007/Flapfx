@@ -322,7 +322,7 @@ const plotHeight = (height: number): Play => async () => {
 };
 export const Wide: Story = { name: "1440 — 카드 2열 · 그래프 140px @design", ...custom(1440), play: async (c) => { await columns(2)(c); await plotHeight(140)(c); } };
 export const Mid: Story = { name: "640 — 카드 2열 · 그래프 140px @design", ...custom(640), play: async (c) => { await columns(2)(c); await plotHeight(140)(c); } };
-// 작업 0629: 639 이하는 카드 대신 목록 (카드 1열 · 104px 는 시트 안에서 fx-list.stories)
+// 작업 0629: 639 이하는 카드 대신 목록 (휴대폰 카드 대신 목록 · 시트 안 그래프 높이 160px 는 fx-sheet.stories)
 
 export const Colors: Story = {
   name: "한국 · 미국 색은 토큰 · 두 카드에서 같음 · 순매도 막대는 비쌈 색 @design",
