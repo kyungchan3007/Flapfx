@@ -115,3 +115,6 @@
 ## 계획과 달라진 점
 - `useTickerAway(pathname)` → `useTickerAway()`: role-boundary 가 .tsx(fixed-ticker)의 next/navigation 훅 직접 호출을 막아, 주소는 use-ticker-away.ts 안에서 읽음 (동작 같음)
 - `flights-window.test.ts` 는 window-band · window-month · "달 고르기" 를 window-months.tsx 에서 찾음 → 부품(month-bars.tsx)으로 옮겨 2건 실패 · 테스트 쪽 수정 필요 (builder 는 테스트를 고치지 않음)
+
+## 커밋 경고 판단
+- 경고만 남음(차단 없음): airfare-calendar.tsx 의 className 안 조건이 3 → 2 로 줄어 기준을 낮추라는 안내 — code-style-baseline.json 은 보호 파일이라 건드리지 않음(lead 판단) · 같은 className 반복 경고는 기존 문구라 그대로
