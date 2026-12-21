@@ -109,6 +109,11 @@
 - 리뷰 지적(꼭 고침) 반영: 표 버튼으로 연 채 폭이 640 이상이 되면 Esc 로 닫을 때 초점이 사라짐
   - 원인: Esc 는 useSidePanel 이 hide() 를 바로 불러 use-currency-more 의 close() 안 보정(moveOrigin)을 거치지 않음
   - 고침: 보정을 함수 하나로 떼어 close() 와, 열린 동안 document 의 keydown 캡처 단계 Esc 에서 함께 부름. 닫기 자체는 지금처럼 useSidePanel 이 함 · packages/ui 는 그대로
+- 파일 계획 밖 추가: storybook/web/stories/sheet/detail-sheet.stories.tsx
+  - 이유: DetailSheet 가 web 공통 부품이 되어 하네스가 "부품마다 스토리 하나"를 요구함
+- 보호 파일(사람 승인 필요 · 승인 전에는 바꾸지 않음): .agents/scripts/harness.test.mjs 의 web 공통 부품 수 15 → 16
+  - 이유: 같은 부품을 공통 자리로 옮겨 하나 늘었음 · 전례는 작업 0575 · 0620
+- 270 지표 줄: 값이 이름보다 1px 위 (시안은 같은 줄). 차이가 작아 그대로 둠
 
 ## 커밋 경고 판단
 -
