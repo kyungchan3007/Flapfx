@@ -7,7 +7,7 @@
 import type { AirfareCalendar } from "@hav/shared/airfare";
 import { formatDay, receivedNote } from "@/shared/airfare/airfare";
 import type { ReactNode } from "react";
-import { DetailSheet, SheetButton } from "../detail-sheet";
+import { DetailSheet, SheetButton } from "@/shared/sheet/detail-sheet";
 import { useChipSheet } from "@/shared/sheet/use-chip-sheet";
 import { CityChips } from "./city-chips";
 import { WeekBars } from "./week-bars";

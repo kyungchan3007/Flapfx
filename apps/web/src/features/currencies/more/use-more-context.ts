@@ -4,8 +4,16 @@
 import { createContext, useContext } from "react";
 import type { ListItem } from "../browse/list";
 
-export type MoreValue = { items: ListItem[]; date: string | null; picked: string | null; setPicked: (code: string | null) => void };
+export type MoreValue = {
+  items: ListItem[];
+  date: string | null;
+  picked: string | null;
+  setPicked: (code: string | null) => void;
+  /** 둘러보기 표 "모두 보기" 버튼이 사이드바(시트)를 열 때 부름 — CurrencyMore 가 set 으로 넣고 치움 (작업 0629) */
+  opener: Opener;
+};
+export type Opener = { set: (open: ((from: HTMLElement) => void) | null) => void; open: (from: HTMLElement) => void };
 
-export const MoreContext = createContext<MoreValue>({ items: [], date: null, picked: null, setPicked: () => undefined });
+export const MoreContext = createContext<MoreValue>({ items: [], date: null, picked: null, setPicked: () => undefined, opener: { set: () => undefined, open: () => undefined } });
 
 export const useMoreContext = (): MoreValue => useContext(MoreContext);

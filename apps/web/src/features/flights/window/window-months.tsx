@@ -4,7 +4,7 @@
 //   왼쪽(휴대폰은 위): 비행기 창 — 창밖 계절 풍경(캔버스) · 처음엔 덮개가 닫혀 있다가 화면에 보이면 올라감(서버가 그린 첫 그림부터 닫힘 · globals.css) · "다시 보기"를 누를 때만 닫혔다 열림
 //   오른쪽(휴대폰은 아래): 달 글자판 · 계절 · 꼬리표 · 같은 달 평균 지수(홈 12달 막대와 같은 계산) · 달 고르기 막대 · 다시 보기 · 설명
 //   지수는 페이지가 이미 받는 air-fare 로 계산(추가 API 없음) · 값이 없는 달은 없는 채로(지어내지 않음) · 숫자 · 달은 화면 읽기에도 같은 글 (글자판은 aria-hidden)
-import { DetailSheet, SheetButton } from "../detail-sheet";
+import { DetailSheet, SheetButton } from "@/shared/sheet/detail-sheet";
 import { MonthBars } from "./month-bars";
 import { useFlapChar, useWindowMonths } from "./use-window-months";
 import { WINDOW_ART } from "./window-art-colors";
