@@ -79,7 +79,7 @@
 - apps/web/src/features/flights/window/{window-months.tsx,month-bars.tsx(새),window-months-view.ts,use-window-months.ts,window-months.css}
 - apps/web/src/features/flights/calendar/{airfare-calendar.tsx,week-bars.tsx(새),airfare-calendar.css}
 - apps/web/src/features/flights/graph/{metric-list.tsx,use-metric-list.ts,peak-sheet.tsx(새)}
-- .changeset/0628-flights-mobile.md
+- .changeset/0628-flights-mobile.md (@hav/web) · .changeset/0628-side-panel-fit.md (@hav/ui · 새)
 - 테스트(test): apps/web/src/shared/ticker/ticker.test.ts · apps/web/src/features/flights/window/window-months-view*.test.ts · apps/web/src/checks/{role-boundary,flights-window}.test.ts · storybook/web/stories/{flights,ticker,shell}/** · storybook/ui/stories/layout/side-panel.stories.tsx
 - .agents/specs/0628-flights-mobile/**
 
