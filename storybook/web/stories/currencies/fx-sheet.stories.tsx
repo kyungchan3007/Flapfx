@@ -82,14 +82,13 @@ const marked = (c: HTMLElement, month: string): string[] => {
   return bad;
 };
 
-/** 시트 안 카드 하나의 배치 — 눈금 · 끝 값 · 막대 값이 시트 안 · 겹침 없음 · 그래프 높이 160 */
+/** 시트 안 카드 하나의 배치 — 눈금 · 끝 값 · 막대 값이 시트 안 · 겹침 없음 (기능 · 높이는 아래 Height 스토리가 따로 @design) */
 async function layoutOf(): Promise<string[]> {
   const c = cardIn();
   const box = rect(sheet());
   const plotEl = all("fx-plot", c)[0];
   const plot = rect(plotEl);
   const bad: string[] = [];
-  if (Math.abs(plot.height - 160) > 0.5) bad.push(`그래프 높이 ${plot.height}`);
   const inside = (r: DOMRect) => r.left >= box.left - 0.5 && r.right <= box.right + 0.5;
   for (const t of c.querySelectorAll<HTMLElement>(".fxd-tick")) {
     if (!t.checkVisibility()) continue;
@@ -119,7 +118,7 @@ async function layoutOf(): Promise<string[]> {
 }
 
 const fitted = (width: number, view: View, what: string, cards: string[] = ["rate-gap", "inflation"], month?: string): Story => ({
-  name: `${width} — ${what} · 시트 안 선 카드 끝 값 · 눈금 · 겹침 없음 · 그래프 높이 160 @design`,
+  name: `${width} — ${what} · 시트 안 선 카드 끝 값 · 눈금 · 겹침 없음`,
   ...custom(width),
   render: () => <FxDrivers view={view} />,
   play: async () => {
@@ -138,6 +137,24 @@ export const Fit390 = fitted(390, REAL, "운영 모양", undefined, "9월");
 export const Fit639 = fitted(639, REAL, "운영 모양", ["rate-gap", "inflation", "current-account", "foreign-portfolio"], "9월");
 export const Tie270 = fitted(270, TIE, "끝 값이 같음");
 export const Tie390 = fitted(390, TIE, "끝 값이 같음");
+
+/** 시트 안 그래프 높이 160px — 디자인 값만 따로 */
+const height = (width: number): Story => ({
+  name: `${width} — 시트 안 그래프 높이 160px @design`,
+  ...custom(width),
+  render: () => <FxDrivers view={REAL} />,
+  play: async () => {
+    for (const id of ["rate-gap", "inflation", "current-account", "foreign-portfolio"]) {
+      await openSheet(id);
+      const plot = all("fx-plot", cardIn())[0];
+      if (plot.checkVisibility()) await expect(Math.abs(rect(plot).height - 160), id).toBeLessThanOrEqual(0.5);
+      await closeSheet();
+    }
+  },
+});
+export const Height270 = height(270);
+export const Height390 = height(390);
+export const Height639 = height(639);
 
 const unmarked = (width: 390 | 270): Story => ({
   name: `${width} — 같은 달에 끝나면 시트 안에도 기준 달 글자 · 점선 없음`,
