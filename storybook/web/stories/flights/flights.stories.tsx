@@ -45,7 +45,8 @@ async function drawn() {
 
 const barNames: Story["play"] = async () => {
   await ready();
-  const rows = all("window-month");
+  // 휴대폰은 key 달 줄만 보임(0628) · 숨긴 줄의 낭독 이름은 숨겨져 있어 보이는 줄만 봄
+  const rows = all("window-month").filter((r) => r.checkVisibility());
   await expect(rows.length).toBeGreaterThan(0);
   for (const r of rows) {
     await expect(r).not.toHaveAttribute("aria-label");
@@ -429,8 +430,13 @@ const list: Story["play"] = async () => {
   await expect(text(id("metric-list"))).not.toMatch(/최고|최저(?!가)/);
   // 작은 선은 꾸밈 그림 — 낭독에서 뺌
   for (const row of rows()) await expect(row.querySelector("svg")!.closest('[aria-hidden="true"]')).not.toBeNull();
-  // 숫자판은 넓은 화면 숫자판의 첫 달 하나 · 판 전체를 한 문장으로 읽음
+  // 0628: 글자판은 목록에서 빠져 "최고 · 최저 보기" 시트로 옮김 · 원/달러 아래 줄 없음
+  await expect(all("metric-cheap-board")).toHaveLength(0);
+  await expect(id("peak-open")).toBeVisible();
+  // 숫자판은 넓은 화면 숫자판의 첫 달 하나 · 판 전체를 한 문장으로 읽음 (시트 안)
   const first = byId(id("yoy-cards"), "cheap-board").querySelector("[aria-label]")!.getAttribute("aria-label")!.match(/\d+월/)![0];
+  await userEvent.click(id("peak-open"));
+  await waitFor(() => expect(id("peak-sheet")).toBeVisible());
   const board = id("metric-cheap-board").querySelector("[aria-label]")!.getAttribute("aria-label")!;
   await expect(board.match(/\d+월/g)).toEqual([first]);
 };

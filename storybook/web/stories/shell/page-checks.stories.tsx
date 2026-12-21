@@ -295,15 +295,23 @@ const covered = (height: number) => async () => {
   await settle();
   for (const [i, v] of read().entries()) await expect(Math.abs(v - early[i])).toBeLessThanOrEqual(1);
   const end = document.documentElement.scrollHeight - window.innerHeight;
+  const phone = height === 38; // 640 미만: 내려 읽는 동안 숨음 (작업 0628) · 올리면 나옴
   for (const y of [0, end / 2, end]) {
     window.scrollTo(0, y);
     const t = document.querySelector('[data-testid="rate-ticker"]')!;
+    if (phone && y > 120) {
+      // 내려 읽은 직후에는 숨음 → 조금 올려 나오게 한 뒤 바닥에 붙었는지 봄
+      window.scrollBy(0, -30);
+      await waitFor(() => expect(t).not.toHaveAttribute("data-away"));
+    }
     await expect(getComputedStyle(t).position).toBe("fixed");
     await expect(Math.abs(t.getBoundingClientRect().bottom - window.innerHeight)).toBeLessThanOrEqual(1);
     await expect(Math.abs(t.getBoundingClientRect().height - height)).toBeLessThanOrEqual(1);
   }
+  // 숨은 띠는 transform 으로 움직이므로 보일 때의 자리(화면 높이 - 띠 높이)로 비교 · 여백(rt-spacer)이 마지막 내용을 지킴
+  window.scrollTo(0, end);
   const last = document.querySelector("footer") ?? document.querySelector("main")!;
-  await expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(document.querySelector('[data-testid="rate-ticker"]')!.getBoundingClientRect().top + 1);
+  await expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight - height + 1);
 };
 const ticker = (key: keyof typeof SCREENS, name: string, width: 390 | 1280): Story => ({
   ...screen(key, `${name} — 바닥 띠 ${width}`, covered(width === 390 ? 38 : 40), { globals: at(width) }),
