@@ -107,7 +107,8 @@ const place = (size: number, side: number, ticker: boolean): Play => async () =>
   await expect(b.top).toBeGreaterThanOrEqual(0);
   await expect(b.bottom).toBeLessThanOrEqual(innerHeight);
   const fixed = document.querySelector('[data-testid="rate-ticker"][data-variant="fixed"]');
-  if (ticker) await expect(Math.abs(rect(fixed!).top - b.bottom - 16)).toBeLessThanOrEqual(1);
+  // 0628: 휴대폰 띠는 내리면 transform 으로 숨음 · 단추는 따라 움직이지 않으므로 띠가 제자리에 있을 때의 윗선(화면 높이 - 띠 높이)과 비교
+  if (ticker) await expect(Math.abs(innerHeight - (fixed as HTMLElement).offsetHeight - b.bottom - 16)).toBeLessThanOrEqual(1);
   else {
     await expect(fixed).toBeNull();
     await expect(Math.abs(innerHeight - b.bottom - 16)).toBeLessThanOrEqual(1);

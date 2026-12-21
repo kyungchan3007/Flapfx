@@ -263,6 +263,8 @@ const MID = 3;
 const LOW = 11;
 const HIGH = 8;
 const buttons = () => [...document.querySelectorAll<HTMLElement>('[data-testid="window-month"]')];
+/** 휴대폰(592 미만)은 key 달(가장 싼 달 · 가장 비싼 달 · 이번 달) 줄만 보임 — 나머지는 CSS 로만 숨김 */
+const shownButtons = () => buttons().filter((b) => b.checkVisibility());
 const button = (m: number) => document.querySelector<HTMLElement>(`[data-testid="window-month"][data-month="${m}"]`)!;
 const hit = (p: DOMRect, q: DOMRect) => p.left < q.right - 0.5 && q.left < p.right - 0.5 && p.top < q.bottom - 0.5 && q.top < p.bottom - 0.5;
 const barColor = (m: number) => getComputedStyle(button(m).querySelector(".wm-bar")!).backgroundColor;
@@ -287,7 +289,10 @@ const thisMonth = (now: number, phone: boolean, tag: string, color: string): Sto
       await expect(shown).toBeVisible();
       await expect(shown).toHaveTextContent(tag);
       await expect(lines(shown)).toBe(1);
-      for (const b of buttons()) await expect(lines(b), `${b.dataset.month}월 한 줄`).toBe(1);
+      // 0628: 휴대폰은 key 달만 · 이번 달이 싼 달 · 비싼 달과 겹치면 줄 수가 줄어듦
+      const keys = new Set([LOW, HIGH, now]);
+      await expect(shownButtons().map((b) => Number(b.dataset.month))).toEqual([...keys].sort((a, b) => a - b));
+      for (const b of shownButtons()) await expect(lines(b), `${b.dataset.month}월 한 줄`).toBe(1);
       await expect(getComputedStyle(shown).backgroundColor).toBe(token(color));
     } else {
       await expect(mark).toBeVisible();
@@ -303,9 +308,9 @@ const thisMonth = (now: number, phone: boolean, tag: string, color: string): Sto
   };
   await check();
   const before = layout();
-  // 열두 달 모두 · 마지막에 이번 달
+  // 열두 달은 HTML 에 모두 있음 · 휴대폰은 보이는 줄만 고름 (나머지 달은 12달 시트에서 · 시트는 새 스토리) · 마지막에 이번 달
   await expect(buttons()).toHaveLength(12);
-  for (const m of [...buttons().map((b) => Number(b.dataset.month)), now]) {
+  for (const m of [...(phone ? shownButtons() : buttons()).map((b) => Number(b.dataset.month)), now]) {
     await userEvent.click(button(m));
     await waitFor(() => expect(button(m)).toHaveAttribute("aria-pressed", "true"));
     await expect(layout(), `${m}월 고른 뒤 높이`).toEqual(before);

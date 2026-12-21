@@ -174,3 +174,27 @@ describe("창 지수 ↔ 홈 12달 막대 — 같은 자료면 같은 값", () =
     for (const key of ["heightPct", "widthPct"] as const) expect([...bars].sort((a, b) => a[key]! - b[key]!).map((b) => b.month)).toEqual(byValue);
   });
 });
+
+// 작업 0628 — 휴대폰에서 월별 막대는 key 달(가장 싼 달 · 가장 비싼 달 · 이번 달)만 보임 (구현 전에는 FAIL 이 정상)
+//   WindowMonth.key: boolean = tone !== null || now
+describe("windowMonths — key (휴대폰 월별 줄)", () => {
+  const keys = (now: number | null) => windowMonths(fixture(), now)!.months.filter((m) => m.key).map((m) => m.month);
+  it("싼 달 · 비싼 달 · 이번 달이 모두 다르면 3개 (달 순서 그대로)", () => {
+    expect(keys(12)).toEqual([5, 11, 12]);
+    expect(keys(3)).toEqual([3, 5, 11]);
+  });
+  it("이번 달이 가장 싼 달이면 2개", () => {
+    expect(keys(11)).toEqual([5, 11]);
+  });
+  it("이번 달이 가장 비싼 달이면 2개", () => {
+    expect(keys(5)).toEqual([5, 11]);
+  });
+  it("nowMonth 가 null 이면 2개", () => {
+    expect(keys(null)).toEqual([5, 11]);
+  });
+  it("key 가 아닌 달은 key 가 false (undefined 가 아님) · 달 순서는 1월부터 그대로", () => {
+    const w = windowMonths(fixture(), 12)!;
+    expect(w.months.map((m) => m.month)).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12]);
+    expect(w.months.filter((m) => !m.key).every((m) => m.key === false)).toBe(true);
+  });
+});

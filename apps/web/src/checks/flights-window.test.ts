@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 const read = (p: string) => readFileSync(new URL(p, import.meta.url), "utf8");
 const code = (s: string) => s.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/.*$/gm, "");
 const page = () => code(read("../features/flights/flights-page.tsx"));
-const comp = () => code(read("../features/flights/window/window-months.tsx"));
+const comp = () => code(read("../features/flights/window/window-months.tsx")) + code(read("../features/flights/window/month-bars.tsx")); // 0628: 월별 막대 줄은 month-bars.tsx 로 옮김
 
 describe("flights-page — hero 바로 아래에 새 구역", () => {
   it("부품을 가져와 쓰고 · 순서는 hero → 창밖 12달 → 표 뒤 구간", () => {
@@ -32,7 +32,10 @@ describe("window-months — 부품", () => {
     expect(comp() + code(read("../features/flights/window/window-months-view.ts"))).toMatch(/monthlyAverages|travelTiming/);
   });
   it("DOM 계약 testid", () => {
-    for (const id of ["window-section", "window-view", "window-shade", "window-flap", "window-season", "window-tag", "window-value", "window-cmp", "window-band", "window-month", "window-replay", "window-note"]) expect(comp(), id).toContain(id);
+    for (const id of ["window-section", "window-view", "window-shade", "window-flap", "window-season", "window-tag", "window-value", "window-cmp", "window-replay", "window-note"]) expect(comp(), id).toContain(id);
+    // 0628: 막대 묶음은 month-bars.tsx 가 구역("window")과 시트("window-sheet")에 같은 부품으로 그림 → testid 는 `${id}-band` · `${id}-month` 로 만들어짐
+    const bars = code(read("../features/flights/window/month-bars.tsx"));
+    for (const t of ["`${id}-band`", "`${id}-month`", '"window-sheet" : "window"']) expect(bars, t).toContain(t);
     for (const a of ["data-state", "data-month", "data-value", "data-final", "aria-pressed"]) expect(comp(), a).toContain(a);
   });
   it("움직임 줄이기 · 서버 그림부터 닫힘은 scripting + no-preference 조건(JS 꺼짐 · 움직임 줄이기는 열린 모양)", () => {

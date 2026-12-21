@@ -81,6 +81,7 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
       "ticker/ticker.ts",
       "ticker/use-fixed-ticker.ts",
       "ticker/use-rate-ticker.ts",
+      "ticker/use-ticker-away.ts",
       "tap/tap-guard.ts", // 작업 0589: 연타 방어 공통 훅 · 함수 (통화 · 기간 · 노선 · 즐겨찾기가 함께 씀)
       "tap/use-tap-guard.ts",
       "text/heading.ts", // 작업 0582: 섹션 제목 className 상수 · 나라 · 통화 · 시트가 함께 씀
