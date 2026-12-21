@@ -50,12 +50,26 @@ export function useCurrencyMore() {
     return () => opener.set(null);
   });
 
+  /** 폭이 넓어져 시작 버튼(둘러보기 표 버튼)이 사라졌으면(display: none) 큰 버튼으로 시작 요소를 돌려 줌 — 닫은 뒤 초점이 body 로 사라지지 않게 */
+  const rescueOrigin = () => {
+    if (from.current && from.current.offsetParent === null) moveOrigin(btn.current);
+  };
+
+  // Esc 는 useSidePanel 이 문서에서 들어 hide() 를 바로 부름 — 그 앞(캡처 단계)에서 같은 보정을 함 (작업 0629 리뷰)
+  useEffect(() => {
+    if (!open) return;
+    const onEsc = (e: KeyboardEvent) => {
+      if (e.key === "Escape") rescueOrigin();
+    };
+    document.addEventListener("keydown", onEsc, true);
+    return () => document.removeEventListener("keydown", onEsc, true);
+  });
+
   /** 닫기 — 고른 통화가 있으면 그 국기 하나만 버튼으로 돌아감(고른 통화를 먼저 정함) */
   const close = async (code?: string): Promise<void> => {
     if (!open) return;
     if (code) setPicked(code);
-    // 폭이 넓어져 시작 버튼이 사라졌으면(display: none) 큰 버튼으로 돌아감
-    if (from.current && from.current.offsetParent === null) moveOrigin(btn.current);
+    rescueOrigin();
     await hide();
     setQuery("");
   };
