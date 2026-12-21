@@ -111,6 +111,26 @@ export const FromBigButton: Story = {
 
 // 시트에서 통화를 고르면 그 통화로 바뀜 · 날아가는 국기 없음(휴대폰 시트)은 side-fly.stories 의 Sheet390 · switch.stories 가 봄
 
+// 작업 0629 (#909 리뷰): 표 버튼으로 연 채 폭이 640 이상으로 넓어져 표 버튼이 사라지면(display: none) 닫을 때 초점은 큰 버튼 (폭을 바꾸는 대신 표 버튼을 숨기고 resize 를 보냄)
+const widened = (how: "escape" | "close"): Story => ({
+  name: `390 · 표 버튼으로 연 채 폭이 넓어져 버튼이 사라지면 ${how === "escape" ? "Esc" : "✕"} 로 닫을 때 초점이 큰 버튼`,
+  play: async () => {
+    all().scrollIntoView({ block: "center" });
+    await userEvent.click(all());
+    await opened();
+    const button = all();
+    button.style.display = "none";
+    window.dispatchEvent(new Event("resize"));
+    if (how === "escape") await userEvent.keyboard("{Escape}");
+    else await userEvent.click(byId(doc(), "currency-sidebar-close"));
+    await closed();
+    await waitFor(() => expect(more()).toHaveFocus());
+    button.style.display = "";
+  },
+});
+export const WidenedEscape = widened("escape");
+export const WidenedClose = widened("close");
+
 // ── 오늘 환율을 못 받은 통화 · 5개 이하 · 넓은 화면
 const frame = (children: React.ReactNode, latest = latestAll) => (
   <BrowseLayout latest={{ ok: true, data: latest }} signals={{ ok: true, data: signalList }} changes={{ ok: true, data: changes }}>
