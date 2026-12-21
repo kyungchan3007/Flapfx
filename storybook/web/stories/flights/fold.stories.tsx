@@ -140,17 +140,19 @@ export const Calendar: Story = {
   },
 };
 
-/** 달력 구역의 마지막 글 아래끝에서 그래프 카드 위끝까지 */
-const gap = () => {
-  const bottoms = [...id("airfare-section").querySelectorAll<HTMLElement>("*")]
-    .filter((e) => e.checkVisibility({ checkVisibilityCSS: true }) && rect(e).height > 1 && e.children.length === 0 && e.textContent!.trim())
-    .map((e) => rect(e).bottom);
-  return rect(id("flights-ticket")).top - Math.max(...bottoms);
+/** 달력 구역의 마지막 글(읽는 글) */
+const lastText = () => {
+  // 0628: 가격 글자판의 숫자 칸(aria-hidden · 쌓인 숫자를 둘러싼 칸이 잘라 화면에는 안 보임)은 읽는 글이 아님 · 요일 구역이 짧아지며 아래로 내려와 재는 대상이 됐음
+  const leaves = [...id("airfare-section").querySelectorAll<HTMLElement>("*")].filter((e) => !e.closest('[aria-hidden="true"]') && e.checkVisibility({ checkVisibilityCSS: true }) && rect(e).height > 1 && e.children.length === 0 && e.textContent!.trim());
+  return leaves.reduce((a, b) => (rect(b).bottom > rect(a).bottom ? b : a));
 };
+/** 달력 구역의 마지막 글 아래끝에서 그래프 카드 위끝까지 */
+const gap = () => rect(id("flights-ticket")).top - rect(lastText()).bottom;
 const space = (want: number): Story["play"] => async () => {
   await ready();
   await waitFor(() => expect(id("flights-ticket")).toBeInTheDocument());
   await waitFor(() => expect(Math.abs(gap() - want)).toBeLessThanOrEqual(4));
+  await expect(id("airfare-note").contains(lastText())).toBe(true); // 재는 글은 안내 글
 };
 export const SectionGap: Story = { name: "달력 안내 글 ~ 그래프 카드 간격 96 @design", play: space(96) };
 export const SectionGapWide: Story = {
