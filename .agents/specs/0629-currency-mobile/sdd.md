@@ -106,6 +106,9 @@
 ## 계획과 달라진 점
 - `use-browse-all.ts` 는 browse/ 가 아니라 more/ 에 둠: browse/ 의 훅(use-*.ts)이 5개가 되어 role-boundary("한 폴더에 4개 초과 금지")에 걸림 · 이 훅은 more 컨텍스트만 읽음
 - `MoreValue.opener` 는 ref 가 아니라 `{ set, open }` 객체: 컨텍스트로 받은 ref 의 .current 를 effect 에서 바꾸면 react compiler 규칙(immutability)에 걸림 · 객체는 use-picked-currency.ts 의 useMemo 로 한 번 만들고 안쪽 ref 에 넣고 뺌 · 동작은 같음
+- 리뷰 지적(꼭 고침) 반영: 표 버튼으로 연 채 폭이 640 이상이 되면 Esc 로 닫을 때 초점이 사라짐
+  - 원인: Esc 는 useSidePanel 이 hide() 를 바로 불러 use-currency-more 의 close() 안 보정(moveOrigin)을 거치지 않음
+  - 고침: 보정을 함수 하나로 떼어 close() 와, 열린 동안 document 의 keydown 캡처 단계 Esc 에서 함께 부름. 닫기 자체는 지금처럼 useSidePanel 이 함 · packages/ui 는 그대로
 
 ## 커밋 경고 판단
 -
