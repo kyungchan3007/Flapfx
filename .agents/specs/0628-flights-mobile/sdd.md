@@ -113,4 +113,5 @@
 - 읽기 · 찾기 · CI 로그는 자리 서브에이전트
 
 ## 계획과 달라진 점
--
+- `useTickerAway(pathname)` → `useTickerAway()`: role-boundary 가 .tsx(fixed-ticker)의 next/navigation 훅 직접 호출을 막아, 주소는 use-ticker-away.ts 안에서 읽음 (동작 같음)
+- `flights-window.test.ts` 는 window-band · window-month · "달 고르기" 를 window-months.tsx 에서 찾음 → 부품(month-bars.tsx)으로 옮겨 2건 실패 · 테스트 쪽 수정 필요 (builder 는 테스트를 고치지 않음)

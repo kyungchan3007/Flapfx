@@ -40,7 +40,10 @@ export function useListMax(active: boolean) {
     const read = () => {
       const vv = window.visualViewport;
       const ticker = document.querySelector('[data-testid="rate-ticker"][data-variant="fixed"]');
-      el.style.maxHeight = `${listMaxHeight({ listTop: el.getBoundingClientRect().top, visibleBottom: (vv?.offsetTop ?? 0) + (vv?.height ?? window.innerHeight), tickerTop: ticker ? ticker.getBoundingClientRect().top : null })}px`;
+      // 띠의 지금 top 이 아니라 "화면 높이 - 띠 높이" (작업 0628) — 띠가 숨거나 움직이는 중에도 목록 높이가 그대로
+      const tickerTop = ticker instanceof HTMLElement ? window.innerHeight - ticker.offsetHeight : null;
+      const visibleBottom = (vv?.offsetTop ?? 0) + (vv?.height ?? window.innerHeight);
+      el.style.maxHeight = `${listMaxHeight({ listTop: el.getBoundingClientRect().top, visibleBottom, tickerTop })}px`;
     };
     read();
     window.addEventListener("resize", read);

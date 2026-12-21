@@ -34,11 +34,11 @@ function Items({ items, copy }: { items: TickerItem[]; copy?: boolean }) {
   );
 }
 
-export function RateTicker({ items, date, variant }: { items: TickerItem[]; /** 라벨의 날짜 "11.27" — 없으면 날짜 없이 */ date: string | null; variant: "hero" | "fixed" }) {
+export function RateTicker({ items, date, variant, away = false }: { items: TickerItem[]; /** 라벨의 날짜 "11.27" — 없으면 날짜 없이 */ date: string | null; variant: "hero" | "fixed"; /** 휴대폰에서 내려 읽는 중이라 숨김 (작업 0628) · hero 는 넘기지 않음 */ away?: boolean }) {
   const { run, held, bind } = useRateTicker();
   if (items.length === 0) return null;
   return (
-    <section data-testid="rate-ticker" data-variant={variant} data-run={run ? "true" : "false"} data-held={held ? "true" : "false"} data-surface="dark" aria-label="오늘 환율" className="rt" {...bind}>
+    <section data-testid="rate-ticker" data-variant={variant} data-run={run ? "true" : "false"} data-held={held ? "true" : "false"} data-away={away ? "true" : undefined} data-surface="dark" aria-label="오늘 환율" className="rt" {...bind}>
       <p className="rt-label">
         <span className="rt-chip">
           <i aria-hidden />

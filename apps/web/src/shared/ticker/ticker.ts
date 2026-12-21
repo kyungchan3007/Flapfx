@@ -59,3 +59,17 @@ export function tickerDate(date: string | null | undefined): string | null {
 export const PX_PER_SEC = 40;
 const ITEM_PX = 200;
 export const tickerSeconds = (count: number): number => Math.max(20, Math.round((count * ITEM_PX) / PX_PER_SEC));
+
+/** 바닥 띠가 내려 읽을 때 숨고 올리면 나오는 판정 (작업 0628) — 맨 위에서 이만큼(px) 안쪽은 늘 보임 */
+export const TICKER_TOP = 120;
+/** 이만큼(px) 이상 움직여야 방향을 바꿈 — 기준 위치는 판정될 때만 옮겨 천천히 움직여도 쌓임 */
+export const TICKER_STEP = 8;
+export type TickerScroll = { y: number; away: boolean };
+
+/** 스크롤 한 번의 다음 상태 — y 는 0 ~ max 로 자름(iOS 끌어당김에 흔들리지 않음 · max 가 음수면 0) */
+export function nextTickerScroll(prev: TickerScroll, y: number, max: number): TickerScroll {
+  const at = Math.min(Math.max(0, y), Math.max(0, max));
+  if (at <= TICKER_TOP) return { y: at, away: false };
+  if (Math.abs(at - prev.y) < TICKER_STEP) return prev;
+  return { y: at, away: at > prev.y };
+}

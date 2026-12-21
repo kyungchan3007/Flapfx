@@ -4,9 +4,11 @@
 //   왼쪽(휴대폰은 위): 비행기 창 — 창밖 계절 풍경(캔버스) · 처음엔 덮개가 닫혀 있다가 화면에 보이면 올라감(서버가 그린 첫 그림부터 닫힘 · globals.css) · "다시 보기"를 누를 때만 닫혔다 열림
 //   오른쪽(휴대폰은 아래): 달 글자판 · 계절 · 꼬리표 · 같은 달 평균 지수(홈 12달 막대와 같은 계산) · 달 고르기 막대 · 다시 보기 · 설명
 //   지수는 페이지가 이미 받는 air-fare 로 계산(추가 API 없음) · 값이 없는 달은 없는 채로(지어내지 않음) · 숫자 · 달은 화면 읽기에도 같은 글 (글자판은 aria-hidden)
+import { DetailSheet, SheetButton } from "../detail-sheet";
+import { MonthBars } from "./month-bars";
 import { useFlapChar, useWindowMonths } from "./use-window-months";
 import { WINDOW_ART } from "./window-art-colors";
-import { type IndexPoint, barHeightPx, barWidthPct, flapChars, longestCmp, monthValues, oneDecimal, periodRange, windowMonths, windowNote, windowPick } from "./window-months-view";
+import { type IndexPoint, flapChars, longestCmp, monthValues, oneDecimal, periodRange, windowMonths, windowNote, windowPick } from "./window-months-view";
 import "./window-months.css";
 
 function FlapCell({ char }: { char: string }) {
@@ -31,8 +33,8 @@ export function WindowMonths({ points, nowMonth = null }: { points: IndexPoint[]
 function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof windowMonths>>; range: string | null }) {
   const { months, lowest, complete } = data;
   const values = monthValues(months);
-  const { month, shade, value, pick, replay, view, back, near, front, grain, trip } = useWindowMonths(months.map((m) => m.month), lowest, values);
-  const { cur, vmin, vmax, idx, n, lowText } = windowPick(months, month, lowest);
+  const { month, shade, value, pick, replay, sheet, view, back, near, front, grain, trip } = useWindowMonths(months.map((m) => m.month), lowest, values);
+  const { cur, vmin, vmax, idx, lowText } = windowPick(months, month, lowest);
   const chars = flapChars(cur.month);
   return (
     <section data-testid="window-section" aria-labelledby="window-title" className="bg-surface-2 px-4 pt-14 pb-[4.5rem] text-fg sm:px-8 max-sm:pt-10 max-sm:pb-14">
@@ -107,43 +109,20 @@ function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof wi
               </p>
             </div>
             <div className="relative mt-6 pb-3">
-              <div data-testid="window-band" role="group" aria-label="달 고르기" className="wm-band relative" style={{ ["--n" as string]: n }}>
-                {months.map((m) => (
-                  <button
-                    key={m.month}
-                    type="button"
-                    data-testid="window-month"
-                    data-month={m.month}
-                    data-value={m.text}
-                    data-tone={m.tone ?? "mid"}
-                    data-now={m.now || undefined}
-                    aria-pressed={m.month === cur.month}
-                    onClick={() => pick(m.month)}
-                    className="press wm-btn"
-                  >
-                    <span className="wm-track" aria-hidden="true">
-                      <span className="wm-bar" style={{ ["--vh" as string]: `${barHeightPx(m.text, vmin, vmax)}px`, ["--vw" as string]: `${barWidthPct(m.text, vmin, vmax)}%` }} />
-                    </span>
-                    <span className="wm-month">{m.month}월</span>{" "}
-                    {m.now && (
-                      <>
-                        <span className="wm-now">이번 달</span>{" "}
-                      </>
-                    )}
-                    <span className="wm-tag">{m.rowTag ?? ""}</span>{" "}
-                    <span className="wm-val">{m.text}</span>
-                    <span className="wm-srv sr-only">{m.text}</span>
-                    <span className="sr-only"> 지수</span>
-                  </button>
-                ))}
-                <span aria-hidden="true" className="wm-line" />
-                <span aria-hidden="true" className="wm-slide" style={{ width: `calc((100% - ${(n - 1) * 6}px) / ${n})`, transform: `translateX(calc(${idx} * (100% + 6px)))` }} />
-              </div>
+              <MonthBars months={months} current={cur.month} vmin={vmin} vmax={vmax} idx={idx} onPick={pick} />
             </div>
             <div className="mt-auto flex flex-col items-start gap-3.5 pt-5">
-              <button type="button" data-testid="window-replay" onClick={replay} className="press tap-44 inline-flex cursor-pointer items-center gap-2 rounded-pill border-[1.5px] border-figure bg-card px-[1.125rem] py-[0.5625rem] text-[0.9375rem] font-bold text-figure hover:border-cheap hover:bg-surface-2">
-                ↻ 다시 보기
-              </button>
+              {/* 휴대폰(592 미만)은 "12달 모두 보기" 가 같은 줄에 · 넓은 화면은 숨겨 다시 보기 자리 · 크기가 지금 그대로 */}
+              <div className="flex flex-wrap items-center gap-3.5">
+                <span className="wm-all">
+                  <SheetButton sheet={sheet} testId="window-all">
+                    12달 모두 보기
+                  </SheetButton>
+                </span>
+                <button type="button" data-testid="window-replay" onClick={replay} className="press tap-44 inline-flex cursor-pointer items-center gap-2 rounded-pill border-[1.5px] border-figure bg-card px-[1.125rem] py-[0.5625rem] text-[0.9375rem] font-bold text-figure hover:border-cheap hover:bg-surface-2">
+                  ↻ 다시 보기
+                </button>
+              </div>
               <p data-testid="window-note" className="max-w-none text-[0.75rem] leading-[1.55] text-fg-2">
                 {windowNote(range)}
               </p>
@@ -154,6 +133,9 @@ function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof wi
           </div>
         </div>
       </div>
+      <DetailSheet sheet={sheet} id="window-sheet" title="달마다 항공료 지수">
+        <MonthBars inSheet months={months} current={cur.month} vmin={vmin} vmax={vmax} onPick={(m) => void sheet.choose(String(m))} />
+      </DetailSheet>
     </section>
   );
 }

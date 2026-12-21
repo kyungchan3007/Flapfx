@@ -25,6 +25,8 @@ type Props = {
   modal?: boolean;
   /** 닫힌 채 미리 그리기(작업 0365) · true 면 막 · portal 없이 그 자리에 숨겨서(hidden) 그림 — 서버 첫 그림 HTML 에 내용(링크)이 남고 화면 · 접근성 트리에서는 빠짐 · 열면 false 로 바꿔 portal 로 */
   closed?: boolean;
+  /** 내용 높이만큼만 올라오는 시트(작업 0628) · layout="sheet" 일 때만 · 기본 false = 높이 고정(지금 그대로) · sheetHeight 는 최대 높이가 됨 */
+  fit?: boolean;
   children: ReactNode;
 };
 
@@ -33,8 +35,9 @@ const LAYOUT = {
   side: "top-0 right-0 h-dvh w-(--side-w) shadow-side-edge",
   sheet: "inset-x-0 bottom-0 h-(--sheet-h) rounded-t-[1.5rem] shadow-sheet-edge",
 } as const;
+const SHEET_FIT = "inset-x-0 bottom-0 max-h-(--sheet-h) rounded-t-[1.5rem] shadow-sheet-edge";
 
-export function SidePanel({ panelRef, backdropRef, onClose, onKeyDown, labelledBy, backdrop = true, testId, backdropTestId, width = 440, sheetHeight = 85, layout = "auto", modal = true, closed = false, children }: Props) {
+export function SidePanel({ panelRef, backdropRef, onClose, onKeyDown, labelledBy, backdrop = true, testId, backdropTestId, width = 440, sheetHeight = 85, layout = "auto", modal = true, closed = false, fit = false, children }: Props) {
   if (closed) {
     return (
       <aside hidden data-testid={testId} data-surface="light">
@@ -42,6 +45,7 @@ export function SidePanel({ panelRef, backdropRef, onClose, onKeyDown, labelledB
       </aside>
     );
   }
+  const panelLayout = layout === "sheet" && fit ? SHEET_FIT : LAYOUT[layout];
   return createPortal(
     <>
       {backdrop && <div ref={backdropRef} data-testid={backdropTestId} onClick={onClose} className="fixed inset-0 z-[70] bg-scrim/45" />}
@@ -56,7 +60,7 @@ export function SidePanel({ panelRef, backdropRef, onClose, onKeyDown, labelledB
         onKeyDown={onKeyDown}
         tabIndex={-1}
         style={{ "--side-w": `${width}px`, "--sheet-h": `${sheetHeight}dvh` } as CSSProperties}
-        className={`fixed z-[71] flex flex-col overflow-hidden bg-card text-fg outline-none ${LAYOUT[layout]}`}
+        className={`fixed z-[71] flex flex-col overflow-hidden bg-card text-fg outline-none ${panelLayout}`}
       >
         {children}
       </div>
