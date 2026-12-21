@@ -109,16 +109,7 @@ export const FromBigButton: Story = {
   },
 };
 
-export const PickRow: Story = {
-  name: "390 · 시트에서 통화를 고르면 그 통화로 (지금 동작 그대로)",
-  play: async () => {
-    all().scrollIntoView({ block: "center" });
-    await userEvent.click(all());
-    await opened();
-    const link = [...byId(doc(), "currency-side-list").querySelectorAll<HTMLAnchorElement>("a[href^='/currencies/']")].find((a) => /\/currencies\/EUR\/?$/.test(a.getAttribute("href") ?? ""))!;
-    await expect(link).toBeTruthy();
-  },
-};
+// 시트에서 통화를 고르면 그 통화로 바뀜 · 날아가는 국기 없음(휴대폰 시트)은 side-fly.stories 의 Sheet390 · switch.stories 가 봄
 
 // ── 오늘 환율을 못 받은 통화 · 5개 이하 · 넓은 화면
 const frame = (children: React.ReactNode, latest = latestAll) => (
