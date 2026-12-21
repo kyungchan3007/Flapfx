@@ -7,6 +7,7 @@ import { CurrencyDetail } from "@/features/currencies/detail/currency-detail";
 import { FxDrivers } from "@/features/currencies/fx-drivers/fx-drivers";
 import { fxDriversView } from "@/features/currencies/fx-drivers/fx-drivers-view";
 import { INPUT, NO_POINTS, RATES, TODAY } from "@/features/currencies/fx-drivers/fx-drivers.fixture";
+import { finishAnimations } from "../../../ui/stories/_play/clock";
 import { changes, detailOf, latestAll, signalList } from "../_fixtures/currencies";
 import { colorIn } from "../_play/color";
 import { byId, lines, overflowX, rect } from "../_play/page";
@@ -93,7 +94,8 @@ const fits: Play = async () => {
 const oneLine: Play = async (context) => {
   await fits(context);
   const leaf = (text: string) => [...section().querySelectorAll<HTMLElement>("*")].find((e) => !e.closest("table") && e.textContent?.trim() === text && ![...e.children].some((c) => c.textContent?.trim() === text))!;
-  for (const text of [...COPY, ...TITLES, "10월 · 1년 전 95억", "10월 · 전달 12억", "한국 3%", "미국 3.75%", "한국 2.1%", "미국 2.7%"]) {
+  // 작업 0629: 640 미만은 카드가 접히고 목록으로 바뀜 — 카드 안 글 · 그래프는 시트 안에서 fx-list.stories 가 봄
+  for (const text of [...COPY, ...TITLES]) {
     await expect(leaf(text), text).toBeTruthy();
     await expect(lines(leaf(text)), text).toBe(1);
   }
@@ -153,20 +155,7 @@ const tooltip: Play = async () => {
   await real.unhover(plot);
 };
 export const Hover: Story = { name: "올림 — 네 카드 같은 달 말풍선 · 끝 값 숨김 · 높이 그대로", play: tooltip };
-export const HoverPhone: Story = { name: "올림 — 390", globals: at(390), play: tooltip };
-export const HoverNarrow: Story = { name: "올림 — 270 에서 말풍선이 카드 안", globals: at(270), play: tooltip };
-
-export const Press: Story = {
-  name: "누름 — 390 · 선 카드 두 장에 말풍선",
-  globals: at(390),
-  play: async () => {
-    const { userEvent: real } = await import("vitest/browser");
-    const plot = all("fx-plot", card("rate-gap"))[0];
-    plot.scrollIntoView({ block: "center" });
-    await real.click(plot);
-    await expect(await sameMonth()).toBe("26년 5월");
-  },
-};
+// 작업 0629: 휴대폰(640 미만) 올림 · 누름은 시트 안에서 — fx-list.stories 의 시트 스토리
 
 export const Keyboard: Story = {
   name: "키보드 — 화살표로 달 이동 · 끝에서 멈춤 · 1년 밖 달은 원/달러 없음 · Esc",
@@ -225,8 +214,7 @@ const steady: Play = async () => {
   await expect(overflowX()).toBeLessThanOrEqual(0);
 };
 export const Steady: Story = { name: "자료 없음 · 받지 못함에도 높이 · 아래 줄 그대로", play: steady };
-export const SteadyPhone: Story = { name: "자료 없음 · 받지 못함 — 390", globals: at(390), play: steady };
-export const SteadyNarrow: Story = { name: "자료 없음 · 받지 못함 — 270", globals: at(270), play: steady };
+// 작업 0629: 휴대폰의 줄 높이 · 받지 못함은 fx-list.stories 의 Steady
 
 export const Read: Story = {
   name: "접근성 — 그래프 이름 · 키보드 초점 · 읽히는 값 표 · 모션 줄이기",
@@ -293,7 +281,6 @@ const partial: Play = async () => {
   await expect(section().querySelector("table")!.textContent).toContain("미수신");
 };
 export const Partial: Story = { name: "계열 하나만 받지 못함 — 그 카드에만 알림", play: partial };
-export const PartialNarrow: Story = { name: "계열 하나만 받지 못함 — 270 에서 한 줄 · 넘침 없음", globals: at(270), play: partial };
 
 /** 달러 상세 — 구역 자리 · 다른 통화에는 없음 */
 const page = (code: string, drivers?: typeof INPUT) => () => (
@@ -335,7 +322,7 @@ const plotHeight = (height: number): Play => async () => {
 };
 export const Wide: Story = { name: "1440 — 카드 2열 · 그래프 140px @design", ...custom(1440), play: async (c) => { await columns(2)(c); await plotHeight(140)(c); } };
 export const Mid: Story = { name: "640 — 카드 2열 · 그래프 140px @design", ...custom(640), play: async (c) => { await columns(2)(c); await plotHeight(140)(c); } };
-export const Small: Story = { name: "639 — 카드 1열 · 그래프 104px @design", ...custom(639), play: async (c) => { await columns(1)(c); await plotHeight(104)(c); } };
+// 작업 0629: 639 이하는 카드 대신 목록 (카드 1열 · 104px 는 시트 안에서 fx-list.stories)
 
 export const Colors: Story = {
   name: "한국 · 미국 색은 토큰 · 두 카드에서 같음 · 순매도 막대는 비쌈 색 @design",
@@ -489,17 +476,11 @@ const fitted = (width: number, view: typeof REAL, what: string): Story => ({
   render: () => <FxDrivers view={view} />,
   play: layout(width < 640 ? NARROW : WIDE),
 });
-export const Fit270 = fitted(270, REAL, "운영 모양");
-export const Fit320 = fitted(320, REAL, "운영 모양");
-export const Fit390 = fitted(390, REAL, "운영 모양");
-export const Fit639 = fitted(639, REAL, "운영 모양");
 export const Fit640 = fitted(640, REAL, "운영 모양");
 export const Fit768 = fitted(768, REAL, "운영 모양");
 export const Fit1280 = fitted(1280, REAL, "운영 모양");
 export const Fit1440 = fitted(1440, REAL, "운영 모양");
 export const Fit1600 = fitted(1600, REAL, "운영 모양");
-export const Tie270 = fitted(270, TIE, "끝 값이 같음");
-export const Tie390 = fitted(390, TIE, "끝 값이 같음");
 export const Tie1280 = fitted(1280, TIE, "끝 값이 같음");
 
 /** 두 나라가 같은 달(9월)에 끝남 — 안내선 · 달 글자 · 점선 없음 */
@@ -517,12 +498,26 @@ const unmarked = (width: 390 | 1440): Story => ({
     await expect(c.querySelectorAll("path.fxd-line")).toHaveLength(2);
   },
 });
-export const Same390 = unmarked(390);
 export const Same1440 = unmarked(1440);
 
-// 작업 0595 덧붙임: 592 미만에서 두 막대 카드는 줄(달 · 가로 막대 · 값) · 592 이상은 세로 막대 + 값 글자
+// 작업 0595 덧붙임 · 0629: 592 미만 막대 카드는 가로 막대 줄 · 592 이상은 세로 막대 + 값 글자 · 640 미만은 카드가 접혀 시트 안의 같은 카드를 봄
 const BAR_CARDS = [["current-account", "경상수지"], ["foreign-portfolio", "외국인"]] as const;
 const visible = (id: string, root: Element) => all(id, root).filter((e) => e.checkVisibility({ visibilityProperty: true }) && rect(e).width > 0);
+/** 640 미만은 그 카드의 시트를 열어 시트 안 카드를 · 640 이상은 구역의 카드를 돌려줌 */
+const cardIn = async (id: string): Promise<HTMLElement> => {
+  if (window.innerWidth >= 640) return card(id);
+  const button = section().querySelector<HTMLElement>(`[data-testid="fx-open"][data-card="${id}"]`)!;
+  button.scrollIntoView({ block: "center" });
+  await userEvent.click(button);
+  await waitFor(() => expect(byId(document.body, "fx-sheet")).toBeVisible());
+  await finishAnimations();
+  return byId(byId(document.body, "fx-sheet"), "fx-card");
+};
+const leave = async () => {
+  if (window.innerWidth >= 640) return;
+  await userEvent.keyboard("{Escape}");
+  await waitFor(() => expect(document.querySelector('[data-testid="fx-sheet"]')).toBeNull());
+};
 const tableValues = (head: string) => {
   const table = section().querySelector("table")!;
   const column = [...table.querySelectorAll("thead th")].findIndex((th) => th.textContent!.includes(head));
@@ -534,11 +529,12 @@ const rowsPlay: Play = async () => {
   await document.fonts.ready;
   const bad: string[] = [];
   for (const [id, head] of BAR_CARDS) {
-    const c = card(id);
+    const c = await cardIn(id);
     const want = tableValues(head);
     const list = visible("fx-rows", c)[0];
     if (!list) {
       bad.push(`${id} 줄 목록 없음`);
+      await leave();
       continue;
     }
     if (!list.closest('[aria-hidden="true"]')) bad.push(`${id} 줄 목록이 접근성 트리에 읽힘`);
@@ -573,26 +569,19 @@ const rowsPlay: Play = async () => {
     const pending = visible("fx-rows-pending", c)[0];
     if (pending?.textContent?.trim() !== "26.11 · 26.12 발표 전" || lines(pending) !== 1) bad.push(`${id} 발표 전 줄 '${pending?.textContent}'`);
     else if (rect(pending).top < rect(rows.at(-1)!).bottom - 0.5) bad.push(`${id} 발표 전 줄이 맨 아래가 아님`);
+    await expect(spill(byId(document.body, window.innerWidth >= 640 ? "fx-drivers" : "fx-sheet"))).toEqual([]);
+    await leave();
   }
-  // 줄 수는 실제 달 수 — 마지막 글 아래는 카드 안쪽 여백뿐
-  for (const [id] of BAR_CARDS) {
-    const c = card(id);
-    const last = [...visible("fx-rows-pending", c), ...visible("fx-row", c)][0];
-    if (!last) continue;
-    const blank = rect(c).bottom - rect(last).bottom - parseFloat(getComputedStyle(c).paddingBottom) - parseFloat(getComputedStyle(c).borderBottomWidth);
-    if (blank > 2) bad.push(`${id} 카드 아래 빈 공간 ${blank.toFixed(0)}px`);
-  }
-  for (const id of ["rate-gap", "inflation"]) if (all("fx-rows", card(id)).length || card(id).querySelectorAll("path[data-country]").length < 2) bad.push(`${id} 선 카드가 바뀜`);
   await expect(bad).toEqual([]);
   await expect(overflowX()).toBeLessThanOrEqual(0);
-  await expect(spill(section())).toEqual([]);
 };
-const rowsAt = (width: number): Story => ({ name: `${width} — 막대 카드는 가로 막대 · 값은 표와 같음`, ...custom(width), render: () => <FxDrivers view={VIEWS.full} />, play: rowsPlay });
+const rowsAt = (width: number): Story => ({ name: `${width} — 막대 카드(시트 안)는 가로 막대 · 값은 표와 같음`, ...custom(width), render: () => <FxDrivers view={VIEWS.full} />, play: rowsPlay });
 export const Rows270 = rowsAt(270);
 export const Rows320 = rowsAt(320);
 export const Rows390 = rowsAt(390);
 export const Rows591 = rowsAt(591);
 
+/** 592 이상 — 막대 카드는 세로 막대 (592~639 는 시트 안 · 640 이상은 구역의 카드) */
 const columnsAt = (width: number): Story => ({
   name: `${width} — 막대 카드는 세로 막대 · 줄 목록 없음`,
   ...custom(width),
@@ -600,20 +589,23 @@ const columnsAt = (width: number): Story => ({
   play: async () => {
     await document.fonts.ready;
     for (const [id] of BAR_CARDS) {
-      await expect(visible("fx-rows", card(id)), id).toHaveLength(0);
-      await expect(visible("fx-bar", card(id)), id).toHaveLength(13);
-      await expect(card(id).querySelector(".fxd-cap")!.checkVisibility(), id).toBe(true);
+      const c = await cardIn(id);
+      await expect(visible("fx-rows", c), id).toHaveLength(0);
+      await expect(visible("fx-bar", c), id).toHaveLength(13);
+      await expect(c.querySelector(".fxd-cap")!.checkVisibility(), id).toBe(true);
+      await leave();
     }
   },
 });
 export const Columns592 = columnsAt(592);
+export const Columns639 = columnsAt(639);
 export const Columns768 = columnsAt(768);
 export const Columns1440 = columnsAt(1440);
 
-/** 숨긴 세로 그래프는 탭 정지 · 낭독에서 빠지고 이름만 남음 */
-const focusAt = (width: 591 | 592): Story => ({
-  name: `${width} — 막대 카드 탭 정지 ${width < 592 ? 0 : 2} · 그래프 이름은 읽힘`,
-  ...custom(width),
+/** 640 이상 — 592 미만 구간의 탭 정지는 목록 버튼 넷(fx-list.stories) · 여기서는 세로 막대 카드 탭 정지 넷 */
+export const Focus640: Story = {
+  name: "640 — 막대 카드 탭 정지 2 · 그래프 이름은 읽힘",
+  ...custom(640),
   render: () => <FxDrivers view={VIEWS.full} />,
   play: async () => {
     const stops: string[] = [];
@@ -623,19 +615,15 @@ const focusAt = (width: 591 | 592): Story => ({
       const id = (document.activeElement as HTMLElement).closest<HTMLElement>('[data-testid="fx-card"]')?.dataset.card;
       if (id && !stops.includes(id)) stops.push(id);
     }
-    const want = width < 592 ? ["rate-gap", "inflation"] : ["rate-gap", "current-account", "foreign-portfolio", "inflation"];
-    await expect(stops).toEqual(want);
+    await expect(stops).toEqual(["rate-gap", "current-account", "foreign-portfolio", "inflation"]);
     for (const [id, title] of BAR_CARDS) {
       const name = all("fx-rows-name", card(id))[0];
-      await expect(getComputedStyle(name).display === "none", id).toBe(width >= 592);
+      await expect(getComputedStyle(name).display === "none", id).toBe(true);
       await expect(name.textContent, id).toContain(title);
       await expect(name.textContent, id).toContain("15개월 그래프");
-      await expect(name.closest("[aria-hidden]"), id).toBeNull();
     }
   },
-});
-export const Focus591 = focusAt(591);
-export const Focus592 = focusAt(592);
+};
 
 // 작업 0596: 592 이상 막대 카드 — 값 글자는 마지막 막대 가운데(양수는 칸 위 · 음수는 칸 아래) · 1px 점선 · 빈 달 칸 없음 · 세로 한 줄
 const AIM = fxDriversView(
@@ -693,7 +681,6 @@ const aligned = (width: number, view: typeof AIM): Story => ({
     await expect(spill(section())).toEqual([]);
   },
 });
-export const Aim592 = aligned(592, AIM);
 export const Aim768 = aligned(768, AIM);
 export const Aim1024 = aligned(1024, AIM);
 export const Aim1440 = aligned(1440, AIM);

@@ -106,9 +106,12 @@ export const TableNarrow: Story = {
   name: "목록 줄 이름 · 375 는 코드 없음",
   globals: at(375),
   play: async ({ canvasElement: c }) => {
-    const name = within(byId(c, "currency-list")).getByRole("link", { name: /^미국 달러/ });
+    const name = within(byId(c, "currency-list")).getByRole("link", { name: /^캐나다 달러/ }); // 작업 0629: 휴대폰은 앞 5줄만 보임(CAD · IDR · BHD · CHF · MYR) — 달러는 접힘
     await expect(name).not.toHaveAccessibleName(/USD/);
     await expect(name).toHaveAccessibleName(/원.*90일 최고/);
+    // 작업 0629: 접은 줄(앞 5줄 밖)은 화면에도 접근성 트리에도 없음 — 미국 달러 링크는 DOM 에만
+    await expect(within(byId(c, "currency-list")).queryByRole("link", { name: /^미국 달러/ })).toBeNull();
+    await expect(byId(c, "currency-list").querySelectorAll('a[href^="/currencies/"]')).toHaveLength(25);
   },
 };
 
