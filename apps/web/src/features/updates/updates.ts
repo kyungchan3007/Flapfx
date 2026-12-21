@@ -7,6 +7,14 @@ export type UpdateDay = { date: string; items: UpdateItem[] };
 
 export const UPDATES: UpdateDay[] = [
   {
+    date: "2026-12-21",
+    items: [
+      { kind: "개선", text: "휴대폰의 여행 타이밍 화면을 짧게 정리하고, 자세한 값은 눌러서 보게 바꿨습니다" },
+      { kind: "개선", text: "휴대폰의 통화 상세를 짧게 정리하고, 지표 그래프는 눌러서 보게 바꿨습니다" },
+      { kind: "개선", text: "휴대폰 바닥의 환율 띠가 내려 읽는 동안 숨고, 올리면 다시 나옵니다" },
+    ],
+  },
+  {
     date: "2026-12-19",
     items: [
       { kind: "새 기능", text: "여행 타이밍 · 예산 여행지 · 직구 계산에 자주 묻는 질문을 더했습니다" },

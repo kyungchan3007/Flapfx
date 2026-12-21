@@ -233,3 +233,12 @@
   .af-d .pr{min-width:2.5rem}
   .af-legend ul{display:grid;grid-template-columns:repeat(2,max-content);justify-content:space-between}
 }
+
+/* 휴대폰 요일별 평균 (작업 0628) — 구역은 숨기고(서버 HTML 에는 그대로) "가장 저렴한 요일" 값 오른쪽 "요일별 보기" 단추 · 값은 시트에서 */
+@variant max-sm{
+  .af-side{display:none}
+  .af-facts > div:first-child .big{display:flex;align-items:center;justify-content:space-between;gap:12px}
+  .af-facts .big button{font-family:var(--font-sans);font-size:15px;font-weight:700;letter-spacing:0;line-height:1.6}
+}
+/* 시트는 .af 밖(portal)이라 색 이름을 다시 정함 */
+.af-wsheet{--blue:var(--hav-cheap);--ink:var(--hav-fg);--sub:var(--hav-fg-2);--line:var(--hav-line);--face:var(--hav-surface-2);color:var(--ink)}

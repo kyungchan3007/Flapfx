@@ -5,14 +5,16 @@
 import { RateTicker } from "./rate-ticker";
 import type { TickerItem } from "./ticker";
 import { useFixedTicker } from "./use-fixed-ticker";
+import { useTickerAway } from "./use-ticker-away";
 
 export function FixedTicker({ items, date }: { items: TickerItem[]; date: string | null }) {
   const show = useFixedTicker();
+  const away = useTickerAway();
   if (!show || items.length === 0) return null;
   return (
     <>
       <div aria-hidden className="rt-spacer" />
-      <RateTicker items={items} date={date} variant="fixed" />
+      <RateTicker items={items} date={date} variant="fixed" away={away} />
     </>
   );
 }

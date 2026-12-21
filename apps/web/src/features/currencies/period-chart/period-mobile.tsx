@@ -42,14 +42,15 @@ export function PeriodMobile({ view, gradientId, className = "" }: { view: Perio
       <p data-testid="period-mobile-change" className={`mt-0.5 min-h-[1lh] text-right text-small font-bold whitespace-nowrap ${view.change ? CHANGE[view.change.kind] : ""}`}>
         {view.change?.text}
       </p>
-      <dl data-testid="period-mobile-stats" className="mt-3 grid gap-1.5 border-t border-line pt-2.5">
+      {/* 최고 · 평균 · 최저는 한 줄 세 칸 (작업 0629) — 이름 위 · 값 아래 */}
+      <dl data-testid="period-mobile-stats" className="mt-3 grid grid-cols-[repeat(3,auto)] justify-between gap-x-2 max-[299px]:gap-x-1 border-t border-line pt-2.5">
         {view.stats.map((s) => (
-          <div key={s.id} data-testid="period-mobile-stat" data-kind={s.id} className="flex items-baseline justify-between gap-2 whitespace-nowrap">
-            <dt className="flex items-center gap-1 text-note">
+          <div key={s.id} data-testid="period-mobile-stat" data-kind={s.id} className="whitespace-nowrap">
+            <dt className="flex items-center gap-1 text-note max-[299px]:text-[0.75rem]">
               <span aria-hidden className={`inline-block shrink-0 ${KEY[s.id]}`} />
               {s.name}
             </dt>
-            <dd className="text-base font-bold text-fg tabular-nums">{s.value}</dd>
+            <dd className="text-base font-bold text-fg tabular-nums max-[299px]:text-[0.875rem]">{s.value}</dd>
           </div>
         ))}
       </dl>

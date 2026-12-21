@@ -7,7 +7,10 @@
 import type { AirfareCalendar } from "@hav/shared/airfare";
 import { formatDay, receivedNote } from "@/shared/airfare/airfare";
 import type { ReactNode } from "react";
+import { DetailSheet, SheetButton } from "@/shared/sheet/detail-sheet";
+import { useChipSheet } from "@/shared/sheet/use-chip-sheet";
 import { CityChips } from "./city-chips";
+import { WeekBars } from "./week-bars";
 import { useAirfareCalendar, type AirfareItem } from "./use-airfare-calendar";
 import { LEGEND, calendarItems, chipProps, dotDay, headParts, headSmall, legendSamples, manWon, noBreakParts, subline, sublineShort, topDays, won } from "./airfare-view";
 import "./airfare-calendar.css";
@@ -52,6 +55,7 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
   const picked = view.cells[sel] ?? view.cells[view.bestIndex];
   const isBest = picked.best;
   const [headStart, headDate, headEnd] = headParts(view.head);
+  const weekSheet = useChipSheet();
   const days = city.days;
   const top = topDays(days);
   const samples = legendSamples(days);
@@ -167,27 +171,31 @@ function Calendar({ items, fetchedOn }: { items: AirfareItem[]; fetchedOn: strin
         </div>
         <div className="af-side">
           <h3>요일별 평균</h3>
-          <div className="af-week">
-            {view.weekBars.map((b) => (
-              <div key={b.label} data-testid="airfare-week-row" className={`af-row${b.min ? " min" : ""}`}>
-                <span className="w">{b.label}</span>
-                <span className="track"><span data-testid="airfare-week-fill" className="fill" style={{ transform: `translateX(${grown ? b.percent - 100 : -100}%)` }} /></span>
-                <span className="v">{b.average === null ? "–" : `${manWon(b.average)}만`}</span>
-              </div>
-            ))}
-          </div>
+          <WeekBars bars={view.weekBars} grown={grown} testId="airfare-week-row" />
         </div>
         <dl className="af-facts">
           {[view.facts.weekday, view.facts.spread].map((f) => (
             <div key={f.label} data-testid="airfare-fact">
               <dt>{f.label}</dt>
-              <dd className="big">{f.big}</dd>
+              <dd className="big">
+                {f.big}
+                {f === view.facts.weekday && (
+                  <SheetButton sheet={weekSheet} testId="airfare-week-open" className="sm:hidden">
+                    요일별 보기
+                  </SheetButton>
+                )}
+              </dd>
               <dd className="say">{noBreak(f.say)}</dd>
             </div>
           ))}
         </dl>
         <p data-testid="airfare-note" className="af-note">{receivedNote(city.fetchedOn || fetchedOn)}</p>
       </div>
+      <DetailSheet sheet={weekSheet} id="airfare-week-sheet" title="요일별 평균">
+        <div className="af-wsheet">
+          <WeekBars bars={view.weekBars} grown testId="airfare-week-sheet-row" />
+        </div>
+      </DetailSheet>
     </div>
   );
 }

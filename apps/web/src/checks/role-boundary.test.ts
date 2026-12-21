@@ -70,6 +70,7 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
       "trip/destination-search.ts",
       "prices/currency-path.ts", // 작업 0481: 통화별 물가 경로 · 통화 상세 · 워커 · 사이트맵이 함께 씀
       "rate/year-chart.tsx",
+      "sheet/detail-sheet.tsx", // 작업 0629: 휴대폰 상세 시트 · 항공(0628)과 통화 상세가 함께 씀 (features/flights 에서 옮김)
       "sheet/use-chip-sheet.ts", // 작업 0511: 휴대폰 칩 더보기 시트 · 통화 상세와 항공 도시 칩이 함께 씀
       "signal/scale-position.ts",
       "signal/signal-maps.ts",
@@ -81,6 +82,7 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
       "ticker/ticker.ts",
       "ticker/use-fixed-ticker.ts",
       "ticker/use-rate-ticker.ts",
+      "ticker/use-ticker-away.ts",
       "tap/tap-guard.ts", // 작업 0589: 연타 방어 공통 훅 · 함수 (통화 · 기간 · 노선 · 즐겨찾기가 함께 씀)
       "tap/use-tap-guard.ts",
       "text/heading.ts", // 작업 0582: 섹션 제목 className 상수 · 나라 · 통화 · 시트가 함께 씀

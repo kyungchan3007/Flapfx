@@ -6,6 +6,7 @@
 import { type RefObject, useCallback, useEffect, useRef, useState } from "react";
 import { type ShadeState, type WindowScene, createWindowScene, grainUrl } from "./window-scene";
 import { prefersReducedMotion } from "@hav/ui/lib/motion/reduced-motion";
+import { useChipSheet } from "@/shared/sheet/use-chip-sheet";
 
 const reducedNow = prefersReducedMotion;
 
@@ -91,5 +92,7 @@ export function useWindowMonths(months: number[], lowest: number, values: Record
   const value = useCountTo(values[month] ?? 0);
   const pick = useCallback((m: number) => scene.current?.jumpTo(m - 1), []);
   const replay = useCallback(() => scene.current?.replay(), []);
-  return { month, shade, value, pick, replay, view, back, near, front, grain, trip };
+  // 휴대폰 "12달 모두 보기" 시트 — 달을 고르면 닫힌 뒤 그 달로 (작업 0628)
+  const sheet = useChipSheet((code) => pick(Number(code)));
+  return { month, shade, value, pick, replay, sheet, view, back, near, front, grain, trip };
 }
