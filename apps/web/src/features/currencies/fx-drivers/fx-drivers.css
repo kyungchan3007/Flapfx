@@ -286,7 +286,7 @@
   display: none;
   grid-template-columns: var(--fxd-cols);
   column-gap: 0.625rem;
-  margin: 1.25rem 0 0;
+  margin: 1rem 0 0;
   padding: 0;
   list-style: none;
   border-top: 1px solid var(--hav-line);

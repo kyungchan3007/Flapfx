@@ -3,8 +3,7 @@
 // 휴대폰 "자세히 보기" 시트 (작업 0628 · 0629 에 공통 자리로 옮김) — 그리기만 · 여행 타이밍 12달 · 요일별 · 최고 최저 · 통화 지표 · 둘러보기가 함께 씀 · 열기 · 닫기 · 초점 · 잠금은 공통 use-chip-sheet
 //   열렸을 때만 그림(도시 시트와 같음) · 접은 값은 구역 안 원래 요소에 CSS 로 숨겨 서버 HTML 에 남아 있음
 import { SidePanel } from "@hav/ui/layout/side-panel";
-import type { ReactNode } from "react";
-import type { RefObject } from "react";
+import type { ReactNode, RefObject } from "react";
 import type { useChipSheet } from "./use-chip-sheet";
 import { SHEET_TITLE } from "@/shared/text/heading";
 
