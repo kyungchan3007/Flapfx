@@ -6,6 +6,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { expect, userEvent, waitFor } from "storybook/test";
 import { FlightsPage } from "@/features/flights/flights-page";
 import { setPathname } from "../../mocks/next-navigation";
+import { finishAnimations } from "../../../ui/stories/_play/clock";
 import { airfare, fxMonthly, travel } from "../_fixtures/flights";
 import { byId, overflowX, rect } from "../_play/page";
 import { at, custom } from "../_play/viewport";
@@ -67,7 +68,8 @@ const lifecycle = (s: Sheet, how: "close" | "backdrop" | "escape"): Story["play"
   await expect(dialog).toHaveTextContent(s.title);
   await waitFor(() => expect(id(`${s.sheet}-close`)).toHaveFocus()); // 열면 초점은 닫기로
   await expect(id(`${s.sheet}-close`).getBoundingClientRect().height).toBeGreaterThanOrEqual(44 - 1);
-  const result = await axe.run(dialog, { rules: { "color-contrast": { enabled: false } } });
+  await finishAnimations(); // 시트가 올라오고 막이 짙어지는 움직임이 끝난 뒤 모든 규칙으로 검사
+  const result = await axe.run(dialog);
   await expect(result.violations.map((v) => `${v.id}: ${v.help}`)).toEqual([]);
   await expect(overflowX()).toBeLessThanOrEqual(0);
   if (how === "close") await userEvent.click(id(`${s.sheet}-close`));
