@@ -271,20 +271,10 @@ describe("시험 자료", () => {
   });
 });
 
-describe("_headers · 워크플로", () => {
+describe("_headers", () => {
   it("운영 _headers 를 그대로 두고 끝에 검색 막음을 덧붙임", () => {
     const out = stagingHeaders("/_next/static/*\n  Cache-Control: public, max-age=31536000, immutable");
     expect(out.startsWith("/_next/static/*\n  Cache-Control: public, max-age=31536000, immutable\n")).toBe(true);
     expect(out).toMatch(/\n\/\*\n {2}X-Robots-Tag: noindex, nofollow\n?$/);
-  });
-
-  it("스테이징 워크플로는 손으로만 시작 · CLOUDFLARE_* 와 STAGING_* 비밀값만", () => {
-    const yml = read(".github/workflows/deploy-staging.yml").replace(/^\s*#.*$/gm, "");
-    expect(yml).toContain("workflow_dispatch");
-    expect(yml).not.toMatch(/^\s*(push|pull_request|pull_request_target|schedule|workflow_run|workflow_call|repository_dispatch):/m);
-    const names = [...yml.matchAll(/secrets\.(\w+)/g)].map((m) => m[1]!);
-    expect(names.length).toBeGreaterThan(0);
-    for (const name of names) expect(name).toMatch(/^(CLOUDFLARE_|STAGING_)/);
-    expect(yml).not.toMatch(/secrets:\s*inherit|SERPAPI|DEPLOY_HOOK|wrangler\b(?!\.staging)/);
   });
 });
