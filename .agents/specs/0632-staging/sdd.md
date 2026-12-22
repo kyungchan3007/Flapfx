@@ -49,11 +49,9 @@
   - 값은 표준 입력으로 넘기고 출력하지 않음 · 없으면 "없음" 한 줄
 - `out` 을 복사해 쓰는 이유: 스테이징용 `_headers` 가 운영 배포가 읽는 폴더에 남지 않게
 
-### 4. 손으로 시작하는 워크플로 `.github/workflows/deploy-staging.yml`
-- `workflow_dispatch` 만 · 입력: 무엇(`all` · `api` · `web`) · 시험 자료 다시 넣기(기본 꺼짐)
-- 위 명령을 차례로 부르기만 함 · 비밀값은 `CLOUDFLARE_*` 와 `STAGING_*` 만 env 로
-- 기본 브랜치가 `main` 이라 이 파일이 main 에 들어가기 전에는 Actions 화면에 실행 버튼이 없음 → 그 전에는 같은 명령을 PC 에서 실행 · 문서에 적음
-- 보호 파일(`.github/workflows/**`) → PR 에 사용자의 `harness-approved` 필요
+### 4. 배포는 PC 에서만
+- GitHub Actions 배포 워크플로는 두지 않음 (사용자 결정 12-22: 이번 한 번만 배포 · 이후는 사용자가 원할 때 직접)
+- 비밀값도 GitHub Secrets 가 아니라 PC 의 `.env.staging` 에서만 읽음
 
 ### 5. 운영 하루 사용량 `npm run cf:usage`
 `apps/api/scripts/cf-usage.ts`(요청 · 출력) + `cf-usage-report.ts`(순수: 조회문 · 합계 · 표)
@@ -90,9 +88,9 @@
 - 시험 자료 날짜는 넣은 날 기준이라 시간이 지나면 최신 날짜가 뒤처짐 → 필요할 때만 다시 넣음
 
 ## 오늘(12-22) 순서 — 사용자 결정으로 #918 · #919 를 오늘 끝냄
-1. 구현 · 단위 테스트 통과 → 푸시 · PR (gate · 리뷰는 아래와 나란히)
-2. D1 id 를 받으면 작업 브랜치에서 바로 첫 배포: `migrate` → `api` → `cf:usage` → `seed` → `web`
-   - develop 머지를 기다리지 않음: 스테이징은 운영과 이름이 달라 머지와 상관없음
+1. 구현 · 단위 테스트 통과 → 푸시 · PR → gate 통과 → develop 머지 (D1 id 는 자리 표시로 두고 · 이 상태면 명령이 멈춤)
+2. D1 id 를 받으면 바로 첫 배포: `migrate` → `api` → `cf:usage` → `seed` → `web`
+   - 머지와 배포는 서로 기다리지 않음 · 받은 id 는 이어지는 작은 PR 로 develop 에 적음
    - `seed` 는 운영 마지막 회차(15:00 KST)가 끝난 것을 보고: 쓰기 한도 때문에 운영 수집이 막히지 않게
    - `--reset` 은 오늘 쓰지 않음
    - 이때의 `cf:usage` 는 시험 자료를 넣어도 되는지 보는 용도 · 부하 예산으로 쓰지 않음
@@ -114,7 +112,6 @@
 - apps/api/scripts/cf-usage.ts
 - apps/api/scripts/cf-usage-report.ts
 - package.json (`staging` · `cf:usage` 명령)
-- .github/workflows/deploy-staging.yml (보호 파일 · 승인 필요)
 - docs/staging.md
 - docs/architecture.md
 - 테스트: apps/api/scripts/staging-plan.test.ts · apps/api/scripts/cf-usage-report.test.ts · apps/web/worker/staging.test.ts
@@ -127,7 +124,7 @@
 - `--config` 를 빠뜨리면 운영에 배포 · 운영 D1 에 씀 → 손으로 wrangler 를 부르지 않고 스크립트만 · 시작 전 검사
 - 시험 자료 쓰기가 운영 수집의 쓰기 한도를 잠식 → 위 "D1 양"
 - 스테이징 Worker 요청도 계정 합계 → 부하는 #918 전까지 주지 않음
-- 저장소의 `CLOUDFLARE_API_TOKEN` 에 사용자 지정 도메인을 붙일 권한이 있는지 모름 → 첫 배포에서 확인 · 실패하면 사용자에게
+- PC 의 wrangler 로그인에 사용자 지정 도메인을 붙일 권한이 있는지 모름 → 첫 배포에서 확인 · 실패하면 사용자에게
 - Access 를 켜면 바깥에서 실제 주소 확인이 막힘 → 켜기 전에 확인하거나 사용자가 브라우저로 확인
 
 ## 검증 계획
@@ -145,4 +142,4 @@
 읽기 · 찾기 · CI 로그는 자리 서브에이전트
 
 ## 계획과 달라진 점
--
+- 손으로 시작하는 배포 워크플로를 만들었다가 뺌: 배포가 이번 한 번뿐이고 이후는 사용자가 직접 하기로 해 쓸 곳이 없음
