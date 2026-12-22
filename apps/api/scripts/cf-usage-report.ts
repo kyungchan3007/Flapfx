@@ -1,4 +1,5 @@
 // 작업 0632 — 운영 하루 사용량 집계 · 부하 예산 (순수 함수 · 요청과 출력은 cf-usage.ts)
+import { SEED_WRITES } from "./staging-plan.ts";
 
 export const LIMITS = { requests: 100_000, rowsRead: 5_000_000, rowsWritten: 100_000 }; // 계정 합계 · 하루(UTC)
 export const QUERY_LIMIT = 10_000;
@@ -91,7 +92,18 @@ const num = (value: number | null) => (value === null ? "없음" : value.toLocal
 const cell = (m: Metric) =>
   `${num(m.total)}${m.ratio === null ? "" : ` (${(m.ratio * 100).toFixed(1)}%)`} · 운영 ${num(m.prod)} · 스테이징 ${num(m.staging)}`;
 
-export function formatReport(report: Report, opts: { secrets?: string[] } = {}): string {
+const kst = (at: Date) => `${new Date(at.getTime() + 9 * 3_600_000).toISOString().slice(0, 16).replace("T", " ")} KST`;
+
+// 예산은 조회 시점까지의 사용량만 뺌 — 언제 읽은 값인지와 시험 자료가 잡혔는지를 함께 알림
+function readingNotes(days: Day[], now: Date): string[] {
+  const seeded = days.at(-1)?.rowsWritten.staging ?? 0;
+  return [
+    `조회 시각 ${kst(now)} · 이 시각 뒤에 쓴 양은 빠져 있음 · 부하 시작 직전에 다시 읽기`,
+    ...(seeded < SEED_WRITES ? ["주의: 시험 자료가 아직 집계되지 않았을 수 있음 (오늘 스테이징 D1 쓰기가 시험 자료 양보다 적음)"] : []),
+  ];
+}
+
+export function formatReport(report: Report, opts: { secrets?: string[]; now?: Date } = {}): string {
   const lines = report.ok
     ? [
         "날짜는 UTC (하루는 09:00 KST 시작) · 괄호는 계정 하루 한도 대비",
@@ -102,6 +114,7 @@ export function formatReport(report: Report, opts: { secrets?: string[] } = {}):
           return `  ${LABELS[n]}: 운영 최대 ${num(b.prodMax)} · 오늘 ${num(b.todayUsed)} · 예산 ${num(b.budget)}`;
         }),
         ...report.truncated.map((name) => `주의: ${name} 결과가 조회 상한에 닿아 잘렸을 수 있음`),
+        ...readingNotes(report.days, opts.now ?? new Date()),
       ]
     : [`사용량을 받지 못함: ${report.error}`];
   return (opts.secrets ?? []).filter(Boolean).reduce((text, secret) => text.replaceAll(secret, "***"), lines.join("\n"));

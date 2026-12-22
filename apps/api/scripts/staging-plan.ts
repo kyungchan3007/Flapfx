@@ -26,6 +26,8 @@ export const STAGING_SECRETS = [
   { env: "STAGING_TELEGRAM_BOT_TOKEN", secret: "TELEGRAM_BOT_TOKEN" },
   { env: "STAGING_TELEGRAM_CHAT_ID", secret: "TELEGRAM_CHAT_ID" },
 ] as const;
+// 시험 자료 한 번에 쓰는 D1 줄 (실제 약 48,300~48,500) · seed 안내와 cf:usage 의 '아직 집계 안 됨' 주의가 같이 씀
+export const SEED_WRITES = 48_000;
 export const SEED_TABLES: readonly string[] = ["fx_rates", "price_levels", "imf_price_levels", "airfare_calendar", "indicator_points"];
 
 // 유료 한도를 쓰거나 운영 사이트를 다시 빌드하게 되는 값
