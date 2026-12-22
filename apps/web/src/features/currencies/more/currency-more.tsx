@@ -9,6 +9,7 @@ import { Input } from "@hav/ui/form/field";
 import { SidePanel } from "@hav/ui/layout/side-panel";
 import Link from "next/link";
 import { CurrencyFlag } from "@/shared/rate/currency-flag";
+import { SheetHead } from "@/shared/sheet/detail-sheet";
 import { NO_DIGITS } from "@hav/ui/lib/input/input-filter";
 import { useInputFilter } from "@hav/ui/hooks/input/use-input-filter";
 import { SEARCH_EMPTY } from "../search/search-view";
@@ -59,14 +60,7 @@ export function CurrencyMore() {
       {/* 닫힌 동안에도 목록을 서버 첫 그림에 미리 그려 둠(hidden · 작업 0365) · 열면 portal 로 바뀜 */}
       <SidePanel closed={!mounted} panelRef={panelRef} backdropRef={backdropRef} onClose={onClose} onKeyDown={onKeyDown} labelledBy="currency-side-title" testId="currency-sidebar" backdropTestId="currency-backdrop">
           <div data-side-head className="shrink-0 px-5 pt-5 sm:px-6 sm:pt-6">
-            <div className="flex items-center justify-between gap-3">
-              <h2 id="currency-side-title" className="text-[1.375rem] font-bold text-fg">
-                {SIDE_TITLE}
-              </h2>
-              <button type="button" data-side-close data-testid="currency-sidebar-close" aria-label="닫기" onClick={onClose} className="press tap-44 grid size-11 place-items-center rounded-full border-2 border-line text-fg hover:bg-surface-2">
-                <span aria-hidden>✕</span>
-              </button>
-            </div>
+            <SheetHead titleId="currency-side-title" title={SIDE_TITLE} titleClass="text-[1.375rem] font-bold text-fg" closeTestId="currency-sidebar-close" onClose={onClose} />
             <p className="mt-1 text-note">
               <span data-testid="currency-side-date">{date ?? "날짜 없음"}</span> 기준
             </p>

@@ -29,17 +29,28 @@ export function SheetButton({ sheet: { btnRef, open, show }, testId, className =
   );
 }
 
+type HeadProps = { titleId: string; title: string; closeTestId: string; onClose: () => void; titleTestId?: string; titleClass?: string };
+
+/** 시트 머리 한 줄(작업 0631) — 제목 + 닫기 버튼 · 바깥 머리(data-side-head)와 여백은 쓰는 곳이 정함 · 네 시트가 함께 씀 */
+export function SheetHead({ titleId, title, closeTestId, onClose, titleTestId, titleClass = SHEET_TITLE }: HeadProps) {
+  return (
+    <div className="flex items-center justify-between gap-3">
+      <h2 id={titleId} data-testid={titleTestId} className={titleClass}>
+        {title}
+      </h2>
+      <button type="button" data-side-close data-testid={closeTestId} aria-label="닫기" onClick={onClose} className="press tap-44 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-2 border-line text-fg hover:bg-surface-2">
+        <span aria-hidden>✕</span>
+      </button>
+    </div>
+  );
+}
+
 export function DetailSheet({ sheet: { mounted, panelRef, backdropRef, onKeyDown, close }, id, title, children }: { sheet: Sheet; id: string; title: string; children: ReactNode }) {
   if (!mounted) return null;
   return (
     <SidePanel panelRef={panelRef} backdropRef={backdropRef} onClose={close} onKeyDown={onKeyDown} labelledBy={`${id}-title`} testId={id} backdropTestId={`${id}-backdrop`} layout="sheet" fit sheetHeight={80}>
-      <div data-side-head className="flex shrink-0 items-center justify-between gap-3 px-5 pt-5">
-        <h2 id={`${id}-title`} className={SHEET_TITLE}>
-          {title}
-        </h2>
-        <button type="button" data-side-close data-testid={`${id}-close`} aria-label="닫기" onClick={close} className="press tap-44 grid size-11 shrink-0 cursor-pointer place-items-center rounded-full border-2 border-line text-fg hover:bg-surface-2">
-          <span aria-hidden>✕</span>
-        </button>
+      <div data-side-head className="shrink-0 px-5 pt-5">
+        <SheetHead titleId={`${id}-title`} title={title} closeTestId={`${id}-close`} onClose={close} />
       </div>
       <div data-scroll-ok className="min-h-0 overflow-y-auto overscroll-contain px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
         {children}
