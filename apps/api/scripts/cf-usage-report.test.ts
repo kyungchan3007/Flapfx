@@ -15,7 +15,10 @@
 //     | { ok: false; error: string }
 //   export type Targets = { workers: { prod: string[]; staging: string[] }; databases: { prod: string[]; staging: string[] } }
 //   export function buildReport(response: unknown, opts: Targets & { dates: string[] }): Report
-//   export function formatReport(report: Report, opts?: { secrets?: string[] }): string            // 한국어 표 · 비밀값은 가림
+//   export function formatReport(report: Report, opts?: { secrets?: string[]; now?: Date }): string   // 한국어 표 · 비밀값은 가림 · now = 조회 시각(없으면 지금)
+//     조회 시각을 'YYYY-MM-DD HH:mm KST' 로 · '이 시각 뒤에 쓴 양은 빠져 있음 · 부하 시작 직전에 다시 읽기' 안내
+//     오늘(days 의 마지막) 스테이징 D1 쓰기가 없거나 시험 자료 예상량보다 적으면 '시험 자료가 아직 집계되지 않았을 수 있음' 주의
+//     시험 자료를 다 넣은 실제 합계는 약 48,300~48,500줄 → 그 값에는 주의가 없어야 함 (기준을 49,000 으로 두지 않음)
 // 응답 모양: data.viewer.accounts[0].workersInvocationsAdaptive[] { sum: { requests }, dimensions: { date, scriptName } }
 //           data.viewer.accounts[0].d1AnalyticsAdaptiveGroups[]  { sum: { rowsRead, rowsWritten }, dimensions: { date, databaseId } }
 import { describe, expect, it } from "vitest";
@@ -167,6 +170,39 @@ describe("부하 예산 (#918)", () => {
     expect(full).toMatch(/34,500|34500/);
     const empty = formatReport(buildReport(response([], []), { ...opts, dates }));
     expect(empty).toMatch(/예산[\s\S]*없음/);
+  });
+});
+
+describe("읽는 때의 안내", () => {
+  const dates = usageDates(new Date("2026-12-22T05:28:00Z"));
+  const out = (dbRows: unknown[], now = new Date("2026-12-22T05:28:00Z")) => formatReport(buildReport(response([], dbRows), { ...opts, dates }), { now });
+  const NOT_COUNTED = /시험 자료가 아직 집계되지 않았을 수 있/;
+  const today = "2026-12-22";
+
+  it("조회 시각을 한국 시각으로 보임", () => {
+    expect(out([])).toMatch(/2026-12-22 14:28 KST/);
+    expect(out([], new Date("2026-12-22T15:05:00Z"))).toMatch(/2026-12-23 00:05 KST/);
+  });
+
+  it("이 시각 뒤에 쓴 양은 빠져 있으니 부하 시작 직전에 다시 읽으라고 알림", () => {
+    const text = out([d(today, STAGING_DB, 0, 60_000)]);
+    expect(text).toMatch(/이 시각 뒤에 쓴 양은 빠져/);
+    expect(text).toMatch(/부하 시작 직전에 다시 읽/);
+  });
+
+  it.each([
+    ["오늘 자료가 없음", []],
+    ["오늘 운영만 있음", [d(today, PROD_DB, 10, 60_000)]],
+    ["어제만 스테이징 쓰기가 많음", [d("2026-12-21", STAGING_DB, 10, 60_000)]],
+    ["오늘 스테이징 쓰기가 0", [d(today, STAGING_DB, 10, 0)]],
+    ["오늘 스테이징 쓰기가 예상보다 적음", [d(today, STAGING_DB, 10, 20_000)]],
+    ["쓰기 값이 빠짐", [{ sum: { rowsRead: 1 }, dimensions: { date: today, databaseId: STAGING_DB } }]],
+  ])("%s → 시험 자료가 아직 집계되지 않았을 수 있다고 주의", (_name, rows) => {
+    expect(out(rows)).toMatch(NOT_COUNTED);
+  });
+
+  it.each([48_300, 48_500, 60_000])("오늘 스테이징 쓰기가 %i 줄이면 주의 없음", (written) => {
+    expect(out([d(today, STAGING_DB, 10, written)])).not.toMatch(NOT_COUNTED);
   });
 });
 
