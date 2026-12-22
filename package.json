@@ -27,6 +27,8 @@
     "maintenance:off": "node apps/web/maintenance/maintenance.mjs off",
     "admin:token": "node scripts/admin-token.mjs",
     "changeset": "changeset",
+    "staging": "node apps/api/scripts/staging.ts",
+    "cf:usage": "node apps/api/scripts/cf-usage.ts",
     "release:cut": "node .agents/scripts/release-cut.mjs",
     "release:version": "changeset version && node scripts/changelog-ko.mjs",
     "prepare": "husky && git config core.hooksPath .husky"

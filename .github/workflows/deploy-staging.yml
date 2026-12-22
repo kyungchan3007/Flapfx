@@ -1,0 +1,68 @@
+name: "배포 · 스테이징 (손으로 실행)"
+# 작업 0632 — 스테이징 한 벌(웹 · API · D1)을 손으로 배포 · 예약 실행과 push 배포 없음 · 설명: docs/staging.md
+#   명령은 `npm run staging -- <일>` 하나 (스테이징 설정 검사 뒤 --config wrangler.staging.jsonc 로만 부름)
+#   이 파일이 기본 브랜치(main)에 들어가기 전에는 Actions 화면에 실행 버튼이 없음 → 같은 명령을 PC 에서
+#   비밀값(CLOUDFLARE_API_TOKEN · CLOUDFLARE_ACCOUNT_ID)이 없으면 건너뜀 (실패 아님)
+on:
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "무엇을 배포"
+        type: choice
+        options: [all, api, web]
+        default: all
+      reseed:
+        description: "시험 자료 다시 넣기 (D1 하루 쓰기 한도를 많이 씀)"
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: deploy-staging
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+      STAGING_ADMIN_TOKEN: ${{ secrets.STAGING_ADMIN_TOKEN }}
+      STAGING_TELEGRAM_BOT_TOKEN: ${{ secrets.STAGING_TELEGRAM_BOT_TOKEN }}
+      STAGING_TELEGRAM_CHAT_ID: ${{ secrets.STAGING_TELEGRAM_CHAT_ID }}
+      CI: "1"
+    steps:
+      - name: 비밀값 확인
+        id: ready
+        run: |
+          if [ -z "$CLOUDFLARE_API_TOKEN" ] || [ -z "$CLOUDFLARE_ACCOUNT_ID" ]; then
+            echo "CLOUDFLARE_API_TOKEN · CLOUDFLARE_ACCOUNT_ID 가 저장소 Secrets 에 없어 배포를 건너뜁니다" >> "$GITHUB_STEP_SUMMARY"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+      - uses: actions/checkout@v4
+        if: steps.ready.outputs.ok == 'true'
+      - uses: actions/setup-node@v4
+        if: steps.ready.outputs.ok == 'true'
+        with:
+          node-version: 22
+      - if: steps.ready.outputs.ok == 'true'
+        run: npm ci
+      - name: D1 마이그레이션
+        if: steps.ready.outputs.ok == 'true' && (inputs.target != 'web' || inputs.reseed)
+        run: npm run staging -- migrate
+      - name: 시험 자료 다시 넣기
+        if: steps.ready.outputs.ok == 'true' && inputs.reseed
+        run: npm run staging -- seed --reset
+      - name: API 배포
+        if: steps.ready.outputs.ok == 'true' && inputs.target != 'web'
+        run: npm run staging -- api
+      - name: 비밀값을 스테이징 API Worker 에
+        if: steps.ready.outputs.ok == 'true' && inputs.target != 'web'
+        run: npm run staging -- secrets
+      - name: 웹 빌드 · 배포
+        if: steps.ready.outputs.ok == 'true' && inputs.target != 'api'
+        run: npm run staging -- web
