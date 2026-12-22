@@ -40,15 +40,13 @@
 
 ## 평소 배포
 
-- PC: wrangler 에 로그인한 상태에서 `npm run staging -- api` · `npm run staging -- web`
-- GitHub: Actions → "배포 · 스테이징" → 무엇(`all` · `api` · `web`)을 고르고 실행
-  - 이 워크플로가 `main` 에 들어가기 전에는 실행 버튼이 없다. 그 전에는 PC 에서 한다.
+PC 에서 손으로 한다. wrangler 에 로그인한 상태에서 `npm run staging -- api` · `npm run staging -- web`.
 
 `wrangler` 를 손으로 부르지 않는다. `--config` 를 빠뜨리면 운영에 배포되거나 운영 D1 에 쓴다.
 
 ## 비밀값
 
-`STAGING_*` 환경 변수(GitHub 에서는 같은 이름의 Secrets)를 넣고 `npm run staging -- secrets`.
+`.env.staging` 에 `STAGING_*` 값을 적고 `npm run staging -- secrets`.
 
 | 환경 변수 | 스테이징 API Worker 비밀값 |
 | --- | --- |
@@ -89,4 +87,4 @@
 1. `npx wrangler delete --config apps/web/wrangler.staging.jsonc`
 2. `npx wrangler delete --config apps/api/wrangler.staging.jsonc`
 3. `npx wrangler d1 delete hav-db-staging`
-4. Cloudflare Access 설정과 `STAGING_*` Secrets
+4. Cloudflare Access 설정과 PC 의 `.env.staging`
