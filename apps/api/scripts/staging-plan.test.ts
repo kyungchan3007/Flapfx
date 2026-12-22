@@ -14,6 +14,7 @@
 //   export function seedDecision(counts: Record<string, number>, reset: boolean): { ok: true; clear: string[] } | { ok: false; reason: string }
 //   export function stagingHeaders(headers: string): string                    // _headers 끝에 검색 막음 규칙을 덧붙임
 import { readFileSync } from "node:fs";
+import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 import {
@@ -30,7 +31,9 @@ import {
   wranglerCall,
 } from "./staging-plan";
 
-const read = (rel: string) => readFileSync(fileURLToPath(new URL(`../../../${rel}`, import.meta.url)), "utf8");
+// new URL() 은 workers 타입과 node URL 타입이 부딪혀 경로 문자열로 이음
+const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
+const read = (rel: string) => readFileSync(join(ROOT, rel), "utf8");
 // jsonc → json: 줄 전체 주석과 끝 쉼표만 지움 (routes.test.ts 와 같음)
 const jsonc = (rel: string) => JSON.parse(read(rel).replace(/^\s*\/\/.*$/gm, "").replace(/,(\s*[}\]])/g, "$1"));
 
