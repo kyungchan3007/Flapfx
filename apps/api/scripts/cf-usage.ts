@@ -23,7 +23,8 @@ const staging = ["apps/api/wrangler.staging.jsonc", "apps/web/wrangler.staging.j
 const names = (configs: typeof prod) => configs.map((c) => c.name!);
 const ids = (configs: typeof prod) => [...new Set(configs.flatMap((c) => (c.d1_databases ?? []).map((d) => d.database_id!)))];
 
-const dates = usageDates(new Date());
+const now = new Date();
+const dates = usageDates(now);
 const response = await fetch("https://api.cloudflare.com/client/v4/graphql", {
   method: "POST",
   headers: { authorization: `Bearer ${token}`, "content-type": "application/json" },
@@ -33,5 +34,5 @@ const response = await fetch("https://api.cloudflare.com/client/v4/graphql", {
   .catch((error: Error) => ({ errors: [{ message: error.message }] }));
 
 const report = buildReport(response, { dates, workers: { prod: names(prod), staging: names(staging) }, databases: { prod: ids(prod), staging: ids(staging) } });
-console.log(formatReport(report, { secrets: [token, accountTag] }));
+console.log(formatReport(report, { secrets: [token, accountTag], now }));
 if (!report.ok) process.exit(1);

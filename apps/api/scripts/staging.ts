@@ -9,6 +9,7 @@ import {
   type Call,
   type Job,
   SEED_TABLES,
+  SEED_WRITES,
   STAGING_API_URL,
   STAGING_DB,
   checkStaging,
@@ -66,7 +67,7 @@ function rowCounts(): Record<string, number> {
 function seed(reset: boolean) {
   const decision = seedDecision(rowCounts(), reset);
   if (!decision.ok) stop(decision.reason);
-  console.log(`예상 D1 쓰기: ${reset ? "약 7만~9만 7천 줄" : "약 4만 9천 줄"} (계정 하루 한도 10만 줄)`);
+  console.log(`예상 D1 쓰기: ${reset ? "약 7만~9만 7천 줄" : `약 ${SEED_WRITES.toLocaleString("en-US")}줄`} (계정 하루 한도 10만 줄)`);
   const sql = execFileSync(process.execPath, [at("apps/api/load/seed.mjs")], { encoding: "utf8", maxBuffer: 64 * 1024 * 1024 });
   const sqlFile = at(".tmp/staging-seed.sql");
   mkdirSync(at(".tmp"), { recursive: true });

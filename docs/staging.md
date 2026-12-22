@@ -30,7 +30,7 @@
 2. `npm run staging -- check` — 설정에 운영 값이 섞이지 않았는지 본다 (네트워크 없음).
 3. `npm run staging -- migrate`
 4. `npm run staging -- api`
-5. `npm run cf:usage` — 그날 남은 쓰기 양을 본다.
+5. `npm run cf:usage` — 시험 자료를 넣어도 되는지(그날 남은 쓰기 양) 보는 용도다. 이때의 부하 예산은 쓰지 않는다.
 6. `npm run staging -- seed` — 운영의 그날 마지막 수집(15:00 KST)이 끝난 뒤에 한다. 쓰기 한도 때문에 운영 수집이 막히지 않게.
 7. `npm run staging -- web`
 8. 실제 주소 확인: 화면의 값 · 응답 머리글 `X-Robots-Tag` · `/robots.txt`.
@@ -80,6 +80,7 @@
 - `cf:usage` 는 환경 변수 `CF_ANALYTICS_TOKEN`(Account Analytics 읽기) · `CLOUDFLARE_ACCOUNT_ID` 가 필요하다.
 - `cf:usage` 는 지난 7일 + 오늘의 사용량과 부하 예산(한도 − 지난 7일 운영 최대값 × 2 − 오늘 계정이 쓴 양)을 보여 준다. 값이 하나라도 없으면 예산도 "없음"이다.
 - 부하는 #918 에서 정한 양으로만 준다.
+- 부하 예산은 **#918 시작 직전에 다시 읽은 값만** 쓴다. 그 결과의 오늘 스테이징 D1 쓰기에 시험 자료(약 4만 9천 줄)가 보이는지 먼저 확인한다. 안 보이면 집계가 늦은 것이니 기다렸다 다시 읽는다.
 
 ## 지우는 방법
 
