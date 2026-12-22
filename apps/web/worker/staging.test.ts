@@ -89,10 +89,43 @@ describe("스테이징 Worker — 검색 제외", () => {
   });
 });
 
+// 같은 판정이 apps/api/scripts/staging-plan.test.ts 에도 있음 — 웹만 바꾼 PR 에서도 돌게 여기에도 둠
 describe("스테이징 웹 설정", () => {
+  const read = (rel: string) => {
+    const text = readFileSync(fileURLToPath(new URL(rel, import.meta.url)), "utf8");
+    return JSON.parse(text.replace(/^\s*\/\/.*$/gm, "").replace(/,(\s*[}\]])/g, "$1"));
+  };
+  const staging = () => read("../wrangler.staging.jsonc");
+  const prods = () => [read("../wrangler.jsonc"), read("../../api/wrangler.jsonc"), read("../../admin/wrangler.jsonc")];
+
   it("run_worker_first 가 routes.ts 와 같음", () => {
-    const text = readFileSync(fileURLToPath(new URL("../wrangler.staging.jsonc", import.meta.url)), "utf8");
-    const cfg = JSON.parse(text.replace(/^\s*\/\/.*$/gm, "").replace(/,(\s*[}\]])/g, "$1"));
-    expect(cfg.assets.run_worker_first).toEqual([...WORKER_FIRST_ROUTES]);
+    expect(staging().assets.run_worker_first).toEqual([...WORKER_FIRST_ROUTES]);
+  });
+
+  it("운영 DB id · 이름이 없음", () => {
+    const text = JSON.stringify(staging());
+    const dbs = prods().flatMap((c) => c.d1_databases ?? []);
+    expect(dbs.length).toBeGreaterThan(0);
+    for (const db of dbs) {
+      expect(text).not.toContain(db.database_id);
+      expect(staging().d1_databases.map((d: { database_name: string }) => d.database_name)).not.toContain(db.database_name);
+    }
+  });
+
+  it("운영 Worker 이름이 없음 (자기 이름 · 서비스 연결)", () => {
+    const cfg = staging();
+    const used = [cfg.name, ...cfg.services.map((s: { service: string }) => s.service)];
+    for (const prod of prods()) expect(used).not.toContain(prod.name);
+    expect(cfg.services).toEqual([{ binding: "API", service: "tripfx-api-staging" }]);
+  });
+
+  it("주소는 staging.flapfx.com 하나 · 운영 도메인 · workers.dev · 미리보기 주소 · 예약 없음", () => {
+    const cfg = staging();
+    expect(cfg.routes).toEqual([{ pattern: "staging.flapfx.com", custom_domain: true }]);
+    expect(cfg.route).toBeUndefined();
+    expect(cfg.workers_dev).toBe(false);
+    expect(cfg.preview_urls).toBe(false);
+    expect(cfg.triggers?.crons ?? []).toEqual([]);
+    expect(cfg.env).toBeUndefined();
   });
 });
