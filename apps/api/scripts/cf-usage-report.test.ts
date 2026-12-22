@@ -2,12 +2,16 @@
 // 정하는 모양
 //   export const LIMITS = { requests: 100_000, rowsRead: 5_000_000, rowsWritten: 100_000 }        // 계정 합계 · 하루
 //   export const QUERY_LIMIT: number                                                               // 조회문의 limit
-//   export function usageDates(now: Date, days?: number): string[]                                 // UTC 날짜 · 오늘 포함 · 오래된 것부터 · 기본 7
+//   export function usageDates(now: Date, days?: number): string[]                                 // UTC 날짜 · 오늘 포함 · 오래된 것부터 · 기본 8 (지난 7일 + 오늘)
 //   export function usageQuery(): string                                                           // GraphQL 문서 · 변수 $accountTag · $start · $end
 //   export function missingEnv(env: Record<string, string | undefined>): string[]                  // 없는 환경 변수 이름
 //   export type Metric = { total: number | null; prod: number | null; staging: number | null; ratio: number | null }   // ratio = total / 한도 (0~1) · null = 없음
 //   export type Report =
-//     | { ok: true; days: { date: string; requests: Metric; rowsRead: Metric; rowsWritten: Metric }[]; truncated: string[] }   // truncated = 잘린 조회 이름
+//     | { ok: true; days: { date: string; requests: Metric; rowsRead: Metric; rowsWritten: Metric }[]; truncated: string[];   // truncated = 잘린 조회 이름
+//         budget: { requests: Budget; rowsRead: Budget; rowsWritten: Budget } }
+//   export type Budget = { prodMax: number | null; todayUsed: number | null; budget: number | null }
+//     오늘 = dates 의 마지막 · prodMax = 그 앞 날들의 운영 몫 최대 · todayUsed = 오늘 계정 합계 · budget = 한도 − prodMax × 2 − todayUsed (음수도 그대로)
+//     하나라도 없으면(지난 날 하루의 운영 몫 · 오늘 합계) 그 값과 budget 은 null · 조회가 잘린 자료의 항목도 null
 //     | { ok: false; error: string }
 //   export type Targets = { workers: { prod: string[]; staging: string[] }; databases: { prod: string[]; staging: string[] } }
 //   export function buildReport(response: unknown, opts: Targets & { dates: string[] }): Report
@@ -41,9 +45,9 @@ describe("조회", () => {
     expect(LIMITS).toEqual({ requests: 100_000, rowsRead: 5_000_000, rowsWritten: 100_000 });
   });
 
-  it("최근 7일 (UTC 날짜 · 하루는 09:00 KST 시작)", () => {
+  it("지난 7일 + 오늘 (UTC 날짜 · 하루는 09:00 KST 시작)", () => {
     // 2026-12-22 08:00 KST = 2026-12-21 23:00 UTC
-    expect(usageDates(new Date("2026-12-22T08:00:00+09:00"))).toEqual(["2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21"]);
+    expect(usageDates(new Date("2026-12-22T08:00:00+09:00"))).toEqual(["2026-12-14", "2026-12-15", "2026-12-16", "2026-12-17", "2026-12-18", "2026-12-19", "2026-12-20", "2026-12-21"]);
     expect(usageDates(new Date("2027-01-01T00:00:00Z"), 2)).toEqual(["2026-12-31", "2027-01-01"]);
   });
 
@@ -105,6 +109,64 @@ describe("날짜별 합계", () => {
     expect(formatReport(report)).toContain("잘");
     const full = buildReport(response([], []), opts);
     expect(full.ok && full.truncated).toEqual([]);
+  });
+});
+
+describe("부하 예산 (#918)", () => {
+  const dates = usageDates(new Date("2026-12-22T06:00:00Z"));
+  const past = dates.slice(0, -1);
+  const today = dates.at(-1)!;
+  // 지난 7일: 운영 요청 1000~7000 · 읽기 10만~70만 · 쓰기 1000~7000 · 스테이징은 예산의 운영 최대값에 넣지 않음
+  const workers = [...past.map((date, i) => w(date, "tripfx-api", (i + 1) * 1000)), w(past[6]!, "tripfx-api-staging", 90_000), w(today, "tripfx-api", 20_000), w(today, "other-worker", 500)];
+  const dbs = [
+    ...past.map((date, i) => d(date, PROD_DB, (i + 1) * 100_000, (i + 1) * 1000)),
+    d(past[0]!, STAGING_DB, 4_000_000, 90_000),
+    d(today, PROD_DB, 50_000, 3000),
+    d(today, STAGING_DB, 10_000, 48_500),
+  ];
+  const budget = (workerRows: unknown[], dbRows: unknown[]) => {
+    const report = buildReport(response(workerRows, dbRows), { ...opts, dates });
+    if (!report.ok) throw new Error(report.error);
+    return report.budget;
+  };
+  const without = (rows: { dimensions: { date: string } }[], date: string) => rows.filter((r) => r.dimensions.date !== date);
+
+  it("한도 − 운영 7일 최대값(오늘 제외) × 2 − 오늘 계정이 쓴 양", () => {
+    expect(budget(workers, dbs)).toEqual({
+      requests: { prodMax: 7000, todayUsed: 20_500, budget: 65_500 },
+      rowsRead: { prodMax: 700_000, todayUsed: 60_000, budget: 3_540_000 },
+      rowsWritten: { prodMax: 7000, todayUsed: 51_500, budget: 34_500 },
+    });
+  });
+
+  it("남는 것이 없으면 음수 그대로", () => {
+    expect(budget(workers, [...dbs, d(today, STAGING_DB, 0, 50_000)]).rowsWritten.budget).toBe(-15_500);
+  });
+
+  it("지난 날 하루라도 운영 몫이 없으면 그 최대값과 예산은 없음", () => {
+    const b = budget(workers, without(dbs, past[2]!));
+    expect(b.rowsRead).toEqual({ prodMax: null, todayUsed: 60_000, budget: null });
+    expect(b.rowsWritten).toEqual({ prodMax: null, todayUsed: 51_500, budget: null });
+    expect(b.requests.budget).toBe(65_500);
+  });
+
+  it("오늘 값이 없으면 0 으로 보지 않고 예산 없음", () => {
+    expect(budget(without(workers, today), dbs).requests).toEqual({ prodMax: 7000, todayUsed: null, budget: null });
+  });
+
+  it("조회가 잘리면 그 자료의 예산은 없음", () => {
+    const many = Array.from({ length: QUERY_LIMIT }, () => w(today, "tripfx-api", 1));
+    const b = budget([...workers, ...many], dbs);
+    expect(b.requests.budget).toBeNull();
+    expect(b.rowsRead.budget).toBe(3_540_000);
+  });
+
+  it("표에 최대값 · 오늘 쓴 양 · 예산을 함께 보이고 없으면 없음", () => {
+    const full = formatReport(buildReport(response(workers, dbs), { ...opts, dates }));
+    for (const word of ["최대", "오늘", "예산"]) expect(full).toContain(word);
+    expect(full).toMatch(/34,500|34500/);
+    const empty = formatReport(buildReport(response([], []), { ...opts, dates }));
+    expect(empty).toMatch(/예산[\s\S]*없음/);
   });
 });
 
