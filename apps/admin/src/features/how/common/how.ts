@@ -107,7 +107,7 @@ export const HOW_NODES: HowNode[] = [
     "kind": "검색 노출 · 알리기",
     "model": "Sonnet",
     "does": [
-      "질문 26개로 AI 답변 인용을 매일 직접 잽니다",
+      "질문 24개로 AI 답변 인용을 매일 직접 잽니다",
       "robots · sitemap · 구조화 데이터를 관리합니다",
       "그날 자료로 알림 글 초안을 만듭니다 (올리는 것은 사람)"
     ],
