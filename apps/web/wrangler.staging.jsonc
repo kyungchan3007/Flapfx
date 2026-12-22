@@ -1,0 +1,43 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // 스테이징 웹 Worker (작업 0632 · docs/staging.md) — 운영 설정(wrangler.jsonc)과 따로 둠
+  // 배포는 손으로 부르지 않고 `npm run staging -- web` 으로 (스테이징 API 자료로 빌드한 뒤 --config 를 붙여 배포)
+  "name": "agents-auto-web-staging",
+  // 운영 진입점을 감싸 모든 응답에 검색 제외를 붙임
+  "main": "worker/staging.ts",
+  "compatibility_date": "2026-10-01",
+  "assets": {
+    // 빌드 결과(out)를 복사해 검색 제외 _headers 를 덧붙인 폴더
+    "directory": "../../.tmp/staging-web",
+    "binding": "ASSETS",
+    "html_handling": "auto-trailing-slash",
+    "not_found_handling": "404-page",
+    // 운영 wrangler.jsonc 와 같아야 함
+    "run_worker_first": [
+      "/",
+      "/currencies",
+      "/currencies/*",
+      "/prices",
+      "/calc",
+      "/flights",
+      "/budget",
+      "/budget/*",
+      "/log",
+      "/about",
+      "/geo",
+      "/how",
+      "/marketing",
+      "/robots.txt",
+      "/sitemap.xml",
+      "/bff/*"
+    ]
+  },
+  "services": [{ "binding": "API", "service": "tripfx-api-staging" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "hav-db-staging", "database_id": "STAGING_D1_ID_TODO" }],
+  "routes": [{ "pattern": "staging.flapfx.com", "custom_domain": true }],
+  // 입구는 staging.flapfx.com 하나 (Cloudflare Access 가 여기에 걸림)
+  "workers_dev": false,
+  "preview_urls": false,
+  "observability": { "enabled": true },
+  "upload_source_maps": true
+}

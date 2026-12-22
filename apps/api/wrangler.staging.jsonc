@@ -1,0 +1,26 @@
+{
+  "$schema": "../../node_modules/wrangler/config-schema.json",
+  // 스테이징 API Worker (작업 0632 · docs/staging.md) — 운영 설정(wrangler.jsonc)과 따로 둠
+  // 배포는 손으로 부르지 않고 `npm run staging -- api` 로 (스크립트가 --config 를 붙임)
+  "name": "tripfx-api-staging",
+  "main": "src/index.ts",
+  "compatibility_date": "2026-10-20",
+  "compatibility_flags": ["nodejs_compat"],
+  // 웹 빌드가 자료를 받는 주소 · 만든 시험 값만 있음
+  "workers_dev": true,
+  "preview_urls": false,
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hav-db-staging",
+      // 사용자가 `wrangler d1 create hav-db-staging` 뒤 알려 준 id 로 바꿈 · 이 값이면 스크립트가 멈춤
+      "database_id": "STAGING_D1_ID_TODO",
+      "migrations_dir": "drizzle/migrations"
+    }
+  ],
+  "version_metadata": { "binding": "CF_VERSION_METADATA" },
+  // 예약 실행 없음 — 생략하면 걸려 있던 예약이 남고, 빈 배열은 모두 지움
+  "triggers": { "crons": [] },
+  "observability": { "enabled": true },
+  "upload_source_maps": true
+}
