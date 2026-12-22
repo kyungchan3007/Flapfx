@@ -33,7 +33,7 @@
     ]
   },
   "services": [{ "binding": "API", "service": "tripfx-api-staging" }],
-  "d1_databases": [{ "binding": "DB", "database_name": "hav-db-staging", "database_id": "STAGING_D1_ID_TODO" }],
+  "d1_databases": [{ "binding": "DB", "database_name": "hav-db-staging", "database_id": "26a838b5-d91e-4295-8c2a-1431d084dcc3" }],
   "routes": [{ "pattern": "staging.flapfx.com", "custom_domain": true }],
   // 입구는 staging.flapfx.com 하나 (Cloudflare Access 가 여기에 걸림)
   "workers_dev": false,

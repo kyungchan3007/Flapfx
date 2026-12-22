@@ -26,7 +26,7 @@
 
 `staging` · `cf:usage` 명령은 저장소 맨 위 `.env.staging`(git 무시 · 사용자가 만듦)이 있으면 읽는다. 키 값은 여기에만 둔다.
 
-1. (사용자) `npx wrangler d1 create hav-db-staging` 으로 D1 을 만들고 id 를 두 `wrangler.staging.jsonc` 의 `STAGING_D1_ID_TODO` 자리에 적는다.
+1. (사용자) `npx wrangler d1 create hav-db-staging` 으로 D1 을 만들고 id 를 두 `wrangler.staging.jsonc` 의 `database_id` 에 적는다 (2026-12-22 에 만들어 적어 둠).
 2. `npm run staging -- check` — 설정에 운영 값이 섞이지 않았는지 본다 (네트워크 없음).
 3. `npm run staging -- migrate`
 4. `npm run staging -- api`

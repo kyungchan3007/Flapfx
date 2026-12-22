@@ -13,8 +13,8 @@
     {
       "binding": "DB",
       "database_name": "hav-db-staging",
-      // 사용자가 `wrangler d1 create hav-db-staging` 뒤 알려 준 id 로 바꿈 · 이 값이면 스크립트가 멈춤
-      "database_id": "STAGING_D1_ID_TODO",
+      // `wrangler d1 create hav-db-staging` 으로 만든 스테이징 DB (2026-12-22) — 비밀값 아님
+      "database_id": "26a838b5-d91e-4295-8c2a-1431d084dcc3",
       "migrations_dir": "drizzle/migrations"
     }
   ],
