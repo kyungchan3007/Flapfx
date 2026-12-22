@@ -26,7 +26,7 @@
 
 `staging` · `cf:usage` 명령은 저장소 맨 위 `.env.staging`(git 무시 · 사용자가 만듦)이 있으면 읽는다. 키 값은 여기에만 둔다.
 
-1. (사용자) `npx wrangler d1 create hav-db-staging` 으로 D1 을 만들고 id 를 두 `wrangler.staging.jsonc` 의 `database_id` 에 적는다 (2026-12-22 에 만들어 적어 둠).
+1. (사용자) `npx wrangler d1 create hav-db-staging` 으로 D1 을 만들고 id 를 두 `wrangler.staging.jsonc` 의 `database_id` 에 적는다. 2026-12-22 에 만든 id 는 그날 D1 을 지워 더는 쓰지 못하니 새 id 로 바꾼다.
 2. `npm run staging -- check` — 설정에 운영 값이 섞이지 않았는지 본다 (네트워크 없음).
 3. `npm run staging -- migrate`
 4. `npm run staging -- api`
@@ -89,3 +89,9 @@ PC 에서 손으로 한다. wrangler 에 로그인한 상태에서 `npm run stag
 2. `npx wrangler delete --config apps/api/wrangler.staging.jsonc`
 3. `npx wrangler d1 delete hav-db-staging`
 4. Cloudflare Access 설정과 PC 의 `.env.staging`
+
+## 지금 상태
+
+- 2026-12-22 측정을 마치고 위 1 ~ 3 순서로 내림: 웹 · API Worker 와 D1 `hav-db-staging` 없음
+- 시험 자료도 함께 지워짐 · 다시 올리면 `처음 만들기` 1번부터 하고 `seed` 로 다시 넣음
+- Cloudflare Access 는 걸지 않았음 · `.env.staging` 의 분석 토큰은 2026-12-23 에 끝남
