@@ -15,7 +15,8 @@ import "./globals.css";
 
 // 글꼴 — 본문 IBM Plex Sans KR (400 · 600 · 700) · 큰 제목 · 큰 숫자 · 로고는 Pretendard 800 (apps/web/src/app/pretendard.css · 자체 호스팅 · 작업 0176) · 빌드 때 받아 자체 호스팅 (런타임 외부 요청 없음 · next.config 변경 없음 · 작업 0168)
 //   CSS 변수는 tokens.css 의 --font-display · --font-sans 가 읽음 · 한글 조각은 글자가 쓰일 때만 받음 (unicode-range)
-const sans = IBM_Plex_Sans_KR({ weight: ["400", "600", "700"], subsets: ["latin"], variable: "--font-ibm-plex-sans-kr", display: "swap" });
+// 실험(작업 0635 · #919): 글꼴 미리 받기를 끔 — test/staging-1222 에서만 · develop 에 넣지 않음
+const sans = IBM_Plex_Sans_KR({ weight: ["400", "600", "700"], subsets: ["latin"], variable: "--font-ibm-plex-sans-kr", display: "swap", preload: false });
 
 // 공유 미리보기 — 이미지는 app/opengraph-image.tsx · 페이지마다 제목 · 설명은 각 page 의 metadata (작업 0076)
 export const metadata: Metadata = {
