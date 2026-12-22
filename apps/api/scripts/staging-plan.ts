@@ -15,7 +15,7 @@ export type Configs = { stagingApi: WranglerConfig; stagingWeb: WranglerConfig; 
 export type Problem = { code: "prod-d1" | "prod-worker-name" | "prod-domain" | "cron" | "d1-id" | "d1-mismatch" | "forbidden-key"; message: string };
 export type App = "api" | "web";
 export type Call = { cwd: "apps/api" | "apps/web"; args: string[]; input?: string };
-export type Job = "migrate" | "seed" | "api" | "web" | "secrets";
+export type Job = "migrate" | "seed" | "api" | "web" | "secrets" | "clear-cache";
 type EnvVars = Record<string, string | undefined>;
 
 export const STAGING_API_URL = "https://tripfx-api-staging.developfff.workers.dev";
@@ -88,6 +88,8 @@ export function jobCalls(job: Job, opts: { sqlFile?: string; env?: EnvVars } = {
     case "seed":
       if (!opts.sqlFile) throw new Error("시험 자료 SQL 파일이 없음");
       return [wranglerCall("api", ["d1", "execute", STAGING_DB, "--remote", "--yes", "--file", opts.sqlFile])];
+    case "clear-cache":
+      return [wranglerCall("api", ["d1", "execute", STAGING_DB, "--remote", "--yes", "--command", "delete from api_cache"])];
     case "api":
     case "web":
       return [wranglerCall(job, ["deploy"])];

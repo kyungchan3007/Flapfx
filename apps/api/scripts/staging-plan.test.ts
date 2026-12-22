@@ -6,7 +6,7 @@
 //   export const STAGING_API_URL = "https://tripfx-api-staging.developfff.workers.dev"
 //   export type App = "api" | "web";  export type Call = { cwd: "apps/api" | "apps/web"; args: string[]; input?: string }   // args 는 wrangler 뒤에 붙는 인자
 //   export function wranglerCall(app: App, args: string[]): Call               // --config wrangler.staging.jsonc 를 붙임 · 설정 · 환경을 바꾸는 인자가 오면 throw
-//   export type Job = "migrate" | "seed" | "api" | "web" | "secrets"
+//   export type Job = "migrate" | "seed" | "api" | "web" | "secrets" | "clear-cache"
 //   export function jobCalls(job: Job, opts?: { sqlFile?: string; env?: Record<string, string | undefined> }): Call[]
 //   export const STAGING_SECRETS: readonly { env: string; secret: string }[]
 //   export function missingSecrets(env: Record<string, string | undefined>): string[]     // 값이 없는 환경 변수 이름
@@ -178,7 +178,7 @@ describe("스테이징 설정 값", () => {
 
 describe("wrangler 명령", () => {
   const env = { STAGING_ADMIN_TOKEN: "admin-value", STAGING_TELEGRAM_BOT_TOKEN: "bot-value", STAGING_TELEGRAM_CHAT_ID: "chat-value", SERPAPI_KEY: "serp-value", PAGES_DEPLOY_HOOK: "hook-value" };
-  const jobs: Job[] = ["migrate", "seed", "api", "web", "secrets"];
+  const jobs: Job[] = ["migrate", "seed", "api", "web", "secrets", "clear-cache"];
   const all = () => jobs.flatMap((job) => jobCalls(job, { sqlFile: "/repo/.tmp/seed.sql", env }));
 
   it("모든 명령에 스테이징 설정이 붙음 · 운영 DB · Worker 이름이 인자에 없음", () => {
@@ -200,6 +200,17 @@ describe("wrangler 명령", () => {
     expect(seed.args.slice(0, 3)).toEqual(["d1", "execute", "hav-db-staging"]);
     expect(seed.args).toContain("--remote");
     expect(seed.args[seed.args.indexOf("--file") + 1]).toBe("/repo/.tmp/seed.sql");
+  });
+
+  it("clear-cache 는 스테이징 D1 의 api_cache 만 지움", () => {
+    const calls = jobCalls("clear-cache");
+    expect(calls).toHaveLength(1);
+    expect(calls[0]!.cwd).toBe("apps/api");
+    expect(calls[0]!.args.slice(0, 3)).toEqual(["d1", "execute", "hav-db-staging"]);
+    expect(calls[0]!.args).toContain("--remote");
+    expect(calls[0]!.args).not.toContain("--file");
+    expect(calls[0]!.args[calls[0]!.args.indexOf("--command") + 1]).toMatch(/^delete from api_cache;?$/i);
+    expect(calls[0]!.args[calls[0]!.args.indexOf("--config") + 1]).toBe("wrangler.staging.jsonc");
   });
 
   it("배포는 각 앱 폴더에서", () => {

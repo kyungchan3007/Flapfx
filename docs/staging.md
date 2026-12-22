@@ -58,6 +58,7 @@ PC 에서 손으로 한다. wrangler 에 로그인한 상태에서 `npm run stag
 
 ## 자료 다시 넣기
 
+- `npm run staging -- clear-cache` 는 스테이징 D1 의 `api_cache` 만 비운다 (부하 시험의 캐시 비움용).
 - `npm run staging -- seed` 는 표에 자료가 있으면 멈춘다.
 - `npm run staging -- seed --reset` 은 시험 자료 표 5개와 `api_cache` 를 비우고 다시 넣는다.
 - 시험 자료 날짜는 넣은 날 기준이라 시간이 지나면 최신 날짜가 뒤처진다. 필요할 때만 다시 넣는다.

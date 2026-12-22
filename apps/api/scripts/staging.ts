@@ -1,5 +1,5 @@
 // 작업 0632 — 스테이징 명령 (docs/staging.md) · 판정과 명령 목록은 staging-plan.ts
-//   npm run staging -- check | migrate | seed [--reset] | api | web | secrets
+//   npm run staging -- check | migrate | seed [--reset] | api | web | secrets | clear-cache
 //   모든 일은 먼저 설정 검사를 지남 · wrangler 는 --config wrangler.staging.jsonc 로만 부름
 import { execFileSync, spawnSync } from "node:child_process";
 import { cpSync, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
@@ -22,7 +22,7 @@ import {
 } from "./staging-plan.ts";
 
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), "../../..");
-const JOBS = ["check", "migrate", "seed", "api", "web", "secrets"];
+const JOBS = ["check", "migrate", "seed", "api", "web", "secrets", "clear-cache"];
 const at = (path: string) => join(ROOT, path);
 const config = (path: string) => parseJsonc(readFileSync(at(path), "utf8"));
 
@@ -90,7 +90,7 @@ async function web() {
 
 const [job = "", ...flags] = process.argv.slice(2);
 const reset = job === "seed" && flags.length === 1 && flags[0] === "--reset";
-if (!JOBS.includes(job) || (flags.length > 0 && !reset)) stop("사용법: npm run staging -- check | migrate | seed [--reset] | api | web | secrets");
+if (!JOBS.includes(job) || (flags.length > 0 && !reset)) stop("사용법: npm run staging -- check | migrate | seed [--reset] | api | web | secrets | clear-cache");
 
 // .env.staging(git 무시 · 사용자가 만듦)이 있으면 읽음 · 이미 있는 환경 변수는 덮지 않음
 if (existsSync(at(".env.staging"))) process.loadEnvFile(at(".env.staging"));
