@@ -59,9 +59,11 @@ function Kpis({ rows }: { rows: { period: string; fx: number | null; price: numb
             {i.k.delta !== null && tone && (
               <p className="mt-1 flex items-center gap-2 text-small font-semibold text-fg">
                 <span data-testid="import-kpi-dot" aria-hidden className={`size-2 shrink-0 rounded-full ${TONE_DOT[tone]}`} />
-                전달보다 {i.delta(i.k.delta)}
-                {/* 휴대폰은 바로 위 이름 줄의 "진행 중"만 — 한 줄로 (작업 0643) */}
-                <span className="max-sm:hidden">{ongoing}</span>
+                {/* 휴대폰은 바로 위 이름 줄의 "진행 중"만 — 한 줄로 · 글은 한 칸이라 점과의 간격만 flex gap (작업 0643) */}
+                <span>
+                  전달보다 {i.delta(i.k.delta)}
+                  <span className="max-sm:hidden">{ongoing}</span>
+                </span>
               </p>
             )}
           </div>
