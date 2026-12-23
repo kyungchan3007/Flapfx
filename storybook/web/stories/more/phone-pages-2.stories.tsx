@@ -89,6 +89,24 @@ export const UsdShort: Story = { name: "통화 상세 · 2.8장 · 여백", ...p
 export const PricesShort: Story = { name: "여행 물가 · 2.8장 · 여백", ...phone, ...prices, play: short };
 export const CalcShort: Story = { name: "직구 계산 · 2.8장 · 여백", ...phone, ...calc, play: short };
 
+const oneLine = (e: Element) => rect(e).height < parseFloat(getComputedStyle(e).lineHeight) * 1.5;
+/** 시트 제목: 319 이하는 1rem 한 줄 · 320 부터는 원래 크기 · 닫기 단추와 겹치지 않음 */
+const titleFits = async (sheet: Element, row: string) => {
+  const title = sheet.querySelector("h2")!;
+  const size = parseFloat(getComputedStyle(title).fontSize);
+  if (window.innerWidth < 320) {
+    await expect(size, `${row}: 270 제목 크기`).toBe(16);
+    await expect(oneLine(title), `${row}: 제목 한 줄`).toBe(true);
+  } else await expect(size, `${row}: 제목 크기 그대로`).toBeGreaterThan(16);
+  await expect(rect(title).right, `${row}: 닫기와 겹치지 않음`).toBeLessThanOrEqual(rect(byId(sheet, `more-${row}-close`)).left);
+};
+/** 수입물가 카드 "전달보다" 줄은 휴대폰에서 한 줄 */
+const deltaFits = async (sheet: Element) => {
+  const lines = [...sheet.querySelectorAll('[data-testid="import-kpi-dot"]')].map((dot) => dot.nextElementSibling!);
+  await expect(lines.length, "전달보다 줄").toBeGreaterThan(0);
+  for (const line of lines) await expect(oneLine(line), line.textContent!).toBe(true);
+};
+
 /** 줄마다 열고 — 같은 id 없음 · 접근성 · 시트 안에서 다른 시트 없음 · 닫아도 높이 · 위치 그대로 */
 const eachSheet = (expected: string[], folded: string[]): Story["play"] => async () => {
   await waitFor(() => expect(id("more-section")).toBeVisible());
@@ -100,6 +118,8 @@ const eachSheet = (expected: string[], folded: string[]): Story["play"] => async
     const before = place();
     const sheet = await openMore(row);
     await finishAnimations();
+    await titleFits(sheet, row);
+    if (row === "import") await deltaFits(sheet);
     await expect(doubledIds(), `${row}: 같은 id 없음`).toEqual([]);
     await expect(sheet.querySelector('button[aria-haspopup="dialog"]'), `${row}: 시트 안에서 다른 시트를 열지 않음`).toBeNull();
     await expect(overflowX()).toBeLessThanOrEqual(0);
@@ -114,10 +134,13 @@ const USD_FOLDED = ["converter-card", "period-chart", "fx-drivers"];
 export const Usd270: Story = { name: "통화 상세 · 270 · 시트 네 개", ...custom(270), ...usd, play: eachSheet(USD_ROWS, USD_FOLDED) };
 export const Usd390: Story = { name: "통화 상세 · 390 · 시트 네 개", ...phone, ...usd, play: eachSheet(USD_ROWS, USD_FOLDED) };
 export const Usd639: Story = { name: "통화 상세 · 639 · 시트 네 개", ...custom(639), ...usd, play: eachSheet(USD_ROWS, USD_FOLDED) };
+export const Usd320: Story = { name: "통화 상세 · 320 · 시트 네 개", ...custom(320), ...usd, play: eachSheet(USD_ROWS, USD_FOLDED) };
 export const Jpy390: Story = { name: "달러가 아닌 통화 · 지표 줄 없음", ...phone, ...jpy, play: eachSheet(["converter", "year", "browse"], ["converter-card"]) };
 export const Prices270: Story = { name: "여행 물가 · 270 · 시트 두 개", ...custom(270), ...prices, play: eachSheet(["budget", "bands"], ["budget", "price-bands"]) };
 export const Prices390: Story = { name: "여행 물가 · 390 · 시트 두 개", ...phone, ...prices, play: eachSheet(["budget", "bands"], ["budget", "price-bands"]) };
 export const Calc270: Story = { name: "직구 · 270 · 시트 두 개", ...custom(270), ...calc, play: eachSheet(["detail", "import"], ["calc-result"]) };
+export const Calc320: Story = { name: "직구 · 320 · 시트 두 개", ...custom(320), ...calc, play: eachSheet(["detail", "import"], ["calc-result"]) };
+export const Calc390: Story = { name: "직구 · 390 · 시트 두 개", ...phone, ...calc, play: eachSheet(["detail", "import"], ["calc-result"]) };
 export const Calc639: Story = { name: "직구 · 639 · 시트 두 개", ...custom(639), ...calc, play: eachSheet(["detail", "import"], ["calc-result"]) };
 
 export const SheetScroll: Story = {
