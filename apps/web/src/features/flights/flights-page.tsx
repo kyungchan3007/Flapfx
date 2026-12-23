@@ -63,7 +63,7 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
       <AirfareProvider calendar={airfare}>
       <main id="main" tabIndex={-1} className="bg-surface text-fg">
         <TripSwitch page="flights" />
-        <section data-testid="flights-hero" aria-labelledby="flights-title" className="border-b border-line bg-card px-4 py-12 max-sm:pt-6 max-sm:pb-3 sm:px-8 sm:py-16">
+        <section data-testid="flights-hero" aria-labelledby="flights-title" className="border-b border-line bg-card px-4 py-12 max-sm:pt-5 max-sm:pb-3 sm:px-8 sm:py-16">
           <div className="mx-auto grid max-w-page items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-stretch lg:gap-14">
             <div className="flights-head lg:flex lg:flex-col lg:justify-center">
               <Title as="h1" size="page" id="flights-title" className="text-cheap">
