@@ -1,6 +1,7 @@
 // 작업 0629 (#908) — 1년 흐름 휴대폰: 최고 · 평균 · 최저를 한 줄 세 칸으로 (이름 위 · 값 아래) · 기간을 바꿔도 높이 그대로 (구현 전에는 FAIL 이 정상)
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { area, inMore } from "../_play/fold";
 import { byId, lines, overflowX, rect } from "../_play/page";
 import { at, custom } from "../_play/viewport";
 import { CurrencyPage, onPath } from "./page";
@@ -9,11 +10,13 @@ const meta = { title: "운영/currencies/1년 흐름 · 최고 평균 최저 한
 export default meta;
 type Story = StoryObj;
 
-const flow = () => byId(document.body, "year-flow");
+const flow = () => byId(area("year"), "year-flow");
 const stats = () => [...byId(flow(), "period-mobile-stats").querySelectorAll<HTMLElement>('[data-testid="period-mobile-stat"]')];
 const period = (name: string) => within(within(flow()).getByRole("group", { name: "기간" })).getByRole("button", { name });
 
 const oneRow = async () => {
+  await waitFor(() => expect(byId(document.body, "more-section")).toBeVisible());
+  await inMore("year"); // 휴대폰은 1년 흐름이 시트 안 (작업 0643)
   await waitFor(() => expect(byId(flow(), "period-mobile")).toBeVisible());
   const cells = stats();
   await expect(cells.map((c) => c.dataset.kind)).toEqual(["max", "avg", "min"]);

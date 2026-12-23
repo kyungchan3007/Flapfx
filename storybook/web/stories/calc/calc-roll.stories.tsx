@@ -6,9 +6,10 @@ import { reducedMedia } from "../_play/motion";
 import { byId, overflowX, rect } from "../_play/page";
 import { stripDigit, stripsAreOneNode } from "../_play/roll";
 import { at, pixel } from "../_play/viewport";
-import { Calc, slot } from "./calc";
+import { Calc, closeResult, openResult, slot } from "./calc";
 
-const meta = { title: "운영/calc/숫자 굴림", parameters: { layout: "fullscreen" }, render: () => <Calc />, beforeEach: () => motion(false)() } satisfies Meta;
+const meta = { title: "운영/calc/숫자 굴림", parameters: { layout: "fullscreen" }, globals: at(1280), // 휴대폰은 본문 카드가 접힘 (작업 0643)
+  render: () => <Calc />, beforeEach: () => motion(false)() } satisfies Meta;
 export default meta;
 type Story = StoryObj;
 
@@ -283,4 +284,27 @@ const inside: Story["play"] = async ({ canvasElement: c }) => {
   await expect(Math.abs(heights["8"] - heights["9999999"])).toBeLessThanOrEqual(1);
 };
 export const InsideWide: Story = { name: "넓은 화면 · 금액이 카드 안", globals: at(1280), play: inside };
-export const InsidePhone: Story = { name: "휴대폰 · 금액이 카드 안", ...pixel, play: inside };
+// 휴대폰은 결과가 시트 안 · 시트가 열린 동안 값이 바뀌지 않으므로 높이 비교는 없음 (작업 0643)
+export const InsidePhone: Story = {
+  name: "휴대폰 · 결과 시트의 금액이 카드 안",
+  ...pixel,
+  play: async ({ canvasElement: c }) => {
+    await set(c, "#currency", "USD");
+    await set(c, "#shipping", "10");
+    await set(c, "#duty", "13");
+    for (const p of ["8", "300", "9999999"]) {
+      await price(c, p);
+      const sheet = await openResult();
+      const card = rect(sheet);
+      const numbers = [...sheet.querySelectorAll<HTMLElement>('[data-testid="rolling-number"]')];
+      await expect(numbers.length).toBeGreaterThan(2);
+      for (const el of numbers) {
+        const b = rect(el);
+        await expect([p, el.dataset.slot, b.left >= card.left - 1 && b.right <= card.right + 1]).toEqual([p, el.dataset.slot, true]);
+      }
+      await expect(overflowX()).toBeLessThanOrEqual(1);
+      await closeResult();
+      await new Promise((r) => setTimeout(r, 600)); // 닫는 움직임이 끝난 뒤 다시 누름
+    }
+  },
+};

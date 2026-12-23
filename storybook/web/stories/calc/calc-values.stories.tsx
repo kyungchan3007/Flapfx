@@ -1,12 +1,12 @@
 // 직구 큰 숫자 · 안내 줄 · 합산 · 한도 막대 · 과세환율 — e2e calc-big-total · calc-total-note · calc-combined · calc-redesign 에서 옮김 (작업 0510)
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, fireEvent, userEvent, within } from "storybook/test";
+import { expect, fireEvent, userEvent, waitFor, within } from "storybook/test";
 import { allowMotion } from "../_play/motion";
 import { byId, rect } from "../_play/page";
 import { rate } from "../_fixtures/fx";
 import { at } from "../_play/viewport";
 import { finishAnimations, withClock } from "../../../ui/stories/_play/clock";
-import { Calc, enter, slot, HIDDEN } from "./calc";
+import { Calc, closeResult, enter, openResult, setDuty, slot, HIDDEN } from "./calc";
 
 const meta = { title: "운영/calc/값", parameters: { layout: "fullscreen" }, render: () => <Calc /> } satisfies Meta;
 export default meta;
@@ -14,7 +14,7 @@ type Story = StoryObj;
 
 const NOTE = "아래 금액은 물건 값입니다 · 관세율을 넣으면 합계로 바뀝니다";
 const num = (c: Element, name: string) => (slot(c, name) ? Number(slot(c, name)!.dataset.value) : null);
-const note = (c: Element) => [...byId(c, "calc-tag-top").querySelectorAll("p")].filter((p) => p.textContent === NOTE);
+const note = (c: Element) => [...c.querySelector('[data-testid="calc-tag-top"]')!.querySelectorAll("p")].filter((p) => p.textContent === NOTE);
 
 export const BigNumber: Story = {
   name: "큰 숫자 = 합계 · 합계를 못 구하면 물건 값 · 그때만 안내 줄",
@@ -37,7 +37,8 @@ export const BigNumber: Story = {
     await expect(num(c, "total")).toBeNull();
     await expect(num(c, "big")).toBe(num(c, "price"));
     await expect(note(c)).toHaveLength(1);
-    await expect(note(c)[0]).toBeVisible();
+    await expect(note(await openResult())[0] ?? note(c)[0]).toBeVisible();
+    await closeResult();
 
     await enter(c, "", "");
     await expect(note(c)).toHaveLength(0);
@@ -96,10 +97,13 @@ export const LimitBar: Story = {
     await enter(c, "180", "");
     await expect(byId(c, "calc-limit-bar").textContent).toContain("한도");
     await expect(Number(byId(c, "calc-limit-bar").dataset.ratio)).toBeCloseTo(0.9, 2);
-    const fillBar = byId(c, "calc-limit-fill");
+    const fillBar = byId(await openResult(), "calc-limit-fill");
     // 채움이 늘어나는 전환은 끝으로 보냄
-    fillBar.getAnimations().forEach((a) => a.finish());
-    await expect(Math.abs(rect(fillBar).width / rect(fillBar.parentElement!).width - 0.9)).toBeLessThan(0.02);
+    await waitFor(() => {
+      fillBar.getAnimations().forEach((a) => a.finish());
+      return expect(Math.abs(rect(fillBar).width / rect(fillBar.parentElement!).width - 0.9)).toBeLessThan(0.02);
+    });
+    await closeResult();
     const height = rect(byId(c, "calc-result")).height;
     for (const [price, over] of [["201", true], ["0", false]] as const) {
       await enter(c, price, "");
@@ -146,8 +150,7 @@ function wideFont() {
   const style = document.head.appendChild(Object.assign(document.createElement("style"), { textContent: '*{font-family:"Arial Black","Verdana",sans-serif !important;letter-spacing:0.02em !important}' }));
   return () => style.remove();
 }
-async function whole(c: HTMLElement) {
-  const card = byId(c, "calc-result");
+async function whole(card: HTMLElement) {
   await expect(within(card).getByText("예상 금액입니다 · 세금은 통관 때 확정", { ignore: HIDDEN })).toBeVisible();
   const box = rect(card);
   const vw = document.documentElement.clientWidth;
@@ -175,12 +178,12 @@ export const Longest270: Story = {
     await fireEvent.input(c.querySelector("#duty")!, { target: { value: "100" } });
     // 숫자 굴림이 끝날 때까지 다시 확인 — waitFor 는 DOM 이 바뀔 때마다 무거운 검사를 반복해 CI 에서 시간 초과, 일정 간격으로만 (작업 0552)
     let last: unknown = new Error("굴림이 끝나지 않음");
-    const card = c.querySelector('[data-testid="calc-result"]') as HTMLElement;
+    const card = await openResult();
     for (let i = 0; i < 40; i++) {
       // 남은 움직임은 끝으로 보냄 — 띠 수백 줄이 움직이는 동안 CI 에서 화면이 무거워짐 (작업 0552)
       (card.getAnimations({ subtree: true }) as Animation[]).forEach((a) => a.finish());
       try {
-        await whole(c);
+        await whole(card);
         last = null;
         break;
       } catch (e) {
@@ -200,10 +203,11 @@ export const Combined270: Story = {
   play: async ({ canvasElement: c }) => {
     await userEvent.selectOptions(c.querySelector<HTMLSelectElement>("#currency")!, "IDR");
     await fill(c, "#price", "2000000.55");
-    await fill(c, "#duty", "100");
+    await setDuty(c, "100");
     for (let i = 0; i < 4; i++) await addItem(c, "2000000.55");
-    await expect(sentence(c)[0]).toBeVisible();
-    await whole(c);
+    const card = await openResult();
+    await expect(card.querySelector('[data-testid="combined-sentence"]')).toBeVisible();
+    await whole(card);
   },
 };
 

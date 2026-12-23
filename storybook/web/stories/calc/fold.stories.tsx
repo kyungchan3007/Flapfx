@@ -1,6 +1,7 @@
 // 접은 폴드 270 폭 — 직구 제목과 요약 상자 사이 (작업 0511 · #666 12번)
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
+import { inMore } from "../_play/fold";
 import { byId, rect, spill } from "../_play/page";
 import { at, custom } from "../_play/viewport";
 import { Calc } from "./calc";
@@ -40,12 +41,13 @@ export const TitleGapWide: Story = {
 export const Reaudit: Story = {
   name: "수입 물가 지표 한 칸 · 과세환율 글자판은 상자 안 (4번)",
   play: async () => {
-    await waitFor(() => expect(id("import-price-section")).toBeInTheDocument());
-    const kpi = [...document.querySelectorAll<HTMLElement>('[data-testid="import-kpi"]')];
+    await waitFor(() => expect(id("more-section")).toBeVisible());
+    const root = await inMore("import"); // 휴대폰은 수입물가가 시트 안 (작업 0643)
+    const kpi = [...root.querySelectorAll<HTMLElement>('[data-testid="import-kpi"]')];
     await expect(kpi.length).toBeGreaterThan(1);
     await expect(new Set(kpi.map((e) => Math.round(rect(e).left))).size).toBe(1);
     for (const cell of kpi) await expect(spill(cell)).toEqual([]);
-    const [board, box] = [rect(id("customs-board")), rect(id("customs-section"))];
+    const [board, box] = [rect(byId(root, "customs-board")), rect(byId(root, "customs-section"))];
     await expect(board.left).toBeGreaterThanOrEqual(box.left - 1);
     await expect(board.right).toBeLessThanOrEqual(box.right + 1);
   },
@@ -53,7 +55,8 @@ export const Reaudit: Story = {
 
 const kpiColumns = async () => {
   await waitFor(() => expect(id("import-price-section")).toBeInTheDocument());
-  const kpi = [...document.querySelectorAll<HTMLElement>('[data-testid="import-kpi"]')];
+  const root = await inMore("import");
+  const kpi = [...root.querySelectorAll<HTMLElement>('[data-testid="import-kpi"]')];
   return { kpi, columns: new Set(kpi.map((e) => Math.round(rect(e).left))).size };
 };
 export const Reaudit320: Story = {
