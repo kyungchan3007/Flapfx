@@ -1,6 +1,7 @@
 // 접은 폴드 270 폭 — 홈의 범례 · 고른 곳 숫자 칸 · 안내판 (작업 0511 · #666 2 · 5 · 6번)
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor } from "storybook/test";
+import { openMore } from "../_play/more";
 import { byId, lines, overflowX, rect, spill } from "../_play/page";
 import { at } from "../_play/viewport";
 import { HomePage, onDefaultHero, onHome } from "./page";
@@ -21,9 +22,11 @@ const distinct = (values: number[]) => new Set(values.map((v) => Math.round(v)))
 
 const legend = async () => {
   await waitFor(() => expect(id("year-section")).toBeInTheDocument());
-  id("year-section").scrollIntoView();
-  await waitFor(() => expect(id("year-legend-now")).toBeVisible());
-  return [...id("year-legend-now").parentElement!.children] as HTMLElement[];
+  // 휴대폰은 12달 구역이 접혀 "항공료가 싼 달" 시트 안에서 봄 (작업 0642)
+  const root = window.innerWidth < 640 ? await openMore("year") : document.body;
+  const now = byId(root, "year-legend-now");
+  await waitFor(() => expect(now).toBeVisible());
+  return [...now.parentElement!.children] as HTMLElement[];
 };
 
 export const Legend: Story = {
@@ -112,8 +115,10 @@ const rows = async () => {
 export const Destinations: Story = {
   name: "환전 타이밍 줄 · 도시 이름 한 줄 · 금액 묶음은 아래 줄",
   play: async () => {
-    const list = await rows();
-    await expect(list.length).toBeGreaterThan(0);
+    const all = await rows();
+    // 휴대폰은 도착지 두 곳만 보임 (작업 0642)
+    const list = all.filter(({ row }) => row.checkVisibility());
+    await expect(list).toHaveLength(Math.min(all.length, 2));
     for (const { row, city, name, money } of list) {
       await expect(lines(city), city.textContent!).toBe(1);
       await expect(rect(money).top).toBeGreaterThanOrEqual(rect(name).bottom - 1);

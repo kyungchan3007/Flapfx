@@ -4,6 +4,7 @@ import { expect, waitFor } from "storybook/test";
 import { colorIn, contrast } from "../_play/color";
 import { withClock } from "../../../ui/stories/_play/clock";
 import { allowMotion, fullMotion } from "../_play/motion";
+import { openMore } from "../_play/more";
 import { byId, overflowX, rect } from "../_play/page";
 import { at, pixel } from "../_play/viewport";
 import { HomePage, onHome } from "./page";
@@ -118,8 +119,9 @@ export const ChartPhone: Story = {
   ...pixel,
   play: async () => {
     await ready();
-    reveal();
-    const rows = all("year-hrow");
+    // 휴대폰은 12달 구역이 접혀 "항공료가 싼 달" 시트 안에서 봄 (작업 0642)
+    const sheet = await openMore("year");
+    const rows = all("year-hrow", sheet);
     await expect(rows.length).toBeGreaterThan(1);
     const part = (li: Element, name: string) => byId(li, name);
     await waitFor(() => expect(rect(part(rows[0], "year-htrack")).width).toBeGreaterThan(0));
@@ -134,7 +136,7 @@ export const ChartPhone: Story = {
     const gaps = m.slice(1).map((r, i) => r.top - m[i].top);
     for (const g of gaps) await expect(Math.abs(g - gaps[0])).toBeLessThanOrEqual(1);
 
-    const tags = all("year-htag");
+    const tags = all("year-htag", sheet);
     await expect(tags).toHaveLength(3);
     await expect(Object.fromEntries(tags.map((t) => [t.dataset.kind, t.textContent?.trim()]))).toMatchObject({ high: "가장 비싼 달", low: "가장 저렴한 달", now: "이번 달" });
     for (const t of tags) {
@@ -148,7 +150,7 @@ export const ChartPhone: Story = {
     }
     const nowRows = rows.filter((r) => r.dataset.now === "true");
     await expect(nowRows).toHaveLength(1);
-    await expect(id("year-legend-now").textContent).toMatch(new RegExp(`이번 달\\(${nowRows[0].dataset.month}월\\)`));
+    await expect(byId(sheet, "year-legend-now").textContent).toMatch(new RegExp(`이번 달\\(${nowRows[0].dataset.month}월\\)`));
     const ref = colorIn(doc(), "var(--hav-pin-cheap)");
     await waitFor(() => expect(getComputedStyle(part(nowRows[0], "year-hfill")).backgroundColor).toBe(ref));
   },
@@ -158,6 +160,9 @@ export const FarePlate: Story = {
   name: "요금 판 자리 · 목록 구조 · 대비",
   play: async () => {
     await ready();
+    // 휴대폰은 12달 구역이 접혀 시트 안에서 봄 (작업 0642) — 시트 안에는 지수 안내 · 순위가 함께 있음
+    const root = window.innerWidth < 640 ? await openMore("year") : document.body;
+    const id = (name: string) => byId(root, name);
     const plate = id("fare-rank");
     plate.scrollIntoView({ block: "center" });
     await waitFor(() => expect(plate).toHaveAttribute("data-phase"));

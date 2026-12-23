@@ -262,15 +262,16 @@ const points = travel[0].points;
 const MID = 3;
 const LOW = 11;
 const HIGH = 8;
-const buttons = () => [...document.querySelectorAll<HTMLElement>('[data-testid="window-month"]')];
+const buttons = () => [...document.querySelectorAll<HTMLElement>('[data-testid="window-month"], [data-testid="window-sheet-month"]')];
 /** 휴대폰(592 미만)은 key 달(가장 싼 달 · 가장 비싼 달 · 이번 달) 줄만 보임 — 나머지는 CSS 로만 숨김 */
 const shownButtons = () => buttons().filter((b) => b.checkVisibility());
-const button = (m: number) => document.querySelector<HTMLElement>(`[data-testid="window-month"][data-month="${m}"]`)!;
+const button = (m: number) => buttons().find((b) => Number(b.dataset.month) === m)!;
 const hit = (p: DOMRect, q: DOMRect) => p.left < q.right - 0.5 && q.left < p.right - 0.5 && p.top < q.bottom - 0.5 && q.top < p.bottom - 0.5;
 const barColor = (m: number) => getComputedStyle(button(m).querySelector(".wm-bar")!).backgroundColor;
 const token = (name: string) => colorIn(doc(), `var(--color-${name})`);
+const band = () => document.querySelector<HTMLElement>('[data-testid="window-band"], [data-testid="window-sheet-band"]')!;
 // 막대 위치 · 높이 · "다시 보기" 위치 · 단추 높이 — 어느 달을 골라도 그대로여야 함
-const layout = () => [rect(id("window-band")).top + window.scrollY, rect(id("window-band")).height, rect(id("window-replay")).top + window.scrollY, ...buttons().map((b) => rect(b).height)].map(round);
+const layout = () => [rect(band()).top + window.scrollY, rect(band()).height, rect(id("window-replay")).top + window.scrollY, ...buttons().map((b) => rect(b).height)].map(round);
 
 /** phone 이면 가로 막대(꼬리표), 아니면 세로 막대(막대 위 글) */
 const thisMonth = (now: number, phone: boolean, tag: string, color: string): Story["play"] => async () => {
@@ -289,9 +290,8 @@ const thisMonth = (now: number, phone: boolean, tag: string, color: string): Sto
       await expect(shown).toBeVisible();
       await expect(shown).toHaveTextContent(tag);
       await expect(lines(shown)).toBe(1);
-      // 0628: 휴대폰은 key 달만 · 이번 달이 싼 달 · 비싼 달과 겹치면 줄 수가 줄어듦
-      const keys = new Set([LOW, HIGH, now]);
-      await expect(shownButtons().map((b) => Number(b.dataset.month))).toEqual([...keys].sort((a, b) => a - b));
+      // 0642: 시트 안은 12달 전부
+      await expect(shownButtons()).toHaveLength(12);
       for (const b of shownButtons()) await expect(lines(b), `${b.dataset.month}월 한 줄`).toBe(1);
       await expect(getComputedStyle(shown).backgroundColor).toBe(token(color));
     } else {
@@ -321,7 +321,8 @@ const thisMonth = (now: number, phone: boolean, tag: string, color: string): Sto
 };
 const nowStory = (width: 270 | 800 | 1280, now: number, tag: string, color: string): Story => ({
   ...custom(width),
-  render: () => <WindowMonths points={points} nowMonth={now} />,
+  // 640 미만은 구역이 접혀 "더 보기" 시트 안에서 12달 전부로 그림 (작업 0642)
+  render: () => <WindowMonths points={points} nowMonth={now} inSheet={width < 640} />,
   play: thisMonth(now, width < 592, tag, color),
 });
 
