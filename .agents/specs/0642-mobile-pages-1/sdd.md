@@ -77,3 +77,12 @@
 - 읽기 · 찾기 · CI 로그는 자리 서브에이전트
 
 ## 계획과 달라진 점
+- 휴대폰의 도착지 알약은 보이는 2곳만 셈 (펼친 줄 수와 같게) · globals.css 는 바꾸지 않음
+- `PeakSheet` 는 `graph/peak-body.tsx` 로 바꿈 · 270px 증상은 `flights/flights-page.css` 로 고침 (@hav/ui 그대로)
+- 접기 표시가 `.af-facts` · `.bud-row` 의 display 에 지지 않게 각 CSS 에 한 줄씩 더함
+- 달력 움직임은 본문 · 시트가 각각 만들고, 고른 날은 `sync` 로 따라감. 처음 움직임의 도착 칸은 "가장 싼 날" 대신 "지금 고른 날"
+
+## 커밋 경고 판단
+- `mx-auto max-w-page` · `bg-surface text-fg`: 그대로 둠. 폭 · 바탕은 이미 토큰
+- `mt-1 text-note` · `inline-flex items-center gap-2` · `text-small whitespace-nowrap text-fg-2`: 그대로 둠. 배치 두세 개가 겹칠 뿐 하나의 부품이 아님
+- airfare-calendar.tsx 의 className 조건 3 → 0: 기준 파일(code-style-baseline.json)은 보호 파일이라 그대로
