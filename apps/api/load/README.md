@@ -15,6 +15,6 @@ npx wrangler dev --config load/wrangler.jsonc --persist-to $DIR/d1 --port 8799 -
 k6 run -e SCENARIO=usual load/api.k6.mjs
 ```
 
-- 시나리오: `usual`(평소 10명) · `ramp`(10 → 200명) · `clear`(캐시 비움) · `bypass`(캐시 우회)
+- 시나리오: `usual`(평소 10명) · `ramp`(10 → 200명) · `clear`(캐시 비움) · `bypass`(캐시 우회) · `collect`(수집 첫 회차의 저장 순서 · `-e CLEAR=all` 전체 비움 · `scoped` 자료별)
 - 읽은 행 수: 서버를 `--var COUNT_ROWS:1` 로 켜면 응답 머리글 `x-rows-read` · `x-rows-written` 에 나옴. 응답 시간을 잴 때는 끔
 - 끝나면 서버를 끔

@@ -7,6 +7,13 @@ export type UpdateDay = { date: string; items: UpdateItem[] };
 
 export const UPDATES: UpdateDay[] = [
   {
+    date: "2026-12-23",
+    items: [
+      { kind: "개선", text: "처음 열 때 받는 글꼴을 줄여 화면이 더 빨리 뜹니다" },
+      { kind: "개선", text: "느린 통신에서 첫 방문 3D 인트로 장면이 더 빨리 보입니다" },
+    ],
+  },
+  {
     date: "2026-12-21",
     items: [
       { kind: "개선", text: "휴대폰의 여행 타이밍 화면을 짧게 정리하고, 자세한 값은 눌러서 보게 바꿨습니다" },

@@ -46,11 +46,16 @@ describe("파일 구성", () => {
 });
 
 describe("three 는 인트로가 열릴 때만 — 홈 첫 로딩 무게 그대로", () => {
-  it("three 를 가져오는 파일은 lib/scene.ts 하나뿐 (features/intro · app · shared)", () => {
+  it("three 를 가져오는 파일은 scene.ts 와 그것만 쓰는 city-waves.ts 뿐 (features/intro · app · shared)", () => {
     const users = [...SRC(INTRO), ...SRC(join(WEB_SRC, "app")), ...SRC(join(WEB_SRC, "shared")), ...SRC(join(WEB_SRC, "features/home"))]
       .filter((f) => /from\s*"three(\/[^"]*)?"|import\("three/.test(read(f)))
       .map((f) => f.replace(`${WEB_SRC}/`, ""));
-    expect(users).toEqual(["features/intro/scene/scene.ts"]);
+    expect(users).toEqual(["features/intro/scene/city-waves.ts", "features/intro/scene/scene.ts"]);
+  });
+
+  it("city-waves.ts 는 scene.ts 만 가져옴 — 다른 곳에서 가져오면 three 가 홈 첫 로딩에 실림 (작업 0638)", () => {
+    const importers = SRC(WEB_SRC).filter((f) => /(from|import\()\s*"[^"]*\/city-waves"/.test(read(f))).map((f) => f.replace(`${WEB_SRC}/`, ""));
+    expect(importers).toEqual(["features/intro/scene/scene.ts"]);
   });
 
   it("scene.ts 는 어디서도 정적으로 가져오지 않음 — use-intro-scene.ts 의 import(\"./scene\") 하나뿐 (작업 0312 에 같은 scene/ 폴더로)", () => {
@@ -151,6 +156,31 @@ describe("건너뛰기 · 이전 · 움직임", () => {
     const code = SRC(INTRO).map(read).join("\n");
     expect(code).not.toMatch(/images\/photos/);
     expect(code).toMatch(/getBoundingClientRect\(/);
+  });
+});
+
+describe("건너뛰기 · 끝 장면 — 도시 모델 받기만 멈춤 (작업 0638)", () => {
+  const hook = () => read(join(INTRO, "state/use-intro.ts"));
+  const body = (name: string) => hook().match(new RegExp(`const ${name} = async \\(\\) => \\{[\\s\\S]*?\\n  \\};`))?.[0] ?? "";
+  const ON = "scene.current.leaving = true";
+
+  it("skip — 시작하자마자(사라지는 0.8초를 기다리기 전) 멈춤 신호를 켬 · hidden 은 켜지 않아 계속 그림", () => {
+    const skip = body("skip");
+    expect(skip).toContain(ON);
+    expect(skip.indexOf(ON)).toBeLessThan(skip.indexOf("await "));
+    expect(skip).not.toMatch(/\.hidden\s*=/);
+  });
+
+  it("endFade — 시작에서(움직임 줄이기 갈림 · 첫 기다림 전) 멈춤 신호를 켬", () => {
+    const end = body("endFade");
+    expect(end).toContain(ON);
+    expect(end.indexOf(ON)).toBeLessThan(end.indexOf("if (still)"));
+    expect(end.indexOf(ON)).toBeLessThan(end.indexOf("await "));
+  });
+
+  it("scene.ts — 늦게 받는 도시는 loadInTurn 으로 · 정리(alive)나 멈춤 신호(leaving)면 새로 시작하지 않음", () => {
+    const s = read(join(INTRO, "scene/scene.ts"));
+    expect(s).toMatch(/loadInTurn\([\s\S]{0,200}?!alive\s*\|\|\s*!?!?state\.leaving/);
   });
 });
 

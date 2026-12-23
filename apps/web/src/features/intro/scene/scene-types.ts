@@ -15,6 +15,8 @@ export type SceneState = {
   auto: boolean;
   /** 장면을 그리지 않음 (끝 장면 파랑 면이 덮은 뒤 · 건너뛰기) */
   hidden: boolean;
+  /** 건너뛰기 · 끝 장면이 시작됨 — 남은 모델을 새로 받지 않음 (그리기는 계속) */
+  leaving: boolean;
 };
 
 export type SceneApi = {
@@ -29,7 +31,7 @@ export type SceneApi = {
   onTakeoffEnd?: () => void;
   /** 그래픽 가속이 없어(WebGL 없음 · 소프트웨어 렌더) 3D 장면 없이 가벼운 배경으로 진행함 — 이때 이륙은 훅이 직접 굴림 (장면 본체는 불러오지 않음) */
   onLite?: () => void;
-  /** 모델을 모두 불러와 장면이 그려질 준비가 됨 */
+  /** 처음 필요한 모델(1단계에 걸리는 도시 · 차 · 사람 · 비행기)을 불러와 장면이 그려질 준비가 됨 — 나머지 도시는 그 뒤에 받음 */
   onReady?: () => void;
 };
 

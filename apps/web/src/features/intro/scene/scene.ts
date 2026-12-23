@@ -12,6 +12,7 @@ import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
+import { DIST, ELEV, SKY_SCALE, cityWaves, halfHeight, inViewOf, loadInTurn } from "./city-waves";
 import type { IntroStep, SceneApi } from "./scene-types";
 import { FLIGHT_START, type Shot, type Vec3, LIFT, advance, autoGoal, cameraAt, liftReached, planeAt, windowDue } from "./flight";
 
@@ -53,6 +54,11 @@ const CAR_KINDS = ["sedan", "taxi", "suv", "van", "sedan", "delivery", "suv", "t
 const NEAR = ["building-a", "building-b", "building-c", "building-d", "building-e", "building-f", "building-g", "building-h", "building-skyscraper-a", "building-skyscraper-b", "building-skyscraper-c", "building-skyscraper-d", "building-skyscraper-e"];
 const FAR = ["low-detail-building-a", "low-detail-building-b", "low-detail-building-c", "low-detail-building-d", "low-detail-building-e", "low-detail-building-f", "low-detail-building-g", "low-detail-building-h", "low-detail-building-wide-a", "low-detail-building-wide-b"];
 
+// 연 뒤에 받는 도시 모델 — 한 번에 받는 수 · 늦게 온 건물이 나타나는 시간(초)
+const LATER_PARALLEL = 4;
+const FADE_SECONDS = 0.4;
+
+type Fade = { t: number; mats: { m: THREE.Material; opacity: number; transparent: boolean }[]; meshes: THREE.Object3D[] };
 type Anim = "idle" | "walk";
 type Person = { group: THREE.Group; kind: string; bag: boolean; anim: Anim; cur: Anim | null; mixer: THREE.AnimationMixer | null; actions: Partial<Record<Anim, THREE.AnimationAction>> };
 
@@ -453,6 +459,46 @@ export function mountIntroScene(el: HTMLElement, api: SceneApi): () => void {
   hero.rotation.order = "YZX";
   scene.add(hero);
 
+  // 카메라 — 정사영 · 도시 미니어처를 비스듬히 내려다봄
+  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 600);
+  const PR = Math.min(devicePixelRatio, 2);
+  // 화면 배율이 1 보다 크면(레티나) 픽셀이 촘촘해 MSAA 를 끔 — 배율 1 은 그대로 4
+  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { samples: PR > 1 ? 0 : 4, type: THREE.HalfFloatType })); // 계단 현상 줄이기 (MSAA)
+  composer.addPass(new RenderPass(scene, camera));
+  // 구석 그림자(GTAO)는 화면 배율이 1 보다 클 때만 절반 해상도로 계산 — 배율 2 에서 배율 1 과 같은 해상도(느려지지 않게) · 배율 1 은 그대로 · 더 줄여야 하면 AO_SAMPLES_RETINA 를 8 로
+  const AO_SCALE_RETINA = 0.5;
+  const AO_SAMPLES_RETINA = 16;
+  const aoScale = PR > 1 ? AO_SCALE_RETINA : 1;
+  const ao = new GTAOPass(scene, camera, 2, 2);
+  ao.updateGtaoMaterial({ radius: 2.2, distanceExponent: 1.4, thickness: 1.5, scale: 1.2, samples: PR > 1 ? AO_SAMPLES_RETINA : 16 });
+  ao.blendIntensity = 0.85;
+  composer.addPass(ao);
+  composer.addPass(new OutputPass());
+  const resize = () => {
+    const w = el.clientWidth;
+    const h = el.clientHeight;
+    renderer.setSize(w, h, false);
+    composer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    composer.setSize(w, h);
+    ao.setSize(Math.max(1, Math.round(w * PR * aoScale)), Math.max(1, Math.round(h * PR * aoScale))); // 창 크기가 바뀔 때도 같은 규칙
+    const a = w / Math.max(h, 1);
+    const half = halfHeight(a);
+    Object.assign(camera, { left: -half * a, right: half * a, top: half, bottom: -half });
+    camera.updateProjectionMatrix();
+  };
+  resize();
+  addEventListener("resize", resize);
+  const look = new THREE.Vector3();
+  const placeCamera = (c: Cam) => {
+    const az = ((45 + c.yaw) * Math.PI) / 180;
+    look.set(...c.target);
+    camera.position.set(look.x + DIST * Math.cos(ELEV) * Math.sin(az), look.y + DIST * Math.sin(ELEV), look.z + DIST * Math.cos(ELEV) * Math.cos(az));
+    camera.zoom = c.zoom;
+    camera.updateProjectionMatrix();
+    camera.lookAt(look);
+  };
+  placeCamera(SHOT[1]);
+
   // 모델 불러오기 — 장면은 자리만 먼저 그려 두고 모델이 오면 채움 (실패해도 장면은 그려짐)
   const loader = new GLTFLoader();
   const load = (url: string): Promise<GLTF | null> => loader.loadAsync(url).catch(() => null);
@@ -462,10 +508,26 @@ export function mountIntroScene(el: HTMLElement, api: SceneApi): () => void {
   };
   const unique = <T,>(xs: T[]) => [...new Set(xs)];
   const kindFile = (n: string) => (n === "item-luggage" ? n : `character-${n}`);
+  // 도시는 두 번에 나눠 받음 (작업 0638) — 1단계 화면에 걸리는 종류를 받고 연 뒤에 나머지
+  const waves = cityWaves(
+    citySlots.map(({ g, k, size, sky }) => ({ k, size, sky, x: g.position.x, z: g.position.z })),
+    inViewOf(SHOT[1], el.clientWidth / Math.max(el.clientHeight, 1)),
+    SHOT[2].target,
+  );
+  /** 그 종류의 자리를 모두 채우고 넣은 건물을 돌려줌 */
+  const placeCity = (k: string, src: GLTF) =>
+    citySlots
+      .filter((s) => s.k === k)
+      .map(({ g, size, sky }) => {
+        const b = fit(src.scene.clone(true), { len: size });
+        if (sky) b.scale.multiplyScalar(SKY_SCALE);
+        g.add(b);
+        return b;
+      });
   const modelsReady = Promise.all([
     kit("car", unique(CAR_KINDS.filter((k) => k !== "taxi"))),
     kit("taxi", ["taxi"]),
-    kit("city", unique(citySlots.map((s) => s.k))),
+    kit("city", waves.first),
     kit("people", unique([...people.map((p) => p.kind), "item-luggage"]), kindFile),
     load(PLANE_MODEL_URL),
   ]).then(([cars, taxi, city, folks, planeGltf]) => {
@@ -475,12 +537,9 @@ export function mountIntroScene(el: HTMLElement, api: SceneApi): () => void {
       const src = k === "taxi" ? taxi.taxi : cars[k];
       if (src) g.add(fit(src.scene.clone(true), { len: 2.3 }));
     }
-    for (const { g, k, size, sky } of citySlots) {
+    for (const k of waves.first) {
       const src = city[k];
-      if (!src) continue;
-      const b = fit(src.scene.clone(true), { len: size });
-      if (sky) b.scale.multiplyScalar(1.15);
-      g.add(b);
+      if (src) placeCity(k, src);
     }
     for (const p of people) {
       const src = folks[p.kind];
@@ -528,36 +587,6 @@ export function mountIntroScene(el: HTMLElement, api: SceneApi): () => void {
     }
   });
 
-  // 카메라 — 정사영 · 도시 미니어처를 비스듬히 내려다봄
-  const VIEW = 30, DIST = 160, ELEV = (32 * Math.PI) / 180;
-  const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 600);
-  const PR = Math.min(devicePixelRatio, 2);
-  // 화면 배율이 1 보다 크면(레티나) 픽셀이 촘촘해 MSAA 를 끔 — 배율 1 은 그대로 4
-  const composer = new EffectComposer(renderer, new THREE.WebGLRenderTarget(4, 4, { samples: PR > 1 ? 0 : 4, type: THREE.HalfFloatType })); // 계단 현상 줄이기 (MSAA)
-  composer.addPass(new RenderPass(scene, camera));
-  // 구석 그림자(GTAO)는 화면 배율이 1 보다 클 때만 절반 해상도로 계산 — 배율 2 에서 배율 1 과 같은 해상도(느려지지 않게) · 배율 1 은 그대로 · 더 줄여야 하면 AO_SAMPLES_RETINA 를 8 로
-  const AO_SCALE_RETINA = 0.5;
-  const AO_SAMPLES_RETINA = 16;
-  const aoScale = PR > 1 ? AO_SCALE_RETINA : 1;
-  const ao = new GTAOPass(scene, camera, 2, 2);
-  ao.updateGtaoMaterial({ radius: 2.2, distanceExponent: 1.4, thickness: 1.5, scale: 1.2, samples: PR > 1 ? AO_SAMPLES_RETINA : 16 });
-  ao.blendIntensity = 0.85;
-  composer.addPass(ao);
-  composer.addPass(new OutputPass());
-  const resize = () => {
-    const w = el.clientWidth;
-    const h = el.clientHeight;
-    renderer.setSize(w, h, false);
-    composer.setPixelRatio(Math.min(devicePixelRatio, 2));
-    composer.setSize(w, h);
-    ao.setSize(Math.max(1, Math.round(w * PR * aoScale)), Math.max(1, Math.round(h * PR * aoScale))); // 창 크기가 바뀔 때도 같은 규칙
-    const a = w / Math.max(h, 1);
-    const half = a < 1 ? VIEW / a / 1.4 : VIEW;
-    Object.assign(camera, { left: -half * a, right: half * a, top: half, bottom: -half });
-    camera.updateProjectionMatrix();
-  };
-  resize();
-  addEventListener("resize", resize);
   document.fonts?.ready.then(() => {
     if (alive) for (const s of signs) s.draw();
   });
@@ -570,15 +599,6 @@ export function mountIntroScene(el: HTMLElement, api: SceneApi): () => void {
   let lastFlight = -1;
   let liftFired = false;
   let endFired = false;
-  const look = new THREE.Vector3();
-  const placeCamera = (c: Cam) => {
-    const az = ((45 + c.yaw) * Math.PI) / 180;
-    look.set(...c.target);
-    camera.position.set(look.x + DIST * Math.cos(ELEV) * Math.sin(az), look.y + DIST * Math.sin(ELEV), look.z + DIST * Math.cos(ELEV) * Math.cos(az));
-    camera.zoom = c.zoom;
-    camera.updateProjectionMatrix();
-    camera.lookAt(look);
-  };
   const flyTo = (c: Cam) => {
     if (still) {
       cam = c;
@@ -593,6 +613,60 @@ export function mountIntroScene(el: HTMLElement, api: SceneApi): () => void {
     staffFrom = { pos: staff.group.position.toArray() as Vec, rot: staff.group.rotation.y };
     staffTo = STAFF_SPOT[n];
     staffT = still ? 1 : 0;
+  };
+
+  // 둘째 묶음 — 연 뒤에 LATER_PARALLEL 개씩 받음 · 닫거나 건너뛰면(leaving) 새로 받지 않음 · 못 받은 종류는 비워 둠
+  const arrived: { k: string; src: GLTF }[] = [];
+  const loadLater = () =>
+    void loadInTurn(waves.later, LATER_PARALLEL, () => !alive || state.leaving, async (k) => {
+      const src = await load(`${MODEL_BASE}/city/${k}.glb`);
+      if (src) arrived.push({ k, src });
+    });
+  // 늦게 온 건물은 투명도로만 나타남 (자리 · 크기는 그대로) · 재질은 다른 모델에 번지지 않게 종류마다 한 번 복제 · 그림자는 다 나타난 뒤
+  const fades: Fade[] = [];
+  const fadeIn = (buildings: THREE.Object3D[]) => {
+    const copies = new Map<THREE.Material, THREE.Material>();
+    const fade: Fade = { t: 0, mats: [], meshes: [] };
+    const copy = (m: THREE.Material) => {
+      let c = copies.get(m);
+      if (!c) {
+        c = m.clone();
+        copies.set(m, c);
+        disposables.push(c);
+        fade.mats.push({ m: c, opacity: c.opacity, transparent: c.transparent });
+        c.transparent = true;
+        c.opacity = 0;
+      }
+      return c;
+    };
+    for (const b of buildings)
+      b.traverse((o) => {
+        const mesh = o as THREE.Mesh;
+        if (!mesh.isMesh) return;
+        mesh.material = Array.isArray(mesh.material) ? mesh.material.map(copy) : copy(mesh.material);
+        mesh.castShadow = false;
+        fade.meshes.push(mesh);
+      });
+    fades.push(fade);
+  };
+  /** 한 프레임에 한 종류만 넣어 끊김을 줄임 */
+  const addArrived = (dt: number) => {
+    for (let i = fades.length - 1; i >= 0; i--) {
+      const f = fades[i];
+      f.t = Math.min(1, f.t + dt / FADE_SECONDS);
+      for (const { m, opacity } of f.mats) m.opacity = opacity * f.t;
+      if (f.t < 1) continue;
+      for (const { m, transparent } of f.mats) {
+        m.transparent = transparent;
+        m.needsUpdate = true;
+      }
+      for (const mesh of f.meshes) mesh.castShadow = true;
+      fades.splice(i, 1);
+    }
+    const one = arrived.shift();
+    if (!one) return;
+    const buildings = placeCity(one.k, one.src);
+    if (!still) fadeIn(buildings);
   };
 
   const clock = new THREE.Clock();
@@ -639,6 +713,7 @@ export function mountIntroScene(el: HTMLElement, api: SceneApi): () => void {
     }
     for (const p of people) p.mixer?.update(still ? 0 : dt);
     if (state.hidden) return;
+    addArrived(dt);
 
     let p = 0;
     if (state.flight >= 0) {
@@ -670,11 +745,11 @@ export function mountIntroScene(el: HTMLElement, api: SceneApi): () => void {
       api.onFrame({ flight: state.flight, staff: staffScreen });
     }
   };
-  placeCamera(cam);
   void modelsReady.then(() => {
     if (!alive) return;
     api.onReady?.();
     raf = requestAnimationFrame(frame);
+    loadLater();
   });
 
   // 정리 — 그리기를 멈추고 GPU 자원 · 캔버스를 걷음

@@ -89,7 +89,7 @@ export function useIntro(data: IntroData) {
   const [closed, setClosed] = useState(false);
 
   // 장면과 공유하는 값 · 최신 값 상자 — 변경 가능해서 ref 로 두고, 렌더 중에는 읽지 않음 (콜백 · 효과에서만)
-  const scene = useRef<SceneState>({ step: 1, flight: -1, flightGoal: FLIGHT_START, auto: false, hidden: false });
+  const scene = useRef<SceneState>({ step: 1, flight: -1, flightGoal: FLIGHT_START, auto: false, hidden: false, leaving: false });
   // 최신 값을 콜백(장면 · 타이머 · 이벤트)이 읽도록 — 렌더마다 갱신
   const live = useRef({ step: 1 as IntroStep, pick: null as { iso: string; city: string } | null, budget: 1_000_000, printing: "off" as Printing, windowing: false, closed: false });
   const run = useRef(0);
@@ -135,6 +135,7 @@ export function useIntro(data: IntroData) {
   const endFade = async () => {
     if (live.current.windowing) return;
     live.current.windowing = true;
+    scene.current.leaving = true;
     if (still) {
       // 끝 장면 없이 바로 새 홈
       scene.current.hidden = true;
@@ -214,6 +215,7 @@ export function useIntro(data: IntroData) {
   const skip = async () => {
     if (skipping.current) return; // Esc 를 거듭 눌러도 한 번만
     skipping.current = true;
+    scene.current.leaving = true;
     run.current += 1; // 이어 하던 순서(탑승권 · 끝 장면)를 멈춤
     persist();
     setLifting(true);
