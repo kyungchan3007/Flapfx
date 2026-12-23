@@ -2,6 +2,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { frames, withClock } from "../../../ui/stories/_play/clock";
+import { area, inMore } from "../_play/fold";
 import { byId, overflowX, rect } from "../_play/page";
 import { at, custom, pixel } from "../_play/viewport";
 import { Prices, onPrices } from "./page";
@@ -52,7 +53,17 @@ export const Wide: Story = {
     await expect(rect(h1()).width).toBeLessThanOrEqual(parseFloat(getComputedStyle(h1()).fontSize) * 8);
   },
 };
-export const EdgePhone: Story = { name: "휴대폰 · 카드가 면 경계에 걸침", ...pixel, play: async () => { await ready(); await waitFor(onEdge); } };
+// 작업 0643: 휴대폰은 예산 카드를 접고 "더 보기" 시트에서 봄
+export const EdgePhone: Story = {
+  name: "휴대폰 · 카드는 접히고 시트에서 보임",
+  ...pixel,
+  play: async () => {
+    await waitFor(() => expect(id("route-section")).toBeVisible());
+    await expect(id("budget")).not.toBeVisible();
+    const sheet = await inMore("budget");
+    await expect(byId(sheet, "budget-total")).toBeVisible();
+  },
+};
 
 export const Picked: Story = {
   name: "여행지를 고른 머리(일본) · 첫 줄 맞춤",
@@ -89,21 +100,23 @@ export const Sizes: Story = {
 
 // 화면 높이만 다른 스토리 — 간격이 폭마다 한 값이면 높이를 바꿔도 같음
 const sized = (width: number, height: number, want: number): Story => ({
-  name: `예산 카드 → 노선 제목 간격 ${want} (${width}×${height})`,
+  name: `${width < 640 ? "파랑 면" : "예산 카드"} → 노선 제목 간격 ${want} (${width}×${height})`,
   globals: { viewport: { value: "sized", isRotated: false } },
   parameters: { viewport: { options: { sized: { name: `${width}×${height}`, styles: { width: `${width}px`, height: `${height}px` } } } } },
   play: async () => {
-    await ready();
+    await waitFor(() => expect(id("route-title")).toBeVisible());
     await waitFor(() => expect(window.innerHeight).toBe(height));
-    await waitFor(() => expect(Math.abs(rect(id("route-title")).top - rect(id("budget")).bottom - want)).toBeLessThanOrEqual(1), { timeout: 4000 });
+    // 휴대폰은 예산 카드가 접혀 파랑 면 끝에서 잼 (작업 0643)
+    const above = () => rect(id(width < 640 ? "prices-band" : "budget")).bottom;
+    await waitFor(() => expect(Math.abs(rect(id("route-title")).top - above() - want)).toBeLessThanOrEqual(1), { timeout: 4000 });
   },
 });
 export const RouteGapShort: Story = sized(1280, 720, 96);
 export const RouteGapMid: Story = sized(1280, 900, 96);
 export const RouteGapTall: Story = sized(1280, 1300, 96);
-export const RouteGapPhoneShort: Story = sized(390, 700, 64);
-export const RouteGapPhoneMid: Story = sized(390, 844, 64);
-export const RouteGapPhoneTall: Story = sized(390, 915, 64);
+export const RouteGapPhoneShort: Story = sized(390, 700, 24);
+export const RouteGapPhoneMid: Story = sized(390, 844, 24);
+export const RouteGapPhoneTall: Story = sized(390, 915, 24);
 
 export const RateChips: Story = {
   name: "환율 칩 낭독 이름",
@@ -169,8 +182,10 @@ export const Sheet: Story = {
 
 // e2e features 에서 옮김 (작업 0510)
 const everyCountry: NonNullable<Story["play"]> = async () => {
-  await ready();
+  await waitFor(() => expect(byId(doc(), "route-section")).toBeVisible());
   await document.fonts.ready;
+  const sheet = await inMore("budget"); // 휴대폰은 시트 안 (작업 0643)
+  const id = (name: string) => byId(window.innerWidth < 640 ? sheet : area("budget"), name);
   const select = within(id("budget")).getByRole<HTMLSelectElement>("combobox");
   await userEvent.selectOptions(select, "THA");
   await frames();
@@ -182,7 +197,7 @@ const everyCountry: NonNullable<Story["play"]> = async () => {
     await userEvent.selectOptions(select, code);
     await frames();
     // 자료가 없는 나라는 "자료 없음" 안내가 대신 나옴 — 높이 비교 대상 아님
-    if (!document.querySelector('[data-testid="budget-total"]')) continue;
+    if (!id("budget").querySelector('[data-testid="budget-total"]')) continue;
     checked++;
     await expect(id("budget-note").textContent, `${code} 기준 연도`).toMatch(/물가 \d{4}년 기준/);
     await expect(Math.abs(rect(id("budget")).height - height), `${code} 카드 높이`).toBeLessThanOrEqual(1);

@@ -4,7 +4,7 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { colorIn } from "../_play/color";
 import { byId, rect } from "../_play/page";
 import { at } from "../_play/viewport";
-import { Calc, liveRows } from "./calc";
+import { Calc, liveRows, setDuty } from "./calc";
 
 const meta = { title: "운영/calc/입력", parameters: { layout: "fullscreen" }, globals: at(1280), render: () => <Calc /> } satisfies Meta;
 export default meta;
@@ -93,7 +93,7 @@ export const Announce: Story = {
 const invalid: Story["play"] = async ({ canvasElement: c }) => {
   const price = field(c, "#price");
   await fill(price, "350");
-  await fill(field(c, "#duty"), "8");
+  await setDuty(c, "8");
   const heights = () => ["calc-input", "calc-result"].map((id) => Math.round(rect(byId(c, id)).height));
   const base = heights();
   await fill(price, "0");

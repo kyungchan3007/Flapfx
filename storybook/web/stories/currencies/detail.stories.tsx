@@ -3,6 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useState } from "react";
 import { createRoot } from "react-dom/client";
 import { expect, userEvent, waitFor, within } from "storybook/test";
+import { area, inMore } from "../_play/fold";
 import { fullMotion } from "../_play/motion";
 import { byId, lines, overflowX, rect, round, spill } from "../_play/page";
 import { at, custom, pixel } from "../_play/viewport";
@@ -97,7 +98,14 @@ const gaps: Story["play"] = async () => {
     swap(code);
     await waitFor(() => expect(byId(doc(), "big-rate")).toHaveTextContent(`(${code})`));
     const p = (link() ?? hiddenLink())!.parentElement!;
-    rows[code] = [rect(p).height, rect(p).top - rect(p.previousElementSibling!).bottom, p.nextElementSibling ? rect(p.nextElementSibling).top - rect(p).bottom : 0].map(round);
+    // 접힌 칸(휴대폰)은 자리가 없으므로 보이는 이웃과 잼
+    const near = (step: "previousElementSibling" | "nextElementSibling") => {
+      let e = p[step];
+      while (e && !e.checkVisibility()) e = e[step];
+      return e;
+    };
+    const [prev, next] = [near("previousElementSibling"), near("nextElementSibling")];
+    rows[code] = [rect(p).height, prev ? rect(p).top - rect(prev).bottom : 0, next ? rect(next).top - rect(p).bottom : 0].map(round);
   }
   for (const [code, r] of Object.entries(rows)) r.forEach((v, i) => expect(Math.abs(v - rows.USD[i]), `${code} 칸 ${i} · ${v} (USD ${rows.USD[i]})`).toBeLessThanOrEqual(1));
 };
@@ -238,8 +246,9 @@ export const BadAmount: Story = {
   name: "틀린 금액에도 기준일 · 출처 줄 · 밀림 없음",
   play: async () => {
     await ready();
-    const input = byId(doc(), "converter").querySelector("input")!;
-    const note = document.getElementById("converter-note")!;
+    const card = await inMore("converter");
+    const input = byId(card, "converter").querySelector("input")!;
+    const note = card.querySelector<HTMLElement>('#converter-note, #converter-sheet-note')!;
     const fill = async (v: string) => {
       await userEvent.clear(input);
       await userEvent.type(input, v);
@@ -259,8 +268,8 @@ export const BadAmount: Story = {
       await expect(overflowX()).toBeLessThanOrEqual(0);
     }
     await fill("100");
-    await waitFor(() => expect(byId(doc(), "converter-remit")).toHaveTextContent(/송금으로 바꾸면 약 [\d,.]+원/));
-    await expect(byId(doc(), "converter")).not.toHaveTextContent("수수료");
+    await waitFor(() => expect(byId(card, "converter-remit")).toHaveTextContent(/송금으로 바꾸면 약 [\d,.]+원/));
+    await expect(byId(card, "converter")).not.toHaveTextContent("수수료");
   },
 };
 export const BadAmountPhone: Story = { ...BadAmount, name: "휴대폰 · 틀린 금액에도 기준일 · 출처 줄", ...pixel };
@@ -297,9 +306,9 @@ export const VerdictGaps: Story = { name: "판정 줄 거리 · 고정 통화만
 export const VerdictGapsPhone: Story = { name: "판정 줄 거리 · 고정 통화만 셋째 줄만큼 김 390", globals: at(390), render: hostOnly, play: verdictGaps };
 
 // 640 미만: 선 위 글자를 걷고 값을 선 아래 글로 (작업 0517 · #699 · 기준 360 → 640 작업 0523)
-const flowBox = () => byId(doc(), "year-flow");
+const flowBox = () => byId(area("year"), "year-flow");
 const mobile = () => byId(flowBox(), "period-mobile");
-const visible = (name: string) => document.querySelector(`[data-testid="year-flow"] [data-testid="${name}"]`)?.checkVisibility() ?? false;
+const visible = (name: string) => flowBox().querySelector(`[data-testid="${name}"]`)?.checkVisibility() ?? false;
 const period = (name: string) => within(within(flowBox()).getByRole("group", { name: "기간" })).getByRole("button", { name });
 /** 넓은 글꼴 — 글자 폭이 큰 기기에서도 넘치지 않는지 */
 function widerFont() {
@@ -321,6 +330,7 @@ function overlaps(box: Element) {
 }
 async function mobileFits() {
   await ready();
+  await inMore("year"); // 휴대폰은 1년 흐름이 시트 안 (작업 0643)
   const box = mobile();
   await expect(box).toBeVisible();
   await expect(visible("line-chart")).toBe(false);
@@ -452,8 +462,9 @@ const noticeLines = (code: string, width: 270 | 320 | 390, want: [string, string
     await ready();
     await document.fonts.ready;
     const label = byId(doc(), "currency-answer").querySelector("p")!;
-    const line = document.getElementById("converter-note")!.querySelector("p")!;
-    const notice = byId(doc(), "converter-notice");
+    const card = await inMore("converter");
+    const line = card.querySelector('#converter-note, #converter-sheet-note')!.querySelector("p")!;
+    const notice = byId(card, "converter-notice");
     await expect(label).toHaveTextContent(want[0]);
     await expect(line).toHaveTextContent(want[1]);
     await expect(notice).toHaveTextContent("실시간 시세 미반영");

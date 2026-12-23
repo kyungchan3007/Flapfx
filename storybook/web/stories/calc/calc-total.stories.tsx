@@ -3,7 +3,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, waitFor } from "storybook/test";
 import { byId, overflowX, rect, round } from "../_play/page";
 import { at } from "../_play/viewport";
-import { Calc, enter, slot } from "./calc";
+import { Calc, closeResult, enter, openResult } from "./calc";
 
 const meta = { title: "운영/calc/합계", parameters: { layout: "fullscreen" }, render: () => <Calc /> } satisfies Meta;
 export default meta;
@@ -15,12 +15,14 @@ const NOTE = "아래 금액은 물건 값입니다 · 관세율을 넣으면 합
 // 합계 안내 줄이 56px 칸 안 · 흰 점 없음 · 상태를 바꿔도 결과 머리 · 아래 칸 · 입력 카드가 그대로
 const stable: Story["play"] = async ({ canvasElement: c }) => {
   await enter(c, "400", "");
-  const note = [...byId(c, "calc-tag-top").querySelectorAll("p")].find((p) => p.textContent === NOTE)!;
+  const card = await openResult();
+  const note = [...byId(card, "calc-tag-top").querySelectorAll("p")].find((p) => p.textContent === NOTE)!;
   const cell = rect(note.parentElement!);
   await expect(round(cell.height)).toBe(56);
   await expect(rect(note).top).toBeGreaterThanOrEqual(cell.top - 1);
   await expect(rect(note).bottom).toBeLessThanOrEqual(cell.bottom + 1);
 
+  await closeResult();
   await enter(c, "400", "8");
   const dots = [...byId(c, "calc-tag-top").querySelectorAll("*")].filter((e) => {
     const cs = getComputedStyle(e);
@@ -33,8 +35,10 @@ const stable: Story["play"] = async ({ canvasElement: c }) => {
   const states = [["100", ""], ["400", "8"], ["400", ""], ["", ""], ["999999", "8"]];
   for (const [price, duty] of states) {
     await enter(c, price, duty);
-    const top = rect(byId(c, "calc-tag-top"));
-    rows.push([top.height, rect(byId(c, "calc-tag-bottom")).top - top.top, rect(byId(c, "calc-input")).height]);
+    // 휴대폰은 결과 카드가 접혀 있어 입력 카드 · 결과 줄 높이를 봄 (작업 0643)
+    const phone = window.innerWidth < 640;
+    const top = rect(byId(c, phone ? "calc-summary" : "calc-tag-top"));
+    rows.push([top.height, phone ? 0 : rect(byId(c, "calc-tag-bottom")).top - top.top, rect(byId(c, "calc-input")).height]);
     await expect(overflowX()).toBeLessThanOrEqual(0);
   }
   for (const row of rows) for (const [i, v] of row.entries()) await expect(Math.abs(v - rows[0][i])).toBeLessThanOrEqual(1);
@@ -63,10 +67,12 @@ export const LongTotal: Story = {
   globals: at(390),
   play: async ({ canvasElement: c }) => {
     await enter(c, "700000", "8");
+    const card = await openResult();
+    const slot = (name: string) => card.querySelector<HTMLElement>(`[data-testid="rolling-number"][data-slot="${name}"]`)!;
     // 고정 환율(1,390원)이라 물건 값은 12자 이하 · 합계는 13자
-    await expect(slot(c, "price")!.dataset.final!.length).toBeLessThanOrEqual(12);
-    await expect(slot(c, "big")!.dataset.final!.length).toBeGreaterThan(12);
-    await waitFor(() => expect(getComputedStyle(slot(c, "big")!).fontSize).toBe("28px"));
+    await expect(slot("price").dataset.final!.length).toBeLessThanOrEqual(12);
+    await expect(slot("big").dataset.final!.length).toBeGreaterThan(12);
+    await waitFor(() => expect(getComputedStyle(slot("big")).fontSize).toBe("28px"));
     await expect(overflowX()).toBeLessThanOrEqual(0);
   },
 };

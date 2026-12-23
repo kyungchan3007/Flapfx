@@ -44,14 +44,16 @@ describe("직구 계산 — 파랑 첫 면", () => {
     expect(c, "768 이상 한 줄 높이").toMatch(/md:min-h-\[calc\(1\.34\*clamp\(2\.25rem,4\.5vw,3\.5rem\)/);
     expect(c, "옛 sm: 접두(640 이상만) 없음").not.toMatch(/sm:min-h-\[calc\(2\.68\*/);
     expect(c, "세 줄 높이(4.02) 기본 min-h 없음").not.toMatch(/(?<![:\w-])min-h-\[calc\(4\.02\*/);
-    expect(c, "휴대폰 아래 여백 12.875rem").toMatch(/(?<![:\w\]-])pb-\[12\.875rem\]/);
+    expect(c, "휴대폰 아래 여백 12.5rem (작업 0643: 큰 문장 자리 ↔ 결과 줄 24px)").toMatch(/(?<![:\w\]-])pb-\[12\.5rem\]/);
     expect(c, "359 이하(접은 폴드)만 11.75rem — 제목과 요약 상자 사이 24px (작업 0511)").toMatch(/max-\[359px\]:pb-\[11\.75rem\]/);
   });
 
   it("흰 카드(입력 · 결과)는 파랑 면 위에서 그림자 토큰으로 구분 · 휴대폰 요약 줄은 파랑 면 위에서도 보이게 가장자리 선(ring) @design", () => {
     expect(form).toMatch(/data-testid="calc-input"[^>]*shadow-(ticket|panel|pass)/);
     expect(readFileSync(join(WEB_SRC, "features/import-calc/calculator/calc-result.tsx"), "utf8")).toMatch(/data-testid="calc-result"[^>]*shadow-(ticket|panel|pass)/);
-    expect(/<p[^>]*data-testid="calc-summary"[^>]*>/.exec(form)?.[0] ?? "").toMatch(/\bring-1\b/);
+    // 작업 0643: 요약 줄이 <p> → 누르는 <button> · 클래스는 SUMMARY_BAR 에 모음
+    expect(/<button[^>]*data-testid="calc-summary"[\s\S]*?<\/button>/.exec(form)?.[0] ?? "").toContain("className={SUMMARY_BAR}");
+    expect(/const SUMMARY_BAR = \[[\s\S]*?\n\]/.exec(form)?.[0] ?? "").toMatch(/\bring-1\b/);
   });
 
   it("영문 라벨 없음 (사진 없음은 작업 0222 의 no-photos.test.ts 가 검사)", () => {

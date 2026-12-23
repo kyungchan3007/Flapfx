@@ -41,6 +41,9 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
       "faq/faq-section.tsx", // 작업 0620: 자주 묻는 질문 구역 · 여행 타이밍 · 예산 · 직구가 함께 씀
       "faq/use-faq-items.ts", // 작업 0641: 휴대폰에서는 질문을 모두 닫음 · 질문 구역과 같은 곳들이 씀
       "more/more-section.tsx", // 작업 0641: 휴대폰 "더 보기" 묶음 · 0642 · 0643 의 페이지들이 함께 씀
+      "more/use-more-close.ts", // 작업 0643: 시트 안에서 그 시트를 닫는 훅 (.tsx 는 상태 훅을 직접 가져오지 않음)
+      "sheet/phone.ts", // 작업 0643: 휴대폰 폭 기준 · 서버 판정 파일도 가져옴
+      "more/use-more-hash.ts", // 작업 0643: 주소(#)로 더 보기 시트 열기 · 여행 물가 · 직구 계산이 씀
       "more/use-more-title.ts", // 작업 0641: 더 보기 묶음 제목의 id (.tsx 는 상태 훅을 직접 가져오지 않음)
       "footer/updates-link.tsx", // 작업 0575: 푸터 업데이트 내역 링크 · 10곳이 함께 씀
       "nav/nav-links.ts",

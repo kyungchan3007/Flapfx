@@ -1,6 +1,7 @@
 // 접은 폴드 270 폭 — 통화 둘러보기 표 · 다른 나라 통화 목록의 이름 (작업 0511 · #666 4번)
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor } from "storybook/test";
+import { inMore } from "../_play/fold";
 import { rect, spill } from "../_play/page";
 import { at, custom } from "../_play/viewport";
 import { CurrencyPage, onPath } from "./page";
@@ -26,25 +27,30 @@ const whole = async (rows: HTMLElement[]) => {
   }
 };
 const shown = (testid: string) => [...document.querySelectorAll<HTMLElement>(`[data-testid="${testid}"]`)].filter((e) => e.checkVisibility());
+/** 휴대폰은 둘러보기 표가 시트 안 (작업 0643) */
+const table = async () => {
+  await waitFor(() => expect(document.querySelector('[data-testid="currency-row"]')).not.toBeNull());
+  await inMore("browse");
+  await waitFor(() => expect(shown("currency-row").length).toBeGreaterThan(0));
+};
 
 export const Table: Story = {
   name: "둘러보기 표 · 이름 안 잘림",
   play: async () => {
-    await waitFor(() => expect(shown("currency-row").length).toBeGreaterThan(0));
+    await table();
     await whole(shown("currency-row"));
   },
 };
 
 /** 지금 보는 통화 줄 — 아랫줄 금액이 이름 줄의 국기와 같은 세로선이고 왼쪽 3px 선과 겹치지 않음 (작업 0622 · #893) */
 export const CurrentInset: Story = {
-  // 작업 0629: 휴대폰은 앞 5줄만 보임 — 달러는 접히므로 앞 5줄에 드는 캐나다 달러 화면에서 확인 (표 순서: CAD · IDR · BHD · CHF · MYR)
-  name: "270 · 지금 보는 통화 줄(앞 5줄) · 금액이 왼쪽 선과 안 겹침",
+  name: "270 · 지금 보는 통화 줄 · 금액이 왼쪽 선과 안 겹침",
   beforeEach: onPath("/currencies/CAD"),
   render: () => <CurrencyPage code="CAD" />,
   play: async () => {
-    await waitFor(() => expect(shown("currency-row").length).toBeGreaterThan(0));
+    await table();
     const rows = shown("currency-row");
-    const current = document.querySelector<HTMLElement>('[data-testid="currency-row"] [aria-current="page"]')!;
+    const current = rows.map((r) => r.querySelector<HTMLElement>('[aria-current="page"]')).find(Boolean)!;
     await expect(current).not.toBeNull();
     const range = document.createRange();
     range.selectNodeContents(current.querySelector('[data-testid="currency-rate"]')!);
@@ -62,7 +68,7 @@ export const TablePhone: Story = {
   name: "390 · 이름과 환율은 같은 줄 그대로",
   globals: at(390),
   play: async () => {
-    await waitFor(() => expect(shown("currency-row").length).toBeGreaterThan(0));
+    await table();
     for (const row of shown("currency-row")) {
       const [name, rate] = ["currency-name", "currency-rate"].map((n) => rect(row.querySelector(`[data-testid="${n}"]`)!));
       await expect(Math.abs(name.top + name.height / 2 - (rate.top + rate.height / 2))).toBeLessThanOrEqual(4);

@@ -23,7 +23,8 @@ const maybe = (name: string) => document.querySelector<HTMLElement>(`[data-testi
 const links = () => [...id("price-bands").querySelectorAll<HTMLElement>('[data-testid="price-band-link"]')];
 const side = () => id("country-sidebar");
 const shown = () => Boolean(maybe("country-sidebar")?.checkVisibility({ checkVisibilityCSS: true }));
-const ready = () => waitFor(() => expect(id("price-bands")).toBeVisible());
+// 휴대폰은 목록이 접혀 있어 노선으로 준비를 봄 (작업 0643)
+const ready = () => waitFor(() => expect(id(window.innerWidth < 640 ? "route-section" : "price-bands")).toBeVisible());
 async function openAt(i = 0) {
   await ready();
   const link = links()[i];
@@ -95,7 +96,14 @@ export const Sheet: Story = {
   name: "900 시트 · 78% · 막 · 바깥 닫힘",
   ...custom(900),
   play: async () => {
-    await openAt(0);
+    // 휴대폰은 목록이 접혀 있어 노선의 "자세히 보기" 로 엶 (작업 0643)
+    if (window.innerWidth < 640) {
+      await ready();
+      await waitFor(() => expect(visibleDetail()).toHaveLength(1));
+      visibleDetail()[0].scrollIntoView({ block: "center" });
+      visibleDetail()[0].click();
+      await waitFor(() => expect(shown()).toBe(true));
+    } else await openAt(0);
     await waitFor(() => expect(Math.abs(rect(side()).bottom - window.innerHeight)).toBeLessThanOrEqual(1));
     await expect(rect(side()).width).toBeGreaterThanOrEqual(window.innerWidth - 1);
     await expect(Math.abs(rect(side()).height - window.innerHeight * 0.78)).toBeLessThanOrEqual(2);

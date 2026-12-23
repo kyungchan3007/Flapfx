@@ -1,5 +1,6 @@
 // 통화 화면의 낱개 확인 — e2e motion-light · rate-decimals · currency-table · flags · focus-ring 에서 옮김 (작업 0510)
 import type { Meta, StoryObj } from "@storybook/react-vite";
+import { openMore } from "../_play/more";
 import { expect, waitFor } from "storybook/test";
 import { byId, overflowX, rect, spill } from "../_play/page";
 import { at } from "../_play/viewport";
@@ -110,8 +111,18 @@ export const MouseNoRing: Story = {
 const browseOrder: NonNullable<Story["play"]> = async () => {
   await ready();
   const link = [...id("currency-detail").parentElement!.querySelectorAll("a")].find((a) => a.textContent?.includes("이 통화 쓰는 나라 물가 보기"))!;
-  const [table, faq] = [id("currency-list"), id("currency-faq")];
+  const faq = id("currency-faq");
+  let table = id("currency-list");
   await document.fonts.ready;
+  // 휴대폰은 표가 접혀 "더 보기" 시트 안 — 본문은 물가 링크 → 더 보기 → 질문 (작업 0643)
+  if (window.innerWidth < 640) {
+    await expect(table).not.toBeVisible();
+    await expect(rect(link).bottom, "물가 링크 아래 더 보기").toBeLessThanOrEqual(rect(id("more-section")).top);
+    await expect(rect(id("more-section")).bottom, "더 보기 아래 질문").toBeLessThanOrEqual(rect(faq).top);
+    table = (await openMore("browse")).querySelector<HTMLElement>('nav[aria-label="통화 목록"]')!;
+    for (const row of table.querySelectorAll<HTMLElement>('[data-testid="currency-row"]')) await expect(spill(row)).toEqual([]);
+    return;
+  }
   await expect(rect(link).bottom, "물가 링크 아래 표").toBeLessThanOrEqual(rect(table).top);
   await expect(rect(table).bottom, "표 아래 자주 묻는 질문").toBeLessThanOrEqual(rect(faq).top);
   await expect(Boolean(table.compareDocumentPosition(faq) & Node.DOCUMENT_POSITION_FOLLOWING), "읽는 순서도 같음").toBe(true);

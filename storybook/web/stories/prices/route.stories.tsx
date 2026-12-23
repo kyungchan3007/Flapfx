@@ -32,7 +32,17 @@ const noPin = (gap: number, factor: number): Story["play"] => async () => {
   await expect(Math.max(...[next(), ...next().querySelectorAll("*")].map((e) => parseFloat(getComputedStyle(e).borderTopWidth) || 0))).toBeGreaterThanOrEqual(2.5);
 };
 export const Layout: Story = { name: "고정 없음 · 아래 간격 96 · 굵은 선", play: noPin(96, 1) };
-export const LayoutPhone: Story = { name: "휴대폰 · 고정 없음 · 간격 72", ...pixel, play: noPin(72, 1.2) };
+// 작업 0643: 휴대폰은 세 칸 목록이 접히고 노선 아래는 "더 보기" 까지 24px
+export const LayoutPhone: Story = {
+  name: "휴대폰 · 고정 없음 · 더 보기까지 24",
+  ...pixel,
+  play: async () => {
+    await ready();
+    await expect(getComputedStyle(id("route-stage")).position).not.toBe("sticky");
+    await expect(id("price-bands")).not.toBeVisible();
+    await waitFor(() => expect(Math.abs(rect(id("more-section")).top - rect(id("route-section")).bottom - 24)).toBeLessThanOrEqual(1), { timeout: 8000 });
+  },
+};
 
 export const Ring: Story = {
   name: "정거장 카드 테두리 안 잘림",

@@ -4,6 +4,7 @@ import { expect, userEvent, waitFor, within } from "storybook/test";
 import { PricePage } from "@/features/prices/price-page";
 import { countryTargets } from "@/features/prices/country/country-view";
 import { levels, levelsOk, side, signalsOk } from "../_fixtures/prices";
+import { openMore } from "../_play/more";
 import { byId, lines, overflowX, rect, spill } from "../_play/page";
 import { at, custom } from "../_play/viewport";
 import { Country, Prices, onPrices } from "./page";
@@ -117,6 +118,14 @@ export const Names: Story = {
       await expect(spill(name)).toEqual([]);
       await expect(rect(name.nextElementSibling!).right).toBeLessThanOrEqual(rect(row).right + 1);
     }
+    // 휴대폰은 묶음 목록이 시트에 모두 펼쳐 있음 (작업 0643)
+    if (window.innerWidth < 640) {
+      const sheet = await openMore("bands");
+      const items = [...sheet.querySelectorAll<HTMLElement>('[data-testid="price-bands"] li')].filter((e) => e.checkVisibility());
+      await expect(items.length).toBeGreaterThan(0);
+      for (const item of items) await expect(spill(item)).toEqual([]);
+      return;
+    }
     // 묶음 목록은 펼치면 한 목록(price-merged)으로 합쳐짐
     await userEvent.click(byId(document.body, "fold-bar").querySelector("button")!);
     await waitFor(() => expect(byId(document.body, "price-merged")).toBeVisible());
@@ -157,6 +166,11 @@ const hiddenLinks: Story["play"] = async () => {
   const links = () => [...bands.querySelectorAll<HTMLAnchorElement>('section a[href^="/prices/"]')];
   await waitFor(() => expect(links().length).toBeGreaterThan(0));
   await expect(new Set(links().map((a) => a.getAttribute("href"))).size).toBe(countryTargets(levels).length);
+  // 휴대폰은 구역 전체가 접힘 — 링크는 HTML 에만 (작업 0643)
+  if (window.innerWidth < 640) {
+    await expect(bands).not.toBeVisible();
+    return;
+  }
   const hidden = links().filter((a) => !a.checkVisibility());
   await expect(hidden.length).toBeGreaterThan(0);
   for (const a of hidden) {
