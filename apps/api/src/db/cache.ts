@@ -1,7 +1,8 @@
 // 읽기 응답 캐시 (api_cache) — 사이트 빌드는 매번 통화 수십 개의 1년치 · 신호를 받음 (작업 0083)
 //   2026-10-29 빌드 수십 번에 D1 하루 읽기 한도(500만 줄)를 넘겨 API 가 멈춤 → 같은 날 · 같은 코드 · 같은 자료면 저장한 응답 한 줄만 읽음
 //   키 = 배포 버전 | UTC 날짜 | 경로?쿼리 — 쿼리는 입력 검사(validate)를 통과한 값만 (모르는 값을 붙여 캐시를 지나치지 못하게 · 작업 0625) · 코드를 새로 배포하거나 날짜가 바뀌면(신호 · 1년치의 "오늘 기준") 새 키
-//   환율 · 물가를 저장하면 통째로 비움 (clearApiCache) → 새 자료가 바로 보임
+//   자료를 저장하면 그 자료가 들어가는 응답만 비움 (clearApiCacheOf · DATA_CACHE_ROOTS · 작업 0637) → 새 자료가 바로 보이고 상관없는 응답은 남음
+//     자료를 읽는 캐시 경로를 더하면 표에도 더함 (빠지면 하루 동안 낡은 값)
 //   캐시가 고장 나도(표 없음 · 오류) 원래대로 DB 를 읽어 응답함 — 캐시 때문에 API 가 멈추지 않게
 import type { MiddlewareHandler } from "hono";
 import type { Env } from "../shared/env";
@@ -57,8 +58,9 @@ export const TASKS_CACHE_PATHS = ["/v1/tasks", "/tasks"] as const;
 // LIKE 패턴 글자: 경로 안의 \ % _ 는 글자 그대로 (escape '\') · 앞의 % 는 와일드카드
 const likeLiteral = (path: string, tail: string) => `'%|${path.replace(/[\\%_]/g, "\\$&").replaceAll("'", "''")}${tail}' escape '\\'`;
 
-const deleteWhere = (paths: readonly string[]) =>
-  `delete from api_cache where ${paths.map((p) => `key like ${likeLiteral(p, "")} or key like ${likeLiteral(p, "?%")}`).join(" or ")}`;
+const matching = (paths: readonly string[], tails: readonly string[]) => paths.flatMap((p) => tails.map((t) => `key like ${likeLiteral(p, t)}`)).join(" or ");
+
+const deleteWhere = (paths: readonly string[]) => `delete from api_cache where ${matching(paths, ["", "?%"])}`;
 
 /** 지정한 경로(쿼리 붙은 것 포함)의 키만 지우는 SQL — 키 = `버전|구간|경로?쿼리`
  *  `%|/tasks` 는 `|/v1/tasks` · `|/tasks-x` 로 끝나는 키를 고르지 않음 (경로 앞은 `|` · 끝은 경로 끝 또는 `?`)
@@ -70,7 +72,22 @@ export async function clearApiCacheFor(d1: D1Database, paths: readonly string[])
   await safe(() => d1.prepare(deleteWhere(paths)).run());
 }
 
-/** 자료가 바뀌면 모든 캐시를 지움 — 환율 · 물가 저장 뒤 */
+// 자료 → 그 자료가 들어가는 응답의 뿌리 (작업 0637) — 신호는 환율로 계산 · 상태는 최근 환율 날짜와 수집 기록(fetch_runs)을 읽음
+export const DATA_CACHE_ROOTS = {
+  fx: ["/fx", "/signal", "/status"], // fx_rates
+  indicators: ["/indicators", "/status"], // indicator_points
+  prices: ["/prices", "/status"], // price_levels · imf_price_levels
+  airfare: ["/airfare", "/status"], // airfare_calendar
+} as const satisfies Record<string, readonly string[]>;
+
+/** 저장한 자료의 응답만 지움 — 뿌리마다 /v1 주소와 옛 주소 · 뿌리 자체 · 쿼리 · 아래 경로. 실패해도 던지지 않음
+ *  지난 날짜에 저장한 줄도 함께 지움 — 키에 날짜가 들어 다시 쓰이지 않는데, 전체를 비우지 않으면 치울 곳이 없음 */
+export async function clearApiCacheOf(d1: D1Database, data: keyof typeof DATA_CACHE_ROOTS) {
+  const paths = DATA_CACHE_ROOTS[data].flatMap((root) => [`/v1${root}`, root]);
+  await safe(() => d1.prepare(`delete from api_cache where ${matching(paths, ["", "?%", "/%"])} or saved_at < ?`).bind(today()).run());
+}
+
+/** 모든 캐시를 지움 — 부하 시험이 "전체 비움"(작업 0637 이전)을 재현할 때만 */
 export async function clearApiCache(d1: D1Database) {
   await safe(() => d1.prepare("delete from api_cache").run());
 }

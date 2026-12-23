@@ -1,5 +1,5 @@
 // 부하 테스트 전용 Worker (작업 0624) — 운영 앱을 그대로 부르고, 캐시 비우기와 읽은 행 수 세기만 더함 · 배포하지 않음
-import { clearApiCache } from "../src/db/cache";
+import { clearApiCache, clearApiCacheOf, DATA_CACHE_ROOTS } from "../src/db/cache";
 import { app } from "../src/index";
 import type { Env } from "../src/shared/env";
 
@@ -24,8 +24,13 @@ function countingStatement(stmt: D1PreparedStatement, rows: Rows): D1PreparedSta
 
 export default {
   async fetch(request: Request, env: Env & { COUNT_ROWS?: string }, ctx: ExecutionContext): Promise<Response> {
-    if (new URL(request.url).pathname === "/__load/clear") {
-      await clearApiCache(env.DB);
+    const url = new URL(request.url);
+    if (url.pathname === "/__load/clear") {
+      // ?data=fx 처럼 주면 그 자료의 응답만 · 없으면 전체
+      const data = url.searchParams.get("data");
+      if (data === null) await clearApiCache(env.DB);
+      else if (Object.hasOwn(DATA_CACHE_ROOTS, data)) await clearApiCacheOf(env.DB, data as keyof typeof DATA_CACHE_ROOTS);
+      else return new Response("없는 자료", { status: 400 });
       return new Response("ok");
     }
     if (env.COUNT_ROWS !== "1") return app.fetch(request, env, ctx);

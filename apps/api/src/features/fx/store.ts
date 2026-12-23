@@ -1,7 +1,7 @@
 // D1 저장 — collect.ts 의 RateStore 구현
 import { and, desc, eq, gte, sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import { clearApiCache } from "../../db/cache";
+import { clearApiCacheOf } from "../../db/cache";
 import { chunks } from "../../db/chunk";
 import { runLog } from "../../db/runs";
 import { ECOS_CURRENCIES, OFFICIAL_RATE_SOURCES } from "@hav/shared/currency";
@@ -36,7 +36,7 @@ export function d1RateStore(d1: D1Database): RateStore {
           });
       }
       for (const part of chunks(fallback, COLUMNS)) await db.insert(fxRates).values(part).onConflictDoNothing();
-      if (rows.length > 0) await clearApiCache(d1); // 새 환율 → 저장해 둔 응답은 낡음
+      if (rows.length > 0) await clearApiCacheOf(d1, "fx"); // 새 환율 → 저장해 둔 응답은 낡음
       return rows.length;
     },
     async officialCurrencies(source) {

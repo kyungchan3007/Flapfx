@@ -1,7 +1,7 @@
 // D1 저장 · 읽기 — 공용 시계열 (indicator_points · 작업 0163)
 import { sql } from "drizzle-orm";
 import { drizzle } from "drizzle-orm/d1";
-import { clearApiCache } from "../../db/cache";
+import { clearApiCacheOf } from "../../db/cache";
 import { chunks } from "../../db/chunk";
 import { runLog } from "../../db/runs";
 import { indicatorPoints } from "../../db/schema";
@@ -23,7 +23,7 @@ export function d1IndicatorStore(d1: D1Database): IndicatorStore {
             set: { value: sql`excluded.value`, source: sql`excluded.source`, fetchedAt: sql`excluded.fetched_at` },
           });
       }
-      if (rows.length > 0) await clearApiCache(d1); // 새 자료 → 저장해 둔 응답은 낡음
+      if (rows.length > 0) await clearApiCacheOf(d1, "indicators"); // 새 자료 → 저장해 둔 응답은 낡음
       return rows.length;
     },
     hasPeriod: (series, period) => hasIndicatorPeriod(d1, series, period),
