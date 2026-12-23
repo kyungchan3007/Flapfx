@@ -32,7 +32,7 @@ export function SheetButton({ sheet: { btnRef, open, show }, testId, className =
 type HeadProps = { titleId: string; title: string; closeTestId: string; onClose: () => void; titleTestId?: string; titleClass?: string };
 
 /** 시트 머리 한 줄(작업 0631) — 제목 + 닫기 버튼 · 바깥 머리(data-side-head)와 여백은 쓰는 곳이 정함 · 네 시트가 함께 씀 */
-export function SheetHead({ titleId, title, closeTestId, onClose, titleTestId, titleClass = SHEET_TITLE }: HeadProps) {
+export function SheetHead({ titleId, title, closeTestId, onClose, titleTestId, titleClass = `${SHEET_TITLE} max-[319px]:text-base` }: HeadProps) {
   return (
     <div className="flex items-center justify-between gap-3">
       <h2 id={titleId} data-testid={titleTestId} className={titleClass}>
