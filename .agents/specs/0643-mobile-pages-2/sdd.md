@@ -75,6 +75,7 @@
 - .agents/specs/0643-mobile-pages-2/**
 
 ## 계획 밖 변경 이유
+- `apps/web/src/shared/sheet/detail-sheet.tsx`: 초점 받을 것이 없는 시트를 키보드로 스크롤할 수 있게 공통 스크롤 칸에 초점과 이름을 줌
 - `apps/web/src/shared/sheet/phone.ts`(새) · `use-chip-sheet.ts`: 휴대폰 폭 기준(`PHONE`)을 주소로 열기 훅이 같이 쓰도록 "use client" 없는 상수 파일로 옮김
 
 ## 위험

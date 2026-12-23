@@ -52,7 +52,8 @@ export function DetailSheet({ sheet: { mounted, panelRef, backdropRef, onKeyDown
       <div data-side-head className="shrink-0 px-5 pt-5">
         <SheetHead titleId={`${id}-title`} title={title} closeTestId={`${id}-close`} onClose={close} />
       </div>
-      <div data-scroll-ok className="min-h-0 overflow-y-auto overscroll-contain px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))]">
+      {/* 글 · 그림만 있는 시트도 키보드로 내려 볼 수 있게 초점을 받음 — 고리는 잘리지 않게 안쪽 (작업 0643) */}
+      <div data-scroll-ok tabIndex={0} role="group" aria-labelledby={`${id}-title`} className="min-h-0 overflow-y-auto overscroll-contain px-5 pt-4 pb-[max(1.5rem,env(safe-area-inset-bottom))] focus-visible:outline-offset-[-4px]">
         {children}
       </div>
     </SidePanel>
