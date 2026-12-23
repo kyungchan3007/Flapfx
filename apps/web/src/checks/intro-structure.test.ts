@@ -46,11 +46,16 @@ describe("파일 구성", () => {
 });
 
 describe("three 는 인트로가 열릴 때만 — 홈 첫 로딩 무게 그대로", () => {
-  it("three 를 가져오는 파일은 lib/scene.ts 하나뿐 (features/intro · app · shared)", () => {
+  it("three 를 가져오는 파일은 scene.ts 와 그것만 쓰는 city-waves.ts 뿐 (features/intro · app · shared)", () => {
     const users = [...SRC(INTRO), ...SRC(join(WEB_SRC, "app")), ...SRC(join(WEB_SRC, "shared")), ...SRC(join(WEB_SRC, "features/home"))]
       .filter((f) => /from\s*"three(\/[^"]*)?"|import\("three/.test(read(f)))
       .map((f) => f.replace(`${WEB_SRC}/`, ""));
-    expect(users).toEqual(["features/intro/scene/scene.ts"]);
+    expect(users).toEqual(["features/intro/scene/city-waves.ts", "features/intro/scene/scene.ts"]);
+  });
+
+  it("city-waves.ts 는 scene.ts 만 가져옴 — 다른 곳에서 가져오면 three 가 홈 첫 로딩에 실림 (작업 0638)", () => {
+    const importers = SRC(WEB_SRC).filter((f) => /(from|import\()\s*"[^"]*\/city-waves"/.test(read(f))).map((f) => f.replace(`${WEB_SRC}/`, ""));
+    expect(importers).toEqual(["features/intro/scene/scene.ts"]);
   });
 
   it("scene.ts 는 어디서도 정적으로 가져오지 않음 — use-intro-scene.ts 의 import(\"./scene\") 하나뿐 (작업 0312 에 같은 scene/ 폴더로)", () => {
