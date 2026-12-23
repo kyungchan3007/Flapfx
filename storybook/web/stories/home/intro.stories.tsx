@@ -4,6 +4,7 @@ import type { Meta, StoryObj } from "@storybook/react-vite";
 import { useEffect, useState } from "react";
 import { expect } from "storybook/test";
 import { Intro } from "@/features/intro/intro";
+import { TabBar } from "@/features/tab-bar/tab-bar";
 import { introDataOf } from "@/features/intro/state/intro-data";
 import { latestAll, signalList } from "../_fixtures/currencies";
 import { travel } from "../_fixtures/flights";
@@ -253,3 +254,21 @@ const keyboardTrap: NonNullable<Story["play"]> = async () => {
 };
 export const Trap: Story = { name: "열린 동안 Tab 은 인트로 안 · 뒤 화면 inert · Esc 로 닫힘 (움직임 기본)", beforeEach: fullMotion, play: keyboardTrap };
 export const TrapReduced: Story = { name: "열린 동안 Tab 은 인트로 안 · 뒤 화면 inert · Esc 로 닫힘 (움직임 줄이기)", beforeEach: () => reducedMedia(true), play: keyboardTrap };
+
+export const TabBarInert: Story = {
+  name: "인트로가 열리면 탭 바는 inert (작업 0641)",
+  render: () => (
+    <>
+      <HomePage />
+      <TabBar />
+      <IntroOnCue />
+    </>
+  ),
+  play: async () => {
+    await expect(id("tab-bar").closest("[inert]")).toBeNull();
+    await withClock(async (clock) => {
+      await open(clock);
+      await expect(id("tab-bar").closest("[inert]")).not.toBeNull();
+    });
+  },
+};

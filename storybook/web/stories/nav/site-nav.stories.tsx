@@ -17,7 +17,8 @@ export const Default: Story = {
 // 폭에 따라 배치가 달라지는 곳은 경계 폭 스토리를 따로 둠 — 실행기가 폭을 돌지 않음 (작업 0513)
 export const Default1280: Story = { ...Default, name: "기본 · 1280", globals: at(1280) };
 
-// 작업 0539 (#743) — 메뉴 여섯 항목: 데스크톱 한 줄 · 휴대폰 펼침 · 넘침 없음 · 높이 그대로 · 키보드 순서
+// 작업 0539 (#743) — 메뉴 여섯 항목: 데스크톱 한 줄 · 넘침 없음 · 키보드 순서
+// 작업 0641 (#932) — 휴대폰은 햄버거 없이 아래 탭 바로 이동 · 링크 여섯은 HTML 에 남고 메뉴 띠 높이 그대로(56)
 const LABELS = ["여행 타이밍", "오늘 환율", "통화", "여행 물가", "예산 여행지", "직구 계산"];
 type Play = NonNullable<Story["play"]>;
 
@@ -54,21 +55,18 @@ const desktop: Play = async () => {
   await tabs(logo());
 };
 const phone: Play = async () => {
-  const button = header().querySelector<HTMLButtonElement>("button")!;
-  const before = Math.round(rect(header()).height);
-  await userEvent.click(button);
   await budgetCurrent();
-  await inside();
-  await expect(Math.round(rect(header()).height), "펼쳐도 높이 그대로").toBe(before);
-  const tops = links().map((a) => rect(a).top);
-  await expect(tops).toEqual([...tops].sort((a, b) => a - b));
-  await tabs(button);
+  await expect(header().querySelector("button"), "햄버거 버튼 없음").toBeNull();
+  for (const a of links()) await expect(a).not.toBeVisible();
+  await expect(logo()).toBeVisible();
+  await expect(Math.round(rect(header()).height)).toBe(56);
+  await expect(overflowX()).toBeLessThanOrEqual(0);
 };
 
 const budget = (name: string, view: object, play: Play): Story => ({ name, ...view, render: () => <SiteNav page="budget" />, play });
-export const Phone270 = budget("메뉴 여섯 — 270 펼침", { globals: at(270) }, phone);
-export const Phone390 = budget("메뉴 여섯 — 390 펼침", { globals: at(390) }, phone);
-export const Phone639 = budget("메뉴 여섯 — 639 펼침", custom(639), phone);
+export const Phone270 = budget("270 · 버튼 없음 · 띠 높이 그대로", { globals: at(270) }, phone);
+export const Phone390 = budget("390 · 버튼 없음 · 띠 높이 그대로", { globals: at(390) }, phone);
+export const Phone639 = budget("639 · 버튼 없음 · 띠 높이 그대로", custom(639), phone);
 export const Desk640 = budget("메뉴 여섯 — 640 한 줄", custom(640), desktop);
 export const Desk700 = budget("메뉴 여섯 — 700 한 줄", custom(700), desktop);
 export const Desk768 = budget("메뉴 여섯 — 768 한 줄", { globals: at(768) }, desktop);

@@ -56,9 +56,17 @@ export const Default: Story = {
 };
 export const Phone: Story = {
   ...Default,
-  name: "휴대폰 · 높이 38",
+  name: "휴대폰 · 띠와 여백 없음 (작업 0641)",
   globals: at(390),
-  play: fixedShape(38),
+  play: async () => {
+    const t = await waitFor(() => {
+      const el = document.querySelector('[data-testid="rate-ticker"]');
+      if (!el) throw new Error("띠 없음");
+      return el;
+    });
+    await expect(t).not.toBeVisible();
+    await expect(document.querySelector(".rt-spacer")!.getBoundingClientRect().height).toBe(0);
+  },
 };
 export const Empty: Story = {
   name: "빈 값",

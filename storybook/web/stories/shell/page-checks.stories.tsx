@@ -10,6 +10,7 @@ import type { TickerItem } from "@/shared/ticker/ticker";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SkipLink } from "@/features/skip-link/skip-link";
 import { AboutPage } from "@/features/about/about-page";
+import { TabBar } from "@/features/tab-bar/tab-bar";
 import { signalList } from "../_fixtures/currencies";
 import { FlightsPage } from "@/features/flights/flights-page";
 import { setPathname } from "../../mocks/next-navigation";
@@ -295,30 +296,38 @@ const covered = (height: number) => async () => {
   await settle();
   for (const [i, v] of read().entries()) await expect(Math.abs(v - early[i])).toBeLessThanOrEqual(1);
   const end = document.documentElement.scrollHeight - window.innerHeight;
-  const phone = height === 38; // 640 미만: 내려 읽는 동안 숨음 (작업 0628) · 올리면 나옴
   for (const y of [0, end / 2, end]) {
     window.scrollTo(0, y);
     const t = document.querySelector('[data-testid="rate-ticker"]')!;
-    if (phone && y > 120) {
-      // 내려 읽은 직후에는 숨음 → 조금 올려 나오게 한 뒤 바닥에 붙었는지 봄
-      window.scrollBy(0, -30);
-      await waitFor(() => expect(t).not.toHaveAttribute("data-away"));
-    }
     await expect(getComputedStyle(t).position).toBe("fixed");
     await expect(Math.abs(t.getBoundingClientRect().bottom - window.innerHeight)).toBeLessThanOrEqual(1);
     await expect(Math.abs(t.getBoundingClientRect().height - height)).toBeLessThanOrEqual(1);
   }
-  // 숨은 띠는 transform 으로 움직이므로 보일 때의 자리(화면 높이 - 띠 높이)로 비교 · 여백(rt-spacer)이 마지막 내용을 지킴
   window.scrollTo(0, end);
   const last = document.querySelector("footer") ?? document.querySelector("main")!;
   await expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(window.innerHeight - height + 1);
 };
+// 작업 0641 — 휴대폰은 바닥 띠 대신 탭 바 · 첫 그림부터 여백 · 맨 아래에서 마지막 내용을 가리지 않음
+const coveredByTabs = async () => {
+  const one = (s: string) => document.querySelector<HTMLElement>(s)!;
+  const read = () => [one('[data-testid="tab-spacer"]').getBoundingClientRect().height, one("main").getBoundingClientRect().top + window.scrollY];
+  const early = read();
+  await expect(early[0]).toBeGreaterThanOrEqual(86);
+  await expect(one('[data-testid="rate-ticker"]')).not.toBeVisible();
+  await expect(one(".rt-spacer").getBoundingClientRect().height).toBe(0);
+  await settle();
+  for (const [i, v] of read().entries()) await expect(Math.abs(v - early[i])).toBeLessThanOrEqual(1);
+  window.scrollTo(0, document.documentElement.scrollHeight);
+  const last = document.querySelector("footer") ?? one("main");
+  await expect(last.getBoundingClientRect().bottom).toBeLessThanOrEqual(one('[data-testid="tab-bar"]').getBoundingClientRect().top);
+};
 const ticker = (key: keyof typeof SCREENS, name: string, width: 390 | 1280): Story => ({
-  ...screen(key, `${name} — 바닥 띠 ${width}`, covered(width === 390 ? 38 : 40), { globals: at(width) }),
+  ...screen(key, `${name} — ${width === 390 ? "탭 바 여백" : "바닥 띠"} ${width}`, width === 390 ? coveredByTabs : covered(40), { globals: at(width) }),
   render: () => (
     <>
       {SCREENS[key].render()}
       <FixedTicker items={items} date="12.03" />
+      <TabBar />
     </>
   ),
 });
