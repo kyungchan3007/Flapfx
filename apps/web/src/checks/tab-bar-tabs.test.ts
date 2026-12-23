@@ -37,5 +37,5 @@ describe("activeTab — 켜진 칸", () => {
     ["/prices/", "prices"],
   ])("끝 / 는 무시 — %s → %s", (path, id) => expect(activeTab(path)).toBe(id));
 
-  it.each(["/about", "/updates", "/no-such-page", "/pricesx", "/flightsx", "/budgets", "/calculator", "/currenciesx"])("%s 는 켜진 칸 없음", (path) => expect(activeTab(path)).toBeNull());
+  it.each(["/about", "/updates", "/no-such-page", "/pricesx", "/flightsx", "/budgets", "/calculator", "/calc/foo", "/currenciesx"])("%s 는 켜진 칸 없음", (path) => expect(activeTab(path)).toBeNull());
 });
