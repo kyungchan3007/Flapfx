@@ -296,6 +296,10 @@
     .bud-row[data-phone-fold] {
       display: none;
     }
+    /* 예산 안 0곳: 숨긴 나눔 줄 다음 첫 줄의 선을 빼 높이를 같게 */
+    .bud-sep[data-phone-fold]:first-child + .bud-row {
+      border-top: 0;
+    }
   }
   /* 여행 전환(작업 0641) — 화면 좌우 여백은 .bud 가 이미 줌 · 위는 다른 화면과 같은 12px */
   .bud > [data-testid="trip-switch"] {
