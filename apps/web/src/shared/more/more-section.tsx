@@ -2,10 +2,11 @@
 
 // 휴대폰(640 미만)의 "더 보기" 묶음 (작업 0641) — 덜 중요한 칸은 접고(data-phone-fold) 줄을 누르면 시트로 보여 줌
 //   시트 안 내용은 열렸을 때만 그림 · 접힌 원래 칸은 서버 HTML 에 남음
-import { type ReactNode, createContext, useContext } from "react";
+import type { ReactNode } from "react";
 import { DetailSheet } from "@/shared/sheet/detail-sheet";
 import { useChipSheet } from "@/shared/sheet/use-chip-sheet";
 import { SECTION_TITLE } from "@/shared/text/heading";
+import { CloseContext } from "./use-more-close";
 import { useMoreHash } from "./use-more-hash";
 import { useMoreTitle } from "./use-more-title";
 import "./more.css";
@@ -21,10 +22,6 @@ export function MoreSection({ children }: { children: ReactNode }) {
     </section>
   );
 }
-
-const CloseContext = createContext<() => Promise<void>>(async () => {});
-/** 시트 안에서 그 시트를 닫고 이어서 할 때 — 닫는 움직임이 끝나면 resolve */
-export const useMoreClose = () => useContext(CloseContext);
 
 export function MoreRow({ id, title, note, hash, children }: { id: string; title: string; note: string; /** 이 주소(#hash)로 오면 휴대폰에서 시트를 엶 */ hash?: string; children: ReactNode }) {
   const sheet = useChipSheet();

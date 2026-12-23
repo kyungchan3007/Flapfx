@@ -12,7 +12,7 @@ import { NOT_LIVE, noticeSourceLine } from "@/shared/rate/notice";
 import { MONEY } from "@hav/ui/lib/input/input-filter";
 import { useInputFilter } from "@hav/ui/hooks/input/use-input-filter";
 import { amountText, boardAmount, presets } from "./convert";
-import { useConverterState } from "./converter-provider";
+import { useConverterState } from "./use-converter-state";
 import { useSwitchFrom } from "../switch/use-switch-from";
 import { ResultBoard } from "./result-board";
 

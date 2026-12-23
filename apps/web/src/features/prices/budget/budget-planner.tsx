@@ -10,8 +10,7 @@ import { CountUp } from "@hav/ui/motion/count-up";
 import { SectionTitle } from "@hav/ui/text/heading";
 import { DAYS, WON } from "@hav/ui/lib/input/input-filter";
 import { useInputFilter } from "@hav/ui/hooks/input/use-input-filter";
-import { useContext } from "react";
-import { BudgetContext } from "./budget-provider";
+import { useBudgetState } from "./use-budget-state";
 import { budgetNote, wonText } from "./budget";
 import { type Latest, useBudgetPlanner } from "./use-budget-planner";
 
@@ -19,7 +18,7 @@ type Props = { rows: TravelRow[]; latestOf: Record<string, Latest>; className?: 
 
 /** 위에 BudgetProvider 가 있으면(여행 물가) 그 상태를 · 없으면(나라 상세) 자기 상태를 씀 */
 export function BudgetPlanner(props: Props) {
-  const shared = useContext(BudgetContext);
+  const shared = useBudgetState();
   return shared ? <BudgetCard {...props} state={shared} /> : <OwnBudget {...props} />;
 }
 

@@ -1,7 +1,7 @@
 // 주소(#…)로 "더 보기" 시트 열기 (작업 0643) — 휴대폰에서만 · 접은 칸으로 가던 주소가 갈 곳을 잃지 않게
 //   처음 들어올 때 · hashchange · 같은 화면을 가리키는 링크 누름 · 닫으면 주소에서 # 만 지워 다시 저절로 열리지 않음
 import { useEffect, useRef } from "react";
-import { PHONE } from "@/shared/sheet/use-chip-sheet";
+import { PHONE } from "@/shared/sheet/phone";
 
 export const hashOpens = (locationHash: string, hash: string | undefined) => !!hash && locationHash === `#${hash}`;
 
