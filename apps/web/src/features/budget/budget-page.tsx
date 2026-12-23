@@ -7,6 +7,7 @@ import { PageFooter } from "@hav/ui/layout/page-footer";
 import { TextLink } from "@hav/ui/text/text-link";
 import type { CSSProperties } from "react";
 import { SiteNav } from "@/shared/nav/site-nav";
+import { TripSwitch } from "@/shared/nav/trip-switch";
 import { BudgetInputs } from "./budget-inputs";
 import { DEFAULT_CHIP, rankBudget } from "./budget-rank";
 import { BudgetRow } from "./budget-row";
@@ -26,6 +27,7 @@ export function BudgetPage({ calendar, levels, pageBudget }: { calendar: Airfare
     <>
       <SiteNav page="budget" />
       <main data-testid="budget-page" className="bud">
+        <TripSwitch page="budget" />
         <div className="bud-head" style={{ "--chars": view.title.length, "--answer-chars": view.answer?.length ?? 1 } as CSSProperties}>
           <p className="bud-eyebrow">예산으로 여행지 찾기</p>
           <h1>{view.title}</h1>

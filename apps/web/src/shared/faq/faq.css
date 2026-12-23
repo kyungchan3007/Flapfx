@@ -1,0 +1,41 @@
+@reference "tailwindcss";
+@reference "@hav/ui/tokens.css";
+/* 휴대폰 첫 그림 (작업 0641) — 서버 HTML 의 펼친 두 문항을 하이드레이션까지 닫힌 모양(답 높이 0 · + 표시)으로 그림
+   스크립트가 늦거나 실패해 data-boot 가 5초 넘게 남으면 펼친 모양으로 풀어 줌 */
+@media (scripting: enabled) {
+  @variant max-sm {
+    .faq[data-boot] details[open] > :not(summary) {
+      display: block;
+      height: 0;
+      margin-top: 0;
+      overflow: hidden;
+      visibility: hidden;
+      animation: faq-boot-release 0s linear 5s forwards;
+    }
+    .faq[data-boot] details[open] > summary > span:first-of-type {
+      display: inline;
+      animation: faq-boot-hide 0s linear 5s forwards;
+    }
+    .faq[data-boot] details[open] > summary > span:last-of-type {
+      display: none;
+      animation: faq-boot-show 0s linear 5s forwards;
+    }
+  }
+}
+@keyframes faq-boot-release {
+  to {
+    height: auto;
+    margin-top: 0.5rem;
+    visibility: visible;
+  }
+}
+@keyframes faq-boot-hide {
+  to {
+    display: none;
+  }
+}
+@keyframes faq-boot-show {
+  to {
+    display: inline;
+  }
+}

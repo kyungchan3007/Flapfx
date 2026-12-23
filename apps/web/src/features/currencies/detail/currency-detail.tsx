@@ -23,12 +23,11 @@ import { FxDrivers } from "../fx-drivers/fx-drivers";
 import { type DriversInput, fxDriversView } from "../fx-drivers/fx-drivers-view";
 import { RangeCard } from "./range/range-card";
 import { SwitchFade } from "../switch/switch-fade";
-import { FaqList } from "@hav/ui/data/faq-list";
+import { FaqSection } from "@/shared/faq/faq-section";
 import { unitName } from "./currency-faq";
 import { detailFaq } from "./detail-faq";
 import { currencyListName, yearStats } from "./detail-view";
 import { bigRate } from "./range/redesign";
-import { SECTION_TITLE } from "@/shared/text/heading";
 
 const DOT = { cheap: "bg-pin-cheap", normal: "bg-pin-line", expensive: "bg-pin-expensive" } as const;
 
@@ -154,15 +153,8 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null, dri
 
       <BrowseList brief />
 
-      {/* 자주 묻는 질문 (작업 0345 · 시안 6-new) — 처음 두 개 펼침 · 같은 문항이 FAQPage 구조화 자료에도 들어감 */}
-      {faq.items.length > 0 && (
-        <section data-testid="currency-faq" aria-labelledby="currency-faq-t" className="mt-16 max-w-[44rem]">
-          <h2 id="currency-faq-t" className={SECTION_TITLE}>
-            {name}, 자주 묻는 질문
-          </h2>
-          <FaqList items={faq.items} linkText="나라 물가 자세히 보기" track="faq_open_currency" />
-        </section>
-      )}
+      {/* 자주 묻는 질문 (작업 0345 · 시안 6-new) — 처음 두 개 펼침(휴대폰은 모두 닫힘) · 같은 문항이 FAQPage 구조화 자료에도 들어감 */}
+      <FaqSection id="currency-faq-t" testId="currency-faq" title={`${name}, 자주 묻는 질문`} items={faq.items} linkText="나라 물가 자세히 보기" track="faq_open_currency" className="max-w-[44rem]" />
     </div>
   );
 }

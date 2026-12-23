@@ -1,9 +1,10 @@
 @reference "tailwindcss";
 @reference "@hav/ui/tokens.css";
-/* "맨 위로" 버튼 (작업 0495) — 색 · 그림자는 토큰만 · 아래 위치는 tsx 가 inline bottom 으로 · --rt-h 는 바닥 고정 띠 높이와 같은 값 */
+/* "맨 위로" 버튼 (작업 0495) — 색 · 그림자는 토큰만 · 아래 위치는 tsx 가 --btt-bottom 으로 · 640 미만은 탭 바 위 12px(작업 0641) · --rt-h 는 바닥 고정 띠 높이와 같은 값 */
 .btt {
   --rt-h: 38px;
   position: fixed;
+  bottom: var(--btt-bottom);
   right: calc(16px + env(safe-area-inset-right, 0px));
   z-index: 45; /* 띠(40)보다 위 · 메뉴(50) · 시트(70)보다 아래 */
   display: grid;
@@ -35,6 +36,11 @@
     right: calc(32px + env(safe-area-inset-right, 0px));
     width: 52px;
     height: 52px;
+  }
+}
+@variant max-sm {
+  .btt {
+    bottom: calc(var(--tab-h) + var(--tab-gap) + 12px + env(safe-area-inset-bottom, 0px));
   }
 }
 @media (prefers-reduced-motion: reduce) {

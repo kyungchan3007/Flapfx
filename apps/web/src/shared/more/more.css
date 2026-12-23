@@ -1,0 +1,68 @@
+@reference "tailwindcss";
+@reference "@hav/ui/tokens.css";
+/* 휴대폰 "더 보기" 묶음 (작업 0641) — 색은 토큰만 · 좌우 여백은 쓰는 곳이 정함 */
+.more {
+  margin-block: 24px;
+}
+.more-list {
+  margin-top: 12px;
+  overflow: hidden;
+  border: 1px solid var(--hav-line);
+  border-radius: 18px;
+  background: var(--hav-card);
+}
+.more-list > li + li {
+  border-top: 1px solid var(--hav-line);
+}
+.more-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  min-height: 60px;
+  padding: 12px 16px;
+  text-align: left;
+  cursor: pointer;
+  color: var(--hav-fg-2);
+}
+/* 모서리가 잘리므로 초점 고리는 안쪽에 */
+.more-row:focus-visible {
+  outline-offset: -4px;
+  border-radius: 14px;
+}
+.more-row > svg {
+  flex: none;
+}
+.more-text {
+  flex: 1;
+  min-width: 0;
+}
+.more-text > b,
+.more-text > small {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.more-text > b {
+  font-size: 1rem;
+  font-weight: 600;
+  color: var(--hav-fg);
+}
+.more-text > small {
+  margin-top: 2px;
+  font-size: 0.8125rem;
+}
+/* 접는 칸 — 휴대폰에서 스크립트가 켜져 있을 때만 숨김 · 시트 안에 다시 그린 것에는 이 표시를 달지 않음 */
+@media (scripting: enabled) {
+  @variant max-sm {
+    [data-phone-fold] {
+      display: none;
+    }
+  }
+}
+@media (scripting: none) {
+  .more {
+    display: none;
+  }
+}
