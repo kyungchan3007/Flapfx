@@ -167,7 +167,7 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null, dri
       </p>
 
       <div data-phone-fold>
-        <BrowseList brief />
+        <BrowseList />
       </div>
 
       <DetailMore code={code} rate={rate} chart={chart} drivers={foldDrivers ? driversView : null} />
