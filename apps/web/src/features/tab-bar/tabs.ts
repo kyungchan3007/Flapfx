@@ -10,18 +10,18 @@ export const TABS: Tab[] = [
   { id: "calc", href: "/calc", label: "직구" },
 ];
 
-// 칸마다 켜지는 주소 — 그 주소와 아래 주소 ("/" 는 똑같을 때만)
+// 칸마다 켜지는 주소 — 그 주소와 아래 주소 ("/" 와 "/calc" 는 똑같을 때만)
 const UNDER: [TabId, string][] = [
   ["rate", "/currencies"],
   ["trip", "/flights"],
   ["trip", "/budget"],
   ["prices", "/prices"],
-  ["calc", "/calc"],
 ];
 
 /** 지금 주소에서 켤 칸 · 다섯 칸에 없는 주소는 null · 끝 "/" 는 무시 */
 export function activeTab(pathname: string): TabId | null {
   const path = pathname.replace(/\/+$/, "") || "/";
   if (path === "/") return "home";
+  if (path === "/calc") return "calc"; // 아래 주소는 없는 페이지
   return UNDER.find(([, base]) => path === base || path.startsWith(`${base}/`))?.[0] ?? null;
 }
