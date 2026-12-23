@@ -12,7 +12,7 @@ import { GTAOPass } from "three/addons/postprocessing/GTAOPass.js";
 import { OutputPass } from "three/addons/postprocessing/OutputPass.js";
 import { RenderPass } from "three/addons/postprocessing/RenderPass.js";
 import * as SkeletonUtils from "three/addons/utils/SkeletonUtils.js";
-import { DIST, ELEV, SKY_SCALE, cityWaves, halfHeight, inViewOf } from "./city-waves";
+import { DIST, ELEV, SKY_SCALE, cityWaves, halfHeight, inViewOf, loadInTurn } from "./city-waves";
 import type { IntroStep, SceneApi } from "./scene-types";
 import { FLIGHT_START, type Shot, type Vec3, LIFT, advance, autoGoal, cameraAt, liftReached, planeAt, windowDue } from "./flight";
 
@@ -615,20 +615,13 @@ export function mountIntroScene(el: HTMLElement, api: SceneApi): () => void {
     staffT = still ? 1 : 0;
   };
 
-  // 둘째 묶음 — 연 뒤에 LATER_PARALLEL 개씩 받음 · 닫거나 건너뛰면 새로 받지 않음 · 못 받은 종류는 비워 둠
+  // 둘째 묶음 — 연 뒤에 LATER_PARALLEL 개씩 받음 · 닫거나 건너뛰면(leaving) 새로 받지 않음 · 못 받은 종류는 비워 둠
   const arrived: { k: string; src: GLTF }[] = [];
-  const loadLater = () => {
-    const queue = [...waves.later];
-    const next = async () => {
-      while (alive && !state.hidden) {
-        const k = queue.shift();
-        if (k === undefined) return;
-        const src = await load(`${MODEL_BASE}/city/${k}.glb`);
-        if (src) arrived.push({ k, src });
-      }
-    };
-    for (let i = 0; i < LATER_PARALLEL; i++) void next();
-  };
+  const loadLater = () =>
+    void loadInTurn(waves.later, LATER_PARALLEL, () => !alive || state.leaving, async (k) => {
+      const src = await load(`${MODEL_BASE}/city/${k}.glb`);
+      if (src) arrived.push({ k, src });
+    });
   // 늦게 온 건물은 투명도로만 나타남 (자리 · 크기는 그대로) · 재질은 다른 모델에 번지지 않게 종류마다 한 번 복제 · 그림자는 다 나타난 뒤
   const fades: Fade[] = [];
   const fadeIn = (buildings: THREE.Object3D[]) => {
