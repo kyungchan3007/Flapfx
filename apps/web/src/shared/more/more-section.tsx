@@ -2,14 +2,15 @@
 
 // 휴대폰(640 미만)의 "더 보기" 묶음 (작업 0641) — 덜 중요한 칸은 접고(data-phone-fold) 줄을 누르면 시트로 보여 줌
 //   시트 안 내용은 열렸을 때만 그림 · 접힌 원래 칸은 서버 HTML 에 남음
-import { type ReactNode, useId } from "react";
+import type { ReactNode } from "react";
 import { DetailSheet } from "@/shared/sheet/detail-sheet";
 import { useChipSheet } from "@/shared/sheet/use-chip-sheet";
 import { SECTION_TITLE } from "@/shared/text/heading";
+import { useMoreTitle } from "./use-more-title";
 import "./more.css";
 
 export function MoreSection({ children }: { children: ReactNode }) {
-  const titleId = useId();
+  const titleId = useMoreTitle();
   return (
     <section aria-labelledby={titleId} data-testid="more-section" className="more sm:hidden">
       <h2 id={titleId} className={SECTION_TITLE}>
