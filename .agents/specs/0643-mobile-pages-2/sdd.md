@@ -75,7 +75,7 @@
 - .agents/specs/0643-mobile-pages-2/**
 
 ## 계획 밖 변경 이유
-- `apps/web/src/shared/sheet/use-chip-sheet.ts`: 휴대폰 폭 기준(`PHONE`)을 주소로 열기 훅이 같이 쓰도록 내보내기만 함
+- `apps/web/src/shared/sheet/phone.ts`(새) · `use-chip-sheet.ts`: 휴대폰 폭 기준(`PHONE`)을 주소로 열기 훅이 같이 쓰도록 "use client" 없는 상수 파일로 옮김
 
 ## 위험
 - `/prices/[나라]` 가 BudgetPlanner 를 같이 씀 → 접기 표시는 부품이 아니라 price-page 의 감싼 칸에

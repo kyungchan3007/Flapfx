@@ -2,7 +2,8 @@
 
 // 통화 상세 휴대폰 "더 보기" 묶음 (작업 0643) — 접은 칸을 같은 내용으로 시트에 다시 그림
 import type { FxRate } from "@hav/shared/fx";
-import { MoreRow, MoreSection, useMoreClose } from "@/shared/more/more-section";
+import { MoreRow, MoreSection } from "@/shared/more/more-section";
+import { useMoreClose } from "@/shared/more/use-more-close";
 import { SECTION_TITLE } from "@/shared/text/heading";
 import { CurrencyTable } from "../browse/currency-table";
 import { Converter } from "../converter/converter";
