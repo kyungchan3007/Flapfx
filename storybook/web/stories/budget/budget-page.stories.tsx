@@ -8,6 +8,7 @@ import { CALENDAR, LEVELS } from "@/features/budget/budget.fixture";
 import { BudgetPage } from "@/features/budget/budget-page";
 import { colorIn } from "../_play/color";
 import { faqSection, faqWorks } from "../_play/faq";
+import { closeMore, doubledIds, openMore } from "../_play/more";
 import { byId, lines, overflowX, rect } from "../_play/page";
 import { at, custom } from "../_play/viewport";
 
@@ -88,7 +89,15 @@ const oneLine: Play = async (context) => {
   await fits(context);
   await expect(lines(title()), "제목").toBe(1);
   const texts = ["예산으로 여행지 찾기", sentence("100만", 4), "예산 (1명)", "하루 쓰는 돈 (한국 기준)", "예산을 넘는 곳 3곳", narrow() ? "항공권 12.9 기준 · 체류비 어림" : "항공권 12월 9일 기준 · 체류비는 어림값", "쿠알라룸푸르", "하노이", "66만 4천원", "잔여 33만 6천원", "187만 6천원", "부족 87만 6천원", "부족 135만 3천원"];
+  const phone = window.innerWidth < 640;
+  // 휴대폰은 여섯째 곳부터와 나눔 줄을 접음 (작업 0642) — 접은 글이 무엇인지 못 박고 나머지만 한 줄 확인
+  const folded = phone ? ["예산을 넘는 곳 3곳", ...texts.filter((t) => leaf(t)?.closest('[data-testid="budget-row"][data-phone-fold]'))] : [];
+  if (phone) await expect(all("budget-row").filter((r) => r.checkVisibility())).toHaveLength(5);
   for (const text of texts) {
+    if (folded.includes(text)) {
+      await expect(leaf(text), text).not.toBeVisible();
+      continue;
+    }
     await expect(leaf(text), text).toBeTruthy();
     await expect(lines(leaf(text)), text).toBe(1);
   }
@@ -241,7 +250,7 @@ export const Spread270: Story = spreadStory("받은 날이 다름 — 270 에서
 export const Spread390: Story = spreadStory("받은 날이 다름 — 390", at(390));
 
 const stacked = (below: boolean): Play => async () => {
-  for (const r of all("budget-row")) {
+  for (const r of all("budget-row").filter((r) => r.checkVisibility())) {
     const name = [...r.querySelectorAll<HTMLElement>("*")].find((e) => e.textContent === r.dataset.city)!;
     const total = byId(r, "budget-total");
     if (below) await expect(rect(total).top).toBeGreaterThanOrEqual(rect(name).bottom - 1);
@@ -279,5 +288,36 @@ export const FaqFollows: Story = {
       await expect(first().querySelector("p")!.textContent).toBe(items(budget)[0]!.a);
       await waitFor(() => expect(top()).toBe(before));
     }
+  },
+};
+
+// 작업 0642 — 휴대폰은 상위 5곳 · "N곳 모두 보기" 시트에 전체 목록과 나눔 줄
+const allSheet = (close: "close" | "escape"): Play => async () => {
+  await expect(all("budget-row").filter((r) => r.checkVisibility()).map((r) => r.dataset.city)).toEqual(["하노이", "다낭", "방콕", "타이베이", "도쿄"]);
+  await expect(byId(page(), "budget-sep")).not.toBeVisible();
+  const row = document.querySelector<HTMLElement>('[data-testid="more-row"][data-row="all"]')!;
+  await expect(row.textContent).toContain("7곳 모두 보기");
+  row.scrollIntoView({ block: "center" });
+  const place = () => [document.documentElement.scrollHeight, Math.round(window.scrollY)];
+  const before = place();
+  const sheet = await openMore("all");
+  await expect(all("budget-row", sheet).map((r) => r.dataset.city)).toEqual(["하노이", "다낭", "방콕", "타이베이", "도쿄", "쿠알라룸푸르", "뉴욕"]);
+  for (const r of all("budget-row", sheet)) await expect(r).toBeVisible();
+  await expect(byId(sheet, "budget-sep")).toBeVisible();
+  await expect(byId(sheet, "budget-sep").textContent).toBe("예산을 넘는 곳 3곳");
+  await expect(doubledIds()).toEqual([]);
+  await expect(overflowX()).toBeLessThanOrEqual(0);
+  await closeMore("all", close);
+  await expect(place(), "페이지 높이 · 위치 그대로").toEqual(before);
+};
+export const All270: Story = { name: "270 · 다섯 곳 · 모두 보기 시트 · ✕", globals: at(270), play: allSheet("close") };
+export const All390: Story = { name: "390 · 다섯 곳 · 모두 보기 시트 · Esc", globals: at(390), play: allSheet("escape") };
+export const FewCities: Story = {
+  name: "390 · 5곳 이하면 더 보기 줄 없음",
+  globals: at(390),
+  render: () => <BudgetPage calendar={{ ...CALENDAR, cities: CALENDAR.cities.slice(0, 4) }} levels={LEVELS} />,
+  play: async () => {
+    await expect(all("budget-row").length).toBeLessThanOrEqual(5);
+    await expect(document.querySelector('[data-testid="more-row"]')).toBeNull();
   },
 };

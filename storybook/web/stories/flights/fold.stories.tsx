@@ -4,6 +4,7 @@ import { expect, userEvent, waitFor } from "storybook/test";
 import { FlightsPage } from "@/features/flights/flights-page";
 import { setPathname } from "../../mocks/next-navigation";
 import { airfare, fxMonthly, travel } from "../_fixtures/flights";
+import { openMore } from "../_play/more";
 import { byId, lines, overflowX, rect, round, spill } from "../_play/page";
 import { at } from "../_play/viewport";
 
@@ -26,7 +27,6 @@ export default meta;
 type Story = StoryObj;
 
 const id = (name: string) => byId(document.body, name);
-const all = (name: string) => [...document.querySelectorAll<HTMLElement>(`[data-testid="${name}"]`)];
 const ready = async () => {
   await waitFor(() => expect(id("airfare-section")).toBeVisible());
   id("airfare-section").scrollIntoView();
@@ -87,9 +87,14 @@ export const CitySheetChoose: Story = {
 // 시트를 연 채로 끝냄 — 대비 · 대화 상자 이름은 스토리 axe 가 확인
 export const CitySheetOpen: Story = { name: "도시 더보기 시트 열림 · 대비와 이름", play: openSheet };
 
-const legendItems = async () => {
+/** 휴대폰은 날짜 띠가 접혀 있어 "출발일별 가격" 시트 안에서 봄 (작업 0642) */
+const days = async (): Promise<ParentNode> => {
   await ready();
-  const box = id("airfare-legend");
+  return window.innerWidth < 640 ? openMore("days") : document;
+};
+const legendItems = async () => {
+  const root = await days();
+  const box = root.querySelector<HTMLElement>('[data-testid="airfare-legend"]')!;
   box.scrollIntoView({ block: "center" });
   const items = [...box.querySelectorAll("li")];
   await expect(items.length).toBeGreaterThanOrEqual(3);
@@ -102,7 +107,7 @@ export const Legend: Story = {
   play: async () => {
     const { box, items } = await legendItems();
     for (const item of items) await expect(lines(item), item.textContent!).toBe(1);
-    for (const sample of all("airfare-sample")) await expect(lines(sample), sample.textContent!).toBeLessThanOrEqual(1);
+    for (const sample of box.querySelectorAll<HTMLElement>('[data-testid="airfare-sample"]')) await expect(lines(sample), sample.textContent!).toBeLessThanOrEqual(1);
     await expect(distinct(items.map((e) => rect(e).left))).toBe(2);
     await expect(distinct(items.map((e) => rect(e).top))).toBe(2);
     await expect(spill(box)).toEqual([]);
@@ -120,7 +125,8 @@ export const LegendWide: Story = {
 export const Calendar: Story = {
   name: "세로 달력 · '오늘' 한 줄 · 줄 안 좌우 여백 같음",
   play: async () => {
-    await ready();
+    const root = await days();
+    const all = (name: string) => [...root.querySelectorAll<HTMLElement>(`[data-testid="${name}"]`)];
     // 달력은 가장 저렴한 날이 있는 쪽으로 가로로 넘겨져 있어, 화면 안에 보이는 줄로 잼
     const shown = () => all("airfare-day").filter((d) => d.checkVisibility() && rect(d).width > 0 && rect(d).left >= 0 && rect(d).right <= window.innerWidth);
     await waitFor(() => expect(shown().length).toBeGreaterThan(0));
@@ -140,21 +146,16 @@ export const Calendar: Story = {
   },
 };
 
-/** 달력 구역의 마지막 글(읽는 글) */
-const lastText = () => {
-  // 0628: 가격 글자판의 숫자 칸(aria-hidden · 쌓인 숫자를 둘러싼 칸이 잘라 화면에는 안 보임)은 읽는 글이 아님 · 요일 구역이 짧아지며 아래로 내려와 재는 대상이 됐음
-  const leaves = [...id("airfare-section").querySelectorAll<HTMLElement>("*")].filter((e) => !e.closest('[aria-hidden="true"]') && e.checkVisibility({ checkVisibilityCSS: true }) && rect(e).height > 1 && e.children.length === 0 && e.textContent!.trim());
-  return leaves.reduce((a, b) => (rect(b).bottom > rect(a).bottom ? b : a));
+/** 휴대폰 칸 사이 여백 — 달력 구역 아래에서 "더 보기" 묶음까지 (접은 칸 · 작업 0642) */
+export const SectionGap: Story = {
+  name: "달력 구역과 더 보기 묶음 사이 24px 이하",
+  play: async () => {
+    await ready();
+    await expect(id("flights-back")).not.toBeVisible();
+    const more = id("more-section");
+    await expect(rect(more).top - rect(id("airfare-section")).bottom).toBeLessThanOrEqual(24);
+  },
 };
-/** 달력 구역의 마지막 글 아래끝에서 그래프 카드 위끝까지 */
-const gap = () => rect(id("flights-ticket")).top - rect(lastText()).bottom;
-const space = (want: number): Story["play"] => async () => {
-  await ready();
-  await waitFor(() => expect(id("flights-ticket")).toBeInTheDocument());
-  await waitFor(() => expect(Math.abs(gap() - want)).toBeLessThanOrEqual(4));
-  await expect(id("airfare-note").contains(lastText())).toBe(true); // 재는 글은 안내 글
-};
-export const SectionGap: Story = { name: "달력 안내 글 ~ 그래프 카드 간격 96 @design", play: space(96) };
 export const SectionGapWide: Story = {
   name: "1280 · 그래프 카드 위 여백 96 그대로 @design",
   globals: at(1280),

@@ -5,10 +5,11 @@ import { flightsFaq } from "@/features/flights/flights-faq";
 import { FlightsPage } from "@/features/flights/flights-page";
 import { setPathname } from "../../mocks/next-navigation";
 import { airfare, fxMonthly, travel } from "../_fixtures/flights";
-import { frames } from "../../../ui/stories/_play/clock";
+import { finishAnimations, frames } from "../../../ui/stories/_play/clock";
 import { colorIn } from "../_play/color";
 import { faqSection, faqWorks } from "../_play/faq";
 import { fullMotion } from "../_play/motion";
+import { closeMore, openMore } from "../_play/more";
 import { byId, lines, overflowX, rect, round, spill } from "../_play/page";
 import { at, custom, pixel } from "../_play/viewport";
 
@@ -45,13 +46,17 @@ async function drawn() {
 
 const barNames: Story["play"] = async () => {
   await ready();
-  // 휴대폰은 key 달 줄만 보임(0628) · 숨긴 줄의 낭독 이름은 숨겨져 있어 보이는 줄만 봄
-  const rows = all("window-month").filter((r) => r.checkVisibility());
-  await expect(rows.length).toBeGreaterThan(0);
+  // 휴대폰은 구역이 접혀 있어 "달마다 항공료 지수" 시트의 달 단추를 봄 (작업 0642)
+  const phone = window.innerWidth < 640;
+  const root: ParentNode = phone ? await openMore("window") : document;
+  const rows = [...root.querySelectorAll<HTMLElement>(`[data-testid="${phone ? "window-sheet-month" : "window-month"}"]`)];
+  await expect(rows).toHaveLength(12);
   for (const r of rows) {
+    await expect(r).toBeVisible();
     await expect(r).not.toHaveAttribute("aria-label");
     await expect(r.innerText.replace(/\s+/g, " ").trim().startsWith(`${r.dataset.month}월`)).toBe(true);
   }
+  if (phone) await closeMore("window");
 };
 
 export const Names: Story = {
@@ -74,9 +79,8 @@ export const Names: Story = {
     await expect(all("flights-hero")).toHaveLength(1);
     await expect(all("flights-ticket")).toHaveLength(1);
     await expect(id("window-section").nextElementSibling).toBe(id("airfare-section"));
-    const tops = ["flights-hero", "window-section", "airfare-section"].map((n) => rect(id(n)).top);
-    await expect(tops[0]).toBeLessThan(tops[1]);
-    await expect(tops[1]).toBeLessThan(tops[2]);
+    const follows = (a: string, b: string) => Boolean(id(a).compareDocumentPosition(id(b)) & Node.DOCUMENT_POSITION_FOLLOWING);
+    await expect([follows("flights-hero", "window-section"), follows("window-section", "airfare-section")]).toEqual([true, true]);
   },
 };
 export const BarNamesNarrow: Story = { name: "375 · 달 막대 이름", globals: at(375), play: barNames };
@@ -402,8 +406,10 @@ function widerText() {
 }
 async function listFits() {
   await ready();
-  const ticket = id("flights-ticket");
-  const list = byId(ticket, "metric-list");
+  // 휴대폰은 그래프 카드가 접혀 있어 "작년과 비교" 시트 안의 목록을 봄 (작업 0642)
+  await expect(id("flights-back")).not.toBeVisible();
+  const sheet = await openMore("yoy");
+  const list = byId(sheet, "metric-list");
   await expect(list).toBeVisible();
   await expect(shown("travel-graph")).toBe(false);
   await expect(shown("yoy-cards")).toBe(false);
@@ -413,30 +419,27 @@ async function listFits() {
     return false;
   };
   for (const name of ["travel-graph", "yoy-cards"]) await expect(gone(id(name))).toBe(true);
-  await expect(rows()).toHaveLength(3);
-  await waitFor(() => expect(spill(ticket)).toEqual([]));
+  await expect(rows().filter((r) => sheet.contains(r))).toHaveLength(3);
+  await waitFor(() => expect(spill(sheet)).toEqual([]));
   // 줄을 꺾지 않는 글은 상자는 안에 있어도 글자가 넘칠 수 있음
-  const clipped = [...ticket.querySelectorAll<HTMLElement>("h2, p, li, div")].filter((e) => e.checkVisibility() && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1).map(text);
+  const clipped = [...sheet.querySelectorAll<HTMLElement>("h2, p, li, div")].filter((e) => e.checkVisibility() && e.clientWidth > 0 && e.scrollWidth > e.clientWidth + 1).map(text);
   await expect(clipped).toEqual([]);
   await expect(overflowX()).toBeLessThanOrEqual(0);
 }
+/** 시트 안의 지표 줄 */
+const sheetRows = () => rows().filter((r) => r.closest('[data-testid="more-yoy"]'));
 const list: Story["play"] = async () => {
   await listFits();
-  const [air, tour, fx] = rows();
+  const [air, tour, fx] = sheetRows();
   // 고정 자료의 마지막 달(2026-11) 값과 작년 같은 달 대비
   for (const [row, texts] of [[air, ["국제항공료", "11월", "123.4", "▲ 작년보다 +3.0%"]], [tour, ["해외단체여행비", "115.4", "▲ 작년보다 +3.2%"]], [fx, ["원/달러", "11월 평균", "1,490원", "최근 2년 흐름"]]] as const)
     for (const t of texts) await expect(row).toHaveTextContent(t);
   await expect(text(fx)).not.toContain("작년");
   await expect(text(id("metric-list"))).not.toMatch(/최고|최저(?!가)/);
   // 작은 선은 꾸밈 그림 — 낭독에서 뺌
-  for (const row of rows()) await expect(row.querySelector("svg")!.closest('[aria-hidden="true"]')).not.toBeNull();
-  // 0628: 글자판은 목록에서 빠져 "최고 · 최저 보기" 시트로 옮김 · 원/달러 아래 줄 없음
-  await expect(all("metric-cheap-board")).toHaveLength(0);
-  await expect(id("peak-open")).toBeVisible();
+  for (const row of sheetRows()) await expect(row.querySelector("svg")!.closest('[aria-hidden="true"]')).not.toBeNull();
   // 숫자판은 넓은 화면 숫자판의 첫 달 하나 · 판 전체를 한 문장으로 읽음 (시트 안)
   const first = byId(id("yoy-cards"), "cheap-board").querySelector("[aria-label]")!.getAttribute("aria-label")!.match(/\d+월/)![0];
-  await userEvent.click(id("peak-open"));
-  await waitFor(() => expect(id("peak-sheet")).toBeVisible());
   const board = id("metric-cheap-board").querySelector("[aria-label]")!.getAttribute("aria-label")!;
   await expect(board.match(/\d+월/g)).toEqual([first]);
 };
@@ -450,11 +453,12 @@ export const List639: Story = { name: "639 · 지표 목록만 · 그래프 · �
 export const ListWideFont440: Story = { name: "440 넓은 글꼴 · 목록 넘침 없음 · 이름 한 줄", ...custom(440), beforeEach: widerText, play: listFits };
 // 폭 나누기는 CSS 만 — 처음 그린 뒤 아래 요소가 움직이지 않음 (작업 0522)
 export const ListStable: Story = {
-  name: "390 · 목록 카드 · 그린 뒤 높이 · 아래 요소 위치 같음",
+  name: "390 · 시트 목록 · 그린 뒤 높이 · 위치 같음",
   globals: at(390),
   play: async () => {
     await listFits();
-    const where = () => ["flights-ticket", "window-section", "airfare-section"].map((n) => [rect(id(n)).top + window.scrollY, rect(id(n)).height].map(round));
+    const where = () => [rect(byId(id("more-yoy"), "metric-list")).top, rect(byId(id("more-yoy"), "metric-list")).height].map(round);
+    await finishAnimations();
     const before = where();
     await frames(30);
     await expect(where()).toEqual(before);
@@ -464,16 +468,16 @@ export const ListWideFont: Story = { name: "270 넓은 글꼴 · 목록 넘침 �
 // 카드 폭만 바꾸므로 제목 크기는 화면 폭 기준(360 미만 보정)이 그대로 — 화면 폭 구간마다 따로 비교
 const sameHeight = (screens: number[]): Story["play"] => async () => {
   await listFits();
-  const ticket = id("flights-ticket");
-  // 화면 폭이 screen 일 때의 카드 폭 (좌우 여백 16px 로 가정 · 높이만 비교)
+  const card = byId(id("more-yoy"), "metric-list");
+  // 화면 폭이 screen 일 때의 목록 폭 (좌우 여백 16px 로 가정 · 높이만 비교)
   const heights: number[] = [];
   for (const screen of screens) {
-    ticket.style.width = `${screen - 32}px`;
-    await waitFor(() => expect(round(rect(ticket).width)).toBe(screen - 32));
-    for (const row of rows()) await expect(lines(row.querySelector("p")!)).toBe(1);
-    heights.push(Math.round(rect(ticket).height));
+    card.style.width = `${screen - 32}px`;
+    await waitFor(() => expect(round(card.offsetWidth)).toBe(screen - 32));
+    for (const row of sheetRows()) await expect(lines(row.querySelector("p")!)).toBe(1);
+    heights.push(card.offsetHeight);
   }
-  ticket.style.width = "";
+  card.style.width = "";
   await expect(heights).toEqual(heights.map(() => heights[0]));
 };
 export const ListHeight: Story = { name: "360 미만 · 폭이 바뀌어도 목록 카드 높이 같음", ...custom(359), play: sameHeight([270, 320, 359]) };

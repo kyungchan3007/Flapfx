@@ -124,8 +124,9 @@ const folded: NonNullable<Story["play"]> = async () =>
     const s = snap(0);
     await expect(s.state).toBe("pill");
     await expect(all("dest-pill")).toHaveLength(1);
-    await expect(all("dest-pill-flag")).toHaveLength(rows.length);
-    await expect(all("dest-pill-text")[0]).toHaveTextContent("도착지 4곳 중 2곳이 최근 90일 중 싼 편");
+    // 휴대폰은 보이는 두 곳만 셈 (작업 0642)
+    await expect(all("dest-pill-flag")).toHaveLength(window.innerWidth < 640 ? 2 : rows.length);
+    await expect(all("dest-pill-text")[0]).toHaveTextContent(window.innerWidth < 640 ? /도착지 2곳 중 \d곳이 최근 90일 중 싼 편/ : "도착지 4곳 중 2곳이 최근 90일 중 싼 편");
     const box = card().getBoundingClientRect();
     const pill = all("dest-pill")[0]!.getBoundingClientRect();
     await expect(s.h).toBeGreaterThanOrEqual(40);
