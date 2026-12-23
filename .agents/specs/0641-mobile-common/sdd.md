@@ -85,7 +85,7 @@
 - .agents/specs/0641-mobile-common/**
 
 ## 계획 밖 변경 이유
--
+- apps/web/src/features/currencies/search/use-search-stuck.ts — 휴대폰에 바닥 환율 띠가 없어져 검색 목록의 아래 경계를 탭 바로 재게 함 (위험 칸에 적어 둔 확인 결과)
 
 ## 위험
 - 탭 바가 시트 · 인트로 · 항공 도시 시트(z-50) 위로 올라오면 안 됨 → z 46 · 인트로는 형제를 inert 로 막음(use-intro-modal). 스토리로 확인
@@ -122,3 +122,9 @@
 - 읽기 · 찾기 · CI 로그는 자리 서브에이전트
 
 ## 계획과 달라진 점
+- 탭 바의 움직임 줄이기는 tab-bar.css 가 아니라 tab-bar.tsx 의 motion-reduce 클래스로 함 (기존 코드 규칙)
+
+## 커밋 경고 판단
+- `mx-auto max-w-page`: 그대로 둠. 폭은 이미 토큰
+- `bg-surface text-fg`: 그대로 둠. 페이지 바탕 토큰 두 개뿐
+- `mt-2 text-note`: 그대로 둠. 글자 모양은 이미 공통이고 위 간격만 겹침
