@@ -49,6 +49,7 @@
   - B 의 이후에서 `/calc` 의 화면 흐름 그림(`screenshot-thumbnails`)으로 글꼴이 바뀌는 모습을 확인
 - 화면 확인: 두 미리보기의 `/` · `/calc` 를 1280 · 390 으로 캡처해 글꼴 · 줄바꿈이 같은지 비교
 - 결과: `.agents/specs/0636-font-preload/results.md` · 운영과 같은 조건이 아님을 첫머리에 적음
+- 커밋 경고 판단: `bg-surface text-fg` 7개 파일 → 그대로 둠 (이번에 바꾸지 않은 기존 줄)
 
 ## 허점
 - 어드민(`apps/admin/src/app/layout.tsx`)도 같은 글꼴 설정이라 같은 문제가 있을 것으로 보임 (재지 않음 · 이번 범위 밖)
