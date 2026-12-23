@@ -34,7 +34,7 @@
 - .agents/specs/0638-home-weight/** (lead · `results.md` 는 test)
 
 ## 계획 밖 변경 이유
-- 없음
+- apps/web/src/checks/intro-structure.test.ts — three 를 가져오는 파일이 scene.ts 하나뿐인지 보는 검사가 새 파일 city-waves.ts 를 막음. 허용 목록에 더하고, city-waves.ts 를 scene.ts 만 가져오는지 보는 검사를 추가함 (three 가 홈 첫 로딩에 실리지 않는 보호 유지)
 
 ## 위험
 - 빨리 2단계로 넘어가면 건물이 아직 없을 수 있음 → 가까운 순서로 받고 투명도로 나타냄 · 느린 통신에서 캡처로 확인
