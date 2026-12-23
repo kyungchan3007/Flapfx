@@ -747,8 +747,8 @@ const faq: Story["play"] = async () => {
   await faqWorks("flights-faq", flightsFaq(pointsOf("air-fare"), pointsOf("package-tour")));
   await expect(rect(faqSection("flights-faq")!).top).toBeGreaterThanOrEqual(rect(id("airfare-section")).bottom - 1);
 };
-export const Faq: Story = { name: "자주 묻는 질문 — 셋 · 앞 둘 펼침 · 키보드 · 맨 아래", play: faq };
-export const Faq270: Story = { name: "270 · 자주 묻는 질문 — 넘침 없음", globals: at(270), play: faq };
+export const Faq: Story = { name: "자주 묻는 질문 — 셋 · 1280 앞 둘 펼침 · 키보드 · 맨 아래", globals: at(1280), play: faq };
+export const Faq270: Story = { name: "270 · 자주 묻는 질문 — 모두 닫힘 · 넘침 없음", globals: at(270), play: faq };
 export const FaqNoIndex: Story = {
   name: "지수 없음 — 질문 구역 없음",
   render: () => <FlightsPage travel={travel.map((t) => ({ ...t, points: null }))} fxMonthly={fxMonthly} airfare={airfare} />,

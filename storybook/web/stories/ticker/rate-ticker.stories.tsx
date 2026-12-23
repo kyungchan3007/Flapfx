@@ -1,12 +1,10 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
-import { expect, userEvent, waitFor, within } from "storybook/test";
+import { expect, waitFor, within } from "storybook/test";
 import type { TickerItem } from "@/shared/ticker/ticker";
-import { FixedTicker } from "@/shared/ticker/fixed-ticker";
-import { SiteNav } from "@/shared/nav/site-nav";
 import { RateTicker } from "@/shared/ticker/rate-ticker";
 import { allowMotion } from "../_play/motion";
 import { colorIn } from "../_play/color";
-import { at, custom } from "../_play/viewport";
+import { at } from "../_play/viewport";
 
 const meta = {
   title: "운영/ticker/RateTicker",
@@ -74,30 +72,6 @@ export const Flowing: Story = {
 export const Empty: Story = {
   name: "빈 값",
   render: () => <RateTicker items={[]} date={null} variant="hero" />,
-};
-
-// e2e rate-ticker 겹치는 순서 (작업 0508) — 낮은 화면이라 펼친 메뉴가 바닥 띠 자리까지 내려옴
-export const MenuAbove: Story = {
-  name: "휴대폰 · 펼친 메뉴가 바닥 띠 위",
-  ...custom(412, 300),
-  render: () => (
-    <>
-      <SiteNav page="currencies" />
-      <FixedTicker items={items} date="12.03" />
-    </>
-  ),
-  play: async ({ canvasElement }) => {
-    const button = within(canvasElement).getByRole("button", { name: /메뉴/ });
-    await userEvent.click(button);
-    await waitFor(() => expect(button).toHaveAttribute("aria-expanded", "true"));
-    const ticker = canvasElement.querySelector('[data-testid="rate-ticker"]')!;
-    const header = canvasElement.querySelector("header")!;
-    const t = ticker.getBoundingClientRect();
-    const covered = () => [...header.querySelectorAll("*")].reduce((m, e) => Math.max(m, e.getBoundingClientRect().bottom), 0);
-    await waitFor(() => expect(covered()).toBeGreaterThan(t.top + 2));
-    const top = document.elementFromPoint(window.innerWidth / 2, t.top + 2);
-    await expect(top?.closest("header")).toBe(header);
-  },
 };
 
 // 폭에 따라 배치가 달라지는 곳은 경계 폭 스토리를 따로 둠 — 실행기가 폭을 돌지 않음 (작업 0513)

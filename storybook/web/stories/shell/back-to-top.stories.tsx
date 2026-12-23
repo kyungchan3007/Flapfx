@@ -2,6 +2,7 @@
 import type { Meta, StoryObj } from "@storybook/react-vite";
 import { expect, userEvent, waitFor, within } from "storybook/test";
 import { BackToTop } from "@/features/back-to-top/back-to-top";
+import { TabBar } from "@/features/tab-bar/tab-bar";
 import { FixedTicker } from "@/shared/ticker/fixed-ticker";
 import type { TickerItem } from "@/shared/ticker/ticker";
 import { CurrencyPage, onPath } from "../currencies/page";
@@ -107,7 +108,6 @@ const place = (size: number, side: number, ticker: boolean): Play => async () =>
   await expect(b.top).toBeGreaterThanOrEqual(0);
   await expect(b.bottom).toBeLessThanOrEqual(innerHeight);
   const fixed = document.querySelector('[data-testid="rate-ticker"][data-variant="fixed"]');
-  // 0628: 휴대폰 띠는 내리면 transform 으로 숨음 · 단추는 따라 움직이지 않으므로 띠가 제자리에 있을 때의 윗선(화면 높이 - 띠 높이)과 비교
   if (ticker) await expect(Math.abs(innerHeight - (fixed as HTMLElement).offsetHeight - b.bottom - 16)).toBeLessThanOrEqual(1);
   else {
     await expect(fixed).toBeNull();
@@ -115,7 +115,26 @@ const place = (size: number, side: number, ticker: boolean): Play => async () =>
   }
 };
 export const Place: Story = { name: "크기 52 · 오른쪽 32 · 띠 위 16", play: place(52, 32, true) };
-export const PlacePhone: Story = { name: "휴대폰 · 크기 48 · 오른쪽 16 · 띠 위 16", ...pixel, play: place(48, 16, true) };
+// 작업 0641 — 휴대폰은 탭 바 위 12px (간격 10 + 탭 바 66 + 12 = 바닥에서 88)
+const aboveTabs: Play = async () => {
+  await down();
+  const b = rect(btn());
+  await expect([Math.round(b.width), Math.round(b.height)]).toEqual([48, 48]);
+  await expect(Math.abs(document.documentElement.clientWidth - b.right - 16)).toBeLessThanOrEqual(1);
+  await expect(Math.abs(innerHeight - b.bottom - 88)).toBeLessThanOrEqual(1);
+  const bar = byId(document.body, "tab-bar");
+  await expect(Math.abs(rect(bar).top - b.bottom - 12), "탭 바(원래 크기) 윗선과 12px").toBeLessThanOrEqual(1);
+};
+const withTabs = () => (
+  <>
+    <CurrencyPage code="USD" />
+    <FixedTicker items={items} date="12.03" />
+    <TabBar />
+    <BackToTop />
+  </>
+);
+export const PlacePhone: Story = { name: "412 · 크기 48 · 오른쪽 16 · 탭 바 위 12", ...pixel, render: withTabs, play: aboveTabs };
+export const PlacePhone390: Story = { name: "390 · 탭 바 위 12", globals: at(390), render: withTabs, play: aboveTabs };
 
 const home = {
   beforeEach: onHome,

@@ -3,7 +3,7 @@
 //   builder · geo 가 다는 표시: src/checks/pages-redesign.test.ts 머리 주석의 data-testid 목록
 //   모바일 쌓임 순서(Figma 설명)는 "휴대폰" 프로젝트에서만 · 2단 배치(입력 왼쪽 · 결과 오른쪽 등)는 "넓은 화면" 프로젝트에서만
 import { type Page, expect, test } from "@playwright/test";
-import { hydrated, openMenuIfCollapsed } from "./helpers";
+import { hydrated } from "./helpers";
 import { forceDefaultHero } from "./default-hero";
 
 test.beforeEach(async ({ page }) => {
@@ -44,10 +44,11 @@ test.describe("여행 물가 — 통화로 거르기 (작업 0193)", () => {
   });
 });
 
-test("메뉴 — 새 화면으로 이동 (휴대폰은 메뉴 버튼을 먼저 펼침) @critical", async ({ page }) => {
+test("메뉴 — 새 화면으로 이동 (휴대폰은 아래 탭 바 · 작업 0641) @critical", async ({ page }) => {
   // 작업실 · GEO 측정 사이 이동은 어드민 틀에서 (admin.spec.ts · 작업 0302 · 0303)
   await page.goto("/");
-  await openMenuIfCollapsed(page);
-  await page.getByRole("banner").getByRole("navigation").getByRole("link", { name: "직구 계산", exact: true }).click();
+  const phone = page.viewportSize()!.width < 640;
+  const nav = phone ? page.getByRole("navigation", { name: "주요 페이지" }) : page.getByRole("banner").getByRole("navigation");
+  await nav.getByRole("link", { name: phone ? "직구" : "직구 계산", exact: true }).click();
   await expect(page).toHaveURL(/\/calc\/?$/);
 });

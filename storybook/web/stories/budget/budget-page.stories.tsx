@@ -263,8 +263,8 @@ const items = (budget: number) => budgetFaq(rankBudget({ calendar: CALENDAR, lev
 const faq: Play = async () => {
   await faqWorks("budget-faq", items(1_000_000));
 };
-export const Faq: Story = { name: "자주 묻는 질문 — 셋 · 앞 둘 펼침 · 키보드", play: faq };
-export const Faq270: Story = { name: "270 · 자주 묻는 질문 — 넘침 없음", globals: at(270), play: faq };
+export const Faq: Story = { name: "자주 묻는 질문 — 셋 · 1280 앞 둘 펼침 · 키보드", globals: at(1280), play: faq };
+export const Faq270: Story = { name: "270 · 자주 묻는 질문 — 모두 닫힘 · 넘침 없음", globals: at(270), play: faq };
 export const FaqFollows: Story = {
   name: "390 · 예산을 바꾸면 첫 질문과 답이 바뀌고 위 자리는 그대로",
   globals: at(390),
