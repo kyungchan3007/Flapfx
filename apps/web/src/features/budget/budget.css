@@ -318,6 +318,9 @@
   .bud-count {
     font-size: 2.25rem;
   }
+  .bud-legend {
+    margin-top: 1.5rem;
+  }
   .bud-row {
     grid-template-columns: 1.25rem minmax(0, 1fr) auto;
     grid-template-areas:
