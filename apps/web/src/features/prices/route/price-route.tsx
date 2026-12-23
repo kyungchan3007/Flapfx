@@ -206,7 +206,7 @@ function Route({ stops, rt, extras, signalOf, percentileOf, latestYear }: { stop
   const x0 = x(stops[0].value);
   const x1 = x(stops[n - 1].value);
   return (
-    <section data-testid="route-section" aria-label="나라별 물가 노선" className="relative mb-[4.5rem] sm:mb-24">
+    <section data-testid="route-section" aria-label="나라별 물가 노선" className="relative mb-6 sm:mb-24">
       <div data-testid="route-stage" className="w-full">
         <div className="mb-(--route-head-mb) flex items-end justify-between gap-6 max-[760px]:flex-col max-[760px]:items-stretch max-[760px]:gap-3">
           <div>
