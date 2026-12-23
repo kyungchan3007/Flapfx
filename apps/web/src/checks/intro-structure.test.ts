@@ -159,6 +159,31 @@ describe("건너뛰기 · 이전 · 움직임", () => {
   });
 });
 
+describe("건너뛰기 · 끝 장면 — 도시 모델 받기만 멈춤 (작업 0638)", () => {
+  const hook = () => read(join(INTRO, "state/use-intro.ts"));
+  const body = (name: string) => hook().match(new RegExp(`const ${name} = async \\(\\) => \\{[\\s\\S]*?\\n  \\};`))?.[0] ?? "";
+  const ON = "scene.current.leaving = true";
+
+  it("skip — 시작하자마자(사라지는 0.8초를 기다리기 전) 멈춤 신호를 켬 · hidden 은 켜지 않아 계속 그림", () => {
+    const skip = body("skip");
+    expect(skip).toContain(ON);
+    expect(skip.indexOf(ON)).toBeLessThan(skip.indexOf("await "));
+    expect(skip).not.toMatch(/\.hidden\s*=/);
+  });
+
+  it("endFade — 시작에서(움직임 줄이기 갈림 · 첫 기다림 전) 멈춤 신호를 켬", () => {
+    const end = body("endFade");
+    expect(end).toContain(ON);
+    expect(end.indexOf(ON)).toBeLessThan(end.indexOf("if (still)"));
+    expect(end.indexOf(ON)).toBeLessThan(end.indexOf("await "));
+  });
+
+  it("scene.ts — 늦게 받는 도시는 loadInTurn 으로 · 정리(alive)나 멈춤 신호(leaving)면 새로 시작하지 않음", () => {
+    const s = read(join(INTRO, "scene/scene.ts"));
+    expect(s).toMatch(/loadInTurn\([\s\S]{0,200}?!alive\s*\|\|\s*!?!?state\.leaving/);
+  });
+});
+
 describe("기능 폴더 규칙 — 홈 · 인트로가 서로 가져오지 않음", () => {
   it("features/intro 는 features/home 을 가져오지 않음 · features/home 은 features/intro 를 가져오지 않음", () => {
     for (const f of SRC(INTRO)) expect(read(f), rel(f)).not.toMatch(/from\s*"(@\/features\/home|\.\.\/\.\.\/home)/);
