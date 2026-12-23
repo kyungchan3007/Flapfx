@@ -112,3 +112,16 @@ export const InHtml: Story = {
     await expect(b).toContain("예산을 넘는 곳 3곳");
   },
 };
+
+/** 두 칸 사이의 빈 자리 — 상자 사이 + 앞 칸 아래 · 뒤 칸 위 안쪽 여백 */
+const between = (a: string, b: string): Story["play"] => async () => {
+  await waitFor(() => expect(document.querySelector(b)).toBeVisible());
+  const [prev, next] = [document.querySelector<HTMLElement>(a)!, document.querySelector<HTMLElement>(b)!];
+  await expect(rect(next).top - rect(prev).bottom + parseFloat(getComputedStyle(prev).paddingBottom) + parseFloat(getComputedStyle(next).paddingTop)).toBeLessThanOrEqual(24);
+};
+const switchToTitle = between('[data-testid="trip-switch"]', '[data-testid="flights-hero"]');
+const summaryToLegend = between(".bud-top", ".bud-legend");
+export const FlightsTop390: Story = { name: "여행 타이밍 · 390 · 전환 → 제목 24px 이하", ...phone, beforeEach: onPath("/flights"), render: flights, play: switchToTitle };
+export const FlightsTop270: Story = { name: "여행 타이밍 · 270 · 전환 → 제목 24px 이하", ...custom(270), beforeEach: onPath("/flights"), render: flights, play: switchToTitle };
+export const BudgetLegend390: Story = { name: "예산 · 390 · 요약 → 범례 24px 이하", ...phone, beforeEach: onPath("/budget"), render: budget, play: summaryToLegend };
+export const BudgetLegend270: Story = { name: "예산 · 270 · 요약 → 범례 24px 이하", ...custom(270), beforeEach: onPath("/budget"), render: budget, play: summaryToLegend };
