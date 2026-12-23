@@ -10,6 +10,7 @@ import { OutageNotice } from "@/shared/outage/outage-notice";
 import { BackToTop } from "@/features/back-to-top/back-to-top";
 import { FixedTicker } from "@/shared/ticker/fixed-ticker";
 import { tickerDate, tickerItems } from "@/shared/ticker/ticker";
+import { TabBar } from "@/features/tab-bar/tab-bar";
 import { api } from "@hav/shared/api";
 import "./globals.css";
 
@@ -52,6 +53,7 @@ export default async function RootLayout({ children }: LayoutProps<"/">) {
         <OutageNotice show={outageActive()} />
         {children}
         <FixedTicker items={items} date={tickerDate(latest.ok ? latest.data.date : null)} />
+        <TabBar />
         <BackToTop />
         <AnalyticsScript />
       </body>

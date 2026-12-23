@@ -291,6 +291,10 @@
   .bud {
     padding: 1.5rem 1rem 3rem;
   }
+  /* 여행 전환(작업 0641) — 화면 좌우 여백은 .bud 가 이미 줌 · 위는 다른 화면과 같은 12px */
+  .bud > [data-testid="trip-switch"] {
+    margin: -0.75rem 0 1rem;
+  }
   .bud h1 {
     font-size: min(1.75rem, calc(100cqw / (var(--chars) * 0.82)));
     line-height: 2.25rem;

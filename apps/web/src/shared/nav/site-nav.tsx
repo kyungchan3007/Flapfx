@@ -6,5 +6,6 @@ import { type Page, navLinks } from "./nav-links";
 export type { Page };
 
 export function SiteNav({ page }: { page: Page }) {
-  return <NavBar title="flapfx" links={navLinks(page)} />;
+  // 휴대폰 이동은 하단 탭 바(작업 0641)가 맡음 — 햄버거 없음
+  return <NavBar title="flapfx" links={navLinks(page)} phoneMenu={false} />;
 }

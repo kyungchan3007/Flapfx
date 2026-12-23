@@ -4,6 +4,7 @@
 // 큰 문장 · 글자판 · 숫자 · 띠는 지수로 계산 · 자료가 없으면 "준비 중" · 글자판 · 탑승권 · 띠 없음 (숫자 · 달을 지어내지 않음) · 사진 없음 (사진 파일 · 부품은 그대로 · 삭제는 0222)
 import { kstDate } from "@hav/shared/date";
 import { SiteNav } from "@/shared/nav/site-nav";
+import { TripSwitch } from "@/shared/nav/trip-switch";
 import { FlapBoard } from "@hav/ui/data/flap-board";
 import { PageFooter } from "@hav/ui/layout/page-footer";
 import { TextLink } from "@hav/ui/text/text-link";
@@ -56,6 +57,7 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
     <>
       <SiteNav page="flights" />
       <main id="main" tabIndex={-1} className="bg-surface text-fg">
+        <TripSwitch page="flights" />
         <section data-testid="flights-hero" aria-labelledby="flights-title" className="border-b border-line bg-card px-4 py-12 sm:px-8 sm:py-16">
           <div className="mx-auto grid max-w-page items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-stretch lg:gap-14">
             <div className="lg:flex lg:flex-col lg:justify-center">
