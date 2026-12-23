@@ -13,6 +13,7 @@ import { FadeUpGroup } from "@hav/ui/motion/fade-up";
 import { SlideIn } from "@hav/ui/motion/slide-in";
 import { EmphText } from "@hav/ui/text/emph";
 import { Title } from "@hav/ui/text/heading";
+import type { CSSProperties } from "react";
 import type { IndexPoint } from "./travel-index";
 import { FLIGHTS_FAILED, yoyCard } from "./flights-copy";
 import { DataEmpty } from "@hav/ui/feedback/data-empty";
@@ -23,12 +24,14 @@ import type { AirfareCalendar } from "@hav/shared/airfare";
 import { AirfareCalendarSection } from "./calendar/airfare-calendar";
 import { FlightsGraph } from "./graph/flights-graph";
 import { FlightsMetricList } from "./graph/metric-list";
-import { PeakSheet } from "./graph/peak-sheet";
 import { STRIP_DOT, StripStat } from "./strip-stat";
 import { MiniBoard } from "./mini-board";
 import { WindowMonths } from "./window/window-months";
 import { UpdatesLink } from "@/shared/footer/updates-link";
 import { FaqSection } from "@/shared/faq/faq-section";
+import { AirfareProvider } from "./calendar/airfare-provider";
+import { FlightsMoreSection } from "./flights-more-section";
+import "./flights-page.css";
 
 export type { TravelItem };
 
@@ -52,20 +55,22 @@ function YoyItem({ name, points }: { name: string; points: IndexPoint[] | null }
 }
 
 export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = false }: { travel: TravelItem[]; fxMonthly: IndexPoint[]; airfare?: AirfareCalendar | null; /** 국제항공료 지수를 받으려다 실패함 — 발표 전이라 없는 것("준비 중")과 다름 (작업 0407) */ airFailed?: boolean }) {
-  const { air, nowMonth, graphAir, tour, ready, headline, failed, cheaps, board, strip, faq } = flightsPageView(travel, fxMonthly, airFailed);
+  const view = flightsPageView(travel, fxMonthly, airFailed);
+  const { air, nowMonth, graphAir, tour, ready, headline, failed, cheaps, board, strip, faq } = view;
   return (
     <>
       <SiteNav page="flights" />
+      <AirfareProvider calendar={airfare}>
       <main id="main" tabIndex={-1} className="bg-surface text-fg">
         <TripSwitch page="flights" />
-        <section data-testid="flights-hero" aria-labelledby="flights-title" className="border-b border-line bg-card px-4 py-12 sm:px-8 sm:py-16">
+        <section data-testid="flights-hero" aria-labelledby="flights-title" className="border-b border-line bg-card px-4 py-12 max-sm:pt-6 max-sm:pb-3 sm:px-8 sm:py-16">
           <div className="mx-auto grid max-w-page items-center gap-10 lg:grid-cols-[minmax(0,1.05fr)_minmax(0,1fr)] lg:items-stretch lg:gap-14">
-            <div className="lg:flex lg:flex-col lg:justify-center">
+            <div className="flights-head lg:flex lg:flex-col lg:justify-center">
               <Title as="h1" size="page" id="flights-title" className="text-cheap">
                 <EmphText text={headline} />
               </Title>
               {ready ? (
-                <p className="mt-6 max-w-[36em] text-body text-fg-2">항공료 · 단체여행 지수 (2020 = 100)</p>
+                <p className="flights-lede mt-6 max-w-[36em] text-body text-fg-2">항공료 · 단체여행 지수 (2020 = 100)</p>
               ) : failed ? (
                 <p className="mt-6 max-w-[36em] text-body text-fg-2">{FLIGHTS_FAILED.lead}</p>
               ) : (
@@ -73,7 +78,7 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
               )}
             </div>
             {board && (
-              <div data-testid="hero-board" className="flex min-w-0 justify-center lg:items-center lg:justify-end">
+              <div data-testid="hero-board" className="flights-board flex min-w-0 justify-center lg:items-center lg:justify-end" style={{ "--cols": board.cols } as CSSProperties}>
                 <FlapBoard rows={board.rows.map((r) => ({ ...r, tone: "dest" as const }))} cols={board.cols} label={board.label} />
               </div>
             )}
@@ -84,7 +89,7 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
         {/* 창밖 12달 바로 아래 새 구역 — 인천 출발 1주 왕복의 출발일별 최저가 (작업 0234) · 기존 구역은 그대로 */}
         <AirfareCalendarSection calendar={airfare} />
         {/* 표 뒤 구간 — 옅은 면(surface-2) · 절취선 끝 동그라미(홈)는 없고 점선만 (작업 0218 사용자 결정: 동그라미 없음) */}
-        <div data-testid="flights-back" className="bg-surface-2 px-4 pt-12 pb-10 sm:px-8 sm:pt-24">
+        <div data-testid="flights-back" data-phone-fold={ready ? "" : undefined} className="bg-surface-2 px-4 pt-12 pb-10 max-sm:pt-6 max-sm:pb-0 sm:px-8 sm:pt-24">
           <div className="mx-auto max-w-page">
             {failed && <DataEmpty kind="missing" title={FLIGHTS_FAILED.title} reason={FLIGHTS_FAILED.reason} links={FLIGHTS_FAILED.links} />}
             {ready && (
@@ -99,7 +104,6 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
                       </div>
                       <div className="mt-2 hidden max-sm:block">
                         {graphAir && <FlightsMetricList air={graphAir} tour={tour} fx={fxMonthly} />}
-                        <PeakSheet cheaps={cheaps} strip={strip} />
                       </div>
                     </div>
                     <div className="relative border-t-2 border-dashed border-line px-5 py-6 max-sm:hidden sm:px-8 sm:py-8 lg:border-t-0 lg:border-l-2">
@@ -144,14 +148,16 @@ export function FlightsPage({ travel, fxMonthly, airfare = null, airFailed = fal
             )}
           </div>
         </div>
+        <FlightsMoreSection view={view} fxMonthly={fxMonthly} airfare={airfare} />
         {faq.length > 0 && (
-          <div className="px-4 pb-10 sm:px-8">
+          <div className="px-4 pb-10 max-sm:pb-6 sm:px-8">
             <div className="mx-auto max-w-page">
               <FaqSection id="flights-faq" title="여행 타이밍, 자주 묻는 질문" items={faq} />
             </div>
           </div>
         )}
       </main>
+      </AirfareProvider>
       <PageFooter width="max-w-page" className="space-y-1">
         <p>자료: 통계청 외 · <TextLink href="/about" className="whitespace-nowrap">출처 전체 · 판단 기준</TextLink><UpdatesLink /></p>
       </PageFooter>

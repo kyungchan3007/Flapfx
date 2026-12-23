@@ -2,9 +2,9 @@
 import { Flag } from "@hav/ui/data/flag";
 import type { BudgetRow as Row } from "./budget-rank";
 
-export function BudgetRow({ row, line }: { row: Row; line: number }) {
+export function BudgetRow({ row, line, fold = false }: { row: Row; line: number; fold?: boolean }) {
   return (
-    <li data-testid="budget-row" data-city={row.city} className="bud-row" data-over={row.over || undefined}>
+    <li data-testid="budget-row" data-city={row.city} className="bud-row" data-over={row.over || undefined} data-phone-fold={fold ? "" : undefined}>
       <span className="bud-rank">{row.rank}</span>
       <div className="bud-who">
         <span aria-hidden="true">

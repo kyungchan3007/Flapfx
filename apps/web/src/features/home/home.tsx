@@ -12,6 +12,7 @@ import { SeaBoardHero } from "./dec-sea/sea-board-hero";
 import { SeaCardHero } from "./dec-sea/sea-card-hero";
 import { HeroCarousel } from "./carousel/hero-carousel";
 import { HomeTitle } from "./common/home-title-line";
+import { HomeMoreSection } from "./more/home-more-section";
 import { homeTitle } from "./common/home-title";
 import { HeroSection } from "./timing/hero-section";
 import type { CustomsRate } from "@/shared/customs/customs-rate";
@@ -48,6 +49,7 @@ export function Home({ latest, signals, airFare, levels = null, pageCodes = [], 
       />
       <YearBars timing={timing} calendar={calendar} />
       <DestinationsSection rows={destinationRows(signalRows, rates, DESTINATIONS as Destination[])} windowDays={windowDays} moreCount={moreCurrenciesCount(rates, DESTINATIONS)} />
+      <HomeMoreSection timing={timing} calendar={calendar} />
       </main>
       <HomeFooter />
     </>

@@ -42,3 +42,9 @@ export function rateAt(start: number | null, final: number, move: number, digits
   const k = 10 ** digits;
   return Math.round((start + (final - start) * move) * k) / k;
 }
+
+/** 휴대폰에서 보이는 도착지 줄 수 (작업 0642) — 셋째 줄부터 접음 */
+export const PHONE_DESTS = 2;
+
+/** 알약이 말하는 곳 = 펼치면 보이는 줄 */
+export const pillRows = <T,>(rows: T[], phone: boolean): T[] => (phone ? rows.slice(0, PHONE_DESTS) : rows);

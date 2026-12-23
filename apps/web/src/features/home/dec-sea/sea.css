@@ -269,3 +269,10 @@
     transition: none;
   }
 }
+
+/* 휴대폰은 엽서 묶음을 뺌 (작업 0642) */
+@variant max-sm {
+  .sc-stack {
+    display: none;
+  }
+}

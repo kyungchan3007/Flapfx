@@ -10,11 +10,46 @@ import { FareRankPlate } from "./fare-rank";
 import type { TravelTiming } from "./travel-timing";
 import { yearTicks, yearView } from "./year-bars-view";
 
-export function YearBars({ timing, calendar = null }: { timing: TravelTiming; calendar?: AirfareCalendar | null }) {
+export function YearBars({ timing, calendar = null, inSheet = false }: { timing: TravelTiming; calendar?: AirfareCalendar | null; /** 휴대폰 더 보기 시트 안 — 구역 제목 · 정해진 id 없이 (작업 0642) */ inSheet?: boolean }) {
   if (timing.kind !== "ready") return null;
   const { bars, label, nowMonth, rank } = yearView(timing, calendar);
+  const link = (
+    <Link data-fu={3} data-testid="year-link" href="/flights" prefetch={false} className="press-fade tap-44 max-sm:after:h-[52px]! inline-flex items-center gap-1.5 border-b-2 border-cheap pb-0.5 font-bold text-cheap hover:text-fg">
+      항공료 그래프 자세히 ›
+    </Link>
+  );
+  const chartGap = inSheet ? "" : "mt-8";
+  const body = (
+    <>
+      <div className={chartGap}>
+        <MonthBars
+          aria={label}
+          bars={bars.map((b) => ({ month: b.month, tone: b.tone, rel: b.heightPct === null ? null : b.heightPct / 100, value: b.value, now: b.now, widthPct: b.widthPct }))}
+          ticks={yearTicks(timing)}
+          highText="가장 비싼 달"
+          lowText="가장 저렴한 달"
+        />
+      </div>
+      <ul data-fu={4} className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-note max-sm:grid max-sm:grid-cols-2">
+        <li className="inline-flex items-center gap-2"><i aria-hidden className="inline-block h-1.5 w-[1.125rem] rounded-pill bg-pin-expensive" />가장 비싼 달</li>
+        <li className="inline-flex items-center gap-2"><i aria-hidden className="inline-block h-1.5 w-[1.125rem] rounded-pill bg-sun" />가장 저렴한 달</li>
+        <li className="inline-flex items-center gap-2"><i aria-hidden className="inline-block h-1.5 w-[1.125rem] rounded-pill bg-pin-cheap/25" />나머지 달</li>
+        {nowMonth !== null && <li data-testid="year-legend-now" className="inline-flex items-center gap-2"><i aria-hidden className="inline-block h-1.5 w-[1.125rem] rounded-pill bg-pin-cheap" />이번 달({nowMonth}월)</li>}
+      </ul>
+      <p data-fu={4} data-testid="year-note" className="mt-4 text-note">실제 요금이 아닌 지수 · 통계청 (2020 = 100)</p>
+      {rank && <FareRankPlate rank={rank} inSheet={inSheet} />}
+    </>
+  );
+  if (inSheet) {
+    return (
+      <div className="text-fg">
+        {body}
+        <div className="mt-4">{link}</div>
+      </div>
+    );
+  }
   return (
-    <section data-testid="year-section" aria-labelledby="year-title" className="px-4 pt-[4.5rem] text-fg sm:px-8 sm:pt-24">
+    <section data-testid="year-section" data-phone-fold="" aria-labelledby="year-title" className="px-4 pt-[4.5rem] text-fg sm:px-8 sm:pt-24">
       <FadeUpGroup className="mx-auto max-w-page">
         <div className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
           <div>
@@ -23,27 +58,9 @@ export function YearBars({ timing, calendar = null }: { timing: TravelTiming; ca
               {timing.cheapest}월이 가장 저렴합니다
             </Title>
           </div>
-          <Link data-fu={3} data-testid="year-link" href="/flights" prefetch={false} className="press-fade tap-44 max-sm:after:h-[52px]! inline-flex items-center gap-1.5 border-b-2 border-cheap pb-0.5 font-bold text-cheap hover:text-fg">
-            항공료 그래프 자세히 ›
-          </Link>
+          {link}
         </div>
-        <div className="mt-8">
-          <MonthBars
-            aria={label}
-            bars={bars.map((b) => ({ month: b.month, tone: b.tone, rel: b.heightPct === null ? null : b.heightPct / 100, value: b.value, now: b.now, widthPct: b.widthPct }))}
-            ticks={yearTicks(timing)}
-            highText="가장 비싼 달"
-            lowText="가장 저렴한 달"
-          />
-        </div>
-        <ul data-fu={4} className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-note max-sm:grid max-sm:grid-cols-2">
-          <li className="inline-flex items-center gap-2"><i aria-hidden className="inline-block h-1.5 w-[1.125rem] rounded-pill bg-pin-expensive" />가장 비싼 달</li>
-          <li className="inline-flex items-center gap-2"><i aria-hidden className="inline-block h-1.5 w-[1.125rem] rounded-pill bg-sun" />가장 저렴한 달</li>
-          <li className="inline-flex items-center gap-2"><i aria-hidden className="inline-block h-1.5 w-[1.125rem] rounded-pill bg-pin-cheap/25" />나머지 달</li>
-          {nowMonth !== null && <li data-testid="year-legend-now" className="inline-flex items-center gap-2"><i aria-hidden className="inline-block h-1.5 w-[1.125rem] rounded-pill bg-pin-cheap" />이번 달({nowMonth}월)</li>}
-        </ul>
-        <p data-fu={4} data-testid="year-note" className="mt-4 text-note">실제 요금이 아닌 지수 · 통계청 (2020 = 100)</p>
-        {rank && <FareRankPlate rank={rank} />}
+        {body}
       </FadeUpGroup>
     </section>
   );

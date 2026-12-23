@@ -17,15 +17,15 @@ function PriceText({ price, text, index }: { price: number; text: string; index:
   );
 }
 
-export function FareRankPlate({ rank }: { rank: FareRank }) {
+export function FareRankPlate({ rank, inSheet = false }: { rank: FareRank; /** 시트 안 — 본문 판과 id 가 겹치지 않게 (작업 0642) */ inSheet?: boolean }) {
   const { ref, phase } = useFarePhase();
   const title = `${rank.month}월 출발 실제 항공료`;
   return (
-    <section data-testid="fare-rank" aria-labelledby="fare-rank-title" data-phase={phase} className="fr">
+    <section data-testid="fare-rank" aria-labelledby={inSheet ? undefined : "fare-rank-title"} aria-label={inSheet ? title : undefined} data-phase={phase} className="fr">
       <i aria-hidden data-testid="fare-rank-line" className="fr-line" />
       <div className="fr-head">
         <div>
-          <h3 id="fare-rank-title" data-testid="fare-rank-title" className="fr-title">{title}</h3>
+          <h3 id={inSheet ? undefined : "fare-rank-title"} data-testid="fare-rank-title" className="fr-title">{title}</h3>
           <p data-testid="fare-rank-sub" className="fr-sub">인천국제공항 출발 · 왕복 최저가</p>
         </div>
         {rank.baseDate && (

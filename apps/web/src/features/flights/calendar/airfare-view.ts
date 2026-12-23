@@ -154,3 +154,6 @@ export const LEGEND = [
   { kind: "low", name: "싼 편", short: "싼 편" },
   { kind: "high", name: "비싼 편", short: "비싼 편" },
 ] as const;
+
+/** 날짜 칸 className — 토 · 일만 표시 */
+export const dayClass = (c: { sat: boolean; sun: boolean }) => ["af-d", c.sat && "sat", c.sun && "sun"].filter(Boolean).join(" ");
