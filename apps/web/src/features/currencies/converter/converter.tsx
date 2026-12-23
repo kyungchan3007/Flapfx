@@ -25,6 +25,7 @@ export function Converter({ code, rate, inSheet = false }: { code: string; rate:
   const noteId = `${idBase}-note`;
   const maxId = `${idBase}-max`;
   const fieldClass = inSheet ? "block" : "mt-5 block";
+  const noticeInset = inSheet ? "mx-1" : "mx-3"; // 시트는 270px 에서도 고시 기준 줄이 한 줄
   const shown = invalid || !foreign || result == null ? "—" : `${value("won")}원`;
   return (
     <div data-testid="converter-card" className="rounded-[1.5rem] border border-line bg-card p-3 shadow-ticket lg:sticky lg:top-[calc(var(--hav-nav-h)+1rem)]">
@@ -55,7 +56,7 @@ export function Converter({ code, rate, inSheet = false }: { code: string; rate:
           ))}
         </div>
       </section>
-      <div id={noteId} className="mx-3 mt-4 mb-2 border-t-2 border-dashed border-line pt-4 text-note">
+      <div id={noteId} className={`${noticeInset} mt-4 mb-2 border-t-2 border-dashed border-line pt-4 text-note`}>
         {/* 기준일 · 출처 줄은 금액이 틀려도 늘 남김(FX-01 · 작업 0298) — 틀린 입력에서는 송금 글만 안 보이게(자리는 그대로) */}
         <p className="m-0">
           {noticeSourceLine(rate)} · {SOURCE_NAME[rate.source]}

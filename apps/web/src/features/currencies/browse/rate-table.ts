@@ -43,10 +43,3 @@ export function splitColumns<T>(rows: T[]): [T[], T[]] {
 
 /** 목록 막대 너비 — 0~1 비율 × 막대 칸 (작업 0312 에 currency-table.tsx 에서 옮김) */
 export const barWidth = (bar: number, px: number) => `${(bar * px).toFixed(1)}px`;
-
-/** 휴대폰(640 미만) 둘러보기 표에서 먼저 보이는 줄 수 (작업 0629) — 나머지는 "N개 통화 모두 보기" 시트 */
-export const BRIEF_ROWS = 5;
-/** 접히는 줄인가 — 차례(0 부터 · 두 단을 이은 순서)가 앞 5줄 뒤 */
-export const isExtraRow = (index: number): boolean => index >= BRIEF_ROWS;
-/** "모두 보기" 버튼 글 — 숫자는 실제 통화 수 */
-export const allText = (count: number): string => `${count}개 통화 모두 보기`;
