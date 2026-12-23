@@ -132,4 +132,9 @@ describe("글꼴 불러오기 — IBM Plex Sans KR 700 (F2)", () => {
   it("굵기 400 · 600 · 700 을 next/font 로 함께 불러옴 (Gasoek One 은 작업 0176 에서 큰 제목을 떠나 로고에만 · 불러오는지는 font-pretendard.test.ts 가 검사)", () => {
     expect(layout).toMatch(/IBM_Plex_Sans_KR\(\{[^}]*weight:\s*\[\s*"400"\s*,\s*"600"\s*,\s*"700"\s*\]/);
   });
+
+  // 작업 0636: 한글 조각에 묶음 이름이 없어 미리 받기를 켜면 조각 187개를 모두 받음
+  it("본문 글꼴은 미리 받지 않음 (preload: false · 화면에 쓰인 글자의 조각만 받음)", () => {
+    expect(layout).toMatch(/IBM_Plex_Sans_KR\(\{[^}]*\bpreload:\s*false\b/);
+  });
 });
