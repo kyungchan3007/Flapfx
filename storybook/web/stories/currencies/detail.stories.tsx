@@ -481,6 +481,12 @@ const firstVerdict: Story["play"] = async () => {
   await ready();
   await document.fonts.ready;
   const verdict = await waitFor(() => within(doc()).getByText(/^최근 \d+일 중 (싼 편|보통|비싼 편)입니다\.$/));
+  // 작업 0641: 휴대폰은 질문이 모두 닫힌 채 시작 — 눌러 연 뒤에 답의 줄 수를 봄
+  const question = verdict.closest("details")!;
+  await expect(question.open).toBe(false);
+  question.querySelector("summary")!.scrollIntoView({ block: "center" });
+  await userEvent.click(question.querySelector("summary")!);
+  await waitFor(() => expect(verdict).toBeVisible());
   verdict.scrollIntoView({ block: "center" });
   await waitFor(() => expect(lines(verdict)).toBe(1));
   await expect(overflowX()).toBeLessThanOrEqual(0);
