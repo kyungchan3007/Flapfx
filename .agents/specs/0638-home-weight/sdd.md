@@ -13,7 +13,9 @@
 - `scene/scene.ts`
   - 카메라 만들기 · `resize()` · `placeCamera(SHOT[1])` 를 모델 받기보다 먼저 하도록 순서만 옮김 (값은 그대로)
   - 첫 묶음 = 차 · 택시 · 사람 · 비행기 · 도시 `first` → 채우고 `onReady` (지금 흐름 그대로)
-  - 둘째 묶음 = 도시 `later`. `onReady` 뒤 시작 · 한 번에 4개까지 · 새로 시작하기 전마다 `alive` 와 `state.hidden` 확인
+  - 둘째 묶음 = 도시 `later`. `onReady` 뒤 시작 · 한 번에 4개까지 · 새로 시작하기 전마다 `alive` 와 `state.leaving` 확인
+    - `leaving`: 건너뛰거나 끝 장면이 시작된 순간 켜짐 · 받기만 멈추고 그리기는 계속함. `hidden` 은 건너뛸 때 켜지지 않아(사라지는 0.8초 동안 장면을 그려야 함) 그사이 새 요청이 나갔음 (리뷰에서 찾음)
+    - 차례로 받는 부분은 `city-waves.ts` 의 순수 함수로 빼서 단위 테스트함
     - 받은 종류부터 자리에 채움. 한 프레임에 한 종류씩만 넣어 끊김을 줄임
     - 못 받은 종류는 건너뜀 (지금과 같음)
   - 늦게 온 건물은 투명도 0 → 1 로 0.4초. 크기 · 높이 · 위치는 움직이지 않음. `still` 이면 바로 보임
@@ -28,7 +30,8 @@
 ## 파일 계획
 - apps/web/src/features/intro/scene/city-waves.ts (새 파일 · builder)
 - apps/web/src/features/intro/scene/scene.ts (builder)
-- apps/web/src/features/intro/scene/scene-types.ts (`onReady` 설명 한 줄 · builder)
+- apps/web/src/features/intro/scene/scene-types.ts (`onReady` 설명 · `leaving` · builder)
+- apps/web/src/features/intro/state/use-intro.ts (건너뛰기 · 끝 장면 시작 때 `leaving` 켜기 · builder)
 - .changeset/0638-home-weight.md (`"@hav/web": patch` · builder)
 - apps/web/src/features/intro/scene/city-waves.test.ts (새 파일 · test)
 - .agents/specs/0638-home-weight/** (lead · `results.md` 는 test)
@@ -53,6 +56,8 @@
   3. 화면을 다 덮는 큰 건물도 걸린 것으로 봄 · 화면 밖은 둘째 묶음
   4. 화면 비율이 달라지면 묶음도 달라짐 · 하나도 안 걸리면 첫 묶음은 비고 둘째가 전체
   5. 둘째 묶음은 2단계 목표에 가까운 순서
+  6. 차례로 받기: 한 번에 4개를 넘지 않음 · 멈춤 신호 뒤에는 새로 시작하지 않음 · 하나가 실패해도 나머지는 계속
+  7. 건너뛰기 · 끝 장면이 멈춤 신호를 켬 (훅을 붙여 보기 어려우면 기존 checks 방식으로)
 - 새 e2e 없음 (team.md 네 경우에 들지 않음)
 - 이전 · 이후 측정 (test · 다른 빌드가 없을 때 · 미리보기 주소)
   - 데스크톱 1280 · 첫 방문 · 보통 통신과 느린 통신을 번갈아 3번씩
