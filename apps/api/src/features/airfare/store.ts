@@ -1,7 +1,7 @@
 // D1 저장 · 읽기 — 항공권 출발일 달력 (airfare_calendar · 작업 0234)
 //   받은 묶음은 지우지 않고 쌓음(나중 누적 신호용) · 읽을 때는 도시별 가장 최근 묶음 하나만 · 응답 모양은 calendar.ts
 import { drizzle } from "drizzle-orm/d1";
-import { clearApiCache } from "../../db/cache";
+import { clearApiCacheOf } from "../../db/cache";
 import { chunks } from "../../db/chunk";
 import { runLog } from "../../db/runs";
 import type { CalendarRow } from "./calendar";
@@ -21,7 +21,7 @@ export function d1AirfareStore(d1: D1Database): AirfareStore {
           "on conflict (airport, fetched_on, depart) do update set return_date = excluded.return_date, price = excluded.price, fetched_at = excluded.fetched_at";
         await d1.prepare(sql).bind(...part.flatMap((r) => [r.airport, r.fetchedOn, r.depart, r.returnDate, r.price, r.fetchedAt])).run();
       }
-      if (rows.length > 0) await clearApiCache(d1); // 새 자료 → 저장해 둔 응답은 낡음
+      if (rows.length > 0) await clearApiCacheOf(d1, "airfare"); // 새 자료 → 저장해 둔 응답은 낡음
       return rows.length;
     },
     async fetchedToday(fetchedOn: string) {
