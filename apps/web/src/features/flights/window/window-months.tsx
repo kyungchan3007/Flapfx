@@ -4,7 +4,6 @@
 //   왼쪽(휴대폰은 위): 비행기 창 — 창밖 계절 풍경(캔버스) · 처음엔 덮개가 닫혀 있다가 화면에 보이면 올라감(서버가 그린 첫 그림부터 닫힘 · globals.css) · "다시 보기"를 누를 때만 닫혔다 열림
 //   오른쪽(휴대폰은 아래): 달 글자판 · 계절 · 꼬리표 · 같은 달 평균 지수(홈 12달 막대와 같은 계산) · 달 고르기 막대 · 다시 보기 · 설명
 //   지수는 페이지가 이미 받는 air-fare 로 계산(추가 API 없음) · 값이 없는 달은 없는 채로(지어내지 않음) · 숫자 · 달은 화면 읽기에도 같은 글 (글자판은 aria-hidden)
-import { DetailSheet, SheetButton } from "@/shared/sheet/detail-sheet";
 import { MonthBars } from "./month-bars";
 import { useFlapChar, useWindowMonths } from "./use-window-months";
 import { WINDOW_ART } from "./window-art-colors";
@@ -23,27 +22,22 @@ function FlapCell({ char }: { char: string }) {
   );
 }
 
-export function WindowMonths({ points, nowMonth = null }: { points: IndexPoint[] | null; /** 이번 달 — 브라우저에서 시각을 읽지 않고 받음 */ nowMonth?: number | null }) {
+export function WindowMonths({ points, nowMonth = null, inSheet = false }: { points: IndexPoint[] | null; /** 이번 달 — 브라우저에서 시각을 읽지 않고 받음 */ nowMonth?: number | null; /** 휴대폰 더 보기 시트 안 — 구역 제목 없이 12달 전부 (작업 0642) */ inSheet?: boolean }) {
   const data = windowMonths(points, nowMonth);
   // 지수가 없으면 구역 자체가 없음 (hero 의 안내가 "준비 중" 을 이미 말함 · 숫자를 지어내지 않음)
   if (!data) return null;
-  return <WindowSection data={data} range={periodRange(points)} />;
+  return <WindowSection data={data} range={periodRange(points)} inSheet={inSheet} />;
 }
 
-function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof windowMonths>>; range: string | null }) {
+function WindowSection({ data, range, inSheet }: { data: NonNullable<ReturnType<typeof windowMonths>>; range: string | null; inSheet: boolean }) {
   const { months, lowest, complete } = data;
   const values = monthValues(months);
-  const { month, shade, value, pick, replay, sheet, view, back, near, front, grain, trip } = useWindowMonths(months.map((m) => m.month), lowest, values);
+  const { month, shade, value, pick, replay, view, back, near, front, grain, trip } = useWindowMonths(months.map((m) => m.month), lowest, values);
   const { cur, vmin, vmax, idx, lowText } = windowPick(months, month, lowest);
   const chars = flapChars(cur.month);
-  return (
-    <section data-testid="window-section" aria-labelledby="window-title" className="bg-surface-2 px-4 pt-14 pb-[4.5rem] text-fg sm:px-8 max-sm:pt-10 max-sm:pb-14">
-      <div className="mx-auto max-w-page">
-        <p className="text-small text-accent">창밖으로 보는 12달</p>
-        <h2 id="window-title" className="mt-1.5 text-[1.375rem] leading-tight font-bold tracking-display sm:text-[1.75rem]">
-          달마다 항공료 지수
-        </h2>
-        <div ref={trip} className="mt-6 grid overflow-hidden rounded-[1.5rem] bg-card shadow-ticket max-[760px]:grid-cols-1 max-[760px]:rounded-[1.5rem] min-[761px]:grid-cols-[22.5rem_minmax(0,1fr)] min-[1101px]:grid-cols-[26.25rem_minmax(0,1fr)]">
+  const topGap = inSheet ? "" : "mt-6";
+  const card = (
+        <div ref={trip} className={`${topGap} grid overflow-hidden rounded-[1.5rem] bg-card shadow-ticket max-[760px]:grid-cols-1 max-[760px]:rounded-[1.5rem] min-[761px]:grid-cols-[22.5rem_minmax(0,1fr)] min-[1101px]:grid-cols-[26.25rem_minmax(0,1fr)]`}>
           <div className="relative grid place-items-center bg-surface-2 py-10 max-[760px]:py-7" style={WINDOW_ART.wall}>
             <div
               className="relative w-[18.75rem] rounded-[7.375rem] p-4 max-[760px]:w-[min(15.625rem,70vw)] max-[760px]:rounded-[6.25rem] max-[760px]:p-[0.8125rem] min-[761px]:max-[1100px]:w-[16.875rem]"
@@ -109,20 +103,12 @@ function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof wi
               </p>
             </div>
             <div className="relative mt-6 pb-3">
-              <MonthBars months={months} current={cur.month} vmin={vmin} vmax={vmax} idx={idx} onPick={pick} />
+              <MonthBars inSheet={inSheet} months={months} current={cur.month} vmin={vmin} vmax={vmax} idx={idx} onPick={pick} />
             </div>
             <div className="mt-auto flex flex-col items-start gap-3.5 pt-5">
-              {/* 휴대폰(592 미만)은 "12달 모두 보기" 가 같은 줄에 · 넓은 화면은 숨겨 다시 보기 자리 · 크기가 지금 그대로 */}
-              <div className="flex flex-wrap items-center gap-3.5">
-                <span className="wm-all">
-                  <SheetButton sheet={sheet} testId="window-all">
-                    12달 모두 보기
-                  </SheetButton>
-                </span>
-                <button type="button" data-testid="window-replay" onClick={replay} className="press tap-44 inline-flex cursor-pointer items-center gap-2 rounded-pill border-[1.5px] border-figure bg-card px-[1.125rem] py-[0.5625rem] text-[0.9375rem] font-bold text-figure hover:border-cheap hover:bg-surface-2">
-                  ↻ 다시 보기
-                </button>
-              </div>
+              <button type="button" data-testid="window-replay" onClick={replay} className="press tap-44 inline-flex cursor-pointer items-center gap-2 rounded-pill border-[1.5px] border-figure bg-card px-[1.125rem] py-[0.5625rem] text-[0.9375rem] font-bold text-figure hover:border-cheap hover:bg-surface-2">
+                ↻ 다시 보기
+              </button>
               <p data-testid="window-note" className="max-w-none text-[0.75rem] leading-[1.55] text-fg-2">
                 {windowNote(range)}
               </p>
@@ -132,10 +118,17 @@ function WindowSection({ data, range }: { data: NonNullable<ReturnType<typeof wi
             </p>
           </div>
         </div>
+  );
+  if (inSheet) return card;
+  return (
+    <section data-testid="window-section" data-phone-fold="" aria-labelledby="window-title" className="bg-surface-2 px-4 pt-14 pb-[4.5rem] text-fg sm:px-8">
+      <div className="mx-auto max-w-page">
+        <p className="text-small text-accent">창밖으로 보는 12달</p>
+        <h2 id="window-title" className="mt-1.5 text-[1.375rem] leading-tight font-bold tracking-display sm:text-[1.75rem]">
+          달마다 항공료 지수
+        </h2>
+        {card}
       </div>
-      <DetailSheet sheet={sheet} id="window-sheet" title="달마다 항공료 지수">
-        <MonthBars inSheet months={months} current={cur.month} vmin={vmin} vmax={vmax} onPick={(m) => void sheet.choose(String(m))} />
-      </DetailSheet>
     </section>
   );
 }

@@ -8,13 +8,13 @@ import { type RefObject, useCallback, useEffect, useLayoutEffect, useRef, useSta
 import { type AirfareMotion, createAirfareMotion } from "./airfare-motion";
 import { type CityView, rangeShort, rangeText } from "./airfare-view";
 import { prefersReducedMotion } from "@hav/ui/lib/motion/reduced-motion";
+import { useAirfareSelection } from "./use-airfare-selection";
 
 export type AirfareItem = { city: AirfareCalendar["cities"][number]; view: CityView };
 
 export function useAirfareCalendar(items: AirfareItem[]) {
-  const [airport, setAirport] = useState(items[0].city.airport);
+  const { airport, sel, setAirport, setSel } = useAirfareSelection(items);
   const item = items.find((i) => i.city.airport === airport) ?? items[0];
-  const [sel, setSel] = useState(item.view.bestIndex);
   const [grown, setGrown] = useState(false);
   const [range, setRange] = useState({ text: "", short: "", atStart: true, atEnd: false });
   const rootRef: RefObject<HTMLDivElement | null> = useRef<HTMLDivElement>(null);
@@ -47,6 +47,11 @@ export function useAirfareCalendar(items: AirfareItem[]) {
     motion.current?.show({ animate: true, first: false, prev: prevSel.current });
   }, [airport]);
 
+  // 다른 자리(휴대폰 시트)에서 고른 날을 따라감 — 도시를 바꾼 뒤에는 위 show 가 이미 맞춰 둬 아무것도 안 함
+  useEffect(() => {
+    motion.current?.sync(sel);
+  }, [sel]);
+
   const chooseCity = useCallback(
     (a: string) => {
       if (a === airport) return;
@@ -56,12 +61,12 @@ export function useAirfareCalendar(items: AirfareItem[]) {
       setAirport(a);
       setSel(next.view.bestIndex);
     },
-    [airport, items, sel],
+    [airport, items, sel, setAirport, setSel],
   );
   const chooseDay = useCallback((i: number) => {
     setSel(i);
     motion.current?.pick(i);
-  }, []);
+  }, [setSel]);
   /** 가장 싼 날 칩 — 띠를 그 날짜로 옮기고 날짜를 누른 것과 같게 고름 */
   const jumpDay = useCallback(
     (i: number) => {
