@@ -9,15 +9,18 @@ import type { ReactNode } from "react";
 import { type Kpi, type MonthPoint, deltaTone, importPriceKpis, importPriceView, kpiDigits, kpiPeriodText, ongoingText } from "./import-price";
 import { type ListRow, importPriceChart } from "./import-price-chart";
 
-export function ImportPriceSection({ fx, price, children }: { fx: MonthPoint[] | null; price: MonthPoint[] | null; /** 그래프 아래 오른쪽 칸에 놓을 것 (이번 주 과세환율) */ children?: ReactNode }) {
+export function ImportPriceSection({ fx, price, children, inSheet = false }: { /** "더 보기" 시트 안 — 제목 · 정해진 id 없이 (작업 0643) */ inSheet?: boolean; fx: MonthPoint[] | null; price: MonthPoint[] | null; /** 그래프 아래 오른쪽 칸에 놓을 것 (이번 주 과세환율) */ children?: ReactNode }) {
   const v = importPriceView(fx, price);
+  const leadGap = inSheet ? "" : "mt-2";
   return (
-    <section data-testid="import-price-section" className="grid min-w-0 gap-6 lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-10" aria-labelledby="import-price-title">
+    <section data-testid="import-price-section" className="grid min-w-0 gap-6 lg:grid-cols-[22rem_minmax(0,1fr)] lg:gap-10" aria-labelledby={inSheet ? undefined : "import-price-title"} aria-label={inSheet ? "수입물가와 환율" : undefined}>
       <div className="min-w-0">
-        <SectionTitle id="import-price-title" data-fu={1} className="text-[1.75rem] leading-tight text-fg">
-          수입물가와 환율
-        </SectionTitle>
-        <p data-fu={2} className="mt-2 max-w-md text-body text-fg-2">환율이 오르면 수입물가도 따라 오릅니다</p>
+        {!inSheet && (
+          <SectionTitle id="import-price-title" data-fu={1} className="text-[1.75rem] leading-tight text-fg">
+            수입물가와 환율
+          </SectionTitle>
+        )}
+        <p data-fu={inSheet ? undefined : 2} className={`${leadGap} max-w-md text-body text-fg-2`}>환율이 오르면 수입물가도 따라 오릅니다</p>
         {v.kind === "ready" && <Kpis rows={v.rows} />}
       </div>
       <div className="min-w-0 border-t-2 border-line pt-4">

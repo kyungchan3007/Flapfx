@@ -3,7 +3,10 @@
 // 직구 계산기 화면 — 입력은 이 화면 상태에만 (보내지 않음 · 저장하지 않음 IMP-01) · 결과 옆에 환율 기준일 · 출처 (IMP-02) · "예상" 안내 (IMP-04)
 import { currencyName } from "@hav/shared/currency";
 import { Input, Select, UnitInput } from "@hav/ui/form/field";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
+import { openByHash } from "@/shared/more/use-more-hash";
+import { DetailSheet } from "@/shared/sheet/detail-sheet";
+import { useChipSheet } from "@/shared/sheet/use-chip-sheet";
 import { MONEY, RATE } from "@hav/ui/lib/input/input-filter";
 import { useInputFilter } from "@hav/ui/hooks/input/use-input-filter";
 import { errorId, errorProps, noteId, summaryLine } from "./calc-copy";
@@ -12,18 +15,55 @@ import { ADD_ITEM_LABEL, COMBINED_DETAIL, COMBINED_LABEL, COMBINED_NOTE } from "
 import { DUTY_FREE_USD, ROUTE_LABEL, type Route } from "./rules";
 import type { useCalcForm } from "./use-calc-form";
 
+// 휴대폰 결과 줄 — 메뉴 아래 붙음 · 높이 고정 56px
+const SUMMARY_BAR = [
+  "press-fade sticky top-(--hav-nav-h) z-30 mb-4 flex h-14 w-full cursor-pointer items-center justify-between gap-3 overflow-hidden whitespace-nowrap",
+  "rounded-[0.625rem] bg-pin-ink px-5 text-left ring-1 ring-card/40 text-small leading-snug font-semibold text-sun max-[320px]:gap-2 max-[320px]:px-3 sm:hidden",
+].join(" ");
+
 // 입력 상태는 위(calc-page)에서 한 번 만들어 내려받음 — 맨 위 큰 문장(사진 위)이 같은 입력으로 바뀌어야 해서 (작업 0175)
 export function CalcForm({ form }: { form: ReturnType<typeof useCalcForm> }) {
   const { codes, input, result, announce, rate, source, set, err, example, extras, combined, extraError, canAdd, addItem, removeItem, setExtra } = form;
   const field = useInputFilter();
+  const sheet = useChipSheet(); // 휴대폰 결과 줄 → 결과 시트 (작업 0643)
+  const { btnRef, open, show, choose } = sheet;
+  const resultProps = { result, currency: input.currency, rate, source, dutyRate: input.dutyRate, combinedSentence: combined?.sentence ?? null };
+
+  /** 시트 안 "이번 주 과세환율 보기" — 결과 시트를 먼저 닫고 · 접힌 칸이면 그 시트를 엶 */
+  const toCustoms = async (e: MouseEvent) => {
+    if (e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    await choose("");
+    // 결과 줄로 초점이 돌아간 다음에 열어야 새 시트의 초점을 뺏지 않음
+    requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const target = document.getElementById("customs");
+        if (target && target.getClientRects().length > 0) target.scrollIntoView();
+        else openByHash("customs");
+      }),
+    );
+  };
   return (
     <>
       {/* 휴대폰 — 결과가 두 번째 화면이라 폼 위에 요약 한 줄 · 높이 고정(글만 바뀜) (작업 0208) */}
-      <p data-testid="calc-summary" className="mb-4 flex h-14 items-center overflow-hidden whitespace-nowrap rounded-[0.625rem] bg-pin-ink px-5 ring-1 ring-card/40 text-small leading-snug font-semibold text-sun max-[320px]:px-3 max-[320px]:whitespace-normal sm:hidden">
-        {summaryLine(result)}
-      </p>
+      {/* 누르면 결과 시트 · 메뉴 바로 아래에 붙어 따라옴 (작업 0643) */}
+      <button
+        ref={btnRef}
+        type="button"
+        data-testid="calc-summary"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        onClick={show}
+        className={SUMMARY_BAR}
+      >
+        <span className="min-w-0 truncate">{summaryLine(result)}</span>{" "}
+        <span className="shrink-0 underline underline-offset-4 [@media(scripting:none)]:hidden">결과 보기</span>
+      </button>
+      <DetailSheet sheet={sheet} id="calc-result-sheet" title="계산 결과">
+        <CalcResult {...resultProps} inSheet onCustoms={toCustoms} />
+      </DetailSheet>
       {/* 입력 카드는 세 구역(물건 / 보내는 곳 / 더 정확하게 (선택)) + 구역 제목 + 구역 사이 1px 선 · 넓은 화면은 결과 카드와 같은 높이로 늘리고 남는 높이를 구역 ↔ 선 사이 네 곳에 똑같이(space-between · 최소 20px · 위아래 안쪽 여백 28px) · 구역 안 간격은 그대로 (작업 0259 · 시안 31 B안 · 0256 의 64px 방식을 바꿈) */}
-      <div className="grid gap-4 lg:grid-cols-2 lg:items-stretch">
+      <div className="grid gap-4 lg:grid-cols-2 lg:items-stretch max-sm:[&_:is(input,select)]:scroll-mt-[calc(var(--hav-nav-h)+4.5rem)]">
       <form data-testid="calc-input" className="flex flex-col gap-5 rounded-[1.5rem] border border-line bg-card px-6 py-7 shadow-ticket lg:justify-between" onSubmit={(e) => e.preventDefault()} aria-label="직구 계산 입력">
         <fieldset className="m-0 min-w-0 border-0 p-0">
           <legend className="mb-3.5 block p-0 text-[0.9375rem] font-bold text-fg">물건</legend>
@@ -108,21 +148,16 @@ export function CalcForm({ form }: { form: ReturnType<typeof useCalcForm> }) {
             })}
           </div>
         </div>
-        <div aria-hidden className="h-px shrink-0 bg-line" />
-        <fieldset className="m-0 min-w-0 border-0 p-0">
+        <div data-phone-fold aria-hidden className="h-px shrink-0 bg-line" />
+        <fieldset data-phone-fold className="m-0 min-w-0 border-0 p-0">
           <legend className="mb-3.5 block p-0 text-[0.9375rem] font-bold text-fg">더 정확하게 (선택)</legend>
-          <div className="@container grid gap-4 lg:grid-cols-2">
-        <Field label="국제 배송비" hint="한도를 넘을 때만 세금에 더합니다" htmlFor="shipping" error={err("shipping")} note={field.note("shipping")} reserve>
-          <Input id="shipping" inputMode="decimal" autoComplete="off" {...field.bind(input.shipping, set("shipping"), MONEY, "shipping")} {...errorProps("shipping", err("shipping"), field.note("shipping"))} placeholder="모르면 비워 두세요" />
-        </Field>
-        <Field label="관세율 (%)" hint="품목마다 다릅니다" htmlFor="duty" error={err("dutyRate")} note={field.note("duty")} reserve>
-          <Input id="duty" inputMode="decimal" autoComplete="off" {...field.bind(input.dutyRate, set("dutyRate"), RATE, "duty")} {...errorProps("duty", err("dutyRate"), field.note("duty"))} placeholder="모르면 비워 두세요" />
-        </Field>
-          </div>
+          <DetailFields form={form} field={field} />
         </fieldset>
       </form>
 
-      <CalcResult result={result} currency={input.currency} rate={rate} source={source} dutyRate={input.dutyRate} combinedSentence={combined?.sentence ?? null} />
+      <div data-phone-fold className="grid min-w-0">
+        <CalcResult {...resultProps} />
+      </div>
       {/* 낭독기 알림 — 결과 카드 전체가 아니라 요약 한 줄만 (작업 0461) */}
       <p data-testid="calc-announce" className="sr-only" aria-live="polite" aria-atomic="true">
         {announce}
@@ -131,6 +166,38 @@ export function CalcForm({ form }: { form: ReturnType<typeof useCalcForm> }) {
         {field.announce}
       </p>
       </div>
+    </>
+  );
+}
+
+type FormState = ReturnType<typeof useCalcForm>;
+
+/** 배송비 · 관세율 두 칸 — 시트 안은 id 를 다르게 */
+function DetailFields({ form, field, idPrefix = "" }: { form: FormState; field: ReturnType<typeof useInputFilter>; idPrefix?: string }) {
+  const { input, set, err } = form;
+  const shipping = `${idPrefix}shipping`;
+  const duty = `${idPrefix}duty`;
+  return (
+    <div className="@container grid gap-4 lg:grid-cols-2">
+      <Field label="국제 배송비" hint="한도를 넘을 때만 세금에 더합니다" htmlFor={shipping} error={err("shipping")} note={field.note("shipping")} reserve>
+        <Input id={shipping} inputMode="decimal" autoComplete="off" {...field.bind(input.shipping, set("shipping"), MONEY, "shipping")} {...errorProps(shipping, err("shipping"), field.note("shipping"))} placeholder="모르면 비워 두세요" />
+      </Field>
+      <Field label="관세율 (%)" hint="품목마다 다릅니다" htmlFor={duty} error={err("dutyRate")} note={field.note("duty")} reserve>
+        <Input id={duty} inputMode="decimal" autoComplete="off" {...field.bind(input.dutyRate, set("dutyRate"), RATE, "duty")} {...errorProps(duty, err("dutyRate"), field.note("duty"))} placeholder="모르면 비워 두세요" />
+      </Field>
+    </div>
+  );
+}
+
+/** "더 정확하게" 시트 안 — 입력 상태는 본문과 같은 form */
+export function DetailFieldsSheet({ form }: { form: FormState }) {
+  const field = useInputFilter();
+  return (
+    <>
+      <DetailFields form={form} field={field} idPrefix="sheet-" />
+      <p data-testid="input-max-announce" className="sr-only" aria-live="polite">
+        {field.announce}
+      </p>
     </>
   );
 }

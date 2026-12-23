@@ -23,7 +23,7 @@ export function PriceView({ bands, missing, signalOf, percentileOf, latestYear, 
     return (
       <>
         {route}
-        <div>
+        <div data-phone-fold>
           <PriceBands bands={bands} signalOf={signalOf} percentileOf={percentileOf} latestYear={latestYear} />
         </div>
       </>
@@ -40,7 +40,13 @@ export function PriceView({ bands, missing, signalOf, percentileOf, latestYear, 
           전체 보기 ›
         </Link>
       </div>
-      {f.bands.length > 0 ? <PriceBands bands={f.bands} signalOf={signalOf} percentileOf={percentileOf} latestYear={latestYear} unfolded /> : <EmptyState>이 통화를 쓰는 나라의 물가 자료가 없습니다</EmptyState>}
+      {f.bands.length > 0 ? (
+        <div data-phone-fold>
+          <PriceBands bands={f.bands} signalOf={signalOf} percentileOf={percentileOf} latestYear={latestYear} unfolded />
+        </div>
+      ) : (
+        <EmptyState>이 통화를 쓰는 나라의 물가 자료가 없습니다</EmptyState>
+      )}
       {f.noData.length > 0 && (
         <ul className="mt-4 space-y-1 text-note">
           {f.noData.map((iso) => (

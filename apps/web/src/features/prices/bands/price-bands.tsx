@@ -25,14 +25,15 @@ const BAND_MARK: Record<Band, string> = { cheap: "bg-cheap", similar: "bg-fg-2",
 const BAND_TEXT: Record<Band, string> = { cheap: "text-cheap", similar: "text-cheap", pricey: "text-expensive" };
 const FOLDED = 2;
 
-type Props = { bands: PriceBand[]; signalOf: Record<string, Signal | null>; percentileOf?: Record<string, number | null>; latestYear?: number; /** 걸러 보일 때는 접지 않고 모두 보임 (작업 0193) */ unfolded?: boolean };
+type Props = { bands: PriceBand[]; signalOf: Record<string, Signal | null>; percentileOf?: Record<string, number | null>; latestYear?: number; /** 걸러 보일 때는 접지 않고 모두 보임 (작업 0193) */ unfolded?: boolean; /** "더 보기" 시트 안 — 정해진 id 없이 · 나라 링크는 나라 페이지로 바로 (작업 0643) */ inSheet?: boolean };
 
 type Row = PriceBand["rows"][number];
 
 /** 나라 한 줄 — 국기 · 이름 · 물가 · 판정 핀 (묶음 목록 · 펼친 한 목록이 같이 씀) · 이름 링크는 HTML 에서 나라 페이지 링크 그대로 · 누를 때만 사이드바 · 시트로 가로챔 (작업 0361) */
-function CountryRow({ r, signalOf, percentileOf, latestYear, order }: { r: Row; signalOf: Props["signalOf"]; percentileOf: Record<string, number | null>; latestYear?: number; order: string[] }) {
+function CountryRow({ r, signalOf, percentileOf, latestYear, order, inSheet = false }: { inSheet?: boolean; r: Row; signalOf: Props["signalOf"]; percentileOf: Record<string, number | null>; latestYear?: number; order: string[] }) {
   const signal = r.currency ? signalOf[r.currency] : null;
-  const side = useSideContext();
+  const context = useSideContext();
+  const side = inSheet ? null : context;
   return (
     <li className="flex break-inside-avoid items-center justify-between gap-3 border-b border-line py-3 max-[319px]:flex-wrap">
       <span className="flex min-w-0 items-center gap-3">
@@ -57,14 +58,16 @@ function CountryRow({ r, signalOf, percentileOf, latestYear, order }: { r: Row; 
   );
 }
 
-export function PriceBands({ bands, signalOf, percentileOf = {}, latestYear, unfolded = false }: Props) {
+export function PriceBands({ bands, signalOf, percentileOf = {}, latestYear, unfolded = false, inSheet = false }: Props) {
   const { open: opened, toggle } = usePriceBands();
   const open = opened || unfolded;
   const merged = opened && !unfolded; // 펼친 상태(처음 화면의 접힌 세 칸은 그대로) = 세 묶음을 물가 낮은 순 한 목록으로 합쳐 세 단으로 흘림 (작업 0248 · 4번)
   const more = unfolded ? 0 : hiddenCount(bands, FOLDED);
   const order = merged ? allRows(bands).map((r) => r.country) : renderedOrder(bands, open, FOLDED); // 사이드바 ‹ › · n / 전체의 순서 = 화면에 그려진 순서
+  const Group = inSheet ? "div" : FadeUpGroup;
+  const bandId = (id: Band) => (inSheet ? `band-sheet-${id}` : `band-${id}`);
   return (
-    <FadeUpGroup id="price-bands" data-testid="price-bands" className="scroll-mt-24">
+    <Group id={inSheet ? undefined : "price-bands"} data-testid="price-bands" className="scroll-mt-24">
       {merged ? (
         <ul data-testid="price-merged" className="border-t-[3px] border-fg pt-2 lg:columns-3 lg:gap-x-12 lg:[column-rule:1px_solid_var(--hav-line)] lg:group-data-[push=true]/prices:columns-1 lg:group-data-[push=true]/prices:min-[1380px]:columns-3">
           {allRows(bands).map((r) => (
@@ -74,14 +77,14 @@ export function PriceBands({ bands, signalOf, percentileOf = {}, latestYear, unf
       ) : (
       <div className="grid items-start border-t-[3px] border-fg lg:grid-cols-3 lg:divide-x lg:divide-line lg:group-data-[push=true]/prices:grid-cols-1 lg:group-data-[push=true]/prices:divide-x-0 lg:group-data-[push=true]/prices:min-[1380px]:grid-cols-3 lg:group-data-[push=true]/prices:min-[1380px]:divide-x">
         {bands.map((b, bi) => (
-          <section key={b.id} data-fu={bi} aria-labelledby={`band-${b.id}`} className="min-w-0 border-b border-line py-5 lg:border-b-0 lg:px-6 lg:first:pl-0 lg:last:pr-0">
-            <SectionTitle id={`band-${b.id}`} className={`flex items-center gap-3 text-[1.75rem] leading-tight ${BAND_TEXT[b.id]}`}>
+          <section key={b.id} data-fu={bi} aria-labelledby={bandId(b.id)} className="min-w-0 border-b border-line py-5 lg:border-b-0 lg:px-6 lg:first:pl-0 lg:last:pr-0">
+            <SectionTitle id={bandId(b.id)} className={`flex items-center gap-3 text-[1.75rem] leading-tight ${BAND_TEXT[b.id]}`}>
               <span data-testid="band-mark" aria-hidden className={`size-3 shrink-0 rounded-pill ${BAND_MARK[b.id]}`} />
               {BAND_TITLE[b.id]}
             </SectionTitle>
             <ul className="mt-3 [&>li:last-child]:border-b-0 [&>li:has(+li[hidden])]:border-b-0">
               {shownRows(b.rows, open, FOLDED).map((r) => (
-                <CountryRow key={r.country} r={r} signalOf={signalOf} percentileOf={percentileOf} latestYear={latestYear} order={order} />
+                <CountryRow key={r.country} r={r} signalOf={signalOf} percentileOf={percentileOf} latestYear={latestYear} order={order} inSheet={inSheet} />
               ))}
               {/* 접힌 나라의 링크 — 화면 · 낭독 · 초점에서는 빠지고 첫 HTML 에만 있음 (작업 0619) */}
               {foldedRows(b.rows, open, FOLDED).map((r) => (
@@ -125,6 +128,6 @@ export function PriceBands({ bands, signalOf, percentileOf = {}, latestYear, unf
           )}
         </div>
       )}
-    </FadeUpGroup>
+    </Group>
   );
 }

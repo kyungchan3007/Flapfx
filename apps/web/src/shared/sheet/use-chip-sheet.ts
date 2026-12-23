@@ -5,7 +5,7 @@
 import { useSidePanel } from "@hav/ui/hooks/side-panel/use-side-panel";
 import { type MouseEvent, useEffect, useRef, useSyncExternalStore } from "react";
 
-const PHONE = "(max-width: 639.98px)";
+export const PHONE = "(max-width: 639.98px)";
 const subscribe = (cb: () => void) => {
   const m = window.matchMedia(PHONE);
   m.addEventListener("change", cb);

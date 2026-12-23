@@ -8,7 +8,7 @@ import { Stamp } from "@hav/ui/data/stamp";
 import { RollingNumber } from "@hav/ui/motion/rolling-number";
 import type { FxRate } from "@hav/shared/fx";
 import { numberText } from "@hav/shared/format";
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import Link from "next/link";
 import type { CalcResult as Result } from "./calc";
 import type { RateSource } from "../common/customs-rate";
@@ -25,7 +25,16 @@ type Props = {
   combinedSentence?: string | null;
 };
 
-export function CalcResult({ combinedSentence = null, ...input }: Props) {
+type SheetProps = { /** 결과 시트 안 — 높이 맞춤용 숨긴 층 없이 (작업 0643) */ inSheet?: boolean; /** #customs 링크를 누를 때 */ onCustoms?: (e: MouseEvent) => void };
+
+export function CalcResult({ combinedSentence = null, inSheet = false, onCustoms, ...input }: Props & SheetProps) {
+  if (inSheet) {
+    return (
+      <div data-testid="calc-result" className="relative grid min-w-0 grid-cols-1 overflow-hidden rounded-[1.5rem] border border-line bg-card">
+        <Ticket result={input.result} view={calcResultView(input)} combinedSentence={combinedSentence} onCustoms={onCustoms} />
+      </div>
+    );
+  }
   return (
     // 넓은 화면은 입력 묶음과 같은 높이 · 390 이하는 바깥에서 자르지 않음 — 둥근 모서리는 위아래 칸이 직접 가짐 (작업 0506)
     <div data-testid="calc-result" className="relative grid min-w-0 grid-cols-1 rounded-[1.5rem] border border-line bg-card shadow-ticket min-[391px]:overflow-hidden lg:min-h-[36.3rem]">
@@ -54,12 +63,12 @@ function Num({ ghost, value, slot, prefix = "", suffix = "", className = "" }: {
 }
 
 /** 꼬리표 한 장 — ghost 는 높이용 (data-testid · 링크 · 굴러가는 숫자 없음) */
-function Ticket({ result: r, view, combinedSentence, ghost = false }: { result: Result | null; view: CalcResultView; combinedSentence: string | null; ghost?: boolean }) {
+function Ticket({ result: r, view, combinedSentence, ghost = false, onCustoms }: { result: Result | null; view: CalcResultView; combinedSentence: string | null; ghost?: boolean; onCustoms?: (e: MouseEvent) => void }) {
   const id = (name: string) => (ghost ? undefined : name);
   return (
     <div className="flex min-w-0 flex-col [grid-area:1/1]">
       <TicketTop id={id} result={r} view={view} combinedSentence={combinedSentence} ghost={ghost} />
-      <TicketBottom id={id} result={r} view={view} ghost={ghost} />
+      <TicketBottom id={id} result={r} view={view} ghost={ghost} onCustoms={onCustoms} />
     </div>
   );
 }
@@ -115,7 +124,7 @@ function TicketTop({ id, result: r, view, combinedSentence, ghost }: Part & { co
   );
 }
 
-function TicketBottom({ id, result: r, view, ghost }: Part) {
+function TicketBottom({ id, result: r, view, ghost, onCustoms }: Part & { onCustoms?: (e: MouseEvent) => void }) {
   const { left, amounts } = view;
   const won = (v: number | null, slot: string): ReactNode => (v == null ? "—" : <Num ghost={ghost} slot={slot} value={v} suffix="원" />);
   const List = ghost ? "div" : "dl";
@@ -150,7 +159,7 @@ function TicketBottom({ id, result: r, view, ghost }: Part) {
                 {l.label}
               </span>
             ) : (
-              <Link key={l.href} href={l.href} className={`press-fade ${className}`}>
+              <Link key={l.href} href={l.href} onClick={l.href === "#customs" ? onCustoms : undefined} className={`press-fade ${className}`}>
                 {l.label}
               </Link>
             );
