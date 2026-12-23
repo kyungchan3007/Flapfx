@@ -15,6 +15,8 @@ export type SceneState = {
   auto: boolean;
   /** 장면을 그리지 않음 (끝 장면 파랑 면이 덮은 뒤 · 건너뛰기) */
   hidden: boolean;
+  /** 건너뛰기 · 끝 장면이 시작됨 — 남은 모델을 새로 받지 않음 (그리기는 계속) */
+  leaving: boolean;
 };
 
 export type SceneApi = {

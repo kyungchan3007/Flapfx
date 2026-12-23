@@ -58,3 +58,16 @@ export function cityWaves(slots: CitySlot[], inView: (slot: CitySlot) => boolean
   }
   return { first: [...first], later: [...away].sort((a, b) => a[1] - b[1]).map(([k]) => k) };
 }
+
+/** kinds 를 순서대로, 동시에 parallel 개까지 받음 — 새로 시작하기 전마다 stopped 를 보고 참이면 그만 · 실패한 종류는 건너뜀 */
+export async function loadInTurn(kinds: readonly string[], parallel: number, stopped: () => boolean, load: (kind: string) => Promise<unknown>): Promise<void> {
+  const queue = [...kinds];
+  const next = async () => {
+    while (!stopped()) {
+      const kind = queue.shift();
+      if (kind === undefined) return;
+      await load(kind).catch(() => undefined);
+    }
+  };
+  await Promise.all(Array.from({ length: parallel }, next));
+}
