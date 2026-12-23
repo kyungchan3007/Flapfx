@@ -15,6 +15,8 @@ import { DataEmpty } from "@hav/ui/feedback/data-empty";
 import { FreshnessNote } from "@/shared/rate/freshness-note";
 import { BigRateNumber } from "./header/big-rate-number";
 import { Converter } from "../converter/converter";
+import { ConverterProvider } from "../converter/converter-provider";
+import { DetailMore } from "./detail-more";
 import { CurrencyMore } from "../more/currency-more";
 import { CurrencyKicker } from "./header/currency-kicker";
 import { PeriodChart } from "../period-chart/period-chart";
@@ -65,10 +67,20 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null, dri
   // 긴 기록을 못 받았으면 1년 기록으로
   const tableHistory = driverHistory?.ok ? driverHistory : history;
   const faq = detailFaq({ code, rate, signal, history, levels });
+  const unitWord = rate.unit === 1 ? "" : unitName(code);
+  const chart = history.ok ? { rates: days, unit: rate.unit, unitText: t.unit, unitWord, lastTone: s?.signal ?? null } : null;
+  const tableRates = tableHistory.ok ? tableHistory.data.rates : [];
+  const driversView = drivers !== undefined ? fxDriversView(drivers, tableRates, kstDate()) : null;
+
+  // 접지 않는 안내 글 칸은 휴대폰 여백만 줄임 (작업 0643)
+  const foldDrivers = !!driversView && !driversView.failed;
+  const yearClass = chart ? "mt-12 block" : "mt-12 block max-sm:mt-6";
+  const driversClass = foldDrivers ? "mt-12" : "mt-12 max-sm:mt-6";
 
   return (
+    <ConverterProvider rate={rate}>
     <div className="min-w-0">
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-x-12">
+      <div className="grid gap-8 max-sm:gap-6 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-x-12">
         <div className="min-w-0">
           {/* 환율 자리의 기준 — 통화를 고르면 화면이 이 줄이 메뉴 띠 아래 96px 근처에 오게 올라가고 · 칩의 국기가 이 줄의 국기 자리로 날아옴 (작업 0231) */}
           <div data-testid="currency-kicker">
@@ -112,14 +124,14 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null, dri
             </div>
           )}
 
-          <div className="mt-8">
+          <div className="mt-8 max-sm:mt-6">
             <RangeCard code={code} stats={stats} rate={rate} unitText={t.unit} />
           </div>
         </div>
         {/* 오른쪽: 실제로 바꿀 때 카드 → 그 아래 "다른 나라 통화 보기"(작업 0356) · 버튼 아래선은 왼쪽 "1년 최저 · 최고" 카드 아래선(둘이 같은 줄 높이 · mt-auto) */}
         <div className="flex min-w-0 flex-col gap-4">
           {/* 카드만 감싸는 칸 — 따라오는(sticky) 환전 카드는 이 칸 안에서만 움직여 버튼을 덮지 않음 (칸은 남는 높이를 채우고 버튼이 그 아래) */}
-          <div className="min-h-0 flex-1">
+          <div data-phone-fold className="min-h-0 flex-1">
             <Converter code={code} rate={rate} />
           </div>
           <div className="mt-auto">
@@ -128,18 +140,21 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null, dri
         </div>
       </div>
 
-      <SwitchFade code={code} delay={300} className="mt-12 block">
-        {history.ok ? <PeriodChart rates={days} unit={rate.unit} unitText={t.unit} unitWord={rate.unit === 1 ? "" : unitName(code)} lastTone={s?.signal ?? null} /> : <p className="py-6 text-sm text-fg-2">1년 기록을 받지 못했습니다</p>}
-      </SwitchFade>
+      {/* 휴대폰은 1년 흐름 · 지표 · 둘러보기를 접고 "더 보기" 시트로 (작업 0643) */}
+      <div data-phone-fold={chart ? true : undefined}>
+        <SwitchFade code={code} delay={300} className={yearClass}>
+          {chart ? <PeriodChart {...chart} /> : <p className="py-6 text-sm text-fg-2">1년 기록을 받지 못했습니다</p>}
+        </SwitchFade>
+      </div>
 
-      {drivers !== undefined && (
-        <div className="mt-12">
-          <FxDrivers view={fxDriversView(drivers, tableHistory.ok ? tableHistory.data.rates : [], kstDate())} />
+      {driversView && (
+        <div data-phone-fold={foldDrivers || undefined} className={driversClass}>
+          <FxDrivers view={driversView} />
         </div>
       )}
 
       {/* 링크가 없는 통화도 안 보이는 같은 링크로 자리를 잡아 아래 구간 간격이 같음 (작업 0292) */}
-      <p className="mt-8">
+      <p className="mt-8 max-sm:mt-6">
         {countriesOf(code).length > 0 ? (
           <a href={currencyPricesPath(code)} className={MORE_LINK}>
             이 통화 쓰는 나라 물가 보기 ›
@@ -151,10 +166,15 @@ export function CurrencyDetail({ code, rate, signal, history, levels = null, dri
         )}
       </p>
 
-      <BrowseList brief />
+      <div data-phone-fold>
+        <BrowseList brief />
+      </div>
+
+      <DetailMore code={code} rate={rate} chart={chart} drivers={foldDrivers ? driversView : null} />
 
       {/* 자주 묻는 질문 (작업 0345 · 시안 6-new) — 처음 두 개 펼침(휴대폰은 모두 닫힘) · 같은 문항이 FAQPage 구조화 자료에도 들어감 */}
       <FaqSection id="currency-faq-t" testId="currency-faq" title={`${name}, 자주 묻는 질문`} items={faq.items} linkText="나라 물가 자세히 보기" track="faq_open_currency" className="max-w-[44rem]" />
     </div>
+    </ConverterProvider>
   );
 }

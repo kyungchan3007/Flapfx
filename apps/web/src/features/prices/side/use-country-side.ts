@@ -10,7 +10,7 @@ import { type SideEntry, SHEET_HEIGHT_PCT, SIDE_WIDTH, neighbors, posText, swapD
 import { useSideMode } from "./use-side-mode";
 
 /** 목록에 그려진 그 나라의 링크 (‹ › 로 옮겨 가도 닫을 때 그 줄로 돌아가게) */
-const linkOf = (code: string): HTMLElement | null => document.querySelector<HTMLElement>(`[data-testid="price-band-link"][href="${countryPath(code)}"]`);
+const linkOf = (code: string): HTMLElement | null => Array.from(document.querySelectorAll<HTMLElement>(`[data-testid="price-band-link"][href="${countryPath(code)}"]`)).find((a) => a.getClientRects().length > 0) ?? null; // 휴대폰에서 접힌 목록의 링크는 화면에 없음 (작업 0643)
 
 /** 화면에 그려진 목록 링크 순서(나라 코드) — 노선 카드 버튼처럼 목록 밖에서 열 때 */
 const domOrder = (): string[] => Array.from(document.querySelectorAll<HTMLElement>('[data-testid="price-band-link"]')).map((a) => (a.getAttribute("href") ?? "").replace(/\/+$/, "").split("/").pop() ?? "");
@@ -18,6 +18,7 @@ const domOrder = (): string[] => Array.from(document.querySelectorAll<HTMLElemen
 export function useCountrySide(entries: SideEntry[]) {
   const mode = useSideMode();
   const origin = useRef<HTMLElement | null>(null);
+  const first = useRef<HTMLElement | null>(null); // 처음 누른 것 — 옮겨 간 나라의 링크가 안 보이면 닫을 때 여기로
   const side = useSidePanel({ origin, lock: mode.lock, backdrop: mode.backdrop, trap: mode.kind === "sheet", keepOrigin: mode.kind === "side" });
   const [code, setCode] = useState<string | null>(null);
   const [order, setOrder] = useState<string[]>([]);
@@ -58,13 +59,14 @@ export function useCountrySide(entries: SideEntry[]) {
       if (side.mounted && !side.open) return; // 닫는 중
       if (side.open) return switchTo(c, el);
       origin.current = el;
+      first.current = el;
       setOrder(ord ?? domOrder());
       setCode(c);
       setDir(1);
       side.show();
     },
     go: (c: string | null) => {
-      if (c && c in byCode) switchTo(c, linkOf(c));
+      if (c && c in byCode) switchTo(c, linkOf(c) ?? first.current);
     },
   };
 }

@@ -9,11 +9,12 @@ import { CustomsBoard } from "./customs-board";
 
 const won = (n: number) => `${numberText(n, { maximumFractionDigits: 2 })}원`;
 
-export function CustomsSection({ points, bank }: { points: Point[] | null; bank: FxRate | undefined }) {
+export function CustomsSection({ points, bank, inSheet = false }: { points: Point[] | null; bank: FxRate | undefined; /** "더 보기" 시트 안 — 정해진 id 없이 (작업 0643) */ inSheet?: boolean }) {
+  const titleId = inSheet ? "customs-sheet-title" : "customs-title";
   const v = customsView(points, bank);
   return (
-    <section id="customs" data-testid="customs-section" data-fu={4} className="min-w-0 scroll-mt-24 rounded-[1.5rem] border border-line bg-card px-6 py-6" aria-labelledby="customs-title">
-      <SectionTitle id="customs-title" className="text-[1.125rem] leading-tight text-fg">
+    <section id={inSheet ? undefined : "customs"} data-testid="customs-section" data-fu={inSheet ? undefined : 4} className="min-w-0 scroll-mt-24 rounded-[1.5rem] border border-line bg-card px-6 py-6" aria-labelledby={titleId}>
+      <SectionTitle id={titleId} className="text-[1.125rem] leading-tight text-fg">
         이번 주 과세환율
       </SectionTitle>
       {v.kind === "preparing" ? (
