@@ -303,3 +303,37 @@ export const Gap390: Story = phoneGap(390);
 export const Gap639: Story = phoneGap(639);
 export const Height270: Story = { ...Height, name: "270 · 세 장을 넘겨도 높이 같음", ...custom(270, 844) };
 export const Height639: Story = { ...Height, name: "639 · 세 장을 넘겨도 높이 같음", ...custom(639, 844) };
+
+// 작업 0644 리뷰 — 320 · 360: 긴 도시 이름 · 긴 금액(싱가포르 달러 · 20만 동 이상)에서도 도시 · 금액 · 물가 칸이 안 겹침
+const LONG_LATEST = { ...latestAll, rates: latestAll.rates.map((r) => (r.currency === "VND" ? { ...r, baseRate: 4.5 } : r)) };
+/** 칸 상자가 아니라 그 안에 실제로 그려진 글의 좌우 끝 */
+const drawnX = (cell: Element) => {
+  const range = document.createRange();
+  range.selectNodeContents(cell);
+  const boxes = [...range.getClientRects()].filter((r) => r.width > 1);
+  return { left: Math.min(...boxes.map((r) => r.left)), right: Math.max(...boxes.map((r) => r.right)) };
+};
+const longRows = (width: number): Story => ({
+  name: `${width} · 안내판 긴 값 · 도시 이름 한 줄 · 칸 안 겹침`,
+  ...custom(width, 844),
+  render: () => <HomePage latest={LONG_LATEST} />,
+  play: async () => {
+    await show("board");
+    await document.fonts.ready;
+    await new Promise((r) => setTimeout(r, 1500));
+    const rows = all("sea-board-row", slide("board"));
+    await expect(rows).toHaveLength(6);
+    await expect(id("sea-board").textContent).toContain("싱가포르 달러");
+    await expect(id("sea-board").textContent).toMatch(/2\d{2},\d{3}/);
+    for (const row of rows) {
+      const city = row.querySelector<HTMLElement>(".sb-city")!;
+      await expect(lines(city), city.textContent!).toBe(1);
+      const [place, amount, price] = [".sb-place", ".sb-amt", ".sb-price"].map((s) => drawnX(row.querySelector(s)!));
+      await expect(place.right, `${city.textContent}: 도시 ↔ 금액`).toBeLessThanOrEqual(amount.left + 0.5);
+      await expect(amount.right, `${city.textContent}: 금액 ↔ 물가`).toBeLessThanOrEqual(price.left + 0.5);
+      await expect(price.right, `${city.textContent}: 줄 안`).toBeLessThanOrEqual(rect(row).right + 0.5);
+    }
+  },
+});
+export const LongRows320: Story = longRows(320);
+export const LongRows360: Story = longRows(360);
