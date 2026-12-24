@@ -28,6 +28,7 @@
 - storybook/web/stories/home/carousel.stories.tsx
 
 ## 계획 밖 변경 이유
+- storybook/web/stories/home/default-hero.stories.tsx: 12-31 뒤 기본 장만 나올 때의 빈칸 확인을 이미 기본 장을 띄우는 이 파일에 둠
 
 ## 위험
 - 안내판은 장 폭(container) 기준 · 휴대폰 조건은 화면 폭 기준이라 둘이 겹침 → 640 ~ 899 의 안내판이 바뀌지 않는지 확인
