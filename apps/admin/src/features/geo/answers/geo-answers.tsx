@@ -14,7 +14,7 @@ export function GeoAnswers({ report }: { report: GeoReport }) {
     <Panel id="geo-answers" testId="geo-answers" title="AI 답변 인용 — 측정한 날마다" meta={<Stamp>{v.stamp}</Stamp>}>
       <div className="adm-pb">
         <p className="adm-note" style={{ marginBottom: 12, color: "var(--a-sub)" }}>
-          정해 둔 질문 26개를 Claude 웹 검색으로 직접 묻고, 검색 결과와 답의 출처에 이 사이트가 나왔는지 기록합니다.
+          정해 둔 질문 24개를 Claude 웹 검색으로 직접 묻고, 검색 결과와 답의 출처에 이 사이트가 나왔는지 기록합니다.
         </p>
         {v.columns.length === 0 ? <p className="adm-empty">{EMPTY}</p> : <DayChart columns={v.columns} />}
         <p className="adm-note" style={{ marginTop: 8 }}>
