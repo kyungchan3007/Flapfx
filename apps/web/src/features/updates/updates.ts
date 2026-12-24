@@ -7,6 +7,14 @@ export type UpdateDay = { date: string; items: UpdateItem[] };
 
 export const UPDATES: UpdateDay[] = [
   {
+    date: "2026-12-24",
+    items: [
+      { kind: "새 기능", text: "휴대폰 화면 아래 탭 바로 다섯 화면을 바로 오갑니다" },
+      { kind: "개선", text: "휴대폰 화면을 짧게 줄이고, 나머지는 \"더 보기\"에서 엽니다" },
+      { kind: "개선", text: "휴대폰 직구 계산 결과가 위에 붙어, 눌러서 바로 봅니다" },
+    ],
+  },
+  {
     date: "2026-12-23",
     items: [
       { kind: "개선", text: "처음 열 때 받는 글꼴을 줄여 화면이 더 빨리 뜹니다" },
