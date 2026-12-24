@@ -212,5 +212,5 @@ const grew = (before: number, plus: number): Play => async () => {
   await expect(Math.abs(heroBox().height - (before + plus))).toBeLessThanOrEqual(2);
 };
 export const HeroGrows1280: Story = { name: "1280 · hero 높이 = 전 + 37px @design", play: grew(772.6, 37) };
-// 0642: 휴대폰은 탑승권 · 엽서 묶음을 숨겨 낮아짐 — 새 기준 높이
-export const HeroGrows390: Story = { name: "390 · hero 높이 1014px @design", ...custom(390, 844), play: grew(1014.2, 0) };
+// 0642: 휴대폰은 탑승권 · 엽서 묶음을 숨겨 낮아짐 · 0644: 안내판 장을 줄여 더 낮아짐 — 새 기준 높이
+export const HeroGrows390: Story = { name: "390 · hero 높이 830px @design", ...custom(390, 844), play: grew(829.6, 0) };
