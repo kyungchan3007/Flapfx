@@ -261,3 +261,25 @@ const taipei: Play = async () => {
 export const Taipei: Story = { name: "타이베이 첫 장 · 칩 · 넘침 없음 · 높이 그대로", play: taipei };
 export const TaipeiPhone: Story = { name: "타이베이 · 390", globals: at(390), play: taipei };
 export const TaipeiFold: Story = { name: "타이베이 · 270", globals: at(270), play: taipei };
+
+// 작업 0644 (#938) — 12-31 뒤 기본 장만: 내용 아래 ~ 환율 띠 위 빈칸이 16 ~ 32px
+export const GapPhone: Story = {
+  name: "390 · 기본 장 내용 아래 빈칸 16 ~ 32px",
+  ...custom(390, 844),
+  play: async () => {
+    await ready();
+    await settle();
+    await pause(900);
+    const nav = ["hero-tabs", "hero-play", "rate-ticker"].flatMap((name) => all(name)).filter((e) => e.checkVisibility());
+    const top = Math.min(...nav.map((e) => rect(e).top));
+    let bottom = 0;
+    for (const e of id("home-hero").querySelectorAll<HTMLElement>("*")) {
+      if (!e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || e.closest('[aria-hidden="true"], .sr-only')) continue;
+      const r = rect(e);
+      const drawn = parseFloat(getComputedStyle(e).borderBottomWidth) > 0 || /^(INPUT|BUTTON|IMG)$/.test(e.tagName) || [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
+      if (drawn && r.width > 1 && r.height > 1) bottom = Math.max(bottom, r.bottom);
+    }
+    await expect(top - bottom, "빈칸").toBeGreaterThanOrEqual(16);
+    await expect(top - bottom, "빈칸").toBeLessThanOrEqual(32);
+  },
+};

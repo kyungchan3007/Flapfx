@@ -260,3 +260,46 @@ export const CardNoticeEcos390 = noticeLine(390, "다낭", "한국은행 환율"
 export const CardNoticePublic270 = noticeLine(270, "방콕", "공개 환율", PUBLIC_LATEST);
 export const CardNoticePublic320 = noticeLine(320, "방콕", "공개 환율", PUBLIC_LATEST);
 export const CardNoticePublic390 = noticeLine(390, "방콕", "공개 환율", PUBLIC_LATEST);
+
+// 작업 0644 (#938) — 휴대폰 첫 장: 카드 아래 ~ 넘김 줄(점 · 재생 단추) 위 16 ~ 32px (안내판 장이 높이를 늘리지 않음)
+/** 장에서 눈에 보이는 내용의 아래끝 — 글 · 입력 · 테두리 · 면 색이 있는 상자 (장 뒤 배경 칠은 뺌) */
+const contentBottom = (root: HTMLElement) => {
+  let bottom = 0;
+  for (const e of root.querySelectorAll<HTMLElement>("*")) {
+    if (!e.checkVisibility({ visibilityProperty: true, opacityProperty: true }) || e.closest('[aria-hidden="true"], .sr-only')) continue;
+    const r = rect(e);
+    if (r.width <= 1 || r.height <= 1) continue;
+    const drawn = parseFloat(getComputedStyle(e).borderBottomWidth) > 0 || /^(INPUT|BUTTON|IMG)$/.test(e.tagName) || [...e.childNodes].some((n) => n.nodeType === 3 && n.textContent!.trim());
+    if (drawn) bottom = Math.max(bottom, r.bottom);
+  }
+  return bottom;
+};
+const navTop = () => Math.min(...["hero-tabs", "hero-play"].map((name) => rect(id(name)).top));
+const phoneGap = (width: number): Story => ({
+  name: `${width} · 카드 아래 ~ 넘김 줄 16 ~ 32px · 안내판 단추 44px`,
+  ...custom(width, 844),
+  play: async () => {
+    await show("card");
+    await document.fonts.ready;
+    await new Promise((r) => setTimeout(r, 900));
+    const gap = navTop() - contentBottom(slide("card"));
+    await expect(gap, "카드 아래 빈칸").toBeGreaterThanOrEqual(16);
+    await expect(gap, "카드 아래 빈칸").toBeLessThanOrEqual(32);
+    for (const key of ["board", "sea"] as const) {
+      await show(key);
+      await new Promise((r) => setTimeout(r, 900));
+      await expect(navTop() - contentBottom(slide(key)), `${key} 장이 넘김 줄과 안 겹침`).toBeGreaterThanOrEqual(16);
+      if (key === "board") {
+        const ctas = [...slide(key).querySelectorAll<HTMLElement>("a, button")].filter((e) => e.checkVisibility());
+        await expect(ctas.length, "안내판 단추").toBeGreaterThanOrEqual(2);
+        for (const cta of ctas) await expect(rect(cta).height, cta.textContent!).toBeGreaterThanOrEqual(44);
+        await expect(overflowX()).toBeLessThanOrEqual(0);
+      }
+    }
+  },
+});
+export const Gap270: Story = phoneGap(270);
+export const Gap390: Story = phoneGap(390);
+export const Gap639: Story = phoneGap(639);
+export const Height270: Story = { ...Height, name: "270 · 세 장을 넘겨도 높이 같음", ...custom(270, 844) };
+export const Height639: Story = { ...Height, name: "639 · 세 장을 넘겨도 높이 같음", ...custom(639, 844) };
