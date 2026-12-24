@@ -1582,7 +1582,8 @@ const sbParts = (base, skip = () => false) => sbWalk(base).filter((f) => f.endsW
 // 작업 0575: web shared 부품 13 → 14 (푸터 업데이트 내역 링크 shared/footer/updates-link.tsx · 사용자 승인 12-15)
 // 작업 0620: web shared 부품 14 → 15 (세 화면이 함께 쓰는 질문 구역 shared/faq/faq-section.tsx)
 // 작업 0629: web shared 부품 15 → 16 (항공 · 통화가 함께 쓰는 상세 시트 shared/sheet/detail-sheet.tsx · 사용자 승인 12-21)
-for (const [layer, base, count, skip] of [["web", "apps/web/src/shared", 16, (p) => p.startsWith("seo/")], ["admin", "apps/admin/src/shared/ui", 7, undefined]]) {
+// 작업 0641: web shared 부품 16 → 18 (더 보기 묶음 shared/more/more-section.tsx · 여행 전환 shared/nav/trip-switch.tsx · 사용자 승인 12-24)
+for (const [layer, base, count, skip] of [["web", "apps/web/src/shared", 18, (p) => p.startsWith("seo/")], ["admin", "apps/admin/src/shared/ui", 7, undefined]]) {
   sbTest(`0455 R9~R11 ${layer}: 부품마다 스토리 하나 · npm run storybook:${layer} · 검사 프로젝트`, () => {
     const parts = sbParts(base, skip);
     assert.equal(parts.length, count);
