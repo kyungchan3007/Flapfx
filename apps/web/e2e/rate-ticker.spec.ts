@@ -27,6 +27,13 @@ test.describe("움직임", () => {
     const ctx = await browser.newContext({ javaScriptEnabled: false, baseURL: baseURL ?? undefined });
     const page = await ctx.newPage();
     await page.goto("/currencies");
+    // 휴대폰은 바닥 띠 대신 탭 바 — 자바스크립트 없이도 링크 다섯 (작업 0641)
+    if (page.viewportSize()!.width < 640) {
+      await expect(tid(page, "rate-ticker")).toBeHidden();
+      await expect(page.getByRole("navigation", { name: "주요 페이지" }).getByRole("link")).toHaveCount(5);
+      await ctx.close();
+      return;
+    }
     const t = tid(page, "rate-ticker");
     await expect(t).toHaveCount(1);
     expect(await t.locator('[data-testid="rate-ticker-item"]').count()).toBeGreaterThanOrEqual(3);

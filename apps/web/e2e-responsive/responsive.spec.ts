@@ -13,35 +13,28 @@ const PAGES = ["/", "/currencies", "/currencies/USD", "/prices", "/flights", "/c
 const WIDTHS = [270, 375, 768, 1280]; // 최소 폭 270 (작업 0506)
 // 메뉴는 운영 메뉴 정의(shared/nav/nav-links.ts)에서 가져옴 — 지금 5개: 여행 타이밍 · 오늘 환율 · 통화 · 여행 물가 · 직구 계산 (작업실 · GEO 측정은 어드민으로 이전 · 작업 0429)
 const MENU = navLinks("home").map((link) => link.label);
-// 모바일(639px 이하)은 로고 + 메뉴 아이콘 버튼 → 눌러야 메뉴 전부가 펼쳐짐 (작업 0168 · 0164 의 320px 두 줄 감싸기를 대신) · 데스크톱은 한 줄로 바로 보임
+// 모바일(639px 이하)은 햄버거 없이 아래 탭 바 다섯 칸으로 이동 (작업 0641) · 데스크톱은 위 메뉴가 한 줄로 바로 보임
 const MOBILE_MAX = 639;
+const TABS = ["홈", "환율", "여행", "물가", "직구"];
 
 for (const width of WIDTHS) {
   test.describe(`${width}px`, () => {
     test.use({ viewport: { width, height: 800 } });
     for (const path of PAGES) {
-      test(`${path} — 가로로 넘치지 않음 · 메뉴 전부가 화면 안에 보임 (모바일은 버튼으로 펼침)`, async ({ page }) => {
+      test(`${path} — 가로로 넘치지 않음 · 메뉴 전부가 화면 안에 보임 (모바일은 아래 탭 바)`, async ({ page }) => {
         await page.goto(path);
         await page.waitForLoadState("networkidle");
         expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBeLessThanOrEqual(0);
         const header = page.getByRole("banner");
-        if (width <= MOBILE_MAX) {
-          const button = header.getByRole("button", { name: /메뉴/ });
-          await expect(button).toBeVisible();
-          await expect(button).toHaveAttribute("aria-expanded", "false");
-          await button.click();
-          await expect(button).toHaveAttribute("aria-expanded", "true");
-        }
-        const nav = header.getByRole("navigation");
-        for (const name of MENU) {
-          const box = await nav.getByRole("link", { name, exact: true }).boundingBox();
-          expect(box, `메뉴 "${name}"`).not.toBeNull();
+        const phone = width <= MOBILE_MAX;
+        if (phone) await expect(header.getByRole("button", { name: /메뉴/ })).toHaveCount(0);
+        const nav = phone ? page.getByRole("navigation", { name: "주요 페이지" }) : header.getByRole("navigation");
+        for (const name of phone ? TABS : MENU) {
+          const link = nav.getByRole("link", { name, exact: true });
+          await expect(link, `메뉴 "${name}"`).toBeVisible();
+          const box = await link.boundingBox();
           expect(box!.x, `메뉴 "${name}" 왼쪽`).toBeGreaterThanOrEqual(0);
           expect(box!.x + box!.width, `메뉴 "${name}" 오른쪽`).toBeLessThanOrEqual(width);
-        }
-        if (width <= MOBILE_MAX) {
-          await page.keyboard.press("Escape"); // Esc 로 닫힘
-          await expect(header.getByRole("button", { name: /메뉴/ })).toHaveAttribute("aria-expanded", "false");
         }
       });
     }

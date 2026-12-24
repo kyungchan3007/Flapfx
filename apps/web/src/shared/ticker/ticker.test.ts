@@ -12,7 +12,7 @@
 //   그리는 곳(testid · e2e): shared/ticker/rate-ticker.tsx — 아래 e2e/rate-ticker.spec.ts 머리말 참고
 import { describe, expect, it } from "vitest";
 import { wonText } from "@hav/shared/format";
-import { TICKER_STEP, TICKER_TOP, nextTickerScroll, tickerDate, tickerItems } from "./ticker";
+import { tickerDate, tickerItems } from "./ticker";
 
 const R = (currency: string, baseRate: number, unit = 1) => ({ currency, unit, baseRate });
 const ALL = [
@@ -122,56 +122,5 @@ describe("tickerDate — 라벨의 날짜", () => {
     expect(tickerDate(undefined)).toBeNull();
     expect(tickerDate("")).toBeNull();
     expect(tickerDate("어제")).toBeNull();
-  });
-});
-
-// 작업 0628 — 휴대폰 바닥 띠가 내려 읽을 때 숨고 올리면 나옴 (구현 전에는 FAIL 이 정상)
-//   builder 가 ticker.ts 에 더할 것
-//     export const TICKER_TOP = 120; export const TICKER_STEP = 8; export type TickerScroll = { y: number; away: boolean }
-//     export function nextTickerScroll(prev: TickerScroll, y: number, max: number): TickerScroll
-//       1. y 를 0 ~ max 로 자름 (max 가 음수면 0) 2. y <= TICKER_TOP 이면 { y, away: false }
-//       3. |y - prev.y| < TICKER_STEP 이면 prev 그대로 4. 아니면 { y, away: y > prev.y }
-
-describe("nextTickerScroll — 바닥 띠 숨김 판정", () => {
-  const S = (y: number, away = false) => ({ y, away });
-  it("값 고정: 맨 위 근처 120 · 걸음 8", () => {
-    expect(TICKER_TOP).toBe(120);
-    expect(TICKER_STEP).toBe(8);
-  });
-  it("맨 위 근처(120 이하)에서는 늘 보임", () => {
-    expect(nextTickerScroll(S(300, true), 120, 5000)).toEqual({ y: 120, away: false });
-    expect(nextTickerScroll(S(50, false), 0, 5000)).toEqual({ y: 0, away: false });
-  });
-  it("120 을 넘겨 내리면 숨음", () => {
-    expect(nextTickerScroll(S(200), 300, 5000)).toEqual({ y: 300, away: true });
-  });
-  it("올리면 나옴 (120 위)", () => {
-    expect(nextTickerScroll(S(600, true), 500, 5000)).toEqual({ y: 500, away: false });
-  });
-  it("8px 보다 작게 움직이면 이전 값 그대로", () => {
-    const prev = S(400, true);
-    expect(nextTickerScroll(prev, 405, 5000)).toBe(prev);
-    expect(nextTickerScroll(prev, 395, 5000)).toBe(prev);
-  });
-  it("천천히 움직여도 기준 위치가 그대로라 8px 가 쌓이면 판정됨", () => {
-    let s = S(400, false);
-    for (const y of [402, 404, 406]) s = nextTickerScroll(s, y, 5000);
-    expect(s).toEqual({ y: 400, away: false });
-    expect(nextTickerScroll(s, 408, 5000)).toEqual({ y: 408, away: true });
-  });
-  it("정확히 8px 는 판정됨", () => {
-    expect(nextTickerScroll(S(400, false), 392, 5000)).toEqual({ y: 392, away: false });
-    expect(nextTickerScroll(S(400, false), 408, 5000)).toEqual({ y: 408, away: true });
-  });
-  it("음수(iOS 위로 끌어당김)는 0 으로 잘라 보임", () => {
-    expect(nextTickerScroll(S(300, true), -40, 5000)).toEqual({ y: 0, away: false });
-  });
-  it("max 를 넘는 값(아래로 끌어당김)은 max 로 잘라 판정", () => {
-    const prev = S(1000, false);
-    expect(nextTickerScroll(prev, 1200, 1000)).toBe(prev); // 잘린 값이 이전과 같아 그대로
-    expect(nextTickerScroll(S(900, false), 1200, 1000)).toEqual({ y: 1000, away: true });
-  });
-  it("max 가 음수면 0 으로 보고 보임", () => {
-    expect(nextTickerScroll(S(300, true), 500, -20)).toEqual({ y: 0, away: false });
   });
 });

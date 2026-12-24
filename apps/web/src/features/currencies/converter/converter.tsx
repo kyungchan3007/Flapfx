@@ -12,28 +12,35 @@ import { NOT_LIVE, noticeSourceLine } from "@/shared/rate/notice";
 import { MONEY } from "@hav/ui/lib/input/input-filter";
 import { useInputFilter } from "@hav/ui/hooks/input/use-input-filter";
 import { amountText, boardAmount, presets } from "./convert";
-import { useConverter } from "./use-converter";
+import { useConverterState } from "./use-converter-state";
 import { useSwitchFrom } from "../switch/use-switch-from";
 import { ResultBoard } from "./result-board";
 
-export function Converter({ code, rate }: { code: string; rate: FxRate }) {
-  const { side, amount, result, remit, invalid, value, edit, pick } = useConverter(rate);
+export function Converter({ code, rate, inSheet = false }: { code: string; rate: FxRate; /** "더 보기" 시트 안 — 제목 · 따라옴 없이 · id 는 본문과 다르게 (작업 0643) */ inSheet?: boolean }) {
+  const { side, amount, result, remit, invalid, value, edit, pick } = useConverterState();
   const field = useInputFilter();
   const from = useSwitchFrom(code); // 통화를 바꿀 때 직전 글자판 값에서 굴러 시작 (작업 0231)
   const foreign = side === "foreign";
+  const idBase = inSheet ? "converter-sheet" : "converter";
+  const noteId = `${idBase}-note`;
+  const maxId = `${idBase}-max`;
+  const fieldClass = inSheet ? "block" : "mt-5 block";
+  const noticeInset = inSheet ? "mx-1" : "mx-3"; // 시트는 270px 에서도 고시 기준 줄이 한 줄
   const shown = invalid || !foreign || result == null ? "—" : `${value("won")}원`;
   return (
     <div data-testid="converter-card" className="rounded-[1.5rem] border border-line bg-card p-3 shadow-ticket lg:sticky lg:top-[calc(var(--hav-nav-h)+1rem)]">
-      <section data-testid="converter" data-surface="elevated" aria-labelledby="converter-title" className="rounded-[1.5rem] bg-surface p-5 text-fg sm:p-6">
-        <SectionTitle id="converter-title" className="text-city text-fg">
-          실제로 바꿀 때
-        </SectionTitle>
-        <label className="mt-5 block">
+      <section data-testid="converter" data-surface="elevated" aria-labelledby={inSheet ? undefined : "converter-title"} aria-label={inSheet ? "실제로 바꿀 때" : undefined} className="rounded-[1.5rem] bg-surface p-5 text-fg sm:p-6">
+        {!inSheet && (
+          <SectionTitle id="converter-title" className="text-city text-fg">
+            실제로 바꿀 때
+          </SectionTitle>
+        )}
+        <label className={fieldClass}>
           <span className="sr-only">{code} 금액</span>
-          <UnitInput unit={code} inputMode="decimal" autoComplete="off" {...field.bind(value("foreign"), edit("foreign"), MONEY)} onFocus={(e) => e.target.select()} className="h-14 text-xl font-semibold" aria-describedby={field.note() ? "converter-note converter-max" : "converter-note"} />
+          <UnitInput unit={code} inputMode="decimal" autoComplete="off" {...field.bind(value("foreign"), edit("foreign"), MONEY)} onFocus={(e) => e.target.select()} className="h-14 text-xl font-semibold" aria-describedby={field.note() ? `${noteId} ${maxId}` : noteId} />
         </label>
         <div data-testid="converter-board" aria-live="polite" className="mt-4 flex max-lg:justify-center">
-          <ResultBoard amount={boardAmount(invalid, foreign, result)} label={shown} from={from?.won ?? null} />
+          <ResultBoard amount={boardAmount(invalid, foreign, result)} label={shown} from={inSheet ? null : (from?.won ?? null)} />
         </div>
         <div className="mt-4 grid grid-cols-2 gap-x-2 gap-y-3 min-[26rem]:grid-cols-4" role="group" aria-label="빠른 금액">
           {presets("foreign", rate).map((p) => (
@@ -49,7 +56,7 @@ export function Converter({ code, rate }: { code: string; rate: FxRate }) {
           ))}
         </div>
       </section>
-      <div id="converter-note" className="mx-3 mt-4 mb-2 border-t-2 border-dashed border-line pt-4 text-note">
+      <div id={noteId} className={`${noticeInset} mt-4 mb-2 border-t-2 border-dashed border-line pt-4 text-note`}>
         {/* 기준일 · 출처 줄은 금액이 틀려도 늘 남김(FX-01 · 작업 0298) — 틀린 입력에서는 송금 글만 안 보이게(자리는 그대로) */}
         <p className="m-0">
           {noticeSourceLine(rate)} · {SOURCE_NAME[rate.source]}
@@ -69,7 +76,7 @@ export function Converter({ code, rate }: { code: string; rate: FxRate }) {
             {invalid ? "0 이상의 숫자만 넣어 주세요." : null}
           </p>
           {!invalid && field.note() && (
-            <p id="converter-max" className="col-start-1 row-start-1 m-0">
+            <p id={maxId} className="col-start-1 row-start-1 m-0">
               {field.note()}
             </p>
           )}

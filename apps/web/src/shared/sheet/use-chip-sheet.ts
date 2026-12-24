@@ -4,8 +4,8 @@
 //   이 훅이 더하는 것: 더보기 버튼 ref · 닫힌 뒤 초점을 더보기로 · 카드를 고르면 먼저 닫고 이동(지금 상자와 같은 차례 · 스크롤 잠금이 남지 않음)
 import { useSidePanel } from "@hav/ui/hooks/side-panel/use-side-panel";
 import { type MouseEvent, useEffect, useRef, useSyncExternalStore } from "react";
+import { PHONE } from "./phone";
 
-const PHONE = "(max-width: 639.98px)";
 const subscribe = (cb: () => void) => {
   const m = window.matchMedia(PHONE);
   m.addEventListener("change", cb);

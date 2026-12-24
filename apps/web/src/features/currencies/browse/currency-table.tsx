@@ -6,11 +6,11 @@
 import { currencyName } from "@hav/shared/currency";
 import { CurrencyFlag } from "@/shared/rate/currency-flag";
 import Link from "next/link";
+import type { MouseEvent } from "react";
 import { currencyListLabel } from "../detail/detail-view";
 import type { ListItem } from "./list";
-import { BRIEF_ROWS, type RateRow, barWidth, isExtraRow, rateRows, splitColumns } from "./rate-table";
+import { type RateRow, barWidth, rateRows, splitColumns } from "./rate-table";
 import { useCurrencyList } from "./use-currency-list";
-import "./currency-table.css";
 import { useCurrencyPick } from "./use-currency-pick";
 import { commitPick } from "../chips/use-recent-currencies";
 
@@ -28,14 +28,22 @@ function Head({ hiddenOnPhone }: { hiddenOnPhone: boolean }) {
   );
 }
 
-export function CurrencyTable({ items, brief = false }: { items: ListItem[]; /** 휴대폰에서 앞 5줄만 보임 (나머지는 CSS 로 숨김 · 서버 HTML 에는 그대로) */ brief?: boolean }) {
+export function CurrencyTable({ items, beforePick }: { items: ListItem[]; /** 고른 뒤 전환 전에 할 일 — "더 보기" 시트를 먼저 닫음 (작업 0643) */ beforePick?: () => Promise<void> }) {
   const { current } = useCurrencyList(items);
   const { pick, busy } = useCurrencyPick(items.map((i) => i.currency), commitPick); // 고르면 환율 자리까지 올라간 뒤 전환 (작업 0231)
   const byCode = new Map(items.map((i) => [i.currency, i]));
   const rows = rateRows(items.map((i) => ({ currency: i.currency, latest: i.latest, max: i.max, signal: i.signal })));
   const [first, second] = splitColumns(rows);
-  const order = new Map(rows.map((r, i) => [r.currency, i])); // 두 단을 이은 차례
-  const folds = brief && rows.length > BRIEF_ROWS;
+
+  /** 일반 왼쪽 클릭만 가로챔 (새 탭 · 키 조합은 링크 그대로) · 시트 안이면 닫히고 잠금이 풀린 다음 그림에서 전환 */
+  const onPick = async (code: string, e: MouseEvent) => {
+    if (!beforePick) return pick(code, e);
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+    e.preventDefault();
+    await beforePick();
+    await new Promise<void>((r) => requestAnimationFrame(() => requestAnimationFrame(() => r())));
+    await pick(code);
+  };
 
   const line = (r: RateRow) => {
     const i = byCode.get(r.currency);
@@ -45,12 +53,12 @@ export function CurrencyTable({ items, brief = false }: { items: ListItem[]; /**
     const rate = i.rate ?? "—";
     const drop = typeof r.drop === "number" ? String(r.drop) : r.drop === "top" ? "top" : "none";
     return (
-      <li key={r.currency} data-testid="currency-row" data-drop={drop} data-extra={(folds && isExtraRow(order.get(r.currency) ?? 0)) || undefined} className="border-b border-line">
+      <li key={r.currency} data-testid="currency-row" data-drop={drop} className="border-b border-line">
         <Link
           href={`/currencies/${r.currency}`}
           aria-current={on ? "page" : undefined}
           scroll={false}
-          onClick={(e) => void pick(r.currency, e)}
+          onClick={(e) => void onPick(r.currency, e)}
           className={`press-fade ${GRID} py-[0.6875rem] hover:bg-surface-2 aria-[current=page]:bg-surface-2 aria-[current=page]:shadow-[inset_3px_0_0_var(--hav-pin-ink)] aria-[current=page]:[&>span:first-child]:pl-3 max-[359px]:aria-[current=page]:[&>span:nth-child(2)]:pl-3`}
         >
           <span className="flex min-w-0 items-center gap-3">
@@ -76,7 +84,7 @@ export function CurrencyTable({ items, brief = false }: { items: ListItem[]; /**
   };
 
   return (
-    <nav aria-label="통화 목록" aria-busy={busy || undefined} data-brief={folds || undefined} className="min-w-0">
+    <nav aria-label="통화 목록" aria-busy={busy || undefined} className="min-w-0">
       <div className="grid gap-x-12 lg:grid-cols-2">
         {[first, second].map((col, k) => (
           <div key={k} data-testid="currency-col" className="min-w-0">

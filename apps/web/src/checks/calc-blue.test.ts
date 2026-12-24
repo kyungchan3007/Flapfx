@@ -51,7 +51,9 @@ describe("직구 계산 — 파랑 첫 면", () => {
   it("흰 카드(입력 · 결과)는 파랑 면 위에서 그림자 토큰으로 구분 · 휴대폰 요약 줄은 파랑 면 위에서도 보이게 가장자리 선(ring) @design", () => {
     expect(form).toMatch(/data-testid="calc-input"[^>]*shadow-(ticket|panel|pass)/);
     expect(readFileSync(join(WEB_SRC, "features/import-calc/calculator/calc-result.tsx"), "utf8")).toMatch(/data-testid="calc-result"[^>]*shadow-(ticket|panel|pass)/);
-    expect(/<p[^>]*data-testid="calc-summary"[^>]*>/.exec(form)?.[0] ?? "").toMatch(/\bring-1\b/);
+    // 작업 0643: 요약 줄이 <p> → 누르는 <button> · 클래스는 SUMMARY_BAR 에 모음
+    expect(/<button[^>]*data-testid="calc-summary"[\s\S]*?<\/button>/.exec(form)?.[0] ?? "").toContain("className={SUMMARY_BAR}");
+    expect(/const SUMMARY_BAR = \[[\s\S]*?\n\]/.exec(form)?.[0] ?? "").toMatch(/\bring-1\b/);
   });
 
   it("영문 라벨 없음 (사진 없음은 작업 0222 의 no-photos.test.ts 가 검사)", () => {

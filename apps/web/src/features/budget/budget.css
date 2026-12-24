@@ -289,7 +289,21 @@
 }
 @variant max-sm {
   .bud {
-    padding: 1.5rem 1rem 3rem;
+    padding: 1.5rem 1rem;
+  }
+  /* 접은 줄 — .bud-row 의 display:grid 보다 접기가 이기게 (작업 0642) */
+  @media (scripting: enabled) {
+    .bud-row[data-phone-fold] {
+      display: none;
+    }
+    /* 예산 안 0곳: 숨긴 나눔 줄 다음 첫 줄의 선을 빼 높이를 같게 */
+    .bud-sep[data-phone-fold]:first-child + .bud-row {
+      border-top: 0;
+    }
+  }
+  /* 여행 전환(작업 0641) — 화면 좌우 여백은 .bud 가 이미 줌 · 위는 다른 화면과 같은 12px */
+  .bud > [data-testid="trip-switch"] {
+    margin: -0.75rem 0 1rem;
   }
   .bud h1 {
     font-size: min(1.75rem, calc(100cqw / (var(--chars) * 0.82)));
@@ -303,6 +317,9 @@
   }
   .bud-count {
     font-size: 2.25rem;
+  }
+  .bud-legend {
+    margin-top: 1.5rem;
   }
   .bud-row {
     grid-template-columns: 1.25rem minmax(0, 1fr) auto;

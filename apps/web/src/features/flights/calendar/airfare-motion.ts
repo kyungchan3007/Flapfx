@@ -24,6 +24,8 @@ export type AirfareMotion = {
   show(o: ShowOpts): void;
   /** 사용자가 날짜 칸을 누름 */
   pick(i: number): void;
+  /** 다른 자리(휴대폰 시트)에서 고른 날을 따라감 — 같은 날이면 아무것도 안 함 */
+  sync(i: number): void;
   /** 띠 밖에 있는 날짜 칸이 보이게 띠를 옮김 (작업 0439 · 가장 싼 날 칩) */
   reveal(i: number): void;
   destroy(): void;
@@ -69,9 +71,10 @@ export function createAirfareMotion(root: HTMLElement, cb: { onRange(text: strin
   const track = scroller.firstElementChild as HTMLElement;
   const strip = scroller.parentElement as HTMLElement;
   const plane = q(root, "airfare-plane") as HTMLElement;
-  const pass = q(root, "airfare-pass") as HTMLElement;
-  const board = q(root, "airfare-board") as HTMLElement;
-  const card = pass.parentElement as HTMLElement;
+  // 탑승권 · 글자판은 휴대폰 시트의 날짜 띠에는 없음 (작업 0642)
+  const pass = q(root, "airfare-pass");
+  const board = q(root, "airfare-board");
+  const card = pass?.parentElement ?? null;
   const roll = makeRoll();
 
   const cells = () => [...track.querySelectorAll<HTMLElement>('[data-testid="airfare-day"]')];
@@ -81,7 +84,11 @@ export function createAirfareMotion(root: HTMLElement, cb: { onRange(text: strin
   const maxScroll = () => scroller.scrollWidth - scroller.clientWidth;
   const centerOf = (i: number) => (vertical() ? Math.max(0, Math.min(maxScroll(), Math.floor(i / ROWS) * cellW())) : Math.max(0, Math.min(maxScroll(), (i + 0.5) * cellW() - scroller.clientWidth / 2)));
   const snapTo = (x: number) => Math.max(0, Math.min(maxScroll(), Math.round(x / cellW()) * cellW()));
-  const bestIndex = () => Math.max(0, cells().findIndex((c) => c.dataset.best === "true"));
+  /** 지금 고른 칸(React 의 aria-pressed) · 없으면 가장 싼 날 */
+  const pickedIndex = () => {
+    const i = cells().findIndex((c) => c.getAttribute("aria-pressed") === "true");
+    return i >= 0 ? i : Math.max(0, cells().findIndex((c) => c.dataset.best === "true"));
+  };
 
   let sel = 0;
   let flying = 0;
@@ -121,7 +128,11 @@ export function createAirfareMotion(root: HTMLElement, cb: { onRange(text: strin
       el.style.transition = "";
     }
   }
+  let hidden = scroller.clientWidth === 0; // 휴대폰에서 접힌 칸은 폭이 0
   const onResize = () => {
+    const nowHidden = scroller.clientWidth === 0;
+    if (hidden && !nowHidden) scroller.scrollLeft = snapTo(centerOf(sel)); // 넓혀서 다시 보이면 고른 날 자리로
+    hidden = nowHidden;
     place(sel, false);
     range();
   };
@@ -157,8 +168,8 @@ export function createAirfareMotion(root: HTMLElement, cb: { onRange(text: strin
       };
       requestAnimationFrame(watch);
     } else mark(o.defer ? -1 : i);
-    if (o.roll) roll(board, Number(cell.dataset.price));
-    if (o.fly) {
+    if (o.roll && board) roll(board, Number(cell.dataset.price));
+    if (o.fly && pass) {
       pass.removeAttribute("data-flown");
       void pass.offsetWidth;
       requestAnimationFrame(() => pass.setAttribute("data-flown", ""));
@@ -225,7 +236,7 @@ export function createAirfareMotion(root: HTMLElement, cb: { onRange(text: strin
 
   function show({ animate, first, prev }: ShowOpts) {
     const keep = scroller.scrollLeft; // 도시를 바꿀 때: 보던 자리에서 이어 감
-    const bi = bestIndex();
+    const bi = pickedIndex();
     sel = bi;
     const o: PickOpts = { roll: animate || !shownOnce, fly: true };
     shownOnce = true;
@@ -273,13 +284,13 @@ export function createAirfareMotion(root: HTMLElement, cb: { onRange(text: strin
 
   // 처음 화면에 들어오면 한 번 움직임 (탑승권은 왼쪽에서 들어옴 · 날짜가 떠오름 · 요일 막대가 자람)
   const rm0 = reduced();
-  if (!rm0) pass.style.opacity = "0";
+  if (!rm0 && pass) pass.style.opacity = "0";
   const io = new IntersectionObserver(
     (es, obs) => {
       if (!es[0]?.isIntersecting) return;
       obs.disconnect();
       introShown = true;
-      if (!reduced())
+      if (!reduced() && pass)
         pass.animate([{ opacity: 0, transform: "translateX(-48px)" }, { opacity: 1, transform: "none" }], { duration: 700, easing: "cubic-bezier(.2,.8,.2,1)", fill: "forwards" }).onfinish = () => {
           pass.style.opacity = "1";
         };
@@ -287,7 +298,16 @@ export function createAirfareMotion(root: HTMLElement, cb: { onRange(text: strin
     },
     { threshold: 0.3 },
   );
-  io.observe(card);
+  if (card) io.observe(card);
+  else introShown = true;
+
+  const pick = (i: number) => {
+    const mid = selEl().hasAttribute("data-hide"); // 비행 중에 누름
+    flying++;
+    plane.style.opacity = "0";
+    scroller.style.scrollSnapType = "";
+    if (i !== sel || mid) select(i, { smooth: !mid, roll: i !== sel, fly: i !== sel });
+  };
 
   return {
     show(o) {
@@ -296,12 +316,9 @@ export function createAirfareMotion(root: HTMLElement, cb: { onRange(text: strin
       else if (!introShown) show({ ...o, animate: false });
       else show(o);
     },
-    pick(i) {
-      const mid = selEl().hasAttribute("data-hide"); // 비행 중에 누름
-      flying++;
-      plane.style.opacity = "0";
-      scroller.style.scrollSnapType = "";
-      if (i !== sel || mid) select(i, { smooth: !mid, roll: i !== sel, fly: i !== sel });
+    pick,
+    sync(i) {
+      if (i !== sel) pick(i);
     },
     reveal(i) {
       if (vertical()) {

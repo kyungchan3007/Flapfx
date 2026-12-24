@@ -20,6 +20,7 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
     // nav: 상단 메뉴 · 링크 / seo: 검색 · 공유 정보(메타 · 구조화 자료 · sitemap · 공유 이미지 글꼴) / outage: 장애 안내
     // signal: 판정 핀 · 점 색 · 판정 글 · 신호 맵 · 눈금 위치 / trip: 여행지 고르기 · 바꾸기 · 도착지 줄 / rate: 통화 국기 · 1년 그래프 · 기준일 안내 (운영만 쓰는 도메인 UI · 작업 0312 에 @hav/ui 에서 옮김)
     // facts: 숫자 칸(글래스) 계산 · 그리기 · 홈 hero 와 나라 물가가 함께 씀 (작업 0396)
+    // more: 휴대폰에서 덜 중요한 칸을 접어 두는 "더 보기" 묶음 (작업 0641)
     // ticker: 흐르는 환율 띠(홈 hero 아래 · 홈 밖 바닥 고정 — 두 곳 이상이 씀 · 작업 0399)
     // customs: 직구 면세 한도 · 과세환율 고르기 · 금액 읽기 (홈 블프 hero 와 /calc 가 함께 씀 · 기능 폴더끼리 가져오기 금지라 shared 로 · 작업 0381)
     // footer: 푸터 "업데이트 내역" 링크 — 홈 · 항공권 · 여행 물가 · 나라 · 통화 · 예산 · 직구 · 소개 · 오류 · 없는 페이지 10곳이 함께 씀 (기능 폴더끼리 가져오기 금지라 shared 로 · 작업 0575)
@@ -38,9 +39,16 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
       "facts/facts-card.tsx",
       "facts/facts.ts",
       "faq/faq-section.tsx", // 작업 0620: 자주 묻는 질문 구역 · 여행 타이밍 · 예산 · 직구가 함께 씀
+      "faq/use-faq-items.ts", // 작업 0641: 휴대폰에서는 질문을 모두 닫음 · 질문 구역과 같은 곳들이 씀
+      "more/more-section.tsx", // 작업 0641: 휴대폰 "더 보기" 묶음 · 0642 · 0643 의 페이지들이 함께 씀
+      "more/use-more-close.ts", // 작업 0643: 시트 안에서 그 시트를 닫는 훅 (.tsx 는 상태 훅을 직접 가져오지 않음)
+      "sheet/phone.ts", // 작업 0643: 휴대폰 폭 기준 · 서버 판정 파일도 가져옴
+      "more/use-more-hash.ts", // 작업 0643: 주소(#)로 더 보기 시트 열기 · 여행 물가 · 직구 계산이 씀
+      "more/use-more-title.ts", // 작업 0641: 더 보기 묶음 제목의 id (.tsx 는 상태 훅을 직접 가져오지 않음)
       "footer/updates-link.tsx", // 작업 0575: 푸터 업데이트 내역 링크 · 10곳이 함께 씀
       "nav/nav-links.ts",
       "nav/site-nav.tsx",
+      "nav/trip-switch.tsx", // 작업 0641: 여행 타이밍 · 예산 여행지 전환 (두 기능이 함께 씀)
       "outage/outage-notice.tsx",
       "outage/outage.ts",
       "outage/use-outage-visible.ts",
@@ -82,7 +90,6 @@ describe("코드 자리 (작업 0126 · 0137 · 0312)", () => {
       "ticker/ticker.ts",
       "ticker/use-fixed-ticker.ts",
       "ticker/use-rate-ticker.ts",
-      "ticker/use-ticker-away.ts",
       "tap/tap-guard.ts", // 작업 0589: 연타 방어 공통 훅 · 함수 (통화 · 기간 · 노선 · 즐겨찾기가 함께 씀)
       "tap/use-tap-guard.ts",
       "text/heading.ts", // 작업 0582: 섹션 제목 className 상수 · 나라 · 통화 · 시트가 함께 씀

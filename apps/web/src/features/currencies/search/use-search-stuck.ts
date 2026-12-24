@@ -41,7 +41,11 @@ export function useListMax(active: boolean) {
       const vv = window.visualViewport;
       const ticker = document.querySelector('[data-testid="rate-ticker"][data-variant="fixed"]');
       // 띠의 지금 top 이 아니라 "화면 높이 - 띠 높이" (작업 0628) — 띠가 숨거나 움직이는 중에도 목록 높이가 그대로
-      const tickerTop = ticker instanceof HTMLElement ? window.innerHeight - ticker.offsetHeight : null;
+      // 휴대폰은 띠 대신 탭 바(작업 0641) — 줄어들어도(transform) 그대로인 offsetTop 을 씀 · 안 보이는 것은 높이 0
+      const tabs = document.querySelector('[data-testid="tab-bar"]');
+      let tickerTop: number | null = null;
+      if (tabs instanceof HTMLElement && tabs.offsetHeight > 0) tickerTop = tabs.offsetTop;
+      else if (ticker instanceof HTMLElement && ticker.offsetHeight > 0) tickerTop = window.innerHeight - ticker.offsetHeight;
       const visibleBottom = (vv?.offsetTop ?? 0) + (vv?.height ?? window.innerHeight);
       el.style.maxHeight = `${listMaxHeight({ listTop: el.getBoundingClientRect().top, visibleBottom, tickerTop })}px`;
     };

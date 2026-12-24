@@ -12,7 +12,7 @@ import { splitAccent } from "../../lib/text/accent";
 export type NavLink = { href: string; label: string; current?: boolean };
 
 /** accent = 로고 끝에서 노랑으로 칠할 글자 (title 이 그 글자로 끝날 때만 · 글자가 끊겨도 화면 읽기 이름은 title 그대로) */
-export function NavBar({ title, accent = "fx", logo, links, action }: { title: string; accent?: string; logo?: ReactNode; links: NavLink[]; action?: ReactNode }) {
+export function NavBar({ title, accent = "fx", logo, links, action, phoneMenu = true }: { title: string; accent?: string; logo?: ReactNode; links: NavLink[]; action?: ReactNode; /** false = 휴대폰에서 메뉴 버튼 · 펼침이 없음(다른 길로 이동하는 사이트) · 링크는 HTML 에 남음 */ phoneMenu?: boolean }) {
   const { head, tail } = splitAccent(title, accent);
   // 열고 닫기 · Esc · 덮개로 닫고 버튼으로 포커스 · 뒤 화면 잠금(useNavMenu)
   const { open, toggle, close, dismiss, onBlur, menuId, button } = useNavMenu();
@@ -35,19 +35,21 @@ export function NavBar({ title, accent = "fx", logo, links, action }: { title: s
             )}
           </span>
         </a>
-        <button
-          ref={button}
-          type="button"
-          aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
-          aria-expanded={open}
-          aria-controls={menuId}
-          onClick={toggle}
-          className="press tap-44 -mr-2 inline-flex size-10 items-center justify-center rounded-[0.625rem] text-foam sm:hidden"
-        >
-          <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
-            {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
-          </svg>
-        </button>
+        {phoneMenu && (
+          <button
+            ref={button}
+            type="button"
+            aria-label={open ? "메뉴 닫기" : "메뉴 열기"}
+            aria-expanded={open}
+            aria-controls={menuId}
+            onClick={toggle}
+            className="press tap-44 -mr-2 inline-flex size-10 items-center justify-center rounded-[0.625rem] text-foam sm:hidden"
+          >
+            <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round">
+              {open ? <path d="M6 6l12 12M18 6L6 18" /> : <path d="M4 7h16M4 12h16M4 17h16" />}
+            </svg>
+          </button>
+        )}
         {/* 모바일: 닫혀 있으면 숨김 · 열리면 로고 줄 아래로 펼침 / 데스크톱: 항상 한 줄 */}
         <ul
           id={menuId}

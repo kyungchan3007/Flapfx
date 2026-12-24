@@ -10,19 +10,38 @@ import { CountUp } from "@hav/ui/motion/count-up";
 import { SectionTitle } from "@hav/ui/text/heading";
 import { DAYS, WON } from "@hav/ui/lib/input/input-filter";
 import { useInputFilter } from "@hav/ui/hooks/input/use-input-filter";
+import { useBudgetState } from "./use-budget-state";
 import { budgetNote, wonText } from "./budget";
 import { type Latest, useBudgetPlanner } from "./use-budget-planner";
 
-export function BudgetPlanner({ rows, latestOf, className = "", initial = null }: { rows: TravelRow[]; latestOf: Record<string, Latest>; className?: string; /** 처음 고를 나라 (나라 페이지) — 없으면 지금 규칙 */ initial?: string | null }) {
-  const { sorted, country, setCountry, daily, setDaily, days, setDays, row, d, n, latest, empty, budget: b } = useBudgetPlanner(rows, latestOf, initial);
+type Props = { rows: TravelRow[]; latestOf: Record<string, Latest>; className?: string; /** 처음 고를 나라 (나라 페이지) — 없으면 지금 규칙 */ initial?: string | null; /** "더 보기" 시트 안 — 카드 틀 · 제목 · 정해진 id 없이 (작업 0643) */ inSheet?: boolean };
+
+/** 위에 BudgetProvider 가 있으면(여행 물가) 그 상태를 · 없으면(나라 상세) 자기 상태를 씀 */
+export function BudgetPlanner(props: Props) {
+  const shared = useBudgetState();
+  return shared ? <BudgetCard {...props} state={shared} /> : <OwnBudget {...props} />;
+}
+
+function OwnBudget(props: Props) {
+  const state = useBudgetPlanner(props.rows, props.latestOf, props.initial ?? null);
+  return <BudgetCard {...props} state={state} />;
+}
+
+function BudgetCard({ className = "", inSheet = false, state }: Props & { state: ReturnType<typeof useBudgetPlanner> }) {
+  const { sorted, country, setCountry, daily, setDaily, days, setDays, row, d, n, latest, empty, budget: b } = state;
   const field = useInputFilter();
+  const dailyMax = inSheet ? "budget-sheet-daily-max" : "daily-max";
+  const daysMax = inSheet ? "budget-sheet-days-max" : "days-max";
+  const frame = inSheet ? "" : "scroll-mt-(--hav-nav-h) rounded-[1.5rem] border border-line bg-card px-5 py-6 shadow-ticket sm:px-8 sm:py-8 lg:px-[30px] lg:pt-7 lg:pb-[26px]";
 
   return (
-    <section id="budget" data-testid="budget" aria-labelledby="budget-title" className={`scroll-mt-(--hav-nav-h) rounded-[1.5rem] border border-line bg-card px-5 py-6 text-fg shadow-ticket sm:px-8 sm:py-8 lg:px-[30px] lg:pt-7 lg:pb-[26px] flex flex-col ${className}`}>
-      <SectionTitle id="budget-title" className="text-[1.75rem] leading-tight text-fg">
-        여행 하루 예산
-      </SectionTitle>
-      <form className="mt-5 grid gap-4 sm:grid-cols-[minmax(0,1fr)_7rem]" onSubmit={(e) => e.preventDefault()}>
+    <section id={inSheet ? undefined : "budget"} data-testid="budget" aria-labelledby={inSheet ? undefined : "budget-title"} aria-label={inSheet ? "여행 하루 예산" : undefined} className={`${frame} text-fg flex flex-col ${className}`}>
+      {!inSheet && (
+        <SectionTitle id="budget-title" className="text-[1.75rem] leading-tight text-fg">
+          여행 하루 예산
+        </SectionTitle>
+      )}
+      <form className="mt-5 first:mt-0 grid gap-4 sm:grid-cols-[minmax(0,1fr)_7rem]" onSubmit={(e) => e.preventDefault()}>
         <div className="sm:col-span-2">
           <FieldLabel label="나라">
             <Select className="lg:h-16" value={country} onChange={(e) => setCountry(e.target.value)}>
@@ -36,22 +55,22 @@ export function BudgetPlanner({ rows, latestOf, className = "", initial = null }
         </div>
         <div className="relative">
           <FieldLabel label="한국에서 하루 쓰는 돈 (원)">
-            <Input className="lg:h-16" inputMode="numeric" autoComplete="off" {...field.bind(daily, (e) => setDaily(e.target.value), WON, "daily")} aria-invalid={d == null} aria-describedby={field.note("daily") ? "daily-max" : undefined} />
+            <Input className="lg:h-16" inputMode="numeric" autoComplete="off" {...field.bind(daily, (e) => setDaily(e.target.value), WON, "daily")} aria-invalid={d == null} aria-describedby={field.note("daily") ? dailyMax : undefined} />
           </FieldLabel>
           {/* 칸 사이 빈틈에 겹쳐 띄움 — 아래가 밀리지 않음 · 이름(label) 밖 */}
           {field.note("daily") && (
-            <p id="daily-max" className="absolute top-full left-0 text-[0.75rem] leading-4 whitespace-nowrap text-expensive">
+            <p id={dailyMax} className="absolute top-full left-0 text-[0.75rem] leading-4 whitespace-nowrap text-expensive">
               {field.note("daily")}
             </p>
           )}
         </div>
         <div className="relative">
           <FieldLabel label="일수">
-            <Input className="lg:h-16" inputMode="numeric" autoComplete="off" {...field.bind(days, (e) => setDays(e.target.value), DAYS, "days")} aria-invalid={n == null} aria-describedby={field.note("days") ? "days-max" : undefined} />
+            <Input className="lg:h-16" inputMode="numeric" autoComplete="off" {...field.bind(days, (e) => setDays(e.target.value), DAYS, "days")} aria-invalid={n == null} aria-describedby={field.note("days") ? daysMax : undefined} />
           </FieldLabel>
           {/* 칸 사이 빈틈에 겹쳐 띄움 — 아래가 밀리지 않음 · 이름(label) 밖 */}
           {field.note("days") && (
-            <p id="days-max" className="absolute top-full left-0 text-[0.75rem] leading-4 whitespace-nowrap text-expensive">
+            <p id={daysMax} className="absolute top-full left-0 text-[0.75rem] leading-4 whitespace-nowrap text-expensive">
               {field.note("days")}
             </p>
           )}

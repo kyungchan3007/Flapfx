@@ -10,7 +10,7 @@ import { DestinationTable } from "./destination-table";
 
 export function DestinationsSection({ rows, windowDays, moreCount }: { rows: DestinationRowData[]; windowDays: number; moreCount: number | null }) {
   return (
-    <section id="today" aria-labelledby="destinations-title" className="scroll-mt-(--hav-nav-h) bg-surface px-4 pt-[4.5rem] pb-[4.5rem] text-fg sm:px-8 sm:pt-24 sm:pb-24">
+    <section id="today" aria-labelledby="destinations-title" className="scroll-mt-(--hav-nav-h) bg-surface px-4 pt-[4.5rem] pb-[4.5rem] text-fg max-sm:pt-6 max-sm:pb-0 sm:px-8 sm:pt-24 sm:pb-24">
       <FadeUpGroup className="mx-auto max-w-page">
         <Eyebrow data-fu={0}>오늘 환율</Eyebrow>
         <SectionTitle id="destinations-title" className="mt-3 text-title text-fg" data-fu={1}>도착지별 환전 타이밍</SectionTitle>

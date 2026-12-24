@@ -16,7 +16,10 @@ import { calcHeadline, errorHeadlineLines } from "./calculator/calc-copy";
 import { useCalcForm } from "./calculator/use-calc-form";
 import type { CustomsRate, Point } from "./common/customs-rate";
 import type { MonthPoint } from "./import-price/import-price";
-import { CalcForm } from "./calculator/calc-form";
+import { CalcForm, DetailFieldsSheet } from "./calculator/calc-form";
+import { calcRows, latestIndexMonth } from "./calc-rows";
+import { customsView } from "./common/customs-rate";
+import { MoreRow, MoreSection } from "@/shared/more/more-section";
 import { CustomsSection } from "./customs/customs-section";
 import { ImportPriceSection } from "./import-price/import-price-section";
 import { UpdatesLink } from "@/shared/footer/updates-link";
@@ -28,6 +31,11 @@ export function CalcPage({ latest, customs, trend, usdMonths, importPrice }: { l
   // 입력 상태는 여기서 한 번 — 파랑 면 큰 문장 · 아래 입력 · 결과가 같이 씀 (작업 0175)
   const form = useCalcForm(latest.ok ? latest.data.rates : [], customs);
   const errorLines = hasRates ? errorHeadlineLines(calcHeadline(form.result, form.headlineInput)) : null;
+  const bank = latest.ok ? latest.data.rates.find((r) => r.currency === "USD") : undefined;
+  // 휴대폰 "더 보기" 줄 (작업 0643) — 수입물가 · 과세환율이 둘 다 없으면 접지 않음
+  const rows = calcRows({ rates: hasRates, month: latestIndexMonth(usdMonths, importPrice), customs: customsView(trend, bank).kind !== "preparing" });
+  const foldImport = rows.some((r) => r.id === "import");
+  const importClass = foldImport ? "mt-[4.5rem] sm:mt-12" : "mt-[4.5rem] max-sm:mt-6 sm:mt-12";
   // 큰 문장 — 입력으로 결과를 한 문장으로 ("세금 없이 받습니다" / "관세 · 부가세 약 ○원이 붙습니다") · 숫자 강조는 EmphText (파랑 면 안에서는 해 노랑 글자)
   return (
     <>
@@ -61,14 +69,31 @@ export function CalcPage({ latest, customs, trend, usdMonths, importPrice }: { l
             )}
           </div>
         </div>
-        <div className="px-4 pt-0 pb-10 sm:px-8 sm:pt-12">
+        <div className="px-4 pt-0 pb-10 max-sm:pb-6 sm:px-8 sm:pt-12">
         <div className="mx-auto max-w-page">
           {/* 가로 전체 두 칸 — 수입물가와 환율 → 이번 주 과세환율 (작업 0200 · 시안 B) */}
-          <FadeUpGroup className="mt-[4.5rem] sm:mt-12">
-            <ImportPriceSection fx={usdMonths} price={importPrice}>
-              <CustomsSection points={trend} bank={latest.ok ? latest.data.rates.find((r) => r.currency === "USD") : undefined} />
-            </ImportPriceSection>
-          </FadeUpGroup>
+          <div data-phone-fold={foldImport || undefined}>
+            <FadeUpGroup className={importClass}>
+              <ImportPriceSection fx={usdMonths} price={importPrice}>
+                <CustomsSection points={trend} bank={bank} />
+              </ImportPriceSection>
+            </FadeUpGroup>
+          </div>
+          {rows.length > 0 && (
+            <MoreSection>
+              {rows.map((row) => (
+                <MoreRow key={row.id} id={row.id} title={row.title} note={row.note} hash={row.hash}>
+                  {row.id === "detail" ? (
+                    <DetailFieldsSheet form={form} />
+                  ) : (
+                    <ImportPriceSection fx={usdMonths} price={importPrice} inSheet>
+                      <CustomsSection points={trend} bank={bank} inSheet />
+                    </ImportPriceSection>
+                  )}
+                </MoreRow>
+              ))}
+            </MoreSection>
+          )}
           <FaqSection id="calc-faq" title="직구 세금, 자주 묻는 질문" items={calcFaq()} />
         </div>
         </div>

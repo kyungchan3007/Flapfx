@@ -630,3 +630,10 @@
     max-width: none;
   }
 }
+
+/* 휴대폰은 탑승권 묶음을 뺌 (작업 0642) — 고른 도시 카드가 같은 값을 보여 줌 */
+@variant max-sm {
+  .hp-passes {
+    display: none;
+  }
+}

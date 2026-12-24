@@ -23,7 +23,7 @@ export function BrowseLayout({ latest, signals, changes, children }: { latest: F
   return (
     <>
       <SiteNav page="currencies" />
-      <section data-surface="light" className="bg-surface pt-6 pb-24 text-fg sm:pt-8">
+      <section data-surface="light" className="bg-surface pt-6 pb-24 text-fg max-sm:has-[[data-testid=more-section]]:pb-6 sm:pt-8">
         {/* 위쪽 — 통화 검색(자동완성)은 메뉴 띠 바로 아래에 붙는 칸(작업 0494 · 부모가 본문까지 감싸야 붙음) · 국기 칩 줄은 붙지 않음 (작업 0219) */}
         <CurrencySearch codes={items.map((i) => i.currency)} />
         <div className="mx-auto max-w-page px-4 sm:px-8">

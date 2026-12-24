@@ -4,8 +4,7 @@
 //   열기 · 닫기 · 모션 A · 뒤 화면 잠금 · 포커스 가두기 · Esc 는 공통 사이드바(@hav/ui hooks/side-panel/use-side-panel)가 함 · 줄 · 글 계산은 more-view.ts (tsx 는 그리기만)
 //   자바스크립트가 없으면(하이드레이션 전) hydrated=false → 버튼 자리에 둘러보기로 가는 링크를 그림
 import { useSidePanel } from "@hav/ui/hooks/side-panel/use-side-panel";
-import { type MouseEvent, useEffect, useRef, useState, useSyncExternalStore } from "react";
-import { allText } from "../browse/rate-table";
+import { type MouseEvent, useRef, useState, useSyncExternalStore } from "react";
 import { useCurrencyPick } from "../browse/use-currency-pick";
 import { commitPick } from "../chips/use-recent-currencies";
 import { MORE_TITLE, buttonFlags, filterSideRows, moreSubText, pickedSub, preScrollTop, sideRows } from "./more-view";
@@ -16,60 +15,27 @@ const subscribe = () => () => undefined;
 const useHydrated = () => useSyncExternalStore(subscribe, () => true, () => false);
 
 export function useCurrencyMore() {
-  const { items, date, picked, setPicked, opener } = useMoreContext();
+  const { items, date, picked, setPicked } = useMoreContext();
   const hydrated = useHydrated();
   const codes = items.map((i) => i.currency);
   const { pick, current } = useCurrencyPick(codes, commitPick);
   const [query, setQuery] = useState("");
   const btn = useRef<HTMLButtonElement | null>(null);
-  // 늘어나며 시작하는 요소 — 큰 버튼 또는 둘러보기 표의 "N개 통화 모두 보기" 버튼 (작업 0629) · 닫으면 초점도 그리로
-  const from = useRef<HTMLElement | null>(null);
-  const [label, setLabel] = useState(MORE_TITLE); // 누른 버튼의 글이 늘어나는 동안 잠깐 보임
-  const side = useSidePanel({ origin: from, label, preScroll: preScrollTop });
-  const { open, mounted, show, hide, moveOrigin, panelRef, backdropRef, onKeyDown } = side;
+  const side = useSidePanel({ origin: btn, label: MORE_TITLE, preScroll: preScrollTop });
+  const { open, mounted, show, hide, panelRef, backdropRef, onKeyDown } = side;
 
   const rows = sideRows(items);
   const flags = buttonFlags(rows.map((r) => r.currency), picked); // 표 · 사이드바 목록과 같은 정렬 순서(많이 내린 순)
   const sub = pickedSub(items, picked && codes.includes(picked) ? picked : null) ?? moreSubText(items.length);
 
   const onOpen = () => {
-    if (items.length === 0) return;
-    from.current = btn.current;
-    setLabel(MORE_TITLE);
-    show();
+    if (items.length > 0) show();
   };
-
-  // 둘러보기 표 버튼이 부르는 길 — 누른 버튼에서 열림 (그 화면을 떠나면 치움)
-  useEffect(() => {
-    opener.set((el) => {
-      if (items.length === 0) return;
-      from.current = el;
-      setLabel(allText(items.length));
-      show();
-    });
-    return () => opener.set(null);
-  });
-
-  /** 폭이 넓어져 시작 버튼(둘러보기 표 버튼)이 사라졌으면(display: none) 큰 버튼으로 시작 요소를 돌려 줌 — 닫은 뒤 초점이 body 로 사라지지 않게 */
-  const rescueOrigin = () => {
-    if (from.current && from.current.offsetParent === null) moveOrigin(btn.current);
-  };
-
-  // Esc 는 useSidePanel 이 문서에서 들어 hide() 를 바로 부름 — 그 앞(캡처 단계)에서 같은 보정을 함 (작업 0629 리뷰)
-  useEffect(() => {
-    if (!open) return;
-    const onEsc = (e: KeyboardEvent) => {
-      if (e.key === "Escape") rescueOrigin();
-    };
-    document.addEventListener("keydown", onEsc, true);
-    return () => document.removeEventListener("keydown", onEsc, true);
-  });
 
   /** 닫기 — 고른 통화가 있으면 그 국기 하나만 버튼으로 돌아감(고른 통화를 먼저 정함) */
   const close = async (code?: string): Promise<void> => {
     if (!open) return;
     if (code) setPicked(code);
-    rescueOrigin();
     await hide();
     setQuery("");
   };

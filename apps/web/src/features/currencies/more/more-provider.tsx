@@ -8,6 +8,6 @@ import { MoreContext } from "./use-more-context";
 import { usePickedCurrency } from "./use-picked-currency";
 
 export function MoreProvider({ items, date, children }: { items: ListItem[]; date: string | null; children: ReactNode }) {
-  const { picked, setPicked, opener } = usePickedCurrency();
-  return <MoreContext.Provider value={{ items, date, picked, setPicked, opener }}>{children}</MoreContext.Provider>;
+  const { picked, setPicked } = usePickedCurrency();
+  return <MoreContext.Provider value={{ items, date, picked, setPicked }}>{children}</MoreContext.Provider>;
 }

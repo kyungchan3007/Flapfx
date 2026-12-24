@@ -44,15 +44,6 @@
     --rt-h: 40px;
   }
 }
-/* 휴대폰: 내려 읽는 동안 아래로 숨고 위로 올리면 나옴 (작업 0628) — transform 만 움직여 문서 높이 · 여백은 그대로 · 키보드 초점이 띠 안에 있으면 숨기지 않음 · 24px 은 위쪽 그림자까지 감춤 */
-@variant max-sm {
-  .rt[data-variant="fixed"] {
-    transition: transform var(--duration-quick) var(--ease-out-soft);
-  }
-  .rt[data-variant="fixed"][data-away]:not(:has(:focus-visible)) {
-    transform: translateY(calc(100% + 24px));
-  }
-}
 /* 띠 높이만큼 아래 여백 — 처음 그림부터 있어 띠가 붙을 때 위치가 움직이지 않음 */
 .rt-spacer {
   height: calc(38px + env(safe-area-inset-bottom, 0px));
@@ -60,6 +51,14 @@
 @variant sm {
   .rt-spacer {
     height: calc(40px + env(safe-area-inset-bottom, 0px));
+  }
+}
+
+/* 휴대폰에는 바닥 띠가 없음 — 아래는 탭 바 (작업 0641) */
+@variant max-sm {
+  .rt[data-variant="fixed"],
+  .rt-spacer {
+    display: none;
   }
 }
 
@@ -151,9 +150,6 @@
 @media (prefers-reduced-motion: reduce) {
   .rt[data-run="true"] .rt-track {
     animation: none;
-  }
-  .rt[data-variant="fixed"] {
-    transition: none;
   }
 }
 

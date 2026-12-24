@@ -23,6 +23,14 @@ import { UPDATES_HREF, UPDATES_LABEL, dayLabel, kindTone, sortUpdates } from "./
 /** 인계서 목록 그대로 — 글을 바꾸거나 더하지 않음 */
 const EXPECTED: [string, [string, string][]][] = [
   [
+    "2026-12-24",
+    [
+      ["새 기능", "휴대폰 화면 아래 탭 바로 다섯 화면을 바로 오갑니다"],
+      ["개선", "휴대폰 화면을 짧게 줄이고, 나머지는 \"더 보기\"에서 엽니다"],
+      ["개선", "휴대폰 직구 계산 결과가 위에 붙어, 눌러서 바로 봅니다"],
+    ],
+  ],
+  [
     "2026-12-23",
     [
       ["개선", "처음 열 때 받는 글꼴을 줄여 화면이 더 빨리 뜹니다"],
@@ -88,9 +96,9 @@ const EXPECTED: [string, [string, string][]][] = [
 ];
 
 describe("UPDATES — 인계서 목록 그대로", () => {
-  it("날짜 16개 · 줄 38개", () => {
-    expect(UPDATES).toHaveLength(16);
-    expect(UPDATES.flatMap((d) => d.items)).toHaveLength(38);
+  it("날짜 17개 · 줄 41개", () => {
+    expect(UPDATES).toHaveLength(17);
+    expect(UPDATES.flatMap((d) => d.items)).toHaveLength(41);
   });
 
   it("날짜 · 꼬리표 · 문장이 인계서와 한 글자도 다르지 않음 (순서 포함)", () => {
@@ -113,7 +121,7 @@ describe("UPDATES — 인계서 목록 그대로", () => {
     const used = UPDATES.flatMap((d) => d.items.map((i) => i.kind));
     expect(used.every((k) => (UPDATE_KINDS as readonly string[]).includes(k))).toBe(true);
     const count = (k: string) => used.filter((u) => u === k).length;
-    expect([count("새 페이지"), count("새 기능"), count("개선"), count("수정")]).toEqual([3, 8, 20, 7]);
+    expect([count("새 페이지"), count("새 기능"), count("개선"), count("수정")]).toEqual([3, 9, 22, 7]);
   });
 
   it("날짜마다 줄이 하나 이상 · 글은 비어 있지 않고 앞뒤 공백 없음", () => {
@@ -141,8 +149,8 @@ describe("dayLabel — 화면에 보이는 날짜 글 (연도 없이)", () => {
     expect(dayLabel("2027-01-05")).toBe("1월 5일");
     expect(dayLabel("2026-12-03")).toBe("12월 3일");
   });
-  it("목록 날짜를 바꾸면 인계서에 적힌 화면 글과 같음 (12월 23일 ~ 12월 3일)", () => {
-    expect(UPDATES.map((d) => dayLabel(d.date))).toEqual(["12월 23일", "12월 21일", "12월 19일", "12월 18일", "12월 16일", "12월 15일", "12월 14일", "12월 12일", "12월 11일", "12월 10일", "12월 9일", "12월 8일", "12월 6일", "12월 5일", "12월 4일", "12월 3일"]);
+  it("목록 날짜를 바꾸면 인계서에 적힌 화면 글과 같음 (12월 24일 ~ 12월 3일)", () => {
+    expect(UPDATES.map((d) => dayLabel(d.date))).toEqual(["12월 24일", "12월 23일", "12월 21일", "12월 19일", "12월 18일", "12월 16일", "12월 15일", "12월 14일", "12월 12일", "12월 11일", "12월 10일", "12월 9일", "12월 8일", "12월 6일", "12월 5일", "12월 4일", "12월 3일"]);
   });
 });
 

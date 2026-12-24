@@ -13,7 +13,8 @@ import Link from "next/link";
 import type { CSSProperties } from "react";
 import { useDestinationsPill } from "./use-destinations-pill";
 import type { DestinationRowData } from "../common/destinations";
-import { type PillFrame, pillFrame, rateAt } from "./dest-motion";
+import { PHONE_DESTS, type PillFrame, pillFrame, pillRows, rateAt } from "./dest-motion";
+import { usePhone } from "@/shared/sheet/use-chip-sheet";
 import { DestinationsPill } from "./destinations-pill";
 import { rowLinkLabel } from "./row-link-label";
 
@@ -24,7 +25,8 @@ const RING = { cheap: "ring-pin-cheap", normal: "ring-pin-line", expensive: "rin
 const DONE: PillFrame = { grow: 1, pill: 0, row: 1, move: 1, status: 1 };
 
 // f = 이 줄의 펼침 진행 · motion=false 면(끝 상태) 인라인 값 없이 그대로 그림
-function Row({ row, f, motion }: { row: DestinationRowData; f: PillFrame; motion: boolean }) {
+// fold = 휴대폰에서 접는 줄 · last = 휴대폰에서 마지막으로 보이는 줄(아래 선 없음 · 스크립트가 꺼지면 모두 보여 선도 그대로)
+function Row({ row, f, motion, fold, last }: { row: DestinationRowData; f: PillFrame; motion: boolean; fold: boolean; last: boolean }) {
   const shown = row.rateValue === null ? null : `${formatCount(rateAt(row.rateStart, row.rateValue, f.move, row.rateDigits), row.rateDigits)}원`;
   const pos = row.position === null ? null : 0.5 + (row.position - 0.5) * f.move; // 가운데 선 → 오늘 자리
   const rowStyle = motion ? { opacity: f.row, transform: `translateY(${(1 - f.row) * 10}px)` } : undefined;
@@ -79,18 +81,23 @@ function Row({ row, f, motion }: { row: DestinationRowData; f: PillFrame; motion
       )}
     </div>
   );
+  const lastLine = last ? "[@media(scripting:enabled)]:max-sm:border-b-0" : "";
+  const folded = fold ? "" : undefined;
   return row.href ? (
-    <Link href={row.href} aria-label={rowLinkLabel(row)} style={rowStyle} className="press-fade transition-none! block hover:bg-surface-2/60">
+    <Link href={row.href} aria-label={rowLinkLabel(row)} style={rowStyle} data-phone-fold={folded} className={`press-fade transition-none! block hover:bg-surface-2/60 ${lastLine}`}>
       {body}
     </Link>
   ) : (
-    <div style={rowStyle}>{body}</div>
+    <div style={rowStyle} data-phone-fold={folded} className={lastLine}>
+      {body}
+    </div>
   );
 }
 
 export function DestinationTable({ rows, windowDays = 90 }: { rows: DestinationRowData[]; windowDays?: number }) {
   const { ref, state, t, full, boot } = useDestinationsPill<HTMLDivElement>(rows.length);
   const motion = state !== "final";
+  const phone = usePhone();
   // 카드 자리(레이아웃 높이)는 처음부터 끝 높이로 고정(작업 0398 · 화면에 들어올 때 435 → 984px 늘어나 아래가 밀리던 것을 없앰)
   // 0228 의 자라는 움직임은 그 자리 안에서 그대로: 보이는 틀(::before · 클리핑) 높이 · 모서리만 알약(--pill-h · 반지름 = 높이의 절반)에서 끝(100% · 24px)으로 (끝에는 인라인 값 없음 · 틀 모양은 globals.css)
   const g = state === "pill" ? 0 : pillFrame(t, 0).grow;
@@ -106,9 +113,9 @@ export function DestinationTable({ rows, windowDays = 90 }: { rows: DestinationR
       style={style}
       className="relative isolate mt-8 divide-y divide-line border-2 border-transparent px-5 py-2 [--pill-h:4.75rem] sm:px-8 sm:[--pill-h:4.5rem]"
     >
-      {(state !== "final" || boot) && <DestinationsPill rows={rows} windowDays={windowDays} fade={state === "expanding" ? pillFrame(t, 0).pill : 1} />}
+      {(state !== "final" || boot) && <DestinationsPill rows={pillRows(rows, phone)} windowDays={windowDays} fade={state === "expanding" ? pillFrame(t, 0).pill : 1} />}
       {rows.map((row, i) => (
-        <Row key={row.id} row={row} f={state === "pill" ? pillFrame(0, i) : state === "expanding" ? pillFrame(t, i) : DONE} motion={motion} />
+        <Row key={row.id} row={row} f={state === "pill" ? pillFrame(0, i) : state === "expanding" ? pillFrame(t, i) : DONE} motion={motion} fold={i >= PHONE_DESTS} last={i === PHONE_DESTS - 1 && rows.length > PHONE_DESTS} />
       ))}
     </div>
   );

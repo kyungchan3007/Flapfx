@@ -36,7 +36,8 @@ const rect = async (loc: Locator) => {
 
 test.describe("서버 첫 그림 · 자바스크립트 없음", () => {
 
-  test("하이드레이션 뒤 구역 높이 · 가로 막대 자리가 바뀌지 않음 (JS 끈 첫 그림 = 켠 뒤)", async ({ page, browser }) => {
+  // 작업 0642: 휴대폰은 12달 구역을 접음(시트로 봄) — 첫 그림 높이 확인은 넓은 화면만
+  test("하이드레이션 뒤 구역 높이 · 가로 막대 자리가 바뀌지 않음 (JS 끈 첫 그림 = 켠 뒤) @wide", async ({ page, browser }) => {
     const off = await browser.newContext({ javaScriptEnabled: false, viewport: page.viewportSize(), baseURL: "http://127.0.0.1:4399", userAgent: await page.evaluate(() => navigator.userAgent), isMobile: isPhone(page), hasTouch: isPhone(page), deviceScaleFactor: isPhone(page) ? 2.625 : 1 });
     const p0 = await off.newPage();
     await p0.goto("/");
