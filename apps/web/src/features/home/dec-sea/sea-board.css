@@ -409,6 +409,36 @@
       display: inline;
       margin-left: 3px;
     }
+    /* 카드 장이 더 길면 남는 높이만큼 줄을 40px 까지 키움 — 최소 높이는 그대로라 안내판 장이 더 길어지지 않음 */
+    .sb-in {
+      flex: 1 0 auto;
+      grid-template-rows: auto 1fr auto;
+    }
+    .sb-board,
+    .sb-table,
+    .sb-table tbody {
+      display: flex;
+      flex-direction: column;
+    }
+    .sb-table,
+    .sb-table tbody {
+      flex: 1 0 auto;
+    }
+    .sb-table tbody {
+      justify-content: center;
+    }
+    .sb-row {
+      flex: 1 0 auto;
+      max-height: 40px;
+    }
+    .sb-place,
+    .sb-code {
+      align-self: stretch;
+    }
+    .sb-code i {
+      height: auto;
+      min-height: 26px;
+    }
   }
   /* 320 ~ 359: 긴 도시 이름과 긴 금액이 한 줄에 들어가게 */
   @container sb (min-width: 320px) and (max-width: 359px) {
