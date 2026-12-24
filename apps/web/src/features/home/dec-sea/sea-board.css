@@ -1,3 +1,5 @@
+@reference "tailwindcss";
+@reference "@hav/ui/tokens.css";
 /* 12월 동남아 안내판 장 (작업 0436 · 시안 A) — 색은 토큰만 · 배치는 장 폭(container)으로 */
 .sb {
   display: flex;
@@ -361,6 +363,85 @@
   .sb-amt small {
     display: block;
     margin: 0;
+  }
+}
+
+/* 휴대폰(작업 0644) — 안내판 장이 카드 장보다 길어 생기던 빈칸: 줄을 옆으로 눕히고 단 사이를 좁힘 */
+@variant max-sm {
+  .sb-in {
+    gap: 16px;
+  }
+  .sb-board {
+    padding-block: 10px 8px;
+  }
+  .sb-row {
+    margin-top: 4px;
+  }
+  @container sb (min-width: 320px) {
+    .sb-cols,
+    .sb-row {
+      grid-template-columns: minmax(0, 1fr) auto 2rem;
+      column-gap: 8px;
+    }
+    .sb-cols {
+      padding-inline: 6px;
+    }
+    .sb-row {
+      padding: 3px 6px;
+    }
+    .sb-place {
+      flex-direction: row;
+      align-items: center;
+      gap: 6px;
+    }
+    .sb-code {
+      gap: 2px;
+    }
+    .sb-code i {
+      width: 18px;
+      height: 26px;
+      font-size: 14px;
+    }
+    .sb-city {
+      white-space: nowrap;
+    }
+    .sb-amt small {
+      display: inline;
+      margin-left: 3px;
+    }
+  }
+  /* 320 ~ 359: 긴 도시 이름과 긴 금액이 한 줄에 들어가게 */
+  @container sb (min-width: 320px) and (max-width: 359px) {
+    .sb-in {
+      gap: 12px;
+    }
+    .sb-cols,
+    .sb-row {
+      grid-template-columns: minmax(0, 1fr) auto 1.75rem;
+      column-gap: 6px;
+    }
+    .sb-row {
+      padding-inline: 4px;
+    }
+    .sb-code i {
+      width: 16px;
+      font-size: 13px;
+    }
+  }
+  /* 가장 좁은 폭: 옆으로 놓을 자리가 없어 위아래를 그대로 두고 높이만 줄임 */
+  @container sb (max-width: 319px) {
+    .sb-row {
+      padding-block: 3px;
+    }
+    .sb-place {
+      gap: 1px;
+    }
+    .sb-code i {
+      height: 22px;
+    }
+    .sb-city {
+      line-height: 16px;
+    }
   }
 }
 
